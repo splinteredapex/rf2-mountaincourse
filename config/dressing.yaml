@@ -298,6 +298,30 @@ race_day:
       - {film: video_harrison, side: R, value: crowd_barrier_yellow, from_m: 38119, to_m: 38263, to_from_m: 38217,
          why: "low-confidence Harrison row (632.6-637.4 s, camera rolled). The 2023 onboard shows the Swan's low white wall and its footway with people behind the wall and no barrier from 38,130 to 38,217 R (775.3-778.8 s); the yellow barriers stand along the pavement edge from 38,217 (778.8 s, the 2023 row 38,217-38,263 R). SEEN"}
       # ---- end T-007 ----
+      # ---- T-037: the Nook, the closure across the A18's mouth (switch nook_lane; false = the 0.37 rows) ----
+      # With the course on the lane (config/course.yaml road.reroutes) the closed road at the Nook is the A18, which
+      # leaves the course's left edge at 59,563-59,577 (the edges part at 59,577, the A18 junction layout). The 2023
+      # frames put the mouth about 27 m early here: the frame timed 59,530 (1229.6 s) has the split just ahead and the
+      # closure across the A18 beyond it, the frame timed 59,550 (1230.2 s) is past the nose with the kerbed grass strip
+      # on the left; the 2022 car passes the lane's nose at its 59,535 (3228.5 s) against our 59,564. So the 2023 rows of
+      # the closure move on 27 m: the yellow run along the left kerb up to the mouth's near corner, the people behind
+      # it, then the wrapped blocks and the chevron block across the mouth at the line of the road edge, the marshals in
+      # the mouth behind them. SEEN: what stands where (2023 1228.4-1230.8 s); ESTIMATED: the 27 m, ends +-5 m.
+      - {film: video_2023, side: L, value: crowd_barrier_yellow, from_m: 59503, to_m: 59531, to_from_m: 59530, to_to_m: 59561, switch: nook_lane,
+         why: "the yellow run along the left kerb, ending at the A18 mouth's near corner (2023 1228.4-1229.7 s). SEEN; stations ESTIMATED +27 m"}
+      - {kind: people, film: video_2023, side: L, value: "group@behind_barrier", from_m: 59509, to_m: 59531, to_from_m: 59536, to_to_m: 59561, switch: nook_lane,
+         why: "the people behind the yellow run (2023 1228.7-1229.7 s; the surveyor's note has them at 59,560-59,580). SEEN; stations ESTIMATED"}
+      - {film: video_2023, side: L, value: straw_bales, from_m: 59515, to_m: 59523, to_from_m: 59564, to_to_m: 59577, setback: "1", switch: nook_lane,
+         why: "the white wrapped block, two black bales and the chevron block across the A18's mouth at the line of the road edge (2023 1229.0-1229.4 s). SEEN; stations ESTIMATED"}
+      - {kind: marshal, film: video_2023, side: L, value: marshals, from_m: 59523, to_m: 59523, to_from_m: 59572, to_to_m: 59572, switch: nook_lane,
+         why: "two marshals in orange in the mouth behind the blocks (2023 1229.4 s). SEEN; station ESTIMATED"}
+      - {film: video_2023, side: L, value: none, from_m: 59531, to_m: 59862, to_from_m: 59577, switch: nook_lane,
+         why: "no barrier on the left past the mouth: the kerbed grass strip, then the woodland (2023 1230.05-1241.6 s). SEEN"}
+      - {kind: people, film: video_2023, side: L, value: "none@", from_m: 59531, to_m: 59551, to_from_m: 59561, to_to_m: 59578, switch: nook_lane,
+         why: "the 2023 row's empty stretch, moved with the mouth. ESTIMATED"}
+      - {film: video_harrison, side: L, value: crowd_barrier_yellow, from_m: 59553, to_m: 59585, drop: true, switch: nook_lane,
+         why: "the 2025 film's yellow barriers 'on outside of the Nook' are the mouth's run, drawn from the 2023 row (59,530-59,561). SEEN"}
+      # ---- end T-037 ----
     add:
       # ---- T-007: the short yellow barrier across the lane mouth beside the Swan ----
       - {film: video_2023, side: R, value: crowd_barrier_yellow, from_m: 38120, to_m: 38126, height: mid, setback: "2", t_s: 774.8,
@@ -492,7 +516,7 @@ race_day:
       # blocks). enabled: false = as 0.28 (panels across the mouth, blocks behind them).
       # 0.34 Nook re-fit (data/film_anchors.csv 1227.6 and 1229.6 s): the rows moved 13-39 m on (barriers 59,503-59,531, the
       # blocks 59,515-59,523, the map's mouth 59,527), so the clip follows the mouth: was 59,495-59,518.
-      - {from_m: 59513, to_m: 59532, side: L, kinds: [panels], enabled: true,
+      - {from_m: 59513, to_m: 59532, side: L, kinds: [panels], enabled: true, unless: nook_lane,
          why: "The Nook: yellow barriers end at the mouth of the closed old road; the wrapped blocks and bales stand in the mouth (2023 film 1229.0-1229.4 s). SEEN"}
       # 0.35.0 (scenery.nook_refit_fixes; review-v0.34.0 section 2, 59,560-59,570 L): the 2025 race-day row 59,553-59,585 L
       # (yellow barriers "on outside of the Nook", 1017.2-1017.9 s) was not moved by the re-fit, which moved only the 2023
@@ -501,8 +525,13 @@ race_day:
       # kerb). Past the mouth the 2023 frames at true 59,545, 59,565 and 59,575 (1230.05-1230.85 s) show no barrier on the
       # left: the orange arrow board at the kerb, then the grass and fern verge and the blue pad on a tree (2023 race-day
       # row "none" from 59,531). The mouth's own run (2023 row 59,503-59,531) stays. SEEN. switch off = as 0.34.0.
-      - {from_m: 59532, to_m: 59590, side: L, kinds: [panels], enabled: true, switch: nook_refit_fixes,
+      - {from_m: 59532, to_m: 59590, side: L, kinds: [panels], enabled: true, switch: nook_refit_fixes, unless: nook_lane,
          why: "The Nook: no barrier on the left past the closed road's mouth (2023 film 1230.05-1230.85 s); the 2025 row's barriers are the mouth's, seen 20 m late. SEEN"}
+      # T-037 (switch nook_lane; the two clips above act only with it off): with the course on the lane the mouth is the
+      # A18's, 59,561-59,577 (race_day.mouth_fixes moves the 2023 rows there); past it the left is bare (2023 1230.05-
+      # 1230.85 s), so the 2025 film's panels there (raceday 59,553-59,585, roadside 59,544-59,608) are clipped. SEEN
+      - {from_m: 59561, to_m: 59610, side: L, kinds: [panels], enabled: true, switch: nook_lane,
+         why: "The Nook on the lane: no barrier on the left past the A18's mouth, the kerbed grass strip (2023 film 1230.05-1230.85 s); the 2025 film's panels there are the mouth's run. SEEN"}
       # Ballaugh Bridge, right (15 Dec, landmark pass G; switch ballaugh_right_parapet_clear). The race-day row 27,494-27,520
       # R "blue with white METZELER lettering on barrier at road edge before bridge" drew a board along the whole right
       # parapet and hid it. SEEN 2023 onboard 564.4-564.7 s (pass F crop z_bridgeR): the parapet's white bars and the red

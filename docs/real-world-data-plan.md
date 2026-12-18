@@ -87,6 +87,11 @@ T-018 and T-021, A4 = T-006 and T-013, A5 and C3 = T-009, B1 = T-023, B2 = T-019
 - [ ] **B4. The session imports each run the day it arrives**: check (`tools/car_run_check.py`), profile, bumps,
   crossfall leads, a short findings section, and a card for each change to the road.
 
+- [ ] **B5. A recorded pass on the Nook lane** (T-037, 18 Dec): from the Nook (59,564 m) to Governor's roundabout
+  (59,854 m) the course now runs on the lane (Old Bemahague Road), but every car lap so far drove the A18 beside it.
+  The lane's heights and camber are ESTIMATED (bridged straight between the measured ends, the crossfall rule); one
+  slow pass along the lane (it is access-only: open-roads day or with permission), each way if possible.
+
 ### C. Chris decides and asks (cards 2 to 4 in `docs/reviews/framework-review-2026-12-15.md`)
 
 - [x] **C1 (LiDAR part answered 15 Dec: GBP 7,000, ruled out; maps, aerial photos and mobile-mapping survey not yet quoted, follow-up in `docs/enquiry-mapping-2026-12.md`).** Write to the Government's mapping team** (Department of Infrastructure) for a quote and licence terms

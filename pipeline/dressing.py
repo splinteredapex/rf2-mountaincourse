@@ -1951,7 +1951,8 @@ class Dressing:
         # instead of the typed kind (the Bungalow, 0.23.x: the 2025 row's tape where the 2023 film shows posts and wire)
         clips = [(float(k_["from_m"]), float(k_["to_m"]), k_["side"], set(k_.get("kinds") or []), k_.get("draw"))
                  for k_ in c.get("clip") or [] if k_.get("enabled", True)
-                 and (not k_.get("switch") or (sc.c.get(k_["switch"], True) is not False))]   # pass G: own switch
+                 and (not k_.get("switch") or (sc.c.get(k_["switch"], True) is not False))   # pass G: own switch
+                 and (not k_.get("unless") or sc.c.get(k_["unless"], True) is False)]   # T-037: only with that switch off
         # cell_share (review-v0.32.0 finding 4, Ginger Hall 32,490 R): two typed rows of one layer that meet inside a
         # 10 m cell share it; the later-ranked row draws the cell's stations the first row does not cover (the 2023
         # onboard at 656.6 s: the yellow panels end at 32,491 and the blue banner starts there; the panels' row took

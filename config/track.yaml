@@ -503,6 +503,11 @@ markings:
     - [1989, 3.5, 3.0, "seen (aerial 13 Dec: left of the centre line; 2023 film 58.0 s); offset and size estimated"]
     - [2813, 0.0, 3.0, "seen (paint survey 2,813 m: painted mini-roundabout circle); size estimated"]
     - [58905, 0.0, 3.0, "seen (paint survey 58,898 m: Signpost mini-roundabout); size estimated"]
+    # T-037 (18 Dec 2026): the mini roundabout where the course comes up out of Governor's Dip onto Glencrutchery Road.
+    # MAP: OSM node 283481655 (highway=mini_roundabout, version of April 2024; OpenStreetMap contributors, ODbL), 0.4 m
+    # left of the course's line at 60,005 m. SEEN: the painted disc in a 2012 photo (work/refpack, private); the 2023
+    # onboard passes over it. ESTIMATED: the size (3.0 m, as Signpost's). Deleting this row restores 0.37.
+    - [60005, 0.4, 3.0, "map (OSM node 283481655, 2024); seen 2012 photo; size estimated"]
 
 road_age:
   # Road age follows the real 2025 road where dated sources exist (Chris 10 Dec; pipeline/road_age.py);

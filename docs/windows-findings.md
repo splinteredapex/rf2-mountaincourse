@@ -2083,3 +2083,40 @@ village (Bray Hill): fewer white flecks, the grain still visible as stone chips,
 the road should no longer shimmer in one even pattern; a soft, faint unevenness along the lane is the new mottle. If
 it looks too smooth or blotchy, set `on: false` and rebuild the road textures
 (`python pipeline/textures.py lap --only tarmac,road_`).
+
+## 18 Dec, the Nook to Governor's: the course moves onto the lane (T-037)
+
+Reason for a change to the **driving line, the road width and the road heights** over about 59,524-59,928 m (section
+build only, not exported). **New real-world data:** the 2023 onboard (1,228.4-1,241.6 s) and the 2022 road-car film
+(3,224.8-3,228.5 s) frames in the research brief (work/junction_briefs/nook-governors.md, private), and the OSM lane
+(way 160422203, "Old Bemahague Road"; OpenStreetMap contributors, ODbL). SEEN: the rider turns right off the wide road at
+the Nook onto a narrower lane with edge lines both sides and no centre line; the A18 runs on beside it on the left,
+beyond a kerbed grass strip, and rejoins at the roundabout. The 2022 car stays on the A18 with the lane's kerbed nose on
+its right. Every build up to 0.37 drew the course on the A18. **Decision:** Chris, on a card, 18 Dec ("move onto the
+lane"). His car laps of 13 and 16 Dec drove the A18 here, so their heights and camber are not the lane's.
+
+What changed (switch `scenery.nook_lane` in config/course.yaml, on; `false` restores the 0.37 line, heights and
+widths exactly, since the map line itself is not edited):
+- **Line** (`road.reroutes`, `pipeline/build_track.py splice_reroutes`): the lane's 15 OSM nodes from the Nook node
+  (map 59,563.78) to the ring node (59,853.83), fitted on their own and blended into the lap's line over 40 m before
+  and the last 25 m before the ring. Outside 59,524-59,928 the built line is the 0.37 line to the bit. Largest offset
+  from the old line: 25.3 m west, at 59,638. Tightest radius at the hairpin 7.9 m against 0.37's 8.0 m; the
+  hairpin moves up to 1.7 m. ESTIMATED: the joins.
+- **Stations** (`keep_stations`): measured along the old line, so the lap stays 60,790.103 m and every station-keyed
+  file lands where it did beyond the span; inside it the rows are about 2.4 % further apart (the lane's true path is
+  7.07 m longer). No data file was re-stationed.
+- **Width**: 6.0 m on the lane (ESTIMATED from the 2023 frames against the edge lines, 5.5-6.5 m), eased over 25 m;
+  edge lines both sides, no centre line (the paint rules for a narrow road).
+- **Heights**: the logged heights (data/road_profile.csv) at 59,566-59,829 are the A18's and are left out; the lane
+  is bridged straight between the measured heights at its ends (the height model there is a surface model, and its
+  faded version put the lane 2 m above the A18, which the 2023 banks contradict). Result: the lane 0 to 1.5 m below
+  the A18 (lowest at 59,748). ESTIMATED; a recorded pass is wanted (docs/real-world-data-plan.md).
+- **Camber**: the 19 measured crossfall rows inside the span (A18) are left out; the lane takes the crossfall rule.
+- **The A18** is drawn as the main road beside it (data/junction_layouts.yaml "The Nook and Bemahague Road"): 7.3 m,
+  centre dashes, kerbs, footway on the east side, eight lamp columns, heights from the height model plus the A18's own
+  logged heights (within 0.1-0.4 m of them). It never touches the ground under the course.
+- **Race-day closure**: the 2023 rows of the Nook's closure move on 27 m (config/dressing.yaml race_day.mouth_fixes,
+  same switch) to the A18's mouth, 59,530-59,577 L. ESTIMATED: the 27 m (from where the split falls in the frames).
+
+To check in the game: the turn at the Nook onto a narrower lane with the A18 running on to the left; the lane's
+gradient (no measured heights); the hairpin entry, which should feel as 0.37's.

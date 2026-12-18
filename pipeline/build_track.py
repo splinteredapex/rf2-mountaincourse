@@ -73,6 +73,89 @@ def load_centreline(path: Path):
     return s[keep], e[keep], n[keep], cls[keep]
 
 
+def active_reroutes(cfg: dict) -> list:
+    """road.reroutes entries that act: enabled, and their `switch` (a scenery key) on."""
+    sc = cfg.get("scenery") or {}
+    return [r for r in ((cfg.get("road") or {}).get("reroutes") or [])
+            if r.get("enabled", True) and (not r.get("switch") or bool(sc.get(r["switch"], True)))]
+
+
+def reroute_spans(road: dict, unmeasured_only=False):
+    """The enabled road.reroutes as [(from_m, to_m, entry)], map stations; unmeasured_only: those whose logged heights
+    and measured crossfall belong to another road (measured_road: false)."""
+    return [(float(r["from_m"]), float(r["to_m"]), r) for r in (road.get("reroutes") or [])
+            if r.get("enabled", True) and not (unmeasured_only and r.get("measured_road", True))]
+
+
+def reroute_path(r: dict):
+    """A road.reroutes entry's path in grid metres (EPSG:27700): (e, n, map stations spread over from_m..to_m in
+    proportion to distance along the path)."""
+    tf = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
+    ll = np.asarray(r["path"], float)
+    pe_, pn_ = (np.asarray(v, float) for v in tf.transform(ll[:, 1], ll[:, 0]))
+    cum = np.r_[0.0, np.cumsum(np.hypot(np.diff(pe_), np.diff(pn_)))]
+    a, b = float(r["from_m"]), float(r["to_m"])
+    return pe_, pn_, a + (b - a) * cum / cum[-1]
+
+
+def reroute_keeps_stations(reroutes) -> bool:
+    """True when an enabled road.reroutes entry keeps the lap's stations (keep_stations, default true): the lap's
+    stations are then measured along the line without the reroute, as station_kinks does for the bend eases, so every
+    station-keyed survey, config row and private profile stays on its place; rows inside the span run up to
+    |path / span - 1| apart more than the station step (the Nook lane: about 1.6 %)."""
+    return any(r.get("enabled", True) and r.get("keep_stations", True) for r in (reroutes or []))
+
+
+def splice_reroutes(fine, fe, fn, s, e, n, reroutes, tolerance, L=None):
+    """road.reroutes (T-037, Chris 18 Dec 2026: "move onto the lane"): the course leaves the traced map line at map
+    station from_m and rejoins it at to_m along `path` ([[lat, lon], ...], its first and last points the map line's
+    own rows at those stations). Applied to the smoothed line (fine, fe, fn: map station, grid metres), not to the
+    map polyline: the line is a smoothing spline of the whole lap, and changing any of its points moves the spline's
+    knots everywhere (a test of the Nook lane moved the lap's line up to 6.8 m at 2 km). Here the span is fitted on its
+    own (the map rows within join_m + 60 m either side and the path's points, the same smoothing) and blended into the
+    lap's line over join_m before from_m and after to_m: outside that the line is the lap's, to the bit.
+
+    Stations: the path's points are spread over from_m..to_m in proportion to distance along it (reroute_path), so
+    every map station outside the span keeps its place and every file keyed by map station (surveys, config, the
+    private drive profile) needs no shift. Inside, a map station runs up to |1 - span / path length| short of true
+    distance (the Nook lane: 290.05 m of stations over 294.6 m of path, 1.5 %). The built line (lap stations) is
+    measured along the real path, so the lap is longer by the difference. L: lap length (a closed lap's padding
+    repeats the span a lap either side)."""
+    spans = [r for r in (reroutes or []) if r.get("enabled", True)]
+    if not spans:
+        return fe, fn
+    fe, fn = fe.copy(), fn.copy()
+    for r in spans:
+        a, b = float(r["from_m"]), float(r["to_m"])
+        W = float(r.get("join_m", 40.0))
+        pe_, pn_, ps = reroute_path(r)
+        for st_, x, y in ((a, pe_[0], pn_[0]), (b, pe_[-1], pn_[-1])):
+            k_ = int(np.argmin(np.abs(s - st_)))
+            if abs(s[k_] - st_) > 0.05 or math.hypot(e[k_] - x, n[k_] - y) > 0.5:
+                raise ValueError(f"road.reroutes {r.get('name')}: the path's end does not meet the map line's row at "
+                                 f"{st_} (nearest row {s[k_]:.2f}, {math.hypot(e[k_] - x, n[k_] - y):.2f} m away)")
+        before = (s >= a - W - 60.0) & (s < a - 0.05)
+        after = (s > b + 0.05) & (s <= b + W + 60.0)
+        us = np.r_[s[before], ps, s[after]]
+        ue = np.r_[e[before], pe_, e[after]]
+        un = np.r_[n[before], pn_, n[after]]
+        tck, _ = splprep([ue, un], u=us, s=len(us) * tolerance ** 2, k=3)
+        for rep in ((-L, 0.0, L) if L else (0.0,)):
+            sel = (fine >= a - W + rep) & (fine <= (b if r.get("rejoin_before_m") else b + W) + rep)
+            if not sel.any():
+                continue
+            u = fine[sel] - rep
+            le_, ln_ = (np.asarray(v) for v in splev(u, tck))
+            # back onto the lap's line: over join_m / 2 after to_m, or with rejoin_before_m over that distance before
+            # to_m, so from to_m on the line is the lap's own (Governor's Bridge: the hairpin as driven in 0.37)
+            Wb = r.get("rejoin_before_m")
+            back = smoothstep((b - u) / float(Wb)) if Wb else smoothstep(((b + W) - u) / (W / 2))
+            w = np.minimum(smoothstep((u - (a - W)) / (W / 2)), back)
+            fe[sel] = fe[sel] * (1 - w) + le_ * w
+            fn[sel] = fn[sel] * (1 - w) + ln_ * w
+    return fe, fn
+
+
 def road_width(st, s_all, cls_all, road):
     """Width per station: `road.width_by_class` (map road class) if given, else `road.width_m`.
     Changes of width are eased over `road.width_blend_m` so the edges never step."""
@@ -89,7 +172,16 @@ def road_width(st, s_all, cls_all, road):
         on = ((u >= a_) & (u <= b_)) if a_ <= b_ else ((u >= a_) | (u <= b_))
         w[on] = float(w_)
     sigma = road.get("width_blend_m", 40.0) / road["station_step_m"] / 2
-    return gaussian_filter1d(w, sigma, mode="nearest")
+    w = gaussian_filter1d(w, sigma, mode="nearest")
+    # road.reroutes width_m (T-037): the rerouted road's own width, eased in over its first and last ramp_m (default
+    # 25) inside the span, so the width outside the span is untouched
+    for a_, b_, r_ in reroute_spans(road):
+        if r_.get("width_m") is None:
+            continue
+        rp = float(r_.get("width_ramp_m", 25.0))
+        f = np.minimum(smoothstep((u - a_) / rp), smoothstep((b_ - u) / rp)) * ((u > a_) & (u < b_))
+        w = w * (1 - f) + float(r_["width_m"]) * f
+    return w
 
 
 def measured_width(st, width, road, path: Path, to_new=None, period=None):
@@ -330,9 +422,10 @@ def limit_vertical_g(zc, speed, step, ecfg, allow=None):
     return z, before, accel(z)
 
 
-def resample(s, e, n, s0, s1, step, tolerance, min_radius=None, kinks=None):
+def resample(s, e, n, s0, s1, step, tolerance, min_radius=None, kinks=None, reroutes=None):
     """Smooth spline through the map polyline, resampled every `step` metres. `kinks` (road.smooth_kinks) are
-    eased as on the closed lap, so a section shows the same line as the lap there."""
+    eased as on the closed lap, so a section shows the same line as the lap there; `reroutes` (road.reroutes) are
+    spliced in as on the lap."""
     pad = 150.0
     m = (s >= s0 - pad) & (s <= s1 + pad)
     ss, ee, nn = s[m], e[m], n[m]
@@ -340,14 +433,18 @@ def resample(s, e, n, s0, s1, step, tolerance, min_radius=None, kinks=None):
     # Re-measure true arc length along the spline so stations stay honest.
     fine = np.arange(ss[0], ss[-1], 0.25)
     fe0, fn0 = (np.asarray(v) for v in splev(fine, tck))
+    fe_r, fn_r = splice_reroutes(fine, fe0, fn0, s, e, n, reroutes, tolerance)     # road.reroutes (T-037)
 
-    def shape(kk):
-        fe_, fn_ = smooth_kinks(fine, fe0, fn0, kk)
+    def shape(kk, base):
+        fe_, fn_ = smooth_kinks(fine, base[0], base[1], kk)
         if min_radius:
             fe_, fn_ = ease_corners(np.asarray(fe_), np.asarray(fn_), min_radius)
         return fe_, fn_
-    fe, fn = shape(shape_kinks(kinks))
-    fe_s, fn_s = (fe, fn) if station_kinks(kinks) == shape_kinks(kinks) else shape(station_kinks(kinks))
+    fe, fn = shape(shape_kinks(kinks), (fe_r, fn_r))
+    # stations are measured along the line the surveys were made on (station_kinks; a reroute keeps its stations)
+    st_base = (fe0, fn0) if reroute_keeps_stations(reroutes) else (fe_r, fn_r)
+    fe_s, fn_s = (fe, fn) if station_kinks(kinks) == shape_kinks(kinks) and st_base[0] is fe_r \
+        else shape(station_kinks(kinks), st_base)
     arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe_s), np.diff(fn_s)))] + ss[0]
     target = np.arange(s0, s1 + step * 0.5, step)
     pe, pn = np.interp(target, arc, fe), np.interp(target, arc, fn)
@@ -396,7 +493,7 @@ def smooth_kinks(fine, fe, fn, kinks, L=None):
     return fe, fn
 
 
-def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0, kinks=None):
+def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0, kinks=None, reroutes=None):
     """A closed lap. The map polyline (last point = first point) is wrapped, splined and resampled so the
     lap divides into a whole number of rows. `pad` extra rows are returned before the start and after the
     end (the same road again), so every filter downstream sees the lap as continuous; the caller drops
@@ -412,21 +509,24 @@ def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0, kink
     tck, _ = splprep([ee, nn], u=ss, s=len(ss) * tolerance**2, k=3)
     fine = np.arange(ss[0], ss[-1], 0.25)
     fe0, fn0 = (np.asarray(v) for v in splev(fine, tck))
+    fe_r, fn_r = splice_reroutes(fine, fe0, fn0, s, e, n, reroutes, tolerance, L)   # road.reroutes (T-037)
     # The smoothed line does not quite meet itself after one lap (it is not a periodic fit). Over the
     # last 200 m, slide onto the line of the next lap, then repeat that one lap everywhere.
     blend = 200.0
     u = np.mod(fine, L)
     w = smoothstep((u - (L - blend)) / blend)
 
-    def shape(kk):
-        fe_, fn_ = smooth_kinks(fine, fe0, fn0, kk, L)
+    def shape(kk, base):
+        fe_, fn_ = smooth_kinks(fine, base[0], base[1], kk, L)
         if min_radius:
             fe_, fn_ = ease_corners(fe_, fn_, min_radius)
         return ((1 - w) * np.interp(u, fine, fe_) + w * np.interp(u - L, fine, fe_),
                 (1 - w) * np.interp(u, fine, fn_) + w * np.interp(u - L, fine, fn_))
-    fe, fn = shape(shape_kinks(kinks))
-    # stations are measured along the line the surveys were made on (station_kinks)
-    fe_s, fn_s = (fe, fn) if station_kinks(kinks) == shape_kinks(kinks) else shape(station_kinks(kinks))
+    fe, fn = shape(shape_kinks(kinks), (fe_r, fn_r))
+    # stations are measured along the line the surveys were made on (station_kinks; a reroute keeps its stations)
+    st_base = (fe0, fn0) if reroute_keeps_stations(reroutes) else (fe_r, fn_r)
+    fe_s, fn_s = (fe, fn) if station_kinks(kinks) == shape_kinks(kinks) and st_base[0] is fe_r \
+        else shape(station_kinks(kinks), st_base)
     arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe_s), np.diff(fn_s)))]
     arc0, arc1 = np.interp([0.0, L], fine, arc)
     lap = float(arc1 - arc0)
@@ -453,10 +553,11 @@ def ease_shift(pe, pn, le, ln, s_all, e_all, n_all, road, closed, s0, s1, revers
         return np.zeros(len(pe))
     if closed:
         _, _, qe, qn, *_ = resample_closed(s_all, e_all, n_all, road["station_step_m"], road["centreline_tolerance_m"],
-                                           road.get("min_radius_m"), kinks=None)
+                                           road.get("min_radius_m"), kinks=None, reroutes=road.get("reroutes"))
     else:
         _, qe, qn, _, _ = resample(s_all, e_all, n_all, s0, s1, road["station_step_m"], road["centreline_tolerance_m"],
-                                   road.get("min_radius_m"), kinks=None)      # the same window: the same spline fit
+                                   road.get("min_radius_m"), kinks=None,      # the same window: the same spline fit
+                                   reroutes=road.get("reroutes"))
     _, j = cKDTree(np.c_[qe, qn]).query(np.c_[pe, pn])
     sh = (pe - qe[j]) * le + (pn - qn[j]) * ln
     import os
@@ -1120,6 +1221,8 @@ def build(section_name: str, config=None, profile_only=False):
             sys.exit("\n".join(problems) + f"\nsurface check: {len(problems)} collidable material(s) without a surface")
     provenance = {} if profile_only else git_provenance(root)
     road, rib, far = cfg["road"], cfg["corridor"], cfg["far_terrain"]
+    # road.reroutes (T-037): only the enabled entries whose scenery switch is on; later code reads road["reroutes"]
+    road = cfg["road"] = {**road, "reroutes": active_reroutes(cfg)}
     out = work / "build" / section_name
     out.mkdir(parents=True, exist_ok=True)
 
@@ -1133,7 +1236,7 @@ def build(section_name: str, config=None, profile_only=False):
     if closed:
         st, s_map, pe, pn, te, tn, pad, lap = resample_closed(
             s_all, e_all, n_all, road["station_step_m"], road["centreline_tolerance_m"], road.get("min_radius_m"),
-            kinks=road.get("smooth_kinks"))
+            kinks=road.get("smooth_kinks"), reroutes=road.get("reroutes"))
         s0, s1 = 0.0, lap
         s_map = s_map % s_all[-1]
     else:
@@ -1141,7 +1244,8 @@ def build(section_name: str, config=None, profile_only=False):
         s0, s1 = (s0 if s0 >= 0 else s_all[-1] + s0), (s1 if s1 >= 0 else s_all[-1] + s1)
         st, pe, pn, te, tn = resample(s_all, e_all, n_all, s0, s1, road["station_step_m"],
                                       road["centreline_tolerance_m"], road.get("min_radius_m"),
-                                      kinks=None if reverse else road.get("smooth_kinks"))
+                                      kinks=None if reverse else road.get("smooth_kinks"),
+                                      reroutes=None if reverse else road.get("reroutes"))
         s_map, pad, lap = st, 0, None
     step = float(st[1] - st[0])
     nst = len(st)
@@ -1193,12 +1297,16 @@ def build(section_name: str, config=None, profile_only=False):
     zc = road_profile()
 
     # Logged drives, if any: replace the open-data road profile where drives cover it.
+    # (a reroute with rejoin_before_m runs back onto the map line over that distance before to_m: there the two roads
+    # are one mouth at one level, and the logged heights stand; Governor's Dip's shape starts from them at 59,850)
+    unmeasured = [(a_, b_ - float(r_.get("rejoin_before_m") or 0.0)) for a_, b_, r_ in reroute_spans(road, unmeasured_only=True)]
     delta = np.zeros(nst)
     drive_cover = 0.0
     prof_path = work / "data/road_profile.csv"
     if cfg["elevation"].get("use_drive_profile", True) and prof_path.exists():
         if closed:   # the profile is keyed by map station; look it up on the lap itself, then wrap it
-            d_core, drive_cover = drive_delta(prof_path, s_map[core][:-1], zc[core][:-1], cfg["elevation"], None, s_all[-1])
+            d_core, drive_cover = drive_delta(prof_path, s_map[core][:-1], zc[core][:-1], cfg["elevation"], None, s_all[-1],
+                                              exclude=unmeasured)
             # logged heights carry noise below a few metres; a profile with the measured shape (drives.shape) does not
             sm = cfg["elevation"].get("drive_smooth_shaped_m", 2.0) if profile_is_shaped(prof_path) \
                 else cfg["elevation"].get("drive_smooth_m", 0.0)
@@ -1206,11 +1314,19 @@ def build(section_name: str, config=None, profile_only=False):
                 d_core = gaussian_filter1d(d_core, sm / road["station_step_m"], mode="wrap")
             delta = d_core[(np.arange(nst) - pad) % len(d_core)]
         else:
-            delta, drive_cover = drive_delta(prof_path, st, zc, cfg["elevation"], s_all[-1] if reverse else None)
+            delta, drive_cover = drive_delta(prof_path, s_map, zc, cfg["elevation"], s_all[-1] if reverse else None,
+                                             exclude=None if reverse else unmeasured)
         zc = zc + delta
 
     # Stretches whose logged heights belong to another road (elevation.profile_shapes; Governor's Dip, 0.20.0)
     zc, n_profile_shapes = profile_shapes(zc, s_map, cfg["elevation"].get("profile_shapes"), step)
+
+    # The road a reroute left (road.reroutes measured_road false, T-037: the A18 at the Nook): its own heights, the
+    # height model along the map line with the logged heights that belong to it, for a junction layout that draws it
+    # (an arm with `heights: map_line`). None without logged heights.
+    left_road = None
+    if cfg["elevation"].get("use_drive_profile", True) and prof_path.exists() and not reverse:
+        left_road = map_line_heights(s_all, e_all, n_all, reroute_spans(road, unmeasured_only=True), dem, cfg, prof_path)
 
     # Bumps, crests, compressions and jumps from the films and guides, on top of whatever the profile is,
     # each no sharper than the car's speed there allows; then the whole profile is held under a ceiling.
@@ -1405,16 +1521,20 @@ def build(section_name: str, config=None, profile_only=False):
         tpath = work / str(road.get("crossfall_file", "data/crossfall.csv"))
         curv_s = np.gradient(heading, st)                # + = turning left; the rule smooths it itself
         args = (cam.get("banking") or {}, tpath)
+        # road.reroutes measured_road false (T-037): the measured rows over the span and its joins are another road's
+        cross_other = [(a_ - float(r_.get("join_m", 40.0)), b_ + float(r_.get("join_m", 40.0)))
+                       for a_, b_, r_ in reroute_spans(road, unmeasured_only=True)]
         if closed:   # one lap, so every filter and the rate limit wrap round the start line; then the padding again
             per = slice(pad, nst - pad - 1)
             t_c, c_c, cross_stats = road_crossfall.resolve(
                 s_map[per], step, curv_s[per], tilt[per], guide_on[per], float(road["crossfall"]), sw, args[0], args[1],
-                float(s_all[-1]), True)
+                float(s_all[-1]), True, exclude=cross_other)
             rep = (np.arange(nst) - pad) % len(t_c)
             t_new, c_new = t_c[rep], c_c[rep]
         else:
             t_new, c_new, cross_stats = road_crossfall.resolve(
-                s_map, step, curv_s, tilt, guide_on, float(road["crossfall"]), sw, args[0], args[1], None, False)
+                s_map, step, curv_s, tilt, guide_on, float(road["crossfall"]), sw, args[0], args[1], None, False,
+                exclude=cross_other)
         if (t_new != tilt).any() or (c_new != crown_f).any():
             tilt, crown_f = t_new, c_new
             crown = -crown_f[:, None] * np.abs(off2)
@@ -1453,7 +1573,8 @@ def build(section_name: str, config=None, profile_only=False):
     import junction_layouts
     jl = junction_layouts.for_build(
         cfg, root, pe, pn, le, ln, half, plane[:, c_road1], plane[:, c_road0], s_map,
-        lambda e_, n_: ground_height(e_, n_) + delta_ground[cKDTree(np.c_[pe, pn]).query(np.c_[e_, n_])[1]])
+        lambda e_, n_: ground_height(e_, n_) + delta_ground[cKDTree(np.c_[pe, pn]).query(np.c_[e_, n_])[1]],
+        line_heights=left_road)
     if jl is not None:
         ground = jl.level(E, N, ground)
     Z = plane * (1 - w) + (ground - rib["verge_drop_m"] * np.minimum(w * 4, 1.0)) * w
@@ -1488,6 +1609,8 @@ def build(section_name: str, config=None, profile_only=False):
     if cfg.get("scenery"):
         from scenery import Scenery
         pit_rows = pit_shift > 0 if pit else None
+        import raceday
+        raceday.set_switches(cfg.get("scenery") or {})   # T-037: race_day.mouth_fixes entries with a switch
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
         scn.junction_layouts = jl                          # T-009: mouths, side roads and furniture it replaces
         scn.island_edge_pull = isl_edge_pull if len(isl_edge_pull) == len(pe) else None
@@ -2211,7 +2334,38 @@ def profile_is_shaped(path: Path) -> bool:
         return "shaped" in f.readline().strip().split(",")
 
 
-def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reverse_length=None, period=None):
+def map_line_heights(s_all, e_all, n_all, spans, dem, cfg, prof_path: Path, margin_m=150.0):
+    """Heights along the map line over each span (with margin_m either side), made as the lap's own road profile is:
+    the height model smoothed over elevation.profile_smooth_m, corrected by data/road_profile.csv (all its rows: here
+    they are this line's), smoothed as a shaped profile. Returns a function f(e, n) -> height at the nearest point of
+    those stretches of the map line, or None when there is no span."""
+    if not spans:
+        return None
+    ecfg = cfg["elevation"]
+    sig = float(ecfg["profile_smooth_m"])
+    pts, zs = [], []
+    for a_, b_, _ in spans:
+        ss = np.arange(a_ - margin_m - 4 * sig, b_ + margin_m + 4 * sig, 1.0)
+        ee, nn = np.interp(ss, s_all, e_all), np.interp(ss, s_all, n_all)
+        zo = gaussian_filter1d(dem.at(ee, nn), sig, mode="nearest")
+        dz, _ = drive_delta(prof_path, ss, zo, ecfg)
+        sm = ecfg.get("drive_smooth_shaped_m", 2.0) if profile_is_shaped(prof_path) else ecfg.get("drive_smooth_m", 0.0)
+        if sm:
+            dz = gaussian_filter1d(dz, float(sm), mode="nearest")
+        keep = (ss >= a_ - margin_m) & (ss <= b_ + margin_m)
+        pts.append(np.c_[ee[keep], nn[keep]])
+        zs.append((zo + dz)[keep])
+    P_, Z_ = np.concatenate(pts), np.concatenate(zs)
+    tree = cKDTree(P_)
+
+    def f(e, n):
+        _, i = tree.query(np.c_[np.ravel(e), np.ravel(n)])
+        return Z_[i]
+    return f
+
+
+def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reverse_length=None, period=None,
+                exclude=None):
     """Correction to add to the open-data profile, from data/road_profile.csv (see fuse_drives.py).
 
     Across a gap in the drives the correction runs straight from one side to the other, and in a long
@@ -2225,6 +2379,10 @@ def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reve
     if reverse_length is not None:
         ps, ph, pn = reverse_length - ps[::-1], ph[::-1], pn[::-1]
     keep = pn >= ecfg.get("min_passes", 1)
+    # exclude: [(from_m, to_m)] map stations whose logged heights belong to another road (road.reroutes measured_road:
+    # false, T-037: Chris's car laps drove the A18 where the course takes the lane); the gap is bridged straight (below)
+    for a_, b_ in exclude or []:
+        keep &= ~((ps > a_ + 0.5) & (ps < b_ - 0.5))
     ps, ph = ps[keep], ph[keep]
     if len(ps) < 2:
         return np.zeros(len(st)), 0.0
@@ -2250,6 +2408,13 @@ def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reve
     fade = 1 - smoothstep((b - a) / 2 / reach) * np.sin(np.pi * t) ** 2
     fade = np.where(b - a >= 2 * reach, 1 - smoothstep(dist / reach), fade)    # long gap: fully back to open data
     fade = np.where(outside, 1 - smoothstep(dist / reach), fade)
+    # an excluded span (another road's heights) is bridged straight, with no fade back to the open data: the height
+    # model is a surface model (tree tops; the Nook lane runs under a closed canopy) and cannot tell two roads 6-25 m
+    # apart, so its bias is taken as it is measured at both ends (T-037: faded, the lane rose 2 m above the A18 where
+    # the 2023 onboard shows an earth bank rising on its left)
+    for a_, b_ in exclude or []:
+        u_ = np.mod(st, period) if period else st
+        fade = np.where((u_ > a_) & (u_ < b_), 1.0, fade)
     return np.where(covered, across, across * fade), float(covered.mean())
 
 
