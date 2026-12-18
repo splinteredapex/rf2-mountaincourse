@@ -4,10 +4,10 @@ title: Stray gate piers at side-road mouths, brown field gates, the gate at the 
 lane: edge
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: piers-gates (Opus agent)
+branch: piers-gates
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-18
@@ -33,3 +33,4 @@ Chris, drive of 0.39.1 (18 Dec): "Random stone wall columns at side road entranc
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
 - 2026-12-18: ready. Evidence from tools/walls_on_pad.py on 0.39.1 (18 Dec) - 70 Walls, 15 Hedges and 45 Buildings objects have vertices on side-road or junction tarmac (work/walls_on_pad/v0.39.1.txt), for example 27,507-27,515 (3,718 vertices of bld_wall), 563-737 hedge and concrete wall, 38,921-38,931 hedge 2.4 m, 13,440-13,462 bank, 59,842-59,853 stone wall. Start the stray piers and walls across mouths from that list.
+- 2026-12-18: claimed by piers-gates (Opus agent)
