@@ -1947,6 +1947,16 @@ class Scenery:
         hd = self.c.get("hedge_depth") or {}
         if not hd.get("enabled", False) or len(s) < 2:
             return None
+        dp_ = hedges_v2_part(self.c, "depth")
+        if dp_ is not None and not clipped and style != "c":
+            # (a hedge the film calls clipped keeps 0.36's lumps even when a tall one is loosened on top: the caller then
+            # passes style "c"; render 200 m R privet with v2 lumps: a dark facet on a cut face)
+            # hedges v2 (T-014): an uncut hedge's face as masses 2-5 m across with hollows up to inset_m deep, darker in
+            # the hollows and lighter on the masses than 0.36 drew it. The 0.36 lumps (2.4 / 1.2 m, 0.18 m in) fell
+            # between the 2 m points of a survey hedge and did not show: renders of 0.36.0 at 5,150 m R and 32,600 m L
+            # read as one planed face where the 2023 onboard (128.5 s, 660.1 s) shows deep masses and dark hollows.
+            # Vertex positions and colour only (the colour needs the game's vertex colour, 0.37.0 on). ESTIMATED.
+            hd = {**hd, **{k_: v_ for k_, v_ in dp_.items() if k_ != "enabled"}}
         rr = rng_for(("hedge_lump", *seed))
         lm = hd.get("lump_m", [2.4, 1.2])
         w_ = verdure.wander(s, rr, float(lm[0]), 1.0) + 0.5 * verdure.wander(s, rr, float(lm[1]), 1.0)
@@ -4984,6 +4994,7 @@ class Scenery:
             fl_ = self.flavour(int(qa[1]))
         seed_ = (round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))
         clipped = False
+        said_clipped = False                        # the film calls it clipped (kept when a tall one is loosened)
         tint_k = None
         if rural:
             # hand-built boundaries are never level: height wanders over 5-15 m (stable per wall), and the
@@ -5012,6 +5023,7 @@ class Scenery:
                     # 28,500 m left) swells, has gappy dips and shoots left to grow out; the rest lie between.
                     # SEEN: clipped or ragged, per row. ESTIMATED: the amplitudes.
                     clipped = tr["style"] == "c"
+                    said_clipped = clipped
                     cmax_ = (self.c.get("hedge_form") or {}).get("clipped_max_m") if (self.c.get("hedge_form") or {}).get("enabled") else None
                     if clipped and cmax_ is not None and h + base > float(cmax_):
                         # a tall "trimmed" hedge is cut on its face as far up as the flail reaches; above that it grows
@@ -5030,6 +5042,12 @@ class Scenery:
                         ragged_ = tr["style"] == "r"
                         hk += h * verdure.events(s_all, rr_, (12, 40) if ragged_ else (30, 90), (4, 8), -0.36 * short_)
                         hk += h * verdure.events(s_all, rr_, (14, 45) if ragged_ else (35, 110), (4, 7), 0.30 * short_)
+                    if not said_clipped:                # the film's word: a tall clipped hedge gets no crowns either
+                        bw_ = h * short_ * hedge_billow(s_all, seed_, tr["style"], self.c)
+                        hk = hk + bw_
+                        if bw_.any():
+                            self.stats["hedge_billow_m"] = self.stats.get("hedge_billow_m", 0) + int(s_all[-1])
+                            self.stats["hedge_billow_ptp_sum"] = self.stats.get("hedge_billow_ptp_sum", 0.0) + float(np.ptp(bw_)) * float(s_all[-1])
                     hk = np.maximum(hk, min(0.5, 0.6 * h))      # a low hedge (survey class "low") may stand under 0.5 m
                     # the leaf colour drifts along the hedge (hawthorn, blackthorn, bramble, fresh growth): a tint per
                     # point, 0.84 to 1.0 with a little yellow-blue drift. ESTIMATED.
@@ -5048,8 +5066,17 @@ class Scenery:
                     swell = 0.14 * np.sin(2 * np.pi * s_all / rr_.uniform(20, 40) + ph2[0]) + 0.08 * np.sin(2 * np.pi * s_all / rr_.uniform(7, 11) + ph2[1])
                     hk = np.maximum(hk * (1 + hv * swell), 0.5)
             if ends is not None:
-                hk = hk * (0.30 + 0.70 * ends)
-                nrm = nrm * (0.45 + 0.55 * ends)[:, None]
+                ce_ = hedges_v2_part(self.c, "clipped_ends")
+                if mat == "hedge" and (clipped or said_clipped) and ce_ is not None:
+                    # hedges v2 (T-014): a hedge the film calls clipped (also one over clipped_max_m, loosened on top) ends
+                    # in a cut face, as the films show at drives and gates (2023
+                    # onboard 18.0 s, 200 m R; 128.5 s, 5,150 m L), not a 1.4 m ramp to 30 % of its height (render of
+                    # 0.36.0 at 200 m R: a loaf with a long sloping end). ESTIMATED: the end's height and width shares.
+                    hk = hk * (float(ce_.get("height", 0.88)) + (1.0 - float(ce_.get("height", 0.88))) * ends)
+                    nrm = nrm * (float(ce_.get("width", 0.8)) + (1.0 - float(ce_.get("width", 0.8))) * ends)[:, None]
+                else:
+                    hk = hk * (0.30 + 0.70 * ends)
+                    nrm = nrm * (0.45 + 0.55 * ends)[:, None]
                 L, R = d + nrm, d - nrm
             lean = {"bank": 0.25, "stone_wall": 0.85, "hedge": 0.8 if not clipped else 0.9, "rock": 0.35}[mat]
             Lt, Rt = d + nrm * lean, d - nrm * lean
@@ -5356,13 +5383,15 @@ class Scenery:
                 if crown_h is not None:
                     vC = vT + np.linalg.norm(np.c_[crown_xy, z + hk + crown_h] - t3, axis=1)
                 hv_[sg_] = (vM, vS, vT, vC, np.linalg.norm(t3 - e3, axis=1))
-        lumps_ = self._hedge_lumps(s_all, seed_, clipped, tr["style"]) if (shaggy and veg) else None
+        lumps_ = self._hedge_lumps(s_all, seed_, clipped, "c" if said_clipped else tr["style"]) if (shaggy and veg) else None
         if lumps_ is not None:
             # hedge_depth: hollows pushed in at the bulge and shoulder (toward the centre line, never out), and each
             # corner's vertex colour by its row (foot, bulge, shoulder, top edge, crown) and the lump it is in
             hol_, mas_, hd_ = lumps_
             un_h = nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
             ins_ = float(hd_.get("inset_m", 0.18)) * hol_
+            if "inset_max_share" in hd_:            # hedges v2: never deeper than this share of the half-width
+                ins_ = np.minimum(ins_, float(hd_["inset_max_share"]) * np.linalg.norm(nrm, axis=1))
             Lm, Rm = Lm - un_h * ins_[:, None], Rm + un_h * ins_[:, None]
             if Ls is not None:
                 Ls, Rs = Ls - un_h * (0.7 * ins_)[:, None], Rs + un_h * (0.7 * ins_)[:, None]
@@ -5489,7 +5518,8 @@ class Scenery:
             m.mark_near = True
             try:
                 if near_h:
-                    self._near_hedge(m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed_, tr, P, surface, base)
+                    self._near_hedge(m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed_,
+                                     {**tr, "style": "c"} if said_clipped and not clipped else tr, P, surface, base)
                 else:
                     sod_ = sod0 if cope_ == "sod" else None
                     if sod_ is not None:
@@ -9250,6 +9280,44 @@ WALL_V2 = {"enabled": True,
                     "top_tint": [0.82, 0.92, 0.72]},
            "village": {"enabled": True, "copings": {"wall_house": "flat", "wall_white": "cap", "wall_brick": "flat"}},
            "pier_caps": {"enabled": True}}
+
+
+def hedges_v2_part(c, part):
+    """The part's settings of scenery.hedges_v2 (T-014, 18 Dec 2026; docs/hedges.md) when the block and the part are on,
+    else None."""
+    hv = c.get("hedges_v2") or {}
+    if not hv.get("enabled", False):
+        return None
+    p_ = hv.get(part)
+    if not isinstance(p_, dict) or not p_.get("enabled", True):
+        return None
+    return p_
+
+
+def hedge_billow(s_all, seed, style, c):
+    """Hedges v2 billow (T-014): the top of an uncut hedge as a row of bush crowns, not one smooth line. Crowns stand
+    crown_m apart (each as wide as its spacing), each rising a random 0.4-1.0 of amp x the hedge's height; the row's
+    mean is taken off, so the hedge's mean height (the film class) stays. A share of the height to add along s_all
+    (zeros when the part is off). SEEN (2023 onboard 387.4 s Handley's 18,470 m R, 2022 car film 1092.5 s; 2023 90.6 s,
+    3,150 m both sides; 660.1 s Kerrowmoar): tops of hawthorn and hazel crowns 2-6 m wide, 0.3-0.8 m proud of the
+    dips between them. The 0.36 top (wanders over 9-18 m and 3-5.5 m, rare dips and bursts) read as one smooth line
+    at 20-100 m. ESTIMATED: the sizes. Its own random numbers, so nothing else moves."""
+    p_ = hedges_v2_part(c, "billow")
+    s_all = np.asarray(s_all, float)
+    if p_ is None or len(s_all) < 3 or s_all[-1] < float(p_.get("min_len_m", 8.0)):
+        return np.zeros(len(s_all))
+    amp = float((p_.get("amp") or {}).get(style, (p_.get("amp") or {}).get("-", 0.13)))
+    lo, hi = (float(v_) for v_ in p_.get("crown_m", [2.5, 5.5]))
+    rr = rng_for(("hedge_billow", *seed))
+    b = np.zeros(len(s_all))
+    at = rr.uniform(0.0, hi)
+    while at < s_all[-1] + hi:
+        sp = rr.uniform(lo, hi)
+        a_ = rr.uniform(0.4, 1.0)
+        x = np.clip(np.abs(s_all - at) / (0.6 * sp), 0.0, 1.0)
+        b = np.maximum(b, a_ * np.sqrt(1.0 - x * x))
+        at += sp
+    return amp * (b - float(b.mean()))
 
 
 def wall_v2(c):

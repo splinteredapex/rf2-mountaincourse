@@ -1832,6 +1832,27 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # size and level. enabled: false = as 0.35.
   hedge_depth: {enabled: true, lump_m: [2.4, 1.2], inset_m: 0.18, hollow_dark: 0.30, lit: 0.08,
                 rows: [0.82, 1.0, 1.05, 1.03], crown: 1.08, clipped_k: 0.4, ragged_k: 1.2}
+  # Hedges v2 (T-014, 18 Dec 2026; docs/hedges.md). Renders of 0.36.0 at ten places beside the 2023 onboard and the 2022
+  # car film: uncut hedges read as one planed face with a smooth top line (5,150 m R, 18,470 m R, 32,600 m L), and clipped
+  # hedges ended in a long ramp (200 m R: a loaf). Every part is vertex positions or colour on the faces already drawn:
+  # no new face, no alpha. Each part draws its own random numbers, so nothing else moves.
+  # - billow: the top of an uncut hedge (not clipped) as a row of bush crowns crown_m apart, each up to amp x the
+  #   hedge's height proud of the dips (by the film's style: r ragged/overgrown/tall, - the rest); the mean height
+  #   stays the class height. Runs shorter than min_len_m keep their top. SEEN: Handley's 18,470 m R (2023 387.4 s,
+  #   2022 car 1092.5 s), 3,150 m (2023 90.6 s), Kerrowmoar 32,600 m (660.1 s). ESTIMATED: the sizes.
+  # - depth: an uncut hedge's lumps (hedge_depth) larger, deeper and with more light and shade (these keys replace
+  #   hedge_depth's); inset never more than inset_max_share of the half-width. The shading is vertex colour (seen in
+  #   the game only if 0.37.0's AlbedoMultiply works); the inset is geometry. ESTIMATED.
+  # - clipped_ends: a hedge the film calls clipped (a tall one loosened on top too) ends at height x its height and
+  #   width x its width (a cut face), not in a 1.4 m ramp to 30 % (SEEN 2023 18.0 s 200 m R, 128.5 s 5,150 m L).
+  #   Width stays 1.0: a narrowing end tilts the face away from the sun and shows as a dark facet (render 200 m R with
+  #   0.8). ESTIMATED.
+  # enabled: false (the block or a part) = as 0.37.0.
+  hedges_v2:
+    enabled: true
+    billow: {enabled: true, amp: {r: 0.36, "-": 0.26}, crown_m: [2.5, 5.5], min_len_m: 8.0}
+    depth: {enabled: true, inset_m: 0.5, inset_max_share: 0.5, lump_m: [4.6, 2.3], hollow_dark: 0.42, lit: 0.14}
+    clipped_ends: {enabled: true, height: 0.92, width: 1.0}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over

@@ -1,0 +1,115 @@
+# Hedges and shrubbery: what the course has, what was wrong, how they are drawn
+
+18 Dec 2026 (T-014). Chris, after driving 0.36.0: "Trackside trees, hedges, bushes, foliage etc need an upgrade (like we
+did for stone walls)." Trees were done first (`trees.md`); hedges are the most common edge on the lap (about 45 km with
+hedge banks). Code: `pipeline/scenery.py` (`_wall`, `_hedge_lumps`, `hedge_billow`, `hedges_v2_part`),
+`pipeline/hedgeart.py` (`mass_light`), `pipeline/texgen.py` (`hedge_mass`). Switches: `scenery.hedges_v2`
+(`config/course.yaml`) and `texture_budget.items.hedge_face_v3` (`config/materials.yaml`), both on.
+Older hedge work this builds on: `scenery.md` "Near-field hedgerow foliage", "Manx banks in place of hedge shells",
+"Clipped hedges stay clipped", "Edge faces v2", "Bank faces 0.36" (hedge_depth).
+
+## What was wrong (0.36.0, written before any change)
+
+Renders of the 0.36.0 lap backup (`tools/render_offline.py out/backup/build_lap_v0.36.0 <station> --triple`) beside the
+2023 onboard and the 2022 car film at the same stations (`tools/film_survey.py frame ... --grab`), ten places chosen
+from the survey (`data/roadside_survey.csv`) to cover the kinds of hedge. Sheets: `work/hedges_t014/look_<station>.jpg`
+(private, not in git).
+
+| Station | Place, kind (survey row) | Film (SEEN) | 0.36.0 render |
+| --- | --- | --- | --- |
+| 200 R | Glencrutchery Rd, clipped privet at the pavement (205-258 R, 2023 18.1 s) | dense dark hedge, level top, lumpy face, square end at the drive | a 2.6 m "loaf": the end a 1.4 m ramp down to 30 % of the height; face an even yellow-olive speckle |
+| 3,150 | 2nd Milestone, hawthorn and bramble hedgerow, trees (3,032-3,397, 90.6 s) | continuous tall hedges, lit masses over dark hollows, crowns of hawthorn and hazel on top | short separate lumps with smooth rounded tops and tapered ends; even lime face |
+| 5,150 | Ballahutchin, clipped hedge on bank L, overgrown shrubs R (5,115-5,303 L, 128.5 s) | L: long clipped hedge, lumpy face, slightly billowing top; R: loose, deep, sunlit growth with blossom and dark gaps | L: a planed flat wall; R: one flat vertical lime face with sprigs stuck on |
+| 16,680 | Cronk y Voddy, grass and hedge on low bank (16,676-16,768 L, 356.5 s) | long-grass banks, continuous | low bank with separate bright plant cards spaced along it |
+| 18,470 | Handley's, tall hawthorn on verge R (18,480-18,561 L; 387.4 s; car 1092.5 s) | 2.5-3 m hawthorn, top a row of bush crowns 2-6 m wide against the sky | a long even hedge with a smooth top line |
+| 19,230 | Barregarrow, tall hedge on bank with fuchsia and ash (19,234-19,347 L, 402.3 s) | dense hedge and trees L, tall grass and gorse bank R | L: a lime blob beside a wall; R: dark hedge body with spaced cards |
+| 22,590 | Kirk Michael, garden shrubs (22,605-22,639 R, 471.4 s) | rounded garden shrubs, low clipped hedges, flowering escallonia | low dark hedge pieces and flat cards |
+| 32,600 | Kerrowmoar, overgrown hedge with trees (32,596-32,751 L, 660.1 s) | deep dark masses with sun patches, ragged top | right kinds and heights; face one plane, top a smooth slope, lit face lime |
+| 34,450 | Ginger Hall, tall dense hawthorn and ivy hedge bank (34,430-34,606 R, 696.6 s) | tall continuous dark hedge into trees | low flat hedge top, plant cards on its face |
+| 56,300 | Brandish, overgrown hedge bank with bracken and gorse (56,245-56,599 R, 1162.7 s) | a continuous mass of long grass, bracken and gorse | separate large plant cards (stickers) over a pale grass band; a green mound L |
+
+The faults, worst first:
+
+1. **The face of an uncut hedge is one plane of even light** (3,150, 5,150 R, 32,600, 34,450). Measured on the sunlit
+   faces (sRGB luminance p10/p50/p90): 2023 onboard 54/93/124 at 5,150 R and 33/87/152 at 3,150 R; render 58/73/95 and
+   43/62/92. The mean colour is not the fault (the film's sunlit hedges are as yellow-green, hue 61-65, as the renders,
+   76-79). The fault is where the light and shade sit: the face map (`leafart.hedge_mass`) varies at the leaf scale
+   (2-8 cm), which the mips average away beyond about 10 m; its 4 m tile measured p90-p10 = 39 of 255 at 12.5 cm a texel.
+   The geometry's own lumps (`hedge_depth`, 2.4 and 1.2 m, 0.18 m in) fall between the 2 m points a survey hedge is
+   drawn on, so they do not show either.
+2. **The top of an uncut hedge is a smooth line** (3,150, 18,470, 32,600, 34,450): the top wanders over 9-18 m and
+   3-5.5 m with rare dips and bursts; the films show a row of bush crowns 2-6 m wide, 0.3-0.8 m proud of the dips.
+3. **Clipped hedges end in a ramp** (200 R): every hedge end tapers over 1.4 m to 30 % of its height and 45 % of its
+   width, so a clipped garden hedge reads as a loaf. The films show a cut face at drives and gates.
+4. **Plants as stickers on banks and Manx hedge banks** (16,680, 56,300, 19,230 R, 34,450 R): bracken, gorse, grass and
+   foxglove cards stand singly, spaced along the bank, large and bright; the films show a continuous mass. NOT DONE in
+   this pass (see "What is left").
+5. **Heights**: some tall farm hedges are drawn lower than the films (Handley's 18,470 R, 2.5-3 m in the car film), set
+   by `manx_banks.classes` (high 1.8 m) from the 13 Dec capture review. NOT CHANGED: needs a per-run height read
+   (`data/edge_heights_film.csv`), not a class change.
+6. **Garden shrubbery** (22,590): no rounded garden shrubs, flowering escallonia or fuchsia. NOT DONE.
+
+What is right and stays: the kinds of edge per run and side (the survey), clipped against uncut, hedge against hedge
+bank, the colour of the face on average, the near-field plants on uncut hedges at close range (Handley's), the trees.
+
+## What changed (T-014, on in the next build)
+
+Faults 1 to 3, by rule over the whole lap, on the faces already drawn: vertex positions, vertex colour and the face
+map. No new face, no new object, no alpha (the `hedge_edge` fringe follows the top it is drawn on, same size).
+
+| Part | Switch | What it does | SEEN / ESTIMATED |
+| --- | --- | --- | --- |
+| Billowing tops | `scenery.hedges_v2.billow` | The top of every uncut hedge (survey style not `c`) is a row of bush crowns 2.5-5.5 m apart, each up to 0.36 (ragged, overgrown, tall) or 0.26 (the rest) of the hedge's height proud of the dips; the mean stays the class height. Runs under 8 m keep their top. At Handley's the tops now move 0.37-0.63 m, mean crown-to-dip 0.49 m over 1,095 m of hedge in the section | SEEN Handley's 18,470 R, 3,150, Kerrowmoar 32,600. Sizes ESTIMATED |
+| Deeper lumps | `scenery.hedges_v2.depth` | `hedge_depth`'s lumps on uncut hedges (survey style not `c`) 4.6 and 2.3 m apart (from 2.4 and 1.2: the old ones fell between the 2 m points a survey hedge is drawn on), pushed in up to 0.5 m (never more than half the half-width, never out toward the road), hollows darker (0.42) and masses lighter (0.14). Clipped hedges, tall ones too, keep `hedge_depth` | ESTIMATED |
+| Square clipped ends | `scenery.hedges_v2.clipped_ends` | A hedge the film calls clipped (also a tall one the rules loosen on top) ends at 92 % of its height and its full width (a narrowing end showed as a dark facet), not in a 1.4 m ramp to 30 % | SEEN 200 R (2023 18.0 s), 5,150 L (128.5 s). ESTIMATED |
+| Face light in masses | `texture_budget.items.hedge_face_v3` (`config/materials.yaml`) | `hedgeart.mass_light`: masses 0.45-1.8 m across lit from above, undersides and deep hollows darker, over the same leaves. The map's light and shade at 12.5 cm a texel (what the game shows at 10-20 m) p90-p10 39 -> 48 of 255; at 3 cm 51 -> 65. Same sizes, +0 MB | Film p10/50/90 above. Every level ESTIMATED |
+
+Switching off: `hedges_v2.enabled: false` (or one part's `enabled: false`) draws the hedges of 0.37.0;
+`hedge_face_v3: {on: false}` gives the 0.37.0 maps.
+
+**What depends on vertex colour** (0.37.0 writes AlbedoMultiply, not yet seen to work in the game): only the darker
+hollows and lighter masses of `depth` (`hollow_dark`, `lit`). The billow, the inset of the lumps, the square ends and
+the face map are geometry and texture and show either way.
+
+## Checks
+
+- Sections (test configs, not committed) at the ten places and the six worst views of `performance.md`, each built
+  with the switches off and on, measured with `tools/alpha_cost.py` (bands 5, 30, 80, 200 m) and `tools/view_budget.py`
+  (step 25 m). Sheets of film | 0.37.0 rules off | on: `work/hedges_t014/sheets/s_<station>.jpg` (private).
+- Measured, switches off -> on (alpha: share of the screen covered by alpha-tested faces at the station, 180 degrees;
+  triangles: drawn in that view; worst view of the section by `view_budget`). Objects unchanged in every section.
+
+  | Station | Alpha % | View triangles | Hedge triangles | Section's worst view |
+  | --- | --- | --- | --- | --- |
+  | 2,250 Braddan | 13.340 -> 13.340 | 135,784 -> 135,784 | 2,388 -> 2,388 | 287,280 -> 287,280 |
+  | 12,900 Ballig | 17.056 -> 17.057 | 158,756 -> 158,756 | 5,504 -> 5,504 | 256,962 -> 256,962 |
+  | 13,850 Laurel Bank | 10.965 -> 10.963 | 174,292 -> 174,292 | 6,504 -> 6,504 | 300,861 -> 300,861 |
+  | 32,850 Kerrowmoar | 15.497 -> 15.496 | 135,888 -> 135,884 | 4,228 -> 4,228 | 371,755 -> 371,751 |
+  | 39,600 Ramsey Hairpin | 12.937 -> 12.934 | 106,450 -> 106,450 | 2,672 -> 2,672 | 270,822 -> 270,822 |
+  | 59,850 Governor's | 21.309 -> 21.314 | 239,644 -> 239,640 | 17,864 -> 17,864 | 398,549 -> 398,545 |
+
+  At the ten places alpha moves by -0.009 to +0.003 points, triangles by 0 to -6. The rises (Governor's +0.005 points,
+  0.02 %; Ballig +0.001) are the `hedge_edge` fringe riding a crowned top against the sky; no face was added.
+- `tests/test_hedges_v2.py`: switches on, each part off, the billow keeps the mean height and is repeatable, the depth
+  only on uncut hedges, `mass_light` spreads the coarse light and keeps the mean colour, `hedge_mass` without masses
+  unchanged.
+- The darkest texels of the face (p5 of the map's luminance over its mean) go 0.50 (v2) -> 0.37 (v3); the face before
+  `hedge_face_v2` (the reference of `test_edge_faces`'s black-hollows test) had
+  0.37. Within the films' sunlit range (p10 0.35-0.58 of the mean), but watch for black holes in the game.
+
+## What is left (worst first)
+
+1. **Plants as stickers on banks** (fault 4: 16,680, 56,300, 19,230 R, 34,450 R): the bank plants (`veg_shrubs`,
+   `NearTufts`) are single large cards; the films show a continuous mass of grass, bracken and gorse. The fix is a bank
+   top drawn as a continuous low mass (geometry on the bank's own top faces) with fewer, smaller cards, which must
+   lower, not raise, the alpha at Kerrowmoar (32,850 m, 15.5 % of the screen) and Governor's (59,850 m). Not started.
+2. **Heights of tall farm hedges** (fault 5): read per run from the films into `data/edge_heights_film.csv`
+   (Handley's 18,470 R about 2.5-3 m in the 2022 car film), not a change to `manx_banks.classes`.
+3. **Garden shrubbery** (fault 6: 22,590 Kirk Michael, Union Mills, Ballaugh): rounded shrubs, escallonia, fuchsia.
+4. **Uncut hedge ends** still taper over 1.4 m (right for a hedge growing out; the films sometimes show a cut end at
+   a gate on an uncut farm hedge too).
+5. **In the game**: the face's masses and the billowing tops are geometry and texture; check them at 10-40 m on the
+   first drive. The hollow shading needs vertex colour (see above).
+
+Trees (`trees.md`) were not touched. Nothing wrong with them was found at these ten places beyond what `trees.md`
+already lists.
