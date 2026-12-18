@@ -315,3 +315,140 @@ def test_data_file_islands_and_walls_have_reasons():
     discs = [i for n in ("Quarterbridge (Peel Road)", "Quarterbridge (New Castletown Road)")
              for i in qb[n]["islands"] if i["kind"] == "mini"]
     assert len(discs) == 2
+
+
+# ---------------------------------------------------------------------- Signpost Corner (T-036)
+def test_furniture_beside_an_arm_and_its_switch():
+    furn = [{"at": "arm", "arm": "west", "s_m": 20.0, "side": "L", "kind": "lamp", "why": "test"},
+            {"at": "arm", "arm": "west", "s_m": 15.0, "side": "R", "out_m": 1.0, "kind": "grit_bin", "why": "test"},
+            {"at": "course", "station_m": 210, "side": "L", "kind": "litter_bin", "why": "test"},
+            {"at": "arm", "arm": "west", "s_m": 15.0, "side": "R", "kind": "piano", "why": "not a kind: skipped"}]
+    j = gw_junction(furniture=furn)
+    spots = j.furniture_spots()
+    assert len(spots) == 3
+    lamp, pos, road = spots[0]
+    assert pos[1] < N0 - 3.5                       # walking out west, L is south of the arm
+    assert road[1] > 0.9                           # the lamp's arm reaches back over the road (north)
+    _, pos_c, road_c = spots[2]
+    assert pos_c[0] < E0 - 3.5 and road_c[0] > 0.9  # beside the course on its left (west), facing it
+    st = j.build(_Sc(), _Lay(), lambda e, n: np.full(len(np.atleast_1d(e)), 50.0), lambda e, n, z: (e, n, z), "RoadPaint")
+    assert st["furniture"] == 3
+    st = j.build(_Sc(), _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint", furniture=False)
+    assert st["furniture"] == 0
+
+
+def test_mouth_rows_and_side_boundaries_opt_in():
+    d = np.array([[E0 - 3.5, N0], [E0 - 60, N0]])
+    j = gw_junction()
+    assert not j.owns_mouth(d) and j.rule_boundaries(d)           # the default: as before T-036
+    j = gw_junction(mouth_rows="layout", side_boundaries="none")
+    assert j.owns_mouth(d) and not j.rule_boundaries(d)
+    far = np.array([[E0 - 3.5, N0 + 120], [E0 - 60, N0 + 120]])   # a road the layout does not replace
+    assert not j.owns_mouth(far) and j.rule_boundaries(far)
+    lays = jl.Layouts([j, gw_junction()], {})
+    sc = type("S", (), {})()
+    sc.pe, sc.pn, sc.le, sc.ln, sc.half = course()[:5]
+    assert lays.owns_mouth(d) and not lays.rule_boundaries(d)
+    assert (lays.contact_rows(sc, own_mouth_only=True) <= lays.contact_rows(sc)).all()
+    assert not jl.Layouts([gw_junction()], {}).contact_rows(sc, own_mouth_only=True).any()
+
+
+def test_signpost_layout_data():
+    cfg = yaml.safe_load((ROOT / "config" / "course.yaml").read_text(encoding="utf-8"))
+    sw = cfg["scenery"]["junction_layouts"]
+    assert sw.get("furniture", True) is True and cfg["scenery"].get("junction_signs") is True
+    data = yaml.safe_load((ROOT / sw["file"]).read_text(encoding="utf-8"))
+    sp = {j["name"]: j for j in data["junctions"]}["Signpost Corner"]
+    assert sp["type"] == "mini_roundabout" and sp["mouth_rows"] == "layout" and sp["side_boundaries"] == "none"
+    (a39,) = sp["arms"]
+    assert a39["give_way_m"] < a39["centre_from_m"] and a39["notes"]
+    isl = {i["name"]: i for i in sp["islands"]}
+    assert str(isl["approach splitter island (lifted for racing)"].get("race_day")) == "removed"  # SEEN gone in 2023
+    assert str(isl["A39 splitter island"].get("race_day", "kept")) == "kept"
+    assert isl["Signpost disc"]["station_m"] == 58905 and isl["Signpost disc"]["offset_m"] == 0.0  # the 0.36.0 paint
+    for f in sp["furniture"]:
+        assert f.get("why") and f["kind"] in jl.Junction.FURNITURE_KINDS
+    rows = (ROOT / "data" / "signs_manual.csv").read_text(encoding="utf-8").splitlines()
+    assert any(r.startswith("58893,L,F,mini_roundabout") and r.endswith("junction_signs") for r in rows)
+
+
+# ---------------------------------------------------------------------- the square's lamp and bollards (T-035)
+def test_lamp_standard_on_its_island_and_chained_bollards():
+    isl = {"kind": "kerbed", "name": "lamp island", "top": "paving", "kerb_h_m": 0.15,
+           "polygon": ll([(-14.0, 8.0), (-8.0, 8.0), (-8.0, 14.0), (-14.0, 14.0)]), "why": "test"}
+    furn = [{"at": "point", "point": ll([(-11.0, 11.0)])[0], "kind": "lamp_standard", "why": "test"}]
+    runs = [{"name": "row", "line": ll([(-6.0, 20.0), (-6.0, 40.0)]), "spacing_m": 2.5, "chain": True, "why": "test"},
+            {"name": "plain", "line": ll([(-30.0, 20.0), (-30.0, 25.0)]), "spacing_m": 2.5, "why": "test"}]
+    j = gw_junction(islands=[isl], furniture=furn, bollard_runs=runs)
+    (it, pos, road), = j.furniture_spots()
+    assert pos[0] == pytest.approx(E0 - 11.0, abs=0.05) and road[0] > 0.9      # a map point; it faces the course
+    assert j._island_at(*pos) is not None and j._island_at(E0 - 6.0, N0 + 30.0) is None
+    lay = _Lay()
+    st = j.build(_Sc(), lay, None, lambda e, n, z: (e, n, z), "RoadPaint")
+    assert st["furniture"] == 1 and st["islands"] == 1
+    assert st["chained_bollards"] == 9 + 3 and st["chain_m"] == pytest.approx(20.0, abs=0.1)   # 20 m at 2.5 m; no chain on the plain row
+    assert isinstance(st["kerb_m"], int)
+    st = j.build(_Sc(), _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint", bollard_runs=False)
+    assert st["chained_bollards"] == 0 and st["chain_m"] == 0.0
+
+
+def test_a_layout_with_its_own_switch(tmp_path):
+    pe, pn, le, ln, half, zl, zr = course()
+    args = (pe, pn, le, ln, half, zl, zr, np.arange(len(pe), dtype=float), falling_ground)
+    (tmp_path / "jl.yaml").write_text(yaml.safe_dump({"junctions": [gw_spec(switch="test_square")]}), encoding="utf-8")
+    on = {"scenery": {"junction_layouts": {"enabled": True, "file": "jl.yaml"}}}
+    assert jl.for_build(on, tmp_path, *args) is not None                       # a switch not set: drawn
+    on["scenery"]["test_square"] = True
+    assert jl.for_build(on, tmp_path, *args) is not None
+    on["scenery"]["test_square"] = False
+    assert jl.for_build(on, tmp_path, *args) is None
+
+
+def test_parliament_square_layout_data():
+    cfg = yaml.safe_load((ROOT / "config" / "course.yaml").read_text(encoding="utf-8"))
+    sc = cfg["scenery"]
+    assert sc["parliament_square_layout"] is True and sc["junction_layouts"].get("bollard_runs", True) is True
+    data = yaml.safe_load((ROOT / sc["junction_layouts"]["file"]).read_text(encoding="utf-8"))
+    ps = {j["name"]: j for j in data["junctions"]}["Parliament Square"]
+    assert ps["switch"] == "parliament_square_layout" and ps["mouth_rows"] == "layout"
+    # race-day kit kept with the layout (Chris 15 Dec: barriers and padding stay; SEEN 2023 onboard)
+    assert sc["parliament_square_race_barriers"] is True and ps["race_day"]["switch"] == "parliament_square_race_barriers"
+    assert ps["race_day"]["keep_barriers"] and all(c_.get("why") for c_ in ps["race_day"]["covers"])
+    arms = {a["id"]: a for a in ps["arms"]}
+    bow, par = arms["bowring"], arms["parliament_st"]
+    (cr,) = bow["crossings"]
+    assert cr["s_m"] < bow["stop_m"] < cr["s_m"] + 3.5                         # the crossing's stop line is the junction's
+    assert "stop_m" not in par and "give_way_m" not in par                     # one-way away from the square
+    assert len(ps["signals"]) >= 6 and all(s.get("why") for s in ps["signals"])
+    for f in ps["furniture"]:
+        assert f.get("why") and f["kind"] in jl.Junction.FURNITURE_KINDS
+    assert ps["bollard_runs"] and all(r.get("why") and r.get("chain") for r in ps["bollard_runs"])
+    (isl,) = ps["islands"]
+    assert isl["kind"] == "kerbed" and str(isl.get("race_day", "kept")) == "kept"
+    # the landmark lamp gives way to the layout's own (it stood on the wrong side of the course)
+    lms = yaml.safe_load((ROOT / "config" / "landmarks.yaml").read_text(encoding="utf-8"))
+    lamp = [lm for lm in (lms.get("landmarks") or lms) if isinstance(lm, dict) and lm.get("name") == "Parliament Square lamp standard"]
+    assert lamp and lamp[0]["switch"] == "!parliament_square_layout"
+
+
+def test_race_day_kit_keeps_barriers_and_covers_behind_its_switch():
+    isl = {"kind": "kerbed", "name": "lamp island", "polygon": ll([(-14.0, 8.0), (-8.0, 8.0), (-8.0, 14.0), (-14.0, 14.0)]),
+           "why": "test"}
+    rd = {"switch": "test_race_kit", "keep_barriers": [{"side": "L", "from_m": 195, "to_m": 215}],
+          "covers": [{"around": ll([(-11.0, 11.0)])[0], "size_m": [3.0, 2.0], "why": "test"}]}
+    j = gw_junction(islands=[isl], race_day=rd)
+    st = np.arange(401, dtype=float)
+    keep = j.barrier_keep(st, {})
+    assert keep[195:216, 0].all() and not keep[:195, 0].any() and not keep[:, 1].any()
+    assert not j.barrier_keep(st, {"test_race_kit": False}).any()
+    assert (jl.Layouts([j], {}).barrier_keep(st, {}) == keep).all()
+
+    class _ScW(_ScWall):
+        c = {}
+    sc = _ScW()
+    out = j.build(sc, _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")
+    assert out["race_covers"] == 1 and sc.walls[-1][3] == "air_fence_blue" and sc.walls[-1][4] == "RaceDay"
+    sc = _ScW()
+    sc.c = {"test_race_kit": False}
+    assert j.build(sc, _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")["race_covers"] == 0
+    assert not gw_junction().barrier_keep(st, {}).any()                         # no race_day block: the mouth cuts, as before

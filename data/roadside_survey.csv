@@ -9156,6 +9156,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 58850,58850,L,furniture,street_lamp,high,1,car2022 stretch 4; tall lamp,high,video_car2022,3186.4,3186.4,
 58861,58895,L,edge,unclear,,,car2022 stretch 4; Signpost side road mouth,low,video_car2022,3187.1,3189.3,
 58861,58861,L,furniture,road_sign,,0,car2022 stretch 4; splitter island: red/black bollard + blue keep-left sign,high,video_car2022,3187.1,3187.1,
+58861,58940,L,building,bungalow,,5+,"white and cream rendered bungalows with brown tiled roofs on the rise left of the corner and along Hillberry Road (A39), set back in gardens (T-036 Signpost check, 18 Dec: SEEN car2022 3187.1-3189.3 s at 58,870 and 58,890, 2023 onboard 1209.4-1210.3 s; replaces the rule's barn at 58,891)",high,video_car2022,3187.1,3189.3,hand@58875
 58872,58930,R,edge,fence_timber,mid,3-5,"painted black-white kerb, narrow tarmac footway, grass verge, then a close-boarded brown timber fence about 1.5 m with trees behind; race-day yellow boards on it at 58,892-58,931 (13 Dec, Signpost check: SEEN 2023 film 1208.7-1210.8 s and 2025 film 999.8-1001.2 s; was drawn as the end of the garden wall with a crowd behind; nobody stands here, raceday_survey 58,813-59,219 R none)",high,video_2023,1208.7,1211.6,hand@58870
 58875,58875,L,opening,junction_road,,0,car2022 stretch 4; Signpost side road on the left,high,video_car2022,3188.0,3188.0,
 58875,58875,L,side_road,houses_both,,,car2022 stretch 4; bungalows and lawns; seen ~60 m,med,video_car2022,3188.0,3188.0,

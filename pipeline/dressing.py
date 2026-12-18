@@ -1879,6 +1879,11 @@ class Dressing:
                 "bales": (0.9, 0.5), "fence": (1.8, 0.06), "tape": (1.0, 0.05)}
         stats = {}
         jm_ = sc.junctions() if hasattr(sc, "junctions") else self.block
+        # T-035 (Parliament Square): runs a junction layout keeps across its mouth (race_day.keep_barriers, behind the
+        # layout's race_day switch, scenery.parliament_square_race_barriers); false = the mouth cuts them, as elsewhere
+        jl_keep_ = getattr(sc, "junction_layouts", None)
+        if jl_keep_ is not None:
+            jm_ = jm_ & ~jl_keep_.barrier_keep(st0, getattr(sc, "c", None))
         # merge_air_boards (0.20.0, Governor's Bridge dip): where one film types a padded air fence and the other
         # printed boards on the same side and 10 m cells, it is one thing: the blue padded barrier with the sponsor's
         # print (2023 film 1243.3-1246.7 s "blue boards, white lettering (Arai)"; 2025 film "blue with white oval

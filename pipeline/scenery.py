@@ -1209,7 +1209,11 @@ class Scenery:
                                 self.stats["junction_fixes_trimmed"] = self.stats.get("junction_fixes_trimmed", 0) + 1
                                 rows = rows[keep_]
                                 span = max(1, len(rows) // 2)
-                        self.junc[rows, col] = True
+                        jl0_ = getattr(self, "junction_layouts", None)
+                        if jl0_ is None or not jl0_.owns_mouth(d):
+                            self.junc[rows, col] = True
+                        # (T-036: a layout with mouth_rows: layout takes its mouth from its own pad, contact_rows below;
+                        # the map piece's rule bellmouth would pave the corridor's verge beyond its corners)
                         self._mouths = getattr(self, "_mouths", [])
                         self._mouths.append((cls, int(i[k]), col, span))
                         met = True
@@ -1222,6 +1226,8 @@ class Scenery:
                         self._side_pieces.append((cls, d, ed))
         jl_ = getattr(self, "junction_layouts", None)
         if jl_ is not None:                        # T-009: a junction layout's own mouth (data/junction_layouts.yaml)
+            # T-036: rows that only a `mouth_rows: layout` pad opens; face_material paves them only where the pad lies
+            self.junc_layout_only = jl_.contact_rows(self, own_mouth_only=True) & ~self.junc
             self.junc |= jl_.contact_rows(self)
         self._junc_done = True
         self.junction_list.sort(key=lambda j: j["station_m"])
@@ -1319,8 +1325,16 @@ class Scenery:
         mats = np.where(has & (hi <= kerb + 1e-6), "kerb", mats)
         mats = np.where(has & (lo >= kerb - 1e-6) & (hi <= self.c["pavement_width_m"] + 1e-6), "pavement", mats)
         if hasattr(self, "junc"):          # junction mouths: tarmac from the road edge to the end of the bellmouth
-            mats = np.where(self.junc[rows, 0 if side_left else 1] & (hi <= self.c["mouth_depth_m"] + 1e-6),
-                            self.junction_material(0.0), mats)
+            jm_ = self.junc[rows, 0 if side_left else 1] & (hi <= self.c["mouth_depth_m"] + 1e-6)
+            lo_only = getattr(self, "junc_layout_only", None)
+            if lo_only is not None:
+                # T-036: on rows only a `mouth_rows: layout` pad opens (Signpost), tarmac only where the pad lies, so the
+                # grass comes up to its corners' kerb lines instead of a paved block out to mouth_depth_m
+                sel_ = np.flatnonzero(jm_ & lo_only[rows, 0 if side_left else 1])
+                if len(sel_):
+                    on_ = self.junction_layouts.covers(np.asarray(e)[sel_], np.asarray(n)[sel_], 0.3)
+                    jm_[sel_[~on_]] = False
+            mats = np.where(jm_, self.junction_material(0.0), mats)
         return mats
 
     def junction_material(self, past_m):
@@ -9143,6 +9157,8 @@ class Scenery:
             n += 1
             if not self.c.get("side_road_boundaries", True) or cls == "track" and len(d) < 8:
                 continue
+            if jl_ is not None and not jl_.rule_boundaries(d):
+                continue                                     # T-036: the layout says what lines its arms (walls, none)
             i, _, _ = surface.station_offset(d[:, 0], d[:, 1])
             i0 = int(i[int(np.argmin(np.abs(ed)))])
             fl = self.flavour(i0)
