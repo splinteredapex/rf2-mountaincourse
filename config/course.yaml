@@ -2469,6 +2469,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       garden_wall_low: [0.6, 0.9, 1.2]
       bridge_parapet:  [0.7, 1.1, 1.4]
   tree_shadow_m: 60            # invisible shadow hulls for trees this close to the centreline (TreeShadow, v16a); 0 = none
+  # tree_shade_sheet (T-038, 0.40.0; Chris 17 and 18 Dec: "Trees are flashing", "Shade on trees still flickering"). Each
+  # crown's invisible shadow caster was a closed blob round the crown, so the crown's own leaf cards passed through it:
+  # shaded inside it, lit outside, split along straight lines that shimmer as the game's shadow map moves (SEEN offline at
+  # 13,850 m: straight dark wedges on the crowns; ESTIMATED that this is the flicker he sees, not yet tried in the game).
+  # Now two flat sheets below_m under the crown's base, gap_m apart, with the same outline from above: the road is shaded
+  # as before and a crown no longer shades its own cards. enabled: false = the 0.39.1 blobs.
+  tree_shade_sheet: {enabled: true, below_m: 0.25, gap_m: 0.25}
   # Near-road trees (14 Dec; review-v0.20.0, capture review 0.19.2 WP8: crown card planes, flat-slab trunks, lime and
   # regular crowns, no dappled shade). A tree within within_m of the road edge (scenery._tree, trees.crown_cards):
   # - trunk_sides: a round trunk (was 5 sides; smooth-shaded), with a mid ring (taper and bend in two steps), carried
