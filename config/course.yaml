@@ -1453,7 +1453,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # plant faces (hedge, shrub, tuft and moor cards) standing in front of or through a race board, barrier or air fence
   # face, more than rise_m above its foot, are removed. Trees are left (a cut trunk would float). ESTIMATED margins.
   # enabled false = as 0.36.0.
-  keep_barriers_clear: {enabled: true, rise_m: 0.3, ahead_m: 0.05}
+  # solid (T-014, review-v0.37.0 section 6): only cards (veg_*, hedge_edge, tufts) are cut; a closed surface (hedge
+  # mass, bank, grass_verge, moor_bank) is bent back behind the board's face instead, as a cut face in it was a hole
+  # (SEEN in the 0.37.0 lap's barrier_cleared.csv: hedge at 933, 1,056, 9,364-9,419, 15,445, 15,856 m; bank and verge
+  # 57,320-57,327; moor_bank 55,364). What moved: build/<section>/barrier_setback.csv. solid: cut = as 0.37.0.
+  keep_barriers_clear: {enabled: true, rise_m: 0.3, ahead_m: 0.05, solid: setback}
   # Braddan Bridge railings (14 Dec, docs/reviews/landmarks-top20.md item 13). SEEN 2023 onboard 74.7 s (s_02600):
   # on the left of the approach to the roundabout, white railings of close upright bars (a top and a bottom rail, bars
   # standing proud of the top) on a low wall, where the build drew posts and two rails (read as timber post-and-rail);
@@ -1853,6 +1857,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     billow: {enabled: true, amp: {r: 0.36, "-": 0.26}, crown_m: [2.5, 5.5], min_len_m: 8.0}
     depth: {enabled: true, inset_m: 0.5, inset_max_share: 0.5, lump_m: [4.6, 2.3], hollow_dark: 0.42, lit: 0.14}
     clipped_ends: {enabled: true, height: 0.92, width: 1.0}
+    # - tint (review-v0.37.0 5.3 item 3, vertex colour now on in the game): the hedge's vertex colour read olive with a
+    #   bright yellow mottle (render 16,854 m L, vc_16854.png) where the 2023 film (359.3 s) shows a greener bank. The
+    #   Manx-bank leaf tint (manx_banks.leaf_tint 0.9/0.84/0.78, red over green 1.07, set while vertex colour was unseen)
+    #   is replaced by leaf_tint (same brightness, red under green), and the leaf drift's yellow end capped at warm_max
+    #   (was 0.05 on one side). Vertex colour only. ESTIMATED; the offline renderer adds about x1.5 saturation.
+    tint: {enabled: true, leaf_tint: [0.84, 0.86, 0.80], warm_max: 0.02}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over

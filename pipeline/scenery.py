@@ -5067,6 +5067,12 @@ class Scenery:
                     # point, 0.84 to 1.0 with a little yellow-blue drift. ESTIMATED.
                     tv = 0.92 + verdure.wander(s_all, rr_, rr_.uniform(12, 30), 0.08)
                     tq = verdure.wander(s_all, rr_, rr_.uniform(15, 40), 0.05)
+                    tn2_ = hedges_v2_part(self.c, "tint")
+                    if tn2_ is not None:
+                        # hedges v2 tint (review-v0.37.0 5.3 item 3): with vertex colour seen in the game the hedges
+                        # read olive with a yellow mottle (16,854 m L against the 2023 film, 359.3 s: greener). The
+                        # drift's warm (yellow) end capped at warm_max; its blue end kept.
+                        tq = np.minimum(tq, float(tn2_.get("warm_max", 0.02)))
                     tint_k = np.clip(np.c_[tv * (1 + tq), tv, tv * (1 - tq)], 0.0, 1.0)
                     if getattr(self, "_ivy_face", False):
                         # an ivy face (scenery.ivy_face): darker, bluer leaves than hawthorn. ESTIMATED tint
@@ -5074,7 +5080,10 @@ class Scenery:
                     if getattr(self, "_manx_wall", False):
                         # Manx banks (capture review 0.19.2 WP1 fix 4): the hedges read lime against the films' olive;
                         # darker and less yellow-green (green and blue down more than red). ESTIMATED factors.
-                        tint_k = np.clip(tint_k * np.array((self.c.get("manx_banks") or {}).get("leaf_tint", [0.9, 0.84, 0.78]), float), 0.0, 1.0)
+                        lt_ = (self.c.get("manx_banks") or {}).get("leaf_tint", [0.9, 0.84, 0.78])
+                        if tn2_ is not None and tn2_.get("leaf_tint") is not None:
+                            lt_ = tn2_["leaf_tint"]            # hedges v2: as dark, less yellow (see config)
+                        tint_k = np.clip(tint_k * np.array(lt_, float), 0.0, 1.0)
                 else:
                     ph2 = rr_.uniform(0, 2 * np.pi, 2)
                     swell = 0.14 * np.sin(2 * np.pi * s_all / rr_.uniform(20, 40) + ph2[0]) + 0.08 * np.sin(2 * np.pi * s_all / rr_.uniform(7, 11) + ph2[1])
@@ -9577,9 +9586,13 @@ BARRIER_MATS = re.compile(r"^(ad(_\d+)?|ad_banner_print|af_banner_print|board_\w
 # trees are not cut: a trunk without its lower faces would float (tools/barrier_clear_check.py still reports them)
 PLANT_KINDS = ("NearTufts", "Tufts", "Shrubs", "Hedges", "MoorCover", "MoorMid", "MoorTall", "MoorFringe")
 PLANT_WALLS = re.compile(r"bank|grass|hedge|verge|veg|ivy|fern")
+# cards (open, alpha-tested planes): a face cut from one leaves no hole. Every other plant material is a closed surface
+# (hedge, bank, grass_verge, moor_bank ...): review-v0.37.0 section 6, a face cut from one is a hole.
+PLANT_CARDS = re.compile(r"^(veg_\w+|hedge_edge|\w*tuft\w*|\w*ivy\w*|\w*fern\w*)$")
 
 
-def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Path, rise_m=0.3, ahead_m=0.05):
+def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Path, rise_m=0.3, ahead_m=0.05,
+                        solid="setback", setback_m=0.03):
     """T-042 (Chris, 17 Dec drive: "grass through barriers on left after Sarah's Cottage", 15,841 m L): no plant may
     show through or in front of a race board or barrier. Each board and barrier (RaceDay, materials ad_*, board_*,
     barrier_*, air_fence*, banner prints) has a road face per section row: its nearest corner to the road, its foot and
@@ -9588,7 +9601,10 @@ def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Pat
     the foot and the top, is left out, whatever drew it: the edge behind the barrier was placed from the film's
     set-back and its plants, cards and bulges came forward through the boards (the hedge bank at 15,835-15,920 L is
     surveyed at set-back 0, the boards in front of it at 0 too). Low grass at a board's foot stays, as in life.
-    build/<section>/barrier_cleared.csv lists what was removed. tools/barrier_clear_check.py measures a build."""
+    build/<section>/barrier_cleared.csv lists what was removed. tools/barrier_clear_check.py measures a build.
+    solid (T-014, review-v0.37.0 section 6): "setback" cuts only cards (PLANT_CARDS); a closed surface (hedge mass, bank,
+    verge) has the offending corners moved back along the road's normal to setback_m behind the board's road face, so
+    it bends behind the board instead of opening a hole (build/<section>/barrier_setback.csv). "cut" = as 0.37.0."""
     e0, n0, z0 = origin
     nrow = len(half)
     lo = np.full((2, nrow), np.inf)           # [side 0 = left, 1 = right, row]: offset of the barrier's road face
@@ -9606,7 +9622,7 @@ def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Pat
         np.minimum.at(lo, (sd[ok], i[ok]), np.abs(o[ok]))
         np.minimum.at(foot, (sd[ok], i[ok]), z[ok])
         np.maximum.at(top, (sd[ok], i[ok]), z[ok])
-    rows = []
+    rows, moved = [], []
     if np.isfinite(lo).any():
         for (name, mat), m in lay.parts.items():
             kind = name.split("_")[0]
@@ -9621,6 +9637,18 @@ def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Pat
                 (z > ft + rise_m) & (z < tp)
             if not bad.any():
                 continue
+            if solid == "setback" and not PLANT_CARDS.match(mat.split("#")[0]):
+                # a closed surface: its corners in front of the board go back behind the board's face (only the
+                # corners of faces in use; a corner shared with a face below rise_m moves too, the face just leans)
+                sg_ = np.where(o < 0, -1.0, 1.0)
+                dl = np.where(bad, sg_ * (fl + setback_m) - o, 0.0)
+                mv = np.asarray(m.v, float)
+                mv[:, 0] += dl * -surface.tn[i]
+                mv[:, 1] += dl * surface.te[i]
+                m.v = [tuple(r_) for r_ in mv] if isinstance(m.v, list) else mv.astype(np.asarray(m.v).dtype)
+                moved.append((name, mat, int(bad.sum()), round(float(np.abs(dl).max()), 2), int(st[i[bad]].min()),
+                              int(st[i[bad]].max())))
+                continue
             keep = [f for f in m.f if not bad[f].any()]
             gone = len(m.f) - len(keep)
             if gone:
@@ -9630,6 +9658,9 @@ def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Pat
     with (out / "barrier_cleared.csv").open("w") as f:
         f.write("object,material,faces_removed,from_station_m,to_station_m\n")
         f.writelines(f"{a},{b},{c},{d},{e_}\n" for a, b, c, d, e_ in sorted(rows, key=lambda r: r[3]))
+    with (out / "barrier_setback.csv").open("w") as f:
+        f.write("object,material,vertices_moved,max_move_m,from_station_m,to_station_m\n")
+        f.writelines(",".join(map(str, r_)) + "\n" for r_ in sorted(moved, key=lambda r: r[4]))
     by = {}
     for r in rows:
         by[r[0].split("_")[0]] = by.get(r[0].split("_")[0], 0) + r[2]

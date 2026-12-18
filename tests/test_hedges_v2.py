@@ -22,8 +22,13 @@ def _course():
 def test_switches_on_by_default():
     hv = _course()["scenery"]["hedges_v2"]
     assert hv["enabled"] is True
-    for part in ("billow", "depth", "clipped_ends"):
+    for part in ("billow", "depth", "clipped_ends", "tint"):
         assert hv[part]["enabled"] is True, part
+    lt = hv["tint"]["leaf_tint"]                    # review-v0.37.0 5.3: less yellow than manx_banks.leaf_tint, as dark
+    old = _course()["scenery"]["manx_banks"]["leaf_tint"]
+    lum = lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    assert lt[0] / lt[1] < 1.0 < old[0] / old[1] and abs(lum(lt) - lum(old)) < 0.01
+    assert _course()["scenery"]["keep_barriers_clear"]["solid"] == "setback"
     items = yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8"))["texture_budget"]["items"]
     assert texbudget.item_on(items["hedge_face_v3"])
     cfg = texbudget.load()
@@ -98,3 +103,50 @@ def test_texgen_hedge_mass_without_masses_is_unchanged():
     assert np.array_equal(a["rgb"], b["rgb"])
     c = texgen.hedge_mass((96, 96), (1.0, 1.0), np.random.default_rng(5), masses={"light": 0.5, "deep": 0.5}, **kw)
     assert not np.array_equal(a["rgb"], c["rgb"]) and c["rgb"].shape == a["rgb"].shape
+
+
+def test_barrier_guard_cuts_cards_and_sets_solid_surfaces_back(tmp_path):
+    """review-v0.37.0 section 6: the plant guard cut faces out of closed hedges and banks (holes). Now only cards are cut;
+    a closed surface's corners in front of a board go back behind its face, and nothing is removed from it."""
+    import scenery
+
+    class _Surf:                                         # a straight road along +east: offset = north, station = east
+        pe, pn = np.arange(0.0, 10.0), np.zeros(10)
+        te, tn = np.ones(10), np.zeros(10)
+
+        def station_offset(self, e, n):
+            i = np.clip(np.round(e).astype(int), 0, 9)
+            return i, n - self.pn[i], e - self.pe[i]
+
+    class _Lay:
+        def __init__(self):
+            self.parts = {}
+
+    def mesh(v, f):
+        m = scenery.Mesh()
+        m.v, m.f = [tuple(map(float, p)) for p in v], f
+        m.tris = sum(len(x) - 2 for x in f)
+        return m
+
+    def run(solid):
+        lay = _Lay()
+        bv = [(e, 5, z) for e in range(2, 7) for z in (0, 1.2)]                # a board with a corner at every row
+        lay.parts[("RaceDay_001", "board_blue")] = mesh(bv, [[2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1] for k in range(4)])
+        quad = [(3, 4.5, 0.0), (5, 4.5, 0.0), (5, 4.5, 0.9), (3, 4.5, 0.9)]
+        lay.parts[("Hedges_001", "hedge")] = mesh(quad, [[0, 1, 2], [0, 2, 3]])
+        lay.parts[("Walls_001", "bank")] = mesh(quad, [[0, 1, 2], [0, 2, 3]])
+        lay.parts[("NearTufts_001", "veg_hedge")] = mesh(quad, [[0, 1, 2], [0, 2, 3]])
+        scenery.clear_barrier_faces(lay, _Surf(), np.full(10, 3.0), np.arange(10.0), (0, 0, 0), tmp_path, solid=solid)
+        return lay
+
+    lay = run("setback")
+    assert lay.parts[("NearTufts_001", "veg_hedge")].f == []                      # a card: cut
+    for k in (("Hedges_001", "hedge"), ("Walls_001", "bank")):
+        m = lay.parts[k]
+        assert len(m.f) == 2                                                     # closed surface: no face removed
+        v = np.asarray(m.v)
+        assert np.all(v[v[:, 2] > 0.3, 1] >= 5.0) and np.all(v[v[:, 2] <= 0.3, 1] == 4.5) and np.isfinite(v).all()
+    assert ",hedge," not in (tmp_path / "barrier_cleared.csv").read_text()
+    assert ",hedge," in (tmp_path / "barrier_setback.csv").read_text()
+    lay = run("cut")                                                             # as 0.37.0
+    assert lay.parts[("Hedges_001", "hedge")].f == []

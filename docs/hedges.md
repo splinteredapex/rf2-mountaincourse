@@ -64,11 +64,13 @@ map. No new face, no new object, no alpha (the `hedge_edge` fringe follows the t
 | Square clipped ends | `scenery.hedges_v2.clipped_ends` | A hedge the film calls clipped (also a tall one the rules loosen on top) ends at 92 % of its height and its full width (a narrowing end showed as a dark facet), not in a 1.4 m ramp to 30 % | SEEN 200 R (2023 18.0 s), 5,150 L (128.5 s). ESTIMATED |
 | Face light in masses | `texture_budget.items.hedge_face_v3` (`config/materials.yaml`) | `hedgeart.mass_light`: masses 0.45-1.8 m across lit from above, undersides and deep hollows darker, over the same leaves. The map's light and shade at 12.5 cm a texel (what the game shows at 10-20 m) p90-p10 39 -> 48 of 255; at 3 cm 51 -> 65. Same sizes, +0 MB | Film p10/50/90 above. Every level ESTIMATED |
 
+| Leaf tint | `scenery.hedges_v2.tint` | Review of 0.37.0 (5.3 item 3): with vertex colour on in the game the hedge at 16,854 L read olive with a bright yellow mottle where the 2023 film (359.3 s) shows a greener bank. `manx_banks.leaf_tint` 0.9/0.84/0.78 (red over green 1.07, set while vertex colour was unseen) is replaced by 0.84/0.86/0.80 (same brightness, red under green), and the leaf drift's yellow end capped at 0.02 (was 0.05). Hedge vertex colour at Cronk y Voddy, median r/g 1.00 -> 0.99, mean 0.80/0.80/0.73 -> 0.80/0.81/0.73; render greener (`work/hedges_t014/on/r_16854.png` against `work/review_v0.37.0/vc_16854.png`) | ESTIMATED. Vertex colour only |
+
 Switching off: `hedges_v2.enabled: false` (or one part's `enabled: false`) draws the hedges of 0.37.0;
 `hedge_face_v3: {on: false}` gives the 0.37.0 maps.
 
-**What depends on vertex colour** (0.37.0 writes AlbedoMultiply, not yet seen to work in the game): only the darker
-hollows and lighter masses of `depth` (`hollow_dark`, `lit`). The billow, the inset of the lumps, the square ends and
+**What depends on vertex colour** (0.37.0 writes AlbedoMultiply): the darker hollows and lighter masses of `depth`
+(`hollow_dark`, `lit`) and the leaf `tint`. The billow, the inset of the lumps, the square ends and
 the face map are geometry and texture and show either way.
 
 ## Checks
@@ -96,6 +98,22 @@ the face map are geometry and texture and show either way.
 - The darkest texels of the face (p5 of the map's luminance over its mean) go 0.50 (v2) -> 0.37 (v3); the face before
   `hedge_face_v2` (the reference of `test_edge_faces`'s black-hollows test) had
   0.37. Within the films' sunlit range (p10 0.35-0.58 of the mean), but watch for black holes in the game.
+
+## Also from the review of 0.37.0 (section 6, plan items 4 and 11)
+
+- **The plant guard made holes** (`scenery.clear_barrier_faces`): it cut faces out of closed hedges, banks and verges in
+  front of race boards (0.37.0 lap `barrier_cleared.csv`: hedge at 933, 1,056, 9,364-9,419, 15,445, 15,856 m; bank and
+  grass_verge 57,320-57,327; moor_bank 55,364). Now only cards are cut (`PLANT_CARDS`: veg_*, hedge_edge, tufts, ivy,
+  fern); a closed surface's corners in front of a board are moved back along the road's normal to 3 cm behind the
+  board's road face, so it bends behind the board with no face removed. What moved: `build/<section>/barrier_setback.csv`
+  (sections at 9.2-9.6, 15.3-15.95, 57.15-57.45 km: hedge 14 corners by up to 0.10 m at 9,366-9,422; bank and verge 88
+  corners by up to 1.7 m at 57,157-57,329, behind the boards). No solid material in any section's `barrier_cleared.csv`.
+  Switch `keep_barriers_clear.solid: setback`; `cut` = as 0.37.0. Renders `work/hedges_t014/bc/`.
+- **Glen Vine 5,900-5,960 L**: the 2023 survey had a junction mouth on the left (5,908-5,945, "box lines, black shed") and a
+  side road at 5,926 L, so the tall hedge stopped. Both films show the tall trimmed hedge continuing on the left to the
+  Ballagarey signals (2023 139.6-140.4 s, car 2022 379.5-381.4 s); the box lines are the signals' stop line, and the side
+  road is on the right at 5,945 (car 2022 381.7 s, high). The row is now a tall hedge and the two left rows are gone
+  (`data/roadside_survey.csv`). Render before and after: `work/hedges_t014/gvb/r_5920.png`, `gva/r_5920.png`.
 
 ## What is left (worst first)
 
