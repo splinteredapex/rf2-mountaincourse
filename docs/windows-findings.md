@@ -2216,3 +2216,16 @@ the cypresses (T-060). To ask him.
 or missing at a distance, and 16 and 18 are the cut-out foliage read up close: the two themes are draw distance and foliage
 form. The road itself drew one fault (22), not found on 17 Dec in 0.36.0, and the road was proved unchanged outside the Nook:
 so look first at what 0.38.0 added at Parliament Square (pad, kerbs, collision), not at the heights.
+
+## 18 Dec, late: the bump leaving Parliament Square was a footway corner on the road (T-080)
+
+Chris's point 22 ("Bump on exit of parliament square need removing"). MEASURED in the 0.39.1 lap's meshes
+(`tools/pad_on_road.py`): the junction layout's footway (`SideRoads_153_pavement`, added in 0.38.0) had a corner standing up
+to 8.0 cm above the road at 38,180-38,181 m, 1.94-3.13 m left of the centre line, 1.71 m inside the left edge. 0.36.0 does
+not have it, and the road's own heights, width and camber there are identical in both builds: the road was not at fault and
+is not changed. Cause: a kerb line that ends beside the course and turns towards it; its 2 m footway ran on into the
+carriageway. The same at Braddan Bridge 2,645 R (9.4 cm, 0.59 m inside), the Nook 59,566 L (10 cm) and 59,823 L (6.4 cm).
+Fix: every layout's kerbs, footways and verges stop 0.05 m short of the course (`scenery.junction_layouts.kerbs_clear_of_course`;
+`false` = as 0.39.1). On the lap's own course arrays: 7 footway points inside the course before (deepest 1.72 m), none after.
+Not yet in a lap build. Older, smaller and left for T-010: side-road tarmac 2-4 cm proud of the course at 806-894 R,
+1,692 L, 33,029 L and 55,428 L (in 0.36.0 too).

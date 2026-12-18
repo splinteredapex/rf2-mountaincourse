@@ -54,3 +54,16 @@ def test_fillet_is_as_before_and_survives_a_failed_shrink():
     again = jl.fillet(arms, r, (EMPTY, *jl.FILLETS[1:]))
     assert abs(again.area - before.area) < 0.05 * before.area             # the next way rounds the same corner
     assert jl.fillet(arms, r, (EMPTY, EMPTY)).is_empty                    # none worked: no fillet, never a lost pad
+
+
+def test_kerbs_and_footways_stop_short_of_the_course():
+    # T-080: a kerb line ending beside the course, its footway pointing into the carriageway (Parliament Square 38,180 L)
+    road = box(0, -3.65, 100, 3.65)
+    d = np.array([[50.0, 4.05], [50.0, 5.0], [50.0, 6.0]])
+    into = np.array([[0.0, -1.0]] * 3)                                    # towards the road
+    r = jl.clear_of(road, d, into, np.array([2.15, 2.15, 2.15]))
+    assert abs(r[0] - 0.35) < 1e-6 and abs(r[1] - 1.30) < 1e-6           # stops 0.05 m short of the edge
+    assert r[2] == 2.15                                                   # this one never reached the road
+    assert not shapely.contains_xy(road, *(d + into * r[:, None]).T).any()
+    away = jl.clear_of(road, d, -into, np.array([2.15, 2.15, 2.15]))
+    assert (away == 2.15).all()                                           # pointing away: untouched

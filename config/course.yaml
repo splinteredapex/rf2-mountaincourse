@@ -2340,7 +2340,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # furniture (T-036, Signpost Corner, 18 Dec): a layout's `furniture` list, the lamp columns and grit bins the films
   # show on its side arms. false = none drawn (the layouts as on 18 Dec before T-036).
   # bollard_runs (T-035): rows of cast bollards linked by chains (Parliament Square's blue bollards); false = none drawn.
-  junction_layouts: {enabled: true, file: data/junction_layouts.yaml, furniture: true, bollard_runs: true}
+  # kerbs_clear_of_course (T-080, 18 Dec; Chris's drive of 0.39.1: "bump on exit of parliament square"): a layout's kerbs,
+  # footways and verges stop 0.05 m short of the course's edge. MEASURED in the 0.39.1 lap: a footway corner stood 8 cm
+  # above the road 1.7 m inside the left edge at 38,180 m, and the same at 2,645 R, 59,566 L and 59,823 L. false = as 0.39.1.
+  junction_layouts: {enabled: true, file: data/junction_layouts.yaml, furniture: true, bollard_runs: true, kerbs_clear_of_course: true}
   # junction_signs (T-036): the junction signs placed by hand in data/signs_manual.csv for the layouts (switch column
   # junction_signs: Signpost's blue mini-roundabout disc, diagram 611.1). false = those rows not drawn.
   junction_signs: true
