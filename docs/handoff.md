@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 13:35 (0.39.1 built, checked and backed up, not exported; 0.39.0 reviewed; 0.36.0 is still the build in ModDev).
+Last updated: 18 Dec 2026, 18:25 (0.39.1 built, checked and backed up; its export and install started 18:22 on Chris's word; 0.39.0 reviewed; 0.36.0 is still the build in ModDev).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
