@@ -200,3 +200,73 @@ texture and show without it.
 - Garden shrubs are sparse where the survey records the gardens as hedge rows, not walls (Kirk Michael).
 - The sticker-like patches on the moor at Brandish (moor code) are untouched.
 - All heights and counts are ESTIMATED; check them on the first drive.
+
+## Round 3 (T-063, 18 Dec 2026)
+
+Chris, after driving 0.39.1 (18 Dec): "Hedges generally look too blocky and underdeveloped, especially Vs road".
+Switch block `hedges_r3` in `config/course.yaml` (code: `pipeline/hedges_r3.py`, called from `scenery._wall`). Every
+part is on; `enabled: false` on the block or a part draws that part as round 2 (0.39) did.
+
+### What makes them blocky (his stills beside the films, worst first)
+
+His stills of the 0.39.1 drive (`out/capture/drive_20261218_2056_20261218_2056`, stations from `windows/lap_sheets.game_stills`)
+at 3,137, 5,171, 6,577, 13,327, 16,683, 18,452, 32,646 and 34,496 m, beside the 2022 car film and the 2023 onboard at
+the same stations (`tools/film_survey.py frame video_2023|video_car2022 <station> --grab`). Sheets (private):
+`work/hedges_r3_t063/look/look_<station>.jpg`, film frames `work/hedges_r3_t063/films/`.
+
+1. **The road face is one extruded slab** (SEEN 18,452 R, 13,327 L, 5,171 L, 6,577 R, 32,646 R). The section (foot,
+   bulge at 0.45 of the height, shoulder at 0.78, top edge, crown) is the same along the whole hedge, so the rows read
+   as level creases (a long horizontal crease at 13,327 L), and the in-and-out of `hedge_depth` (inward only, a smooth
+   wander over 2.3-4.6 m) is too gentle to read. The films (2023 387.0 s Handley's; 90.4 s 3,137 m; 661.2 s 32,646 m)
+   show a row of bushes: masses that lean out over the verge, darker hollows between them.
+2. **A straight, level foot** (SEEN 18,452 R and 3,137 L): the hedge stands on its bank at 45 % of the bank's height, so
+   the bank's lower face shows as a dark box band with a ruler-straight top along the whole run. The films show long
+   grass running up into the hedge's shade with no line.
+3. **A smooth top with nothing through it** (SEEN 18,452 R, 5,171 L, 6,577 R): billowing crowns 2.5-5.5 m apart fall
+   between the 2 m survey points and read as a gentle wave; only ragged hedges had bushes on top. The 2023 film shows
+   hawthorn standing out of the line (in blossom at Handley's and 3,137 R; the April 2022 car film shows none).
+4. Ends that stop square at gates (32,646 R): right for clipped hedges (round 1, SEEN), not changed.
+5. Uniform colour: partly vertex colour, not changed beyond the shading of the new masses and hollows.
+
+### What changed
+
+| Part | Switch | What it does | SEEN / ESTIMATED |
+| --- | --- | --- | --- |
+| Bushes on the face | `hedges_r3.bush_face` | On the road face of every uncut, film-styled hedge, each 2 m survey point is in a bush mass (runs of one to three points) or a hollow (mostly one point). A mass leans out 0.35 m at the shoulder and top edge (0.12 m at the bulge) and rises 7 % of the height; a hollow goes in 45 % of the half-width and dips 10 %; mean height kept; hollows darker and masses lighter through `hedge_depth`'s vertex colour | SEEN causes 1, 3. Sizes ESTIMATED |
+| Soft foot | `hedges_r3.soft_foot` | In a hollow the foot is drawn in (undercut, 30 % of the half-width). On a hedge over its bank, every point hangs at least half of `hang_m` (0.55 m) down over the bank's face and the masses all of it, 0.12 m past the bank's shoulder, smoothed over neighbours (a hang at single points showed the bank between them as sharp grass triangles on the first render) | SEEN cause 2. ESTIMATED |
+| Growth through the top | `hedges_r3.breakers` | Round 2's grouped top bushes (thorn, bramble, the note's plants) now on every uncut hedge every 12-34 m, ragged ones every 6-18 m (was 8-25 m, ragged only). Paid for by `sprays_on_masses`: the face's leaf spray cards only where the face is a mass | SEEN cause 3. Rates ESTIMATED |
+
+Clipped hedges, garden hedges, ivy faces and the far face are not touched. No new object kinds, no new faces on the
+hedge body (Hedges triangles identical in every section); the breakers are cards in the existing Shrubs mesh.
+
+### Measurements (sections built with this branch, block off then on; `alpha_cost` cover in the 5-200 m bands, tris in view)
+
+| Station | Alpha % off -> on | View triangles off -> on | Hedges triangles | Section's worst 180 view | Objects in it |
+| --- | --- | --- | --- | --- | --- |
+| 18,470 Handley's | 2.437 -> 2.436 | 88,336 -> 88,564 | 4,952 = | 150,250 -> 150,730 | 171 = |
+| 18,540 | 4.162 -> 4.174 | 81,012 -> 81,240 | 4,952 = | | |
+| 3,150 2nd Milestone | 4.292 -> 4.275 | 189,856 -> 190,860 | 9,164 = | 273,367 -> 274,371 | 190 = |
+| 32,600 Kerrowmoar | 9.184 -> 9.112 | 240,612 -> 241,804 | 20,576 = | 374,117 -> 375,309 | 225 -> 226 |
+| 32,850 (worst view) | 15.145 -> 14.908 | 138,430 -> 138,754 | 4,228 = | | |
+| 13,500 Glen Helen (worst view) | 14.411 -> 14.411 | 214,890 -> 215,250 | 10,826 = | 321,055 -> 321,415 | 207 = |
+| 13,850 Laurel Bank (worst view) | 12.053 -> 12.063 | 100,760 -> 101,156 | 6,316 = | | |
+| 59,850 Governor's (worst view) | 19.139 -> 19.140 | 239,868 -> 242,432 | 16,680 = | 410,598 -> 413,162 | 233 = |
+
+Alpha falls or holds within 0.3 % (+0.012 points at 18,540 the most); triangles in view +0.1 % to +1.1 %
+(Governor's +2.6 k, the breakers' cards); objects +1 in Kerrowmoar's worst view. All far inside the 1.5 M / 1,200 budgets.
+
+Sheets (2022 car film | 2023 onboard | off | on, three screens, side crops): `work/hedges_r3_t063/sheets/s_<station>.jpg`
+for 3,150, 18,470, 18,540, 32,600, 32,850 (private). At Handley's right the bank's straight band is gone under the
+hanging leaves, the face shows masses and the top line crowns in the distance; at Kerrowmoar the change is smaller
+(the face was already lumpy and under trees).
+
+### What is left
+
+- Blossom: the 2023 onboard (late May-June) shows hawthorn in flower at Handley's and 3,137 R; not added (the modern
+  look covers April to June films; a seasonal choice for Chris).
+- The face map itself (leaf scale) and the 2 m point spacing limit how round a bush can be; a 1 m spacing on the road
+  face would double hedge triangles (+7 % at Governor's).
+- The foot clumps of round 2 now sit partly inside the hanging leaves on banked hedges; they still cost fill there.
+- Ivy-clad banks (24,810 R), garden shrubs shape at Bray Hill, the Glen Vine seam (not seen in 0.39.0): carried from
+  rounds 1 and 2.
+- All of it is offline renders: check the faces at 10-40 m and the bank foot on the next drive.

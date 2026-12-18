@@ -46,6 +46,7 @@ import street_furniture as sf
 import signs as road_signs
 import surface_check
 import hedges_r2
+import hedges_r3
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -5576,6 +5577,32 @@ class Scenery:
 
             def _tm(a_, b_):
                 return b_ if a_ is None else a_ if b_ is None else tuple(float(x_) * float(y_) for x_, y_ in zip(a_, b_))
+        bush_v = None                                 # hedges round 3 (T-063): > 0 a bush mass, < 0 a hollow, per point
+        foot_dz = None                                # hedges round 3 soft_foot: the road face's foot lowered (m)
+        bf3_ = hedges_r3.part(self.c, "bush_face") if (shaggy and veg and not clipped and mat == "hedge") else None
+        if bf3_ is not None and len(d) > 2:
+            # hedges_r3.bush_face: the road face as bushes, not a planed slab (Chris's drive of 0.39.1; docs/hedges.md
+            # "Round 3"). Vertex positions only, on the face toward the road.
+            bush_v = hedges_r3.bush_states(len(d), seed_, bf3_)
+            un3 = nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9) * sg_f    # toward the road
+            o_bu, o_sh, o_tp, dh3 = hedges_r3.shape(bush_v, nrm, sg_f, h, ends, bf3_)
+            if sg_f > 0:
+                Lm, Lt = Lm + un3 * o_bu[:, None], Lt + un3 * o_tp[:, None]
+                if Ls is not None:
+                    Ls = Ls + un3 * o_sh[:, None]
+            else:
+                Rm, Rt = Rm + un3 * o_bu[:, None], Rt + un3 * o_tp[:, None]
+                if Rs is not None:
+                    Rs = Rs + un3 * o_sh[:, None]
+            hk = np.maximum(hk + dh3, min(0.5, 0.6 * h))
+            sf3_ = hedges_r3.part(self.c, "soft_foot")
+            if sf3_ is not None:
+                o_ft, foot_dz = hedges_r3.foot(bush_v, nrm, base, bool(getattr(self, "_hedge_over_bank", False)), ends, sf3_)
+                if sg_f > 0:
+                    L = L + un3 * o_ft[:, None]
+                else:
+                    R = R + un3 * o_ft[:, None]
+            self.stats["hedges_r3_bush_m"] = self.stats.get("hedges_r3_bush_m", 0) + int(s_all[-1])
         hv_ = None
         if shaggy and (self.c.get("hedge_face_uv") or {}).get("enabled", False):
             # hedge_face_uv (15 Dec, review-v0.33.0 finding 11 / plan item 7): v in metres along the face's own section
@@ -5612,6 +5639,10 @@ class Scenery:
             Lm, Rm = Lm - un_h * ins_[:, None], Rm + un_h * ins_[:, None]
             if Ls is not None:
                 Ls, Rs = Ls - un_h * (0.7 * ins_)[:, None], Rs + un_h * (0.7 * ins_)[:, None]
+            if bush_v is not None:
+                # hedges round 3 bush_face: the hollows between the bushes in shade, the masses lit (vertex colour)
+                hol_ = np.maximum(hol_, 0.8 * np.clip(-bush_v, 0, None))
+                mas_ = np.maximum(mas_, np.clip(bush_v, 0, None))
             rows_f = [float(v_) for v_ in hd_.get("rows", [0.82, 1.0, 1.05, 1.03])]      # foot, bulge, shoulder, top edge
             crown_f = float(hd_.get("crown", 1.08))
             dk_, lt_ = float(hd_.get("hollow_dark", 0.30)), float(hd_.get("lit", 0.08))
@@ -5658,7 +5689,8 @@ class Scenery:
                         continue
                     dt_ = (lambda r0, r1: [_hc(k, r0), _hc(k + 1, r0), _hc(k + 1, r1), _hc(k, r1)]) \
                         if lumps_ is not None else (lambda r0, r1: tn_)
-                    m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_,
+                    fz0, fz1 = (foot_dz[k], foot_dz[k + 1]) if (foot_dz is not None and sg_ == sg_f) else (0.0, 0.0)
+                    m.face([P(*E[k], zb0 + fz0), P(*E[k + 1], zb1 + fz1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_,
                            [(ua, 0.0), (ub, 0.0), (ub, vb), (ua, va)], tint=dt_(0, 1))
                     if Ls is not None and (sg_ == sg_f or not veg):
                         S_ = Ls if sg_ > 0 else Rs
@@ -5773,7 +5805,12 @@ class Scenery:
                 for sg_n in (1.0, -1.0):
                     q_ = np.array([0.0, 0.0, normals.CARD_ROUND[0]]) + un_ * sg_n
                     fr.face(pts, nn * sg_n, uv, vn=[q_ / np.linalg.norm(q_)] * 4, tint=fr_t)
-                if shaggy and not clipped and (ends is None or min(ends[k], ends[k + 1]) > 0.98):
+                if bush_v is not None and max(bush_v[k], bush_v[k + 1]) < 0 and \
+                        bool((hedges_r3.part(self.c, "breakers") or {}).get("sprays_on_masses", False)):
+                    # hedges round 3: no spray over a hollow between two bushes (the face's own masses carry the depth;
+                    # pays for the breakers' cards)
+                    self.stats["hedges_r3_sprays_dropped"] = self.stats.get("hedges_r3_sprays_dropped", 0) + 1
+                elif shaggy and not clipped and (ends is None or min(ends[k], ends[k + 1]) > 0.98):
                     # leafy sprays standing out of both faces, leaning outward, one per 2 m a side; not on the tapered
                     # ends, where a spray spanned the taper as one flat pale triangle 2-3 m tall (12 Dec, every hedge end at
                     # a gate or junction: 14,500 m right, 17,500 m right, 18,312 m left)
@@ -5825,32 +5862,40 @@ class Scenery:
                                rr_g.uniform(0.45, 0.85), rr_g.uniform(0.5, 0.9), sg_f * un2)
                     self.stats["hedge_foot_clumps"] = self.stats.get("hedge_foot_clumps", 0) + 1
                     at += rr_g.uniform(2.5, 6.0) * (0.6 if tr["lush"] else 1.0) * float(rr_g.choice([0.35, 1.0, 1.9]))   # in groups, not a row
-                if tr["style"] == "r":
+                br3_ = hedges_r3.part(self.c, "breakers") if bush_v is not None else None
+                if tr["style"] == "r" or br3_ is not None:
+                    # hedges round 3 breakers (T-063): thorn and bramble standing out of the top of every uncut hedge,
+                    # not only the ragged ones (Chris 0.39.1: "underdeveloped"; 2022 car film 1094 s Handley's, 233 s 3,150 m).
+                    # Their own random numbers for a hedge that was not ragged, so the rest of the hedge does not move.
+                    rr_t = rr_g if tr["style"] == "r" else rng_for(("hedges_r3_breakers", *seed_))
+                    ev_ = (8, 25) if br3_ is None else tuple(float(x_) for x_ in br3_["every_ragged_m" if tr["style"] == "r" else "every_m"])
+                    if br3_ is not None:
+                        self.stats["hedges_r3_breaker_m"] = self.stats.get("hedges_r3_breaker_m", 0) + int(s_all[-1])
                     looks_t = [g for g in tr["growth"] if g in ("hawthorn", "bramble", "fuchsia", "gorse", "gorse_flower")] or ["hawthorn", "bramble"]
-                    at = rr_g.uniform(0, 20)
+                    at = rr_t.uniform(0, 20)
                     while at < s_all[-1]:
-                        look = str(rr_g.choice(looks_t))
+                        look = str(rr_t.choice(looks_t))
                         tall_ = look in ("hawthorn", "fuchsia")
                         if gg_ is not None:
                             # hedges round 2 (T-058): one big card bush on the top read as a sticker against the sky
                             # (render 18,470 R); top_bush_parts smaller bushes (x top_bush_size, about the same card area)
                             # along 2-3 m of the top, sunk into it and shaded from the foot
-                            hb_ = rr_g.uniform(1.0, 1.9) if tall_ else rr_g.uniform(0.6, 1.0)
-                            rb_ = rr_g.uniform(0.8, 1.3)
+                            hb_ = rr_t.uniform(1.0, 1.9) if tall_ else rr_t.uniform(0.6, 1.0)
+                            rb_ = rr_t.uniform(0.8, 1.3)
                             ts_ = float(gg_["top_bush_size"])
                             for _j in range(int(gg_["top_bush_parts"])):
-                                at_j = min(max(at + rr_g.uniform(-1.4, 1.4), 0.0), s_all[-1])
-                                hedges_r2.group_cards(sh, P, rr_g, look, float(np.interp(at_j, s_all, d[:, 0])),
+                                at_j = min(max(at + rr_t.uniform(-1.4, 1.4), 0.0), s_all[-1])
+                                hedges_r2.group_cards(sh, P, rr_t, look, float(np.interp(at_j, s_all, d[:, 0])),
                                                       float(np.interp(at_j, s_all, d[:, 1])), float(np.interp(at_j, s_all, z + hk)) - 0.15,
-                                                      hb_ * ts_ * rr_g.uniform(0.85, 1.15), rb_ * ts_ * rr_g.uniform(0.85, 1.15), gg_)
+                                                      hb_ * ts_ * rr_t.uniform(0.85, 1.15), rb_ * ts_ * rr_t.uniform(0.85, 1.15), gg_)
                             self.stats["hedge_top_bushes"] = self.stats.get("hedge_top_bushes", 0) + 1
-                            at += rr_g.uniform(8, 25)
+                            at += rr_t.uniform(*ev_)
                             continue
-                        shrub_cards(sh, P, rr_g, look, float(np.interp(at, s_all, d[:, 0])), float(np.interp(at, s_all, d[:, 1])),
-                                    float(np.interp(at, s_all, z + hk)) - 0.35, rr_g.uniform(1.0, 1.9) if tall_ else rr_g.uniform(0.6, 1.0),
-                                    rr_g.uniform(0.8, 1.3))
+                        shrub_cards(sh, P, rr_t, look, float(np.interp(at, s_all, d[:, 0])), float(np.interp(at, s_all, d[:, 1])),
+                                    float(np.interp(at, s_all, z + hk)) - 0.35, rr_t.uniform(1.0, 1.9) if tall_ else rr_t.uniform(0.6, 1.0),
+                                    rr_t.uniform(0.8, 1.3))
                         self.stats["hedge_top_bushes"] = self.stats.get("hedge_top_bushes", 0) + 1
-                        at += rr_g.uniform(8, 25)
+                        at += rr_t.uniform(*ev_)
         if rural and mat == "hedge" and s_all[-1] > 6 and self.c.get("hedge_emergents", True):
             # hawthorn, ash and elder left to grow up out of the hedge, one every 20-70 m (film frames, the
             # hedgerow trees of the lowland stretches). ESTIMATED spacing and heights.

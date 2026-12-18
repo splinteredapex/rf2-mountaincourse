@@ -2070,6 +2070,30 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     tall_hedges: {enabled: true, height_m: 3.0}
     lowland_verge: {enabled: true, within_m: 4.9}
     garden_shrubs: {enabled: true, per_m: 0.3, clipped_share: 0.65}
+  # Hedges round 3 (T-063, 18 Dec; pipeline/hedges_r3.py, docs/hedges.md "Round 3"). Chris's drive of 0.39.1: "Hedges
+  # generally look too blocky and underdeveloped, especially Vs road". His stills beside the 2022 car film and the 2023
+  # onboard (Handley's 18,452 R: car 1094 s; 3,137 L: car 233 s; Ballig 13,327 L; Kerrowmoar 32,646 R; Crosby 6,577 R)
+  # SEEN: the road face of an uncut hedge is a planed slab with level creases, it meets its bank or verge on a straight
+  # level line, and its top is a smooth line nothing grows through; the films show a row of bushes leaning out over the
+  # verge with hollows and shade between them, thorn standing out of the top. Uncut, film-styled hedges only (clipped
+  # hedges stay clipped). Each part on; enabled: false on the block or a part draws that part as round 2 (0.39) did:
+  # - bush_face: each survey point (2 m) of the road face in a bush mass (masses 2-6 m: stay_mass) or a hollow
+  #   (stay_hollow); a mass leans out overhang_m at the shoulder and top edge (bulge_out_share of it at the bulge) and
+  #   rises lift x the height; a hollow goes in hollow_in x the half-width and dips dip x the height; the hollows darker
+  #   and the masses lighter in vertex colour (hedge_depth's shading). Mean height kept. Vertex positions: no new faces.
+  # - soft_foot: in a hollow the foot is drawn in (undercut x the half-width); on a mass of a hedge over its bank the
+  #   leaves hang down over the bank's face up to hang_m, hang_out_m past its shoulder (every point hang_floor of it, the
+  #   masses all of it, smoothed over neighbours). Vertex positions only.
+  # - breakers: thorn and bramble bushes (round 2's grouped top bushes) out of the top of every uncut hedge every
+  #   every_m (ragged hedges every_ragged_m; round 2: ragged hedges only, every 8-25 m). sprays_on_masses: the leaf
+  #   sprays on the face only where it is a mass, which pays for the breakers' cards.
+  # ESTIMATED: every number here.
+  hedges_r3:
+    enabled: true
+    bush_face: {enabled: true, stay_mass: 0.55, stay_hollow: 0.2, overhang_m: 0.35, hollow_in: 0.45, lift: 0.07,
+                dip: 0.10, bulge_out_share: 0.35}
+    soft_foot: {enabled: true, undercut: 0.3, hang_m: 0.55, hang_out_m: 0.12, hang_floor: 0.5}
+    breakers: {enabled: true, every_m: [12.0, 34.0], every_ragged_m: [6.0, 18.0], sprays_on_masses: true}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over
