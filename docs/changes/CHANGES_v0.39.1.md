@@ -1,7 +1,8 @@
 # 0.39.1: the Nook's turn as a bend, the hairpin as it was driven (patch on 0.39.0)
 
-Built 18 Dec 2026 (12:19 to 13:18) from `staging-0.39` at `3e68b63`. **Not exported, not installed: 0.36.0 is still in ModDev.**
-Nothing here has been seen in the game. A fix-only rebuild of 0.39.0: everything in `CHANGES_v0.39.0.md` stands except
+Built 18 Dec 2026 (12:19 to 13:18) from `staging-0.39` at `3e68b63`. **Exported and installed in ModDev on 18 Dec 2026 (18:22 to 20:36), on Chris's word, over 0.36.0:** 21,151 mesh files,
+90 material files (48 with `AlbedoMultiply`), no size-limit or pre-flight failure (`out/logs/export_v0.39.1.log`).
+Nothing here has been seen in the game yet. A fix-only rebuild of 0.39.0: everything in `CHANGES_v0.39.0.md` stands except
 what is listed here. Found by the review of 0.39.0 (`docs/reviews/review-v0.39.0.md`); reason for the line change:
 `docs/windows-findings.md`, "18 Dec, the Nook: a gentler turn onto the lane".
 
@@ -36,7 +37,8 @@ what is listed here. Found by the review of 0.39.0 (`docs/reviews/review-v0.39.0
 
 ## Known faults (as 0.39.0)
 - The Arai boards and hedge on the right before the roundabout (59,820-59,846 m) are missing (T-066).
-- The lane's width, heights, camber and the mouth's flare are estimates until a pass is recorded on the lane.
+- The lane's width, heights, camber and the mouth's flare are estimates: no car pass can be recorded there, the lane is
+  closed to the public (Chris, 18 Dec).
 - The Swan's own front is not done (T-068). The cypress fix cannot be confirmed at Glen Vine until the woods hold still.
 
 ## To check in the game
