@@ -112,6 +112,32 @@ def hdr_state():
     return out
 
 
+class SDR_WHITE(ctypes.Structure):          # DISPLAYCONFIG_SDR_WHITE_LEVEL
+    _fields_ = [("header", HEADER), ("SDRWhiteLevel", ctypes.c_ulong)]
+
+
+def sdr_white(adapter, tid):
+    """Nits at which Windows draws SDR white on an HDR screen (Settings: "SDR content brightness"), or None."""
+    g = SDR_WHITE()
+    g.header.type, g.header.size, g.header.adapterId, g.header.id = 11, ctypes.sizeof(SDR_WHITE), adapter, tid
+    if ctypes.windll.user32.DisplayConfigGetDeviceInfo(ctypes.byref(g)) or not g.SDRWhiteLevel:
+        return None
+    return g.SDRWhiteLevel / 1000 * 80
+
+
+def hdr_capture_args(state=None, white=sdr_white):
+    """Extra arguments for capture_lap.ps1 when HDR is left on (--keep-hdr): [] with HDR off everywhere,
+    ["-Hdr", "-SdrWhite", nits] with it on everywhere, None when the screens differ (no one chain fits)."""
+    state = hdr_state() if state is None else state
+    on = [(adapter, tid) for adapter, tid, _supported, is_on in state if is_on]
+    if not on:
+        return []
+    if len(on) != len(state):
+        return None
+    nits = [white(adapter, tid) or 240.0 for adapter, tid in on]
+    return ["-Hdr", "-SdrWhite", f"{sum(nits) / len(nits):.0f}"]
+
+
 def hdr_set(adapter, tid, on):
     s = SET_COLOR()
     s.header.type, s.header.size, s.header.adapterId, s.header.id = 10, ctypes.sizeof(SET_COLOR), adapter, tid
@@ -132,7 +158,10 @@ def main():
     ap.add_argument("--no-capture", action="store_true", help="no screen capture or lap logger")
     ap.add_argument("--no-sheets", action="store_true", help="do not make the comparison sheets at the end")
     ap.add_argument("--no-fps", action="store_true", help="do not record frame times (PresentMon)")
-    ap.add_argument("--keep-hdr", action="store_true", help="leave HDR as it is")
+    ap.add_argument("--keep-hdr", action="store_true",
+                    help="leave HDR as it is; with HDR on, the stills are taken through the HDR chain of "
+                         "capture_lap.ps1 (-Hdr). Run windows/hdr_capture_test.py once first: until it passes, "
+                         "the colours of such stills are not proven")
     ap.add_argument("--main", action="store_true",
                     help="record the normal game (rFactor2.exe, started by you from Steam) instead of starting ModDev: "
                          "for driving another track, e.g. the Steam Workshop Mountain Course, to compare with ours")
@@ -157,6 +186,15 @@ def main():
         if not turned_off:
             say("HDR already off")
         time.sleep(2)
+    hdr_args = []
+    if a.keep_hdr:
+        hdr_args = hdr_capture_args()
+        if hdr_args is None:
+            say("HDR is on for some screens and off for others: the stills of one or the other will be wrong. "
+                "Set them alike, or run without --keep-hdr")
+            hdr_args = []
+        elif hdr_args:
+            say(f"HDR left on; stills through the HDR chain, SDR white {hdr_args[-1]} nits")
 
     if running("steam.exe") and not a.main:
         say("closing Steam (the game will start it again)")
@@ -171,7 +209,7 @@ def main():
         logs_before = set(glob.glob(str(ROOT / "out" / "rf2_state_*.csv")))
         helpers.append(subprocess.Popen(
             ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "windows" / "capture_lap.ps1"),
-             "-Every", str(a.every), "-Name", a.name],
+             "-Every", str(a.every), "-Name", a.name, *hdr_args],
             cwd=str(ROOT), creationflags=subprocess.CREATE_NEW_CONSOLE))
         helpers.append(subprocess.Popen([PY, str(ROOT / "windows" / "rf2_state.py")], cwd=str(ROOT),
                                         creationflags=subprocess.CREATE_NEW_CONSOLE))
