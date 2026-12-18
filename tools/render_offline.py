@@ -112,10 +112,15 @@ def read_scn(build):
     return inst, float(msr.group(1)) if msr else 500.0, float(clip.group(2)) if clip else 13000.0
 
 
-def game_choice(build, centre, detail="full", shadows="medium", mist=False):
+GMT_DEFAULT_M = 3000.0      # a level with no LODOut in the .scn: the GMT's own 0-3,000 m (windows/export_gmt.py), from
+                            # the object's centre. SEEN in the game 18 Dec 2026 (T-059: 0.36.0 stills from the Mountain)
+
+
+def game_choice(build, centre, detail="full", shadows="medium", mist=False, ground_to_clip=False):
     """What the game draws from centre (east, north): returns (draw, cast, shadow_only, files, stats).
     An instance's level is drawn when LODIn <= d < LODOut, d from the camera to the object's centre (objects.csv;
-    rf2_files writes LODOut as draw_m + radius); ground without LODOut to the view's far clip plane. Casters: the
+    rf2_files writes LODOut as draw_m + radius); a level without LODOut (ground, road, verges) to GMT_DEFAULT_M from its
+    centre, as the game draws it (ground_to_clip: to the view's far clip plane, as these renders did up to 18 Dec). Casters: the
     level's ShadowCaster, its ShadowGroups bit for the Shadows setting, and within MaxShadowRange of the camera.
     ShadowObject (tree hulls) cast and are never drawn. Mist shells only with mist=True: EEVEE draws their blended
     alpha as dark smudges against the sky (seen at 47,500 on v16v), not the game's pale haze."""
@@ -131,7 +136,9 @@ def game_choice(build, centre, detail="full", shadows="medium", mist=False):
             continue
         d = ((float(r["east"]) - centre[0]) ** 2 + (float(r["north"]) - centre[1]) ** 2) ** 0.5
         for mesh, li, lo, word, groups in ins["levels"]:
-            if not (li <= d < (lo if lo is not None else clip + float(r["radius_m"]))):
+            if lo is None:
+                lo = clip + float(r["radius_m"]) if ground_to_clip else GMT_DEFAULT_M
+            if not (li <= d < lo):
                 continue
             mr = rows.get(mesh)
             if mr is None:
@@ -484,6 +491,8 @@ def main():
     ap.add_argument("--horizon", default=None, help="--draw game: read the far objects from this scenery_horizon.obj "
                     "instead of the build's (a horizon.py change tried without copying the build)")
     ap.add_argument("--only", default="", help="--draw game: draw only objects whose name starts with one of these prefixes")
+    ap.add_argument("--ground-to-clip", action="store_true", help="--draw game: draw ground without a LODOut to the far "
+                    "clip plane, as these renders did up to 18 Dec 2026 (the game stops it 3,000 m from its centre)")
     ap.add_argument("--mist", action="store_true", help="--draw game: draw the mist shells too (EEVEE draws them as dark "
                     "smudges, not the game's haze; off by default)")
     ap.add_argument("--no-vcol", default="", help="draw these comma-separated IBL materials without their vertex colour "
@@ -505,7 +514,7 @@ def main():
         q = [lv[0], lv[1], p[2] + (lv[2] if len(lv) > 2 else a.height) - a.height * 1.6]
     tmp = Path(os.environ.get("TEMP", "/tmp")) / f"render_offline_{build.name}_{int(a.station)}_{Path(a.out).stem}"
     tmp.mkdir(parents=True, exist_ok=True)
-    game = game_choice(build, p, a.detail, a.shadows, a.mist) if a.draw == "game" else None
+    game = game_choice(build, p, a.detail, a.shadows, a.mist, a.ground_to_clip) if a.draw == "game" else None
     if a.draw == "game" and game is None:
         print("no .scn in the build: --draw reach", flush=True)
     if game and a.horizon:

@@ -10,6 +10,9 @@ the near terrain (to far_terrain.max_distance_m) were all there was. This adds, 
                   (woodland, fields, moorland above the hill line, towns), sunk under the near terrain
                   where they overlap
   Sea             the sea, one sheet at sea level under everything, out past the far clip plane
+                  With track.yaml far_view.ground_fill (T-059) also the cells under the near terrain, every node below
+                  the near ground's lowest point round it: the game draws the course's own ground only 3 km from each
+                  piece's centre, and beyond that the sea sheet showed through the course's corridor
   FarWoods_*      woodland as it stands in the canopy-height data: one draped canopy surface with sides,
                   from where the single trees stop (scenery woods_reach_m) out to far_woods_m
   FarHedges_*     field boundaries: every hedge and tree line the canopy-height data shows (1.5-5 m tall,
@@ -429,6 +432,82 @@ def near_cover(cfg, c, cl_all, e, n, D):
     return cover
 
 
+def fill_mask(land, keep, corners):
+    """T-059: the cells of the island grid under the near terrain (the hole `keep` leaves) that touch land. Together with
+    keep it covers every cell with a land corner, so where the game no longer draws the near ground (3 km from each
+    piece's centre: the GMT's own range, SEEN 18 Dec 2026) the sea sheet never shows through the course's corridor."""
+    return np.any([land[p] for p in corners], axis=0) & ~keep
+
+
+def ground_fill(track: dict) -> dict | None:
+    """config/track.yaml far_view.ground_fill -> {margin_m, reach_m, bin_m} or None (off: the hole, as every build to
+    0.38.0). Independent of far_view.enabled: the hole shows with the 13 km clip as with 40 km."""
+    gf = (track.get("far_view") or {}).get("ground_fill") or {}
+    if not gf.get("enabled", False):
+        return None
+    return {"margin_m": float(gf.get("margin_m", 6.0)), "reach_m": float(gf.get("reach_m", 210.0)),
+            "bin_m": float(gf.get("bin_m", 30.0)), "sea_floor_m": float(gf.get("sea_floor_m", 0.3))}
+
+
+GROUND_KINDS = ("Terrain", "RaceSurface", "PitLane", "VergeL", "VergeR", "SideRoads", "Water")
+
+
+def near_ground_points(out_dir: Path, kinds=GROUND_KINDS):
+    """(east, north, height) local, of every vertex of the drawn near ground in the build's track_s*/scenery_s* OBJs
+    (OBJ x, y up, -north). A ground triangle's surface never dips below its lowest vertex."""
+    pts = []
+    pre = tuple(f"o {k}" for k in kinds)
+    for f in sorted(out_dir.glob("track_s*.obj")) + sorted(out_dir.glob("scenery_s*.obj")) + \
+            [x for x in (out_dir / "track.obj", out_dir / "scenery.obj") if x.exists()]:
+        on = False
+        buf = []
+        with f.open() as fh:
+            for line in fh:
+                c = line[0]
+                if c == "o":
+                    on = line.startswith(pre) and not line.startswith("o Coll")
+                elif c == "v" and on and line[1] == " ":
+                    buf.append(line)
+        if buf:
+            a = np.loadtxt(buf, usecols=(1, 2, 3), ndmin=2)
+            pts.append(np.c_[a[:, 0], -a[:, 2], a[:, 1]])
+    return np.concatenate(pts) if pts else np.zeros((0, 3))
+
+
+def fill_heights(GX, GY, GZ, nodes, pts, origin, gf):
+    """Heights (absolute) for the fill's nodes: each no higher than the lowest near-ground vertex within reach_m of it
+    (on a bin_m grid), minus margin_m, so the fill lies under the near ground everywhere and can be drawn at every
+    distance. reach_m (default 210 m = one 150 m cell + 60 m) covers the node's four cells and any ground triangle that
+    reaches into them. Nodes with no near ground within reach keep their height. No node goes below sea_floor_m (ASL;
+    0.3 m, the island mesh's own land line, 0.8 m over the sea sheet) or its old height if that was lower: lower, the sea
+    sheet would show through again on the coasts (Douglas, Kirk Michael, Ramsey) and drag the island cells round it under.
+    There the margin is not kept where the near ground itself runs down to sea level; even then no node is above the
+    lowest near ground round it (beaches under 0.3 m). Returns (new GZ, lowest-ground map)."""
+    from scipy.ndimage import minimum_filter
+    e0, n0, z0 = origin
+    b = gf["bin_m"]
+    x0, y0 = GX.min() - gf["reach_m"], GY.min() - gf["reach_m"]
+    nx = int(np.ceil((GX.max() + gf["reach_m"] - x0) / b)) + 1
+    ny = int(np.ceil((GY.max() + gf["reach_m"] - y0) / b)) + 1
+    lo = np.full((nx, ny), np.inf)
+    if len(pts):
+        ix = np.floor((pts[:, 0] + e0 - x0) / b).astype(int)
+        iy = np.floor((pts[:, 1] + n0 - y0) / b).astype(int)
+        ok = (ix >= 0) & (ix < nx) & (iy >= 0) & (iy < ny)
+        np.minimum.at(lo, (ix[ok], iy[ok]), pts[ok, 2] + z0)
+    k = 2 * int(np.ceil(gf["reach_m"] / b)) + 1
+    lo = minimum_filter(lo, size=k, mode="constant", cval=np.inf)
+    gx = np.clip(np.floor((GX - x0) / b).astype(int), 0, nx - 1)
+    gy = np.clip(np.floor((GY - y0) / b).astype(int), 0, ny - 1)
+    low = lo[gx, gy]
+    out = GZ.copy()
+    m = nodes & np.isfinite(low)
+    out[m] = np.minimum(GZ[m], low[m] - gf["margin_m"])
+    out[m] = np.maximum(out[m], np.minimum(GZ[m], gf.get("sea_floor_m", 0.3)))
+    out[m] = np.minimum(out[m], low[m])                    # and never above the near ground (beaches under 0.3 m)
+    return out, low
+
+
 def main(section="lap", config=None):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from project import read
@@ -458,6 +537,8 @@ def main(section="lap", config=None):
     ground = lambda e, n: dem.at(np.asarray(e), np.asarray(n))      # noqa: E731
     sco = {**sc.DEFAULTS, **(cfg.get("scenery") or {})} if hasattr(sc, "DEFAULTS") else (cfg.get("scenery") or {})
     near_m = float(cfg["far_terrain"].get("max_distance_m", 1500.0))
+    tpath = root / "config/track.yaml"            # T-059: track.yaml far_view.ground_fill (None = off, as 0.38.0)
+    gfill = ground_fill(yaml.safe_load(tpath.read_text()) if tpath.exists() else {})
     out = Out()
     stats = {}
     import farland
@@ -531,6 +612,31 @@ def main(section="lap", config=None):
     for _, m, g in sorted(layers, key=lambda t: t[0]):
         mat[shapely.contains_xy(g, ce, cn)] = m
     node = lambda p: p[0] * len(ys) + p[1]      # noqa: E731
+    # T-059 (18 Dec 2026): the fill of the hole under the near terrain (far_view.ground_fill). The game draws each near
+    # ground piece only while its centre is within 3,000 m (SEEN in three 0.36.0 stills), so beyond that the sea sheet
+    # showed through the course's corridor. The fill's cells go into the island tiles themselves (no new objects), and
+    # every node they use is lowered below the lowest near ground round it, so they never show through it near the car.
+    fill = fill_mask(land, keep, corners) if gfill else None
+    if fill is not None:
+        fnodes = np.zeros(GX.shape, bool)
+        for p in corners:
+            fnodes[p[0][fill], p[1][fill]] = True
+        pts = near_ground_points(out_dir)
+        GZ_new, low = fill_heights(GX, GY, GZ, fnodes, pts, origin, gfill)
+        drop = (GZ - GZ_new)[fnodes]
+        stats.update(fill_cells=int(fill.sum()), fill_triangles=int(2 * fill.sum()), fill_nodes=int(fnodes.sum()),
+                     fill_ground_points=int(len(pts)), fill_nodes_without_ground=int((fnodes & ~np.isfinite(low)).sum()),
+                     fill_drop_m_median=round(float(np.median(drop)), 1), fill_drop_m_p95=round(float(np.percentile(drop, 95)), 1),
+                     fill_drop_m_max=round(float(drop.max()), 1),
+                     fill_nodes_at_sea_floor=int((fnodes & (GZ_new > low - gfill["margin_m"] + 1e-6)).sum()),
+                     fill_nodes_above_near_ground=int((fnodes & (GZ_new > low)).sum()))
+        np.savez_compressed(out_dir / "horizon_fill_nodes.npz", e=GX[fnodes], n=GY[fnodes], z=GZ_new[fnodes],
+                            low=low[fnodes], margin=gfill["margin_m"], sea_floor=gfill["sea_floor_m"])
+        # tests/checks: z <= low - margin, except at the sea floor
+        GZ = GZ_new
+    else:
+        (out_dir / "horizon_fill_nodes.npz").unlink(missing_ok=True)
+    drawn = keep | fill if fill is not None else keep
     V = np.c_[GX.ravel() - e0, GY.ravel() - n0, GZ.ravel() - z0]
     UV = np.c_[GX.ravel(), GY.ravel()]
     quads = np.stack([node(p) for p in corners], axis=-1)
@@ -542,19 +648,25 @@ def main(section="lap", config=None):
         assert T % h == 0, f"horizon.far_land.tile_m {T} must be a multiple of horizon.cell_m {h}"
         ti, tj = np.floor(ce / T).astype(int), np.floor(cn / T).astype(int)
         keys = sorted(set(zip(ti[keep].tolist(), tj[keep].tolist())))
-        sizes, fstats = farland.tiles(fl, keys, T, dist, out_dir / "farland", sea=(cx - half, cy - half, 2 * half),
+        extra = sorted(set(zip(ti[drawn].tolist(), tj[drawn].tolist())) - set(keys))     # fill-only tiles (none on the lap)
+        map_keys = sorted(set(keys) | set(extra))
+        sizes, fstats = farland.tiles(fl, map_keys, T, dist, out_dir / "farland", sea=(cx - half, cy - half, 2 * half),
                                       haze_dist=haze_dist)
         stats.update(fstats)
-        for a, b in keys:
-            n_h += 1
+
+        def tile_uv(a, b):
             px = sizes[f"far_land_{a}_{b}"]
             # metres from the tile's south-west corner, drawn in by half a texel so the map's edge never wraps
-            uvt = (0.5 + (np.c_[GX.ravel(), GY.ravel()] - [a * T, b * T]) / T * (px - 1)) / px * T
-            out.add(f"Horizon_{n_h:03d}", f"far_land_{a}_{b}", V, uvt, quads[keep & (ti == a) & (tj == b)], shift=False)
+            return (0.5 + (np.c_[GX.ravel(), GY.ravel()] - [a * T, b * T]) / T * (px - 1)) / px * T
+        for a, b in keys + extra:
+            n_h += 1
+            out.add(f"Horizon_{n_h:03d}", f"far_land_{a}_{b}", V, tile_uv(a, b), quads[drawn & (ti == a) & (tj == b)], shift=False)
+        if fill is not None:
+            stats["fill_only_tiles"] = len(extra)
     else:
         ti, tj = np.floor(ce / c["tile_m"]).astype(int), np.floor(cn / c["tile_m"]).astype(int)
-        for a, b in sorted(set(zip(ti[keep], tj[keep]))):
-            here = keep & (ti == a) & (tj == b)
+        for a, b in sorted(set(zip(ti[drawn], tj[drawn]))):
+            here = drawn & (ti == a) & (tj == b)
             for m in np.unique(mat[here]):
                 n_h += 1
                 out.add(f"Horizon_{n_h:03d}", str(m), V, UV, quads[here & (mat == m)])

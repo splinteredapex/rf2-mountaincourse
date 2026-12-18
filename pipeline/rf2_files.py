@@ -290,13 +290,18 @@ def scan(folder: Path):
 
 
 # How far each kind of object is drawn, in metres from the car to the nearest part of the object
-# (the .scn LODOut is this plus the object's radius). Ground is always drawn. `performance.draw_m`
+# (the .scn LODOut is this plus the object's radius). Ground has no LODOut: the game draws it while its centre is
+# within GMT_DEFAULT_M (below). `performance.draw_m`
 # in config/track.yaml overrides any of these.
 DRAW_M = {"RoadPaint": 350, "RoadAge": 250, "Furniture": 400, "Signs": 300, "Shrubs": 450, "TreesNear": 350, "Rail": 600, "RaceDay": 700,
           "Water": 1200, "Hedges": 900, "Walls": 1000, "SideRoads": 1000, "Markings": 350, "Roofs": 2000,
           "Buildings": 2000, "Bridges": 2000, "Trees": 2200,
           "TreeShadow": 500, "TreeDapple": 500}
 DRAW_DEFAULT_M = 1500
+# The draw range windows/export_gmt.py gives a GMT whose .scn MeshFile line has no LODOut (every ground, road and verge
+# piece): 0-3,000 m from the object's centre. The game honours it: SEEN 18 Dec 2026 in three of Chris's 0.36.0 stills from
+# the Mountain, which show the sea sheet where course ground more than 3 km away should be (T-059, docs/far-view.md).
+GMT_DEFAULT_M = 3000.0
 
 
 # Track detail setting (game menu: Low / Medium / High / Full) at which each kind first appears.
@@ -397,7 +402,11 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
     """What the game has to draw from each point of the lap with these draw distances, for a view
     180 degrees wide (three screens): triangles and objects (one draw call each, more with shadows)
     whose nearest part is in range and not behind the car. Worst point of each 5 km, by kind, at
-    Full detail, plus the worst point of the lap at each detail setting."""
+    Full detail, plus the worst point of the lap at each detail setting.
+    Ground (no LODOut in the .scn) is counted as the game draws it (T-059, SEEN 18 Dec 2026): the whole piece while its
+    centre is within GMT_DEFAULT_M. The rule up to 0.38.0 (Terrain to the far clip, road and verges to 4 km, merged
+    verges apart) is kept as the "old rule" columns and lines, for comparison with those builds; lod_stats['old_rule']
+    gets its summary."""
     import numpy as np
     with (out / "centreline.csv").open() as f:
         cl = np.array([(float(r["station_m"]), float(r["x_east"]), float(r["y_north"]), float(r["heading_deg"]))
@@ -411,6 +420,8 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
     kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in skip})
     tri = np.zeros((len(pts), len(kinds)))
     obj = np.zeros((len(pts), len(kinds)))
+    tri_o = np.zeros((len(pts), len(kinds)))      # the old rule (to 0.38.0)
+    obj_o = np.zeros((len(pts), len(kinds)))
     l0_tri, l1_tri = np.zeros(len(pts)), np.zeros(len(pts))
     n_pairs = 0
     for r in rows:
@@ -424,44 +435,58 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
             front = de * te + dn * tn > -r["radius_m"]
             l0, l1 = front & (d <= sw), front & (d > sw) & (d <= out_)
             kd = r["name"].split("_")[0]
-            tri[:, kinds.index(kd)] += r["triangles"] * l0 + t1 * l1
-            obj[l0 | l1, kinds.index(kd)] += 1
+            for t_, o_ in ((tri, obj), (tri_o, obj_o)):
+                t_[:, kinds.index(kd)] += r["triangles"] * l0 + t1 * l1
+                o_[l0 | l1, kinds.index(kd)] += 1
             l0_tri += r["triangles"] * l0
             l1_tri += t1 * l1
             n_pairs += 1
             continue
         kd = r["name"].split("_")[0]
-        ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # always drawn, collidable or not
+        ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # no LODOut: the GMT's own range
         lim = far_clip_m if ground else draw_limit(r, draw_m, default_m, draw_m_material)
         if ground and kd != "Terrain":
-            lim = 4000.0                                  # beyond this the road and verges are hidden by the land
+            lim = 4000.0                                  # old rule: beyond this the road and verges are hidden by the land
 
         def in_view(p_, lim_):
             de, dn = p_["east"] - pts[:, 1], p_["north"] - pts[:, 2]
             return (np.hypot(de, dn) - p_["radius_m"] <= lim_) & (de * te + dn * tn > -p_["radius_m"])
+        k_ = kinds.index(kd)
+        if ground:              # as the game draws it: the whole piece while its centre is within GMT_DEFAULT_M
+            de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
+            g_seen = (np.hypot(de, dn) <= GMT_DEFAULT_M) & (de * te + dn * tn > -r["radius_m"])
+            tri[g_seen, k_] += r["triangles"]
+            obj[g_seen, k_] += 1
         vg = r.get("_verge")
-        if vg:                  # merged ground piece: the verge part counted as verge (4 km), one object for both parts
+        if vg:                  # old rule, merged ground piece: the verge part counted as verge (4 km), one object for both
             t_seen = in_view(r, lim) if r["triangles"] > vg["triangles"] else np.zeros(len(pts), bool)
             v_seen = in_view(vg, 4000.0)
-            tri[t_seen, kinds.index(kd)] += r["triangles"] - vg["triangles"]
-            tri[v_seen, kinds.index(kd)] += vg["triangles"]
-            obj[t_seen | v_seen, kinds.index(kd)] += 1
+            tri_o[t_seen, k_] += r["triangles"] - vg["triangles"]
+            tri_o[v_seen, k_] += vg["triangles"]
+            obj_o[t_seen | v_seen, k_] += 1
             continue
         seen = in_view(r, lim)
-        tri[seen, kinds.index(kd)] += r["triangles"]
-        obj[seen, kinds.index(kd)] += 1
-    lines = ["from_km,to_km,worst_station_m,triangles,objects,average_triangles," + ",".join(kinds)]
+        tri_o[seen, k_] += r["triangles"]
+        obj_o[seen, k_] += 1
+        if not ground:
+            tri[seen, k_] += r["triangles"]
+            obj[seen, k_] += 1
+    lines = ["from_km,to_km,worst_station_m,triangles,objects,average_triangles," + ",".join(kinds)
+             + ",old_rule_worst_station_m,old_rule_triangles,old_rule_objects"]
     for a in np.arange(0, cl[-1, 0], 5000.0):
         sel = np.where((pts[:, 0] >= a) & (pts[:, 0] < a + 5000.0))[0]
         if not len(sel):
             continue
         s_ = tri[sel].sum(axis=1)
         w = sel[int(np.argmax(s_))]
+        so = tri_o[sel].sum(axis=1)
+        wo = sel[int(np.argmax(so))]
         lines.append(f"{a / 1000:.0f},{min(a + 5000, cl[-1, 0]) / 1000:.1f},{pts[w, 0]:.0f},{int(s_.max())},{int(obj[w].sum())},"
-                     f"{int(s_.mean())}," + ",".join(str(int(v)) for v in tri[w]))
+                     f"{int(s_.mean())}," + ",".join(str(int(v)) for v in tri[w])
+                     + f",{pts[wo, 0]:.0f},{int(so.max())},{int(obj_o[wo].sum())}")
     lines.append("")
     lines.append("detail,worst_station_m,triangles,objects,budget_triangles,budget_objects,within_budget")
-    summary = {}
+    summary, old = {}, {}
     for lv in LEVELS:
         on = np.array([LEVELS.index(detail.get(k, "low")) <= LEVELS.index(lv) for k in kinds])
         t_, o_ = tri[:, on].sum(axis=1), obj[:, on].sum(axis=1)
@@ -469,8 +494,15 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
         ok = t_.max() <= budget["triangles"] and o_.max() <= budget["objects"]
         summary[lv] = (int(pts[w, 0]), int(t_.max()), int(o_.max()), bool(ok))
         lines.append(f"{lv},{pts[w, 0]:.0f},{int(t_.max())},{int(o_.max())},{budget['triangles']},{budget['objects']},{'yes' if ok else 'NO'}")
+        t_, o_ = tri_o[:, on].sum(axis=1), obj_o[:, on].sum(axis=1)
+        w = int(np.argmax(t_))
+        old[lv] = (int(pts[w, 0]), int(t_.max()), int(o_.max()))
+    lines.append("")
+    lines.append("old_rule_detail,worst_station_m,triangles,objects   (ground counted as up to 0.38.0: Terrain to the far clip, road and verges to 4 km)")
+    lines += [f"old_rule_{lv},{v[0]},{v[1]},{v[2]}" for lv, v in old.items()]
     (out / "draw_budget.csv").write_text("\n".join(lines) + "\n")
     if lod_stats is not None:
+        lod_stats["old_rule"] = old
         w = summary["full"][0]
         i = int(np.argmin(np.abs(pts[:, 0] - w)))
         lod_stats.update(instances=n_pairs, station=w, lod0=int(l0_tri[i]), lod1=int(l1_tri[i]))
@@ -780,8 +812,10 @@ def main(section="lap", config=None):
     lst_ = {}
     for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget, draw_m_material=draw_m_material,
                                                lod_stats=lst_, far_clip_m=far_clip).items():
+        o_s, o_t, o_o = lst_.get("old_rule", {}).get(lv, (0, 0, 0)) if lst_ else (0, 0, 0)
         print(f"draw budget, {lv:6s} detail: worst point {s_w:6d} m, {t_w:9,} triangles, {o_w:5,} objects in a 180 degree view"
-              + ("" if ok else "   OVER BUDGET"))
+              + ("" if ok else "   OVER BUDGET")
+              + f"   (old rule, as to 0.38.0: {o_s} m, {o_t:,} triangles, {o_o:,} objects)")
     print(f"LOD: {lst_.get('instances', 0)} instances with 2 levels; worst view ({lst_.get('station', 0)} m) LOD0 "
           f"{lst_.get('lod0', 0):,} tris, LOD1 {lst_.get('lod1', 0):,} tris (performance.lod: "
           f"{'on' if lod_on else 'off'}; {lod_note})")
