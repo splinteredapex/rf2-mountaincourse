@@ -4,10 +4,10 @@ title: 'Junction follow-ups from the 0.37.0 review: Braddan wall join, side-road
 lane: road
 sections: [1A]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: junction follow-ups agent
+branch: junction-followups
 needs_chris:
 validated_by: renders beside the films, then Chris's drive
 updated: 2026-12-18
@@ -37,3 +37,4 @@ Four small, visible faults the 0.37.0 review found at the new junctions (plan it
 ## Log
 
 - 2026-12-18: opened by the coordinator from the plan of `docs/reviews/review-v0.37.0.md`
+- 2026-12-18: claimed by junction follow-ups agent
