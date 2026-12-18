@@ -336,6 +336,29 @@ def rng_for(key) -> np.random.Generator:
     return np.random.default_rng(int.from_bytes(h[:8], "little"))
 
 
+def _mix64(z):
+    """splitmix64's finaliser on a uint64 array (wraps on overflow, as meant)."""
+    z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    return z ^ (z >> np.uint64(31))
+
+
+def place_uniform(key, x, y, n=1) -> np.ndarray:
+    """(len(x), n) uniform numbers in [0, 1), each fixed by `key` (any str-able: the kind of decision) and its own place
+    (x, y rounded to 0.1 m): the vectorised rng_for of T-065 (stable woods), for grids of hundreds of thousands of points
+    where one generator per point would be slow. The same place gives the same numbers whatever else is drawn, in any order,
+    in any run (sha1 and splitmix64, not Python's hash())."""
+    k = np.uint64(int.from_bytes(hashlib.sha1(str(key).encode()).digest()[:8], "little"))
+    qx = np.round(np.atleast_1d(np.asarray(x, float)) * 10.0).astype(np.int64).view(np.uint64)
+    qy = np.round(np.atleast_1d(np.asarray(y, float)) * 10.0).astype(np.int64).view(np.uint64)
+    with np.errstate(over="ignore"):
+        h = _mix64(_mix64(_mix64(k ^ qx) ^ qy) + k)
+        out = np.empty((len(h), n))
+        for j in range(n):
+            out[:, j] = (_mix64(h + np.uint64(0x9E3779B97F4A7C15) * np.uint64(j + 1)) >> np.uint64(11)) * (1.0 / (1 << 53))
+    return out
+
+
 def pick(rng, table: dict):
     keys = list(table)
     p = np.array([table[k] for k in keys], float)

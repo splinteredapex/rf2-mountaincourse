@@ -240,6 +240,7 @@ def place(sc, lay, surface, P):
     lv = cfg["levels"][str(cfg.get("density", "high"))]
     from styles import rng_for
     rng = rng_for(("near_tufts", round(float(sc.pe[0]), 1), round(float(sc.pn[0]), 1), str(cfg.get("density"))))
+    stable = sc.stable_woods() if hasattr(sc, "stable_woods") else False
     cells = survey_cells(Path(getattr(sc, "work", sc.root)) / "data/roadside_survey.csv")
     moor_z = float(sc.c.get("moor_bank_above_m", 230.0))
     reach = float(cfg["reach_m"])
@@ -330,6 +331,11 @@ def place(sc, lay, surface, P):
         s0 = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
         if s0[-1] < 1.0:
             continue
+        if stable:
+            # T-065 (scenery.stable_woods): each edge its own numbers, by its kind, material and two ends, so an edge added
+            # or changed anywhere does not re-draw the tufts of every edge logged after it (emit and flat read this rng)
+            rng = rng_for(("near_tufts", ek, mat, len(d), str(cfg.get("density")),
+                           *(int(round(float(v) * 10)) for v in (d[0, 0], d[0, 1], d[-1, 0], d[-1, 1]))))
         si = np.arange(rng.uniform(0, step), s0[-1], step)
         q = np.c_[np.interp(si, s0, d[:, 0]), np.interp(si, s0, d[:, 1])]
         tg = np.c_[np.interp(si, s0, np.gradient(d[:, 0])), np.interp(si, s0, np.gradient(d[:, 1]))]

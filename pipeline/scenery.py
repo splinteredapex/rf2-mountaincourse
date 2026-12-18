@@ -37,7 +37,7 @@ import verdure
 import tree_kinds
 from trees import crown_cards, shrub_cards, bank_clump, CLUSTER_CELL  # noqa: F401
 import trees as trees_mod
-from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, paint_house, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
+from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, paint_house, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, place_uniform, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
 import house_types
@@ -698,6 +698,24 @@ class Layer:
         mat, tint = fam
         house = paint_house(look, house) or (1.0, 1.0, 1.0)
         self.mesh(kind, mat, e, n).face(pts, normal, None, tuple(min(t * h, 1.0) for t, h in zip(tint, house)))
+
+
+def _poisson_from_u(lam, u):
+    """Poisson counts by inversion: the smallest k whose cumulative probability reaches u (u: uniform numbers fixed by
+    place, styles.place_uniform). T-065: a count drawn this way belongs to its place, not to the order of the draws."""
+    lam = np.asarray(lam, float)
+    u = np.asarray(u, float)
+    k = np.zeros(len(lam), int)
+    p = np.exp(-lam)
+    F = p.copy()
+    for kk in range(1, 64):
+        more = u > F
+        if not more.any():
+            break
+        k[more] += 1
+        p = p * lam / kk
+        F = F + p
+    return k
 
 
 class Scenery:
@@ -1711,9 +1729,17 @@ class Scenery:
             if u.is_empty:
                 continue
             x0, y0, x1, y1 = u.bounds
-            gx, gy = np.meshgrid(np.arange(x0, x1, sp), np.arange(y0, y1, sp))
-            gx = gx.ravel() + self.rng.uniform(-sp / 2.5, sp / 2.5, gx.size)
-            gy = gy.ravel() + self.rng.uniform(-sp / 2.5, sp / 2.5, gy.size)
+            if self.stable_woods():
+                # T-065: a grid fixed to the map (multiples of the spacing), each point shifted by its own place
+                x0, y0 = math.floor(x0 / sp) * sp, math.floor(y0 / sp) * sp
+                gx, gy = np.meshgrid(np.arange(x0, x1, sp), np.arange(y0, y1, sp))
+                gx, gy = gx.ravel(), gy.ravel()
+                jg = (place_uniform("woods_grid", gx, gy, 2) - 0.5) * (2 * sp / 2.5)
+                gx, gy = gx + jg[:, 0], gy + jg[:, 1]
+            else:
+                gx, gy = np.meshgrid(np.arange(x0, x1, sp), np.arange(y0, y1, sp))
+                gx = gx.ravel() + self.rng.uniform(-sp / 2.5, sp / 2.5, gx.size)
+                gy = gy.ravel() + self.rng.uniform(-sp / 2.5, sp / 2.5, gy.size)
             inside = shapely.contains_xy(u, gx, gy)
             trees.extend(zip(gx[inside], gy[inside]))
         trees = np.array(trees) if trees else np.zeros((0, 2))
@@ -1722,7 +1748,10 @@ class Scenery:
             trees = trees[~self.on_side_road(trees[:, 0], trees[:, 1])]
             trees = trees[~self.on_tarmac(surface, trees[:, 0], trees[:, 1])]
             if len(trees) > self.c["max_trees"]:
-                trees = trees[self.rng.choice(len(trees), self.c["max_trees"], replace=False)]
+                if self.stable_woods():                    # T-065: the ones nearest the road, not a random pick
+                    trees = trees[np.argsort(edge_dist(trees[:, 0], trees[:, 1]), kind="stable")[:self.c["max_trees"]]]
+                else:
+                    trees = trees[self.rng.choice(len(trees), self.c["max_trees"], replace=False)]
             zt = surface(trees[:, 0], trees[:, 1])
             for (x, y), z in zip(trees, zt):
                 self._tree(lay, x, y, z, P)
@@ -2381,10 +2410,28 @@ class Scenery:
         n_st = len(self.st)
         step = np.r_[np.diff(self.st), 0.0]
         pts, outs = [], []
+        stable = self.stable_woods()
         for col, sg in ((0, 1.0), (1, -1.0)):
+            ok = ~self.pav[:, col] & ~self.junc[:, col] & ~self.mouth[:, col]
+            if stable:
+                # T-065: each station and side its own numbers, by the place of its centre-line point (the group size, the
+                # count, and each tuft's offset and place along), so a change elsewhere moves none of these
+                U = place_uniform(("tufts_row", col), self.pe, self.pn, 2)
+                grp = np.array([0.0, 0.6, 1.0, 1.8])[np.minimum(np.searchsorted([0.25, 0.5, 0.8], U[:, 0], side="right"), 3)]
+                lam = float(tc["per_m"]) * np.maximum(step, 0.0) * grp
+                cnt = _poisson_from_u(lam, U[:, 1])
+                idx = np.nonzero((cnt > 0) & ok)[0]
+                Ut = place_uniform(("tufts_at", col), self.pe[idx], self.pn[idx], 2 * int(cnt[idx].max())) if len(idx) else None
+                for r_, i in enumerate(idx):
+                    for j_ in range(int(cnt[i])):
+                        u = b0 + (b1 - b0) * Ut[r_, 2 * j_]
+                        a = max(step[i], 0.1) * Ut[r_, 2 * j_ + 1]
+                        o = sg * (self.half[i] + u)
+                        pts.append((self.pe[i] + self.le[i] * o + self.te[i] * a, self.pn[i] + self.ln[i] * o + self.tn[i] * a))
+                        outs.append((-sg * self.le[i], -sg * self.ln[i]))
+                continue
             lam = float(tc["per_m"]) * np.maximum(step, 0.0) * rr.choice([0.0, 0.6, 1.0, 1.8], n_st, p=[0.25, 0.25, 0.3, 0.2])
             cnt = rr.poisson(lam)
-            ok = ~self.pav[:, col] & ~self.junc[:, col] & ~self.mouth[:, col]
             for i in np.nonzero((cnt > 0) & ok)[0]:
                 for _ in range(int(cnt[i])):
                     u = rr.uniform(b0, b1)
@@ -2402,6 +2449,8 @@ class Scenery:
             s0 = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             if s0[-1] < 2.0:
                 continue
+            if stable:                                     # T-065: each wall its own numbers, by its two ends
+                rr = rng_for(("tufts_feet", *(int(round(float(v) * 10)) for v in (d[0, 0], d[0, 1], d[-1, 0], d[-1, 1]))))
             si = np.arange(rr.uniform(0, every), s0[-1], every)
             si = si[rr.random(len(si)) < 0.5]
             if not len(si):
@@ -2430,6 +2479,8 @@ class Scenery:
         n = 0
         for (x, y), zz, (ox, oy) in zip(pts[keep], z[keep], outs[keep]):
             m = lay.mesh("Tufts", "veg_shrubs", x, y)
+            if stable:                                     # T-065: each tuft drawn by its own place
+                rr = rng_for(("tuft", int(round(float(x) * 10)), int(round(float(y) * 10))))
             bank_clump(m, P, rr, "grass", x, y, float(zz), rr.uniform(h0, h1), rr.uniform(0.18, 0.32), np.array([ox, oy]))
             n += 1
         self.stats["tufts"] = n
@@ -2649,6 +2700,20 @@ class Scenery:
             self._flav.append(sec)
             self._flav_idx[(s_map >= a) & (s_map < b)] = len(self._flav) - 1
 
+    def stable_woods(self):
+        """T-065 (scenery.stable_woods.enabled): every random decision about a plant takes its numbers from a generator
+        seeded by its place (_prng), never from the shared stream self.rng in call order."""
+        return bool((self.c.get("stable_woods") or {}).get("enabled", False))
+
+    def _prng(self, kind, x, y, *extra):
+        """The random generator for one plant decision (T-065, stable woods): seeded by a stable hash (styles.rng_for,
+        sha1) of the kind of decision and the place rounded to 0.1 m (plus any extra key: a side, a band), so a change
+        anywhere else in the lap, or in the order things are drawn, never changes it. With stable_woods off: the
+        scenery's shared stream self.rng, in call order, as up to 0.39.1."""
+        if not self.stable_woods():
+            return self.rng
+        return rng_for((kind, int(round(float(x) * 10.0)), int(round(float(y) * 10.0)), *extra))
+
     def flavour(self, i):
         if not hasattr(self, "_flav"):
             self._load_flavours()
@@ -2676,6 +2741,7 @@ class Scenery:
         """Gorse on the roadside banks and heather / bracken clumps on open moor, where
         config/scenery_style.yaml says so, plus gorse scattered in mapped scrub and heath near the road."""
         rng = np.random.default_rng(7)
+        stable = self.stable_woods()       # T-065: each station and side, and each scrub point, its own numbers by place
         step = float(np.median(np.diff(self.st)))
         n = 0
         every = max(1, int(round(6.0 / step)))
@@ -2687,6 +2753,8 @@ class Scenery:
             for col, side in ((0, 1.0), (1, -1.0)):
                 if self.mouth[i, col] or self.pav[i, col]:
                     continue
+                if stable:
+                    rng = rng_for(("shrubs_bank", int(round(float(self.pe[i]) * 10)), int(round(float(self.pn[i]) * 10)), col))
                 if rng.random() < pg:
                     o = self.half[i] + rng.uniform(1.2, 3.5)
                     x, y = self.pe[i] + side * self.le[i] * o, self.pn[i] + side * self.ln[i] * o
@@ -2711,13 +2779,23 @@ class Scenery:
                 continue
             x0, y0, x1, y1 = u.bounds
             sp = 11.0
-            gx, gy = np.meshgrid(np.arange(x0, x1, sp), np.arange(y0, y1, sp))
-            gx = gx.ravel() + rng.uniform(-sp / 2, sp / 2, gx.size)
-            gy = gy.ravel() + rng.uniform(-sp / 2, sp / 2, gy.size)
+            if stable:
+                # a grid fixed to the map (multiples of 11 m), each point shifted by its own place
+                x0, y0 = math.floor(x0 / sp) * sp, math.floor(y0 / sp) * sp
+                gx, gy = np.meshgrid(np.arange(x0, x1, sp), np.arange(y0, y1, sp))
+                gx, gy = gx.ravel(), gy.ravel()
+                jg = (place_uniform("scrub_grid", gx, gy, 2) - 0.5) * sp
+                gx, gy = gx + jg[:, 0], gy + jg[:, 1]
+            else:
+                gx, gy = np.meshgrid(np.arange(x0, x1, sp), np.arange(y0, y1, sp))
+                gx = gx.ravel() + rng.uniform(-sp / 2, sp / 2, gx.size)
+                gy = gy.ravel() + rng.uniform(-sp / 2, sp / 2, gy.size)
             inside = shapely.contains_xy(u, gx, gy)
             gx, gy = gx[inside], gy[inside]
             ok = edge_dist(surface, self.half, np.c_[gx, gy]) > 1.5 if len(gx) else np.zeros(0, bool)
             for x, y in zip(gx[ok][:8000], gy[ok][:8000]):
+                if stable:
+                    rng = rng_for(("scrub_clump", int(round(float(x) * 10)), int(round(float(y) * 10))))
                 self._clump(lay, x, y, float(surface(x, y)[0]), P, rng.uniform(0.8, 1.7), rng.uniform(0.8, 1.5),
                             "gorse_flower" if rng.random() < 0.10 else "gorse")
                 m_ += 1
@@ -6806,19 +6884,7 @@ class Scenery:
         # ---- trees: one per crown top (local maximum of the lightly smoothed canopy)
         # ---- trees: the canopy is cut into squares of canopy_tree_spacing_m; each square with canopy gets
         # one tree at its highest point, so single trees sit where they are and woods fill evenly
-        b_ = max(2, int(round(c["canopy_tree_spacing_m"] / res)))
-        S = gaussian_filter(H, 1.0) + self.rng.uniform(0, 0.2, H.shape).astype(np.float32)   # breaks ties in flat canopy
-        hh_, ww_ = (H.shape[0] // b_) * b_, (H.shape[1] // b_) * b_
-        blocks = S[:hh_, :ww_].reshape(hh_ // b_, b_, ww_ // b_, b_).transpose(0, 2, 1, 3).reshape(hh_ // b_, ww_ // b_, b_ * b_)
-        arg = blocks.argmax(axis=2)
-        bi, bj = np.where(blocks.max(axis=2) >= c["canopy_tree_min_m"])
-        rr, cc = bi * b_ + arg[bi, bj] // b_, bj * b_ + arg[bi, bj] % b_
-        e, n = T.c + (cc + 0.5) * res, T.f - (rr + 0.5) * res
-        h = np.clip(H[rr, cc], c["canopy_tree_min_m"], 35.0)
-        # In even canopy the highest point of each square falls in the same place square after square, and the
-        # trees stand in rows (Run 12 stills). Shift each tree up to tree_jitter of a square (stable per square).
-        jr = np.random.default_rng(7).uniform(-1, 1, (2, len(e))) * c.get("tree_jitter", 0.35) * b_ * res
-        e, n = e + jr[0], n + jr[1]
+        e, n, h = canopy_crowns(H, T, c, None if self.stable_woods() else self.rng)
         d_edge = edge_dist(e, n)
         keep = (d_edge > c["tree_clearance_m"]) & (d_edge < c["woods_reach_m"])
         keep &= ~self.on_side_road(e, n)                      # no tree in a side road
@@ -6839,20 +6905,27 @@ class Scenery:
             drop = self._open_run_mask(k_o, o_o)
             self.stats["trees_dropped_open_runs"] = int(drop.sum())
             e, n, h, d_edge = e[~drop], n[~drop], h[~drop], d_edge[~drop]
-        if len(e) > c["max_trees"]:                    # keep the ones nearest the road
+        sw_ = c.get("stable_woods") or {}
+        reach_ = float(sw_["trees_reach_m"]) if self.stable_woods() and sw_.get("trees_reach_m") else None
+        if reach_ is None and len(e) > c["max_trees"]:  # keep the ones nearest the road
             order = np.argsort(d_edge)[:c["max_trees"]]
             # how far out the trees then reach: horizon.py starts its canopy shells there (v16r)
             self.stats["trees_kept_within_m"] = round(float(d_edge[order[-1]]), 1)
             self.stats["trees_cut_by_max_trees"] = int(len(e) - c["max_trees"])
             e, n, h = e[order], n[order], h[order]
-        cap = c.get("section_trees_reach_m")
+        cap = reach_ or c.get("section_trees_reach_m")
+        if reach_ is not None:
+            # T-065: a fixed reach from the edge in place of the lap-wide max_trees count, which cut wherever the
+            # 40,000th tree fell, so a tree added or dropped anywhere moved that line everywhere. Lap and section alike.
+            self.stats["trees_kept_within_m"] = reach_
+            self.stats["trees_cut_by_max_trees"] = int((d_edge > reach_).sum())
         if cap and len(e):
             # section builds only (a preview of the lap): the lap's max_trees cut stops the single trees at about
             # 79 m from the edge (build/lap build_info trees_kept_within_m); a short section never reaches max_trees,
             # so without this its trees run to woods_reach_m and its far shells start further out than the lap's.
             d_k = edge_dist(e, n)
             m_ = d_k <= float(cap)
-            if (~m_).any():
+            if (~m_).any() and reach_ is None:
                 self.stats["trees_kept_within_m"] = round(float(d_k[m_].max()), 1) if m_.any() else 0.0
                 self.stats["trees_cut_by_max_trees"] = int((~m_).sum())
             e, n, h = e[m_], n[m_], h[m_]
@@ -6887,27 +6960,8 @@ class Scenery:
             wood_t = np.array([sample_arr(dense, T, x_, y_) > 0.55 for x_, y_ in zip(e, n)])
             cand = wood_t & (d_t > float(th_.get("from_m", 10.0)))
             sp_m = float(th_.get("spacing_m", 10.5))
-            keep_t = ~cand
-            grid_ = {}
-            for j_ in np.argsort(-h):
-                if not cand[j_]:
-                    continue
-                gx_, gy_ = int(e[j_] // sp_m), int(n[j_] // sp_m)
-                ok_ = True
-                for ddx in (-1, 0, 1):
-                    for ddy in (-1, 0, 1):
-                        for (qx, qy) in grid_.get((gx_ + ddx, gy_ + ddy), ()):
-                            if (qx - e[j_]) ** 2 + (qy - n[j_]) ** 2 < sp_m * sp_m:
-                                ok_ = False
-                                break
-                        if not ok_:
-                            break
-                    if not ok_:
-                        break
-                if ok_:
-                    grid_.setdefault((gx_, gy_), []).append((e[j_], n[j_]))
-                    keep_t[j_] = True
-                    rad_k[j_] = float(th_.get("rad_k", 1.12))
+            keep_t = thin_woods(e, n, h, cand, sp_m, self.stable_woods())
+            rad_k[cand & keep_t] = float(th_.get("rad_k", 1.12))
             self.stats["tree_kinds_thinned"] = int((~keep_t).sum())
             e, n, h, k_, rad_k = e[keep_t], n[keep_t], h[keep_t], k_[keep_t], rad_k[keep_t]
         zt = surface(e, n)
@@ -8781,14 +8835,15 @@ class Scenery:
         SEEN: where trees stand at the edge and where they close over the road. ESTIMATED: every size.
         Tree kinds (T-015, scenery.tree_kinds): the kind the films show on this run and side (data/tree_kinds.csv,
         pipeline/tree_kinds.py) sets where the crown's leaves start, the drawing, the stem's shade, ivy and species."""
-        rng = self.rng
+        rng = self._prng("tree", x, y)                # T-065: the tree's own numbers, by its place (off: the shared stream)
         if getattr(self, "_hull_kd", None) is None:
             self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
         tkf = self._tree_kind_form(x, y, h, species)
-        if tkf is not None:
+        if tkf is not None and not self.stable_woods():
             # the tree's own generator (one draw from the shared one, whatever the tree draws), so a species the kind
             # changes does not shift the draws of the trees after it
             rng = np.random.default_rng(int(self.rng.integers(1 << 31)) ^ (int(abs(x) * 97 + abs(y) * 389) % (1 << 30)))
+        if tkf is not None:
             if tkf["drop"]:
                 return
             species = tkf["species"]
@@ -9277,7 +9332,7 @@ class Scenery:
         if self._hull_kd.query((x, y))[0] > reach + rad:
             return
         m = lay.mesh("TreeShadow", "shadow_hull", x, y)
-        rng = self.rng
+        rng = self._prng("tree_hull", x, y)           # T-065: by place (off: the shared stream)
         mid = cb + (top - cb) * 0.45
         ang = np.linspace(0, 2 * np.pi, 7)[:-1] + rng.uniform(0, 1)
         ring = [P(cx + math.cos(a) * rad * 0.9, cy + math.sin(a) * rad * 0.9, mid) for a in ang]
@@ -9325,7 +9380,7 @@ class Scenery:
     def _clump(self, lay, x, y, z, P, h, r, look):
         """A low shrub clump (gorse, heather, bracken): crossed cut-out cards (pipeline/trees.py,
         atlas veg_shrubs), or a five-sided dome with scenery.leaf_cards: false."""
-        rng = self.rng
+        rng = self._prng("clump", x, y)               # T-065: by place (off: the shared stream)
         v2_ = ((self.c.get("moor_cover") or {}).get("v2") or {})
         if v2_.get("enabled") and v2_.get("shrubs_above", True) and self.c.get("moor_look", True) and \
                 z > float(self.c.get("moor_bank_above_m", 230.0)):
@@ -9585,6 +9640,64 @@ def up_vec():
 def edge_dist(surface, half, d):
     i, o, _ = surface.station_offset(d[:, 0], d[:, 1])
     return np.abs(o) - half[i]
+
+
+def canopy_crowns(H, T, c, rng=None):
+    """The canopy trees before any filter: the canopy-height raster H (transform T) is cut into squares of
+    canopy_tree_spacing_m; each square with canopy of canopy_tree_min_m or more gets one tree at its highest point (of the
+    lightly smoothed canopy plus a tie-break noise up to 0.2 m), shifted up to tree_jitter of a square. Returns e, n, h.
+    rng None (T-065, scenery.stable_woods): the noise is fixed per raster cell (its own seed over the raster's own grid),
+    so where a square's tree stands depends on the raster alone (0.39.0 -> 0.39.1, a road change at 59.5 km only: 13 % of
+    the stems at 2,250 m stayed put). rng: the noise from that stream, as up to 0.39.1 (the scenery's shared stream)."""
+    from scipy.ndimage import gaussian_filter
+    res = T.a
+    b_ = max(2, int(round(c["canopy_tree_spacing_m"] / res)))
+    if rng is None:
+        noise_ = np.random.default_rng(65).random(H.shape, dtype=np.float32) * np.float32(0.2)
+    else:
+        noise_ = rng.uniform(0, 0.2, H.shape).astype(np.float32)
+    S = gaussian_filter(H, 1.0) + noise_                  # breaks ties in flat canopy
+    del noise_
+    hh_, ww_ = (H.shape[0] // b_) * b_, (H.shape[1] // b_) * b_
+    blocks = S[:hh_, :ww_].reshape(hh_ // b_, b_, ww_ // b_, b_).transpose(0, 2, 1, 3).reshape(hh_ // b_, ww_ // b_, b_ * b_)
+    arg = blocks.argmax(axis=2)
+    bi, bj = np.where(blocks.max(axis=2) >= c["canopy_tree_min_m"])
+    del S, blocks
+    rr, cc = bi * b_ + arg[bi, bj] // b_, bj * b_ + arg[bi, bj] % b_
+    e, n = T.c + (cc + 0.5) * res, T.f - (rr + 0.5) * res
+    h = np.clip(H[rr, cc], c["canopy_tree_min_m"], 35.0)
+    # In even canopy the highest point of each square falls in the same place square after square, and the
+    # trees stand in rows (Run 12 stills). Shift each tree up to tree_jitter of a square (stable per square).
+    jr = np.random.default_rng(7).uniform(-1, 1, (2, len(e))) * c.get("tree_jitter", 0.35) * b_ * res
+    return e + jr[0], n + jr[1], h
+
+
+def thin_woods(e, n, h, cand, sp_m, stable=True):
+    """Tree kinds' thinned woods (T-015): of the candidates (cand), the tallest are kept at least sp_m apart, greedy,
+    tallest first; the rest are kept as they are. Returns the keep mask. stable (T-065): equal heights in the given (raster)
+    order, a stable sort; the default sort put ties in an order that changed with the length of the whole list, so a tree
+    dropped anywhere re-thinned woods elsewhere. False = the default sort, as up to 0.39.1."""
+    keep_t = ~np.asarray(cand, bool)
+    grid_ = {}
+    for j_ in np.argsort(-h, kind="stable" if stable else None):
+        if not cand[j_]:
+            continue
+        gx_, gy_ = int(e[j_] // sp_m), int(n[j_] // sp_m)
+        ok_ = True
+        for ddx in (-1, 0, 1):
+            for ddy in (-1, 0, 1):
+                for (qx, qy) in grid_.get((gx_ + ddx, gy_ + ddy), ()):
+                    if (qx - e[j_]) ** 2 + (qy - n[j_]) ** 2 < sp_m * sp_m:
+                        ok_ = False
+                        break
+                if not ok_:
+                    break
+            if not ok_:
+                break
+        if ok_:
+            grid_.setdefault((gx_, gy_), []).append((e[j_], n[j_]))
+            keep_t[j_] = True
+    return keep_t
 
 
 def sample_arr(A, T, e, n):
