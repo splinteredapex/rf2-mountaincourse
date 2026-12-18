@@ -397,6 +397,19 @@ class Junction:
         p = d[min(k, len(d) - 1)]
         return bool(shapely.dwithin(self.pad, shapely.points(p[0], p[1]), 2.0))
 
+    def rule_boundaries(self, d):
+        """T-036: False for a map side road this layout replaces when it says `side_boundaries: none`: the rule's
+        wall, hedge or bank each side of the map line (scenery._side_roads) is not drawn; the layout's own `walls`
+        are what the films show (Signpost: grass verges, a low stone wall behind the grass triangle)."""
+        return not (str(self.spec.get("side_boundaries", "rule")) == "none" and self.owns_line(d))
+
+    def owns_mouth(self, d):
+        """T-036: with `mouth_rows: layout` the layout's pad alone makes the course's mouth (contact_rows) for a map side
+        road it replaces: the map piece's rule bellmouth (class width and splay, 21 m for a trunk road) is not also
+        marked, so the corridor's verge is not paved beyond the layout's own corners (Signpost: a paved fan north of
+        the A39's kerb). Off (the default) = both, as before T-036."""
+        return str(self.spec.get("mouth_rows", "map")) == "layout" and self.owns_line(d)
+
     def owns_point(self, kind, e, n):
         """Map furniture the layout draws itself (signals, bollards), and the rule gate piers and wall returns at the
         mouths inside it (scenery._junction_ends, kind "mouth_end"): the layout's corners come from its plan."""
@@ -415,10 +428,10 @@ class Junction:
         return out
 
     # ------------------------------------------------------------------ drawing
-    def build(self, sc, lay, surface, P, paint_kind):
+    def build(self, sc, lay, surface, P, paint_kind, furniture=True):
         st = {"pad_m2": round(float(self.pad.area)), "pad_tris": 0, "kerb_m": 0.0, "footway_m": 0.0,
               "paint_pieces": 0, "signal_poles": 0, "signal_heads": 0, "bollards": 0,
-              "islands": 0, "islands_race_day_removed": 0, "mini_discs": 0, "walls_m": 0.0}
+              "islands": 0, "islands_race_day_removed": 0, "mini_discs": 0, "walls_m": 0.0, "furniture": 0}
         self._pad(sc, lay, P, st)
         self._kerbs(sc, lay, P, st)
         self._paint(lay, P, paint_kind, st)
@@ -426,7 +439,58 @@ class Junction:
         self._bollards(lay, P, st)
         self._islands_draw(lay, P, paint_kind, st)
         self._walls(sc, lay, surface, P, st)
+        if furniture:
+            self._furniture(lay, surface, P, st)
         return st
+
+    # ------------------------------------------------------------------ street furniture (T-036)
+    FURNITURE_KINDS = ("lamp", "grit_bin", "litter_bin", "bollard")
+
+    def furniture_spots(self):
+        """`furniture` entries as (entry, foot (e, n), unit direction from the foot towards the road it serves)."""
+        out = []
+        for it in self.spec.get("furniture") or []:
+            if it.get("kind", "lamp") not in self.FURNITURE_KINDS:
+                continue
+            pos = self._signal_pos(it)
+            if pos is None:
+                continue
+            if it.get("at") == "course":
+                i, o = self.course.locate(pos[:1], pos[1:])
+                i = int(i[0])
+                road = -np.sign(o[0]) * np.array([self.course.le[i], self.course.ln[i]])
+            else:
+                p, _, _, _ = self.arms[it["arm"]].at(float(it["s_m"]))
+                road = p - pos
+            out.append((it, pos, road / max(float(np.linalg.norm(road)), 1e-9)))
+        return out
+
+    def _furniture(self, lay, surface, P, st):
+        """`furniture` (T-036, Signpost): street furniture the films show at the junction, placed as the signal poles
+        are (beside a side arm at s_m and side, or beside the course at station_m and side; out_m further out): lamp
+        (street_furniture.lamp_style, `style` column by default, its arm over the road), grit_bin, litter_bin (`look`),
+        bollard. It stands on the ground model (on a verge) or on the pad's kerb-height footway, whichever is higher.
+        Switch: scenery.junction_layouts.furniture (false = none of these drawn)."""
+        import street_furniture as sf
+        for it, pos, road in self.furniture_spots():
+            x, y = float(pos[0]), float(pos[1])
+            zp = float(self.z(pos[:1], pos[1:])[0])
+            if self.covers(x, y)[0]:
+                z = zp
+            else:
+                zg = float(np.ravel(surface(np.array([x]), np.array([y])))[0]) if surface is not None else zp
+                z = max(zg, zp + KERB_H) if self.covers(x, y, 2.5)[0] else zg
+            t = np.array([-road[1], road[0]])
+            kind = it.get("kind", "lamp")
+            if kind == "lamp":
+                sf.lamp_style(lay, x, y, z, t, road, P, style=it.get("style", "column"))
+            elif kind == "grit_bin":
+                sf.grit_bin(lay, x, y, z, t, road, P)
+            elif kind == "litter_bin":
+                sf.litter_bin(lay, x, y, z, t, road, P, look=it.get("look", "metal_green"))
+            else:
+                sf.bollard(lay, x, y, z, t, road, P)
+            st["furniture"] += 1
 
     # ------------------------------------------------------------------ islands and walls
     def _flat(self, lay, kind, mat, poly, P, lift, st_key=None, st=None):
@@ -885,6 +949,12 @@ class Layouts:
     def owns_point(self, kind, e, n):
         return any(j.owns_point(kind, e, n) for j in self.js)
 
+    def owns_mouth(self, d):
+        return any(j.owns_mouth(d) for j in self.js)
+
+    def rule_boundaries(self, d):
+        return all(j.rule_boundaries(d) for j in self.js)
+
     def mini_discs(self, pe, pn, st, entries):
         """markings.py's mini-roundabout discs as (station, offset_m, diameter_m, basis, clip), in markings.py's own
         rows: pe, pn its course points and st their stations. The layouts' own discs (clip: cut at the course's edge,
@@ -911,9 +981,12 @@ class Layouts:
                 out.append((float(e_[0]), float(e_[1]), float(e_[2]), e_[3] if len(e_) > 3 else "config", False))
         return out
 
-    def contact_rows(self, sc):
+    def contact_rows(self, sc, own_mouth_only=False):
+        """own_mouth_only (T-036): only the layouts with `mouth_rows: layout`."""
         out = np.zeros((len(sc.pe), 2), bool)
         for j in self.js:
+            if own_mouth_only and str(j.spec.get("mouth_rows", "map")) != "layout":
+                continue
             out |= j.contact_rows(sc.pe, sc.pn, sc.le, sc.ln, sc.half)
         return out
 
@@ -921,8 +994,9 @@ class Layouts:
         mc = {"collide": True, **(getattr(sc, "markings_cfg", None) or {})}
         kind = "RoadPaint" if mc.get("collide", True) else "Markings"
         stats = {}
+        furn = bool(self.cfg.get("furniture", True))       # T-036: false = no layout street furniture (lamps, bins)
         for j in self.js:
-            stats[j.name] = j.build(sc, lay, surface, P, kind)
+            stats[j.name] = j.build(sc, lay, surface, P, kind, furniture=furn)
         out = getattr(sc, "out_dir", None)
         if out is not None:
             write_plan(self.js, Path(out))

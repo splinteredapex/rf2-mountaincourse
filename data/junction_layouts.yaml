@@ -345,3 +345,89 @@ junctions:
     own_radius_m: 45          # it owns the 0.36.0 disc entry at 2,813 m (36 m on), which it replaces
     markings:
       centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 120}
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Signpost Corner (T-036, 18 Dec 2026; Chris 17 Dec after 0.36.0: the junctions "feel like corners on a race track",
+  # Signpost named; his still c035_004). A three-arm painted mini-roundabout (MAP node 283523945, on our line at 58,900.8,
+  # 1.5 m left). The course comes south-east down Hillberry Road (A18) and turns right about 75 degrees into Bemahague
+  # Road (A18); Hillberry Road runs on straight ahead as the A39 to Onchan (MAP way 38501876, trunk). In 0.36.0 the A39
+  # was the map's ribbon with a rule bellmouth (21 m), stone wall returns at its mouth and no island. SEEN: 2022 car
+  # film (open roads, April 2022) 3,186-3,191 s (frames at 58,840-58,940, work/junction_briefs/signpost/frames), 2023
+  # onboard (race day) 1,207-1,214 s, geograph photos 2014 (reference only: "Wall at Signpost Corner", "Signpost Corner
+  # TT Lap 47"). Plan: docs/junctions/signpost.md. The course's own paint (give-way line, disc, ghost island, painted
+  # kerb) is the survey's and is not changed.
+  - name: Signpost Corner
+    enabled: true
+    station_m: 58901          # MAP: node 283523945 on our line at 58,900.8
+    centre: [54.1796701, -4.4701422]
+    type: mini_roundabout
+    level:
+      hold_m: 30              # ESTIMATED: SEEN 2022 car film 3,188.3-3,189.3 s, the A39 runs on level from the junction and falls gently away to the south-east
+      max_grade: 0.035
+    arms:
+      - name: Hillberry Road (A39, straight on to Onchan)
+        id: a39
+        width_m: 7.0          # ESTIMATED: MAP trunk, two lanes; SEEN 2022 car film 3,189.0 s a wide two-lane road with a broken centre line and a lorry on it
+        run_m: 300            # as the 0.36.0 rule side road (299 m)
+        kerb_m: 150
+        footway: {L: 0.0, R: 0.0}   # SEEN 2022 car film 3,189.0 s and photo 2014 "Wall at Signpost Corner": grass verges at the kerb both sides; the south footway (MAP 1196822896) runs behind a 2-3 m verge, not drawn (open)
+        give_way_m: 6.0       # SEEN 2022 car film 3,189.0 s: the A39's double broken give-way line at the junction, from the island to the north kerb; ESTIMATED 3.2-4.3 m beyond the course's edge (the course's edge cuts across the mouth at a slant)
+        triangle: false       # not resolved in any frame (ESTIMATED none: the island stands where the triangle would)
+        centre_from_m: 12.5   # the centre line starts beyond the splitter island
+        crossings:
+          - {s_m: 145.3, kind: pelican, why: "MAP node 9891765821 (crossing=traffic_signals, pelican) at 145.3 m; signal node 11105020342 at 139.4 m"}
+        path: [[54.1796701, -4.4701422], [54.179658, -4.4701011], [54.1796465, -4.4700598], [54.1796345, -4.4700019], [54.1796281, -4.4699699], [54.179621, -4.4699443], [54.1795983, -4.4698606], [54.1795906, -4.4698321], [54.1795741, -4.4697774], [54.1795488, -4.4696961], [54.179513, -4.4695898], [54.1794662, -4.469459], [54.1791625, -4.4686093], [54.1790607, -4.4682802], [54.1790358, -4.4682008], [54.178977, -4.4680165], [54.1788603, -4.467569], [54.1788284, -4.4674563], [54.1787912, -4.4673105], [54.1785475, -4.4664047], [54.1785246, -4.46632], [54.1784617, -4.4659794], [54.1784371, -4.46579], [54.1783821, -4.4653666]]
+        notes: "MAP line (OSM way 38501876; Overture segments beyond 191 m) moved 2.0 m north from 40 m out (eased in from the node). ESTIMATED: the map's own south footway (1196822896) and hedge (1496058460) lie 2.2-4.6 m south of the mapped line, inside or at the kerb of a 7 m road, where the 2022 car film (3,189.0 s) and photo 2014 show a grass verge between kerb and footway; moved, the footway lies 0.7-3 m behind the kerb."
+    corners:
+      - {arms: [in, a39], radius_m: 40.0, why: "ESTIMATED: SEEN 2022 car film 3,186.4-3,189.0 s, the left kerb runs on almost straight from Hillberry Road into the A39 (the course bends right, the A39 holds the old line), a long gentle curve past the lamp column"}
+      - {arms: [a39, out], radius_m: 8.0, why: "ESTIMATED: SEEN 2022 car film 3,189.9-3,190.8 s and photo 2014 'Wall at Signpost Corner', a curved kerb round the grass triangle into Bemahague Road; MAP the footway corner and dropped-kerb crossing (node 11104970496) about 2 m beyond our left edge at 58,911"}
+    islands:
+      # the disc (TSRGD 1003.4): where markings.mini_roundabouts put it for 0.36.0 (config/track.yaml, the paint survey's
+      # 58,898-58,907 rows, SEEN car2022 3,189.6 s, 2023 1,211.3 s); MAP node 58,900.8, 1.5 m left. Kept as it was: the
+      # course's paint is not moved. ESTIMATED: 3.0 m (the brief reads about 4 m off car2022 58,905: open).
+      - {kind: mini, name: Signpost disc, station_m: 58905, offset_m: 0.0, diameter_m: 3.0,
+         why: "seen (paint survey 58,898-58,907, car2022 3,189.6 s, 2023 1,211.3 s); MAP node 58,900.8; size estimated"}
+      # SEEN 2022 car film 3,187.1-3,189.0 s (frames 58,870, 58,890): a kerbed splitter island on the course's centre line
+      # before the give-way line, hatched nose, a lit yellow keep-left bollard (survey rows 58,861 and 58,880 L); photo
+      # 2014 "Signpost Corner TT Lap 47" the same with a blue disc. SEEN 2023 onboard 1,208.3-1,210.3 s (race day): no
+      # island and no bollard, only the hatch. Lifted for racing, as at Quarterbridge and Kirk Braddan: recorded, not drawn.
+      - {kind: kerbed, name: approach splitter island (lifted for racing), race_day: removed, top: paving,
+         polygon: [[54.1798027, -4.4703551], [54.1797907, -4.4703326], [54.1797785, -4.4703103], [54.1797661, -4.4702883], [54.1797535, -4.4702669], [54.1797609, -4.4702536], [54.1797737, -4.4702754], [54.1797863, -4.4702976], [54.1797986, -4.4703201], [54.1798107, -4.4703428]],
+         why: "SEEN 2022 car film 3,187.1-3,189.0 s; SEEN 2023 onboard 1,208.3-1,210.3 s not there on race day; place 58,881-58,889 ESTIMATED"}
+      # the A39's own splitter island at its mouth. SEEN 2022 car film 3,188.3-3,189.0 s: a small kerbed island on the
+      # A39's middle at its give-way line with a white bollard (photo 2014: then a yellow keep-left bollard; the 2022 film
+      # wins, the newer). Race day: hidden behind the barrier block in the 2023 onboard 1,210.3 s (ESTIMATED kept: it is
+      # off the course). ESTIMATED: 1.2 m wide, 5 m long (6.6-11.6 m along the arm), paved top, kerb 0.12 m.
+      - {kind: kerbed, name: A39 splitter island, top: paving, kerb_h_m: 0.12,
+         polygon: [[54.1796395, -4.470054], [54.1796366, -4.4700396], [54.1796336, -4.4700251], [54.1796306, -4.4700107], [54.1796276, -4.4699961], [54.1796247, -4.4699816], [54.179635, -4.4699757], [54.1796379, -4.4699902], [54.1796408, -4.4700046], [54.1796437, -4.470019], [54.1796467, -4.4700335], [54.1796497, -4.4700479]],
+         bollards: [{at: [54.1796434, -4.4700452], kind: white}],
+         why: "SEEN 2022 car film 3,188.3-3,189.0 s (white bollard on the island); photo 2014; sizes and place ESTIMATED"}
+    signals:
+      # the A39's pelican crossing 145 m out (MAP), glimpsed straight ahead from the approach. Traffic towards the junction
+      # keeps to the south half (R walking out), traffic leaving it to the north half (L). Race day: the A39 is closed; a
+      # pelican rests on green to traffic (ESTIMATED).
+      - {at: arm, arm: a39, s_m: 148.5, side: R, faces: [{arm: a39, lit: green}],
+         why: "ESTIMATED: the primary for traffic towards the junction, on its nearside kerb at its stop line (1.7 m beyond the studs of the MAP crossing at 145.3 m)"}
+      - {at: arm, arm: a39, s_m: 139.4, side: L, faces: [{arm: a39, lit: green, outbound: true}],
+         why: "MAP signal node 11105020342 at 139.4 m (on the line: put on the nearside kerb of traffic leaving the junction, ESTIMATED)"}
+    furniture:
+      - {at: arm, arm: a39, s_m: 18.0, side: L, out_m: 0.6, kind: lamp, style: column,
+         why: "SEEN 2022 car film 3,189.0 s: a tall galvanised lamp column with a single arm on the A39's north verge; place ESTIMATED"}
+      - {at: arm, arm: a39, s_m: 16.0, side: R, out_m: 1.2, kind: grit_bin,
+         why: "SEEN 2022 car film 3,189.0 s: a yellow grit bin on the grass triangle by the A39's south kerb; place ESTIMATED"}
+    walls:
+      # SEEN photo 2014 "Wall at Signpost Corner" (a low Manx slate dry-stone wall standing in the grass triangle between
+      # the A39 and Bemahague Road, red dog bin beside it) and 2022 car film 3,189.0-3,189.9 s (a low dark stone wall at the
+      # back of the grass beyond the A39's south kerb, gardens and bungalows behind). ESTIMATED: its line (1 m in front
+      # of the mapped hedge 1496058460, 16-35 m along the A39), 0.8 m high, 0.5 m thick.
+      - name: grass triangle dry-stone wall
+        line: [[54.1795393, -4.4700167], [54.1795356, -4.4699714], [54.1795293, -4.4699267], [54.1795227, -4.4698815], [54.1795162, -4.4698369], [54.1795096, -4.4697922], [54.1795031, -4.4697476], [54.1794965, -4.4697025]]
+        height_m: 0.8
+        width_m: 0.5
+        look: stone_wall
+        why: "SEEN photo 2014, 2022 car film 3,189.0-3,189.9 s; line and size ESTIMATED"
+    own_radius_m: 40
+    side_boundaries: none     # SEEN 2022 car film 3,188.3-3,189.9 s: grass verges along the A39, no wall or hedge at the kerb (the rule put a 1.1 m stone wall 0.8 m behind each kerb)
+    mouth_rows: layout        # the course's mouth from the pad only (0.36.0's 21 m rule bellmouth paved a fan beyond the corners)
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 200}

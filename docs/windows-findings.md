@@ -1922,3 +1922,36 @@ Checked in the section build beside the 2022 car film and the 2023 onboard (2,57
 above beside the map; budget for the four layouts together +6 objects and about +4,800 triangles in the busiest
 180-degree view of the section. To check in the game: Braddan Road open and climbing to the right with the wall up its
 east side, the island with its bollards, the Kirk Braddan disc where the junction is and the give-way line before it.
+
+## 18 Dec, Signpost Corner (T-036): junction layout (reason for road paint changes; test section only, not exported)
+
+What was wrong (Chris's still c035_004 of 17 Dec, 0.36.0; section build of 0.37.0's code at 58.30-59.35 km): the A39
+straight on was the map's ribbon with a 21 m rule bellmouth, stone wall returns at its mouth, a rule stone wall 0.8 m
+behind each kerb and no island; the rule bellmouth paved a fan of the course's verge north of the mouth; a green-roofed
+stone barn (rule) and a two-storey white house (rule) stood on the left where the 2022 car film shows bungalows.
+
+Paint changes and their reasons:
+
+- **The A39's give-way line** is now drawn by the layout across the A39's approach half, 6 m out from the map node at
+  the A39's splitter island (TSRGD 1003), in place of the survey row's side-road give-way line along the course's left
+  edge across the mouth (`give_way_side_road_half` at 58,902, drawn by markings.py; the layout owns the mouth, as at
+  Quarterbridge and Braddan). Evidence: SEEN 2022 car film 3,189.0 s (frame 58,890), the double broken line runs from
+  the A39's island to its north kerb, at the A39's own mouth, not along the course.
+- **New side-road paint**: a centre line on the A39 from 12.5 m (past its island) to 200 m; the studs and stop lines of
+  the A39's pelican crossing 145 m out (MAP).
+- **Not changed**: the course's own paint (the give-way line and triangle at 58,890-58,902, the disc at 58,905 on the
+  line 3.0 m, the hatch, the ghost island, the painted kerb), its line, heights and camber.
+
+Not paint: the A39 as a level 7 m arm (held at the corner's level for 30 m, then the ground, 0.36 m down at 60 m), kerbed
+both sides with grass verges, its line moved 2 m north from 40 m out (the map's own south footway and hedge lay inside
+a 7 m road on the mapped line); kerb radii 40 m (the north kerb flowing on from Hillberry Road) and 8 m (round the grass
+triangle); the A39's splitter island with a white bollard (SEEN 2022 3,188.3-3,189.0 s); the approach splitter island
+on the course recorded as lifted for racing (SEEN 2022 3,187.1-3,189.0 s, gone in the 2023 onboard 1,208.3-1,210.3 s);
+a low dry-stone wall in the grass triangle (SEEN photo 2014, 2022 3,189.0-3,189.9 s); a lamp column and a grit bin
+(SEEN 2022 3,189.0 s); the blue mini-roundabout disc (611.1) on a post at 58,893 L (SEEN 2022 3,185.8 s, 2023 1,210.3 s);
+the left-hand houses as bungalows (`data/roadside_survey.csv`, SEEN 2022 3,187.1-3,189.3 s). Plan and table:
+`docs/junctions/signpost.md`.
+
+To check in the game: the A39 straight ahead from the approach (level, verges, island and white bollard, lamp, grit
+bin), no paved block beyond the corners, the blue disc on the left before the junction, the course line and paint as
+on 17 Dec.

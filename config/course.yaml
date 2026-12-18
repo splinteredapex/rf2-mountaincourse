@@ -2078,7 +2078,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # lines and centre lines, a signal pole on every approach, the ground levelled to it (no drop), and no rule give-way
   # line across its mouths. only: [names] limits it to those junctions. enabled: false = the map's side-road ribbons on
   # the ground model, the map's signal and bollard points and the rule give-way lines, as 0.36.0.
-  junction_layouts: {enabled: true, file: data/junction_layouts.yaml}
+  # furniture (T-036, Signpost Corner, 18 Dec): a layout's `furniture` list, the lamp columns and grit bins the films
+  # show on its side arms. false = none drawn (the layouts as on 18 Dec before T-036).
+  junction_layouts: {enabled: true, file: data/junction_layouts.yaml, furniture: true}
+  # junction_signs (T-036): the junction signs placed by hand in data/signs_manual.csv for the layouts (switch column
+  # junction_signs: Signpost's blue mini-roundabout disc, diagram 611.1). false = those rows not drawn.
+  junction_signs: true
   # Mapped junctions the films read otherwise (15 Dec, review-v0.29.0 finding 4). drop: the films show no opening (the
   # film's edge runs on, no side road built); mouth_from_m / mouth_to_m: the mouth only there (the film's wall runs on
   # into the map's bellmouth). at_m: the junction's station in build/lap/junctions.csv (within near_tol_m, 8).
