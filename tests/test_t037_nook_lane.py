@@ -151,3 +151,33 @@ def test_pad_clean_up_survives_a_failed_shrink():
     r = jl.close_slivers(pad, closings=(failed,) + jl.CLOSINGS)
     assert abs(r.area - pad.area) < 0.5
     assert jl.close_slivers(pad, closings=(failed,)).equals(pad)        # nothing works: the pad as it was
+
+
+def test_nook_entry_is_a_bend_not_a_flick_and_the_hairpin_keeps_its_line():
+    """0.39.1 (review-v0.39.0): 0.39.0 turned 45 degrees in 20 m at the Nook (5 m radius 18.7 m; the A18 has 122 m there)
+    and its hairpin ran 0.5 m nearer the pillar island than the one Chris drove. On the closed lap's own line: the entry
+    no tighter than 40 m, the line at the hairpin within 1 m sideways of the line without the reroute from 59,845 m on, and the
+    pillar island no nearer the centre line than 4.3 m (0.38.0: 4.42 m)."""
+    from scipy.ndimage import uniform_filter1d
+    cfg = yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8"))
+    road = cfg["road"]
+    s, e, n, _ = bt.load_centreline(ROOT / "data/course_centreline.csv")
+
+    def line(reroutes):
+        st, s_map, pe, pn, te, tn, pad, lap = bt.resample_closed(
+            s, e, n, road["station_step_m"], road["centreline_tolerance_m"], road.get("min_radius_m"),
+            kinks=road.get("smooth_kinks"), reroutes=reroutes)
+        c = slice(pad, len(st) - pad)
+        return (s_map % s[-1])[c], pe[c], pn[c], te[c], tn[c]
+    sm, pe, pn, te, tn = line(bt.active_reroutes(cfg))
+    _, pe0, pn0, _, _ = line(None)
+    k = uniform_filter1d(np.gradient(np.unwrap(np.arctan2(tn, te))) / np.hypot(np.gradient(pe), np.gradient(pn)), 5)
+    nook = (sm > 59500) & (sm < 59700)
+    assert 1.0 / np.abs(k[nook]).max() > 40.0
+    hp = (sm >= 59845) & (sm < 59940)
+    from scipy.spatial import cKDTree                  # sideways distance: rows also slide along the road in the span
+    assert cKDTree(np.c_[pe0, pn0]).query(np.c_[pe[hp], pn[hp]])[0].max() < 1.0
+    isl = next(i for i in road["islands"] if i["name"].startswith("Governor's Bridge pillar"))
+    assert np.hypot(pe[hp] - isl["point"][0], pn[hp] - isl["point"][1]).min() > 4.3
+    out = (sm < 59490) | (sm > 59940)
+    assert np.hypot(pe[out] - pe0[out], pn[out] - pn0[out]).max() < 1e-6          # nothing else on the lap moves

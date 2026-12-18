@@ -2120,3 +2120,30 @@ widths exactly, since the map line itself is not edited):
 
 To check in the game: the turn at the Nook onto a narrower lane with the A18 running on to the left; the lane's
 gradient (no measured heights); the hairpin entry, which should feel as 0.37's.
+
+## 18 Dec, the Nook: a gentler turn onto the lane, and the hairpin put back (0.39.1; reason for a change to the driving line)
+
+Found by the review of 0.39.0 (`docs/reviews/review-v0.39.0.md`, finding 1) and measured by the coordinator on the lap's
+built line. Not seen in the game: 0.39.0 was never exported.
+
+- **What was wrong.** 0.39.0 left the A18 at the map's Nook node and followed the lane's first two mapped nodes. A map joins
+  a side road to the centre line of the main road, so the course turned 45 degrees within 20 m: tightest 5 m radius 18.7 m
+  at 59,557 m, where the A18 has 122 m. The AI braked from about 200 to 90 km/h (0.38.0: 174 through there).
+- **New data (the reason).** SEEN, 2023 onboard 1,227.6-1,231 s: the rider peels right across the mouth without a hard
+  brake. By the film's timing (anchors at 59,487 m and 59,847 m; the one at the Nook is +-10 m and looks 25-30 m early) the
+  bike passes at about 125 km/h: ESTIMATED. A 45 degree turn at that speed needs a centre line of roughly 45-60 m radius
+  on a road this wide.
+- **What changed** (`config/course.yaml` `road.reroutes`): the course leaves the map line 17 m earlier, at its row
+  59,546.66, and meets the lane at its third node. Tightest radius 46 m at 59,549 m. The road's inside edge runs up to
+  3.7 m beyond the lane as mapped over about 70 m: that is the mouth's flare, and its real shape is ESTIMATED (no
+  measurement, no aerial source we may use). A recorded pass on the lane, or the large-scale map (T-027), settles it.
+  The A18 arm now starts at the same row, so the two roads part as a fork (`data/junction_layouts.yaml`).
+- **The hairpin.** The corner ease re-solves Governor's hairpin from whatever arrives, and 0.39.0's came out up to 1.5 m
+  right of the line Chris drove, with the pillar island narrowing the road to 5.25 m (0.38.0: 5.68 m). `rejoin_before_m`
+  32 (was 25) gives the nearest to 0.38.0: within 0.45 m sideways from 59,845 m on, the road 5.81 m at the island. The
+  result jumps about with that number (22 to 50 m tried), so a test now holds it (`tests/test_t037_nook_lane.py`).
+- **Also:** the A18 arm ended 14 m beyond the course and left a patch of tarmac inside the hairpin beside the pillar
+  island (8.5 m2 in 0.39.0); it now ends at the course (`run_m: 288`).
+- **Unchanged:** every row of the lap outside 59,490-59,940 m; the lane's width (6.0 m), heights and camber, all
+  ESTIMATED as before. Rows keyed by station inside the span slide up to 2 m along the road.
+- **To check in the game:** the turn onto the lane should be a fast bend, not a flick; the hairpin as it felt in 0.36.0.

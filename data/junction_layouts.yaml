@@ -557,6 +557,9 @@ junctions:
         id: a18
         width_m: 7.3          # ESTIMATED: MAP trunk, the build's trunk width; SEEN 2022 car film 3,226.6 s two full lanes
         rejoins: true         # meets the course again at the split nose before the roundabout
+        run_m: 288            # 0.39.1: the arm ends just past the course's centre where it rejoins. Its mapped line runs on round the
+                              # hairpin (it is the 0.37 course line), and its last 14 m crossed the course and left a patch of
+                              # tarmac inside the hairpin beside the pillar island (8.5 m2 in 0.39.0; review-v0.39.0)
         heights: map_line     # its own heights: Chris's car laps of 13 and 16 Dec drove this road (data/road_profile.csv, private)
         kerb_m: 400           # kerbed its whole length (SEEN 2022 car film 3,226.6-3,228.1 s, 2023 1,238.5 s)
         footway: {L: 1.8, R: 0.0}   # SEEN 2022 car film 3,224.4-3,227.3 s: a footway on the east side (L walking out), MAP sidewalk:right=separate; ESTIMATED 1.8 m. West side: grass verge (SEEN 2023 1,230.4-1,238.5 s)

@@ -33,7 +33,7 @@ It holds all of 0.37.0 and 0.38.0 (`CHANGES_v0.37.0.md`, `CHANGES_v0.38.0.md`), 
 - **Hedges, round 2** (T-058, `scenery.hedges_r2`): grouped growth, taller tall hedges (3.0 m), garden shrubs, and green
   lowland verges below the moor line (the verge there now drives as grass: `docs/windows-findings.md`). Handley's left is
   open grass to 18,545 m. `docs/hedges.md`.
-- **Parliament Square's shopfronts** (T-054): the Town Hall and Swan fronts at 38,140 m.
+- **Parliament Square's shopfronts** (T-054): the shopfronts on the square at 38,140 m. (Corrected after the review: the Swan's own front was not changed; that is T-035.)
 - **Small visible faults** (T-007): Laurel Bank's face as a sod bank; the boxes on the hillsides gone (far hedge lines
   under 40 m dropped); wall ends closed under hedges; the wall on the approach to Ballacraine; a fence along the hotel.
 - **Conifers** (T-060): the flat-sided cypresses are whole (the card box was older than the drawing); the texture build
