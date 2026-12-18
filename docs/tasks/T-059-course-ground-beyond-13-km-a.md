@@ -4,10 +4,10 @@ title: 'Course ground beyond 13 km: a coarse fill, not the full ground'
 lane: far
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: far-ground agent
+branch: far-ground
 needs_chris:
 validated_by: the build's draw budget, then an fps run
 updated: 2026-12-18
@@ -42,3 +42,4 @@ away as well: +185,008 triangles and about +160 objects at Quarterbridge (2,000 
 ## Log
 
 - 2026-12-18: opened by the coordinator from the 0.38.0 build (over budget at 2,000 m, Full detail)
+- 2026-12-18: claimed by far-ground agent
