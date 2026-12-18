@@ -756,10 +756,10 @@ def main(section="lap", config=None):
     import life3d                                   # crowds.yaml life3d: Crowds gets two levels (3D bodies, cards)
     lod_kinds = life3d.lod_kinds(lodc.get("kinds")) if lod_on else {}
     lod_note = {"pairs": 0, "single_collides": 0, "single_switch_beyond_out": 0, "lod1_unused": 0}
-    g_reach = ground_reach(track, rows, rows_c)
-    if g_reach:
-        print(f"far_view.ground_reach: {len(g_reach)} Terrain pieces drawn to {min(g_reach.values()):.0f}-"
-              f"{max(g_reach.values()):.0f} m from their centre (GMT default {GMT_DEFAULT_M:.0f})")
+    far_out = ground_reach(track, rows, rows_c)   # not "reach": that is the function above
+    if far_out:
+        print(f"far_view.ground_reach: {len(far_out)} Terrain pieces drawn to {min(far_out.values()):.0f}-"
+              f"{max(far_out.values()):.0f} m from their centre (GMT default {GMT_DEFAULT_M:.0f})")
     for r in rows:
         n, gmt = r["name"], r["name"] + ".gmt"
         coll, hat = str(r["collide"]), str(r["drivable"])
@@ -781,10 +781,10 @@ def main(section="lap", config=None):
             lines.append(f"Instance={n}\n{{\n  VisGroups=(32)\n  MeshFile={gmt} CollTarget=False HATTarget=False "
                          f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
         elif r["kind"] in ("ground", "scenery_ground"):
-            if n in g_reach:      # far_view.ground_reach (T-078): drawn beyond the GMT's own 3,000 m
-                r["_ground_out"] = g_reach[n]
+            if n in far_out:      # far_view.ground_reach (T-078): drawn beyond the GMT's own 3,000 m
+                r["_ground_out"] = far_out[n]
                 lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat} "
-                             f"LODIn=(0.0) LODOut=({g_reach[n]:.1f})\n}}\n")
+                             f"LODIn=(0.0) LODOut=({far_out[n]:.1f})\n}}\n")
             else:
                 lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:
