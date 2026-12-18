@@ -2229,3 +2229,38 @@ Fix: every layout's kerbs, footways and verges stop 0.05 m short of the course (
 `false` = as 0.39.1). On the lap's own course arrays: 7 footway points inside the course before (deepest 1.72 m), none after.
 Not yet in a lap build. Older, smaller and left for T-010: side-road tarmac 2-4 cm proud of the course at 806-894 R,
 1,692 L, 33,029 L and 55,428 L (in 0.36.0 too).
+
+## 18 Dec, night: Signpost Corner's give-way line and markings (T-081; reason for the road-paint change)
+
+Chris's point 33 ("lots of overlap at the moment, give way line is too late"). **Reason for the change: the 2022 car
+film, looked at again beside his still `c041_005`**, and a plan of the 0.39.1 lap's paint.
+
+What 0.39.1 drew (MEASURED in the lap's `Markings_236` meshes; lap stations): a double white line down the middle from
+58,863 to 58,901, a give-way triangle at 58,895-58,899, the disc at 58,899.2 (3.0 m), and a double broken give-way line
+at 58,901.5-58,902, which is 2.5 m BEYOND the disc's centre and over its far half. So the triangle ran into the disc and
+the line lay on it. Cause: the course's give-way row came from the 2023 race film (low confidence, logged where the bike
+was when the line was seen), and the "pairs of parallel lines" that film logged on the approach were drawn as a double
+white line.
+
+What the films show (SEEN 2022 car film 3,187.1 s and 3,189.0 s, frames at 58,870 and 58,890; 2023 onboard 1,210.3 s):
+one row of thick white blocks across the approach lane, from the left kerb to the splitter island, with a clear gap of
+about one disc width before the disc; no triangle on the approach in either frame; the "parallel lines" are the two
+borders of the splitter hatch that opens from the centre line to the island (the island is lifted for racing, the hatch
+stays); beyond the roundabout a square-ended hatched strip starts at once (frames at 58,905 and 58,920).
+
+Drawn now (five rows tagged `[Signpost 0.40]` in `data/road_paint_survey.csv` and `data/paint_survey_additions.csv`,
+switch `markings.signpost_040`, `false` = the paint of 0.39.1):
+
+| Item | Lap station | Basis |
+| --- | --- | --- |
+| Splitter hatch, opening from the centre line, square end | 58,863-58,895 | SEEN both films; ends +-3 m, width 1.3 m and bars ESTIMATED |
+| Give-way line, one row of blocks 0.7 x 0.35 m, no triangle | 58,895 (2.7 m before the disc's edge) | SEEN 2022 3,189.0 s; station from the frame's perspective, +-1.5 m; block sizes ESTIMATED |
+| No centre line across the roundabout | 58,895-58,905 | SEEN 2022 3,189.0-3,189.9 s |
+| Give-way line of the oncoming entry (Bemahague Road) | 58,904 | ESTIMATED by rule: out of frame in both films |
+| Splitter after the roundabout, square end at it, closing to the centre line | 58,905-58,971 | SEEN 2022 3,189.6 s, 3,190.8 s; 2023 58,916-58,971; far end and width ESTIMATED |
+
+The disc is not moved (it is the junction layout's, at the map node). Not drawn: the three arrows round the disc.
+New in `pipeline/markings.py`: survey values `mini_give_way_line`, `splitter`, `splitter_rev`. Checked on a section
+build (58.30-59.35 km) in plan; **in a section build the survey's paint sits 5.8 m early here** against the layout's
+disc and arm (the survey is in lap stations, a section runs in map stations: lap 58,899.1 = map 58,904.9 in
+`build/lap/centreline.csv`), so the proof is the plan of the next lap build. Not yet in a lap build.

@@ -50,7 +50,12 @@ CENTRE = {"centre_lane_dashes": "lane", "centre_warning_dashes": "warning", "cen
           "hatching_turn_lane": "hatch",
           # from the paint survey (data/road_paint_survey.csv): as seen, no bend rule
           "survey_lane": "lane!", "survey_warning": "warning!", "centre_broken_solid": "broken_solid",
-          "centre_zigzag": "zigzag"}
+          "centre_zigzag": "zigzag",
+          # T-081: the hatched strip that opens from the centre line to a splitter island at a junction and ends
+          # square there (splitter), or starts square at the junction and closes again (splitter_rev)
+          "splitter_centre": "splitter", "splitter_rev_centre": "splitter_rev"}
+SPLITTER_HALF_M = 0.65      # half the width of a splitter hatch at its square end, to the lines' centres (ESTIMATED:
+                            # SEEN about 1.3 m between the lines, 2022 car film 3,187-3,189 s, 2023 onboard 1,210.3 s)
 
 
 def survey_marking(r):
@@ -84,13 +89,16 @@ def survey_marking(r):
         return {"zebra": "zebra_zigzag", "signal_stop_line": "signal_stop_line", "pelican_zigzag": "pelican_zigzag"}.get(v)
     if k == "hatch" and r["side"] == "C" and v in ("ghost_island", "chevron", "keep_clear_hatch"):
         return "hatched_centre"
+    if k == "hatch" and r["side"] == "C" and v in ("splitter", "splitter_rev"):
+        return v + "_centre"
     if k == "box" and v == "yellow_box" and r["side"] in "LR":   # side C boxes were off the course lanes (review-v16q)
         return "yellow_box_hatch"
     if k == "arrow":
         return "deflection_arrow_large" if v == "deflection" else "road_arrow"
     if k == "give_way":
         if r["side"] == "C":
-            return {"give_way_line": "give_way_course", "stop_line": "stop_course"}.get(v)
+            return {"give_way_line": "give_way_course", "stop_line": "stop_course",
+                    "mini_give_way_line": "give_way_mini_course"}.get(v)
         return {"give_way_line": "side_give_way", "stop_line": "side_stop", "none": None if low else "side_no_line"}.get(v)
     if k == "word":
         return "word"
@@ -405,6 +413,18 @@ class Paint:
         for a, b in (((0, 1), (1, 1)), ((1, 1), (0.5, 0)), ((0.5, 0), (0, 1))):
             self.stroke("line_white", a, b, 0.12, tf)
 
+    def give_way_mini(self, f, lo, hi, direction):
+        """Give-way line at a mini-roundabout: ONE row of blocks across the lane, no triangle (T-081). SEEN at
+        Signpost Corner, 2022 car film 3,189.0 s: a single row of thick white blocks from the kerb to the splitter
+        island. ESTIMATED from that frame: blocks 0.7 m long and 0.35 m deep, 0.2 m apart (+-20 %)."""
+        a, b = f, f - direction * 0.35 / self.step
+        o, count = lo, 0
+        while o < hi - 0.35:
+            self.poly("line_white", [(a, o), (a, min(o + 0.7, hi)), (b, min(o + 0.7, hi)), (b, o)])
+            o += 0.9
+            count += 1
+        return count
+
     # ------------------------------------------------------------------ data
     # older film-log items the paint survey logs one by one: drawn from the survey alone once it is there
     SURVEYED_ITEMS = ("deflection_arrow_large", "road_arrow", "yellow_box_hatch", "zebra_zigzag", "cycle_lane_green")
@@ -442,6 +462,10 @@ class Paint:
                         continue
                     r["_c22"] = 1
                     self.stats["paint_car2022_rows"] += 1
+                # markings.signpost_040 (T-081): the paint of the Signpost mini-roundabout as the films show it;
+                # false = the rows tagged "[Signpost 0.40]" are left out, which is the paint of 0.39.1
+                if "[Signpost 0.40]" in (r.get("notes") or "") and not self.c.get("signpost_040", True):
+                    continue
                 if not kerb_pass and "[kerb pass 14 Dec]" in (r.get("notes") or ""):
                     continue            # markings.kerb_pass_14dec: false = the paint as 0.26.0
                 # markings.nook_kerb_029 (review-v0.27.0 finding 8): the Nook's painted kerb as the film shows it, without
@@ -622,6 +646,34 @@ class Paint:
             a, b = run[0], run[-1] + 1
             self.band("line_white", a, b, -0.0875 - W, -0.0875)
             self.dashes("line_white", a, b, 0.0875, 0.0875 + W, 1.0, 5.0)
+        # T-081: a splitter hatch. It opens from the centre line over the first 60 % of its length and runs on
+        # parallel to a square end at the junction (splitter), or the mirror of that (splitter_rev). Bars every 3 m
+        # where it is wide enough. self.split_half: half its width per row, so a give-way line can stop at it.
+        self.split_half = np.zeros(n)
+        for t_ in ("splitter", "splitter_rev"):
+            for run in _runs(ctype == t_):
+                a, b = run[0], run[-1] + 1
+                grow = max(0.6 * (b - a), 1e-6)
+
+                def wide(f, a=a, b=b, grow=grow, rev=(t_ == "splitter_rev")):
+                    d_ = (b - f) if rev else (f - a)
+                    return SPLITTER_HALF_M * min(1.0, max(0.0, d_ / grow)) + W / 2
+                for sgn in (1.0, -1.0):
+                    self.band("line_white", a, b, *sorted_pair(lambda f, s=sgn: s * (wide(f) - W / 2),
+                                                               lambda f, s=sgn: s * (wide(f) + W / 2), sgn))
+                end = a if t_ == "splitter_rev" else b      # the square end, a line across
+                self.band("line_white", min(end, end + (W / step if t_ == "splitter_rev" else -W / step)),
+                          max(end, end + (W / step if t_ == "splitter_rev" else -W / step)), -wide(end), wide(end))
+                for k_ in range(int(a), min(int(b) + 1, n)):
+                    self.split_half[k_] = wide(k_ + 0.5 if k_ + 0.5 < b else b) + W / 2
+                f = a + 1.5 / step
+                while f < b - 1.2 / step:
+                    w_ = wide(f) - W
+                    if w_ > 0.3:
+                        self.poly("line_white", [(f, -w_), (f + 0.3 / step, -w_), (f + (0.3 + 1.2 * w_) / step, w_), (f + 1.2 * w_ / step, w_)])
+                    f += 3.0 / step
+                self.stats["splitter_hatches"] = self.stats.get("splitter_hatches", 0) + 1
+                self.log.append((t_ + "_hatch", (a + b) / 2, "seen (paint survey)"))
         for run in _runs(ctype == "hatch"):                # diagram 1040: tapering hatched centre
             a, b = run[0], run[-1] + 1
             taper = min(25.0, (b - a) * step / 3) / step
@@ -854,7 +906,7 @@ class Paint:
             elif mk in ("deflection_arrow_large", "road_arrow"):
                 self.arrow(mid, -0.9, 6.0 if mk == "deflection_arrow_large" else 4.5, +1, bend=0.9)
                 self.log.append((mk, mid, src))
-            elif mk in ("give_way_course", "stop_course", "signal_stop_line"):   # across one lane of the course
+            elif mk in ("give_way_course", "give_way_mini_course", "stop_course", "signal_stop_line"):   # across one lane of the course
                 if mk == "signal_stop_line" and r.get("confidence") == "low":
                     continue
                 f = float(np.where(on)[0][0])
@@ -863,6 +915,11 @@ class Paint:
                 lo, hi = (0.15, self.half(f) - 0.2) if d_ > 0 else (-self.half(f) + 0.2, -0.15)
                 if mk == "give_way_course":
                     self.give_way_across(f, lo, hi, d_)
+                elif mk == "give_way_mini_course":          # from the splitter hatch (if any) to the lane's edge
+                    sh = float(getattr(self, "split_half", np.zeros(n))[min(int(f), n - 1)])
+                    if sh > 0:
+                        lo, hi = (sh + 0.1, hi) if d_ > 0 else (lo, -sh - 0.1)
+                    self.give_way_mini(f, lo, hi, d_)
                 else:                                       # diagram 1001 (signals) / 1002.1: 200-300 mm solid
                     wd = 0.3 if mk == "stop_course" else 0.2
                     self.band("line_white", f - (wd / step if d_ < 0 else 0), f + (wd / step if d_ > 0 else 0), lo, hi)

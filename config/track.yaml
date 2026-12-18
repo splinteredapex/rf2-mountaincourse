@@ -420,6 +420,12 @@ markings:
   # 1228.3-1229.0 s, full frames) and no separate broken white edge line beside it (the white blocks logged as edge
   # dashes are the kerb's own). false = 0.27.0 (the kerb at med plus the broken edge row tagged "[before Nook kerb 0.29]").
   nook_kerb_029: true
+  # Signpost Corner's mini-roundabout (T-081, 0.40.0; reason in docs/windows-findings.md, 18 Dec night): the rows tagged
+  # "[Signpost 0.40]" in data/road_paint_survey.csv. One row of give-way blocks 4.5 m BEFORE the disc's centre and no
+  # triangle (SEEN 2022 car film 3,189.0 s), the splitter hatch into the roundabout and the square-ended one after it,
+  # a give-way line for the oncoming entry (ESTIMATED). false = the paint of 0.39.1 (a double broken line and a triangle
+  # 2.5 m beyond the disc's centre, a double white line on the approach).
+  signpost_040: true
   # The 2022 road-car film (15 Dec 2026, docs/film-2022-car.md "Paint changes applied" has every change, the reason and
   # both films' frame times, as the road-paint rule asks): data/paint_survey_additions.csv rows of video_car2022 tagged
   # "[car2022 paint]" are drawn last, where the slow car resolved paint the 2023 race film did not (or logged as none);
