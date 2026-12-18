@@ -868,8 +868,20 @@ class Paint:
                     for f in (f0, f1 - 0.1 / step):
                         self.band("line_yellow", f, f + 0.1 / step, *sorted((sgn * (hm - 2.7), sgn * (hm - 0.2))))
                     mid_ = (f0 + f1) / 2
-                    self.text_across("line_yellow", "BUS", mid_ + sgn * 1.7 / step, sgn * (hm - 1.45), 0.5, 1.5, sgn, thick=0.16)
-                    self.text_across("line_yellow", "STOP", mid_ - sgn * 1.7 / step, sgn * (hm - 1.45), 0.5, 1.5, sgn, thick=0.16)
+                    if self.c.get("bus_bay_driver_text", True):
+                        # T-042 (Chris, 17 Dec drive: "bus stop text needs rotating to read from driver's view"):
+                        # each word ACROSS the bay, letters upright to the traffic using that side, BUS the farther
+                        # word and STOP the nearer. SEEN 2022 car film 496.7 s (Crosby 7,560 m L: BUS beyond STOP,
+                        # both reading left to right from the driver's seat). Right-hand bays serve the opposing lane,
+                        # so they read for traffic going against the lap, as on the real road. ESTIMATED: letter size
+                        # (0.42 m wide so STOP fits the 2.5 m bay, 1.6 m long) and the 2.2 m between word centres.
+                        # false = as 0.35.1-0.36.0 (lettered along the bay, read from the footway).
+                        d_ = +1 if sgn > 0 else -1
+                        self.text("line_yellow", "BUS", mid_ + d_ * 1.1 / step, sgn * (hm - 1.45), 0.42, 1.6, d_, thick=0.16)
+                        self.text("line_yellow", "STOP", mid_ - d_ * 1.1 / step, sgn * (hm - 1.45), 0.42, 1.6, d_, thick=0.16)
+                    else:
+                        self.text_across("line_yellow", "BUS", mid_ + sgn * 1.7 / step, sgn * (hm - 1.45), 0.5, 1.5, sgn, thick=0.16)
+                        self.text_across("line_yellow", "STOP", mid_ - sgn * 1.7 / step, sgn * (hm - 1.45), 0.5, 1.5, sgn, thick=0.16)
                     self.stats["bus_bays_v2"] = self.stats.get("bus_bays_v2", 0) + 1
                     self.log.append((mk, (f0 + f1) / 2, src))
                     continue

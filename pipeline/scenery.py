@@ -4461,6 +4461,16 @@ class Scenery:
                 [P(*p0, zd), P(*p1, zd), P(*p1, zd + 2.1), P(*p0, zd + 2.1)], np.array([*outward, 0.0]),
                 door_uv(ds[int(hr.choice(len(ds), p=dw / dw.sum()))]))
         porch_ = bool(st_.get("porch") and st_["door"] and facing > 0.3 and not st_["shopfront"] and self.c.get("porches", True))
+        room_ = self.c.get("porch_room_m", 2.2)
+        if porch_ and room_ is not None:
+            # T-042 (Chris, 17 Dec drive, 11,215 m L: "the porch ... sticks out; is this realistic?"): the porch stands
+            # 1.5 m proud of the front, so a front at the road edge put it on the footway or the carriageway. No porch
+            # unless the front has room_ metres to the road's edge (as house_types' dist > 2.2). SEEN 2023 film 230.1 s:
+            # that front has no porch. scenery.porch_room_m: null = as 0.36.0 (a porch whatever the room)
+            i_m, o_m, _ = surface.station_offset(np.array([mid[0]]), np.array([mid[1]]))
+            if abs(float(o_m[0])) - float(self.half[int(i_m[0])]) < float(room_):
+                porch_ = False
+                self.stats["porches_no_room"] = self.stats.get("porches_no_room", 0) + 1
         if st_["door"] and facing > 0 and not porch_ and not st_["shopfront"] and \
                 np.random.default_rng(int(abs(mid[0] * 37.0 + mid[1] * 11.0) * 10) % 2 ** 32).random() < float(self.c.get("door_hoods", 0.5)):
             # a flat hood over the front door (village depth pass 13 Dec; Manx terraces in the 2023 onboard, Kirk Michael,
@@ -9471,6 +9481,69 @@ def clear_carriageway(lay: Layer, surface: Surface, half, st, origin, out: Path,
         m.f = keep
         m.tris = sum(len(f) - 2 for f in keep)
     with (out / "carriageway_cleared.csv").open("w") as f:
+        f.write("object,material,faces_removed,from_station_m,to_station_m\n")
+        f.writelines(f"{a},{b},{c},{d},{e_}\n" for a, b, c, d, e_ in sorted(rows, key=lambda r: r[3]))
+    by = {}
+    for r in rows:
+        by[r[0].split("_")[0]] = by.get(r[0].split("_")[0], 0) + r[2]
+    return by
+
+
+BARRIER_MATS = re.compile(r"^(ad(_\d+)?|ad_banner_print|af_banner_print|board_\w+|barrier_\w+|air_fence\w*)$")
+# trees are not cut: a trunk without its lower faces would float (tools/barrier_clear_check.py still reports them)
+PLANT_KINDS = ("NearTufts", "Tufts", "Shrubs", "Hedges", "MoorCover", "MoorMid", "MoorTall", "MoorFringe")
+PLANT_WALLS = re.compile(r"bank|grass|hedge|verge|veg|ivy|fern")
+
+
+def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Path, rise_m=0.3, ahead_m=0.05):
+    """T-042 (Chris, 17 Dec drive: "grass through barriers on left after Sarah's Cottage", 15,841 m L): no plant may
+    show through or in front of a race board or barrier. Each board and barrier (RaceDay, materials ad_*, board_*,
+    barrier_*, air_fence*, banner prints) has a road face per section row: its nearest corner to the road, its foot and
+    top. Every plant face (hedges, hedgerow cards, tufts, shrubs, moor cards; Walls only in a plant
+    or turf material) with a corner more than ahead_m road-side of that face, outside the road, between rise_m above
+    the foot and the top, is left out, whatever drew it: the edge behind the barrier was placed from the film's
+    set-back and its plants, cards and bulges came forward through the boards (the hedge bank at 15,835-15,920 L is
+    surveyed at set-back 0, the boards in front of it at 0 too). Low grass at a board's foot stays, as in life.
+    build/<section>/barrier_cleared.csv lists what was removed. tools/barrier_clear_check.py measures a build."""
+    e0, n0, z0 = origin
+    nrow = len(half)
+    lo = np.full((2, nrow), np.inf)           # [side 0 = left, 1 = right, row]: offset of the barrier's road face
+    foot = np.full((2, nrow), np.inf)
+    top = np.full((2, nrow), -np.inf)
+    for (name, mat), m in lay.parts.items():
+        if name.split("_")[0] != "RaceDay" or not m.f or not BARRIER_MATS.match(mat.split("#")[0]):
+            continue
+        v = np.asarray(m.v, float)
+        used = np.unique(np.concatenate([np.asarray(f_) for f_ in m.f]))
+        e, n, z = v[used, 0] + e0, v[used, 1] + n0, v[used, 2] + z0
+        i, o, along = surface.station_offset(e, n)
+        ok = np.abs(along) <= 1.5
+        sd = (o < 0).astype(int)
+        np.minimum.at(lo, (sd[ok], i[ok]), np.abs(o[ok]))
+        np.minimum.at(foot, (sd[ok], i[ok]), z[ok])
+        np.maximum.at(top, (sd[ok], i[ok]), z[ok])
+    rows = []
+    if np.isfinite(lo).any():
+        for (name, mat), m in lay.parts.items():
+            kind = name.split("_")[0]
+            if not m.f or not (kind in PLANT_KINDS or kind == "Walls" and PLANT_WALLS.search(mat)):
+                continue
+            v = np.asarray(m.v, float)
+            e, n, z = v[:, 0] + e0, v[:, 1] + n0, v[:, 2] + z0
+            i, o, along = surface.station_offset(e, n)
+            sd = (o < 0).astype(int)
+            fl, ft, tp = lo[sd, i], foot[sd, i], top[sd, i]
+            bad = np.isfinite(fl) & (np.abs(o) > half[i]) & (np.abs(along) < 1.5) & (np.abs(o) < fl - ahead_m) & \
+                (z > ft + rise_m) & (z < tp)
+            if not bad.any():
+                continue
+            keep = [f for f in m.f if not bad[f].any()]
+            gone = len(m.f) - len(keep)
+            if gone:
+                rows.append((name, mat, gone, int(st[i[bad]].min()), int(st[i[bad]].max())))
+                m.f = keep
+                m.tris = sum(len(f) - 2 for f in keep)
+    with (out / "barrier_cleared.csv").open("w") as f:
         f.write("object,material,faces_removed,from_station_m,to_station_m\n")
         f.writelines(f"{a},{b},{c},{d},{e_}\n" for a, b, c, d, e_ in sorted(rows, key=lambda r: r[3]))
     by = {}

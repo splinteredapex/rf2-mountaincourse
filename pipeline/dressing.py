@@ -1535,6 +1535,8 @@ class Dressing:
         ds = self.data_station()
         sp = (self.c.get("race_day") or {}).get("sign_pads") or {}
         tie = bool(sp.get("tie_to_signs", False))
+        sph = (self.c.get("race_day") or {}).get("signal_pad_heads") or {}
+        sp_on_heads, head_m = bool(sph.get("enabled", True)), float(sph.get("match_m", 8.0))
         self.sc._sign_pad_queue = []
         self.sc._sign_pad_match_m = float(sp.get("match_m", 15.0))
 
@@ -1577,8 +1579,18 @@ class Dressing:
                             and any(abs(q - float(sc.st[j])) < 20.0 for q in lamp_pts[sd]):
                         what = "on_lamp"                    # our lamp within 20 m is the padded one: wrap it, no second column
                     elif "traffic" in n_ or "signal" in n_:
-                        sf._octo(self.lay, "steel_grey", x, y, z - 0.2, z + 3.2, 0.07, P=self.P, kind="Poles", sides=6)
-                        what = "signal_post"
+                        heads = self._signal_heads()
+                        if sp_on_heads and not any(abs(q - float(sc.st[j])) < head_m for q in heads[col]):
+                            # T-042 (Chris, 17 Dec drive, Glen Vine 5,990 m L: "missing traffic light head"): the film's
+                            # padded signal pole with no mapped or logged head near it gets its heads (2023 film 140.0 s
+                            # and 2022 car film 381.0 s: two signal poles on the left, the second at the crossroads).
+                            # config dressing.yaml race_day.signal_pad_heads; false = the bare grey post, as 0.36.0
+                            sf.traffic_signals(self.lay, x, y, z, t, f, self.P)
+                            heads[col].append(float(sc.st[j]))
+                            what = "signal_with_heads"
+                        else:
+                            sf._octo(self.lay, "steel_grey", x, y, z - 0.2, z + 3.2, 0.07, P=self.P, kind="Poles", sides=6)
+                            what = "signal_post"
                     elif "green pole" in n_:
                         sf._octo(self.lay, "metal_green", x, y, z - 0.2, z + 3.0, 0.06, P=self.P, kind="Poles", sides=6)
                         what = "green_post"
@@ -1627,6 +1639,28 @@ class Dressing:
                     done.append((float(ds[j]), sd))
                     self.log("film_padding", j, col, r["src"], f"{what}: {r['notes'][:70]}")
                     count("pads_" + what)
+
+    def _signal_heads(self):
+        """Stations, per side column, of the signal heads the build draws anyway: mapped OSM signals (as scenery's
+        furniture loop places them) and signal rows of the roadside log (scenery._log_items, run before dressing)."""
+        if getattr(self, "_heads", None) is not None:
+            return self._heads
+        sc = self.sc
+        heads = {0: [], 1: []}
+        reach = float(sc.c.get("furniture_reach_m", 6.0)) if hasattr(sc, "c") else 6.0
+        for r, g in getattr(sc, "infra", []):
+            if r.get("class") != "traffic_signals" or g.geom_type != "Point":
+                continue
+            i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+            i, o = int(i[0]), float(o[0])
+            if abs(float(along[0])) > 2.0 or abs(o) - float(sc.half[i]) > reach:
+                continue
+            heads[0 if o >= 0 else 1].append(float(sc.st[i]))
+        for k, m_, c_ in getattr(sc, "_log_points", []):
+            if k == "traffic_signals":
+                heads[c_].append(float(m_))
+        self._heads = heads
+        return heads
 
     def pad_spot(self, i, col, setback, need=0.0):
         """Where a padded pole stands: at the surveyed setback (0 = at the road edge), in front of any wall or hedge
