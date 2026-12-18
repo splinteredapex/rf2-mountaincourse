@@ -10,6 +10,8 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 18 Dec | No shrubs over the Mountain: "they're popping in too much and not adding much value" (after the drive of 0.39.1). Replaces T-039's longer draw distance; the moor keeps its ground colour (T-076) | Current |
+| 18 Dec | The Nook lane and Governor's Bridge are closed to the public: never ask for a car pass there; the lane stays ESTIMATED until a map or other source measures it | Current |
 | 18 Dec | **The Nook to Governor's Bridge: move the course onto the lane** (Old Bemahague Road, the real race road, 6-25 m west of the A18 for about 290 m). His car laps of 13 and 16 Dec drove the main road (A18) there, so the measured heights belong to the A18, not the lane | Current (T-037). A road-line change with its reason in `docs/windows-findings.md` |
 | 18 Dec | **Race boards and barriers at junction mouths stand where the race film times them** (0.38.0, `race_day.mouth_fixes`), not across the whole mouth and not removed | Current (T-056). Refines 15 Dec "barriers and padding stay" |
 | 18 Dec | **Junctions in race trim:** the painted mini-roundabout discs stay; kerbed refuges and splitter islands the race film shows lifted (Quarterbridge 1,964 m, Kirk Braddan 2,745-2,770 m, Signpost approach) are recorded, not built | Current |

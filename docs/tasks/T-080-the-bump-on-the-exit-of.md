@@ -1,0 +1,34 @@
+---
+id: T-080
+title: The bump on the exit of Parliament Square
+lane: road
+sections: [3B]
+priority: 1
+status: ready
+depends: []
+owner:
+branch:
+needs_chris:
+validated_by: Chris's drive
+updated: 2026-12-18
+---
+
+## Objective
+
+Chris, drive of 0.39.1 (18 Dec): "Bump on exit of parliament square need removing". Find it in the built heights (about 38,150-38,400 m): a bump from his recorded car laps (then it is real, and he is asking for it out: say so on a card before removing it), or one made by the junction pad, a crossfall ramp or a join of two height sources (then it is ours: remove it). Reason for any change to the heights goes in `docs/windows-findings.md`.
+
+## Start from
+
+- `build/lap/centreline.csv` of 0.39.1 against 0.36.0's (he did not report it on 17 Dec, so compare: the road was proved unchanged outside the Nook, so look at the pad, kerbs and collision too)
+- `docs/car-run-20261216.md`, `data/road_profile.csv` (private); `out/rf2_state_20261218_2056.csv` shows the car's own heights and speed there
+- T-035 (the square's layout, merged in 0.38.0) and its pad at the course's edge
+
+## Acceptance
+
+- [ ] The bump located to the metre with its height and source
+- [ ] Removed if it is ours; a card to Chris if it is measured
+- [ ] Validated by: Chris's drive
+
+## Log
+
+- 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)

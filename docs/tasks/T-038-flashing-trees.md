@@ -32,3 +32,4 @@ Chris, 17 Dec: "Trees are flashing (possibly shadows flickering on/off?)" Find t
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-18: ready. Lead from T-015 (offline renders, not the game): the dapple shadow hulls (TreeDapple) map their leaf-gap texture from above, so it smears into streaks down their steep sides and falls on every crown card in their shadow; the streaks go at render shadows Low, which drops TreeDapple. Ruled out: coplanar crown cards (one overlapping pair in 91,712 leaf faces). Test in the game: set shadows to Low where the trees flash; if it stops, the hulls are the cause. Other untested candidates: near trees switching at 350 m, bark's draw limit at 600 m, TreeDapple's shadow limit at 500 m. docs/trees.md
+- 2026-12-18: ready. Chris's drive of 0.39.1, 18 Dec - 'Shade on trees still flickering'. Still needs his test with shadows at Low.

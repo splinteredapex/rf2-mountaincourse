@@ -1,21 +1,26 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 20:45 (**0.39.1 is exported and installed in ModDev**, not yet driven; six tasks merged since it was built; T-061 at work).
+Last updated: 18 Dec 2026, 22:05 (**Chris drove 0.39.1** tonight: 33 points, all in the register; fps short only at 2.0-2.5 km; six tasks merged since the build; T-061 stopped for the drive, its branch waits for review).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
 
 ## State
 
-- **In ModDev: 0.39.1**, exported and installed 18 Dec 18:22-20:36 on Chris's word (21,151 mesh files, 90 material files, 48
-  with `AlbedoMultiply`; log `out/logs/export_v0.39.1.log`; the installed `.scn` and `.aiw` match the export). **Not yet driven.**
-  The installer's "kept 51 material files edited in ModDev" is a false flag (its manifest lives in each worktree's `out/`,
-  T-031); the copy of 0.36.0's installed materials is in `staging-0.39/out/backup/materials_20261218_203640`.
-- **Before it: 0.36.0, which Chris drove on 17 Dec** ("the track felt very good"; his 24 points are in the findings and the
-  register; capture `out/capture/drive_20261217_1952_20261217_1952`). fps on the test PC that drive: lap 225 avg, 1 % low 140;
-  **short of the 110 floor at 13.5-14.0 km (93) and 2.0-2.5 km (95)**; just under at 13.0-13.5 (106), 57.5-58.0 (108). T-002.
-- **0.39.1 holds** 0.37.0, 0.38.0 and 0.39.0, none of them seen in the game: `docs/changes/CHANGES_v0.39.1.md` and the three
-  before it. Built 18 Dec 12:19-13:18. Film check 97.2 / 88.4 / 20. Pre-flight 0 problems. Textures 2,073 MB. AI lap 18:46.8.
+- **In ModDev: 0.39.1**, exported and installed 18 Dec 20:36. **Chris drove a full lap of it on 18 Dec, 20:56.** Capture
+  `out/capture/drive_20261218_2056_20261218_2056` (1,118 stills), trace `out/rf2_state_20261218_2056.csv`. His 33 points and
+  where each went: `docs/windows-findings.md`, "18 Dec, evening: Chris's drive of 0.39.1". Verdicts per section: `docs/sections.md`.
+- **What he said.** Good: road texture (T-040 validated), aged paint (T-041 validated), the sea and horizon into Kirk Michael.
+  Wrong, the big ones: **trees read as interlocking slats (T-074)**, **hedges blocky and underdeveloped (T-063, now P1)**,
+  **things appear late** (shrubs lap-wide and **no shrubs over the Mountain**, his decision: T-076; far scenery after Ballagarey
+  and buildings floating on the sea from Kate's: T-078; the Gooseneck's inside see-through: T-077), hedge collisions too strong
+  (T-079), a bump leaving Parliament Square (T-080), road signs (T-075). The rest: T-081 to T-087, T-045, T-038.
+- **fps, 0.39.1, test PC** (that drive): lap 238 avg, 1 % low 144. 13.5-14.0 km 112 (0.36.0: 93): passes. **2.0-2.5 km 99
+  (95): still short of the 110 floor, the only half-kilometre under it** (T-002; leaf area there must not rise).
+- **Not remarked on, so not validated; ask him:** the Nook bend and the hairpin, the blue strips from the Mountain, the
+  scenery's colours with vertex colour on, the junctions as junctions. The installer's "kept 51 material files" is a false
+  flag (T-031); 0.36.0's installed materials are in `staging-0.39/out/backup/materials_20261218_203640`.
+- **0.39.1 holds** 0.37.0, 0.38.0 and 0.39.0: `docs/changes/CHANGES_v0.39.1.md` and the three before it. Film check 97.2 / 88.4 / 20.
 - **Where it is:** built in `.claude/worktrees/staging-0.39` at `3e68b63`; backups `out/backup/build_lap_v0.39.1` and `v0.39.0`.
   0.36.0 and its export: `staging-0.36`, `build_lap_v0.36.0`. Film-check histories: `out/film_check/` in the main checkout.
 - **The road changed only at the Nook** (proved against 0.38.0's `centreline.csv`): line 59,501-59,906 m (up to 25.9 m), heights
@@ -33,9 +38,9 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   woods reshuffle between builds (T-065). Frame rate at 2-2.5 km and 13-14 km (T-002) must pass before any release.
 - **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is done (0.39.1, T-065, T-067) or in
   the register (T-066, T-068). Reviews of 0.38.0 and 0.37.0: the same.
-- **At work:** one Opus element session, **T-061** black-and-white kerbs at Signpost and Parliament Square (worktree and
-  branch `kerbs-bw`, section builds only). **Next: Chris drives 0.39.1 with the fps capture** (2.0-2.5 km, 13.5-14 km, the
-  Nook, the Mountain's far views, the colours); then the findings section, the section report, tasks validated or re-opened.
+- **At work:** nothing running. Branch `kerbs-bw` (T-061, commit 9eedde0 plus a merge; the session was stopped for the
+  drive before its hand-over) waits for the coordinator's review. **Next:** review and merge it; start T-074 (trees) and
+  T-075 (signs) as element sessions; T-076's Mountain switch is a config change; then build 0.40.0.
 - **Merged since 0.39.1, in no build yet** (576 tests): stable woods (T-065, `scenery.stable_woods`: the next lap build re-draws
   the plants ONCE; validate with `tools/plant_diff.py` build A against 0.39.1, then B against A, and `alpha_cost.py`); the Nook
   lane's island, kerbs, fences, gate and boards (T-066; island checked on the lap's course arrays); the Swan as the films show
@@ -43,15 +48,13 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   checked grow-and-shrink in collision and fillets (T-067: look for `collision check` in the lap log); the film check's wall
   foot (T-004: walls below 144 to 46 on 0.39.1, so height figures are not like for like with 0.39.1's 95.8 %).
   New tasks: T-069 to T-073. **Next build is 0.40.0: not while Chris drives or captures fps** (a lap build takes the CPU).
-- **A section build is not the lap:** the first 0.39.0 lap build died at the junction step on a pad that built on the section
-  (fixed, `close_slivers`), and the hairpin's island figures differ between the two. Prove road changes on a lap build.
+- **A section build is not the lap** (a pad died on the lap only; the hairpin's island differs): prove road changes on a lap build.
 - **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private).
 
-## Priority (Chris, 17 Dec; `CLAUDE.md`)
+## Priority (Chris, 17 Dec; `CLAUDE.md`), as the 18 Dec drive leaves it
 
-The road itself is good. Now: real-life junctions (six done by the method in `docs/junction-layouts.md`; the Nook with Governor's waits
-on card 5), trackside foliage (trees two rounds, hedges two rounds: still a plain mass up close), distant views from the Mountain (two
-rounds; T-059 pays for them). Frame rate at 2-2.5 and 13-14 km (T-002) must pass before any release: the next fps run decides.
+Junctions (eight layouts built; follow-ups T-061, T-071, T-081, T-082, T-087), trackside foliage (trees T-074 and hedges T-063:
+neither reads right in the game yet), distant views (T-076 to T-078). fps at 2.0-2.5 km (T-002) must pass before any release.
 
 **The game never drew our vertex colour on IBL materials (T-053, SEEN 18 Dec):** house colours, field greens, lamp post paint and contact
 darkening were missing in every game build since the IBL move; offline renders showed them and so flattered the model. Cause, about 80 %
@@ -60,11 +63,10 @@ restores 0.36.0). ESTIMATED until seen in the game: scenery may be 10-25 % darke
 
 ## Waiting on Chris
 
-Only he can: drive 0.39.1 with the fps capture; set shadows to Low where trees flash (T-038); say what looks wrong at the pit
-exit (T-048); send the mapping email (T-027: GBP 500 buys the whole island's large scale map with aerial photos, if the licence
-allows our use; text at the end of `docs/enquiry-mapping-2026-12.md`; now the only way to measure the Nook lane). If the
-scenery's colours look wrong in the game: `AlbedoOverlay` first (`pbr.scenery.vertex_colour_mode`), then `--skip-gmt --moddev`.
-Never ask him for a car pass on the Nook lane or Governor's Bridge: closed to the public.
+Only he can: say which "famous house on the way to Ramsey" is missing (T-086); say what he saw of the Nook, the blue strips and
+the colours; set shadows to Low where trees flash (T-038); say what looks wrong at the pit exit (T-048); send the mapping email
+(T-027; text at the end of `docs/enquiry-mapping-2026-12.md`; now the only way to measure the Nook lane). Never ask him for
+a car pass on the Nook lane or Governor's Bridge: closed to the public.
 
 ## Cards waiting
 

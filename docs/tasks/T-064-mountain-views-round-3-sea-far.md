@@ -33,3 +33,4 @@ open moor right of the road at Kate's is still orange and the hill at Windy Corn
 
 - 2026-12-18: opened from the review of 0.38.0
 - 2026-12-18: review-v0.39.0 plan 12 and 13. If Chris sees the land sinking about 3 km away (the fill lies a median 27 m under the old far land, 95 % under 89 m, and near ground drops a piece at a time), try a smaller reach_m or a low percentile in place of the lowest point, and re-run the poke-through set. Sea, far coast and moor colour as before.
+- 2026-12-18: ready. Chris's drive of 0.39.1, 18 Dec - 'Sea colour and horizon looks brilliant on drive into Kirk Michael'. But far buildings float on the sea from Kate's Cottage and far scenery pops in after Ballagarey (T-078), and the inside of the Gooseneck is see-through (T-077).

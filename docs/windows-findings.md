@@ -2155,3 +2155,64 @@ pass on the lane (the sections above, CHANGES 0.39.0 and 0.39.1, `config/course.
 width (6.0 m), heights (joined between the measured ends), camber (rule) and the mouth's flare at the Nook stay ESTIMATED
 from the 2023 onboard, the 2022 car film and the height model. The measured heights and camber of his laps there are the
 A18's, as already recorded. Next source: the large-scale map with aerial photos (T-027). `docs/real-world-data-plan.md` B5.
+
+## 18 Dec, evening: Chris's drive of 0.39.1 (full lap, the gaming PC)
+
+0.39.1 was exported and installed at 20:36; Chris drove a full lap from 20:56. Capture: `out/capture/drive_20261218_2056_20261218_2056`
+(1,118 stills, PresentMon), lap trace `out/rf2_state_20261218_2056.csv`. All of this is SEEN by him in the game unless marked.
+No background build ran during the lap (the element session was stopped first).
+
+**Frame rate (MEASURED, test PC, Track Detail as he runs it; `fps_report.md` in the capture, 500 m bins).** Lap 238 fps average,
+1 % low 144 (0.36.0 on 17 Dec: 225 and 140). 13.5-14.0 km: 112 (was 93). 13.0-13.5 km: 112 (was 106). 57.5-58.0 km: 140 (was
+108). **2.0-2.5 km: 99 (was 95): still short of the 110 floor, the only half-kilometre under it.** Next lowest: 34.5-35.0 and
+35.5-36.0 km at 111. The rig figures stay ESTIMATED (test PC / 1.67-1.83).
+
+**Good (his words):** "Road texture is good" (T-040, validated). "Aged road paints are good" (T-041, validated). "Sea colour and
+horizon looks brilliant on drive into Kirk Michael" (T-052, T-064).
+
+**His 33 points, in his order, and where each went:**
+
+| # | Chris | Task |
+| --- | --- | --- |
+| 1 | Wall sticking out at Jubilee Oak | T-087 |
+| 2 | Shrubs popping in too much around course | T-076 |
+| 3 | 40 mph signs are different heights at Union Mills | T-075 |
+| 4 | Distant scenery after Ballagarey builds too late, then pops in | T-078 |
+| 5 | Crosby pub needs building properly | T-086 |
+| 6 | Shade on trees still flickering | T-038 (needs his test with shadows at Low) |
+| 7 | Road texture is good | T-040 validated |
+| 8 | Aged road paints are good | T-041 validated |
+| 9 | Random brown roadside gates need reviewing | T-083 |
+| 10 | Windy road sign before Greeba doesn't accurately match the Highway Code variant | T-075 |
+| 11 | Barriers are sunk into ground at Ballacraine junction | T-082 |
+| 12 | Still no branding at Black Dub building in Glen Helen | T-045 (with T-086) |
+| 13 | Random stone wall columns at side road entrances throughout course not connected to a wall | T-083 |
+| 14 | Some isolated speed limit signs (typically they'd exist on both sides of the road) | T-075 |
+| 15 | Unlevel 50 mph signs at start of Cronk-y-Voddy | T-075 |
+| 16 | Trees look like interlocking slats now | T-074 |
+| 17 | Sea colour and horizon looks brilliant on drive into Kirk Michael | kept; T-064 |
+| 18 | Hedges generally look too blocky and underdeveloped, especially vs road | T-063, now priority 1 |
+| 19 | Hedge collisions are too strong | T-079 |
+| 20 | Famous house missing on way to Ramsey | T-086 (which house: asked) |
+| 21 | Ramsey school is underdeveloped | T-086 |
+| 22 | Bump on exit of Parliament Square needs removing | T-080 |
+| 23 | Petrol station after Parliament Square needs improving | T-086 |
+| 24 | Inside of Gooseneck landscape is see-through / textures are late to draw | T-077 |
+| 25 | Review road signage over Mountain: one way signs etc seemingly placed at random | T-075 |
+| 26 | Right hand edge of the Mountain road has more regularly spaced white posts with black and red tops; review their placement | T-084 |
+| 27 | Two layers of wired fencing in some places along the Mountain, and some gaps too | T-084 |
+| 28 | Remove shrubs over the Mountain: they're popping in too much and not adding much value | T-076; `docs/decisions.md` |
+| 29 | Review gate on inside of left hand bend at Black Hut | T-083 |
+| 30 | Buildings look like they're floating on water in distant view from Kate's Cottage | T-078 |
+| 31 | Review stone walls in front of Creg-ny-Baa, the back road junction and the other building on the left just before the Creg | T-085 |
+| 32 | Review junction at the top of Johnny Watterson's with the TT course, just before Signpost Corner | T-081 |
+| 33 | Review give-way triangle and line markings at Signpost roundabout; lots of overlap, give-way line is too late | T-081 |
+
+**Not remarked on, so not validated:** the Nook as a bend onto the lane and the hairpin (T-037), the blue strips from the
+Mountain (T-059), the scenery's colours with vertex colour on (T-053), the junction layouts as junctions (T-009, T-033 to T-036),
+the cypresses (T-060). To ask him.
+
+**Read by the coordinator (ESTIMATED until looked at in the stills):** points 2, 4, 24, 28 and 30 are all things appearing late
+or missing at a distance, and 16 and 18 are the cut-out foliage read up close: the two themes are draw distance and foliage
+form. The road itself drew one fault (22), not found on 17 Dec in 0.36.0, and the road was proved unchanged outside the Nook:
+so look first at what 0.38.0 added at Parliament Square (pad, kerbs, collision), not at the heights.

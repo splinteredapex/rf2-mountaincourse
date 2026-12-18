@@ -34,3 +34,4 @@ About 160 side roads open straight off the course, with corner shapes set by a r
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-17: no longer waits for the road width work (T-006, lowered)
 - 2026-12-18: ready. From T-007 (18 Dec): at 34,410 R a lay-by opening cuts a 15 m gap in the hedge; the hedge stands behind the lay-by in the film (2023 696.0 s). Rule needed: at a lay-by the edge is set back, not cut.
+- 2026-12-18: ready. Chris's drive of 0.39.1, 18 Dec - stray stone piers at side-road entrances not joined to a wall, lap-wide. T-083.
