@@ -6617,6 +6617,31 @@ class Scenery:
                 return True
         return False
 
+    def _painted_kerb_runs(self, lay, k, col, side, surface, P):
+        """A kerb_painted row's raised black-and-white blocks on rows k of one side (T-061, scenery.painted_kerb_on_pavement_kerb).
+        Not across a junction mouth (the kerb drops there: the run is split either side of it). Where the corridor has
+        its own raised kerb (a pavement), the blocks are that kerb: from the road's edge over its face and the first
+        0.15 m of its top, their top 0.015 m above it, measured from the road's own edge. Elsewhere as before: centred
+        0.1 m beyond the edge, their top 0.15 m above the ground there. (Before T-061 a row on a pavement stood its
+        blocks on the pavement, 0.15 m proud of it, and ran on across mouths.)"""
+        keep = k[~self.junc[k, col]] if hasattr(self, "junc") else k
+        self.stats["painted_kerb_mouth_rows_skipped"] = self.stats.get("painted_kerb_mouth_rows_skipped", 0) + int(len(k) - len(keep))
+        if len(keep) < 2:
+            return
+        kh = float(self.c["kerb_height_m"])
+        for run in np.split(keep, np.flatnonzero(np.diff(keep) > 1) + 1):
+            if len(run) < 2:
+                continue
+            pv = self.pav[run, col]
+            o = self.half[run] + np.where(pv, 0.075, 0.1)
+            d = np.c_[self.pe[run] + side * self.le[run] * o, self.pn[run] + side * self.ln[run] * o]
+            oe = self.half[run] - 0.05                          # just inside the road's edge
+            z_edge = surface(self.pe[run] + side * self.le[run] * oe, self.pn[run] + side * self.ln[run] * oe)
+            zz = np.where(pv, z_edge, surface(d[:, 0], d[:, 1]))
+            sf.painted_kerb(lay, d, zz, P, top=np.where(pv, kh + 0.015, 0.15))
+            self.stats["painted_kerb_on_pavement_m"] = round(self.stats.get("painted_kerb_on_pavement_m", 0.0) + float(pv.sum()), 1)
+            self.stats["painted_kerb_m"] = round(self.stats.get("painted_kerb_m", 0.0) + float(len(run)), 1)
+
     def _log_items(self, lay, surface, P):
         """One-off roadside items from the film log and the 2008 circuit guide (data/roadside_reference.csv),
         modelled in pipeline/street_furniture.py: milestones and Mountain marker posts, traffic signals,
@@ -6681,6 +6706,8 @@ class Scenery:
                         sf.railings(lay, d, zz, P, h=h_row or 1.05,
                                     look="trim_black" if "black" in notes.lower() else
                                     "steel_white" if "white" in notes.lower() else "steel_grey")   # v14: galvanised by default
+                    elif self.c.get("painted_kerb_on_pavement_kerb", True) is not False:
+                        self._painted_kerb_runs(lay, k, col, side, surface, P)
                     else:
                         sf.painted_kerb(lay, d, zz, P)
                     cnt[ft] = cnt.get(ft, 0) + 1
