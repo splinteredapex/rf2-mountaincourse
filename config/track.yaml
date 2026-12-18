@@ -468,6 +468,9 @@ markings:
     # middle of the junction where the road from the south joins, a second where the road from the west joins Peel
     # Road 40 m on, left of the centre line (was 1,993 m on the line). SEEN: both discs (the arrows round them are not
     # drawn). ESTIMATED: sizes, the second disc's offset.
+    # T-033 (18 Dec 2026): with scenery.junction_layouts on, the Quarterbridge layouts in data/junction_layouts.yaml
+    # (islands, kind mini) own these two discs and replace them (the second moved to 1,993.5 m, 4.0 m left, 3.8 m
+    # across); these entries are what the switch's false restores.
     - [1950, 0.0, 3.5, "seen (aerial 13 Dec; 2023 film 55.0 s: disc left of the racing line); size estimated"]
     - [1989, 3.5, 3.0, "seen (aerial 13 Dec: left of the centre line; 2023 film 58.0 s); offset and size estimated"]
     - [2813, 0.0, 3.0, "seen (paint survey 2,813 m: painted mini-roundabout circle); size estimated"]

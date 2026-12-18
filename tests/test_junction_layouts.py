@@ -182,3 +182,136 @@ def test_data_file_and_switch_default_on():
             assert sg.get("why") or sg.get("notes"), sg
             for f in sg.get("faces") or []:
                 assert f["arm"] in ({"in", "out"} | {a["id"] for a in j["arms"]})
+
+
+# ---------------------------------------------------------------------- islands, give-way, crossings, walls (T-033)
+def gw_spec(**kw):
+    """A priority T-junction: one give-way arm west, no signals."""
+    s = spec(type="mini_roundabout", signals=[], bollards={})
+    s["arms"] = [dict(s["arms"][0], stop_m=None, give_way_m=8.0, triangle=True)]
+    s["arms"][0].pop("stop_m")
+    s.update(kw)
+    return s
+
+
+def gw_junction(**kw):
+    c = jl.Course(*course())
+    c.s_map = np.arange(len(c.pe), dtype=float)
+    return jl.Junction(gw_spec(**kw), c, falling_ground)
+
+
+def test_mini_disc_on_the_course_handed_to_markings():
+    j = gw_junction(islands=[{"kind": "mini", "station_m": 200, "offset_m": 2.5, "diameter_m": 4.0, "why": "test"}],
+                    own_radius_m=30)
+    (c, d, why), = j.mini_discs()
+    assert c[0] == pytest.approx(E0 - 2.5, abs=0.05) and c[1] == pytest.approx(N0, abs=0.05)   # left (west) of the line
+    assert d == 4.0 and why == "test"
+    st = j.build(_Sc(), _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")
+    assert st["mini_discs"] == 1
+    # markings.py's view: the layout's disc (clipped at the edge) replaces the config entry inside its radius only
+    L = jl.Layouts([j], {})
+    crs = course()
+    out = L.mini_discs(crs[0], crs[1], np.arange(len(crs[0]), dtype=float), [[205, 0.0, 3.0], [60, 0.0, 3.0, "far"]])
+    assert len(out) == 2
+    s_, o_, d_, w_, clip = out[0]
+    assert s_ == pytest.approx(200, abs=0.05) and o_ == pytest.approx(2.5, abs=0.05) and clip
+    assert out[1][0] == 60 and out[1][3] == "far" and not out[1][4]
+
+
+def test_race_day_removed_mini_disc_is_not_painted():
+    j = gw_junction(islands=[{"kind": "mini", "station_m": 200, "offset_m": 0.0, "race_day": "removed"}])
+    assert j.mini_discs() == []
+
+
+def test_kerbed_island_cut_from_pad_and_drawn_with_bollards():
+    poly = ll([(-12, -1.5), (-12, 1.5), (-20, 1.5), (-20, -1.5)])
+    isl = {"kind": "kerbed", "polygon": poly, "top": "paving", "why": "test",
+           "bollards": [{"at": ll([(-12.5, 0.0)])[0], "kind": "keep_left"}]}
+    plain = gw_junction()
+    j = gw_junction(islands=[isl])
+    assert j.islands[0]["stands"] and j.islands[0]["drawn_here"]
+    assert plain.pad.area - j.pad.area == pytest.approx(24.0, rel=0.1)      # the island is not paved over
+    assert not j.covers(E0 - 16, N0)[0]
+    st = j.build(_Sc(), _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")
+    assert st["islands"] == 1 and st["bollards"] == 1 and st["kerb_m"] > plain.build(
+        _Sc(), _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")["kerb_m"]
+
+
+def test_island_lifted_for_race_day_is_recorded_not_drawn():
+    poly = ll([(-12, -1.5), (-12, 1.5), (-20, 1.5), (-20, -1.5)])
+    j = gw_junction(islands=[{"kind": "kerbed", "polygon": poly, "race_day": "removed"}])
+    assert not j.islands[0]["stands"]
+    assert j.covers(E0 - 16, N0)[0]                                       # the pad runs on over its place
+    st = j.build(_Sc(), _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")
+    assert st["islands"] == 0 and st["islands_race_day_removed"] == 1
+
+
+def test_island_drawn_by_another_module_keeps_the_ground_up():
+    isl = {"kind": "kerbed", "drawn_by": "road.islands", "circle": {"centre": ll([(-16.0, 0.0)])[0], "radius_m": 2.0}}
+    j = gw_junction(islands=[isl])
+    assert j.islands[0]["stands"] and not j.islands[0]["drawn_here"]
+    e, n = np.array([E0 - 16.0, E0 - 16.0]), np.array([N0, N0 - 3.1])
+    out = j.level(e, n, falling_ground(e, n))
+    assert out[0] == pytest.approx(50.0, abs=0.05)                         # level with the pad, not sunk under it
+    assert out[1] < 50.0 - 0.1                                             # the pad beside it: sunk as usual
+    st = j.build(_Sc(), _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")
+    assert st["islands"] == 0
+
+
+def test_give_way_triangle_and_crossing_paint():
+    base = gw_junction(arms=[dict(gw_spec()["arms"][0], triangle=False)])
+    tri = gw_junction()
+    cross = gw_junction(arms=[dict(gw_spec()["arms"][0], crossings=[{"s_m": 50.0}])])
+    run = lambda j: j.build(_Sc(), _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")["paint_pieces"]
+    p0, p1, p2 = run(base), run(tri), run(cross)
+    assert p0 > 10 and p1 > p0 and p2 > p1 + 20                # two rows of studs and two stop lines
+
+
+def test_centre_line_starts_beyond_centre_from():
+    a0 = gw_spec()["arms"][0]
+    run = lambda **k: gw_junction(arms=[dict(a0, **k)]).build(_Sc(), _Lay(), None, lambda e, n, z: (e, n, z),
+                                                                "RoadPaint")["paint_pieces"]
+    assert run(centre_from_m=40.0) < run()
+
+
+def test_outbound_signal_faces_back_to_the_junction():
+    j = gw_junction()
+    pos = np.array([E0 - 40.0, N0 - 5.0])
+    inbound = j._face_dir(pos, "west")
+    outbound = j._face_dir(pos, "west", True, 40.0)
+    assert inbound[0] < -0.5                                   # looks out along the arm (west)
+    assert outbound[0] > 0.5                                   # looks back towards the junction (east)
+
+
+class _ScWall(_Sc):
+    def __init__(self):
+        self.walls = []
+
+    def _wall(self, lay, d, h, w, mat, surface, P, kind=None, **k):
+        self.walls.append((len(d), h, w, mat, kind))
+
+
+def test_walls_drawn_with_the_scenery_wall_builder():
+    j = gw_junction(walls=[{"line": ll([(-6, 6), (-6, 40)]), "height_m": 2.2, "width_m": 0.6, "why": "test"}])
+    sc = _ScWall()
+    st = j.build(sc, _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")
+    assert sc.walls == [(35, 2.2, 0.6, "stone_wall", "Walls")]
+    assert st["walls_m"] == pytest.approx(34.0, abs=0.2)
+
+
+def test_data_file_islands_and_walls_have_reasons():
+    cfg = yaml.safe_load((ROOT / "config" / "course.yaml").read_text(encoding="utf-8"))
+    data = yaml.safe_load((ROOT / cfg["scenery"]["junction_layouts"]["file"]).read_text(encoding="utf-8"))
+    names = [j["name"] for j in data["junctions"]]
+    assert "Quarterbridge (Peel Road)" in names and "Quarterbridge (New Castletown Road)" in names
+    for j in data["junctions"]:
+        for isl in j.get("islands") or []:
+            assert isl.get("why"), isl
+            assert isl.get("kind", "kerbed") in ("mini", "kerbed")
+            assert str(isl.get("race_day", "kept")) in ("kept", "removed")
+        for w in j.get("walls") or []:
+            assert w.get("why") and len(w["line"]) >= 2
+    qb = {j["name"]: j for j in data["junctions"]}
+    discs = [i for n in ("Quarterbridge (Peel Road)", "Quarterbridge (New Castletown Road)")
+             for i in qb[n]["islands"] if i["kind"] == "mini"]
+    assert len(discs) == 2

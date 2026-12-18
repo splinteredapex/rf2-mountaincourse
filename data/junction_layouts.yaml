@@ -148,3 +148,90 @@ junctions:
       stop_line_m: 0.3          # ESTIMATED: TSRGD diagram 1001, 300 mm
       centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 120}   # ESTIMATED: TSRGD 1004 / 1008 short modules (30 mph); SEEN centre dashes on both side roads (photos 2011, 2023)
       box: none                 # SEEN 2022 car film 755.5-758.1 s: the crossing itself is unmarked
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Quarterbridge (T-033, 18 Dec 2026; Chris 17 Dec after 0.36.0: "Quarterbridge roundabouts not aligned properly").
+  # Two mini-roundabouts on the course: the first (MAP node 283508827, on our line at 1,947.7) where Peel Road (A1)
+  # leaves south, the second (MAP node 283496329, on our line at 1,993.0) where New Castletown Road (A5) leaves south-west.
+  # Drawn as two layouts, one per mini-roundabout, so each has its own course "in" and "out". Plan:
+  # docs/junctions/quarterbridge.md. SEEN: 2022 car film (open roads, April) 149-162 s, 2023 onboard 51-60 s (race day),
+  # Chris's aerials of 13 Dec (reference only, not traced: positions read off them against the mapped pub, +-3 m).
+  - name: Quarterbridge (Peel Road)
+    enabled: true
+    station_m: 1948           # MAP: node 283508827 lies on our line at 1,947.7
+    centre: [54.155693, -4.5012655]
+    type: mini_roundabout
+    level:
+      hold_m: 25              # ESTIMATED: the river flat; SEEN 2022 car film 153-156 s, the junction one level sheet
+      max_grade: 0.03
+    arms:
+      - name: Peel Road (A1, south over the Quarter Bridge to Douglas)
+        id: south
+        width_m: 7.0          # ESTIMATED: MAP lanes 2, trunk; SEEN 2022 car film 155.6 s a two-lane road past the pub's yard
+        run_m: 150
+        kerb_m: 90
+        footway: {L: 2.0, R: 2.0}   # MAP: shared foot and cycle ways both sides (ways 1163594754 east, 1163478411 west); widths ESTIMATED
+        give_way_m: 9.0       # SEEN aerial 13 Dec: the entry's give-way line about 8.6 m from the disc (scaled off the mapped stations, +-1 m); TSRGD 1003
+        triangle: true        # ESTIMATED: the rule (1023) for a give-way at a mini-roundabout; not resolved in any film
+        path: [[54.155693, -4.5012655], [54.155613, -4.5012234], [54.1555311, -4.5011915], [54.1553745, -4.5011329], [54.1552631, -4.5011016], [54.1550039, -4.5010583], [54.1549553, -4.5010527], [54.1548453, -4.50104], [54.1545675, -4.5009835], [54.154351, -4.5009401], [54.1541958, -4.5009186], [54.1539867, -4.5009092]]
+        notes: "MAP line (ways 1163678480, 28708923). The arm the course leaves: closed on race day (barriers in the race-day rows)."
+    corners:
+      - {arms: [in, south], radius_m: 10.0, why: "ESTIMATED: SEEN aerial 13 Dec a wide sweeping kerb on the cafe's side into Peel Road; radius by eye"}
+      - {arms: [south, out], radius_m: 5.0, why: "ESTIMATED: the pub's yard wall stands close to the corner (MAP footways 1300557327, 1196096150)"}
+    islands:
+      # the painted disc (TSRGD 1003.4). SEEN 2022 car film 153.3-154.7 s a white painted disc with a raised white
+      # centre and three curved arrows; 2023 onboard 55.0 s left of the racing line. MAP node at 1,947.7. Kept where
+      # the 13 Dec paint pass put it from the aerial (1,950 on the line). ESTIMATED: diameter 3.5 m; the dome is not
+      # drawn on the course (its heights are never changed); the arrows round it are not drawn (open).
+      - {kind: mini, name: first mini-roundabout disc, station_m: 1950, offset_m: 0.0, diameter_m: 3.5,
+         why: "seen (aerial 13 Dec, 2022 car film 153-155 s, 2023 onboard 55.0 s); MAP node 1,947.7; size estimated"}
+    own_radius_m: 30
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 100}
+
+  - name: Quarterbridge (New Castletown Road)
+    enabled: true
+    station_m: 1993           # MAP: node 283496329 lies on our line at 1,993.0
+    centre: [54.1559637, -4.5017835]
+    type: mini_roundabout
+    level:
+      hold_m: 30              # ESTIMATED: SEEN 2022 car film 159-162 s and 2023 onboard 58-59 s, the mouth and the crossing level with the course
+      max_grade: 0.03
+    arms:
+      - name: New Castletown Road (A5)
+        id: ncr
+        width_m: 8.0          # ESTIMATED: MAP lanes 2; SEEN aerial 13 Dec two entry lanes and one exit lane at the mouth, narrowing beyond
+        run_m: 160
+        kerb_m: 90
+        footway: {L: 2.0, R: 2.5}   # MAP: footway 1163407258 on the pub's side (left walking out), shared cycleway 1163407249 on the far side; widths ESTIMATED
+        give_way_m: 10.0      # ESTIMATED: SEEN aerial 13 Dec a double broken line across the two entry lanes about 10 m from the disc
+        crossings:
+          - {s_m: 51.5, kind: pelican, why: "MAP node 9895780118 (crossing=traffic_signals, pelican) at 51.5 m; signals 10819879774 at 43.6 m and 10819879773 at 54.4 m"}
+        path: [[54.1559637, -4.5017835], [54.1558449, -4.5019802], [54.1557535, -4.5021051], [54.1556688, -4.5022648], [54.1556566, -4.5023135], [54.1556395, -4.5023813], [54.155628, -4.5024255], [54.1556174, -4.5024658], [54.1552947, -4.5037032], [54.1551307, -4.5043936]]
+        notes: "MAP line (way 82694283). The signalled (pelican) crossing about 50 m along is the one the films show from the junction."
+    corners:
+      - {arms: [ncr, out], radius_m: 9.0, why: "ESTIMATED: SEEN aerial 13 Dec, a long sweeping kerb from New Castletown Road into Peel Road north"}
+      - {arms: [in, ncr], radius_m: 6.0, why: "ESTIMATED: MAP footways round the pub's wing; the corner is tight against the pub"}
+    signals:
+      - {at: arm, arm: ncr, s_m: 54.4, side: R, faces: [{arm: ncr, lit: red}],
+         why: "MAP node 10819879773 (forward: traffic towards the junction) at 54.4 m; ESTIMATED: on the nearside kerb; red, the road closed on race day (ESTIMATED)"}
+      - {at: arm, arm: ncr, s_m: 43.6, side: L, faces: [{arm: ncr, lit: red, outbound: true}],
+         why: "MAP node 10819879774 (backward: traffic leaving the junction) at 43.6 m; ESTIMATED: on the nearside kerb for that traffic"}
+    islands:
+      # SEEN aerial 13 Dec (Chris, two screenshots; read against the mapped pub and our stations, +-3 m): the disc lies
+      # in the mouth of New Castletown Road, about 4.3 m left of our line at 1,993.5 (the 13 Dec paint pass put it at
+      # 1,989, 3.5 m left); 2023 onboard 58.06 s (1,985) the disc about 10 m ahead, 58.57 s (1,995) beside the rider;
+      # MAP node at 1,993.0. Diameter: 4.0 m against the aerial's 5 m scale bar. ESTIMATED: 3.8 m (the aerial's edge is soft).
+      - {kind: mini, name: second mini-roundabout disc, station_m: 1993.5, offset_m: 4.0, diameter_m: 3.8,
+         why: "seen (aerial 13 Dec: 4.3 m left at 1,993.5, 4 m across; 2023 onboard 58.1-58.6 s); MAP node 1,993.0; +-3 m"}
+      # the refuge island on the course between the two mini-roundabouts (MAP crossing node 11071611528,
+      # crossing:island=yes, at 1,964.1). SEEN 2022 car film 157.5-160.2 s: a kerbed island with a white bollard and a
+      # yellow keep-left bollard, give-way and mini-roundabout signs. SEEN 2023 onboard 56.8-58.1 s (race day): no
+      # island, no bollards; the road runs on in lanes. Lifted for racing: kept here as the record, not drawn.
+      - {kind: kerbed, name: refuge island (lifted for racing), race_day: removed, top: paving,
+         polygon: [[54.1557449, -4.5014305], [54.1557628, -4.5014645], [54.15578, -4.5014991], [54.1557963, -4.5015351], [54.1558079, -4.5015206], [54.1557913, -4.5014839], [54.1557737, -4.5014484], [54.1557556, -4.5014141]],
+         why: "MAP crossing island at 1,964; SEEN 2022 car film 157.5-160.2 s; SEEN 2023 onboard 56.8-58.1 s not there on race day"}
+    own_radius_m: 30
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 140}
+

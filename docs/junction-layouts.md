@@ -1,8 +1,8 @@
 # Junction layouts
 
 **Living.** How a real junction on the course is drawn from a plan instead of from the map's road lines (T-009,
-17 Dec 2026). First junction: Ballacraine (`docs/junctions/ballacraine.md`). Next: Quarterbridge, Braddan and the
-rest of T-033 to T-037.
+17 Dec 2026). First junction: Ballacraine (`docs/junctions/ballacraine.md`); then Quarterbridge
+(`docs/junctions/quarterbridge.md`, 18 Dec, islands and give-way paint added). Next: Braddan and the rest of T-034 to T-037.
 
 Why: after driving 0.36.0, Chris (17 Dec 2026) said the junctions "feel like corners on a race track". At Ballacraine
 the side roads "drop away dramatically" and the markings were wrong for a signalled crossroads. The cause of the drop:
@@ -35,7 +35,28 @@ Curragh Road 2.8 m within 20 m.
   arm's data has one, else a grass strip.
 - **Markings** on the side arms: the signal stop line on the approach half (diagram 1001), the centre line in warning
   modules for 30 m then lane modules; any edge lines in the data. No rule give-way line at the mouth.
-- **Signals**: poles from the data, each with a head per approach it serves, facing that approach.
+- **Give way, crossings** (T-033): `give_way_m` on an arm draws the two broken give-way lines across its approach
+  half (diagram 1003) and, with `triangle: true`, the triangle before them (1023); `crossings: [{s_m}]` draws a
+  signalled crossing's two rows of studs (1055.1) and the stop line on each approach half. `centre_from_m` starts the
+  centre line further out (beyond a splitter island).
+- **Signals**: poles from the data, each with a head per approach it serves, facing that approach; a face with
+  `outbound: true` faces traffic leaving the junction along the arm (a crossing's far-side signal).
+- **Islands** (T-033), one `islands` list per layout, so Signpost, the Nook and Governor's Bridge can use the same:
+  - `kind: mini`, a painted mini-roundabout disc (diagram 1003.4) at `station_m`/`offset_m` (metres left of the
+    course's line) or `at: [lat, lon]`, `diameter_m`. `markings.py` paints the part on the course (clipped at the
+    course's edge) and the layout the part beyond it on its pad. The disc replaces any `markings.mini_roundabouts`
+    entry (`config/track.yaml`) inside the layout's `own_radius_m`, so each disc is drawn once and the switch's false
+    restores the old entry. The raised dome and the circulating arrows are not drawn yet.
+  - `kind: kerbed`, a raised island (`polygon: [[lat, lon], ...]` or `circle: {centre, radius_m}`): cut out of the
+    pad, a kerb round it (`kerb_h_m`), its top `paving` or `grass`; `apron_m` adds a paved overrun ring round a
+    raised centre (a roundabout's middle); `bollards: [{at, kind: keep_left | white}]`.
+  - `race_day: removed`: an island lifted for racing (SEEN gone in a race-day film, there in an open-roads film). It
+    is recorded and drawn on the plan, not built, and the pad runs over its place.
+  - `drawn_by: road.islands`: an island the course itself passes round (the Jubilee Oak), whose edge pull has to
+    happen before the road is built, in `build_track.py`, and which `landmarks.py` draws. The layout lists it so that
+    its pad stays off it and the ground there is held at the pad's level, not sunk.
+- **Walls** (T-033): `walls: [{line, height_m, width_m, look}]` along a side arm, drawn by the scenery's own wall
+  builder (`scenery._wall`) on the ground model.
 - It replaces, inside `own_radius_m`: the map's side-road ribbons that start there, the map's signal and bollard
   points, the rule gate piers and wall returns at the mouths, and the course's kerb across the mouth. Trees, walls and
   hedges are kept off the pad.
@@ -65,6 +86,5 @@ Curragh Road 2.8 m within 20 m.
 
 - The pad's height between arms is an inverse-distance blend: fine for a level crossing, not for a junction on a steep
   hill (Braddan's side road climbs): give such an arm a short `hold_m` and its measured grade.
-- Islands with a kerb are not drawn yet (Ballacraine has none). An island would be an area subtracted from the pad
-  with a kerb round it: the next junction that has one adds it.
+- Mini-roundabout discs are flat paint: no raised dome, no circulating arrows (T-033 open).
 - Signal heads are drawn with one aspect lit (race day: the course green, the closed side roads red; ESTIMATED).
