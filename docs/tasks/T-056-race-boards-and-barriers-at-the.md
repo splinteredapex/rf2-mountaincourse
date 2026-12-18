@@ -8,7 +8,7 @@ status: ready
 depends: []
 owner:
 branch:
-needs_chris: card 3: keep the race barriers across junction mouths as the film has them, or open the mouths?
+needs_chris: 'card 3 - keep the race barriers across junction mouths as the film has them, or open the mouths?'
 validated_by: Chris's drive
 updated: 2026-12-18
 ---
