@@ -27,7 +27,7 @@ T-037 moved the course onto the lane and drew the A18 beside it. What the films 
 - `work/junction_briefs/nook-governors.md` (private) and its frames; `work/nook_lane_t037/render/sheet.jpg` (film beside the model as merged)
 - `data/junction_layouts.yaml` "The Nook and Bemahague Road"; `config/course.yaml` `road.reroutes` and `scenery.nook_lane`
 - `docs/landmarks/signpost-to-governors.md`; T-028 (the approach's boards and trees) and T-061 (black-and-white kerbs) touch the same place
-- The lane's width (6.0 m), heights and crossfall are ESTIMATED until a pass is recorded on it (`docs/real-world-data-plan.md` B5): leave them alone here
+- The lane's width (6.0 m), heights and crossfall are ESTIMATED, and no car pass can measure them (closed to the public, Chris 18 Dec; `docs/real-world-data-plan.md` B5): leave them alone here
 
 ## Acceptance
 

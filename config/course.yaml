@@ -200,7 +200,7 @@ road:
       # timing, ESTIMATED: the anchors there are +-10 m). So the course leaves the map line 17 m earlier, at its row
       # 59,546.66, and meets the lane at its third node (the Nook node and the node 12 m on are left out): 46 m radius,
       # the inside edge up to 3.7 m beyond the lane as mapped, which is the mouth's flare (ESTIMATED: its real shape is
-      # not measured; a recorded pass or the large-scale map settles it). Was: from_m 59563.78, path starting
+      # not measured; no car pass can be recorded there, the lane is closed to the public (Chris, 18 Dec 2026): the large-scale map, T-027, would settle it). Was: from_m 59563.78, path starting
       # [54.1743637, -4.4686177], [54.1742581, -4.4686576].
       from_m: 59546.66        # MAP: the A18's row 17 m before the Nook node (data/course_centreline.csv row)
       to_m: 59853.83          # MAP: the lane's node on the roundabout ring (data/course_centreline.csv row)
@@ -2111,7 +2111,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (59,854) the course runs on the lane (Old Bemahague Road, road.reroutes), 6-25 m west of the A18 it followed up to
   # 0.37, and the A18 is drawn beside it as the main road (data/junction_layouts.yaml "The Nook and Bemahague Road"), with
   # the race-day closure across its mouth (config/dressing.yaml race_day.mouth_fixes, switch nook_lane). The lane's heights
-  # come from the height model (Chris's car laps drove the A18); a recorded pass is wanted (docs/real-world-data-plan.md).
+  # come from the height model (Chris's car laps drove the A18); no pass can be recorded, the lane is closed to the public (Chris, 18 Dec 2026): docs/real-world-data-plan.md B5.
   # false = the 0.37 course on the A18, as before (the map line itself was never changed).
   nook_lane: true
   # survey_fix_exact_ends (0.35.0, review-v0.34.0 section 2, Kirk Michael 23,140 L): a hand fix or frame-height row ends
