@@ -237,7 +237,8 @@ station_from_m,station_to_m,side,kind,species,ivy,undergrowth,crown_from_m,heigh
 11959,12000,R,hedgerow,sycamore;hawthorn,unknown,unknown,3,9,edge,med,video_2023,242.14,"big sycamore overhang, hawthorn blossom"
 12000,12110,L,hedgerow,ash;sycamore,yes,yes,3,12,edge,med,video_2023,242.5,"ash and sycamore on bank, field beyond, big ivy trunk 12023"
 12000,12110,R,hedgerow,broadleaf;hawthorn,unknown,unknown,2,10,edge,med,video_2023,243.0,"hedge trees and field, hawthorn blossom"
-12110,12218,L,tunnel,broadleaf,unknown,yes,4,15,edge,med,video_2023,245.5,tall broadleaf with clear trunks
+12110,12185,L,tunnel,broadleaf,unknown,yes,4,15,edge,med,video_2023,245.5,tall broadleaf with clear trunks (T-057: ends at 12185; 2023 246.06 s trees on the left to about here)
+12185,12218,L,none,,unknown,unknown,,,back,high,video_2023,246.34,"T-057 (review-v0.37.0 2.4): low stone wall with a grass top and an open field beyond, no trees at the road (2023 246.34-246.99 s bright field behind the bank, the field gate at 12215; 2022 car film 754.2 s wall and field); trees only back by the gate"
 12110,12239,R,tunnel,broadleaf,unknown,yes,4,15,edge,med,video_2023,245.5,crowns over road
 12218,12239,L,parkland,broadleaf,no,no,3,12,near,low,video_2023,247.3,trees over crowd area
 12239,12300,L,garden,broadleaf;conifer,no,unknown,1,6,near,med,video_2023,249.5,"Ballacraine junction, buildings, garden shrubs"

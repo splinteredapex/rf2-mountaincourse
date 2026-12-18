@@ -2317,6 +2317,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (conifer_front_m, 12) and keeps the placer's trees behind. Review 17 Dec moved from_m 10 -> 12, back_from_m 30 -> 40
   # and under_shade 0.62 -> 0.75 so the front two rows keep their billowing crowns and brightness.
   # enabled: false = every tree as 0.36.0.
+  # conifer_form (T-057, 18 Dec; review-v0.37.0 3.1 and plan item 9): the cone conifers drawn broader and lighter. SEEN: the
+  # 0.37.0 renders at 2,590 (Braddan's tall conifers a near-black column, the 2022 film 197.9 s has them broad), 40,800 L
+  # and 60,630 R (slim dark columns; the 2023 frame at 1265.9 s, "tall dark garden conifer", is broad). Cone crown cards
+  # width_k wider by species (the clipped Leyland cypress most), cards: 2 at right angles instead of 3 (pays for the width:
+  # card area seen from any side about x0.8-1.1), the near trees' lower-corner shade no darker than shade_lo; in the crown
+  # atlas (textures.py, pipeline/leafart.py) the dense cypress drawn at dense_half_w of the cone's half-width (0.62 before)
+  # and every cone's palette x pal_lift. ESTIMATED: every number. enabled: false = the 0.37.0 cones (cards and atlas).
+  conifer_form: {enabled: true, width_k: {leylandii: 1.25, spruce: 1.1, douglas_fir: 1.1, larch: 1.0}, cards: 2,
+                 shade_lo: 0.86, dense_half_w: 0.82, pal_lift: 1.15}
   tree_kinds: {enabled: true, data: data/tree_kinds.csv, reach_m: 35, none_clear_m: 8, named_share: 0.6,
                back_from_m: 40, back_cards: true, back_crown_cards: 2, back_clusters: 2,
                under_within_m: 14, under_height_m: [2.2, 3.8], under_shade: 0.75, strong_per_m: 200,

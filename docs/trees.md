@@ -145,3 +145,45 @@ draw limit at 600 m.
 
 Add or change a row in `data/tree_kinds.csv`: stations, side, kind, what was seen, film and time. A wrong tree Chris
 spots in the game is one row.
+
+## Round 2 (T-057, 18 Dec 2026)
+
+From the review of 0.37.0 (section 3.1, plan items 9 and 10).
+
+**Conifer form** (`scenery.conifer_form` in `config/course.yaml`, on; `false` = the 0.37.0 cones, cards and atlas). SEEN in
+the 0.37.0 renders: the cone conifers drew as slim, near-black columns (about 1:5 to 1:8 width to height), where the films
+show broad Leyland cypress and shelter-belt conifers (2022 car film 197.9 s at Braddan; 2023 1265.9 s, the tall dark garden
+conifer behind the scoreboard wall at 60,640 R). Now:
+
+- crown cards of cone species wider by `width_k` (Leyland cypress 1.25, spruce and Douglas fir 1.1, larch 1.0), and two
+  cards at right angles instead of three at 60 degrees (pays for the width);
+- the near trees' lower-corner shade no darker than `shade_lo` 0.86 (was 0.70);
+- in the crown atlas (`pipeline/leafart.py`, set by `textures.py`), the clipped cypress drawn at 0.82 of the cone's
+  half-width (0.62 before), every cone's palette x1.15.
+
+ESTIMATED: every number. Drawn width of a Leyland cypress about 1:2.3 of its height (was about 1:5).
+
+**Cost** (`tools/alpha_cost.py`, section builds 2.10-2.75 and 13.30-14.10 km, the same code with the switch off and on):
+
+| Station | Leaf area off | on | Triangles off / on |
+| --- | --- | --- | --- |
+| 2,250 | 11.534 | 11.535 | 185,038 / 185,006 |
+| 2,500 | 9.752 | 9.752 | 128,030 / 128,006 |
+| 2,590 | 5.967 | 5.960 | 127,212 / 127,188 |
+| 13,500 | 13.806 | 13.806 | 253,236 / 253,068 |
+| 13,850 | 12.191 | 12.139 | 147,468 / 147,348 |
+| 14,000 | 8.068 | 8.065 | 121,092 / 121,004 |
+
+2,250 is +0.001 screen (0.01 %, within the tool's rounding); the first try (widths 1.35 / 1.2) was +0.003 to +0.021 and
+was cut back. Triangles fall everywhere (one card fewer per cone).
+
+**Rows checked against the films** (`data/tree_kinds.csv`):
+
+- 40,800 L: the rows are right (hedge bank, conifer plantation beyond 30 m; 2023 853-854 s, and the 40,840 frame shows the
+  dark plantation behind the field). The columns were the form, not the kind.
+- 60,630 R: right (2023 1265.9 s, a tall broad dark cypress behind the scoreboard wall).
+- Ballacraine approach, left: 12,110-12,218 `tunnel` split into `tunnel` to 12,185 and `none` 12,185-12,218 (low stone wall
+  with a grass top, open field beyond; 2023 246.34-246.99 s, 2022 754.2 s). SEEN.
+
+Renders beside the films: `work/trees2_t057/final_t057.jpg` (not committed). The crown atlas was built for one section only
+(`textures.py <section> --only veg_crowns`); the lap's atlas changes at the next texture build.
