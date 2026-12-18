@@ -2609,8 +2609,8 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # faces and tops, long grass, cow parsley and nettles at the feet, ivy over walls the notes call ivy-covered. Density
   # from the film survey's row (clipped hedges almost bare, dense or overgrown ones more, species from the words). None
   # above moor_bank_above_m unless moor: true. Kind NearTufts: Full detail only, no shadow, 30 m cells (chunk_grid), two
-  # levels (track.yaml performance.lod.kinds NearTufts: LOD0 to 20 m + the cell's radius, LOD1 = lod1_share of the
-  # tufts, the tallest first, one card facing the road, to draw_m 45 m). density: high | low (levels: per metre of edge).
+  # levels (track.yaml performance.lod.kinds NearTufts: LOD0 to 60 m + the cell's radius, LOD1 = lod1_share of the
+  # tufts, the tallest first, one card facing the road, to draw_m 160 m; 20 and 45 m up to 0.39.1, T-076). density: high | low (levels: per metre of edge).
   # Chris 14 Dec: on, lap-wide, at high; low or enabled: false after the fps run if it costs. SEEN: the plants (2023 film
   # 407-419 s Handley's, 634 s Sulby; 2025 film 125 s Glen Vine). ESTIMATED: every rate and size.
   near_tufts:
