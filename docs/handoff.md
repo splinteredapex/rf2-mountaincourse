@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 17 Dec 2026, 23:00 (night run: Ballacraine merged; trees and Mountain views at work).
+Last updated: 18 Dec 2026, 01:15 (night run: Ballacraine, trees, Mountain views and the vertex colour fix merged; quick fixes and Quarterbridge at work).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -29,9 +29,15 @@ The road itself is good. Now: real-life junctions (T-009, method proven at Balla
 (T-015 trees, then T-014 hedges), distant views from the Mountain (T-029). Frame rate at 2-2.5 and 13-14 km (T-002) is tuned after the
 tree remodel, which changes the same triangles; it must pass before any release.
 
-**Night of 17 Dec:** T-009 is merged, not yet built into a lap. T-015 (branch `trees`) and T-029 with T-039 (branch `mountain-views`) are at
-work in their own worktrees. Next: T-042, T-041, then T-033 and T-034 by the method in `docs/junction-layouts.md`. Then build 0.37.0, film
-check, backup, review. **Chris has not said to export:** 0.36.0 stays in ModDev.
+**Night of 17 to 18 Dec:** merged, not yet built into a lap: T-009 Ballacraine, T-015 trees, T-029 and T-039 Mountain views and moor pop-in,
+T-053 (below). At work in their own worktrees: T-042 quick fixes (`quick-fixes`), T-033 then T-034 Quarterbridge and Braddan (`quarterbridge`).
+A read-only session is writing briefs for Parliament Square, Signpost and Governor's into `work/junction_briefs/`. Next: build 0.37.0 once
+quick fixes are in, film check, backup, review. Then T-041, T-052, T-014. **Chris has not said to export:** 0.36.0 stays in ModDev.
+
+**The game never drew our vertex colour on IBL materials (T-053, SEEN 18 Dec):** house colours, field greens, lamp post paint and contact
+darkening were missing in every game build since the IBL move; offline renders showed them and so flattered the model. Cause, about 80 %
+sure: we wrote `VERTEXCOLOR "@Null"`, the game wants a mode. 0.37.0 writes `AlbedoMultiply` (`pbr.scenery.vertex_colour_mode`; `"@Null"`
+restores 0.36.0). ESTIMATED until seen in the game: scenery may be 10-25 % darker. Two-minute test: `docs/pbr-materials.md`.
 
 ## Waiting on Chris
 
@@ -46,6 +52,8 @@ the licence allows our use. Text at the end of `docs/enquiry-mapping-2026-12.md`
 2. Housekeeping (T-024): leftover folders and old worktrees, old bulk in `out/`, the 9 old pull requests, and `main`.
 3. Ballacraine: the yellow race-day barriers across the St Johns and Curragh mouths hide much of the open junction. Keep them (as the 2023
    film and his 15 Dec decision), or leave the mouths open there? Kept for now.
+
+4. Vertex colour (T-053): 0.37.0 ships it on. If the game then looks too dark or wrong: `AlbedoOverlay`, or `"@Null"` (as 0.36.0)?
 
 ## Hazards (read before touching these)
 
