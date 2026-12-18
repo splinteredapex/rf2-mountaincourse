@@ -8,9 +8,9 @@ status: ready
 depends: []
 owner:
 branch:
-needs_chris: 'Say where the trees flash, if you remember: near the car or far off, in shade or sun'
+needs_chris: Where the trees flash, set shadows to Low in the game and say whether the flashing stops
 validated_by: Chris sees no flashing in the next drive
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -31,3 +31,4 @@ Chris, 17 Dec: "Trees are flashing (possibly shadows flickering on/off?)" Find t
 ## Log
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
+- 2026-12-18: ready. Lead from T-015 (offline renders, not the game): the dapple shadow hulls (TreeDapple) map their leaf-gap texture from above, so it smears into streaks down their steep sides and falls on every crown card in their shadow; the streaks go at render shadows Low, which drops TreeDapple. Ruled out: coplanar crown cards (one overlapping pair in 91,712 leaf faces). Test in the game: set shadows to Low where the trees flash; if it stops, the hulls are the cause. Other untested candidates: near trees switching at 350 m, bark's draw limit at 600 m, TreeDapple's shadow limit at 500 m. docs/trees.md
