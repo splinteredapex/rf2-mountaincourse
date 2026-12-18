@@ -4,10 +4,10 @@ title: Signpost Corner junction
 lane: road
 sections: [4D]
 priority: 2
-status: ready
+status: in-progress
 depends: [T-009]
-owner:
-branch:
+owner: signpost agent
+branch: signpost
 needs_chris:
 validated_by: Chris's drive through it
 updated: 2026-12-18
@@ -37,3 +37,4 @@ Chris, 17 Dec, names Signpost Corner among the junctions that feel like race-tra
 - 2026-12-17: ready. MAP (same extract; plan signpost.png): one mini roundabout at about 58,902 m. Hillberry Road runs straight on to the south-east, the course turns right into Bemahague Road; a crossing at about 58,913 m. Footways both sides, a hedge on the far corner
 - 2026-12-17: ready. Photos: only three, all 2014 (work/refpack/photos/signpost): the wall, the corner and the bus stop. The films are the source here
 - 2026-12-18: ready. Brief: work/junction_briefs/signpost.md (private). Painted mini roundabout; course paint already right. Biggest differences (SEEN in the films): no kerbed islands or lit yellow keep-left bollards; the A39 straight on is a plain map ribbon without its island, give-way line or grass triangle; stone walls and two-storey houses tight to the corner where the films show grass banks and set-back bungalows. Needs kerbed islands in pipeline/junction_layouts.py (also wanted at Parliament Square and Governor's). The splitter island may lie inside the course's own carriageway: paint plus a bollard, not a raised island, unless a film shows otherwise. No road change proposed. Research session's advice: build this one first after Quarterbridge and Braddan (smallest, and it builds the parts the others need).
+- 2026-12-18: claimed by signpost agent
