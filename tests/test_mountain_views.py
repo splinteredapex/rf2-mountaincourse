@@ -125,13 +125,29 @@ def test_popin_check_reads_two_level_instances():
 def test_film_tone_warms_the_moor_and_switches_off():
     """film_tone (ESTIMATED from the ten sheets) makes the moor ground warmer (red up against green), and is None for
     a material not listed or with moor_measured off."""
-    for m in ("scrub", "moor_grass", "moor_verge"):
+    for m in ("scrub", "moor_grass"):
         t = moortint.film_tone(m)
         assert t is not None and t[0] > t[1] >= t[2]
     assert moortint.film_tone("field") is None
+    assert moortint.film_tone("moor_verge") is None      # T-052: the verge keeps its own green (review-v0.37.0)
     old = moortint.settings
     try:
         moortint.settings = lambda: {**old(), "enabled": False}
         assert moortint.film_tone("scrub") is None
     finally:
         moortint.settings = old
+
+
+def test_film_tone_is_halved_near_the_road():
+    """T-052 film_tone_near: on the centre line the warming is film_tone_near of itself; far out it is whole."""
+    import numpy as np
+    k = float(MAT["moor_measured"]["film_tone_near"])
+    assert 0 < k < 1
+    full = np.asarray(moortint.film_tone("scrub"), float)
+    near_far = np.array([[0.0, 0.0], [5000.0, 5000.0]])
+    w = moortint.weight(*near_far.T)
+    t = _with_origin(lambda: moortint.film_tone("scrub", near_far))
+    assert t.shape == (2, 3)
+    for i in range(2):
+        share = k + (1 - k) * float(np.asarray(w).reshape(-1)[i])
+        assert np.allclose(t[i], 1 + (full - 1) * share)

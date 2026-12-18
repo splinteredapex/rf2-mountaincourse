@@ -401,6 +401,15 @@ def stitch(parts, out):
     w.save(out)
 
 
+def stitch_depth(parts, out):
+    """--triple --depth-grid: the three screens' depth grids side by side, as stitch() does the pictures."""
+    gs = [json.load(open(p_)) for p_ in parts]
+    json.dump({"k": gs[0]["k"], "dist": [sum((g["dist"][r] for g in gs), []) for r in range(len(gs[0]["dist"]))],
+               "kind": [sum((g["kind"][r] for g in gs), []) for r in range(len(gs[0]["kind"]))]}, open(out, "w"))
+    for p_ in parts:
+        Path(p_).unlink()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("build")
@@ -480,6 +489,8 @@ def main():
     ap.add_argument("--no-vcol", default="", help="draw these comma-separated IBL materials without their vertex colour "
                     "(as the game would if its IBL shader ignored VERTEXCOLOR; T-029, 17 Dec: the Mountain's moor patches are "
                     "missing in the 0.36.0 captures); 'all' = every IBL scenery material")
+    ap.add_argument("--depth-grid", type=int, default=0, help="also write <out>.depth.json: the distance and object kind "
+                    "at every N-th pixel (T-052: far land colour by distance); with --triple one per screen, stitched")
     ap.add_argument("--keep-tmp", action="store_true", help="keep the temp folder (cut.obj, spec.json) after Blender exits; "
                     "by default it is deleted (each is about 90-260 MB; 2,600 of them filled the disk on 14 Dec 2026)")
     a = ap.parse_args()
@@ -539,7 +550,12 @@ def main():
         spec["grade"] = {"exposure": 1.0 if a.exposure is None else a.exposure, "saturation": a.saturation,
                          "wb": [float(x) for x in a.wb.split(",")]}
     if game:
-        spec.update({"cast": sorted(game[1]), "shadow_only": sorted(game[2]), "clip_end": 13500, "clip_start": 0.3})
+        # the build's own far clip plane (track.yaml far_view; 13 km before 0.38), plus the half kilometre the game's
+        # LODOut adds as the radius
+        spec.update({"cast": sorted(game[1]), "shadow_only": sorted(game[2]), "clip_end": read_scn(build)[2] + 500.0,
+                     "clip_start": 0.3})
+    if a.depth_grid:
+        spec["depth_grid"] = a.depth_grid
     if a.triple:
         spec["screens"] = triple_screens(*[float(x) for x in a.view_params.split(",")])
     (tmp / "spec.json").write_text(json.dumps(spec))
@@ -552,6 +568,8 @@ def main():
         stitch([out.with_name(f"{out.stem}_{k}{out.suffix}") for k in "LCR"], out)
         for k in "LCR":
             out.with_name(f"{out.stem}_{k}{out.suffix}").unlink()
+        if a.depth_grid:
+            stitch_depth([out.with_name(f"{out.stem}_{k}.depth.json") for k in "LCR"], out.with_name(f"{out.stem}.depth.json"))
     sys.exit(r.returncode)
 
 

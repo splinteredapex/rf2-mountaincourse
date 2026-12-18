@@ -1207,7 +1207,12 @@ moor_measured:
   # film | before | after sheets (tools/mountain_views.py): the offline render of the legacy moor was 15-20 degrees
   # greener in hue than the 2023 film's slopes (render hue 69-74, film 50-56) and its verge a lime flush. Warmer, less
   # green. Remove a line (or the whole key) to restore the mosaic's own hue.
+  # T-052 (review-v0.37.0 section 4 and plan item 2): the verge and the slopes within 160 m of the road rendered ochre and
+  # orange at the Verandah (47,840) and the Bungalow (49,552), where the 2023 film (992.0 s, 1,026.7 s) and the 2022 car
+  # film show green grass beside the road and olive-green to straw slopes. moor_verge's line is gone (0.37.0:
+  # moor_verge: [1.04, 0.94, 0.92]); film_tone_near: the warming on scrub and moor_grass is this share of itself near
+  # the road, full from to_m out (pipeline/moortint.weight; 1 = as 0.37.0). ESTIMATED.
+  film_tone_near: 0.5
   film_tone:
     scrub: [1.04, 0.97, 0.95]
     moor_grass: [1.04, 0.97, 0.95]
-    moor_verge: [1.04, 0.94, 0.92]
