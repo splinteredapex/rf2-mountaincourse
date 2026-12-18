@@ -160,3 +160,16 @@ def test_film_tone_is_halved_near_the_road():
     for i in range(2):
         share = k + (1 - k) * float(np.asarray(w).reshape(-1)[i])
         assert np.allclose(t[i], 1 + (full - 1) * share)
+
+
+def test_main_does_not_shadow_a_module_function():
+    """0.40.0: main() bound a local called `reach` (the ground_reach result) below its call of the function reach(),
+    which made every scene-file build stop with UnboundLocalError. No local of main may carry a module function's name."""
+    import ast
+    import inspect
+    import rf2_files
+    tree = ast.parse(inspect.getsource(rf2_files))
+    funcs = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+    stored = {n.id for n in ast.walk(main) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+    assert not (stored & funcs), stored & funcs
