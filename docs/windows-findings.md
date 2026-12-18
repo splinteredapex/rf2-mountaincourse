@@ -2041,3 +2041,45 @@ tall, overgrown, dense or trees, garden shrubs behind low village walls, and Han
 
 **To check in the game:** a wheel on the verge at Handley's and Cronk y Voddy should feel like the other grass verges,
 not like the rough moor.
+
+## 18 Dec, tarmac grain (T-040; reason for a road surface change, look only; offline renders, not exported)
+
+**Reason:** Chris, 17 Dec, after driving 0.36.0: "Tarmac grain needs slightly smoothing; it's a little repetitive on the
+eyes, especially with HDR off." SEEN in his stills (drive 17 Dec, `c030_025.jpg`, the Mountain): an even white speckle
+over the whole road, the near lane most of all.
+
+**Not changed:** the line, heights, camber, grip (`config/surfaces.yaml`), the paint (its own `paint` grain), the road's
+tone and colour, the 512 m wear macro (wheel tracks, patches, joints, edge grime), the RoadAge patches and the Real Road
+maps. Map sizes unchanged: +0 MB.
+
+**Cause (measured, texture space, `work/tarmac_t040`):** the 2 m grain tile (`texgen.tarmac_grain`, 2048 px) makes 6 % of
+its chips 1.7x brighter, so the stored albedo reached 2.03x its mean at the 99th percentile and 2.41x at the 99.9th: on
+the road colour, near white. That is the speckle. And on plain road (the Mountain, most of the country) nothing varies
+the surface between the grain's 15 cm (`even_m`) and the wheel tracks, so the same chips come back every 2 m: two
+neighbouring 2 m stretches of a lane correlate 0.97 at an 8 mm footprint (3-8 m ahead) and 0.72 at 6 cm (30 m on).
+
+**Change** (switch `texture_budget.items.tarmac_grain_t040` in `config/materials.yaml`, on; `on: false` restores
+0.36.0's grain, checked byte for byte on the road maps):
+- the chips: brightness spread 0.13 -> 0.11, light chips 1.7x -> 1.35x (same chips in the same places, mean unchanged);
+- the grain's normal map strength 1.0 -> 0.8 (fewer glints off chip edges);
+- a soft brightness mottle, std 5 %, 0.7-8 m, through the road overlay (`smc_*_Ova`, which runs 512 m before it repeats;
+  `pbr.road.grain_mottle`), the same on every road material so it runs on across their joins.
+ESTIMATED: every value, chosen against the renders below, not measured on the real road.
+
+**Measurements, before -> after.** Texture (stored albedo, luminance against its mean): std 0.290 -> 0.247 (1 mm),
+0.142 -> 0.105 (16 mm); p99 2.03 -> 1.63, p99.9 2.41 -> 1.90; texels over 1.4x 5.9 % -> 4.4 %. Repeat (one lane over
+200 m, correlation of each 2 m stretch with the next): 8 mm 0.97 -> 0.87; 3 cm 0.88 -> 0.59; 6 cm 0.72 -> 0.33.
+Offline renders (driver's eye, 1.15 m, local contrast of the right lane): near (3-8 m) std 0.110 -> 0.080 (Bray Hill),
+0.104 -> 0.076 (47,000 m), p99 1.44 -> 1.26 and 1.43 -> 1.28; at 16,000 m the tree shadows dominate (0.221 -> 0.206).
+At 30 m the offline renderer averages the grain away (std 0.012-0.015 before and after), so it cannot show the far
+repeat: the texture-space figures stand for it.
+
+**What the offline render cannot show:** HDR, the game's tone mapping, its mip filtering and anisotropy (Blender
+supersamples 32 times a pixel, so the far grain is smoother offline than in the game), and the game's specular on the
+chips.
+
+**To check in the game, HDR off and then on:** the near road on the Mountain (Mountain Box to the Bungalow) and a
+village (Bray Hill): fewer white flecks, the grain still visible as stone chips, the same grey as 0.36.0. At 20-60 m
+the road should no longer shimmer in one even pattern; a soft, faint unevenness along the lane is the new mottle. If
+it looks too smooth or blotchy, set `on: false` and rebuild the road textures
+(`python pipeline/textures.py lap --only tarmac,road_`).

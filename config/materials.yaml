@@ -453,6 +453,17 @@ texture_budget:
                                                                heath_tone: [1.02, 0.92, 0.86], peat: 0.05, peat_m: 0.4,
                                                                peat_c: [0.30, 0.24, 0.19], stones: 0.02, stone_m: [0.06, 0.30]},
                                    details.moor_tussock.args: {heather: 0.30, gap: 0.40}}}
+    # tarmac_grain_t040 (T-040, 18 Dec; Chris after driving 0.36.0, 17 Dec: "Tarmac grain needs slightly smoothing; it's a
+    # little repetitive on the eyes, especially with HDR off"; reason in docs/windows-findings.md "18 Dec, tarmac grain
+    # (T-040)"). CAUSE (measured, work/tarmac_t040): the 2 m grain's light chips (6 % of chips at 1.7x) stored up to 2.4x
+    # the map's mean (p99.9), near white on the road colour: the even white speckle; and on the plain (Mountain) road
+    # nothing but the 2 m tile varied the surface between 0.15 m (even_m) and the wheel tracks, so the same chips came
+    # back every 2 m. Now: chip spread 0.13 -> 0.11 and light chips 1.7x -> 1.35x (same chips, same places, mean and
+    # colour unchanged; p99 2.03x -> 1.63x the mean), the grain's normal 1.0 -> 0.8, and a soft non-repeating mottle
+    # (std 5 %, 0.7-8 m) through the road overlay (smc_*_Ova). Road paint (detail paint), RoadAge patches, grip, line,
+    # heights and camber untouched. +0 MB (same map sizes). ESTIMATED: every value. on: false = 0.36.0's grain.
+    tarmac_grain_t040: {on: true, set: {details.tarmac.args: {tone_sd: 0.11, light_gain: 1.35}, details.tarmac.normal: 0.8,
+                                        pbr.road.grain_mottle: {strength: 0.05, wavelength_m: [0.7, 8.0]}}}
 
 pbr:
   enabled: true
