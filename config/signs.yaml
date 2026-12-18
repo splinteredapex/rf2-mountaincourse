@@ -69,6 +69,21 @@ mount_by_kind:
   enabled: true
   verge_m: {warn: 1.6, chevron: 1.2, speed: 1.5, national: 1.5, give_way: 1.5, stop: 1.5, direction: 1.5,
             place: 1.3, plate: 1.5, corner_board: 1.5, mile_board: 1.2, default: 1.5}
+# T-075 (Chris's drive of 0.39.1, 18 Dec 2026: "40mph signs are different heights at union mills", "unlevel 50 mph signs
+# at start of cronk y voddy"). A pair of speed-limit signs across the road (same limit, same traffic, opposite sides,
+# within max_gap_m) gets ONE lower-edge height, the higher of the two (a pavement's 2.1 m headroom wins over the verge's
+# 1.5 m), taken above the carriageway edge on each side, and both plates are set LEVEL at the higher result, never lower
+# than each sign's own height over its own ground. Where that would lift a plate more than max_raise_m (a steep
+# cross-slope) each keeps the common height above its own edge instead. Measured on 0.39.1 (tools/sign_level_check.py):
+# Union Mills 0.69 m apart, Cronk-y-Voddy 0.71 m, Ballacraine 0.86 m. SEEN: the films show each pair at one height
+# (video_2023 117.8 s, 353.9 s). ESTIMATED: the carriageway edge as the reference. enabled: false = as 0.39.1 (each
+# sign on its own ground and verge/pavement height).
+pair_level: {enabled: true, kinds: [speed_terminal, speed], max_gap_m: 15, max_raise_m: 0.8}
+# T-075: the bend symbols as the UK designs draw them (TSRGD diagrams 512 and 513; the Highway Code): no arrowhead, one
+# band of constant width cut square, 513 a stepped double bend (Chris: "Windy road sign before Greeba doesn't accurately
+# match the highway code variant"; SEEN video_car2022 569.9-570.2 s at 8,930 L). uk = sign_faces.UK_GLYPHS;
+# "" = as 0.39.1 (a wavy line with an arrowhead, the continental style).
+warning_glyphs: uk
 plate_gap_m: 0.05
 post_size_m: 0.076             # galvanised post, 76 mm
 two_posts_over_m: 1.3          # plates wider than this get two posts
@@ -244,6 +259,12 @@ parish_welcome:
 # come only from the films (data/roadside_survey.csv, data/roadside_reference.csv): no switch.
 sign_audit:
   csv: data/sign_audit.csv
+  # T-075 (18 Dec): rows checked against the films for Chris's drive of 0.39.1 ("some isolated speed limit signs
+  # (typically they'd exist on both sides of the road)"): the missing halves of four pairs the films show (12,312 R,
+  # 22,470 R, 24,090 L, 39,510 L), yellow boards the films show at Union Mills and Ramsey, and the 41,045 R face (a
+  # turn-left disc, not a one-way rectangle). A row's `replaces` names the audit row it corrects. Table:
+  # docs/road-signs-t075.md. enabled: false = data/sign_audit.csv alone (as 0.39.1).
+  overlay: {enabled: true, csv: data/sign_audit_t075.csv}
   match_m: 12
   modes:
     speed_terminals: film      # roundels where the mapped limit changes, both sides (Ballacraine "60": NOT_SEEN)
@@ -258,3 +279,26 @@ sign_audit:
     mandatory_signs: film      # blue mandatory discs, one-way and no-entry signs no rule makes, film adds only (Kate's turn-right / One way, 14 Dec; reverse check); rule = none (0.25.0)
     other_warnings: film       # warning triangles no rule makes (children, slippery, hump, traffic control): film adds only (reverse check, 14 Dec)
     other_boards: film         # non-road boards on posts the films show (club, venue, car park; 0.29, the film pads round sign posts): film adds only; rule = none (0.28)
+
+# The Mountain's one-way-system signs (T-075, Chris's drive of 0.39.1: "Review road signage over mountain: one way signs
+# etc seemingly placed at random"). Every one is SEEN uncovered in the 2023 race onboard at the station and side drawn
+# (data/sign_audit.csv; spot-checked 18 Dec, docs/road-signs-t075.md), but they are race-period signs: the 2022
+# open-roads film (video_car2022, April 2022) shows the same posts with the faces bagged in white or sheeted in black.
+# mode: covered = each listed sign keeps its post, its faces under a cover (cover: white bag / black sheet, as the 2022
+# frame given); off = not drawn; shown = faces uncovered, as raced in 2023 (0.39.1).
+race_period_signs:
+  mode: covered
+  match_m: 12
+  signs:
+    - {sign: one_way, side: R, station_m: 39445, cover: white}          # 2022 2263.8 s: white bag on the right
+    - {sign: speed_terminal, side: R, station_m: 40211, cover: black}   # 50 + one-way ahead; 2022 2306.3 s: black sheets, white labels
+    - {sign: speed_terminal, side: L, station_m: 40216, cover: black}   # the left half, same frame
+    - {sign: keep_left, side: L, station_m: 41025, cover: black}        # STOP over keep-left; 2022 2351.7-2353.1 s: dark sheeted boards
+    - {sign: turn_left, side: R, station_m: 41045, cover: black}        # 2022 2354.7 s: black sheet on the right
+    - {sign: speed_terminal, side: L, station_m: 41090, cover: black}   # 50 + one-way ahead pair (ESTIMATED: as 40,211)
+    - {sign: speed_terminal, side: R, station_m: 41095, cover: black}
+    - {sign: turn_right, side: L, station_m: 42975, cover: white}       # Guthrie's; 2022 2437.6 s: white bags left and right
+    - {sign: one_way, side: L, station_m: 43010, cover: white}
+    - {sign: keep_left, side: R, station_m: 43065, cover: white}
+    - {sign: turn_right, side: L, station_m: 50812, cover: white}       # the Bungalow; 2022 2793.0 s: white bag
+    - {sign: turn_right, side: L, station_m: 54618, cover: white}       # Kate's Cottage; 2022 2964.8 s: a white bag on the left bank

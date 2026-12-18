@@ -112,9 +112,10 @@ def inset(points, d):
     return [tuple(c + (p - c) * s) for p in P]
 
 
-def thick(draw, pts, w, fill=BLACK):
+def thick(draw, pts, w, fill=BLACK, caps=True):
+    """A band w wide along pts; caps: round ends (False = cut square, as the UK bend symbols)."""
     draw.line([tuple(p) for p in pts], fill=fill, width=int(w), joint="curve")
-    for p in (pts[0], pts[-1]):
+    for p in ((pts[0], pts[-1]) if caps else ()):
         draw.ellipse([p[0] - w / 2.05, p[1] - w / 2.05, p[0] + w / 2.05, p[1] + w / 2.05], fill=fill)
 
 
@@ -166,6 +167,42 @@ def _double_bend(draw, cx, cy, s, first_right):
     thick(draw, pts[:-4], w)
     d = np.array(pts[-1]) - np.array(pts[-5])
     arrowhead(draw, np.array(pts[-1]) + d / np.linalg.norm(d) * s * 0.06, d, s * 0.2)
+
+
+# The UK bend symbols (T-075, Chris's drive of 0.39.1, 18 Dec 2026: "Windy road sign before Greeba doesn't accurately
+# match the highway code variant"). The glyphs above are the continental style: a wavy line ending in an arrowhead. The
+# UK designs (TSRGD 2016 Schedule 2, diagrams 512 bend and 513 double bend; the Highway Code's "Warning signs" page)
+# have NO arrowhead: one thick black band of constant width, cut square at both ends, straight up from the foot of the
+# symbol, then for 513 a short, tight S-step sideways and straight up again to the top (a stepped line, not a wave);
+# for 512 a quarter-turn to the side, the band ending square. SEEN on the Island: the Greeba sign, 8,930 L (video_car2022
+# 569.9-570.2 s, zoomed: double bend first to the LEFT, stepped, no arrowhead, on a yellow backing board), and the
+# Mountain double bend 50,044 L (video_2023 1037.4 s: stepped, no arrowhead, with a distance plate). Our own drawing to
+# the published design (Crown copyright, Open Government Licence v3.0; docs/signs.md). ESTIMATED: the exact
+# proportions (from the published diagram and the zoomed frames, not measured on the drawing sheet).
+def _bend_uk(draw, cx, cy, s, right):
+    w = s * 0.19
+    sg = 1 if right else -1
+    x0 = cx - sg * s * 0.14
+    r = s * 0.30
+    pts = [(x0, cy + s * 0.5), (x0, cy - s * 0.02)]
+    for t in np.linspace(0, 1, 16)[1:]:               # a quarter turn to the side, radius r
+        a = t * math.pi / 2
+        pts.append((x0 + sg * r * (1 - math.cos(a)), cy - s * 0.02 - r * math.sin(a)))
+    pts.append((pts[-1][0] + sg * s * 0.14, pts[-1][1]))
+    thick(draw, pts, w, caps=False)
+
+
+def _double_bend_uk(draw, cx, cy, s, first_right):
+    w = s * 0.19
+    sg = 1 if first_right else -1
+    dx = s * 0.17                                     # half the sideways step
+    y_lo, y_hi = cy + s * 0.12, cy - s * 0.12         # the step from y_lo up to y_hi
+    pts = [(cx - sg * dx, cy + s * 0.5), (cx - sg * dx, y_lo)]
+    for t in np.linspace(0, 1, 18)[1:]:               # a tight S: smooth step across, as drawn in diagram 513
+        u = (1 - math.cos(math.pi * t)) / 2
+        pts.append((cx - sg * dx + sg * 2 * dx * u, y_lo - (y_lo - y_hi) * t))
+    pts.append((cx + sg * dx, cy - s * 0.5))
+    thick(draw, pts, w, caps=False)
 
 
 def _crossroads(draw, cx, cy, s):
@@ -339,14 +376,22 @@ def _tri_points(W, H, up=True):
     return pts
 
 
-def draw_warning(img, symbol, **kw):
+UK_GLYPHS = {"bend_left": lambda d, x, y, s: _bend_uk(d, x, y, s, False),
+             "bend_right": lambda d, x, y, s: _bend_uk(d, x, y, s, True),
+             "double_bend_left": lambda d, x, y, s: _double_bend_uk(d, x, y, s, False),
+             "double_bend_right": lambda d, x, y, s: _double_bend_uk(d, x, y, s, True)}
+
+
+def draw_warning(img, symbol, glyph="", **kw):
+    """A warning triangle with its symbol. glyph "uk": the UK bend symbols (512 / 513, no arrowhead; config signs.yaml
+    warning_glyphs); "" = as 0.39.1."""
     W, H = img.size
     d = ImageDraw.Draw(img)
     outer = rounded(_tri_points(W, H), W * 0.045)
     d.polygon(outer, fill=RED + (255,))
     d.polygon(rounded(inset(_tri_points(W, H), H * 0.125), W * 0.02), fill=WHITE + (255,))
     s = H * 0.42
-    SYMBOLS[symbol](d, W / 2, H * 0.64, s)
+    ((UK_GLYPHS.get(symbol) if glyph == "uk" else None) or SYMBOLS[symbol])(d, W / 2, H * 0.64, s)
 
 
 def draw_give_way(img, **kw):
@@ -431,6 +476,9 @@ def draw_blue_disc(img, kind="mini_roundabout", **kw):
     elif kind == "turn_right":   # diagram 606: a white arrow pointing right (Kate's Cottage, 2023 onboard 1127.1 s)
         thick(d, [(cx - s * 0.3, cy), (cx + s * 0.08, cy)], s * 0.11, WHITE)
         arrowhead(d, (cx + s * 0.32, cy), (1, 0), s * 0.2, WHITE)
+    elif kind == "turn_left":    # diagram 606 reversed (T-075: 41,045 R, the 2023 onboard 864.1 s: arrow left, "One way")
+        thick(d, [(cx + s * 0.3, cy), (cx - s * 0.08, cy)], s * 0.11, WHITE)
+        arrowhead(d, (cx - s * 0.32, cy), (-1, 0), s * 0.2, WHITE)
     else:   # keep left: a white arrow pointing down and to the left
         a, b = (cx + s * 0.2, cy - s * 0.2), (cx - s * 0.12, cy + s * 0.12)
         thick(d, [a, b], s * 0.1, WHITE)
@@ -455,6 +503,24 @@ def draw_backed_disc(img, disc="turn_right", plate="One way", **kw):
         sub = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
         draw_plate(sub, (plate,), x_px=ph * 0.42)
         img.alpha_composite(sub, ((W - pw) // 2, H - m // 2 - ph - int(H * 0.03)))
+
+
+def draw_cover(img, colour="white", label=True, **kw):
+    """A race-period sign covered outside the TT fortnight (T-075; config signs.yaml race_period_signs): the 2022 open-roads
+    film (video_car2022, April 2022) shows the Mountain's one-way-system signs bagged in white (Guthrie's 2437.6 s, the
+    Bungalow 2793.0 s, 39,445 R 2263.8 s) or sheeted in black with a white label (40,211 / 40,216 2306.3 s, 41,045 R
+    2354.7 s). A plain sheet with soft folds; black ones carry a small white label. Our own drawing; ESTIMATED: the folds."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    base = np.array((226, 226, 222) if colour == "white" else (34, 34, 36), float)
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=min(W, H) * 0.08, fill=tuple(int(v) for v in base) + (255,))
+    for k in range(5):                                   # a few vertical folds, a shade darker
+        x = W * (0.12 + 0.19 * k)
+        sh = tuple(int(v * 0.86) for v in base) + (255,)
+        d.line([(x, H * 0.06), (x + W * 0.04, H * 0.94)], fill=sh, width=max(1, int(W * 0.03)))
+    d.rectangle([0, H * 0.9, W - 1, H - 1], fill=tuple(int(v * 0.8) for v in base) + (255,))    # gathered at the foot
+    if label and colour != "white":
+        d.rectangle([W * 0.3, H * 0.32, W * 0.7, H * 0.48], fill=(236, 236, 232, 255))
 
 
 def draw_chevron(img, right=True, colour="black", n=3, **kw):
@@ -1083,7 +1149,7 @@ def draw_backed(img, inner="speed", board="yellow", plate="", plate_bg="white", 
         img.alpha_composite(sub, ((W - pw) // 2, H - m // 2 - ph))
 
 
-DRAW = {"stripes": draw_stripes, "solid": draw_solid, "warn": draw_warning, "give_way": draw_give_way, "stop": draw_stop, "speed": draw_speed,
+DRAW = {"cover": draw_cover, "stripes": draw_stripes, "solid": draw_solid, "warn": draw_warning, "give_way": draw_give_way, "stop": draw_stop, "speed": draw_speed,
         "national": draw_national, "no_overtaking": draw_no_overtaking, "mini_roundabout": draw_blue_disc,
         "keep_left": lambda img, **kw: draw_blue_disc(img, "keep_left"), "chevron": draw_chevron,
         "turn_right": lambda img, **kw: draw_blue_disc(img, "turn_right"), "backed_disc": draw_backed_disc,
