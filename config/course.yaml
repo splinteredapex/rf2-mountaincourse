@@ -710,6 +710,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   house with its bay and conservatory (were generic blocks); docs/landmarks/hillberry-cronk-ny-mona.md
   remodel_hillberry_cnm: true
   remodel_railway_inn: true
+  # black_dub_house (T-045, 0.40.0): the Black Dub as the films show it (config/landmarks.yaml "The Black Dub"): the white
+  # two-storey house facing the approach with its black name board, the long low white building along the road, the
+  # sheeted building before them. false = the three plain grey blocks of 0.39.1.
+  black_dub_house: true
   remodel_crosby: true
   remodel_ballacraine: true
   greeba_castle: true
@@ -1037,6 +1041,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   marquees: {enabled: true, ids: [5aba0f7c, 87ee44cf], module_m: 5.5, pitch_deg: 32, roof: canvas_white}
   survey_edge_wall_behind: true   # a fix's wall_behind (a wall and boards on its bank's top); false = 0.25.0
   survey_edge_fixes:
+    # The Black Dub, the forecourt before the house's door (T-045, 18 Dec night; switch black_dub_house). The Harrison
+    # row 14,518-14,681 R ("grass-topped earth bank at road edge", setback 0, 257.6 s) drew a sod bank across the
+    # house's front and through the long low building. SEEN 2022 car film 882.1-883.2 s (frames at 14,500 and 14,530):
+    # open tarmac from the road to the house's door; from the house on, its own white wall is the edge (car film row
+    # 14,535-14,574 "long tall white-rendered wall right at the road edge").
+    - {from_m: 14527, to_m: 14572, side: R, value: open_grass, switch: black_dub_house,
+       why: "The Black Dub: open forecourt, then the building's own wall at the edge, no bank (2022 car film 882.1-884.9 s)"}
     # Kirk Michael, the former bank (15 Dec, landmark pass G; switch km_bank_edge). The Harrison row 23,113-23,193 L
     # ("low dry-stone wall at bottom-left", setback 1, 395.8 s) drew a stone wall across the bank's front. SEEN 2023
     # onboard 483.2-484.0 s (crop z_bank2): the bank stands at the back of the pavement behind the blue race barrier,

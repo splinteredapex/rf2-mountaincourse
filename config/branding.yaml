@@ -519,6 +519,16 @@ panels:
   # Man - kingsley - 21-APR-09", reference only) and the 2023 onboard (107.25 s, still black with pale letters): RAILWAY
   # INN in cream serif capitals in the middle, a fleur-de-lys and "The Prince of Wales" at the left end, a bunch of
   # grapes and "The Grapes" at the right. ESTIMATED: the size, the face (Palatino Bold), the emblems drawn by us.
+  # The Black Dub (T-045): the black board on the house's front. SEEN 2022 car film 882.6 s (frame at 14,530): a black
+  # board, a small white square with a dark "f" at its left, then "theblackdub" in white lower-case sans. ESTIMATED:
+  # its size and the letter face (Arial Bold), drawn by us.
+  black_dub_name:
+    size_m: [2.8, 0.45]
+    bg: "#101010"
+    items:
+      - {rect: "#f2f2f2", box: [0.035, 0.2, 0.125, 0.8]}
+      - {text: "f", font: sans_bold, ink: "#101010", box: [0.045, 0.22, 0.115, 0.8]}
+      - {text: "theblackdub", font: sans_bold, ink: "#f2f2f2", box: [0.16, 0.2, 0.97, 0.8]}
   railway_fascia:
     size_m: [6.6, 0.55]
     bg: "#141414"
