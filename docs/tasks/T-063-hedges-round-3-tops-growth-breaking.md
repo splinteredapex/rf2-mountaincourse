@@ -1,0 +1,35 @@
+---
+id: T-063
+title: 'Hedges round 3: tops, growth breaking through, blossom'
+lane: edge
+sections: [all]
+priority: 2
+status: ready
+depends: []
+owner:
+branch:
+needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
+validated_by: sheets beside the films, then Chris's drive
+updated: 2026-12-18
+---
+
+## Objective
+
+After two rounds the hedges are still a plain mass up close. Round 3, once Chris has seen rounds 1 and 2 in the game:
+light on the hedge tops, trees and thorn breaking through the line, blossom in season, the seam at Glen Vine and the
+dark card at 5,150 R put right, better shapes for the garden shrubs (they read as small green cones at Bray Hill).
+
+## Start from
+
+- `docs/reviews/review-v0.38.0.md` section 6 and plan item 11; `docs/hedges.md` (rounds 1 and 2); the T-058 log
+- Open from T-058: ivy-clad banks such as 24,810 R not raised; the note at 15,875 L to check
+
+## Acceptance
+
+- [ ] Sheets at the 10 places of T-014 beside the 2023 and 2022 frames
+- [ ] Leaf area and triangles in the six worst views no higher than round 2
+- [ ] Validated by: sheets beside the films, then Chris's drive
+
+## Log
+
+- 2026-12-18: opened from the review of 0.38.0
