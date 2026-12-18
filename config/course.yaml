@@ -193,7 +193,16 @@ road:
     # "The Nook and Bemahague Road", behind the same switch.
     - name: "The Nook to Governor's Bridge: the course lane (Old Bemahague Road)"
       switch: nook_lane
-      from_m: 59563.78        # MAP: the Nook node, shared by the A18 and the lane (data/course_centreline.csv row)
+      # from_m and the path's start (0.39.1, 18 Dec 2026; review-v0.39.0 finding 1). 0.39.0 left the A18 at the Nook node
+      # (59,563.78) and followed the lane's first two mapped nodes: the map joins a side road to the main road's centre
+      # line, so the course turned 45 degrees in 20 m (5 m radius 18.7 m where the A18 has 122 m; the AI braked to 90 km/h).
+      # SEEN 2023 onboard 1,227.6-1,231 s: the rider peels off across the mouth at speed (about 125 km/h by the film's
+      # timing, ESTIMATED: the anchors there are +-10 m). So the course leaves the map line 17 m earlier, at its row
+      # 59,546.66, and meets the lane at its third node (the Nook node and the node 12 m on are left out): 46 m radius,
+      # the inside edge up to 3.7 m beyond the lane as mapped, which is the mouth's flare (ESTIMATED: its real shape is
+      # not measured; a recorded pass or the large-scale map settles it). Was: from_m 59563.78, path starting
+      # [54.1743637, -4.4686177], [54.1742581, -4.4686576].
+      from_m: 59546.66        # MAP: the A18's row 17 m before the Nook node (data/course_centreline.csv row)
       to_m: 59853.83          # MAP: the lane's node on the roundabout ring (data/course_centreline.csv row)
       join_m: 40
       # back onto the lap's line over the last 25 m before to_m, not after it: the lane meets the ring heading 142 deg,
@@ -202,12 +211,16 @@ road:
       # entry are one wide tarmac there, SEEN 2023 1,239.7-1,240.8 s) and takes the hairpin as 0.37 did (tightest 7.9 m
       # against 0.37's 8.0 m, row to row). The hairpin itself moves up to 1.7 m (the corner ease re-solves it), nothing
       # beyond 59,919. ESTIMATED: 25 m (10 m gave 6.7 m, 40 m crossed the island's nose).
-      rejoin_before_m: 25
+      # 0.39.1: 32, not 25. The corner ease re-solves the hairpin from whatever arrives, and the result jumps about with
+      # this number (22-28 m: the line 1.1-2.5 m right of 0.38.0's at 59,845-59,855, the pillar island 0.5 m nearer; 0.39.0
+      # with 25: road 5.25 m wide at the island against 5.68 m). 32 gives the hairpin nearest to the one Chris drove: within
+      # 0.45 m of 0.38.0's line from 59,845 on, the line 4.56 m from the pillar (0.38.0: 4.42 m), 5 m radius 9.0 m (8.2 m).
+      # Any change to this entry moves the hairpin again: re-run the comparison (tests/test_t037_nook_lane.py).
+      rejoin_before_m: 32
       keep_stations: true
       width_m: 6.0            # ESTIMATED from the 2023 onboard 1,230.4-1,238.5 s (5.5-6.5 m); the A18 is 7.3 m
       measured_road: false
-      path: [[54.1743637, -4.4686177],
-             [54.1742581, -4.4686576],
+      path: [[54.1745052, -4.4687202],
              [54.1739347, -4.4688082],
              [54.1737346, -4.4688621],
              [54.1735596, -4.4688680],
