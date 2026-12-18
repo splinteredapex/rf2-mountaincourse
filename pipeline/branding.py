@@ -209,6 +209,36 @@ def atlas():
     tries = [sorted(ims, key=f) for f in (lambda k: (-ims[k].height, k), lambda k: (-ims[k].height, -ims[k].width, k),
                                           lambda k: (-ims[k].height, ims[k].width, k), lambda k: (-ims[k].width * ims[k].height, k))]
     pos, used = min((shelves(o) for o in tries), key=lambda r: r[1])
+
+    def first_fit(order):
+        # each panel on the first shelf with room for it (a shelf is as high as its first, tallest panel), a new shelf
+        # only when none has: fills the ends of the shelves that the packing above leaves empty
+        pos_, rows, y_next = dict(col_pos), [], 0
+        for pid in order:
+            if pid in col_pos:
+                continue
+            w, h = ims[pid].width + 2 * pad, ims[pid].height + 2 * pad
+            for r in rows:
+                if h <= r[1] and r[2] + w <= (cx if r[0] < col_h else AW):
+                    pos_[pid] = (r[2], r[0])
+                    r[2] += w
+                    break
+            else:
+                rows.append([y_next, h, w])
+                pos_[pid] = (0, y_next)
+                y_next += h
+        return pos_, max(y_next, col_h)
+
+    def pow2(n):
+        p = 1
+        while p < n:
+            p *= 2
+        return p
+    # T-068 (18 Dec 2026): used only when it keeps the atlas a power of two lower (the Swan's two panels tipped it from
+    # 2048 to 4096 texels high with 51 rows to spare), so an atlas that fits keeps its layout and every UV
+    ff = min((first_fit(o) for o in tries), key=lambda r: r[1])
+    if pow2(ff[1]) < pow2(used):
+        pos, used = ff
     AH = 1
     while AH < used:
         AH *= 2

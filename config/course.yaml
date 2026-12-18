@@ -688,6 +688,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   yellow house on the exit, The Ramsey Trawlerman on Parliament Street, the Town Hall's tall arched entrance window and
   #   name board, THE CENTRAL drawn on its gable. false = the square's buildings as 0.38.0 (the remodel above).
   ps_shopfronts: true
+  # ps_swan_front (T-068, 18 Dec 2026): The Swan drawn as the 2023 onboard (774.8-776.6 s), the 2022 car film
+  #   (2168-2170 s) and the 2025 onboard (Harrison 632.4-633.0 s) show it: a pale cream (render_warm_white) two-storey
+  #   pub whose tall gable stands on the pavement of Lezayre Road (big four-light window, two staggered sashes, a black
+  #   swan high in the gable), the front behind the white wall with THE SWAN in black serif capitals on a cream band
+  #   over the door, the east end with its porch and a canted bay. The low white wall starts at the gable's corner (was
+  #   15 m earlier, through the gable). false = the Swan as 0.39.0 (inn model on the map outline, render_cream, block
+  #   letters; the wall from 38,108 m).
+  ps_swan_front: true
   # remodel_guthrie: Guthrie's Memorial as a rounded rubble cairn with a flat-topped square pillar, a dark slab, on a
   #   flagged platform behind a low coped wall (was a stepped pyramid under a tall obelisk); docs/landmarks/guthries-memorial.md
   remodel_guthrie: true
