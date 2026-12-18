@@ -4,7 +4,7 @@ title: 'Hedges round 2: bank plants, tall hedge heights, garden shrubs, wrong ed
 lane: edge
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: hedges-2
@@ -36,3 +36,4 @@ Round 1 (T-014) gave hedges crowned tops, deeper faces and square clipped ends a
 - 2026-12-18: opened by the coordinator when T-014 round 1 was merged
 - 2026-12-18: claimed by hedges 2 agent
 - 2026-12-18: merged. Merged by the coordinator (18 Dec 06:20, after the 0.38.0 build: goes into the build after). Switch scenery.hedges_r2 (each part switchable; false = round 1). Sheets work/hedges2_t058/s_*.jpg checked: 18,470 m a clear step (left open grass with the hedge from 18,545, the verge green, the right hedge 3 m); 5,150 m and 200 m little change (garden shrubs read as small green cones: worth a better shape in a later round). Six worst views all slightly lower in fill and triangles; Bray Hill +2 % fill. The verge below the moor line is now driven as grass, not rough grass: reason in docs/windows-findings.md. Open: ivy-clad banks such as 24,810 R not raised; 15,875 L note to check; hedge faces still a plain mass. Tests 512 pass.
+- 2026-12-18: checked. 18 Dec, coordinator. In builds 0.39.0 and 0.39.1 (not exported). Checks pass, see docs/changes/CHANGES_v0.39.0.md, CHANGES_v0.39.1.md and docs/reviews/review-v0.39.0.md. Not seen in the game.

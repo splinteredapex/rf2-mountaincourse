@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 12:00 (0.39.0 built and backed up, not exported, under review; 0.36.0 is still the build in ModDev).
+Last updated: 18 Dec 2026, 13:35 (0.39.1 built, checked and backed up, not exported; 0.39.0 reviewed; 0.36.0 is still the build in ModDev).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -11,27 +11,30 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   good"; his 24 points are in the findings and the register. Capture: `out/capture/drive_20261217_1952_20261217_1952`.
 - **fps, 0.36.0, test PC** (that drive): whole lap 225 avg, 1 % low 140. **Short of the 110 floor: 13.5-14.0 km (93) and 2.0-2.5 km (95).**
   Just under: 13.0-13.5 km (106), 57.5-58.0 km (108). T-002. The High run is not done.
-- **Newest build: 0.39.0, built 18 Dec 10:45-11:43, NOT exported, never seen in the game.** `docs/changes/CHANGES_v0.39.0.md`.
-  It holds 0.37.0 and 0.38.0 (not exported either: junctions, trees by film run, the moor, hedges round 1, conifers, worn paint, the
-  Mountain's far views) plus: the course on the Nook lane with the A18 beside it (T-037), the far land filled under the course
-  (T-059), hedges round 2 (T-058), Parliament Square's shopfronts (T-054), small visible faults (T-007), cypress cards whole
-  (T-060), tarmac grain (T-040). Film check 97.3 / 88.4 / 20. Tests 546. Pre-flight 0 problems. Textures 2,073 MB. AI lap 18:47.8.
-- **Where it is:** built in `.claude/worktrees/staging-0.39` at `9d16c3c`; backup `out/backup/build_lap_v0.39.0`. 0.36.0 and its
-  export: `staging-0.36`, `build_lap_v0.36.0`. Film-check histories of every build: `out/film_check/` in the main checkout.
-- **The road changed only at the Nook** (proved against 0.38.0's `centreline.csv`): line 59,519-59,907 m (up to 25.3 m), heights
-  59,560-59,824 m, width 59,559-59,863 m, camber 59,521-59,728 m. Switch `scenery.nook_lane`; the map line is not edited and
-  stations are kept (`road.reroutes`), so no data file moved. Lane width 6.0 m, heights and camber ESTIMATED (Chris's laps drove
-  the A18): a recorded pass on the lane is wanted. The pillar island narrows the hairpin to 5.25 m (0.38.0: 5.68 m). Left over: T-066
-  (planted island, fences, roundabout arms, the boards and hedge lost at 59,820-59,840 R, the 2023 film's stations at the Nook).
+- **Newest build: 0.39.1, built 18 Dec 12:19-13:18, NOT exported, never seen in the game.** `docs/changes/CHANGES_v0.39.1.md`
+  (a patch on `CHANGES_v0.39.0.md`). It holds 0.37.0 and 0.38.0 (not exported either) plus: the course on the Nook lane with the
+  A18 beside it (T-037), the far land filled under the course (T-059), hedges round 2 (T-058), Parliament Square's shopfronts
+  (T-054; not the Swan's own front, T-068), small visible faults (T-007), the cypress card box (T-060), tarmac grain (T-040).
+  Film check 97.2 / 88.4 / 20. Tests 547. Pre-flight 0 problems. Textures 2,073 MB. AI lap 18:46.8.
+- **Where it is:** built in `.claude/worktrees/staging-0.39` at `3e68b63`; backups `out/backup/build_lap_v0.39.1` and `v0.39.0`.
+  0.36.0 and its export: `staging-0.36`, `build_lap_v0.36.0`. Film-check histories: `out/film_check/` in the main checkout.
+- **The road changed only at the Nook** (proved against 0.38.0's `centreline.csv`): line 59,501-59,906 m (up to 25.9 m), heights
+  59,539-59,817 m, width 59,542-59,862 m, camber 59,521-59,728 m. Switch `scenery.nook_lane`; the map line is not edited and
+  stations are kept (`road.reroutes`). **0.39.1 (from the review):** the turn onto the lane is a 46 m bend (0.39.0: 18.7 m, a
+  flick; AI 116 km/h, film about 125), and the hairpin is back within 0.45 m of the driven line (5.81 m at the pillar island).
+  ESTIMATED: the lane's width 6.0 m, heights, camber and the mouth's flare (Chris's laps drove the A18): a recorded pass on the
+  lane is wanted. The hairpin's line jumps about with `rejoin_before_m`: a test holds it. Left over: T-066.
 - **The game draws ground, road and verges only to 3,000 m from each piece's centre** (SEEN 18 Dec, T-059; `docs/far-view.md`).
   So the old budget count overstated ground, and the blue strips seen from the Mountain were the sea through the far land's hole.
   0.39.0 fills the hole inside the far-land tiles, below the near ground (`far_view.ground_fill`), and counts the worst view as the
   game draws it: Full 1,013,313 triangles / 717 objects at 2,000 m (0.38.0 on the same count 995,742 / 710). ESTIMATED until
   driven: the 6 m the fill lies under the ground, and that the step in the land at 3 km does not show.
-- **Leaf area** (screens): 2,250 m 11.88 (0.38.0: 9.70), 13,500 m 14.16, 13,850 m 13.33, the Nook lane at 59,700 m 17.14. The
+- **Leaf area** (screens, 0.39.1): 2,250 m 11.02 (0.38.0: 9.70), 13,500 m 14.44, 13,850 m 13.59, the Nook lane at 59,700 m 17.04. The
   woods reshuffle between builds (T-065). Frame rate at 2-2.5 km and 13-14 km (T-002) must pass before any release.
-- **At work:** the Opus review of 0.39.0 (`docs/reviews/review-v0.39.0.md`, read-only apart from that file). Then its plan into
-  tasks, the build's tasks to `checked`, and the export card to Chris (he said: ask again when 0.39.0 is built).
+- **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is in the register: 0.39.1 did the
+  Nook turn, the hairpin and the stray pad piece; T-065 (stable woods) comes before any more tree or fps work; T-066 (the Arai
+  boards lost at 59,820-59,846 R, planted island, fences, arms), T-067 (collision and fillet shrink unguarded), T-068 (the Swan).
+- **At work:** nothing running. Next by the register: T-065, then T-066 and T-067. The export card is with Chris.
 - **A section build is not the lap:** the first 0.39.0 lap build died at the junction step on a pad that built on the section
   (fixed, `close_slivers`), and the hairpin's island figures differ between the two. Prove road changes on a lap build.
 - **Reviews:** 0.38.0 (`docs/reviews/review-v0.38.0.md`) and 0.37.0: fit to export and drive; their plans are done or in the register.
@@ -64,7 +67,7 @@ old clean worktrees and leftover test folders deleted.
 
 1. Housekeeping, the rest (T-024): four old agent worktrees with one changed tracked file each, old bulk in `out/`, the 9 old pull
    requests, and `main`.
-2. When to export, and which build: 0.39.0 is built; ask Chris when its review is in.
+2. When to export: asked on a card, 18 Dec 13:35 (the build would be 0.39.1).
 
 ## Hazards (read before touching these)
 
@@ -82,7 +85,7 @@ old clean worktrees and leftover test folders deleted.
 
 ## Housekeeping
 
-18 Dec, 12:00: 398 GB free. Removed today with the tool (private folders unchanged each time): the finished worktrees of every
+18 Dec, 13:35: 392 GB free (six backups kept: 0.35.1 to 0.39.1). Removed today with the tool (private folders unchanged each time): the finished worktrees of every
 merged task, `staging-0.37` and `staging-0.38`; the 9 leftover test folders Chris approved; the backups `build_lap_v0.29.0`,
 `v0.34.0`, `v0.34.1`, `v0.35.0` (the rule keeps the installed build, the one before it and the five newest: 0.35.1 to 0.39.0).
 Kept: `staging-0.36` (the installed build's export), `staging-0.39`. Other bulk in `out/` and four old agent worktrees wait on card 1.
