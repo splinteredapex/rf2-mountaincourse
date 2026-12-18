@@ -638,6 +638,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # ballaugh_terrace_wall: the white terrace after the bridge (27,540-27,598 L) behind a low white wall with capped
   #   piers and black iron railings, its path gates (566.5 s); was a 1.2 m buff rendered wall (front_garden_walls run)
   ballaugh_terrace_wall: true
+  # kennaa_cottages (T-042, Chris's 17 Dec drive): past the Kennaa Road mouth (11,200-11,213 L) a low white wall with
+  #   piers in front of the grey house, as the 2023 film shows (230.1 s); was the survey's hedge. false = the hedge.
+  kennaa_cottages: true
   # ballaugh_villa_white: the three-storey villa opposite the Raven in white (render_white) with its grey-green
   #   dressings, as the 2023 onboard shows it at 564.7-565.0 s (render_magnolia drew it cream-yellow). false = magnolia
   ballaugh_villa_white: true
@@ -1102,6 +1105,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # false = the planting rows, as 0.32.0.
     top_hedges: true
     runs:
+      # Kennaa Road cottages, left, before the 7th milestone (T-042, switch kennaa_cottages). SEEN 2023 onboard 230.1 s
+      # (11,215 m by the film's placing): a low white rendered wall with square piers at the back of a narrow verge in
+      # front of the grey two-storey house (spectators lean on it), a grey gate between two piers just before the white
+      # gable cottage at the road edge. ESTIMATED: the ends (+-3 m; from the mapped house 0bf4c384, 11,203-11,214, and
+      # the cottage d27b7fc8 from 11,214), the gate's place, heights (wall 0.9 m, piers 0.25 m above), back 0.5 m.
+      - side: L
+        from_m: 11200
+        to_m: 11214
+        back_m: 0.5
+        switch: kennaa_cottages
+        pieces:
+          - {from_m: 11200, to_m: 11214, look: render_white, height_m: 0.9, pier_rise_m: 0.25,
+             gates: [[11211.0, 11213.0]], gate_look: steel_grey}
       # Ballaugh, the white terrace after the bridge, left (15 Dec, landmark pass F; switch ballaugh_terrace_wall). SEEN
       # 2023 onboard 566.4-567.6 s (z_terrace crop): a low white rendered wall at the back of a narrow footway, square
       # white piers with caps at each garden path, short black iron railings on the wall between them, black gates; the
@@ -1423,6 +1439,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # false = every building as its extruded footprint, as before.
   # door_hoods (village depth pass, 13 Dec): share of near front doors without a porch that get a flat hood over them
   # (2023 onboard: Kirk Michael, Ramsey terraces; ESTIMATED share and size; 10 triangles each, HouseTrim). 0 = as v16w.
+  # porch_room_m (T-042, Chris's 17 Dec drive, 11,215 m L): a generic building's gabled porch (1.5 m deep) is drawn only
+  # where its front has this much room to the road's edge; at the road edge it stood on the footway. SEEN 2023 film
+  # 230.1 s (no porch there). null = as 0.36.0.
+  porch_room_m: 2.2
+  # keep_barriers_clear (T-042, Chris's 17 Dec drive, 15,841 m L: grass through the boards after Sarah's Cottage):
+  # plant faces (hedge, shrub, tuft and moor cards) standing in front of or through a race board, barrier or air fence
+  # face, more than rise_m above its foot, are removed. Trees are left (a cut trunk would float). ESTIMATED margins.
+  # enabled false = as 0.36.0.
+  keep_barriers_clear: {enabled: true, rise_m: 0.3, ahead_m: 0.05}
   # Braddan Bridge railings (14 Dec, docs/reviews/landmarks-top20.md item 13). SEEN 2023 onboard 74.7 s (s_02600):
   # on the left of the approach to the roundabout, white railings of close upright bars (a top and a bottom rail, bars
   # standing proud of the top) on a low wall, where the build drew posts and two rails (read as timber post-and-rail);

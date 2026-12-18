@@ -1346,7 +1346,12 @@ class Signs:
         band = F.uv(self._belisha_keys[0])
         amber = F.uv(self._belisha_keys[1])
         _post(mesh, self.P, xy, z - 0.3, z + 2.45, 0.1, np.array([1.0, 0.0]), band, v_span=(z - 0.3, z + 2.45))
-        _post(mesh, self.P, xy, z + 2.45, z + 2.8, 0.3, np.array([0.7071, 0.7071]), amber, top=True)
+        if self.c.get("belisha_globe", True):
+            # T-042 (Chris's 17 Dec drive, Kirk Michael 22,944 m: "cube tops to zebra crossings"): the amber lamp is a
+            # globe, about 0.3 m across, sitting on the pole top (SEEN in every Belisha beacon; size ESTIMATED)
+            _globe(mesh, self.P, xy, z + 2.45 + 0.15, 0.15, amber)
+        else:
+            _post(mesh, self.P, xy, z + 2.45, z + 2.8, 0.3, np.array([0.7071, 0.7071]), amber, top=True)
 
     def run(self, lay):
         if not self.c.get("enabled", True):
@@ -1543,6 +1548,28 @@ def _post(mesh, P, p, z0, z1, s, f, uv, v_span=None, top=False, sides=None):
                   else [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
     if top or sides > 4:
         mesh.face([P(*q, z1) for q in corners], np.array([0, 0, 1.0]), [((u0 + u1) / 2, (v0 + v1) / 2)] * sides)
+
+
+def _globe(mesh, P, p, zc, r, uv, n_lon=12, n_lat=7):
+    """A globe of radius r centred at (p, zc): latitude rings of quads, triangles at the poles, with radial shading
+    normals so it lights as a ball (Belisha beacon lamps). 12 x 7: 144 triangles."""
+    u0, v0, u1, v1 = uv
+    uc = ((u0 + u1) / 2, (v0 + v1) / 2)
+    lat = np.linspace(-np.pi / 2, np.pi / 2, n_lat + 1)
+    lon = np.linspace(0, 2 * np.pi, n_lon + 1)
+
+    def unit(a, b):
+        return np.array([np.cos(a) * np.cos(b), np.cos(a) * np.sin(b), np.sin(a)])
+
+    for i in range(n_lat):
+        for j in range(n_lon):
+            ns = [unit(lat[i], lon[j]), unit(lat[i], lon[j + 1]), unit(lat[i + 1], lon[j + 1]), unit(lat[i + 1], lon[j])]
+            if i == 0:
+                ns = [ns[0], ns[2], ns[3]]            # bottom cap: ns[0] and ns[1] are the same pole point
+            elif i == n_lat - 1:
+                ns = ns[:3]                           # top cap: ns[2] and ns[3] are the same pole point
+            pts = [P(p[0] + n[0] * r, p[1] + n[1] * r, zc + n[2] * r) for n in ns]
+            mesh.face(pts, np.mean(ns, axis=0), [uc] * len(pts), vn=[tuple(n) for n in ns])
 
 
 # ---------------------------------------------------------------------------- bus stops (scenery.FURNITURE)

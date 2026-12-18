@@ -253,6 +253,10 @@ race_day:
   # sign on every one of those 13 posts that a frame shows clearly (rugby club board 1,999 R, chevron 14,102 L, roundel
   # 34,938 L, ...), which the audit could not draw: so no pad there either. own_pole: the pads the films show on a pole
   # of their own (not a sign post), drawn as before on a slim steel pole of height_m. tie_to_signs: false = as 0.27.0.
+  # signal_pad_heads (T-042, Chris's 17 Dec drive, Glen Vine 5,990 m L): a film pad round a traffic-light pole with no
+  # mapped (OSM) or logged signal head within match_m on that side gets a full signal (pole and heads), not a bare grey
+  # post. SEEN 2023 film 140.0 s and 2022 car film 381.0 s (two signal poles on the left at Glen Vine). false = as 0.36.0.
+  signal_pad_heads: {enabled: true, match_m: 8}
   sign_pads:
     tie_to_signs: true
     match_m: 15

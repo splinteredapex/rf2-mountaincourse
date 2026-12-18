@@ -1817,3 +1817,37 @@ Paint changes and their reasons:
 Checked in a section build (11.6-13.0 km) beside the 2022 and 2023 films at three points on the approach; budget
 +2 objects and about +5,000 triangles per 180-degree view. To check in the game: the open, level junction, no drop
 down St John's or Curragh Road, signals on every approach, the moved stop line.
+
+## 18 Dec, six small faults from Chris's 17 Dec drive of 0.36.0 (T-042; test sections only, not exported)
+
+Reason for the one road paint change, and what was found for the others. The course's line, heights, camber and
+stations are not changed.
+
+- **BUS STOP lettering turned to read from the driver's seat** (`pipeline/markings.py`, switch
+  `markings.bus_bay_driver_text` in `config/track.yaml`; false = as 0.35.1-0.36.0). Chris: "bus stop text needs
+  rotating to read from driver's view". New real-world evidence: the 2022 car film at 496.7 s (Crosby, 7,560 m L) shows
+  each word across the bay, upright to the driver, BUS the farther word and STOP the nearer, both reading left to right
+  from the seat (SEEN); the 2023 film is not sharp enough there to read. 0.35.1 had read the words along the bay from the
+  footway. Drawn bays: 4,191 m L, 7,555 m L, 60,477 m R (the right-hand bay reads for traffic going against the lap, as
+  the real one does). ESTIMATED: letter size (0.42 m wide, 1.6 m long) and 2.2 m between word centres.
+- **Belisha beacons**: the amber lamp is a globe (144 triangles), not the 0.30 m box (`config/signs.yaml`
+  `belisha_globe`). 2022 car film notes "amber globe" (data/signs_manual.csv, 22,980 m).
+- **Glen Vine signals (5,969 m L)**: a film padding row for a traffic light pole with no mapped signal head within 8 m
+  drew a bare 3.2 m grey post. Now such a row draws the full signal pole and head (`config/dressing.yaml`
+  `race_day.signal_pad_heads`). SEEN 2023 film 140.0 s and 2022 car film 381 s: heads on both left poles.
+- **Kennaa cottages (11,200-11,228 m L)**: the white "porch" was the generic gabled porch, 1.5 m proud, on a building
+  whose front is at the road's edge, so it stood on the footway. A porch now needs 2.2 m to the road edge
+  (`scenery.porch_room_m`); the two buildings are styled from the 2023 film 230.1-230.2 s (white gabled cottage at the
+  road, grey render house set back, `data/building_fronts.csv`), and the low white wall with piers in front of the grey
+  house is a `front_garden_walls` run (switch `scenery.kennaa_cottages`).
+- **Grass through the boards after Sarah's Cottage (15,832-15,865 m L)**: hedge, shrub and tuft cards stood in front of
+  and through the boards set against the hedge. The build now removes plant faces in front of or through any race
+  board, barrier or air fence face above 0.3 m from its foot (`scenery.keep_barriers_clear`; trees are left, a cut
+  trunk would float). `tools/barrier_clear_check.py` on the 0.36.0 lap: 224 places, 683 m along 6,070 m of boards and
+  barriers. Section 15.4-16.2 km: 10 places, 65 m without the guard; 0 with it.
+- **"Kestrel Insuraurance" at Parliament Square (38,174 m)**: not a model fault. The panel, the atlas, the game's DDS
+  and the exported face all read Kestrel Insurance, and offline renders read it correctly. The drive still (c026_006)
+  puts the seam between the left and centre screens across the sign: each screen is its own camera, and the board
+  is drawn twice where they meet. `tools/sign_lettering_check.py` on the 0.36.0 lap: 43 of 47 panels compared with
+  config/branding.yaml, 0 differ (the 4 Ginger Hall blackletter panels need BRANDING_FONTS to compare); 178 bld_brand
+  triangles, 0 across two panels, upside down, mirrored or squeezed.

@@ -97,6 +97,7 @@ signals_ahead: true            # warning before mapped traffic signals on roads 
 schools: true                  # school warning near mapped schools (Overture places)
 school_reach_m: 150
 belisha_beacons: true          # at mapped zebra crossings on the course
+belisha_globe: true            # T-042: the beacon's amber lamp is a globe (Chris, 17 Dec drive); false = the 0.36.0 cube top
 bus_stop_flags: true           # replaces the old blue-square placeholder at mapped bus stops
 warnings_in_30: false          # bend and junction warnings inside 20/30 zones (rare in UK towns)
 
