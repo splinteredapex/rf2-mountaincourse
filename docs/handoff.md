@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 19:55 (0.39.1 built, checked and backed up; its export and install started 18:22 on Chris's word and is still running; 0.39.0 reviewed; 0.36.0 is still the build in ModDev; T-065, T-067 and T-004 merged since the build).
+Last updated: 18 Dec 2026, 20:35 (0.39.1's export and install, started 18:22 on Chris's word, still running: 95 % of the objects written; 0.36.0 is still in ModDev; six tasks merged since the build).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -34,18 +34,17 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is done (0.39.1, T-065, T-067) or in
   the register (T-066, T-068). Reviews of 0.38.0 and 0.37.0: the same.
 - **At work:** (1) **the export of 0.39.1, on Chris's word** (card, 18 Dec: "Export and install now"): `python windows/build_mod.py
-  --moddev` in `staging-0.39`, log `out/logs/export_v0.39.1.log` there, about 95 minutes or more; it installs in ModDev over 0.36.0.
-  Until it says done: rF2 closed, no lap build or other heavy job. Then write "exported" in CHANGES and the changelog and tell
-  Chris what to check. (2) Two Opus element sessions, section builds only: **T-066** the Nook lane's leftovers (worktree and
-  branch `nook-rest`; the line is frozen; it answers the four station questions, the coordinator applies any anchor move) and
-  **T-068** the Swan's front, then T-062 Signpost blocks (`swan-front`).
-- **Merged since 0.39.1, in no build yet** (`grip-and-events`, 561 tests): **stable woods** (T-065, `scenery.stable_woods`: every
-  plant keyed by its place; the next lap build re-draws the lap's plants ONCE, then they hold still; validate with
-  `tools/plant_diff.py` build A against 0.39.1, then build B against A, and `alpha_cost.py` at 2,000, 2,250, 13,500, 13,850 m);
-  **checked grow-and-shrink** in the collision outlines and corner fillets (T-067; on the 0.39.1 lap's objects: 0 of 440 without
-  an outline, collision file identical; look for the `collision check` line in the next lap log); **the film check's wall foot**
-  (T-004, `WALL_FOOT_LOWEST`: walls reading below 144 to 46 on 0.39.1, all heights 95.8 to 97.0 %; so the next build's height
-  figures are not like for like with 0.39.1's 95.8 %). The 46 left are T-070; the check's stale race-day rows are T-069.
+  --moddev` in `staging-0.39`, log `out/logs/export_v0.39.1.log` there; slower than 95 minutes with other jobs running. It
+  installs in ModDev over 0.36.0. Until it says done: rF2 closed, no lap build. Then write "exported" in CHANGES and the
+  changelog and tell Chris. (2) One Opus element session: **T-061** black-and-white kerbs at Signpost and Parliament Square
+  (worktree and branch `kerbs-bw`, section builds only).
+- **Merged since 0.39.1, in no build yet** (576 tests): stable woods (T-065, `scenery.stable_woods`: the next lap build re-draws
+  the plants ONCE; validate with `tools/plant_diff.py` build A against 0.39.1, then B against A, and `alpha_cost.py`); the Nook
+  lane's island, kerbs, fences, gate and boards (T-066; island checked on the lap's course arrays); the Swan as the films show
+  it (T-068); Signpost boards on the fence and the Ballacraine fence drawn once (T-062, part: what is left is in its log);
+  checked grow-and-shrink in collision and fillets (T-067: look for `collision check` in the lap log); the film check's wall
+  foot (T-004: walls below 144 to 46 on 0.39.1, so height figures are not like for like with 0.39.1's 95.8 %).
+  New tasks: T-069 to T-073. **Next build is 0.40.0: not while Chris drives or captures fps** (a lap build takes the CPU).
 - **A section build is not the lap:** the first 0.39.0 lap build died at the junction step on a pad that built on the section
   (fixed, `close_slivers`), and the hairpin's island figures differ between the two. Prove road changes on a lap build.
 - **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private).
