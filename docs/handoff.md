@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 10:35 (0.37.0 and 0.38.0 built, reviewed, not exported; Chris answered the cards; T-059 and T-060 at work).
+Last updated: 18 Dec 2026, 12:10 (0.37.0 and 0.38.0 built, reviewed, not exported; Chris answered the cards; T-059 and T-060 merged; T-037 at work, alone).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -19,12 +19,18 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   ways against three stills of the 17 Dec drive; sheets in `work/far_ground_t059/finding2/`). Two consequences. (1) The build's draw
   budget overstated ground in every build: 0.38.0's "1.2 % over budget" (1,517,366 / 1,042) is a counting fault; its real extra cost
   is the far land drawn to 41 km, about +20 objects. (2) The blue strips and "bays" seen from the Mountain are the sea sheet through
-  the far land's hole under the course ground beyond 3 km. T-059 is being reworked: a fill below the ground, drawn at every distance.
+  the far land's hole under the course ground beyond 3 km. **Fixed for 0.39.0 (T-059, merged):** the hole is filled inside the 55
+  far-land tiles, below the near ground (12,236 triangles, no new objects; `far_view.ground_fill`), and `draw_budget` counts ground
+  as the game draws it (old rule printed alongside). True worst view, Full: 0.37.0 983,273 / 680; 0.38.0 995,742 / 710; with the
+  fill 1,000,186 / 710, all at 2,000 m. To check in the game: no blue strips, no flicker 2-5 km off, the step in the land at 3 km.
 - **Where it is:** built in `.claude/worktrees/staging-0.38` at `338a1ae`; backup `out/backup/build_lap_v0.38.0`. 0.37.0:
   `staging-0.37`, `build_lap_v0.37.0`. 0.36.0 and its export: `staging-0.36`, `build_lap_v0.36.0`.
 - **Merged after 0.38.0 started, for 0.39.0:** Parliament Square's shopfronts (T-054), hedges round 2 with green lowland verges and
   Handley's left opened (T-058; the verge there now drives as grass: `docs/windows-findings.md`). 512 tests pass.
-- **At work, 08:15:** the the far-ground fill (T-059, branch `far-ground`, second round); the conifer card box (T-060, branch `conifer-box`). Then the Nook to Governor's (T-037), which runs alone, and 0.39.0.
+- **At work, 12:10:** the Nook to Governor's onto the lane (T-037, branch and worktree `nook-lane`, an Opus agent). A road-line
+  change: it runs alone, so start no other writing session until it is merged. Then 0.39.0 (not exported; ask the export card again).
+- **Also merged for 0.39.0:** the conifer card box (T-060: cypress crowns whole; the texture build stops when a drawing leaves its
+  box). The leaf-area rise at 13,850 m is the woods reshuffling between builds, not the conifers: T-065 (stable woods). 538 tests pass.
 - **Review of 0.38.0** (`docs/reviews/review-v0.38.0.md`): fit to export and drive; plan in T-060 to T-064.
 - **Also merged for 0.39.0:** small visible faults (T-007: Laurel Bank face, hillside boxes, wall ends, Ballacraine wall); tarmac grain (T-040, `tarmac_grain_t040`; fewer white flecks, no 2 m repeat; at the strong end of
   "slightly", `light_gain: 1.5` is halfway back). 516 tests pass.
