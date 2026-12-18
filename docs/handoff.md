@@ -34,7 +34,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is in the register: 0.39.1 did the
   Nook turn, the hairpin and the stray pad piece; T-065 (stable woods) comes before any more tree or fps work; T-066 (the Arai
   boards lost at 59,820-59,846 R, planted island, fences, arms), T-067 (collision and fillet shrink unguarded), T-068 (the Swan).
-- **At work:** nothing running. Next by the register: T-065, then T-066 and T-067. The export card is with Chris.
+- **At work:** (1) **the export of 0.39.1, on Chris's word** (card, 18 Dec: "Export and install now"): `python windows/build_mod.py
+  --moddev` in `staging-0.39`, log `out/logs/export_v0.39.1.log` there, about 95 minutes; it installs in ModDev over 0.36.0. Until
+  it says done: rF2 closed, no lap build or other heavy job. Then write "exported" in CHANGES and the changelog and tell Chris
+  what to check. (2) Stable woods (T-065, branch and worktree `stable-woods`, an Opus agent; section builds only for now).
 - **A section build is not the lap:** the first 0.39.0 lap build died at the junction step on a pad that built on the section
   (fixed, `close_slivers`), and the hairpin's island figures differ between the two. Prove road changes on a lap build.
 - **Reviews:** 0.38.0 (`docs/reviews/review-v0.38.0.md`) and 0.37.0: fit to export and drive; their plans are done or in the register.
@@ -67,7 +70,7 @@ old clean worktrees and leftover test folders deleted.
 
 1. Housekeeping, the rest (T-024): four old agent worktrees with one changed tracked file each, old bulk in `out/`, the 9 old pull
    requests, and `main`.
-2. When to export: asked on a card, 18 Dec 13:35 (the build would be 0.39.1).
+2. Answered 18 Dec: export and install 0.39.1 now. (If its colours are wrong in the game: the `AlbedoOverlay` fallback, then reinstall.)
 
 ## Hazards (read before touching these)
 
