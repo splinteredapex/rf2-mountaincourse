@@ -133,6 +133,22 @@ def close_slivers(pad, d=0.02, closings=CLOSINGS):
     return pad
 
 
+FILLETS = (
+    lambda p, r: p.buffer(r, quad_segs=8).buffer(-r, quad_segs=8),
+    lambda p, r: shapely.set_precision(p, 0.001).buffer(r, quad_segs=8).buffer(-r, quad_segs=8),
+    lambda p, r: p.buffer(r, quad_segs=16).buffer(-r, quad_segs=16),
+)
+
+
+def fillet(u2, r, closings=FILLETS):
+    """The rounded corner between two strips: their union grown and shrunk by the corner's radius, less the union.
+    T-067: the same shrink that failed for a pad on the 0.39.0 lap (close_slivers) was unchecked here, and an empty
+    result would have dropped the corner without a word. Checked the same way; if every way fails there is no fillet
+    (looks only) and the caller says so in the build log."""
+    closed = close_slivers(u2, r, closings)
+    return closed.difference(u2)
+
+
 def sector(c, d0, d1, r):
     """The wedge from centre c between unit directions d0 and d1 (the shorter way round), radius r."""
     a0, a1 = math.atan2(d0[1], d0[0]), math.atan2(d1[1], d1[0])
@@ -283,7 +299,9 @@ class Junction:
             a, b = cn["arms"]
             r = float(cn["radius_m"])
             u2 = unary_union([polys[a], polys[b]])
-            fill = u2.buffer(r, quad_segs=8).buffer(-r, quad_segs=8).difference(u2)
+            fill = fillet(u2, r)
+            if fill.is_empty:
+                print(f"junction layout '{spec.get('name', '?')}': the {r:g} m corner between {a} and {b} drew no fillet")
             fill = fill.intersection(sector(self.c, self.dir[a], self.dir[b], 4 * r + 20.0))
             self.fillets.append((a, b, r, fill))
             parts.append(fill)

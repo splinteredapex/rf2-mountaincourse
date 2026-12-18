@@ -4,10 +4,10 @@ title: Guard the collision and fillet grow-and-shrink steps
 lane: platform
 sections: [all]
 priority: 2
-status: ready
+status: merged
 depends: []
 owner:
-branch:
+branch: grip-and-events
 needs_chris:
 validated_by: the count in a lap build's log
 updated: 2026-12-18
@@ -36,3 +36,5 @@ The first 0.39.0 lap build died because a grow-and-shrink of a junction pad retu
 ## Log
 
 - 2026-12-18: opened by the coordinator from review-v0.39.0 plan 7
+- 2026-12-18: claimed by coordinator
+- 2026-12-18: merged. Done by the coordinator, 18 Dec. collision.close_gaps and junction_layouts.fillet check the result (98 % of the area kept) and fall back as close_slivers does; the collision step prints 'collision check'. MEASURED on the 0.39.1 lap's objects (scratch run of the step on the backup) - 0 of 440 objects without an outline, 0 fallbacks, scenery_coll.obj byte-identical to the build's; all 8 junction pads and their fillets identical on the lap's course arrays. tests/test_t067_shrink_guards.py (4). To validate - the 'collision check' line in the next lap build's log.
