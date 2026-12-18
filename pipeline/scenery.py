@@ -1961,6 +1961,16 @@ class Scenery:
         hd = self.c.get("hedge_depth") or {}
         if not hd.get("enabled", False) or len(s) < 2:
             return None
+        dp_ = hedges_v2_part(self.c, "depth")
+        if dp_ is not None and not clipped and style != "c":
+            # (a hedge the film calls clipped keeps 0.36's lumps even when a tall one is loosened on top: the caller then
+            # passes style "c"; render 200 m R privet with v2 lumps: a dark facet on a cut face)
+            # hedges v2 (T-014): an uncut hedge's face as masses 2-5 m across with hollows up to inset_m deep, darker in
+            # the hollows and lighter on the masses than 0.36 drew it. The 0.36 lumps (2.4 / 1.2 m, 0.18 m in) fell
+            # between the 2 m points of a survey hedge and did not show: renders of 0.36.0 at 5,150 m R and 32,600 m L
+            # read as one planed face where the 2023 onboard (128.5 s, 660.1 s) shows deep masses and dark hollows.
+            # Vertex positions and colour only (the colour needs the game's vertex colour, 0.37.0 on). ESTIMATED.
+            hd = {**hd, **{k_: v_ for k_, v_ in dp_.items() if k_ != "enabled"}}
         rr = rng_for(("hedge_lump", *seed))
         lm = hd.get("lump_m", [2.4, 1.2])
         w_ = verdure.wander(s, rr, float(lm[0]), 1.0) + 0.5 * verdure.wander(s, rr, float(lm[1]), 1.0)
@@ -4998,6 +5008,7 @@ class Scenery:
             fl_ = self.flavour(int(qa[1]))
         seed_ = (round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))
         clipped = False
+        said_clipped = False                        # the film calls it clipped (kept when a tall one is loosened)
         tint_k = None
         if rural:
             # hand-built boundaries are never level: height wanders over 5-15 m (stable per wall), and the
@@ -5026,6 +5037,7 @@ class Scenery:
                     # 28,500 m left) swells, has gappy dips and shoots left to grow out; the rest lie between.
                     # SEEN: clipped or ragged, per row. ESTIMATED: the amplitudes.
                     clipped = tr["style"] == "c"
+                    said_clipped = clipped
                     cmax_ = (self.c.get("hedge_form") or {}).get("clipped_max_m") if (self.c.get("hedge_form") or {}).get("enabled") else None
                     if clipped and cmax_ is not None and h + base > float(cmax_):
                         # a tall "trimmed" hedge is cut on its face as far up as the flail reaches; above that it grows
@@ -5044,11 +5056,23 @@ class Scenery:
                         ragged_ = tr["style"] == "r"
                         hk += h * verdure.events(s_all, rr_, (12, 40) if ragged_ else (30, 90), (4, 8), -0.36 * short_)
                         hk += h * verdure.events(s_all, rr_, (14, 45) if ragged_ else (35, 110), (4, 7), 0.30 * short_)
+                    if not said_clipped:                # the film's word: a tall clipped hedge gets no crowns either
+                        bw_ = h * short_ * hedge_billow(s_all, seed_, tr["style"], self.c)
+                        hk = hk + bw_
+                        if bw_.any():
+                            self.stats["hedge_billow_m"] = self.stats.get("hedge_billow_m", 0) + int(s_all[-1])
+                            self.stats["hedge_billow_ptp_sum"] = self.stats.get("hedge_billow_ptp_sum", 0.0) + float(np.ptp(bw_)) * float(s_all[-1])
                     hk = np.maximum(hk, min(0.5, 0.6 * h))      # a low hedge (survey class "low") may stand under 0.5 m
                     # the leaf colour drifts along the hedge (hawthorn, blackthorn, bramble, fresh growth): a tint per
                     # point, 0.84 to 1.0 with a little yellow-blue drift. ESTIMATED.
                     tv = 0.92 + verdure.wander(s_all, rr_, rr_.uniform(12, 30), 0.08)
                     tq = verdure.wander(s_all, rr_, rr_.uniform(15, 40), 0.05)
+                    tn2_ = hedges_v2_part(self.c, "tint")
+                    if tn2_ is not None:
+                        # hedges v2 tint (review-v0.37.0 5.3 item 3): with vertex colour seen in the game the hedges
+                        # read olive with a yellow mottle (16,854 m L against the 2023 film, 359.3 s: greener). The
+                        # drift's warm (yellow) end capped at warm_max; its blue end kept.
+                        tq = np.minimum(tq, float(tn2_.get("warm_max", 0.02)))
                     tint_k = np.clip(np.c_[tv * (1 + tq), tv, tv * (1 - tq)], 0.0, 1.0)
                     if getattr(self, "_ivy_face", False):
                         # an ivy face (scenery.ivy_face): darker, bluer leaves than hawthorn. ESTIMATED tint
@@ -5056,14 +5080,26 @@ class Scenery:
                     if getattr(self, "_manx_wall", False):
                         # Manx banks (capture review 0.19.2 WP1 fix 4): the hedges read lime against the films' olive;
                         # darker and less yellow-green (green and blue down more than red). ESTIMATED factors.
-                        tint_k = np.clip(tint_k * np.array((self.c.get("manx_banks") or {}).get("leaf_tint", [0.9, 0.84, 0.78]), float), 0.0, 1.0)
+                        lt_ = (self.c.get("manx_banks") or {}).get("leaf_tint", [0.9, 0.84, 0.78])
+                        if tn2_ is not None and tn2_.get("leaf_tint") is not None:
+                            lt_ = tn2_["leaf_tint"]            # hedges v2: as dark, less yellow (see config)
+                        tint_k = np.clip(tint_k * np.array(lt_, float), 0.0, 1.0)
                 else:
                     ph2 = rr_.uniform(0, 2 * np.pi, 2)
                     swell = 0.14 * np.sin(2 * np.pi * s_all / rr_.uniform(20, 40) + ph2[0]) + 0.08 * np.sin(2 * np.pi * s_all / rr_.uniform(7, 11) + ph2[1])
                     hk = np.maximum(hk * (1 + hv * swell), 0.5)
             if ends is not None:
-                hk = hk * (0.30 + 0.70 * ends)
-                nrm = nrm * (0.45 + 0.55 * ends)[:, None]
+                ce_ = hedges_v2_part(self.c, "clipped_ends")
+                if mat == "hedge" and (clipped or said_clipped) and ce_ is not None:
+                    # hedges v2 (T-014): a hedge the film calls clipped (also one over clipped_max_m, loosened on top) ends
+                    # in a cut face, as the films show at drives and gates (2023
+                    # onboard 18.0 s, 200 m R; 128.5 s, 5,150 m L), not a 1.4 m ramp to 30 % of its height (render of
+                    # 0.36.0 at 200 m R: a loaf with a long sloping end). ESTIMATED: the end's height and width shares.
+                    hk = hk * (float(ce_.get("height", 0.88)) + (1.0 - float(ce_.get("height", 0.88))) * ends)
+                    nrm = nrm * (float(ce_.get("width", 0.8)) + (1.0 - float(ce_.get("width", 0.8))) * ends)[:, None]
+                else:
+                    hk = hk * (0.30 + 0.70 * ends)
+                    nrm = nrm * (0.45 + 0.55 * ends)[:, None]
                 L, R = d + nrm, d - nrm
             lean = {"bank": 0.25, "stone_wall": 0.85, "hedge": 0.8 if not clipped else 0.9, "rock": 0.35}[mat]
             Lt, Rt = d + nrm * lean, d - nrm * lean
@@ -5370,13 +5406,15 @@ class Scenery:
                 if crown_h is not None:
                     vC = vT + np.linalg.norm(np.c_[crown_xy, z + hk + crown_h] - t3, axis=1)
                 hv_[sg_] = (vM, vS, vT, vC, np.linalg.norm(t3 - e3, axis=1))
-        lumps_ = self._hedge_lumps(s_all, seed_, clipped, tr["style"]) if (shaggy and veg) else None
+        lumps_ = self._hedge_lumps(s_all, seed_, clipped, "c" if said_clipped else tr["style"]) if (shaggy and veg) else None
         if lumps_ is not None:
             # hedge_depth: hollows pushed in at the bulge and shoulder (toward the centre line, never out), and each
             # corner's vertex colour by its row (foot, bulge, shoulder, top edge, crown) and the lump it is in
             hol_, mas_, hd_ = lumps_
             un_h = nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
             ins_ = float(hd_.get("inset_m", 0.18)) * hol_
+            if "inset_max_share" in hd_:            # hedges v2: never deeper than this share of the half-width
+                ins_ = np.minimum(ins_, float(hd_["inset_max_share"]) * np.linalg.norm(nrm, axis=1))
             Lm, Rm = Lm - un_h * ins_[:, None], Rm + un_h * ins_[:, None]
             if Ls is not None:
                 Ls, Rs = Ls - un_h * (0.7 * ins_)[:, None], Rs + un_h * (0.7 * ins_)[:, None]
@@ -5503,7 +5541,8 @@ class Scenery:
             m.mark_near = True
             try:
                 if near_h:
-                    self._near_hedge(m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed_, tr, P, surface, base)
+                    self._near_hedge(m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed_,
+                                     {**tr, "style": "c"} if said_clipped and not clipped else tr, P, surface, base)
                 else:
                     sod_ = sod0 if cope_ == "sod" else None
                     if sod_ is not None:
@@ -9268,6 +9307,44 @@ WALL_V2 = {"enabled": True,
            "pier_caps": {"enabled": True}}
 
 
+def hedges_v2_part(c, part):
+    """The part's settings of scenery.hedges_v2 (T-014, 18 Dec 2026; docs/hedges.md) when the block and the part are on,
+    else None."""
+    hv = c.get("hedges_v2") or {}
+    if not hv.get("enabled", False):
+        return None
+    p_ = hv.get(part)
+    if not isinstance(p_, dict) or not p_.get("enabled", True):
+        return None
+    return p_
+
+
+def hedge_billow(s_all, seed, style, c):
+    """Hedges v2 billow (T-014): the top of an uncut hedge as a row of bush crowns, not one smooth line. Crowns stand
+    crown_m apart (each as wide as its spacing), each rising a random 0.4-1.0 of amp x the hedge's height; the row's
+    mean is taken off, so the hedge's mean height (the film class) stays. A share of the height to add along s_all
+    (zeros when the part is off). SEEN (2023 onboard 387.4 s Handley's 18,470 m R, 2022 car film 1092.5 s; 2023 90.6 s,
+    3,150 m both sides; 660.1 s Kerrowmoar): tops of hawthorn and hazel crowns 2-6 m wide, 0.3-0.8 m proud of the
+    dips between them. The 0.36 top (wanders over 9-18 m and 3-5.5 m, rare dips and bursts) read as one smooth line
+    at 20-100 m. ESTIMATED: the sizes. Its own random numbers, so nothing else moves."""
+    p_ = hedges_v2_part(c, "billow")
+    s_all = np.asarray(s_all, float)
+    if p_ is None or len(s_all) < 3 or s_all[-1] < float(p_.get("min_len_m", 8.0)):
+        return np.zeros(len(s_all))
+    amp = float((p_.get("amp") or {}).get(style, (p_.get("amp") or {}).get("-", 0.13)))
+    lo, hi = (float(v_) for v_ in p_.get("crown_m", [2.5, 5.5]))
+    rr = rng_for(("hedge_billow", *seed))
+    b = np.zeros(len(s_all))
+    at = rr.uniform(0.0, hi)
+    while at < s_all[-1] + hi:
+        sp = rr.uniform(lo, hi)
+        a_ = rr.uniform(0.4, 1.0)
+        x = np.clip(np.abs(s_all - at) / (0.6 * sp), 0.0, 1.0)
+        b = np.maximum(b, a_ * np.sqrt(1.0 - x * x))
+        at += sp
+    return amp * (b - float(b.mean()))
+
+
 def wall_v2(c):
     """scenery.near_detail.walls.detail_v2 merged over WALL_V2 (each part's dict over its default; edge_coping.seen_only
     over its own default too)."""
@@ -9509,9 +9586,13 @@ BARRIER_MATS = re.compile(r"^(ad(_\d+)?|ad_banner_print|af_banner_print|board_\w
 # trees are not cut: a trunk without its lower faces would float (tools/barrier_clear_check.py still reports them)
 PLANT_KINDS = ("NearTufts", "Tufts", "Shrubs", "Hedges", "MoorCover", "MoorMid", "MoorTall", "MoorFringe")
 PLANT_WALLS = re.compile(r"bank|grass|hedge|verge|veg|ivy|fern")
+# cards (open, alpha-tested planes): a face cut from one leaves no hole. Every other plant material is a closed surface
+# (hedge, bank, grass_verge, moor_bank ...): review-v0.37.0 section 6, a face cut from one is a hole.
+PLANT_CARDS = re.compile(r"^(veg_\w+|hedge_edge|\w*tuft\w*|\w*ivy\w*|\w*fern\w*)$")
 
 
-def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Path, rise_m=0.3, ahead_m=0.05):
+def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Path, rise_m=0.3, ahead_m=0.05,
+                        solid="setback", setback_m=0.03):
     """T-042 (Chris, 17 Dec drive: "grass through barriers on left after Sarah's Cottage", 15,841 m L): no plant may
     show through or in front of a race board or barrier. Each board and barrier (RaceDay, materials ad_*, board_*,
     barrier_*, air_fence*, banner prints) has a road face per section row: its nearest corner to the road, its foot and
@@ -9520,7 +9601,10 @@ def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Pat
     the foot and the top, is left out, whatever drew it: the edge behind the barrier was placed from the film's
     set-back and its plants, cards and bulges came forward through the boards (the hedge bank at 15,835-15,920 L is
     surveyed at set-back 0, the boards in front of it at 0 too). Low grass at a board's foot stays, as in life.
-    build/<section>/barrier_cleared.csv lists what was removed. tools/barrier_clear_check.py measures a build."""
+    build/<section>/barrier_cleared.csv lists what was removed. tools/barrier_clear_check.py measures a build.
+    solid (T-014, review-v0.37.0 section 6): "setback" cuts only cards (PLANT_CARDS); a closed surface (hedge mass, bank,
+    verge) has the offending corners moved back along the road's normal to setback_m behind the board's road face, so
+    it bends behind the board instead of opening a hole (build/<section>/barrier_setback.csv). "cut" = as 0.37.0."""
     e0, n0, z0 = origin
     nrow = len(half)
     lo = np.full((2, nrow), np.inf)           # [side 0 = left, 1 = right, row]: offset of the barrier's road face
@@ -9538,7 +9622,7 @@ def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Pat
         np.minimum.at(lo, (sd[ok], i[ok]), np.abs(o[ok]))
         np.minimum.at(foot, (sd[ok], i[ok]), z[ok])
         np.maximum.at(top, (sd[ok], i[ok]), z[ok])
-    rows = []
+    rows, moved = [], []
     if np.isfinite(lo).any():
         for (name, mat), m in lay.parts.items():
             kind = name.split("_")[0]
@@ -9553,6 +9637,18 @@ def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Pat
                 (z > ft + rise_m) & (z < tp)
             if not bad.any():
                 continue
+            if solid == "setback" and not PLANT_CARDS.match(mat.split("#")[0]):
+                # a closed surface: its corners in front of the board go back behind the board's face (only the
+                # corners of faces in use; a corner shared with a face below rise_m moves too, the face just leans)
+                sg_ = np.where(o < 0, -1.0, 1.0)
+                dl = np.where(bad, sg_ * (fl + setback_m) - o, 0.0)
+                mv = np.asarray(m.v, float)
+                mv[:, 0] += dl * -surface.tn[i]
+                mv[:, 1] += dl * surface.te[i]
+                m.v = [tuple(r_) for r_ in mv] if isinstance(m.v, list) else mv.astype(np.asarray(m.v).dtype)
+                moved.append((name, mat, int(bad.sum()), round(float(np.abs(dl).max()), 2), int(st[i[bad]].min()),
+                              int(st[i[bad]].max())))
+                continue
             keep = [f for f in m.f if not bad[f].any()]
             gone = len(m.f) - len(keep)
             if gone:
@@ -9562,6 +9658,9 @@ def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Pat
     with (out / "barrier_cleared.csv").open("w") as f:
         f.write("object,material,faces_removed,from_station_m,to_station_m\n")
         f.writelines(f"{a},{b},{c},{d},{e_}\n" for a, b, c, d, e_ in sorted(rows, key=lambda r: r[3]))
+    with (out / "barrier_setback.csv").open("w") as f:
+        f.write("object,material,vertices_moved,max_move_m,from_station_m,to_station_m\n")
+        f.writelines(",".join(map(str, r_)) + "\n" for r_ in sorted(moved, key=lambda r: r[4]))
     by = {}
     for r in rows:
         by[r[0].split("_")[0]] = by.get(r[0].split("_")[0], 0) + r[2]

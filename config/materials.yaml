@@ -365,6 +365,14 @@ texture_budget:
                                     details.hedge.args: {bough_m: [0.12, 0.34], layers: [[-1.0, 2.0], [0.0, 1.2], [1.0, 0.75]],
                                                          interior: 0.5, hole: 0.4, relief: 0.5, tips: 0.06, dome_m: 0.08,
                                                          blotch: 0.16, blotch_m: [0.6, 2.5], scale: 1.25}}}
+    # hedge_face_v3 (T-014, 18 Dec 2026; docs/hedges.md): the face's light in masses. hedge_mass stamps each bough's lit
+    # leaves last, so the face's light and shade is at the leaf scale (2-8 cm) and the mips average it away: beyond about
+    # 10 m the 0.36.0 renders show one even green (sunlit 5,150 m R: sRGB p10/50/90 58/73/95 where the 2023 onboard has
+    # 54/93/124, 128.5 s; 3,150 m R 43/62/92 against 33/87/152, 90.6 s). Now masses 0.45-1.8 m across lit from above,
+    # their undersides and the deep hollows darker (hedgeart.mass_light): the grain's p90-p10 at 12.5 cm a texel 39 -> 48
+    # of 255, at 3 cm 51 -> 65; the brightening capped (lift), as the first try's lit tops turned to yellow patches.
+    # Same leaves, same map sizes (+0 MB). ESTIMATED: every level. on: false = the 0.37.0 maps.
+    hedge_face_v3: {on: true, set: {details.hedge.args.masses: {light: 0.45, lift: 0.12, deep: 0.5, mass_m: [0.45, 1.8], height_m: 0.05}}}
     # bank_face_v2: the sod-bank face (`bank`: the steep lower and battered upper face of every lowland sod and hedge bank;
     # the turf top is grass_verge, the Mountain's cut slopes moor_bank, both unchanged). CAUSE: its 16 m macro (b_bank,
     # var 0.22, hue 0.08) put near-black blotches 1.5-4 m across and a teal cast (blue up where red is down) on a dark
