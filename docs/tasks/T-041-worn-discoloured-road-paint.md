@@ -4,13 +4,13 @@ title: Worn and discoloured road paint
 lane: road
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: junction follow-ups agent
+branch: junction-followups
 needs_chris:
 validated_by: Chris's drive
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -32,3 +32,4 @@ Chris, 17 Dec: "Line paintings are too perfect: we need to add some general wear
 ## Log
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
+- 2026-12-18: claimed by junction follow-ups agent
