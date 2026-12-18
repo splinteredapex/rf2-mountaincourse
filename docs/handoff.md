@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 03:05 (night run: 0.37.0 built and backed up, not exported; its review, hedges and Mountain views round 2 at work).
+Last updated: 18 Dec 2026, 03:45 (night run: 0.37.0 built, backed up and reviewed, not exported; hedges and Mountain views round 2 at work).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -18,8 +18,13 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Where it is:** built in `.claude/worktrees/staging-0.37` (`build/lap`); backup `out/backup/build_lap_v0.37.0`. 0.36.0 and its export:
   `.claude/worktrees/staging-0.36`, backup `out/backup/build_lap_v0.36.0`.
 - **Merged after 0.37.0, for 0.38.0:** Signpost Corner (T-036) and Parliament Square (T-035). 464 tests pass.
-- **At work, 03:05:** the review of 0.37.0 (read-only, writes `docs/reviews/review-v0.37.0.md`); hedges (T-014, branch `hedges`);
-  Mountain views round 2 (T-052, branch `mountain-views-2`). Next for the road lane: worn road paint (T-041). Then build 0.38.0.
+- **Review of 0.37.0** (`docs/reviews/review-v0.37.0.md`): fit to export and drive, nothing blocks the export. Before the drive: the
+  Material Editor test on one STANDARD and one BLEND material (35 of the 48 vertex-colour materials are BLEND, a combination the game
+  has not compiled for this track). Offline the near moor is too orange and the sea too cyan (being fixed in T-052). Its plan is in
+  the register: T-055 junction follow-ups, T-056 race boards at the mouths, T-057 trees round 2, notes on T-014, T-052, T-053, T-004.
+- **At work, 03:45:** hedges (T-014, branch `hedges`, with the plant guard and hedge colour fixes from the review); Mountain views
+  round 2 (T-052, branch `mountain-views-2`, with the moor verge and sea colour fixes). Next for the road lane: T-055, then worn road
+  paint (T-041). Then build 0.38.0.
 - **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private).
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`)
