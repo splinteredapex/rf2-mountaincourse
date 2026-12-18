@@ -30,3 +30,4 @@ Chris, drive of 0.39.1 (18 Dec): "Wall sticking out at jubilee oak". T-034 drew 
 ## Log
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
+- 2026-12-18: ready. From T-080 - at 2,645 R a footway corner of the Braddan layout stood 9.4 cm above the road 0.59 m inside the edge (fixed with kerbs_clear_of_course). That may be part of what Chris saw as the wall sticking out; check the wall itself in his stills.

@@ -4,7 +4,7 @@ title: The bump on the exit of Parliament Square
 lane: road
 sections: [3B]
 priority: 1
-status: ready
+status: merged
 depends: []
 owner:
 branch:
@@ -32,3 +32,4 @@ Chris, drive of 0.39.1 (18 Dec): "Bump on exit of parliament square need removin
 ## Log
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
+- 2026-12-18: merged. Found and fixed by the coordinator, 18 Dec. MEASURED in the 0.39.1 lap (tools/pad_on_road.py) - object SideRoads_153_pavement, a footway corner of the Parliament Square layout (added in 0.38.0), stood up to 8.0 cm above the road at 38,180-38,181 m, 1.94-3.13 m left of the centre line, 1.71 m inside the edge. Not in 0.36.0; the road's own heights there are identical to 0.36.0 and hold no bump. Cause - a kerb line ending beside the course turned towards it and its 2 m footway ran on into the carriageway. Same fault, new since 0.36.0 - Braddan 2,645 R (9.4 cm, 0.59 m in; near the Jubilee Oak, see T-087), the Nook 59,566 L (10 cm) and 59,823 L (6.4 cm). Fix - junction_layouts.clear_of, switch scenery.junction_layouts.kerbs_clear_of_course. On the lap's course arrays - 7 footway points inside the course before (deepest 1.72 m), 0 after, all eight layouts. To check - tools/pad_on_road.py on the next lap build. Older and not fixed here (road_mouth pieces 2-4 cm proud, in 0.36.0 too) - 806-894 R, 1,692 L, 33,029 L, 55,428 L - noted on T-010.

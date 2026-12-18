@@ -35,3 +35,4 @@ About 160 side roads open straight off the course, with corner shapes set by a r
 - 2026-12-17: no longer waits for the road width work (T-006, lowered)
 - 2026-12-18: ready. From T-007 (18 Dec): at 34,410 R a lay-by opening cuts a 15 m gap in the hedge; the hedge stands behind the lay-by in the film (2023 696.0 s). Rule needed: at a lay-by the edge is set back, not cut.
 - 2026-12-18: ready. Chris's drive of 0.39.1, 18 Dec - stray stone piers at side-road entrances not joined to a wall, lap-wide. T-083.
+- 2026-12-18: ready. From T-080 (tools/pad_on_road.py on 0.39.1; the same in 0.36.0) - old side-road mouths whose road_mouth tarmac lies 2-4 cm above the course inside its edge - 806-894 R (3.9 cm, up to 2.2 m inside), 1,692 L (2.0 cm), 33,029 L (4.1 cm), 55,428-55,429 L (2.3 cm, 2.6 m inside; the Creg-ny-Baa back road, see T-085). Small bumps or flicker; lower them under the course or stop them at its edge.

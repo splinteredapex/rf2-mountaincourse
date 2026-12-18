@@ -33,3 +33,4 @@ Chris, drive of 0.39.1 (18 Dec): "Shrubs popping in too much around course" and 
 ## Log
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
+- 2026-12-18: ready. Part 1 on grip-and-events (coordinator, 18 Dec): scenery.moor_cover.v2.no_mountain_shrubs true = no plant clumps above the moor line (bands, cut-slope growth, mapped scrub drawn as moor plants, burn rushes); fringe, ground colour and the film-placed patches (Gooseneck, Brandish) stay. In 0.39.1 that was about 100 MoorCover + 40 MoorMid + 20 MoorTall objects and 35,000 faces a km from 42 to 55 km. Not yet in a lap build. Part 2 (lap-wide shrub pop-in) still to do.
