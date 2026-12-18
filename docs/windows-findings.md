@@ -1955,3 +1955,34 @@ the left-hand houses as bungalows (`data/roadside_survey.csv`, SEEN 2022 3,187.1
 To check in the game: the A39 straight ahead from the approach (level, verges, island and white bollard, lamp, grit
 bin), no paved block beyond the corners, the blue disc on the left before the junction, the course line and paint as
 on 17 Dec.
+
+## 18 Dec, Parliament Square (T-035): junction layout (reason for road paint changes; test section only, not exported)
+
+What was wrong (section build of 0.37.0's code at 37.60-38.70 km; brief `work/junction_briefs/parliament-square.md`):
+Bowring Road and Parliament Street were the map's ribbons with rule bellmouths; a rule give-way line ran along the
+course's left edge across Bowring Road's mouth at a signalled junction; two signal heads where the films show four or
+more poles; no lamp island or blue bollards in the square (the landmark lamp stood 13.7 m right of the course, on the
+Swan's side, where the films and the map have it left, in the square).
+
+Paint changes and their reasons:
+
+- **Removed: the rule give-way line along the course's edge at Bowring Road** (`give_way_side_road_half` at 38,142,
+  basis `rule`, drawn by markings.py). Parliament Square is signalled (MAP signal nodes 1732876913, 10867731362,
+  1747483681; SEEN 2022 car film frames 38,110-38,150, signal heads left and right), so Bowring Road traffic stops at
+  its own signal stop line, not at a give-way line along the course. The layout owns the mouth, as at Ballacraine.
+- **New side-road paint**: on Bowring Road the pelican crossing's studs at 14.7 m (MAP crossing node 10867731363) and
+  its two stop lines, the approach one (17.8 m) doubling as the junction's signal stop line; a centre line from it to
+  200 m. Parliament Street (one-way away from the square, MAP) gets no stop, give-way or centre line.
+- **Not changed**: the course's own paint (centre dashes, the double yellow lines both sides, the painted kerb at the
+  Swan), its line, heights and camber. Noted, not changed: the survey reads no yellow lines on the left from 38,140
+  (car2022, med) where the build draws them through the square; the course's own crossing studs at 38,133 and 38,155
+  (MAP) and the stop line at 38,140 (survey, high) are not drawn in the section (course paint, for the road lane).
+
+Not paint: Bowring Road and Parliament Street as level arms with kerbs and footways (both within 0.4 m of the course's
+level over 60 m); the square's open tarmac as one sheet with the pad; the lamp island (kerbed, paved, 55 m2) with a
+blue three-armed lamp standard on the MAP point; nine blue bollards with chains along the exit's left; six signal poles
+(MAP points and SEEN poles). Plan: `docs/junctions/parliament-square.md`.
+
+To check in the game: the square open on the left as the course turns right (no barrier line across it), the lamp on
+its island, the blue bollards and chains on the left of the exit, signal heads on both sides, Bowring Road level with
+its crossing; the course line and paint as before.

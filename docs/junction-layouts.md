@@ -4,7 +4,8 @@
 17 Dec 2026). First junction: Ballacraine (`docs/junctions/ballacraine.md`); then Quarterbridge
 (`docs/junctions/quarterbridge.md`, 18 Dec, islands and give-way paint added), Braddan Bridge and Kirk Braddan
 (`docs/junctions/braddan.md`, 18 Dec, walls added), Signpost Corner (`docs/junctions/signpost.md`, 18 Dec, street
-furniture, layout-owned mouths and no rule boundaries added). Next: T-035, T-037.
+furniture, layout-owned mouths and no rule boundaries added), Parliament Square (`docs/junctions/parliament-square.md`,
+18 Dec, a lamp standard on an island, chained bollard rows, a switch per layout). Next: T-037.
 
 Why: after driving 0.36.0, Chris (17 Dec 2026) said the junctions "feel like corners on a race track". At Ballacraine
 the side roads "drop away dramatically" and the markings were wrong for a signalled crossroads. The cause of the drop:
@@ -18,7 +19,7 @@ Curragh Road 2.8 m within 20 m.
 | --- | --- |
 | Data, one entry per junction | `data/junction_layouts.yaml` (arms, corners, areas, edge lines, signals, bollards, markings; every value SEEN, MAP or ESTIMATED) |
 | Generator | `pipeline/junction_layouts.py`; one call each from `build_track.py` (level the ground), `scenery.py` (draw, and replace the map's pieces) and `markings.py` (no rule give-way line at a mouth it owns) |
-| Switch | `config/course.yaml` `scenery.junction_layouts.enabled` (on). `false` restores 0.36.0: the map's ribbons, the map's signal and bollard points and the rule give-way lines. `only: [Name]` limits it to some junctions. `furniture` (on, T-036): the layouts' lamps and bins. `scenery.junction_signs` (on, T-036): the junction signs placed by hand in `data/signs_manual.csv` (switch column `junction_signs`) |
+| Switch | `config/course.yaml` `scenery.junction_layouts.enabled` (on). `false` restores 0.36.0: the map's ribbons, the map's signal and bollard points and the rule give-way lines. `only: [Name]` limits it to some junctions. `furniture` (on, T-036): the layouts' lamps and bins. `scenery.junction_signs` (on, T-036): the junction signs placed by hand in `data/signs_manual.csv` (switch column `junction_signs`). `bollard_runs` (on, T-035): chained bollard rows. A layout's own `switch: <scenery key>` (T-035: `scenery.parliament_square_layout`): false = that layout not drawn |
 | Build output | `build/<section>/junction_layouts.csv` (plan table) and `junction_<name>.png` (plan drawing) |
 | Tests | `tests/test_junction_layouts.py` |
 
@@ -62,6 +63,10 @@ Curragh Road 2.8 m within 20 m.
 - **Furniture** (T-036): `furniture: [{at: arm | course, arm, s_m | station_m, side, out_m, kind}]`, kind `lamp`
   (`style` as `street_furniture.lamp_style`, its arm over the road), `grit_bin`, `litter_bin` (`look`), `bollard`,
   placed as the signal poles are, on the verge's ground or the footway, whichever is higher.
+- **Square furniture** (T-035): furniture kind `lamp_standard` (a three-armed cast lamp, `look`); `at: point` with
+  `point: [lat, lon]` places furniture or a signal pole off any arm (on an island); furniture inside a kerbed island
+  stands on its top. `bollard_runs: [{line, spacing_m, look, chain, height_m, sag_m}]`: a row of cast bollards along a
+  line, linked by sagging chains when `chain` is set.
 - **The mouth** (T-036): `mouth_rows: layout` makes the course's mouth from the pad alone (the map piece's rule
   bellmouth, 21 m for a trunk road, is not also marked) and paves the course's verge only where the pad lies, so the
   grass comes up to the corners' kerbs. Default `map` (both, as before).

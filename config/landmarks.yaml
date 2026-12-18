@@ -2490,6 +2490,7 @@ landmarks:
 
   - name: Parliament Square lamp standard
     type: lamp
+    switch: "!parliament_square_layout"   # T-035: the junction layout draws the lamp on its island (it stood 13.7 m right of the course here)
     place: Parliament Square, Ramsey
     measured: position (map point of the square); cast-iron three-armed lamp on an island in the square (road-car film)
     estimated: exact spot (moved off the racing line if the point falls on it), height 5.5 m
