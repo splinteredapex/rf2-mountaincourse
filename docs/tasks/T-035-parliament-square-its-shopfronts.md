@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris:
 validated_by: Chris's drive through it
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -37,3 +37,4 @@ Chris, 17 Dec: "Parliament square junction and shopfronts need improvement."
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-17: ready. MAP (same extract; plan parliament-square.png): signals on three arms (Lezayre Road about 38,128 m, Bowring Road to the north-west, the square about 38,168 m), each with a signalled crossing. Parliament Street runs east out of the junction, with a zebra about 35 m along it. The square itself is open ground east of the course at 38,160 to 38,180 m, with buildings set back. Queen's Pier Road leaves at about 38,203 m. 16 licensed photos chosen, most from 2023
 - 2026-12-17: ready. Photos: 16, most from 2023 (work/refpack/photos/parliament-square): the Swan, the town hall and library, the shopfronts along Parliament Street with their names, the zebra, Albert Road
+- 2026-12-18: ready. Brief: work/junction_briefs/parliament-square.md (private). Signalled junction on four arms opening onto a square. Biggest differences (SEEN in the films): shopfronts flat white or pastel where the films show the Town Hall, the Central, Kestrel, the hutch and the Trawlerman with windows and signs (objects lane); no lamp island or blue chained bollards, and a yellow barrier line straight across the far side, so it does not read as a square; two signal heads against four or more poles and three signalled crossings; Bowring Road and one-way Parliament Street are plain ribbons without kerbs, signals or markings.

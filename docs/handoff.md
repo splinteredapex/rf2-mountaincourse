@@ -31,7 +31,7 @@ tree remodel, which changes the same triangles; it must pass before any release.
 
 **Night of 17 to 18 Dec:** merged, not yet built into a lap: T-009 Ballacraine, T-015 trees, T-029 and T-039 Mountain views and moor pop-in,
 T-053 (below). At work in their own worktrees: T-042 quick fixes (`quick-fixes`), T-033 then T-034 Quarterbridge and Braddan (`quarterbridge`).
-A read-only session is writing briefs for Parliament Square, Signpost and Governor's into `work/junction_briefs/`. Next: build 0.37.0 once
+Briefs for Parliament Square, Signpost and the Nook with Governor's are in `work/junction_briefs/` (private; summaries in T-035 to T-037). Next: build 0.37.0 once
 quick fixes are in, film check, backup, review. Then T-041, T-052, T-014. **Chris has not said to export:** 0.36.0 stays in ModDev.
 
 **The game never drew our vertex colour on IBL materials (T-053, SEEN 18 Dec):** house colours, field greens, lamp post paint and contact
@@ -54,6 +54,9 @@ the licence allows our use. Text at the end of `docs/enquiry-mapping-2026-12.md`
    film and his 15 Dec decision), or leave the mouths open there? Kept for now.
 
 4. Vertex colour (T-053): 0.37.0 ships it on. If the game then looks too dark or wrong: `AlbedoOverlay`, or `"@Null"` (as 0.36.0)?
+5. **The Nook to Governor's (T-037): the course is drawn on the A18; the real course is the lane beside it** (Old Bemahague Road, 6 to 25 m
+   west, about 290 m; SEEN in both films and on the map). Move the course onto the lane (line and heights change, nothing measured there),
+   or keep the line and draw the A18 alongside? And which road did his car laps drive there? Nothing changed meanwhile.
 
 ## Hazards (read before touching these)
 
