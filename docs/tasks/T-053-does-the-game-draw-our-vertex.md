@@ -4,7 +4,7 @@ title: Does the game draw our vertex colour on IBL materials?
 lane: platform
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch:
@@ -34,3 +34,4 @@ T-029 found that an offline render of 0.36.0 matches Chris's game stills of the 
 
 - 2026-12-18: opened by the coordinator after reviewing T-029
 - 2026-12-18: merged. Answer: NO. In 0.36.0 the game draws vertex colour on none of the 51 IBL scenery materials (SEEN: 17 Dec stills beside renders with and without it at Ramsey 38,268 m, Kirk Michael 23,502 m, Glen Vine 16,854 m, Mountain 49,552 m; report in work/vcol_check_t053/report.md, private). Cause, about 80 % sure: we wrote VERTEXCOLOR "@Null"; the game's shader cache lists modes (AlbedoMultiply, AlbedoOverlay, AoMultiply ...). Fix by the coordinator: pbr.scenery.vertex_colour_mode: AlbedoMultiply (on; "@Null" restores 0.36.0), in 0.37.0. ESTIMATED until seen in the game; expect scenery 10-25 % darker. Options if it fails: AlbedoOverlay; legacy shader for the coloured families (as the moor, T-029); colour baked into textures. docs/pbr-materials.md has the two-minute Material Editor test.
+- 2026-12-18: checked. In lap build 0.37.0 (18 Dec, not exported): tests 457, pre-flight 0, film check 97.3 / 88.4 / 20, reviewed in docs/reviews/review-v0.37.0.md. Not validated: needs Chris's drive.

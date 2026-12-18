@@ -1,0 +1,34 @@
+---
+id: T-057
+title: 'Trees round 2: slim dark columns, Ballacraine approach left'
+lane: edge
+sections: [1A, 2A, 3B, 4D]
+priority: 1
+status: ready
+depends: []
+owner:
+branch:
+needs_chris:
+validated_by: reviewer against the film frames, then Chris's drive
+updated: 2026-12-18
+---
+
+## Objective
+
+Two tree faults the 0.37.0 review found after T-015: slim dark column trees (40,800 L by the Gooseneck, 60,630 R on the start straight, and Braddan's real conifers drawn too narrow), and woodland on the Ballacraine approach (12,150-12,225 L) where both films show a wall and an open field.
+
+## Start from
+
+- `docs/reviews/review-v0.37.0.md` 3.1 and plan items 9, 10; `docs/trees.md`; `data/tree_kinds.csv`; tree form v3 in `pipeline/leafart.py`, `pipeline/trees.py`
+- Broaden and lighten the cypress and conifer crowns; recheck the rows at 40,800 L and 60,630 R against the films
+- Ballacraine approach: 2022 car film 754.2 s
+
+## Acceptance
+
+- [ ] Renders at 2,590, 40,800, 60,630 and 12,190 beside the films
+- [ ] Fill rate no higher than 0.37.0 in the six worst views
+- [ ] Validated by: reviewer against the film frames, then Chris's drive
+
+## Log
+
+- 2026-12-18: opened by the coordinator from the plan of `docs/reviews/review-v0.37.0.md`
