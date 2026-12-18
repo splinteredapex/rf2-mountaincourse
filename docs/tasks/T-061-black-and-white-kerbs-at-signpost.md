@@ -4,10 +4,10 @@ title: Black-and-white kerbs at Signpost and Parliament Square; course stop line
 lane: road
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: kerbs-bw (Opus agent)
+branch: kerbs-bw
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
 updated: 2026-12-18
@@ -33,3 +33,4 @@ has plain kerbs. Also outstanding from T-035: the course's stop line and studs a
 
 - 2026-12-18: opened from the review of 0.38.0
 - 2026-12-18: review-v0.39.0 plan 9. Add the Nook lane's left kerb from 59,590 m (black and white, SEEN 2023) to Signpost and Parliament Square's Swan corner.
+- 2026-12-18: claimed by kerbs-bw (Opus agent)
