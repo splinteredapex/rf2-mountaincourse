@@ -70,6 +70,56 @@ docs/windows-findings.md, 18 Dec (T-037).
   and red board at the split's nose (config/landmarks.yaml, 59,836 L) now stand on the A18 where it rejoins.
 - **Not done**: the roundabout's other arms, the mini roundabout at 60,007 m. No recorded pass is possible on the lane: it and the dip are closed to the public (Chris, 18 Dec 2026).
 
+## The Nook lane, what was left (T-066, 18 Dec)
+
+Three new switches in `config/course.yaml` `scenery`, all on, each needing `nook_lane` too. Film: 2023 onboard
+(`video_2023`) 1,228.6-1,240.8 s, 2022 car film 3,224.4-3,228.6 s, 2025 onboard 1,016.8-1,019.2 s. The 2023 timing here
+runs about 20-25 m early (see the anchor answer below), so every station read from it is ESTIMATED +-10 m.
+
+- **`nook_island`**: the planted island between the lane and the A18 before the roundabout (data/junction_layouts.yaml,
+  `islands`, kind kerbed with a `strip`: the ground between the course's left edge and the A18 from 59,797 to 59,840 m,
+  cut where the strip narrows under 0.9 m). Black-and-white raised kerb, grass top, rhododendrons and shrubs with some
+  fuchsia, a keep-left bollard on its nose. SEEN 2023 1,237.6-1,238.9 s (kerb, planting, bollard). ESTIMATED: the
+  outline (map geometry), planting density and kinds. The surveyed sod bank on the left 59,794-59,829 gives way to it
+  (survey_edge_fix open_grass). Raised black-and-white kerbs along the lane's edges (data/roadside_reference.csv,
+  `kerb_painted`): left 59,613-59,675, right 59,600-59,652, SEEN 2023 1,231.0-1,233.3 s; the flat painted band from
+  the paint survey stays under them. `false` = the plain strip and the flat paint of 0.39.1.
+- **`nook_fences`**: the lane's right side 59,581-59,669 (config/course.yaml `survey_edge_fixes`): a field gate opening
+  at 59,581-59,586 with a steel five-bar gate (junction_layouts furniture `field_gate`), a dark-stained timber board
+  fence 59,586-59,621 (top flag `D`: drawn in the dark timber cladding with a tint, as the `fence` material takes no
+  colour), a low sod bank 59,621-59,639 and post-and-rail 59,639-59,669. SEEN 2023 1,230.8-1,233.3 s. The A18's east
+  side gets a 1.2 m post-and-rail fence 5-110 m along the arm (junction_layouts `fences`), SEEN 2022 car film
+  3,226.6-3,228.0 s. `false` = the brown board fence rows of 0.39.1, no gate, no A18 fence.
+- **`nook_boards`**: the Arai boards on the right of the hairpin approach start at 59,824 (config/dressing.yaml
+  `race_day.mouth_fixes`), SEEN 2023 1,238.3-1,238.6 s. Before that the right side is a low rubble wall with ivy, then
+  the hedge bank (SEEN 1,235.8-1,238.0 s). 0.39.0 lost the row when its hairpin line moved; 0.39.1 brought it back.
+  `false` = the boards from 59,829 as in 0.39.1.
+
+Section build (nook, 58.90-60.30 km; section figures, not the lap): scenery faces 283,894 to 287,702 (+3.8 k), objects
+464 to 465, boards 108 to 112 m, island shrubs 44, painted kerb on the island 65 m, A18 fence 108 m.
+
+**Answers to the four station questions (not applied; the coordinator decides):**
+
+1. The 2023 anchor 1,229.6 s = 59,527 m is about 23 m early (+-8 m). The model's split of the lane from the A18 is at
+   about 59,572 m; the frames show the nose passing at 1,230.1-1,230.2 s, which the alignment puts at 59,548-59,551 m;
+   the 2025 film puts the mouth's yellow panels at 59,553-59,585. Moving the anchor to about 59,550 m keeps the far end
+   (1,240.8 s = 59,847 m) and gives 31.5 m/s from 1,227.6 s, a plausible braking speed. The T-037 mouth_fixes that move
+   the closure rows on 27 m would then double-shift: retune them with the anchor.
+2. The painted-kerb row 59,452-59,500 L (1,228.2 s) lies before the anchor; frames 1,228.4-1,229.2 s show the white
+   kerb along the left below the yellow panels up to the mouth. Moving the anchor carries it on by interpolation, so no
+   separate edit is recommended; if a fix is wanted, end it at the mouth's near corner (about 59,560).
+3. The 2025 red-and-white blocks 59,581-59,613 L and the marshals there (1,017.2-1,018.2 s, low camera, heavy lean) are
+   the mouth's closure kit seen 20-35 m late; 2023 1,230.2-1,231.4 s shows only grass and the start of the kerb there.
+   They are low confidence (not drawn) and race-day life (off), so no build effect; dropping them is tidy, not needed.
+4. The 13 rows of `subaru_2011_speed` in 59,550-59,850 are read only by `config/track.yaml` `ai.pace_reference`, whose
+   zones do not include the Nook, so they change nothing. That car drove the A18 (open roads), not the lane: leave them,
+   and never add a pace zone here.
+
+**Not done**: the roundabout's other arms. Governor's Road east and Glencrutchery Road to the mini roundabout are drawn
+as map ribbons already; the divided Governor's Road entry with its island and the A18's two-lane entry with arrows and
+splitter need the roundabout drawn as a layout of its own (ring and arms), which reaches into the landmark ring and the
+Nook layout: a task of its own.
+
 ## Open
 
 - The whitewashed wall end and pillar at the hairpin nose (film 1242.7 s) are faint in the render.
