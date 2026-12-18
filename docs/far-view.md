@@ -84,6 +84,87 @@ Textures: +192 MB (31 maps at 2048, 16 at 1024, 8 at 512, the sea, the crown str
 5. The sea from the Verandah and the Bungalow: blue, not grey; no hard line at the horizon.
 6. Frame rate at 2,000 m and load time with the extra 192 MB.
 
+## The Mountain (T-029 and T-039, 17-18 Dec 2026)
+
+Chris after 0.36.0: the hills within a mile or so of the Mountain road read as one smooth grey-brown, and shrubs pop in
+over the Mountain. What was found, what changed, and what only the game can show. **Seen** = measured from Chris's
+game stills, a film or Sentinel-2. **Estimated** = a fit or a guess.
+
+### Why the hills were one colour
+
+- **Seen, in the game:** Chris's 0.36.0 stills at 46,284, 48,347, 49,558 and 52,122 m (c029_021, c030_012, c030_025,
+  c031_026): the moor slopes are one flat grey, hue 85-95, saturation 0.05-0.09, no patch at all (e.g. the hill left of
+  the Verandah 108, 114, 102, standard deviation about 4). The 0.19.2 stills (legacy shader, 13 Dec, c026-c029) drew
+  the same slopes olive-brown with visible patches. The 2023 film: 122-130, 120-124, 87-95, hue 50-56, saturation 0.27-0.29.
+- **Cause (strong lead, not proved):** since 0.32.0 the moor ground is on the IBL shader (`vcol_group: true`). Rendering
+  0.36.0 offline without the moor's vertex colour (`tools/render_offline.py --no-vcol`) matches the game's uniform slopes;
+  with it, it does not. So the IBL shader appears to ignore VERTEXCOLOR (the untested question in docs/pbr-materials.md),
+  and its grain albedo repeats every 2 m with a 512 px overlay, so past 100 m it is one colour. The fine regular grid
+  on Snaefell's flank in c030_025 (Bungalow, about 5-6 m apparent pitch) fits that 2 m tile at low mips (estimated).
+- **Likely the same on the lowland fields**: `field_parcels` vertex colour sits on IBL ground too. Not checked here.
+
+### What changed (each switch on; `false` restores 0.36.0)
+
+| Switch | File | What it does |
+| --- | --- | --- |
+| `pbr.scenery.moor_ground_legacy` | `config/materials.yaml` | scrub, moor_grass, moor_verge back on the legacy two-stage shader: the 4096 px moor mosaic over 256 m times vertex colour (seen drawing in 0.19.2). moor_bank and moor_earth stay IBL. Textures: about -17.8 MB (their `_Alb` and `_Ova` maps go) |
+| `moor_measured` | `config/materials.yaml`, `pipeline/moortint.py` | each moor vertex beyond 40 m from the centre line takes Sentinel-2's colour (16 May 2025, 20 m; seen) against the median moor round the Mountain road (sRGB 106, 109, 82), eased in to full at 160 m: heather blocks (Slieau Ouyr, Clagh Ouyr, North Barrule) dark, Snaefell's grass pale, intakes green. The made-up drifts kept at half strength there. Luma spread over the moor p10 0.83, p90 1.07 (estimated knobs: luma_k 0.85, chroma_k 0.7, clip 0.5-1.4) |
+| `moor_measured.film_tone` | same | the moor ground's vertex colour x (1.04, 0.97, 0.95), verge (1.04, 0.94, 0.92): warmer, less green. Estimated from the sheets below |
+| `horizon.far_land.sea_blue` | `config/course.yaml` | sea 50, 96, 146 and at most 0.35 of the horizon colour baked in (was 64, 100, 132 and 0.6). Seen: game sea 121, 160, 181 (sat about 0.2) at 52,122 m against the film's 115-140, 172-178, 213-220 (sat about 0.4) |
+| T-039 `draw_m`, `draw_jitter`, `lod.kinds` | `config/track.yaml` | MoorCover 80 -> 400, MoorMid 140 -> 420, MoorTall 240 -> 460, MoorFringe 200 -> 400; jitter 0.3 -> 0.2; a far level (one card per plant) beyond 60 / 90 / 120 m for the first three |
+
+Haze: `HazeBaseScale` stays 0.8. The film's valley 3-4 km off is well hazed (134, 144, 130), and the grey slopes
+were the shader, not the haze (0.19.2 drew olive slopes under haze 1.2). Hill fog (`mist.draw`) stays off.
+
+### Proof
+
+`python tools/mountain_views.py sheet <film frames> <0.36.0 build> <after build> <out> --before-no-vcol --lap-ref <lap build>`
+writes film | before | after at ten places from Guthrie's (43,066 m) to Creg-ny-Baa (54,900 m); offline renders, **no
+game haze**, 13 mm lens at 2.2 m. The before pane is rendered without the IBL moor's vertex colour, as the game draws it.
+Film frames: `tools/mountain_views.py frames` (not for release; kept under `work/`).
+
+Moor ground in the ten sheets (mean over the slope boxes; offline render grade fitted to the legacy shader):
+
+| | far slope: hue / sat / patchiness | mid slope: hue / sat / patchiness |
+| --- | --- | --- |
+| 2023 film | 50 / 0.27 / 0.088 | 56 / 0.29 / 0.149 |
+| 0.36.0 (render as the game draws it) | 67 / 0.25 / 0.091 | 68 / 0.20 / 0.108 |
+| after (section build, 18 Dec) | 59 / 0.27 / 0.119 | 64 / 0.24 / 0.126 |
+
+The renders sit about 0.1 lighter than the film throughout (render exposure, docs/offline-render.md), so level is
+not judged from them. The render's grade over-saturates the mosaic's warm drifts (orange-yellow patches near the road
+at Windy Corner, saturation 0.5 against the film verge's 0.32); 0.19.2's game stills of the same mosaic show olive-brown,
+not orange. Skyline: the hills named in `work/refpack/mountain_views.csv` (30 m DSM, estimated) stand where the film
+puts them; the far land covers the whole island, so South Barrule and the southern hills close the view from
+Hailwood's, Windy Corner and Kate's.
+
+Pop-in, `python tools/popin_check.py <build> --from 41800 --to 56200` (reads the built `.scn`: nearest switch-in =
+LODOut - the cell's radius, and a 10 m walk along the road):
+
+| | 0.36.0 lap | after (Mountain section) |
+| --- | --- | --- |
+| nearest switch-in, MoorCover / MoorMid / MoorTall / MoorFringe | 56 / 98 / 177 / 140 m | 320 / 339 / 368 / 330 m |
+| walk: nearest switch-in ahead | 48 m | 311 m |
+| walk: moor-plant triangles in view (mean / max) | 13,713 / 19,150 | 18,669 / 25,912 |
+| walk: moor-plant objects in view (mean / max) | 30 / 40 | 84 / 112 |
+| walk: triangles switching per 10 m (p95) | 2,352 | 750 |
+
+Budget: no moor plant lies near the lap's worst view (2,250 m); 0-5 km and 13-14 km carry none. On the Mountain
+(0.36.0 worst 48,750 m: 591,240 triangles, 395 objects) the change adds about 7k triangles and 72 objects at most:
+well inside 1.5 M and 1,200. Textures about -18 MB. 2,317 two-level plant cells.
+
+Still drawn nearer than 300 m: `Tufts` (0.15-0.35 m verge tufts, edge lane, drawn 100 m). Most are under 0.3 m; the
+tallest are at the limit. Left for the edge lane.
+
+### Check in the game
+
+1. 46-55 km: the slopes olive and gold with darker heather blocks (Slieau Ouyr east of the Bungalow, Clagh Ouyr
+   above the Mountain Box), not one grey. If still grey, the legacy shader is not drawing the vertex colour either.
+2. The Bungalow (49,558 m): no fine grid on Snaefell's flank.
+3. The sea from the Verandah, Windy Corner and Kate's: blue, darker than the sky, not grey.
+4. No moor plant switching in nearer than about 300 m; no sudden lines of plants.
+5. fps over the Mountain: 1% low above 150 (T-029) and 130 (T-039) on the test PC.
+
 ## Not done
 
 - The near terrain (road to 1.5 km, `build_track.py`): done 14 Dec, each field parcel tints its vertex colours

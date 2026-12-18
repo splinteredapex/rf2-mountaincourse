@@ -477,6 +477,9 @@ def main():
     ap.add_argument("--only", default="", help="--draw game: draw only objects whose name starts with one of these prefixes")
     ap.add_argument("--mist", action="store_true", help="--draw game: draw the mist shells too (EEVEE draws them as dark "
                     "smudges, not the game's haze; off by default)")
+    ap.add_argument("--no-vcol", default="", help="draw these comma-separated IBL materials without their vertex colour "
+                    "(as the game would if its IBL shader ignored VERTEXCOLOR; T-029, 17 Dec: the Mountain's moor patches are "
+                    "missing in the 0.36.0 captures); 'all' = every IBL scenery material")
     ap.add_argument("--keep-tmp", action="store_true", help="keep the temp folder (cut.obj, spec.json) after Blender exits; "
                     "by default it is deleted (each is about 90-260 MB; 2,600 of them filled the disk on 14 Dec 2026)")
     a = ap.parse_args()
@@ -516,6 +519,10 @@ def main():
     print("textures from " + ", ".join(str(d) for d in tdirs) + "; material JSONs from "
           + (", ".join(str(d) for d in mdirs) or "nowhere"), flush=True)
     mats_spec = {m: pbr_scenery(build, m, pbr_road(build, m, man.get(m), mdirs, tdirs), mdirs) for m in mats}
+    nv = {x for x in a.no_vcol.split(",") if x}
+    for m_, e_ in mats_spec.items():
+        if nv and e_ and e_.get("pbr_std") and ("all" in nv or m_ in nv):
+            e_["pbr_std"] = {**e_["pbr_std"], "vcol": False}
     june = a.sky == "june"
     spec = {"textures": str((build / "textures").resolve()), "materials": mats_spec,
             "tex_fallback": [str(d.resolve()) for d in tdirs if d.resolve() != (build / "textures").resolve()],

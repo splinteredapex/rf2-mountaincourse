@@ -292,11 +292,19 @@ performance:
     # moor fills in sparse-first, the nearest plant of a cell switching in 62-214 m ahead (median 110 m; section build
     # 44-52 km, out/popin). ESTIMATED; to check in the car at 45-51 km.
     # 0.19.2: MoorCover 40, size_kinds enabled: false, draw_jitter and chunk_grid MoorFringe removed, MoorFringe 100.
-    MoorCover: 80                  # sqrt(h x 2r) under 0.6 m: heather, bilberry, small tussocks
-    MoorMid: 140                   # 0.6-0.85 m: tussocks, rush, bracken
-    MoorTall: 240                  # from 0.85 m: gorse, big bracken; and moor_cover.v2.size_kinds.keep_far of the rest
-    MoorFringe: 200                # long grass 0-2.5 m from the Mountain road's edge (scenery._moor_fringe): Full only, no shadow;
+    # T-039 (Chris, 17 Dec, after 0.36.0: "too much popping in of shrubs over the mountain"; the 0.19.2 fix was not
+    # enough). The game draws a cell while the eye is within its LODOut (draw_m x its jitter factor + the cell's radius)
+    # of the cell's centre, so its nearest plant switches in at draw_m x (1 - draw_jitter) at the least. Acceptance: no
+    # plant taller than 0.3 m appears nearer than 300 m on an open slope, so draw_m x 0.8 >= 300 for every moor kind
+    # (tools/popin_check.py checks the built .scn). Beyond the switch (performance.lod.kinds below) each plant is one
+    # card facing the oncoming rider (the far level _moor_cover_v2 already builds), about a quarter of its triangles.
+    # ESTIMATED: the switch distances. Back to 0.36.0: 80 / 140 / 240 / 200, draw_jitter 0.3, the lod.kinds lines out.
+    MoorCover: 400                 # sqrt(h x 2r) under 0.6 m: heather, bilberry, small tussocks (0.36.0: 80)
+    MoorMid: 420                   # 0.6-0.85 m: tussocks, rush, bracken (0.36.0: 140)
+    MoorTall: 460                  # from 0.85 m: gorse, big bracken; and moor_cover.v2.size_kinds.keep_far of the rest (0.36.0: 240)
+    MoorFringe: 400                # long grass 0-2.5 m from the Mountain road's edge (scenery._moor_fringe): Full only, no shadow;
                                    # 0.19.2: 100 m on whole 250 m chunks (the fringe ahead stopped dead ~100 m out); now 30 m pieces in 90 m cells
+                                   # (0.36.0: 200; T-039: 400, one level: ribbons have no far card)
     Rail: 600
     RaceDay: 700
     Hedges: 900
@@ -317,7 +325,7 @@ performance:
     Mist: 14000                    # hill fog on the tops (pipeline/horizon.py)
   # Per-object draw distance scatter (rf2_files.DRAW_JITTER): each object of the kind is drawn to draw_m x (1 +- share), fixed
   # by its name, so the cells of a kind never switch in along one line. {} = every object at its kind's draw_m.
-  draw_jitter: {MoorCover: 0.3, MoorMid: 0.3, MoorTall: 0.3, MoorFringe: 0.3}
+  draw_jitter: {MoorCover: 0.2, MoorMid: 0.2, MoorTall: 0.2, MoorFringe: 0.2}   # T-039: 0.3 in 0.36.0 (at 400 m a +-20 % scatter still hides any line)
   # Item 2a-2 (capability audit, 13 Dec): detail parts drawn less far than the rest of their kind (rf2_files.draw_limit).
   # Rule: about 1.5 px at 1,886 px per radian (2560 px over the 77.75 degree FOV) and the part's contrast: a 0.4 m trunk
   # under a crown is 1.3 px at 600 m; a dark 1.2 m window at 1 km is 2.3 px (estimated, to check in the game: crowns
@@ -343,6 +351,11 @@ performance:
       NearTufts: {switch_m: 20}    # LOD0 every hedgerow tuft (2 crossed cards) to 20 m + the cell's radius; LOD1 the tallest 30 %, one card
       # MoorCover: {switch_m: 60}  # v16w: LOD0 crossed cards, LOD1 one card facing the rider. Off from v16x: drawn to ~80 m
       #                            # only, a far card level is not worth a second GMT for each of ~700 cells (uncomment to restore)
+      # T-039 (17 Dec): on again, now the moor is drawn to 400-460 m (draw_m above): crossed cards to the switch (+ the
+      # cell's radius), one card each beyond. ESTIMATED switches. Take these three lines out = one level, as 0.36.0.
+      MoorCover: {switch_m: 60}
+      MoorMid: {switch_m: 90}
+      MoorTall: {switch_m: 120}
 
 collision:
   # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the
