@@ -256,6 +256,75 @@ red. Not changed: a seasonal question for the moor_measured lane.
 - Field walls up the slopes and fences beyond 40 m: edge lane or a later far round.
 - North Barrule's colour (above); `moor_bank`'s orange drifts (edge lane).
 
+## The course's ground beyond 13 km (T-059, 18 Dec 2026)
+
+**Problem (SEEN, `draw_budget.csv` of 0.37.0 and 0.38.0).** Ground instances (Terrain, road, side roads, verges, rivers)
+are written to the `.scn` with no `LODIn`/`LODOut`, so with T-052's 40 km clip the game draws the course's own ground
+13-40 km away: Terrain +185k triangles, objects 874 -> 1,042 at Quarterbridge (2,000 m, over budget), +207k at Ramsey.
+The island mesh (`Horizon_*`) has a hole under the near terrain (`horizon.py` `keep`), so the ground could not simply stop.
+
+**Change** (`config/track.yaml` `far_view.ground_handover`, on; `enabled: false` restores 0.38.0's `.scn` and objects
+byte for byte, after re-running `horizon.py`):
+
+- `horizon.py`: `HorizonFill_*`, the island cells in that hole that touch land (`fill_mask`: with `keep` it covers every
+  land cell, never both). Same 150 m grid nodes, the same sink (6 m) and the same far-land map as the `Horizon_*` piece of
+  that 4.2 km tile, so the seam with the island mesh is shared vertices. One piece per map tile (objects are the rigs'
+  limit): 20 pieces, 6,118 cells, 12,236 triangles; no new texture (every tile already had a map; the far-land PNGs are
+  byte-identical). The rest of `scenery_horizon.obj` is unchanged.
+- `rf2_files.py`: every ground piece gets `LODIn=(0.0) LODOut=(at_m + radius)`, at_m 13,000 (`road: true`: road, side
+  roads, pit lane, verges and rivers too; they go with the Terrain they sit in, ESTIMATED to leave the road corridor open). Each
+  fill piece gets `LODIn = at_m - overlap_m (50) - its radius` and the Horizon's `LODOut`. LOD distances are to the
+  object's centre: a ground piece goes only when all of it is beyond at_m, and the fill under any point beyond at_m is
+  already drawn, so there is no gap; the double layer (fill sunk 6 m under the ground) runs from about 8 to 15 km.
+  `tests/test_ground_handover.py` checks this over random pieces and cameras.
+- `draw_budget`: ground counted to its own `LODOut` (else the clip), the fill from its `LODIn`. The budget's old rule
+  that road and verges are hidden by the land beyond 4 km is kept for the totals (comparable with every earlier build),
+  and what the scene file draws of them beyond 4 km is now written on a line of its own (below).
+
+**Budget** (Full detail; `work/far_ground_t059/budget_table.txt` has every 5 km and level):
+
+| | 0.37.0 | 0.38.0 (switch off) | 0.38.0 + hand-over |
+| --- | --- | --- | --- |
+| 2,000 m (worst of the lap) | 1,315,154 / 874 | 1,517,366 / 1,042 | 1,339,126 / 916 |
+| 38,750 m (worst 35-40 km) | 1,080,912 / 681 | 1,309,245 / 866 | 1,110,463 / 726 |
+| Lap worst Low / Medium / High | 1,131k / 1,235k / 1,258k | 1,324k / 1,428k / 1,457k | 1,154k / 1,258k / 1,281k |
+| Road and verges drawn beyond 4 km, not in the totals (2,000 m) | | 1,139,146 / 755 | 534,595 / 350 |
+
+Terrain is back to 0.37.0's (453,372 against 453,196 at 2,000 m). What remains over 0.37.0 is T-052's own reach (Horizon
+14 -> 41 km: +12k triangles and +20 objects at 2,000 m; +20k and +27 at 38,750 m), the fill (6,592 / 9 there; at most
+7,902 triangles and 13 pieces in any view, near 40.4 km), and 0.38.0's other content (side roads, coasts, masts).
+So triangles are within 30k of 0.37.0 at both places; **objects are not** (+42 and +45): the fill is a third of that.
+
+**Seen from the car: never (ESTIMATED).** Line of sight over the 30 m height model from the eye (1.2 m) at every 250 m
+of the lap to the course's ground (150 m grid, 2 m above it): no ground beyond 12.2 km is in sight anywhere (the farthest
+are the Verandah's slopes from Quarterbridge, 12.0-12.2 km, and Ballacraine from Glencrutchery Road, 11.5-11.8 km).
+Offline renders, `--draw game` (`work/far_ground_t059/renders/`, before | after | difference): Windy Corner, Creg-ny-Baa,
+Bray Hill, Quarterbridge towards the Verandah, Ramsey: **identical** (no pixel differs by more than 5 of 765). A test view
+600 m above Quarterbridge: the fill takes over the Mountain ridge 13 km and more away, the same shape, no sea through it;
+with the fill hidden (`--hide HorizonFill`) sky and sea show there, so the fill is needed. Its colour there is the
+far-land map's, a little yellower than the measured moor tint of the near terrain: a step only an aerial view shows.
+
+**The draw distance of ground in the game: an open question.** `windows/export_gmt.py` gives a GMT without a `LODOut`
+on its `.scn` line the exporter's 0-3,000 m (docs/performance.md, "In the game ground instances carry no LODOut"). Which
+one the game uses for ground (the GMT's 3 km, or no limit as `draw_budget` assumed) has never been measured. If it is the
+GMT's, ground beyond about 3 km was never drawn in any build, and this change (which writes 13 km into both the `.scn`
+and, at export, the GMT) draws more ground than 0.36.0 did, not less. Nothing in the docs or Chris's stills settles it.
+
+**Collision (SEEN in the `.scn`).** Every Terrain instance is `CollTarget=False HATTarget=False`, so its LODOut cannot
+touch collision. The road, side roads, pit lane, verges and rivers are `CollTarget=True HATTarget=True`: their LODOut is
+new. Collidable solids with a LODOut (69 in 0.36.0, which Chris drove: bridges, poles, walls) are SEEN in its `.scn`, but never a HAT surface. The
+car is never on ground 13 km from the camera; whether the game also measures LOD from the camera for the physics of AI
+cars far away is ESTIMATED not to matter (collision is built at load). `road: false` keeps the LODOut off them.
+
+### Check in the game
+
+1. Load and drive a lap with AI cars: none falls through or jumps where the road is 13 km or more from your camera
+   (watch the AI from the TV cameras or a replay while far away). If any does: `road: false`.
+2. fps at Quarterbridge (2,000 m) and Ramsey (38,750 m) against 0.37.0 and 0.38.0.
+3. From Quarterbridge and Glencrutchery Road look towards the Mountain and Ballacraine: no blue strip, no step in colour.
+4. Answers the open question above: from Creg-ny-Baa or Kate's, is the ground of Douglas 4-6 km away drawn in 0.36.0 or
+   0.37.0 (not 0.38.0)? A blue strip where the town should be would mean the GMT's 3 km applies to ground.
+
 ## Not done
 
 - The near terrain (road to 1.5 km, `build_track.py`): done 14 Dec, each field parcel tints its vertex colours

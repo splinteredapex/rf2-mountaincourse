@@ -10,6 +10,8 @@ the near terrain (to far_terrain.max_distance_m) were all there was. This adds, 
                   (woodland, fields, moorland above the hill line, towns), sunk under the near terrain
                   where they overlap
   Sea             the sea, one sheet at sea level under everything, out past the far clip plane
+  HorizonFill_*   (T-059, track.yaml far_view.ground_handover) the island cells under the near terrain, one piece per
+                  far-land map tile, sunk as Horizon_*: drawn only from about 13 km, where the course's own ground stops
   FarWoods_*      woodland as it stands in the canopy-height data: one draped canopy surface with sides,
                   from where the single trees stop (scenery woods_reach_m) out to far_woods_m
   FarHedges_*     field boundaries: every hedge and tree line the canopy-height data shows (1.5-5 m tall,
@@ -407,6 +409,13 @@ def near_cover(cfg, c, cl_all, e, n, D):
     return cover
 
 
+def fill_mask(land, keep, corners):
+    """T-059: the cells of the island grid under the near terrain (the hole `keep` leaves) that touch land: drawn only
+    beyond far_view.ground_handover.at_m, where the course's own ground is no longer drawn. Together with keep it covers
+    every cell with a land corner, so beyond the hand-over the sea sheet never shows through the course's strip."""
+    return np.any([land[p] for p in corners], axis=0) & ~keep
+
+
 def main(section="lap", config=None):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from project import read
@@ -436,6 +445,9 @@ def main(section="lap", config=None):
     ground = lambda e, n: dem.at(np.asarray(e), np.asarray(n))      # noqa: E731
     sco = {**sc.DEFAULTS, **(cfg.get("scenery") or {})} if hasattr(sc, "DEFAULTS") else (cfg.get("scenery") or {})
     near_m = float(cfg["far_terrain"].get("max_distance_m", 1500.0))
+    import rf2_files                               # T-059: track.yaml far_view.ground_handover (None = off, as 0.38.0)
+    tpath = root / "config/track.yaml"
+    handover = rf2_files.ground_handover(yaml.safe_load(tpath.read_text()) if tpath.exists() else {})
     out = Out()
     stats = {}
     import farland
@@ -520,15 +532,37 @@ def main(section="lap", config=None):
         assert T % h == 0, f"horizon.far_land.tile_m {T} must be a multiple of horizon.cell_m {h}"
         ti, tj = np.floor(ce / T).astype(int), np.floor(cn / T).astype(int)
         keys = sorted(set(zip(ti[keep].tolist(), tj[keep].tolist())))
-        sizes, fstats = farland.tiles(fl, keys, T, dist, out_dir / "farland", sea=(cx - half, cy - half, 2 * half),
+        # T-059 (18 Dec 2026): the fill of the hole the near terrain leaves (track.yaml far_view.ground_handover). The
+        # course's own ground is drawn only to at_m in the game; beyond, these coarse far-land cells take its place.
+        fill = fill_mask(land, keep, corners) if handover else None
+        fill_keys = sorted(set(zip(ti[fill].tolist(), tj[fill].tolist()))) if fill is not None else []
+        map_keys = sorted(set(keys) | set(fill_keys))
+        sizes, fstats = farland.tiles(fl, map_keys, T, dist, out_dir / "farland", sea=(cx - half, cy - half, 2 * half),
                                       haze_dist=haze_dist)
         stats.update(fstats)
-        for a, b in keys:
-            n_h += 1
+
+        def tile_uv(a, b):
             px = sizes[f"far_land_{a}_{b}"]
             # metres from the tile's south-west corner, drawn in by half a texel so the map's edge never wraps
-            uvt = (0.5 + (np.c_[GX.ravel(), GY.ravel()] - [a * T, b * T]) / T * (px - 1)) / px * T
-            out.add(f"Horizon_{n_h:03d}", f"far_land_{a}_{b}", V, uvt, quads[keep & (ti == a) & (tj == b)], shift=False)
+            return (0.5 + (np.c_[GX.ravel(), GY.ravel()] - [a * T, b * T]) / T * (px - 1)) / px * T
+        for a, b in keys:
+            n_h += 1
+            out.add(f"Horizon_{n_h:03d}", f"far_land_{a}_{b}", V, tile_uv(a, b), quads[keep & (ti == a) & (tj == b)], shift=False)
+        if fill is not None:
+            sub = max(1, int(round(T / float(handover["fill_tile_m"]))))      # pieces per far-land tile, each way (1: the tile)
+            si = np.clip(np.floor((ce - ti * T) / (T / sub)).astype(int), 0, sub - 1)
+            sj = np.clip(np.floor((cn - tj * T) / (T / sub)).astype(int), 0, sub - 1)
+            n_f = 0
+            for a, b in fill_keys:
+                uvt = tile_uv(a, b)
+                for u in range(sub):
+                    for w in range(sub):
+                        sel = fill & (ti == a) & (tj == b) & (si == u) & (sj == w)
+                        if sel.any():
+                            n_f += 1
+                            out.add(f"HorizonFill_{n_f:03d}", f"far_land_{a}_{b}", V, uvt, quads[sel], shift=False)
+            stats.update(fill_cells=int(fill.sum()), fill_objects=n_f, fill_triangles=int(2 * fill.sum()),
+                         fill_only_map_tiles=len(set(fill_keys) - set(keys)))
     else:
         ti, tj = np.floor(ce / c["tile_m"]).astype(int), np.floor(cn / c["tile_m"]).astype(int)
         for a, b in sorted(set(zip(ti[keep], tj[keep]))):
