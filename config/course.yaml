@@ -756,6 +756,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # union_mills_bridge_runs (15 Dec): the Union Mills bridge's left parapet only where the 2023 film shows it (4,141-4,165),
   #   not along the map's 63 m, so the ivy-covered wall before it shows (config/landmarks.yaml). false = as staging-0.35.
   union_mills_bridge_runs: true
+  # braddan_bridge_right_run (T-087, 18 Dec; Chris: "Wall sticking out at jubilee oak"): Braddan Bridge's right parapet
+  #   starts at 2,671, where the 2023 film has it, not at 2,641 across the Braddan Road junction's tarmac
+  #   (config/landmarks.yaml). false = as 0.39.1.
+  braddan_bridge_right_run: true
   # ballaugh_terrace_wall: the white terrace after the bridge (27,540-27,598 L) behind a low white wall with capped
   #   piers and black iron railings, its path gates (566.5 s); was a 1.2 m buff rendered wall (front_garden_walls run)
   ballaugh_terrace_wall: true
@@ -2350,7 +2354,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # kerbs_clear_of_course (T-080, 18 Dec; Chris's drive of 0.39.1: "bump on exit of parliament square"): a layout's kerbs,
   # footways and verges stop 0.05 m short of the course's edge. MEASURED in the 0.39.1 lap: a footway corner stood 8 cm
   # above the road 1.7 m inside the left edge at 38,180 m, and the same at 2,645 R, 59,566 L and 59,823 L. false = as 0.39.1.
-  junction_layouts: {enabled: true, file: data/junction_layouts.yaml, furniture: true, bollard_runs: true, kerbs_clear_of_course: true}
+  # barriers_on_pads (T-082, 18 Dec; Chris's drive of 0.39.1: "Barriers are sunk into ground at ballacraine junction"): a
+  # race barrier, crowd barrier or sign post on a layout's tarmac takes its foot from the tarmac, not from the ground
+  # model under it (which lies 0.28 m below the pad so the terrain never shows through). MEASURED in the 0.39.1 lap: the
+  # yellow barriers at 12,246-12,277 stood 0.11-0.40 m into the pad (median 0.29 m). false = as 0.39.1.
+  junction_layouts: {enabled: true, file: data/junction_layouts.yaml, furniture: true, bollard_runs: true, kerbs_clear_of_course: true,
+                     barriers_on_pads: true}
   # junction_signs (T-036): the junction signs placed by hand in data/signs_manual.csv for the layouts (switch column
   # junction_signs: Signpost's blue mini-roundabout disc, diagram 611.1). false = those rows not drawn.
   junction_signs: true

@@ -1319,6 +1319,24 @@ class Layouts:
                 out.append(np.c_[p, j.z(p[:, 0], p[:, 1])])
         return np.concatenate(out) if out else np.zeros((0, 3))
 
+    def stand(self, e, n, z):
+        """Heights z with the pads' own surface where (e, n) stands on a junction's tarmac (T-082). The ground model
+        under a pad lies level.sink_m (0.25 m, + 0.03) below it, so the terrain never shows through the pad; anything
+        that took its foot from the ground model there stood that far into the tarmac (Chris, drive of 0.39.1:
+        "Barriers are sunk into ground at ballacraine junction"; MEASURED in 0.39.1: the yellow barriers' feet 0.11 to
+        0.40 m below the pad, median 0.29 m)."""
+        e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
+        z = np.array(np.atleast_1d(z), float)
+        for j in self.js:
+            x0, y0, x1, y1 = j.pad.bounds
+            c = np.flatnonzero((e >= x0) & (e <= x1) & (n >= y0) & (n <= y1))
+            if not len(c):
+                continue
+            c = c[j.covers(e[c], n[c])]
+            if len(c):
+                z[c] = np.maximum(z[c], j.z(e[c], n[c]))
+        return z
+
     def covers(self, e, n, margin=0.0):
         e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
         hit = np.zeros(len(e), bool)
