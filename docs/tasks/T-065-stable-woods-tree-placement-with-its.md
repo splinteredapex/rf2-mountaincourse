@@ -9,7 +9,7 @@ depends: []
 owner:
 branch:
 needs_chris:
-validated_by: two lap builds with an unrelated change between them: same trees
+validated_by: two lap builds with an unrelated change between them place the same trees
 updated: 2026-12-18
 ---
 
