@@ -4,10 +4,10 @@ title: Race boards and barriers at the junction mouths, against the 2023 film
 lane: edge
 sections: [1A, 2A, 3B]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: boards and trees agent
+branch: boards-trees
 needs_chris: 'card 3 - keep the race barriers across junction mouths as the film has them, or open the mouths?'
 validated_by: Chris's drive
 updated: 2026-12-18
@@ -33,3 +33,4 @@ The review of 0.37.0: from the driver's eye, race boards and barriers still cove
 ## Log
 
 - 2026-12-18: opened by the coordinator from the plan of `docs/reviews/review-v0.37.0.md`
+- 2026-12-18: claimed by boards and trees agent
