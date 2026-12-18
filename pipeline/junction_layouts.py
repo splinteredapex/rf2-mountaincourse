@@ -276,6 +276,18 @@ class Junction:
         cut = [i_["poly"] for i_ in self.islands if i_["kind"] == "kerbed" and i_["stands"]]
         if cut:
             pad = pad.difference(unary_union(cut))
+        if pad.is_empty or not np.all(np.isfinite(pad.bounds)):
+            # the build used to die later in _pad with "arange: cannot compute length" and no name (0.39.0, 18 Dec 2026)
+            r0, r1 = max(self.ic - nr, 0), min(self.ic + nr, len(course.pe) - 1)
+            hh = course.half[r0:r1 + 1]
+            raise ValueError(
+                f"junction layout '{self.name}': nothing of it lies outside the course (empty pad). Centre row {self.ic} "
+                f"of {len(course.pe)}, strip rows {r0}-{r1}, course strip {self.course_poly.area:.0f} m2 "
+                f"(valid {self.course_poly.is_valid}, empty {self.course_poly.is_empty}), half width "
+                f"{np.nanmin(hh):.2f}-{np.nanmax(hh):.2f} m (not finite: {int((~np.isfinite(hh)).sum())}), line not finite: "
+                f"{int((~np.isfinite(course.pe[r0:r1 + 1])).sum())}; parts m2: "
+                + ", ".join(f"{k} {a.poly.area:.0f}" for k, a in self.arms.items())
+                + "; " + ", ".join(f"{n_} {g.area:.0f}" for n_, g in self.areas))
         self.pad = pad
         shapely.prepare(self.pad)
         self.zone = self.pad.buffer(self.lv["shoulder_m"] + self.lv["fade_m"])
