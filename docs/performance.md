@@ -202,9 +202,13 @@ Every piece has its own switch; set it off and rebuild (or re-run the step named
 
 The draw budget keeps counting merged verges as verges (4 km, as before), from the `# ground_merge` line in the OBJ.
 In the game ground instances carry no `LODOut` in the `.scn`; the GMT's own range (0-3,000 m, the exporter's default)
-applies, merged or not: SEEN 18 Dec 2026 (T-059, docs/far-view.md "The course's ground beyond 13 km": three 0.36.0 stills
-from the Mountain show the sea sheet where ground more than 3 km away should be). The ground is drawn while its centre is
-within 3,000 m, so `draw_budget.csv` overstates ground in every build up to 0.38.0 (Terrain counted to the clip).
+applies, merged or not: SEEN 18 Dec 2026 (T-059, docs/far-view.md "The course's ground beyond 3 km": three 0.36.0 stills
+from the Mountain show the sea sheet where ground more than 3 km away should be). From T-059 `draw_budget` counts ground,
+road and verges as the game draws them: whole while their centre is within 3,000 m (`rf2_files.py` `GMT_DEFAULT_M`) and
+in front. The old rule (Terrain to the far clip, road and verges to 4 km), which overstated ground in every build up to
+0.38.0, stays in `draw_budget.csv` as the `old_rule_*` columns and lines, and the build log prints both worst views.
+Recomputed with the game's rule: 0.37.0 Full 983,273 triangles / 680 objects, 0.38.0 995,742 / 710 (both at 2,000 m;
+the old rule printed 1,315,154 / 874 and 1,517,366 / 1,042).
 
 ### Fog and haze A/B (item 6)
 

@@ -290,14 +290,18 @@ def scan(folder: Path):
 
 
 # How far each kind of object is drawn, in metres from the car to the nearest part of the object
-# (the .scn LODOut is this plus the object's radius). Ground has no LODOut (drawn to the far clip), or with
-# track.yaml far_view.ground_handover the hand-over distance (T-059). `performance.draw_m`
+# (the .scn LODOut is this plus the object's radius). Ground has no LODOut: the game draws it while its centre is
+# within GMT_DEFAULT_M (below). `performance.draw_m`
 # in config/track.yaml overrides any of these.
 DRAW_M = {"RoadPaint": 350, "RoadAge": 250, "Furniture": 400, "Signs": 300, "Shrubs": 450, "TreesNear": 350, "Rail": 600, "RaceDay": 700,
           "Water": 1200, "Hedges": 900, "Walls": 1000, "SideRoads": 1000, "Markings": 350, "Roofs": 2000,
           "Buildings": 2000, "Bridges": 2000, "Trees": 2200,
           "TreeShadow": 500, "TreeDapple": 500}
 DRAW_DEFAULT_M = 1500
+# The draw range windows/export_gmt.py gives a GMT whose .scn MeshFile line has no LODOut (every ground, road and verge
+# piece): 0-3,000 m from the object's centre. The game honours it: SEEN 18 Dec 2026 in three of Chris's 0.36.0 stills from
+# the Mountain, which show the sea sheet where course ground more than 3 km away should be (T-059, docs/far-view.md).
+GMT_DEFAULT_M = 3000.0
 
 
 # Track detail setting (game menu: Low / Medium / High / Full) at which each kind first appears.
@@ -381,51 +385,6 @@ def far_view(track: dict) -> tuple[float, float | None]:
     return clip, float(fv.get("horizon_draw_m", clip + 1000.0))
 
 
-def ground_handover(track: dict) -> dict | None:
-    """config/track.yaml far_view.ground_handover -> {at_m, road, overlap_m, fill_tile_m}, or None when it is off or
-    far_view is off. T-059 (18 Dec 2026): with the far clip at 40 km (T-052) the course's own ground, written with no
-    draw distance, was drawn 13 to 40 km away too (+185k triangles, +160 objects at Quarterbridge). On: the ground
-    pieces get LODOut = at_m + their radius (road and verges too when `road`), and beyond that the hole the far land
-    leaves under them is filled by coarse far-land cells (horizon.py HorizonFill_*, LODIn = at_m - overlap_m - their
-    radius)."""
-    fv = track.get("far_view") or {}
-    gh = fv.get("ground_handover") or {}
-    if not fv.get("enabled", False) or not gh.get("enabled", False):
-        return None
-    return {"at_m": float(gh.get("at_m", 13000.0)), "road": bool(gh.get("road", True)),
-            "overlap_m": float(gh.get("overlap_m", 50.0)), "fill_tile_m": float(gh.get("fill_tile_m", 4200.0))}
-
-
-def ground_lod_out(r, handover) -> float | None:
-    """The nearest-part draw limit written for a ground instance (its LODOut minus its radius), or None for no LODOut
-    (drawn to the far clip plane by the scene file). Collidable ground only when handover['road']."""
-    if not handover:
-        return None
-    if r.get("collide") and not handover["road"]:
-        return None
-    return handover["at_m"]
-
-
-def ground_instance(r, handover) -> str:
-    """The .scn instance of a ground piece: no draw distance (as up to 0.38.0), or LODOut = the hand-over + its
-    radius, noted in r['_ground_lim'] for draw_budget."""
-    n = r["name"]
-    head = f"Instance={n}\n{{\n  MeshFile={n}.gmt CollTarget={r['collide']} HATTarget={r['drivable']}"
-    g_ = ground_lod_out(r, handover)
-    if g_ is None:
-        r.pop("_ground_lim", None)
-        return head + "\n}\n"
-    r["_ground_lim"] = g_
-    return head + f" LODIn=(0.0) LODOut=({g_ + float(r['radius_m']):.1f})\n}}\n"
-
-
-def fill_lod_in(r, handover) -> float:
-    """LODIn of a HorizonFill piece: at_m - overlap_m - its radius. A ground piece goes once its centre is beyond
-    at_m + its radius, i.e. only where all of it is beyond at_m; the fill piece under any point beyond at_m has its
-    centre beyond at_m - its radius, so it is already drawn there (LOD distances are to the object's centre)."""
-    return max(0.0, handover["at_m"] - handover["overlap_m"] - float(r["radius_m"]))
-
-
 def draw_limit(r, draw_m: dict, default_m: float, draw_m_material: dict | None = None) -> float:
     """Draw distance of one object: performance.draw_m_material[kind][material] where set (item 2a-2: detail parts such
     as bark, doors and windows go before the rest of their kind), else performance.draw_m[kind]; times the object's
@@ -444,10 +403,10 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
     180 degrees wide (three screens): triangles and objects (one draw call each, more with shadows)
     whose nearest part is in range and not behind the car. Worst point of each 5 km, by kind, at
     Full detail, plus the worst point of the lap at each detail setting.
-    Ground follows the scene file (T-059): each piece to its own LODOut (r['_ground_lim'], set by main) or else the far
-    clip; road and verges are still counted only to 4 km (the land hides them beyond: an assumption, the game culls by
-    view only), and what the scene file draws of them beyond 4 km is reported on a line of its own. Pieces with a LODIn
-    (r['_lod_in'], HorizonFill) are counted only beyond it."""
+    Ground (no LODOut in the .scn) is counted as the game draws it (T-059, SEEN 18 Dec 2026): the whole piece while its
+    centre is within GMT_DEFAULT_M. The rule up to 0.38.0 (Terrain to the far clip, road and verges to 4 km, merged
+    verges apart) is kept as the "old rule" columns and lines, for comparison with those builds; lod_stats['old_rule']
+    gets its summary."""
     import numpy as np
     with (out / "centreline.csv").open() as f:
         cl = np.array([(float(r["station_m"]), float(r["x_east"]), float(r["y_north"]), float(r["heading_deg"]))
@@ -461,9 +420,9 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
     kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in skip})
     tri = np.zeros((len(pts), len(kinds)))
     obj = np.zeros((len(pts), len(kinds)))
+    tri_o = np.zeros((len(pts), len(kinds)))      # the old rule (to 0.38.0)
+    obj_o = np.zeros((len(pts), len(kinds)))
     l0_tri, l1_tri = np.zeros(len(pts)), np.zeros(len(pts))
-    hidden = np.zeros(len(pts))             # road and verge triangles the scene file draws beyond 4 km (not in the totals)
-    hidden_o = np.zeros(len(pts))           # ... and objects (pieces whose counted part is all within 4 km not included)
     n_pairs = 0
     for r in rows:
         if r["kind"] in skip:
@@ -476,54 +435,58 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
             front = de * te + dn * tn > -r["radius_m"]
             l0, l1 = front & (d <= sw), front & (d > sw) & (d <= out_)
             kd = r["name"].split("_")[0]
-            tri[:, kinds.index(kd)] += r["triangles"] * l0 + t1 * l1
-            obj[l0 | l1, kinds.index(kd)] += 1
+            for t_, o_ in ((tri, obj), (tri_o, obj_o)):
+                t_[:, kinds.index(kd)] += r["triangles"] * l0 + t1 * l1
+                o_[l0 | l1, kinds.index(kd)] += 1
             l0_tri += r["triangles"] * l0
             l1_tri += t1 * l1
             n_pairs += 1
             continue
         kd = r["name"].split("_")[0]
-        ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # to their LODOut, else the far clip
-        g_lim = r.get("_ground_lim") or far_clip_m
-        lim = g_lim if ground else draw_limit(r, draw_m, default_m, draw_m_material)
+        ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # no LODOut: the GMT's own range
+        lim = far_clip_m if ground else draw_limit(r, draw_m, default_m, draw_m_material)
         if ground and kd != "Terrain":
-            lim = min(4000.0, g_lim)                      # beyond this the road and verges are hidden by the land
+            lim = 4000.0                                  # old rule: beyond this the road and verges are hidden by the land
 
         def in_view(p_, lim_):
             de, dn = p_["east"] - pts[:, 1], p_["north"] - pts[:, 2]
             return (np.hypot(de, dn) - p_["radius_m"] <= lim_) & (de * te + dn * tn > -p_["radius_m"])
+        k_ = kinds.index(kd)
+        if ground:              # as the game draws it: the whole piece while its centre is within GMT_DEFAULT_M
+            de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
+            g_seen = (np.hypot(de, dn) <= GMT_DEFAULT_M) & (de * te + dn * tn > -r["radius_m"])
+            tri[g_seen, k_] += r["triangles"]
+            obj[g_seen, k_] += 1
         vg = r.get("_verge")
-        if vg:                  # merged ground piece: the verge part counted as verge (4 km), one object for both parts
+        if vg:                  # old rule, merged ground piece: the verge part counted as verge (4 km), one object for both
             t_seen = in_view(r, lim) if r["triangles"] > vg["triangles"] else np.zeros(len(pts), bool)
-            v_seen = in_view(vg, min(4000.0, g_lim))
-            tri[t_seen, kinds.index(kd)] += r["triangles"] - vg["triangles"]
-            tri[v_seen, kinds.index(kd)] += vg["triangles"]
-            obj[t_seen | v_seen, kinds.index(kd)] += 1
-            h_ = in_view(r, g_lim) & ~v_seen
-            hidden[h_] += vg["triangles"]
-            hidden_o[h_ & ~t_seen] += 1
+            v_seen = in_view(vg, 4000.0)
+            tri_o[t_seen, k_] += r["triangles"] - vg["triangles"]
+            tri_o[v_seen, k_] += vg["triangles"]
+            obj_o[t_seen | v_seen, k_] += 1
             continue
         seen = in_view(r, lim)
-        if ground and kd != "Terrain":
-            h_ = in_view(r, g_lim) & ~seen
-            hidden[h_] += r["triangles"]
-            hidden_o[h_] += 1
-        if r.get("_lod_in"):    # drawn only beyond its LODIn, measured to its centre (HorizonFill)
-            seen &= np.hypot(r["east"] - pts[:, 1], r["north"] - pts[:, 2]) > r["_lod_in"]
-        tri[seen, kinds.index(kd)] += r["triangles"]
-        obj[seen, kinds.index(kd)] += 1
-    lines = ["from_km,to_km,worst_station_m,triangles,objects,average_triangles," + ",".join(kinds)]
+        tri_o[seen, k_] += r["triangles"]
+        obj_o[seen, k_] += 1
+        if not ground:
+            tri[seen, k_] += r["triangles"]
+            obj[seen, k_] += 1
+    lines = ["from_km,to_km,worst_station_m,triangles,objects,average_triangles," + ",".join(kinds)
+             + ",old_rule_worst_station_m,old_rule_triangles,old_rule_objects"]
     for a in np.arange(0, cl[-1, 0], 5000.0):
         sel = np.where((pts[:, 0] >= a) & (pts[:, 0] < a + 5000.0))[0]
         if not len(sel):
             continue
         s_ = tri[sel].sum(axis=1)
         w = sel[int(np.argmax(s_))]
+        so = tri_o[sel].sum(axis=1)
+        wo = sel[int(np.argmax(so))]
         lines.append(f"{a / 1000:.0f},{min(a + 5000, cl[-1, 0]) / 1000:.1f},{pts[w, 0]:.0f},{int(s_.max())},{int(obj[w].sum())},"
-                     f"{int(s_.mean())}," + ",".join(str(int(v)) for v in tri[w]))
+                     f"{int(s_.mean())}," + ",".join(str(int(v)) for v in tri[w])
+                     + f",{pts[wo, 0]:.0f},{int(so.max())},{int(obj_o[wo].sum())}")
     lines.append("")
     lines.append("detail,worst_station_m,triangles,objects,budget_triangles,budget_objects,within_budget")
-    summary = {}
+    summary, old = {}, {}
     for lv in LEVELS:
         on = np.array([LEVELS.index(detail.get(k, "low")) <= LEVELS.index(lv) for k in kinds])
         t_, o_ = tri[:, on].sum(axis=1), obj[:, on].sum(axis=1)
@@ -531,17 +494,15 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
         ok = t_.max() <= budget["triangles"] and o_.max() <= budget["objects"]
         summary[lv] = (int(pts[w, 0]), int(t_.max()), int(o_.max()), bool(ok))
         lines.append(f"{lv},{pts[w, 0]:.0f},{int(t_.max())},{int(o_.max())},{budget['triangles']},{budget['objects']},{'yes' if ok else 'NO'}")
-    wf = summary["full"][0]
-    iw = int(np.argmin(np.abs(pts[:, 0] - wf)))
-    hm = int(np.argmax(hidden))
+        t_, o_ = tri_o[:, on].sum(axis=1), obj_o[:, on].sum(axis=1)
+        w = int(np.argmax(t_))
+        old[lv] = (int(pts[w, 0]), int(t_.max()), int(o_.max()))
     lines.append("")
-    lines.append("road_and_verges_beyond_4km_not_counted,worst_full_station_m,triangles,objects,lap_max_station_m,"
-                 "lap_max_triangles,lap_max_objects")
-    lines.append(f"scene_file,{wf},{int(hidden[iw])},{int(hidden_o[iw])},{pts[hm, 0]:.0f},{int(hidden[hm])},{int(hidden_o.max())}")
+    lines.append("old_rule_detail,worst_station_m,triangles,objects   (ground counted as up to 0.38.0: Terrain to the far clip, road and verges to 4 km)")
+    lines += [f"old_rule_{lv},{v[0]},{v[1]},{v[2]}" for lv, v in old.items()]
     (out / "draw_budget.csv").write_text("\n".join(lines) + "\n")
     if lod_stats is not None:
-        lod_stats.update(hidden_at_worst=int(hidden[iw]), hidden_max=int(hidden[hm]), hidden_max_station=int(pts[hm, 0]),
-                         hidden_obj_at_worst=int(hidden_o[iw]), hidden_obj_max=int(hidden_o.max()))
+        lod_stats["old_rule"] = old
         w = summary["full"][0]
         i = int(np.argmin(np.abs(pts[:, 0] - w)))
         lod_stats.update(instances=n_pairs, station=w, lod0=int(l0_tri[i]), lod1=int(l1_tri[i]))
@@ -639,11 +600,6 @@ def main(section="lap", config=None):
     track_path = root / "config/track.yaml"
     track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}
     track = apply_lighting_film(track)
-    handover = ground_handover(track)          # T-059: ground drawn to at_m, HorizonFill beyond (None = as 0.38.0)
-    if not handover and any(r["name"].startswith("HorizonFill") for r in rows):
-        print("note: HorizonFill pieces in scenery_horizon.obj but far_view.ground_handover is off: left out"
-              " (re-run horizon.py to drop them)")
-        rows = [r for r in rows if not r["name"].startswith("HorizonFill")]
     col = {"terrain": False, "solid_reach_m": 12.0, **(track.get("collision") or {})}
     paint = bool((track.get("markings") or {}).get("collide", False))
     reach(rows, out)
@@ -749,7 +705,6 @@ def main(section="lap", config=None):
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
     if horizon_m:                                   # track.yaml far_view: the island drawn out to the far clip plane
         draw_m["Horizon"] = horizon_m
-        draw_m["HorizonFill"] = horizon_m           # T-059: the fill under the course's ground, as far as the island
     draw_m_material = perf.get("draw_m_material") or {}     # item 2a-2: per kind and material; delete the key to switch off
     DRAW_JITTER.clear()
     DRAW_JITTER.update({k: float(v) for k, v in (perf.get("draw_jitter") or {}).items() if v})
@@ -786,7 +741,7 @@ def main(section="lap", config=None):
             lines.append(f"Instance={n}\n{{\n  VisGroups=(32)\n  MeshFile={gmt} CollTarget=False HATTarget=False "
                          f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
         elif r["kind"] in ("ground", "scenery_ground"):
-            lines.append(ground_instance(r, handover))   # T-059: to the hand-over, not to the 40 km clip
+            lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:
             lod_ = draw_limit(r, draw_m, lod, draw_m_material) + float(r["radius_m"])
             vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0
@@ -816,11 +771,8 @@ def main(section="lap", config=None):
                 r["_lodpair"] = (float(s_sw), float(s_out), l1["triangles"])
                 lod_note["pairs"] += 1
             else:
-                lod_in = 0.0
-                if handover and kd_ == "HorizonFill":
-                    lod_in = r["_lod_in"] = round(fill_lod_in(r, handover), 1)
                 lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat}{sh} "
-                             f"LODIn=({lod_in:.1f}) LODOut=({lod_:.1f})\n}}\n")
+                             f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
     scn_text = "\n".join(lines)
     (lay_dir / f"{layout}.scn").write_text(scn_text, newline="\r\n")
     # Item 6: A/B variants of the scene fog and the sky haze, the same scene otherwise (scene_fog.variants and
@@ -860,16 +812,13 @@ def main(section="lap", config=None):
     lst_ = {}
     for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget, draw_m_material=draw_m_material,
                                                lod_stats=lst_, far_clip_m=far_clip).items():
+        o_s, o_t, o_o = lst_.get("old_rule", {}).get(lv, (0, 0, 0)) if lst_ else (0, 0, 0)
         print(f"draw budget, {lv:6s} detail: worst point {s_w:6d} m, {t_w:9,} triangles, {o_w:5,} objects in a 180 degree view"
-              + ("" if ok else "   OVER BUDGET"))
+              + ("" if ok else "   OVER BUDGET")
+              + f"   (old rule, as to 0.38.0: {o_s} m, {o_t:,} triangles, {o_o:,} objects)")
     print(f"LOD: {lst_.get('instances', 0)} instances with 2 levels; worst view ({lst_.get('station', 0)} m) LOD0 "
           f"{lst_.get('lod0', 0):,} tris, LOD1 {lst_.get('lod1', 0):,} tris (performance.lod: "
           f"{'on' if lod_on else 'off'}; {lod_note})")
-    print("ground hand-over (track.yaml far_view.ground_handover): "
-          + (f"at {handover['at_m']:.0f} m, road {'too' if handover['road'] else 'not'}" if handover else "off")
-          + f"; road and verges the scene file draws beyond 4 km, not in the totals: {lst_.get('hidden_at_worst', 0):,}"
-          f" triangles and {lst_.get('hidden_obj_at_worst', 0)} objects at the worst view; at most "
-          f"{lst_.get('hidden_max', 0):,} triangles ({lst_.get('hidden_max_station', 0)} m), {lst_.get('hidden_obj_max', 0)} objects")
     xyz = np.array([[float(r_["x_east"]), float(r_["y_north"]), float(r_["z_up"])] for r_ in rows_c])
     len3d = float(np.linalg.norm(np.diff(xyz, axis=0), axis=1).sum())   # 3D, as the game and the .aiw (review-v16f 4)
     (lay_dir / f"{layout}.gdb").write_text(gdb_text(layout, venue, cfg, track, dict(info, length_m=len3d)), newline="\r\n")

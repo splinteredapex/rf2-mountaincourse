@@ -689,18 +689,19 @@ sky_variants: {haze_v032: {HazeBaseScale: 1.2}}   # 14 Dec: the default is now 0
 # whole island from anywhere on the course and puts the sea sheet's edge about where the true horizon dips (the game's
 # world is flat: from 420 m the edge 40 km off sits 0.6 degrees down, the real horizon 0.6). Depth precision is set by
 # the near plane (0.5 m), not the far one, so this should not add flicker (ESTIMATED: check the far coastline in the
-# game). Cost (corrected 18 Dec, T-059): the Horizon tiles beyond 14 km are drawn too (about +25k triangles), and in
-# 0.38.0 every ground piece, which the scene file writes with no draw distance, was drawn 13-40 km away as well:
-# Terrain +185k triangles and about +160 objects at Quarterbridge (2,000 m, over budget), +207k at Ramsey.
-# ground_handover (T-059, on) takes that back: the ground pieces (Terrain; with road: true also the road, side roads,
-# pit lane, verges and rivers) get LODOut at at_m + their radius, and the hole the island mesh leaves under them is
-# filled beyond that by coarse far-land cells (HorizonFill_*, one piece per 4.2 km far-land map tile, sunk as the island
-# mesh, LODIn at_m - overlap_m - their radius) so no sea shows through. ground_handover.enabled: false = as 0.38.0
-# (ground drawn to the clip, no fill; re-run horizon.py). road: false = only the drawn-only ground (Terrain, verges with
-# a separate collision mesh) gets the LODOut.
+# game). Cost: the Horizon tiles beyond 14 km are drawn too, at most +55 objects and about +25k triangles in a view.
+# Ground, road and verges carry no LODOut, so the game draws each piece only while its centre is within 3,000 m (the
+# GMT's own range; SEEN 18 Dec 2026 in three 0.36.0 stills, T-059, docs/far-view.md): the far clip does not add to them.
 # enabled: false = ClipPlanes 13,000 and Horizon drawn to performance.draw_m (14,000), as 0.37.0.
+# ground_fill (T-059, 18 Dec 2026): beyond those 3 km the island mesh had a hole under the course's corridor, 2.5-3 km wide,
+# and the sea sheet showed through it (SEEN in 0.36.0 stills from the Mountain: pale blue strips in the land). On: the hole's
+# cells are drawn in the island tiles (no new objects, about 12k triangles over the island), every node they use lowered
+# to the lowest near-ground vertex within reach_m (210 m) less margin_m, so they lie under the near ground everywhere and
+# can be drawn at every distance; never below sea_floor_m ASL (the sea sheet is at -0.5 m). Works with either clip.
+# enabled: false = the hole, as every build to 0.38.0 (re-run
+# horizon.py).
 far_view: {enabled: true, clip_m: 40000, horizon_draw_m: 41000,
-           ground_handover: {enabled: true, at_m: 13000, road: true, overlap_m: 50, fill_tile_m: 4200}}
+           ground_fill: {enabled: true, margin_m: 6, reach_m: 210, sea_floor_m: 0.3}}
 # Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
 # the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
 probe: {station_m: 25800, above_m: 2.0}
