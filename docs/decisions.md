@@ -10,6 +10,11 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 18 Dec | **The Nook to Governor's Bridge: move the course onto the lane** (Old Bemahague Road, the real race road, 6-25 m west of the A18 for about 290 m). His car laps of 13 and 16 Dec drove the main road (A18) there, so the measured heights belong to the A18, not the lane | Current (T-037). A road-line change with its reason in `docs/windows-findings.md` |
+| 18 Dec | **Race boards and barriers at junction mouths stand where the race film times them** (0.38.0, `race_day.mouth_fixes`), not across the whole mouth and not removed | Current (T-056). Refines 15 Dec "barriers and padding stay" |
+| 18 Dec | **Junctions in race trim:** the painted mini-roundabout discs stay; kerbed refuges and splitter islands the race film shows lifted (Quarterbridge 1,964 m, Kirk Braddan 2,745-2,770 m, Signpost approach) are recorded, not built | Current |
+| 18 Dec | **Vertex colour: if the game looks too dark or wrong, try `AlbedoOverlay` first**, then `"@Null"` (as 0.36.0) | Current (T-053) |
+| 18 Dec | Selborne Drive's adverse tilt waits for a clean recorded pass both ways; no change from one pass | Current |
 | 17 Dec | **The road feels very good (0.36.0, driven): nothing immediate to do there.** Next: real-life junctions that feel like junctions, trackside foliage, and distant views from the Mountain ("critical for immersion") | Current. Moves the 15 Dec priority on from the road to its surroundings. Mountain views are an exception to centre line outwards |
 | 17 Dec | Nothing outside git is copied elsewhere, and that is accepted | Current |
 | 17 Dec | **Grip zones stay** (slippery, high-grip and damp stretches from the films and guides): the exception to the rule below, until something measures grip | Current |

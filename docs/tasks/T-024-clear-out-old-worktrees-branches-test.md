@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris: Answer the housekeeping card when it comes
 validated_by: file counts before and after
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -32,3 +32,4 @@ updated: 2026-12-17
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-18: ready. 18 Dec, on Chris's card: removed 7 merged, clean worktrees with the tool (5 old agent ones, build-0.35.1, crossfall; private folders unchanged) and the 9 leftover test folders in .claude/worktrees (fs_*, ra_before, tf_out, tn_*: frames, logs, test OBJs, generated textures, renders; checked first, no links). 30 GB freed, 391 GB free. Still open: 4 agent worktrees with one changed tracked file each, old bulk in out/, the 9 old pull requests, the main branch.
