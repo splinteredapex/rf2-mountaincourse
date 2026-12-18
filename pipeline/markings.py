@@ -930,17 +930,30 @@ class Paint:
             self.stats["mini_roundabouts"] = self.stats.get("mini_roundabouts", 0) + 1
 
         # mini-roundabout discs off the centre line (markings.mini_roundabouts: [station_m, offset_m, diameter_m, basis])
-        for s_m, o_m, dia, *why in c.get("mini_roundabouts") or []:
+        # T-033: a junction layout with discs of its own (data/junction_layouts.yaml islands, kind mini) replaces the
+        # entries inside it; its discs are clipped at the course's edge (the layout paints the rest on its pad), not shrunk
+        jl_ = getattr(sc, "junction_layouts", None)
+        discs = [(*d_[:3], d_[3] if len(d_) > 3 else "config", False) for d_ in c.get("mini_roundabouts") or []]
+        if jl_ is not None and hasattr(jl_, "mini_discs"):
+            discs = jl_.mini_discs(sc.pe, sc.pn, sc.st, c.get("mini_roundabouts") or [])
+        for s_m, o_m, dia, why_, clip in discs:
+            why = [why_]
             if not (sc.st[0] <= s_m <= sc.st[-1]):
                 continue
             f = float(np.interp(s_m, sc.st, np.arange(n)))
-            r_ = min(float(dia) / 2, self.half(f) - abs(float(o_m)) - 0.3)
+            r_ = float(dia) / 2 if clip else min(float(dia) / 2, self.half(f) - abs(float(o_m)) - 0.3)
             if r_ < 0.5:
                 continue
             ang = np.linspace(0, 2 * np.pi, 21)[:-1]
             ring = [(f + r_ * math.sin(a_) / step, float(o_m) + r_ * math.cos(a_)) for a_ in ang]
             for k_ in range(len(ring)):                    # a fan, cut at mesh rows and columns by poly()
-                self.poly("line_white", [(f, float(o_m)), ring[k_], ring[(k_ + 1) % len(ring)]])
+                tri = [(f, float(o_m)), ring[k_], ring[(k_ + 1) % len(ring)]]
+                if clip:                                   # inside the course's edges only
+                    h_ = self.half(f) - 0.15
+                    tri = _clip(_clip(tri, 1, -h_, True), 1, h_, False)
+                    if len(tri) < 3:
+                        continue
+                self.poly("line_white", tri)
             self.log.append(("mini_roundabout", f, why[0] if why else "config"))
             self.stats["mini_roundabouts"] = self.stats.get("mini_roundabouts", 0) + 1
 

@@ -148,3 +148,200 @@ junctions:
       stop_line_m: 0.3          # ESTIMATED: TSRGD diagram 1001, 300 mm
       centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 120}   # ESTIMATED: TSRGD 1004 / 1008 short modules (30 mph); SEEN centre dashes on both side roads (photos 2011, 2023)
       box: none                 # SEEN 2022 car film 755.5-758.1 s: the crossing itself is unmarked
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Quarterbridge (T-033, 18 Dec 2026; Chris 17 Dec after 0.36.0: "Quarterbridge roundabouts not aligned properly").
+  # Two mini-roundabouts on the course: the first (MAP node 283508827, on our line at 1,947.7) where Peel Road (A1)
+  # leaves south, the second (MAP node 283496329, on our line at 1,993.0) where New Castletown Road (A5) leaves south-west.
+  # Drawn as two layouts, one per mini-roundabout, so each has its own course "in" and "out". Plan:
+  # docs/junctions/quarterbridge.md. SEEN: 2022 car film (open roads, April) 149-162 s, 2023 onboard 51-60 s (race day),
+  # Chris's aerials of 13 Dec (reference only, not traced: positions read off them against the mapped pub, +-3 m).
+  - name: Quarterbridge (Peel Road)
+    enabled: true
+    station_m: 1948           # MAP: node 283508827 lies on our line at 1,947.7
+    centre: [54.155693, -4.5012655]
+    type: mini_roundabout
+    level:
+      hold_m: 25              # ESTIMATED: the river flat; SEEN 2022 car film 153-156 s, the junction one level sheet
+      max_grade: 0.03
+    arms:
+      - name: Peel Road (A1, south over the Quarter Bridge to Douglas)
+        id: south
+        width_m: 7.0          # ESTIMATED: MAP lanes 2, trunk; SEEN 2022 car film 155.6 s a two-lane road past the pub's yard
+        run_m: 150
+        kerb_m: 90
+        footway: {L: 2.0, R: 2.0}   # MAP: shared foot and cycle ways both sides (ways 1163594754 east, 1163478411 west); widths ESTIMATED
+        give_way_m: 9.0       # SEEN aerial 13 Dec: the entry's give-way line about 8.6 m from the disc (scaled off the mapped stations, +-1 m); TSRGD 1003
+        triangle: true        # ESTIMATED: the rule (1023) for a give-way at a mini-roundabout; not resolved in any film
+        path: [[54.155693, -4.5012655], [54.155613, -4.5012234], [54.1555311, -4.5011915], [54.1553745, -4.5011329], [54.1552631, -4.5011016], [54.1550039, -4.5010583], [54.1549553, -4.5010527], [54.1548453, -4.50104], [54.1545675, -4.5009835], [54.154351, -4.5009401], [54.1541958, -4.5009186], [54.1539867, -4.5009092]]
+        notes: "MAP line (ways 1163678480, 28708923). The arm the course leaves: closed on race day (barriers in the race-day rows)."
+    corners:
+      - {arms: [in, south], radius_m: 10.0, why: "ESTIMATED: SEEN aerial 13 Dec a wide sweeping kerb on the cafe's side into Peel Road; radius by eye"}
+      - {arms: [south, out], radius_m: 5.0, why: "ESTIMATED: the pub's yard wall stands close to the corner (MAP footways 1300557327, 1196096150)"}
+    islands:
+      # the painted disc (TSRGD 1003.4). SEEN 2022 car film 153.3-154.7 s a white painted disc with a raised white
+      # centre and three curved arrows; 2023 onboard 55.0 s left of the racing line. MAP node at 1,947.7. Kept where
+      # the 13 Dec paint pass put it from the aerial (1,950 on the line). ESTIMATED: diameter 3.5 m; the dome is not
+      # drawn on the course (its heights are never changed); the arrows round it are not drawn (open).
+      - {kind: mini, name: first mini-roundabout disc, station_m: 1950, offset_m: 0.0, diameter_m: 3.5,
+         why: "seen (aerial 13 Dec, 2022 car film 153-155 s, 2023 onboard 55.0 s); MAP node 1,947.7; size estimated"}
+    own_radius_m: 30
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 100}
+
+  - name: Quarterbridge (New Castletown Road)
+    enabled: true
+    station_m: 1993           # MAP: node 283496329 lies on our line at 1,993.0
+    centre: [54.1559637, -4.5017835]
+    type: mini_roundabout
+    level:
+      hold_m: 30              # ESTIMATED: SEEN 2022 car film 159-162 s and 2023 onboard 58-59 s, the mouth and the crossing level with the course
+      max_grade: 0.03
+    arms:
+      - name: New Castletown Road (A5)
+        id: ncr
+        width_m: 8.0          # ESTIMATED: MAP lanes 2; SEEN aerial 13 Dec two entry lanes and one exit lane at the mouth, narrowing beyond
+        run_m: 160
+        kerb_m: 90
+        footway: {L: 2.0, R: 2.5}   # MAP: footway 1163407258 on the pub's side (left walking out), shared cycleway 1163407249 on the far side; widths ESTIMATED
+        give_way_m: 10.0      # ESTIMATED: SEEN aerial 13 Dec a double broken line across the two entry lanes about 10 m from the disc
+        crossings:
+          - {s_m: 51.5, kind: pelican, why: "MAP node 9895780118 (crossing=traffic_signals, pelican) at 51.5 m; signals 10819879774 at 43.6 m and 10819879773 at 54.4 m"}
+        path: [[54.1559637, -4.5017835], [54.1558449, -4.5019802], [54.1557535, -4.5021051], [54.1556688, -4.5022648], [54.1556566, -4.5023135], [54.1556395, -4.5023813], [54.155628, -4.5024255], [54.1556174, -4.5024658], [54.1552947, -4.5037032], [54.1551307, -4.5043936]]
+        notes: "MAP line (way 82694283). The signalled (pelican) crossing about 50 m along is the one the films show from the junction."
+    corners:
+      - {arms: [ncr, out], radius_m: 9.0, why: "ESTIMATED: SEEN aerial 13 Dec, a long sweeping kerb from New Castletown Road into Peel Road north"}
+      - {arms: [in, ncr], radius_m: 6.0, why: "ESTIMATED: MAP footways round the pub's wing; the corner is tight against the pub"}
+    signals:
+      - {at: arm, arm: ncr, s_m: 54.4, side: R, faces: [{arm: ncr, lit: red}],
+         why: "MAP node 10819879773 (forward: traffic towards the junction) at 54.4 m; ESTIMATED: on the nearside kerb; red, the road closed on race day (ESTIMATED)"}
+      - {at: arm, arm: ncr, s_m: 43.6, side: L, faces: [{arm: ncr, lit: red, outbound: true}],
+         why: "MAP node 10819879774 (backward: traffic leaving the junction) at 43.6 m; ESTIMATED: on the nearside kerb for that traffic"}
+    islands:
+      # SEEN aerial 13 Dec (Chris, two screenshots; read against the mapped pub and our stations, +-3 m): the disc lies
+      # in the mouth of New Castletown Road, about 4.3 m left of our line at 1,993.5 (the 13 Dec paint pass put it at
+      # 1,989, 3.5 m left); 2023 onboard 58.06 s (1,985) the disc about 10 m ahead, 58.57 s (1,995) beside the rider;
+      # MAP node at 1,993.0. Diameter: 4.0 m against the aerial's 5 m scale bar. ESTIMATED: 3.8 m (the aerial's edge is soft).
+      - {kind: mini, name: second mini-roundabout disc, station_m: 1993.5, offset_m: 4.0, diameter_m: 3.8,
+         why: "seen (aerial 13 Dec: 4.3 m left at 1,993.5, 4 m across; 2023 onboard 58.1-58.6 s); MAP node 1,993.0; +-3 m"}
+      # the refuge island on the course between the two mini-roundabouts (MAP crossing node 11071611528,
+      # crossing:island=yes, at 1,964.1). SEEN 2022 car film 157.5-160.2 s: a kerbed island with a white bollard and a
+      # yellow keep-left bollard, give-way and mini-roundabout signs. SEEN 2023 onboard 56.8-58.1 s (race day): no
+      # island, no bollards; the road runs on in lanes. Lifted for racing: kept here as the record, not drawn.
+      - {kind: kerbed, name: refuge island (lifted for racing), race_day: removed, top: paving,
+         polygon: [[54.1557449, -4.5014305], [54.1557628, -4.5014645], [54.15578, -4.5014991], [54.1557963, -4.5015351], [54.1558079, -4.5015206], [54.1557913, -4.5014839], [54.1557737, -4.5014484], [54.1557556, -4.5014141]],
+         why: "MAP crossing island at 1,964; SEEN 2022 car film 157.5-160.2 s; SEEN 2023 onboard 56.8-58.1 s not there on race day"}
+    own_radius_m: 30
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 140}
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Braddan Bridge, the Jubilee Oak (T-034, 18 Dec 2026; Chris 17 Dec after 0.36.0: "Wall at Jubilee Oak roundabout
+  # is incorrect" and "Braddan mini roundabout not properly aligned with junction"). The course comes up Peel Road from
+  # the south-east, passes south of the oak's island and leaves west over Braddan Bridge; Braddan Road (the A23 to
+  # Chris; "Braddan Road", trunk, on the map) leaves north from the ring (MAP way 1175416863, radius 6.1-6.9 m to its
+  # centre line round the oak). In 0.36.0 there was no Braddan Road at the ring: the right-hand stone wall ran on along
+  # the course's edge across the mouth to the island, and the junction's east side (MAP footway 1167978478 up to 6.5 m
+  # beyond our edge at 2,620) was grass. SEEN: 2022 car film 194.7-201.4 s, 2023 onboard 73.4-77.8 s. Plan:
+  # docs/junctions/braddan.md.
+  - name: Braddan Bridge (Jubilee Oak)
+    enabled: true
+    station_m: 2633           # MAP: Braddan Road's node on the ring (54.1614443, -4.5049996), 13 m right of our line at 2,635
+    centre: [54.1614443, -4.5049996]
+    type: roundabout
+    level:
+      hold_m: 12              # ESTIMATED: SEEN 2022 car film 197.1 s, Braddan Road climbs away north from the ring
+      max_grade: 0.08
+      blend_m: 8
+    arms:
+      - name: Braddan Road
+        id: north
+        width_m: 7.6          # ESTIMATED: MAP lanes 2; SEEN 2022 car film 197.1 s a wide two-lane mouth with a splitter island
+        run_m: 130
+        kerb_m: 90
+        footway: {L: 1.8, R: 1.8}   # MAP: footway 1167978493 on the west side (left walking out); SEEN 2023 onboard 74.8 s a pavement under the east wall; widths ESTIMATED
+        hold_m: 8
+        max_grade: 0.09       # ESTIMATED: SEEN 2022 car film 197.1-197.9 s the road climbs steeply out of the junction
+        give_way_m: 3.0       # ESTIMATED: at the ring's outer edge (MAP ring centre line 6.3 m from the oak, the lane about 3 m)
+        triangle: false
+        centre_from_m: 13.0   # the centre line starts beyond the splitter island
+        path: [[54.1614443, -4.5049996], [54.1614819, -4.5049756], [54.1614963, -4.5049715], [54.1615816, -4.5049475], [54.1619604, -4.5048829], [54.1622586, -4.5048891], [54.1625055, -4.5048973]]
+        notes: "MAP line (way 165129764). Climbs north past Braddan Bridge House (the red-brick hall) to Kirk Braddan."
+    areas:
+      - name: ring carriageway north of the oak
+        why: "MAP ring centre line 6.1-6.9 m round the oak (way 1175416863) and a lane about 3 m (ESTIMATED): 9.6 m round the oak; SEEN 2022 car film 198.5-199.2 s, the ring paved all round the island"
+        polygon: [[54.1613896, -4.5048894], [54.1614118, -4.5048958], [54.1614322, -4.5049117], [54.1614496, -4.5049361], [54.1614627, -4.5049674], [54.1614705, -4.5050033], [54.1614727, -4.5050415], [54.161469, -4.5050793], [54.1614596, -4.5051142], [54.1614453, -4.5051438], [54.1614269, -4.5051661], [54.1614059, -4.5051795], [54.1613834, -4.5051832], [54.1613612, -4.5051768], [54.1613408, -4.5051609], [54.1613234, -4.5051365], [54.1613103, -4.5051052], [54.1613024, -4.5050693], [54.1613003, -4.5050311], [54.161304, -4.5049932], [54.1613134, -4.5049583], [54.1613277, -4.5049287], [54.161346, -4.5049065], [54.1613671, -4.5048931]]
+      - name: east side of the mouth
+        why: "MAP: the east footway (1167978478) runs 6.5 m beyond our right edge at 2,620 and turns to the crossing at the island; SEEN 2022 car film 196.0-197.9 s and 2023 onboard 74.8-75.5 s, the road opens wide to the right into Braddan Road; kerb line ESTIMATED from the footway"
+        polygon: [[54.1610619, -4.5046919], [54.161126, -4.5047383], [54.161176, -4.5047593], [54.1612209, -4.5047655], [54.1612615, -4.5047633], [54.1612987, -4.5047528], [54.1613621, -4.5047681], [54.1614135, -4.5047786], [54.1615076, -4.5049093], [54.1613656, -4.5051607], [54.1613254, -4.5050399], [54.1612732, -4.5049226], [54.16119, -4.5048652], [54.1611071, -4.5048061], [54.1610434, -4.5047496]]
+    corners:
+      - {arms: [north, out], radius_m: 4.0, why: "MAP: the footways 1167978493 and 1167978494 meet in a tight corner at the car park of Braddan Bridge House; radius ESTIMATED"}
+    islands:
+      # the oak's island: drawn by config/course.yaml road.islands (the course's edge pulled clear of it) and
+      # pipeline/landmarks.py (kerb, paving, grass, the padded oak); the layout keeps its pad off it.
+      - {kind: kerbed, name: Jubilee Oak island, drawn_by: road.islands, circle: {centre: [54.1613865, -4.5050363], radius_m: 3.5},
+         why: "MAP tree node 283508919 (Jubilee Oak, 1887); radius as road.islands (SEEN 2023 onboard 75.6 s, ESTIMATED 3.5 m)"}
+      # the splitter island in Braddan Road's mouth. MAP crossing node 10862521392 (crossing:island=yes) 6.1 m up the arm.
+      # SEEN 2022 car film 196.0-197.9 s: a kerbed island right of the oak with a yellow keep-left bollard at its south
+      # nose and a white bollard behind. Race day: not resolved in the 2023 onboard (ESTIMATED kept: it is off the
+      # course). ESTIMATED: 1.8 m wide, 7.5 m long, paved top, kerb 0.12 m.
+      - {kind: kerbed, name: Braddan Road splitter island, top: paving, kerb_h_m: 0.12, polygon: [[54.1614835, -4.5049891], [54.1614968, -4.5049853], [54.1615101, -4.5049816], [54.1615234, -4.5049778], [54.1615367, -4.5049741], [54.16155, -4.5049704], [54.1615473, -4.5049432], [54.161534, -4.5049469], [54.1615207, -4.5049506], [54.1615074, -4.5049544], [54.1614941, -4.5049581], [54.1614808, -4.5049619]],
+         bollards: [{at: [54.1614875, -4.504974], kind: keep_left}, {at: [54.1615433, -4.5049583], kind: white}],
+         why: "MAP crossing island 10862521392; SEEN 2022 car film 196.0-197.9 s (keep-left and white bollards); sizes ESTIMATED"}
+    walls:
+      # the tall rubble retaining wall on the course's right before the junction (survey rows 2,580-2,614 R, 2022;
+      # 2,594-2,635 R, 2023) does not follow the course round to the island: it turns up Braddan Road behind the east
+      # footway. SEEN 2023 onboard 74.6-75.5 s (the wall on the right at the pavement's back, spectators on a timber
+      # scaffold on it, then the road opening right with the wall running on uphill), 2022 car film 196.0-197.9 s (the
+      # high wall and bank on the right of Braddan Road). ESTIMATED: its line (2.25 m behind the kerb: kerb and a 1.8 m
+      # footway), 2.2 m high (the 2023 row "~2 m"), how far up Braddan Road it is drawn (70 m).
+      - name: Braddan Road east retaining wall
+        line: [[54.1611326, -4.5047058], [54.1611794, -4.5047253], [54.1612214, -4.504731], [54.1612596, -4.504729], [54.1612993, -4.5047184], [54.1613647, -4.504734], [54.1614235, -4.5047487], [54.1615173, -4.5048791], [54.1615401, -4.5048653], [54.1615962, -4.5048519], [54.1616592, -4.5048412], [54.1617486, -4.5048259], [54.1618382, -4.5048107], [54.1619772, -4.5047907], [54.162113, -4.5047934]]
+        height_m: 2.2
+        width_m: 0.6
+        look: stone_wall
+        why: "SEEN 2023 onboard 74.6-75.5 s, 2022 car film 196.0-197.9 s; line from MAP footway 1167978478 (ESTIMATED)"
+    own_radius_m: 40
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 120}
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Kirk Braddan: the mini-roundabout where Saddle Road ("Saddle Road", trunk, on the map) leaves south-west
+  # (T-034; Chris 17 Dec: "Braddan mini roundabout not properly aligned with junction"). MAP node 283493047 lies on our
+  # line at 2,776.9. In 0.36.0 its disc was painted at 2,813 m (config/track.yaml markings.mini_roundabouts, from an
+  # early paint-survey placement), 36 m past the junction, with the course's give-way line at 2,786. SEEN 2022 car film
+  # 209.3-211.9 s: three give-way triangles and the give-way line across the approach, then the disc in the junction
+  # (paint survey rows 2,766-2,782 of that film); 2023 onboard 81.2-82.3 s the same (rows placed 2,786-2,792: that film's
+  # alignment runs about 16 m late here). Plan: docs/junctions/braddan.md.
+  - name: Kirk Braddan (Saddle Road)
+    enabled: true
+    station_m: 2777           # MAP: node 283493047 on our line at 2,776.9
+    centre: [54.161866, -4.5068046]
+    type: mini_roundabout
+    level:
+      hold_m: 25              # ESTIMATED: SEEN 2022 car film 210.6-211.8 s, the mouth level with the course
+      max_grade: 0.04
+    arms:
+      - name: Saddle Road
+        id: saddle
+        width_m: 7.0          # ESTIMATED: MAP trunk; SEEN 2022 car film 210.6 s a two-lane road
+        run_m: 150
+        kerb_m: 80
+        footway: {L: 1.8, R: 0.0}   # MAP footway 1197172053 on the south-east side (left walking out); north-west: grass and the flower bed by the memorial (SEEN 2022 211.0 s), not a footway
+        give_way_m: 9.0       # ESTIMATED: the course's half width (5.4 m) and the circulating space; not resolved in a film
+        triangle: true        # ESTIMATED (TSRGD 1023 rule)
+        path: [[54.161866, -4.5068046], [54.1617906, -4.5069893], [54.1616402, -4.5071444], [54.1615263, -4.5072619], [54.1614356, -4.5073555], [54.1610801, -4.5077221], [54.1602977, -4.5083508], [54.1602217, -4.5084267]]
+        notes: "MAP line (ways 1178649166, 60473160)."
+    corners:
+      - {arms: [in, saddle], radius_m: 8.0, why: "MAP footway 1197172053 curving into the course (2,761-2,766 m); radius ESTIMATED"}
+      - {arms: [saddle, out], radius_m: 8.0, why: "ESTIMATED: SEEN 2022 car film 210.6-211.8 s a curved kerb with a flower bed and barriers on the corner by the war memorial"}
+    islands:
+      - {kind: mini, name: Kirk Braddan disc, station_m: 2776.5, offset_m: 0.0, diameter_m: 3.0,
+         why: "MAP node 2,776.9; SEEN 2022 car film 211.1-211.9 s (paint survey row 2,770-2,782: disc with a circulating arrow); size estimated"}
+      # SEEN 2022 car film 208.9-211.1 s: a kerbed island on the course's centre line with yellow keep-left bollards and
+      # give-way signs (paint survey row 2,745-2,770). SEEN 2023 onboard 81.2-81.6 s (race day): not there. Not drawn.
+      - {kind: kerbed, name: approach splitter island (lifted for racing), race_day: removed, top: paving, polygon: [[54.1616295, -4.5065789], [54.1616929, -4.5066374], [54.1617641, -4.5067022], [54.1618264, -4.5067624], [54.1618337, -4.5067413], [54.161771, -4.5066808], [54.1616996, -4.5066157], [54.1616365, -4.5065576]],
+         why: "SEEN 2022 car film 208.9-211.1 s; SEEN 2023 onboard 81.2-81.6 s not there on race day"}
+    own_radius_m: 45          # it owns the 0.36.0 disc entry at 2,813 m (36 m on), which it replaces
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 120}

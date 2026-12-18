@@ -19,6 +19,25 @@ What one layout does, and where:
   the layout replaces; `build` draws the pad (SideRoads), its kerbs and footways, the side arms' markings, the signal
   poles and the bollards.
 - markings.py: no rule give-way line across a mouth the layout owns (it is signalled; the layout paints stop lines).
+  `mini_discs` gives markings.py the painted mini-roundabout discs (TSRGD diagram 1003.4) of the layouts on this
+  section; markings.py draws them on the course (clipped to its edges, on its own mesh) in place of any
+  markings.mini_roundabouts entry within the layout's own radius, and the layout draws the part of a disc that lies
+  beyond the course's edge on its pad.
+
+Islands (T-033, 18 Dec 2026: Quarterbridge, Braddan; for Signpost, the Nook and Governor's next). A junction's
+`islands` list, one entry each:
+
+- kind `mini`: a painted mini-roundabout disc at a course station and offset (or at a point on the pad), diameter,
+  optional dome (only drawn on the pad; on the course the road's heights are never changed).
+- kind `kerbed`: a raised island (splitter, refuge, or a roundabout's centre with `apron_m` of overrun paving round
+  it) given as a polygon or a circle; cut out of the pad, a kerb round it, its top in grass or paving, optional
+  bollards. `race_day: removed` = the island is lifted for racing (Quarterbridge, Kirk Braddan: SEEN in the 2023
+  onboard, where the 2022 open-roads film shows it): nothing is drawn, the entry is kept as the record.
+  `drawn_by: road.islands` = an island the course itself passes (the Jubilee Oak): config/course.yaml road.islands
+  pulls the course's edge clear of it and pipeline/landmarks.py draws it round its tree; the layout only keeps its
+  pad off it.
+
+`walls`: a wall along a side arm (Braddan Road's retaining wall), drawn with the scenery's own wall builder.
 
 The course itself (its line, heights, camber, paint) is not touched: the pad stops at the course's edge.
 """
@@ -40,7 +59,16 @@ TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
 LEVEL = {"hold_m": 25.0, "max_grade": 0.035, "blend_m": 10.0, "shoulder_m": 3.0, "fade_m": 14.0, "sink_m": 0.25}
 MARK = {"stop_line_m": 0.3, "centre_line": {"warning": [4.0, 2.0], "warning_m": 30.0, "lane": [2.0, 4.0],
-                                             "width_m": 0.1, "to_m": 120.0}}
+                                             "width_m": 0.1, "to_m": 120.0},
+        # TSRGD diagram 1003 (give way): two broken lines 200 mm wide, 300 mm apart, 600 mm marks, 300 mm gaps;
+        # diagram 1023 (the triangle on the approach): 3.75 m long, 1.25 m wide, 200 mm sides at 30 mph. ESTIMATED: the
+        # sizes as the regulations give them, not measured on site.
+        "give_way": {"width_m": 0.2, "apart_m": 0.3, "mark_m": 0.6, "gap_m": 0.3},
+        "triangle": {"length_m": 3.75, "width_m": 1.25, "line_m": 0.2, "before_m": 3.0},
+        # pelican / puffin crossing (TSRGD 1055.1): two lines of square studs 100 mm, 2.4 m apart; stop lines 300 mm
+        # each side, 1.7 m from the studs (the regulations' least). ESTIMATED as the regulations give them.
+        "crossing": {"stud_m": 0.1, "stud_gap_m": 0.15, "studs_apart_m": 2.4, "stop_back_m": 1.7}}
+KERB_TOPS = {"grass": "grass_verge", "paving": "pavement", "setts": "pavement"}
 KERB_H = 0.12             # ESTIMATED: a standard half-battered kerb shows about 100-125 mm
 KERB_W = 0.15
 VERGE_W = 0.6             # grass strip behind a kerb with no footway (ESTIMATED)
@@ -175,7 +203,8 @@ class Junction:
         self.course = course
         self.lv = {**LEVEL, **(spec.get("level") or {})}
         self.mk = {**MARK, **(spec.get("markings") or {})}
-        self.mk["centre_line"] = {**MARK["centre_line"], **(self.mk.get("centre_line") or {})}
+        for k_ in ("centre_line", "give_way", "triangle", "crossing"):
+            self.mk[k_] = {**MARK[k_], **(self.mk.get(k_) or {})}
         self.c = to_grid(spec["centre"])[0]
         ic, _ = course.locate(self.c[:1], self.c[1:])
         self.ic = int(ic[0])
@@ -215,6 +244,11 @@ class Junction:
         # fill pinholes left where strips, triangle and forecourt nearly meet (under 30 m2: no real island that small)
         pad = unary_union([Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area >= 30.0])
                            for g in (pad.geoms if hasattr(pad, "geoms") else [pad])])
+        # islands: kerbed ones that stand (and those road.islands draws) are cut out of the pad
+        self.islands = [self._island(isl) for isl in spec.get("islands") or []]
+        cut = [i_["poly"] for i_ in self.islands if i_["kind"] == "kerbed" and i_["stands"]]
+        if cut:
+            pad = pad.difference(unary_union(cut))
         self.pad = pad
         shapely.prepare(self.pad)
         self.zone = self.pad.buffer(self.lv["shoulder_m"] + self.lv["fade_m"])
@@ -230,6 +264,57 @@ class Junction:
         k = int(np.clip(self.ic + int(round(ds / step)), 0, len(self.course.pe) - 1))
         d = np.array([self.course.pe[k] - self.course.pe[self.ic], self.course.pn[k] - self.course.pn[self.ic]])
         return d / max(np.linalg.norm(d), 1e-9)
+
+    def course_point(self, station_m, offset_m=0.0):
+        """Grid point at a course station (this build's map station) and offset (+ = left of travel), or None. The
+        lap's s_map wraps round at the line, so the row is found by the nearest station, then interpolated locally."""
+        crs = self.course
+        s_map = getattr(crs, "s_map", None)
+        if s_map is None:
+            return None
+        s_map = np.asarray(s_map, float)
+        k = int(np.argmin(np.abs(s_map - float(station_m))))
+        if abs(s_map[k] - float(station_m)) > 5.0:
+            return None
+        k0 = k if (k + 1 < len(s_map) and s_map[k] <= float(station_m)) or k == 0 else k - 1
+        k0 = min(k0, len(s_map) - 2)
+        ds = s_map[k0 + 1] - s_map[k0]
+        t = float(np.clip((float(station_m) - s_map[k0]) / ds, 0.0, 1.0)) if ds > 1e-6 else 0.0
+        p = np.array([crs.pe[k0] * (1 - t) + crs.pe[k0 + 1] * t, crs.pn[k0] * (1 - t) + crs.pn[k0 + 1] * t])
+        nl = np.array([crs.le[k0] * (1 - t) + crs.le[k0 + 1] * t, crs.ln[k0] * (1 - t) + crs.ln[k0 + 1] * t])
+        nl /= max(np.linalg.norm(nl), 1e-9)
+        return p + nl * float(offset_m)
+
+    def _island(self, isl):
+        """One `islands` entry as a dict: kind, the grid polygon (kerbed) or centre and diameter (mini), whether it
+        stands (kerbed: not lifted for race day) and its spec."""
+        kind = isl.get("kind", "kerbed")
+        out = {"kind": kind, "spec": isl, "name": isl.get("name", kind), "stands": False, "poly": None}
+        if kind == "mini":
+            c = (to_grid([isl["at"]])[0] if isl.get("at") is not None
+                 else self.course_point(isl["station_m"], isl.get("offset_m", 0.0)))
+            out.update(centre=c, dia=float(isl.get("diameter_m", 3.0)))
+            if c is not None:
+                out["poly"] = shapely.Point(*c).buffer(out["dia"] / 2, quad_segs=6)
+            return out
+        if isl.get("circle"):
+            cc = isl["circle"]
+            c = to_grid([cc["centre"]])[0] if cc.get("centre") is not None else \
+                self.course_point(cc["station_m"], cc.get("offset_m", 0.0))
+            r = float(cc["radius_m"]) + float(isl.get("apron_m", 0.0))
+            out["poly"] = shapely.Point(*c).buffer(r, quad_segs=8) if c is not None else None
+            out["centre"] = c
+        elif isl.get("polygon"):
+            out["poly"] = Polygon(to_grid(isl["polygon"])).buffer(0)
+        out["stands"] = out["poly"] is not None and str(isl.get("race_day", "kept")) != "removed"
+        out["drawn_here"] = out["stands"] and isl.get("drawn_by") is None
+        return out
+
+    def mini_discs(self):
+        """Painted mini-roundabout discs on this layout: [(grid centre, diameter_m, basis)]."""
+        return [(i_["centre"], i_["dia"], i_["spec"].get("why", "junction layout")) for i_ in self.islands
+                if i_["kind"] == "mini" and i_.get("centre") is not None
+                and str(i_["spec"].get("race_day", "kept")) != "removed"]
 
     @staticmethod
     def _sample(poly, step):
@@ -284,6 +369,12 @@ class Junction:
         # under the pad the ground sits sink_m down (the corridor and terrain meshes are coarser than the pad: their
         # triangles must not cut up through it); behind the kerb it comes back up to the pad's level over shoulder_m
         sink = float(self.lv["sink_m"]) * (1 - smoothstep(dist / float(self.lv["shoulder_m"]))) + 0.03
+        # an island another module draws on the ground (road.islands, landmarks._island: the Jubilee Oak) stands on the
+        # pad's own level, not in a hole sunk under it
+        for i_ in self.islands:
+            if i_["kind"] == "kerbed" and i_["stands"] and not i_["drawn_here"]:
+                inside = shapely.contains_xy(i_["poly"].buffer(0.5), ce, cn_)
+                sink = np.where(inside, 0.0, sink)
         tgt = self.z(ce, cn_) - sink
         g[cand] = g[cand] * (1 - w) + tgt * w
         return g.reshape(shp)
@@ -326,13 +417,109 @@ class Junction:
     # ------------------------------------------------------------------ drawing
     def build(self, sc, lay, surface, P, paint_kind):
         st = {"pad_m2": round(float(self.pad.area)), "pad_tris": 0, "kerb_m": 0.0, "footway_m": 0.0,
-              "paint_pieces": 0, "signal_poles": 0, "signal_heads": 0, "bollards": 0}
+              "paint_pieces": 0, "signal_poles": 0, "signal_heads": 0, "bollards": 0,
+              "islands": 0, "islands_race_day_removed": 0, "mini_discs": 0, "walls_m": 0.0}
         self._pad(sc, lay, P, st)
         self._kerbs(sc, lay, P, st)
         self._paint(lay, P, paint_kind, st)
         self._signals(sc, lay, P, st)
         self._bollards(lay, P, st)
+        self._islands_draw(lay, P, paint_kind, st)
+        self._walls(sc, lay, surface, P, st)
         return st
+
+    # ------------------------------------------------------------------ islands and walls
+    def _flat(self, lay, kind, mat, poly, P, lift, st_key=None, st=None):
+        """A polygon laid on the junction's surface at `lift` above it, cut into the pad's cells."""
+        if poly is None or poly.is_empty:
+            return 0
+        n = 0
+        x0, y0, x1, y1 = poly.bounds
+        xs, ys = np.arange(x0, x1 + CELL_M, CELL_M), np.arange(y0, y1 + CELL_M, CELL_M)
+        boxes = [shapely.box(a, b, a + CELL_M, b + CELL_M) for a in xs[:-1] for b in ys[:-1]] or [shapely.box(x0, y0, x1, y1)]
+        for g in shapely.intersection(np.array(boxes, dtype=object), poly):
+            if g.is_empty or g.area < 1e-4 or g.geom_type not in ("Polygon", "MultiPolygon"):
+                continue
+            for t in shapely.constrained_delaunay_triangles(g).geoms:
+                q = np.asarray(t.exterior.coords)[:3, :2]
+                u_, v_ = q[1] - q[0], q[2] - q[0]
+                if abs(u_[0] * v_[1] - u_[1] * v_[0]) < 1e-6:
+                    continue
+                if u_[0] * v_[1] - u_[1] * v_[0] < 0:
+                    q = q[[0, 2, 1]]
+                z = self.z(q[:, 0], q[:, 1]) + lift
+                cx, cy = q.mean(axis=0)
+                lay.mesh(kind, mat, cx, cy).face([P(*q[k], z[k]) for k in range(3)], np.array([0, 0, 1.0]))
+                n += 1
+        return n
+
+    def _islands_draw(self, lay, P, paint_kind, st):
+        for i_ in self.islands:
+            spec = i_["spec"]
+            if i_["kind"] == "mini":
+                if i_["poly"] is None or str(spec.get("race_day", "kept")) == "removed":
+                    continue
+                # the part of the disc beyond the course's edge (markings.py paints the part on the course)
+                beyond = i_["poly"].difference(self.course_poly.buffer(-0.15))
+                if not beyond.is_empty and beyond.area > 0.05:
+                    self._flat(lay, paint_kind, "line_white", beyond.intersection(self.pad.buffer(0.2)), P,
+                               PAINT_LIFT + float(spec.get("dome_m", 0.0)))
+                st["mini_discs"] += 1
+                continue
+            if not i_["stands"]:
+                st["islands_race_day_removed"] += 1
+                continue
+            if not i_["drawn_here"]:
+                continue
+            self._kerbed(lay, P, i_, st)
+            st["islands"] += 1
+
+    def _kerbed(self, lay, P, i_, st):
+        """A raised island: a kerb round its outline (face, then a 150 mm top), its top in grass or paving at kerb
+        height; with apron_m, a paved overrun ring at a lower kerb round a raised centre (a roundabout's island)."""
+        spec = i_["spec"]
+        kh = float(spec.get("kerb_h_m", KERB_H))
+        top_mat = KERB_TOPS.get(spec.get("top", "paving"), "pavement")
+        poly = i_["poly"]
+        apron = float(spec.get("apron_m", 0.0))
+        rings = [(poly, kh, "pavement" if apron > 0 else top_mat)]
+        if apron > 0 and poly.buffer(-apron).area > 0.5:
+            rings.append((poly.buffer(-apron), kh + float(spec.get("centre_kerb_h_m", 0.10)), top_mat))
+        up = np.array([0, 0, 1.0])
+        for k_, (pg, h, mat) in enumerate(rings):
+            ring = shapely.segmentize(pg.exterior, 1.0)
+            d = np.asarray(ring.coords)[:, :2]
+            zb = self.z(d[:, 0], d[:, 1])
+            z0 = zb - 0.03 if k_ == 0 else zb + rings[k_ - 1][1]
+            for a in range(len(d) - 1):
+                cx, cy = d[a]
+                seg = d[a + 1] - d[a]
+                nrm = np.array([seg[1], -seg[0]]) / max(np.linalg.norm(seg), 1e-9)
+                if shapely.contains_xy(pg, *(d[a] + seg / 2 + nrm * 0.1)):
+                    nrm = -nrm                                   # the face looks out of the island
+                lay.mesh("SideRoads", "kerb", cx, cy).face(
+                    [P(*d[a], z0[a]), P(*d[a + 1], z0[a + 1]), P(*d[a + 1], zb[a + 1] + h), P(*d[a], zb[a] + h)],
+                    np.array([*nrm, 0.0]))
+                st["kerb_m"] += float(np.linalg.norm(seg))
+            inner = pg.buffer(-KERB_W)
+            self._flat(lay, "SideRoads", "kerb", pg.difference(inner), P, h)
+            nxt = rings[k_ + 1][0] if k_ + 1 < len(rings) else None
+            self._flat(lay, "SideRoads", mat, inner if nxt is None else inner.difference(nxt), P, h)
+        for b in spec.get("bollards") or []:
+            x, y = to_grid([b["at"]])[0]
+            z = float(self.z(np.array([x]), np.array([y]))[0]) + kh
+            keep_left(lay, x, y, z, P, b.get("kind", "keep_left"))
+            st["bollards"] += 1
+
+    def _walls(self, sc, lay, surface, P, st):
+        """`walls`: a wall along a side arm, drawn with the scenery's own wall builder on the ground model."""
+        for w in self.spec.get("walls") or []:
+            d, _ = resample(to_grid(w["line"]), 1.0)
+            if len(d) < 2 or not hasattr(sc, "_wall"):
+                continue
+            sc._wall(lay, d, float(w.get("height_m", 1.5)), float(w.get("width_m", 0.5)), w.get("look", "stone_wall"),
+                     surface, P, kind="Walls")
+            st["walls_m"] += round(float(np.linalg.norm(np.diff(d, axis=0), axis=1).sum()), 1)
 
     def _pad(self, sc, lay, P, st):
         x0, y0, x1, y1 = self.pad.bounds
@@ -375,6 +562,7 @@ class Junction:
         bl = [g for _, g in getattr(sc, "buildings", []) if g.distance(self.pad) < 2.0]
         if bl:
             cut.append(unary_union(bl).buffer(1.5))
+        cut += [i_["poly"].buffer(0.3) for i_ in self.islands if i_["kind"] == "kerbed" and i_["stands"]]   # own kerb
         lines = ring.difference(unary_union(cut))
         return [g for g in (lines.geoms if hasattr(lines, "geoms") else [lines])
                 if g.geom_type == "LineString" and g.length >= 1.0]
@@ -441,22 +629,79 @@ class Junction:
                    np.array([0, 0, 1.0]))
             st["paint_pieces"] += 1
 
+    def _broken_across(self, lay, P, kind, a, s, width, lo, hi, mark, gap, st):
+        """A broken line across arm a at distance s, `width` deep along the arm, dashes between offsets lo and hi."""
+        p, t, nl, _ = a.at(s)
+        ends = np.array([p - t * width / 2, p + t * width / 2])
+        o = lo
+        while o < hi - 0.05:
+            self._quad_strip(lay, P, kind, ends, o, min(o + mark, hi), np.array([nl, nl]), st)
+            o += mark + gap
+
+    def _give_way(self, lay, P, kind, a, s, st):
+        """Give-way line (TSRGD 1003) across the approach half of arm a at s (its nearer line), and the triangle
+        (1023) before it when the arm's `triangle` is set. Returns where the centre line may start."""
+        g = self.mk["give_way"]
+        wd, ap = float(g["width_m"]), float(g["apart_m"])
+        lo, hi = -(a.w / 2 - 0.2), -0.1
+        for s_ in (s + wd / 2, s + wd * 1.5 + ap):
+            self._broken_across(lay, P, kind, a, s_, wd, lo, hi, float(g["mark_m"]), float(g["gap_m"]), st)
+        if a.spec.get("triangle"):
+            tr = self.mk["triangle"]
+            L, W, lw = float(tr["length_m"]), float(tr["width_m"]), float(tr["line_m"])
+            s_base = s + 2 * wd + ap + float(tr["before_m"])          # the base nearer the junction, the point away
+            o_mid = -a.w / 4
+            p, t, nl, _ = a.at(s_base)                       # the base: one bar across
+            self._quad_strip(lay, P, kind, np.array([p - t * lw / 2, p + t * lw / 2]), o_mid - W / 2, o_mid + W / 2,
+                             np.array([nl, nl]), st)
+            for o1 in (o_mid - W / 2, o_mid + W / 2):          # the two long sides, meeting at the point
+                ss = np.linspace(s_base, s_base + L, 5)
+                oo = np.linspace(o1, o_mid, len(ss))
+                pts = np.array([a.at(s_)[0] + a.at(s_)[2] * o_ for s_, o_ in zip(ss, oo)])
+                tt = np.gradient(pts, axis=0)
+                tt /= np.maximum(np.linalg.norm(tt, axis=1, keepdims=True), 1e-9)
+                self._quad_strip(lay, P, kind, pts, -lw / 2, lw / 2, np.c_[-tt[:, 1], tt[:, 0]], st)
+        return s + 2 * wd + ap
+
+    def _crossing(self, lay, P, kind, a, cr, st):
+        """A signalled pedestrian crossing on arm a at cr.s_m: two lines of square studs across the arm (TSRGD
+        1055.1) and a stop line on each approach half, stop_back_m from the studs."""
+        c = self.mk["crossing"]
+        s = float(cr["s_m"])
+        half = float(c["studs_apart_m"]) / 2
+        sm, gp = float(c["stud_m"]), float(c["stud_gap_m"])
+        for s_ in (s - half, s + half):
+            self._broken_across(lay, P, kind, a, s_, sm, -(a.w / 2 - 0.2), a.w / 2 - 0.2, sm, gp, st)
+        sw = float(self.mk["stop_line_m"])
+        back = half + float(c["stop_back_m"]) + sw / 2
+        for s_, lo, hi in ((s + back, -(a.w / 2 - 0.2), -0.05), (s - back, 0.05, a.w / 2 - 0.2)):
+            p, t, nl, _ = a.at(s_)
+            self._quad_strip(lay, P, kind, np.array([p - t * sw / 2, p + t * sw / 2]), lo, hi, np.array([nl, nl]), st)
+
     def _paint(self, lay, P, kind, st):
         cl = self.mk["centre_line"]
         lw = float(cl["width_m"])
         for a in self.arms.values():
             stop = a.spec.get("stop_m")
-            if stop is None:
+            gw = a.spec.get("give_way_m")
+            for cr in a.spec.get("crossings") or []:
+                self._crossing(lay, P, kind, a, cr, st)
+            if stop is None and gw is None:
                 continue
-            stop = float(stop)
-            p, t, nl, k = a.at(stop)
-            # the signal stop line across the approach half: traffic comes in towards s = 0 and keeps left, so its half
-            # lies to the right walking out along the arm (TSRGD diagram 1001; ESTIMATED 300 mm)
             sw = float(self.mk["stop_line_m"])
-            ends = np.array([p - t * sw / 2, p + t * sw / 2])
-            self._quad_strip(lay, P, kind, ends, -(a.w / 2 - 0.2), -0.05, np.array([nl, nl]), st)
-            # centre line out from the stop line: warning modules, then lane modules (TSRGD 1004 / 1008, 30 mph)
-            s0 = stop + sw / 2
+            if stop is not None:
+                stop = float(stop)
+                p, t, nl, k = a.at(stop)
+                # the signal stop line across the approach half: traffic comes in towards s = 0 and keeps left, so its
+                # half lies to the right walking out along the arm (TSRGD diagram 1001; ESTIMATED 300 mm)
+                ends = np.array([p - t * sw / 2, p + t * sw / 2])
+                self._quad_strip(lay, P, kind, ends, -(a.w / 2 - 0.2), -0.05, np.array([nl, nl]), st)
+                s0 = stop + sw / 2
+            else:
+                s0 = self._give_way(lay, P, kind, a, float(gw), st)
+            # centre_from_m: the centre line starts further out (beyond a splitter island in the mouth)
+            s0 = max(s0, float(a.spec.get("centre_from_m", 0.0)))
+            # centre line out from the stop or give-way line: warning modules, then lane modules (TSRGD 1004 / 1008)
             s_end = min(float(cl["to_m"]), a.s[-1] - 1.0)
             s = s0
             while s < s_end:
@@ -494,10 +739,14 @@ class Junction:
         fw = float((a.spec.get("footway") or {}).get(sg.get("side", "L"), 0.0))
         return p + nl * sgn * (a.w / 2 + KERB_W + (0.5 if fw > 0.2 else 0.35) + float(sg.get("out_m", 0.0)))
 
-    def _face_dir(self, pos, arm_id):
-        """Unit direction a head faces to be seen by traffic on arm_id coming towards the junction."""
+    def _face_dir(self, pos, arm_id, outbound=False, s_m=None):
+        """Unit direction a head faces to be seen by traffic on arm_id coming towards the junction; with outbound, by
+        traffic on the arm leaving the junction (a pelican crossing's far-side signal: it faces back towards the
+        junction, 25 m along the arm before the pole at s_m)."""
         if arm_id in ("in", "out"):
             far = self.c + self.dir[arm_id] * 40.0
+        elif outbound:
+            far, _, _, _ = self.arms[arm_id].at(max(0.0, float(s_m or 0.0) - 25.0))
         else:
             a = self.arms[arm_id]
             far, _, _, _ = a.at(float(a.spec.get("stop_m", 20.0)) + 25.0)
@@ -510,7 +759,8 @@ class Junction:
             if pos is None:
                 continue
             z = float(self.z(pos[:1], pos[1:])[0]) + (KERB_H if not self.covers(pos[0], pos[1])[0] else 0.0)
-            heads = [(self._face_dir(pos, f["arm"]), f.get("lit", "red")) for f in sg.get("faces") or []
+            heads = [(self._face_dir(pos, f["arm"], bool(f.get("outbound")), sg.get("s_m")), f.get("lit", "red"))
+                     for f in sg.get("faces") or []
                      if f["arm"] in self.dir]
             signal_pole(lay, pos[0], pos[1], z, heads, P)
             st["signal_poles"] += 1
@@ -543,7 +793,31 @@ class Junction:
                          "stop_line_m": a.spec.get("stop_m", ""), "footway": a.spec.get("footway") or {}})
         for a, b, r, f in self.fillets:
             rows.append({"junction": self.name, "corner": f"{a}/{b}", "radius_m": r, "area_m2": round(float(f.area), 1)})
+        for i_ in self.islands:
+            c = i_.get("centre")
+            if c is None and i_["poly"] is not None:
+                c = np.array(i_["poly"].centroid.coords[0])
+            k, o = self.course.locate(c[:1], c[1:]) if c is not None else ([0], [0.0])
+            s_map = getattr(self.course, "s_map", None)
+            rows.append({"junction": self.name, "island": i_["name"], "kind": i_["kind"],
+                         "station_m": round(float(s_map[int(k[0])]), 1) if s_map is not None else "",
+                         "offset_m": round(float(o[0]), 1),
+                         "size_m": i_.get("dia", round(float(i_["poly"].area), 1) if i_["poly"] is not None else ""),
+                         "race_day": i_["spec"].get("race_day", "kept"), "drawn_by": i_["spec"].get("drawn_by", "layout")})
         return rows
+
+
+def keep_left(lay, x, y, z, P, kind="keep_left"):
+    """A traffic island's bollard: `keep_left` the internally lit yellow bollard with a blue band where its keep-left
+    sign sits (SEEN 2022 car film 197-211 s at Braddan and Quarterbridge), `white` the plain white one. ESTIMATED: 1.05 m
+    high, 0.3 m across, as the common plastic bollards are."""
+    import street_furniture as sf
+    if kind == "white":
+        sf._octo(lay, "steel_white", x, y, z - 0.05, z + 1.0, 0.16, 0.13, P=P, sides=10)
+        return
+    sf._octo(lay, "banner_yellow", x, y, z - 0.05, z + 0.55, 0.17, 0.15, P=P, sides=10)
+    sf._octo(lay, "sign_blue", x, y, z + 0.55, z + 0.92, 0.15, 0.14, P=P, sides=10, top=False)
+    sf._octo(lay, "banner_yellow", x, y, z + 0.92, z + 1.05, 0.14, 0.11, P=P, sides=10)
 
 
 def signal_pole(lay, x, y, z, heads, P):
@@ -611,6 +885,32 @@ class Layouts:
     def owns_point(self, kind, e, n):
         return any(j.owns_point(kind, e, n) for j in self.js)
 
+    def mini_discs(self, pe, pn, st, entries):
+        """markings.py's mini-roundabout discs as (station, offset_m, diameter_m, basis, clip), in markings.py's own
+        rows: pe, pn its course points and st their stations. The layouts' own discs (clip: cut at the course's edge,
+        the layout paints the rest on its pad), placed from their grid centres; and of `entries`
+        (markings.mini_roundabouts, [station_m, offset_m, diameter_m, basis]) those not within the own radius of a
+        layout that has discs of its own, so that each disc is drawn once."""
+        pe, pn, st = np.asarray(pe, float), np.asarray(pn, float), np.asarray(st, float)
+        own = [j for j in self.js if j.mini_discs()]
+        out = []
+        for j in own:
+            for c, d_, why in j.mini_discs():
+                k = int(np.argmin((pe - c[0]) ** 2 + (pn - c[1]) ** 2))
+                k1 = min(k + 1, len(pe) - 1)
+                k0 = k1 - 1
+                t = np.array([pe[k1] - pe[k0], pn[k1] - pn[k0]])
+                L = max(float(np.linalg.norm(t)), 1e-9)
+                t /= L
+                v = np.array([c[0] - pe[k], c[1] - pn[k]])
+                f = k + float(v @ t) / L
+                out.append((float(np.interp(f, np.arange(len(st)), st)), float(v @ np.array([-t[1], t[0]])), d_, why, True))
+        for e_ in entries or []:
+            k = int(np.argmin(np.abs(st - float(e_[0]))))
+            if all(math.hypot(pe[k] - j.c[0], pn[k] - j.c[1]) > j.own_r for j in own):
+                out.append((float(e_[0]), float(e_[1]), float(e_[2]), e_[3] if len(e_) > 3 else "config", False))
+        return out
+
     def contact_rows(self, sc):
         out = np.zeros((len(sc.pe), 2), bool)
         for j in self.js:
@@ -675,7 +975,14 @@ def write_plan(js, out: Path):
         ax.set_xlim(-90, 90)
         ax.set_ylim(-90, 90)
         ax.set_aspect("equal")
-        ax.set_title(f"{j.name}: plan (north up, metres from the A1/A3 node). Map (c) OpenStreetMap contributors, ODbL",
+        for i_ in j.islands:
+            if i_["poly"] is not None:
+                col = "#ffffff" if i_["kind"] == "mini" else ("#60a060" if i_["stands"] else "#d0d0ff")
+                draw(i_["poly"], color=col, alpha=0.9, ec="k", lw=0.5)
+        for w in j.spec.get("walls") or []:
+            d = to_grid(w["line"])
+            ax.plot(d[:, 0] - c[0], d[:, 1] - c[1], "-", color="#6b5a45", lw=2.5)
+        ax.set_title(f"{j.name}: plan (north up, metres from the junction centre). Map (c) OpenStreetMap contributors, ODbL",
                      fontsize=9)
         ax.grid(alpha=0.3)
         fig.savefig(out / f"junction_{j.name.lower().replace(' ', '_')}.png", dpi=110)

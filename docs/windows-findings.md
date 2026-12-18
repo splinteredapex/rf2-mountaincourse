@@ -1851,3 +1851,74 @@ stations are not changed.
   is drawn twice where they meet. `tools/sign_lettering_check.py` on the 0.36.0 lap: 43 of 47 panels compared with
   config/branding.yaml, 0 differ (the 4 Ginger Hall blackletter panels need BRANDING_FONTS to compare); 178 bld_brand
   triangles, 0 across two panels, upside down, mirrored or squeezed.
+
+## 18 Dec, Quarterbridge (T-033): junction layouts for both mini-roundabouts (reason for road paint changes; test section only, not exported)
+
+Chris after driving 0.36.0: "Quarterbridge roundabouts not aligned properly". Two new layouts in
+`data/junction_layouts.yaml` (Quarterbridge (Peel Road) and Quarterbridge (New Castletown Road)), behind the existing
+switch `scenery.junction_layouts`; plan `docs/junctions/quarterbridge.md`. The course's line, heights, camber and
+stations are not changed. An overlay of the 0.36.0 build on OpenStreetMap registers to about 1 m here; the course
+line runs about 2 m smoother than the mapped line between 1,955 and 2,000 m (the map is the line's source); no error
+to correct.
+
+Paint changes and their reasons:
+
+- **Second disc moved from 1,989 m, 3.5 m left, 3.0 m across, to 1,993.5 m, 4.0 m left, 3.8 m across** (the course
+  is 12 m wide here, so it stays on the course; a disc that crossed the edge would be clipped there and its outer part
+  painted on the layout's pad). New evidence: Chris's aerial of 13 Dec read against the mapped pub and our stations (+-3 m)
+  puts its centre about 4.3 m left at 1,993.5 m and its size about 4 m against the aerial's 5 m scale bar; the 2023
+  onboard shows it about 10 m ahead at 58.06 s (1,985 m) and beside the rider at 58.57 s (1,995 m); the map's
+  mini-roundabout node lies on our line at 1,993.0 m. In 0.36.0 it was drawn 4.5 m short of that and 1 m smaller.
+- **First disc unchanged** (1,950 m on the line, 3.5 m; map node at 1,947.7 m; aerial 13 Dec; 2022 car film
+  153-155 s); it is now drawn by the layout's hand-off, clipped at the course's edge.
+- **New side-road paint** (drawn by the layouts, not on the course): give-way lines (two broken lines, TSRGD 1003) and
+  a give-way triangle (1023) on the Peel Road (south) arm 9 m out; give-way lines on New Castletown Road 10 m out
+  (SEEN aerial 13 Dec: across two entry lanes); the pelican crossing's two rows of studs and both stop lines 51.5 m
+  along New Castletown Road (MAP node 9895780118 and its two signals); centre lines on both arms.
+- **Not changed**: the hatched area and the course's give-way lines and triangles between the two discs
+  (1,962-1,982 m, from the 13 Dec aerial). The refuge island they surround (MAP crossing island at 1,964 m) and its
+  bollards are present in the 2022 car film (157.5-160.2 s, open roads) and absent in the 2023 onboard (56.8-58.1 s,
+  race day): it is recorded in the layout as lifted for racing and not drawn.
+
+Checked in a section build (1.25-3.45 km) beside the 2022 car film and the 2023 onboard at five points on the
+approach and from above beside the map; budget +4 objects and about +4,000 triangles in the busiest 180-degree view
+of the section. To check in the game: both discs where the films have them, the two side roads open and level at
+their mouths with kerbs, footways and give-way lines, the crossing signals on New Castletown Road.
+
+## 18 Dec, Braddan Bridge and Kirk Braddan (T-034): junction layouts (reason for road paint changes; test section only, not exported)
+
+Chris after driving 0.36.0: "Wall at Jubilee Oak roundabout is incorrect" and "Braddan mini roundabout not properly
+aligned with junction". Two new layouts in `data/junction_layouts.yaml` (Braddan Bridge (Jubilee Oak) and Kirk Braddan
+(Saddle Road)), behind `scenery.junction_layouts`; plan `docs/junctions/braddan.md`. The course's line, heights,
+camber, stations and the Jubilee Oak island (`road.islands`) are not changed.
+
+What was wrong: at Braddan Bridge the survey's stone wall on the right ran along the course's edge across the mouth of
+Braddan Road and round to the island, and there was no Braddan Road at the ring; the films show the road opening wide
+to the right with the wall turning up Braddan Road behind its east footway (SEEN 2022 car film 196.0-197.9 s, 2023
+onboard 74.6-75.5 s). At Kirk Braddan the disc was painted at 2,813 m, 36 m past the map's mini-roundabout node
+(2,776.9 m), with the course's give-way line at 2,786 m, 9 m past the node.
+
+Paint changes and their reasons:
+
+- **Kirk Braddan disc moved from 2,813 m to 2,776.5 m** (on the line, 3.0 m), drawn by the layout (the
+  `markings.mini_roundabouts` entry at 2,813 m is replaced inside the layout's radius; the switch's false restores it).
+  Evidence: the map node at 2,776.9 m; the 2022 car film's rows (paint survey) put the give-way line at 2,770 m and
+  the disc at 2,770-2,782 m (211.1-211.9 s); the 2023 onboard's rows here are placed about 16 m late (its give-way at
+  82.2 s placed 2,786 m, its triangles at 82.3 s placed 2,792 m, after the line).
+- **Course give-way line moved 2,786 m to 2,770 m and its triangles 2,792 m to 2,766 m** (`data/road_paint_survey.csv`,
+  the two video_2023 rows at 82.2 s and 82.3 s; held there by four rows in `data/paint_survey_holds.csv` so that a
+  re-run of the survey placement gives the same). Evidence as above: a give-way line must lie before the disc it
+  serves, and the 2022 car film's rows put them at 2,770 and 2,766 m.
+- **New side-road paint** (drawn by the layouts): give-way lines at Braddan Road's ring entry and on Saddle Road
+  (with a triangle), centre lines on both (Braddan Road's from 13 m, past its splitter island).
+- **Not changed**: the course paint at Braddan Bridge.
+
+Not paint: the Braddan Road east retaining wall (stone, 2.2 m, behind the east footway from 2,597 m and 70 m up
+Braddan Road); Braddan Road's splitter island with a yellow keep-left bollard and a white bollard (SEEN 2022 car film
+196.0-197.9 s, MAP crossing island); the Kirk Braddan approach island recorded as lifted for racing (SEEN 2022
+208.9-211.1 s, gone in the 2023 onboard 81.2-81.6 s).
+
+Checked in the section build beside the 2022 car film and the 2023 onboard (2,576-2,621 m and 2,746-2,761 m) and from
+above beside the map; budget for the four layouts together +6 objects and about +4,800 triangles in the busiest
+180-degree view of the section. To check in the game: Braddan Road open and climbing to the right with the wall up its
+east side, the island with its bollards, the Kirk Braddan disc where the junction is and the give-way line before it.
