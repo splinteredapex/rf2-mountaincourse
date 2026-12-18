@@ -3,7 +3,9 @@
 **Living.** How a real junction on the course is drawn from a plan instead of from the map's road lines (T-009,
 17 Dec 2026). First junction: Ballacraine (`docs/junctions/ballacraine.md`); then Quarterbridge
 (`docs/junctions/quarterbridge.md`, 18 Dec, islands and give-way paint added), Braddan Bridge and Kirk Braddan
-(`docs/junctions/braddan.md`, 18 Dec, walls added). Next: T-035 to T-037.
+(`docs/junctions/braddan.md`, 18 Dec, walls added), Signpost Corner (`docs/junctions/signpost.md`, 18 Dec, street
+furniture, layout-owned mouths and no rule boundaries added), Parliament Square (`docs/junctions/parliament-square.md`,
+18 Dec, a lamp standard on an island, chained bollard rows, a switch per layout). Next: T-037.
 
 Why: after driving 0.36.0, Chris (17 Dec 2026) said the junctions "feel like corners on a race track". At Ballacraine
 the side roads "drop away dramatically" and the markings were wrong for a signalled crossroads. The cause of the drop:
@@ -17,7 +19,7 @@ Curragh Road 2.8 m within 20 m.
 | --- | --- |
 | Data, one entry per junction | `data/junction_layouts.yaml` (arms, corners, areas, edge lines, signals, bollards, markings; every value SEEN, MAP or ESTIMATED) |
 | Generator | `pipeline/junction_layouts.py`; one call each from `build_track.py` (level the ground), `scenery.py` (draw, and replace the map's pieces) and `markings.py` (no rule give-way line at a mouth it owns) |
-| Switch | `config/course.yaml` `scenery.junction_layouts.enabled` (on). `false` restores 0.36.0: the map's ribbons, the map's signal and bollard points and the rule give-way lines. `only: [Name]` limits it to some junctions |
+| Switch | `config/course.yaml` `scenery.junction_layouts.enabled` (on). `false` restores 0.36.0: the map's ribbons, the map's signal and bollard points and the rule give-way lines. `only: [Name]` limits it to some junctions. `furniture` (on, T-036): the layouts' lamps and bins. `scenery.junction_signs` (on, T-036): the junction signs placed by hand in `data/signs_manual.csv` (switch column `junction_signs`). `bollard_runs` (on, T-035): chained bollard rows. A layout's own `switch: <scenery key>` (T-035: `scenery.parliament_square_layout`): false = that layout not drawn |
 | Build output | `build/<section>/junction_layouts.csv` (plan table) and `junction_<name>.png` (plan drawing) |
 | Tests | `tests/test_junction_layouts.py` |
 
@@ -58,6 +60,21 @@ Curragh Road 2.8 m within 20 m.
     its pad stays off it and the ground there is held at the pad's level, not sunk.
 - **Walls** (T-033): `walls: [{line, height_m, width_m, look}]` along a side arm, drawn by the scenery's own wall
   builder (`scenery._wall`) on the ground model.
+- **Furniture** (T-036): `furniture: [{at: arm | course, arm, s_m | station_m, side, out_m, kind}]`, kind `lamp`
+  (`style` as `street_furniture.lamp_style`, its arm over the road), `grit_bin`, `litter_bin` (`look`), `bollard`,
+  placed as the signal poles are, on the verge's ground or the footway, whichever is higher.
+- **Square furniture** (T-035): furniture kind `lamp_standard` (a three-armed cast lamp, `look`); `at: point` with
+  `point: [lat, lon]` places furniture or a signal pole off any arm (on an island); furniture inside a kerbed island
+  stands on its top. `bollard_runs: [{line, spacing_m, look, chain, height_m, sag_m}]`: a row of cast bollards along a
+  line, linked by sagging chains when `chain` is set.
+- **Race-day kit** (T-035): `race_day: {switch, keep_barriers, covers}`: the race barrier runs of
+  `data/raceday_survey.csv` kept across the layout's mouth (dressing.py cuts runs at mouths; `keep_barriers` stations
+  and side), and padded covers round a point (`covers`, the race-day wall builder). Its own scenery switch.
+- **The mouth** (T-036): `mouth_rows: layout` makes the course's mouth from the pad alone (the map piece's rule
+  bellmouth, 21 m for a trunk road, is not also marked) and paves the course's verge only where the pad lies, so the
+  grass comes up to the corners' kerbs. Default `map` (both, as before).
+- **Boundaries** (T-036): `side_boundaries: none` drops the rule's wall, hedge or bank each side of the map line of an
+  arm the layout replaces (scenery._side_roads); the layout's `walls` say what stands there. Default `rule`.
 - It replaces, inside `own_radius_m`: the map's side-road ribbons that start there, the map's signal and bollard
   points, the rule gate piers and wall returns at the mouths, and the course's kerb across the mouth. Trees, walls and
   hedges are kept off the pad.

@@ -2099,7 +2099,22 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # lines and centre lines, a signal pole on every approach, the ground levelled to it (no drop), and no rule give-way
   # line across its mouths. only: [names] limits it to those junctions. enabled: false = the map's side-road ribbons on
   # the ground model, the map's signal and bollard points and the rule give-way lines, as 0.36.0.
-  junction_layouts: {enabled: true, file: data/junction_layouts.yaml}
+  # furniture (T-036, Signpost Corner, 18 Dec): a layout's `furniture` list, the lamp columns and grit bins the films
+  # show on its side arms. false = none drawn (the layouts as on 18 Dec before T-036).
+  # bollard_runs (T-035): rows of cast bollards linked by chains (Parliament Square's blue bollards); false = none drawn.
+  junction_layouts: {enabled: true, file: data/junction_layouts.yaml, furniture: true, bollard_runs: true}
+  # junction_signs (T-036): the junction signs placed by hand in data/signs_manual.csv for the layouts (switch column
+  # junction_signs: Signpost's blue mini-roundabout disc, diagram 611.1). false = those rows not drawn.
+  junction_signs: true
+  # parliament_square_layout (T-035): Parliament Square, Ramsey, drawn from its plan (data/junction_layouts.yaml: the
+  # Bowring Road and Parliament Street arms, the square's tarmac, the lamp island and its lamp standard, the chained
+  # blue bollards, six signal poles). false = the 0.37.0 square: rule side roads, map signal points and the landmark
+  # lamp standard (config/landmarks.yaml, "Parliament Square lamp standard").
+  parliament_square_layout: true
+  # parliament_square_race_barriers (T-035, coordinator's review 18 Dec): the race-day kit the 2023 onboard shows at the
+  # square, kept with the layout: the yellow barrier panels along the square's front (data/raceday_survey.csv, not cut
+  # at the layout's mouth) and the blue padded covers round the lamp island. false = the open square, as on open roads.
+  parliament_square_race_barriers: true
   # Mapped junctions the films read otherwise (15 Dec, review-v0.29.0 finding 4). drop: the films show no opening (the
   # film's edge runs on, no side road built); mouth_from_m / mouth_to_m: the mouth only there (the film's wall runs on
   # into the map's bellmouth). at_m: the junction's station in build/lap/junctions.csv (within near_tol_m, 8).

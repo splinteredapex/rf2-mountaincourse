@@ -4,7 +4,7 @@ title: Distant views from the Mountain
 lane: far
 sections: [4A, 4B, 4C]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: mountain-views
@@ -38,3 +38,4 @@ Chris, 17 Dec: "We must prioritise distant views over the mountain section of th
 - 2026-12-17: ready. ESTIMATED: land across the sea, from eight neighbouring Copernicus 30 m tiles (work/refpack/dem) by line of sight. Kate's Cottage and Creg-ny-Baa: Wales, 88 to 129 km, about straight ahead from Creg-ny-Baa. Windy Corner, Bungalow and Creg-ny-Baa: Cumbria, 74 to 99 km, to the left. Guthrie's and Mountain Box: Ireland to the right, Scotland behind. Only on clear days: a thin, pale skyline, its own switch, after the near hills, moor and sea are right. Check a clear-day film or photo first
 - 2026-12-17: claimed by mountain views agent
 - 2026-12-18: merged. Merged e15236a (branch commits 1bb9832, bc89ae8); 439 tests pass after the merge. Cause found for the flat grey slopes: on the IBL shader the moor's vertex colour does not show (an offline render of 0.36.0 matches Chris's stills only without it) and its grain tiles every 2 m. Now: moor ground back on the legacy shader (pbr.scenery.moor_ground_legacy), the measured Sentinel-2 pattern on moor further than 40 m from the road (moor_measured, pipeline/moortint.py), a bluer sea (horizon.far_land.sea_blue). Ten film | before | after sheets in work/mountain_views_t029/sheets; far slope hue 67 to 59 (film 50), patchiness 0.091 to 0.119 (film 0.088). No skyline error found against the film. Coordinator's review: more varied than the grey, but the offline sheets show orange patches beside the road at the Verandah and Windy Corner that the film does not have, the sea is outside the sheets' view, and the far land renders too green; the helper says the renderer exaggerates the warm drifts (0.19.2 game stills were olive). UNSEEN in the game: all of it. Not done: landmarks in the far view (T-052)
+- 2026-12-18: checked. In lap build 0.37.0 (18 Dec, not exported): tests 457, pre-flight 0, film check 97.3 / 88.4 / 20, reviewed in docs/reviews/review-v0.37.0.md. Not validated: needs Chris's drive.

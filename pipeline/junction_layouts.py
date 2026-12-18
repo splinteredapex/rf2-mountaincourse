@@ -397,6 +397,19 @@ class Junction:
         p = d[min(k, len(d) - 1)]
         return bool(shapely.dwithin(self.pad, shapely.points(p[0], p[1]), 2.0))
 
+    def rule_boundaries(self, d):
+        """T-036: False for a map side road this layout replaces when it says `side_boundaries: none`: the rule's
+        wall, hedge or bank each side of the map line (scenery._side_roads) is not drawn; the layout's own `walls`
+        are what the films show (Signpost: grass verges, a low stone wall behind the grass triangle)."""
+        return not (str(self.spec.get("side_boundaries", "rule")) == "none" and self.owns_line(d))
+
+    def owns_mouth(self, d):
+        """T-036: with `mouth_rows: layout` the layout's pad alone makes the course's mouth (contact_rows) for a map side
+        road it replaces: the map piece's rule bellmouth (class width and splay, 21 m for a trunk road) is not also
+        marked, so the corridor's verge is not paved beyond the layout's own corners (Signpost: a paved fan north of
+        the A39's kerb). Off (the default) = both, as before T-036."""
+        return str(self.spec.get("mouth_rows", "map")) == "layout" and self.owns_line(d)
+
     def owns_point(self, kind, e, n):
         """Map furniture the layout draws itself (signals, bollards), and the rule gate piers and wall returns at the
         mouths inside it (scenery._junction_ends, kind "mouth_end"): the layout's corners come from its plan."""
@@ -415,10 +428,11 @@ class Junction:
         return out
 
     # ------------------------------------------------------------------ drawing
-    def build(self, sc, lay, surface, P, paint_kind):
+    def build(self, sc, lay, surface, P, paint_kind, furniture=True, bollard_runs=True):
         st = {"pad_m2": round(float(self.pad.area)), "pad_tris": 0, "kerb_m": 0.0, "footway_m": 0.0,
               "paint_pieces": 0, "signal_poles": 0, "signal_heads": 0, "bollards": 0,
-              "islands": 0, "islands_race_day_removed": 0, "mini_discs": 0, "walls_m": 0.0}
+              "islands": 0, "islands_race_day_removed": 0, "mini_discs": 0, "walls_m": 0.0, "furniture": 0,
+              "chained_bollards": 0, "chain_m": 0.0, "race_covers": 0}
         self._pad(sc, lay, P, st)
         self._kerbs(sc, lay, P, st)
         self._paint(lay, P, paint_kind, st)
@@ -426,7 +440,157 @@ class Junction:
         self._bollards(lay, P, st)
         self._islands_draw(lay, P, paint_kind, st)
         self._walls(sc, lay, surface, P, st)
+        if furniture:
+            self._furniture(lay, surface, P, st)
+        if bollard_runs:
+            self._bollard_runs(lay, P, st)
+        self._race_covers(sc, lay, surface, P, st)
+        st["kerb_m"] = round(st["kerb_m"])                  # islands add their kerbs after _kerbs rounds
         return st
+
+    # ------------------------------------------------------------------ street furniture (T-036)
+    FURNITURE_KINDS = ("lamp", "grit_bin", "litter_bin", "bollard", "lamp_standard")
+
+    def furniture_spots(self):
+        """`furniture` entries as (entry, foot (e, n), unit direction from the foot towards the road it serves)."""
+        out = []
+        for it in self.spec.get("furniture") or []:
+            if it.get("kind", "lamp") not in self.FURNITURE_KINDS:
+                continue
+            pos = self._signal_pos(it)
+            if pos is None:
+                continue
+            if it.get("at") in ("course", "point"):
+                i, o = self.course.locate(pos[:1], pos[1:])
+                i = int(i[0])
+                road = -np.sign(o[0]) * np.array([self.course.le[i], self.course.ln[i]])
+            else:
+                p, _, _, _ = self.arms[it["arm"]].at(float(it["s_m"]))
+                road = p - pos
+            out.append((it, pos, road / max(float(np.linalg.norm(road)), 1e-9)))
+        return out
+
+    def _furniture(self, lay, surface, P, st):
+        """`furniture` (T-036, Signpost): street furniture the films show at the junction, placed as the signal poles
+        are (beside a side arm at s_m and side, or beside the course at station_m and side; out_m further out): lamp
+        (street_furniture.lamp_style, `style` column by default, its arm over the road), grit_bin, litter_bin (`look`),
+        bollard. It stands on the ground model (on a verge) or on the pad's kerb-height footway, whichever is higher.
+        Switch: scenery.junction_layouts.furniture (false = none of these drawn)."""
+        import street_furniture as sf
+        for it, pos, road in self.furniture_spots():
+            x, y = float(pos[0]), float(pos[1])
+            zp = float(self.z(pos[:1], pos[1:])[0])
+            isl = self._island_at(x, y)
+            if isl is not None:                         # T-035: on a standing kerbed island's top
+                z = zp + float(isl["spec"].get("kerb_h_m", KERB_H))
+            elif self.covers(x, y)[0]:
+                z = zp
+            else:
+                zg = float(np.ravel(surface(np.array([x]), np.array([y])))[0]) if surface is not None else zp
+                z = max(zg, zp + KERB_H) if self.covers(x, y, 2.5)[0] else zg
+            t = np.array([-road[1], road[0]])
+            kind = it.get("kind", "lamp")
+            if kind == "lamp":
+                sf.lamp_style(lay, x, y, z, t, road, P, style=it.get("style", "column"))
+            elif kind == "grit_bin":
+                sf.grit_bin(lay, x, y, z, t, road, P)
+            elif kind == "litter_bin":
+                sf.litter_bin(lay, x, y, z, t, road, P, look=it.get("look", "metal_green"))
+            elif kind == "lamp_standard":
+                lamp_standard(lay, x, y, z, P, look=it.get("look", "sign_blue"))
+            else:
+                sf.bollard(lay, x, y, z, t, road, P)
+            st["furniture"] += 1
+
+    def race_day_on(self, sc_cfg):
+        """T-035: the layout's `race_day` kit is drawn (its `switch`, a scenery key, default on)."""
+        rd = self.spec.get("race_day") or {}
+        sw = rd.get("switch")
+        return bool(rd) and (not sw or bool((sc_cfg or {}).get(sw, True)))
+
+    def barrier_keep(self, st, sc_cfg):
+        """(rows, 2) bool over course stations st (map stations): where the films' race barrier runs
+        (data/raceday_survey.csv, dressing.film_barriers) stand across this layout's mouth rather than stop at it
+        (`race_day.keep_barriers: [{side, from_m, to_m}]`; Parliament Square: the yellow panels along the square's front,
+        SEEN 2023 onboard). Off with the race_day switch: the mouth cuts them, as other mouths do."""
+        st = np.asarray(st, float)
+        out = np.zeros((len(st), 2), bool)
+        if not self.race_day_on(sc_cfg):
+            return out
+        for kb in (self.spec.get("race_day") or {}).get("keep_barriers") or []:
+            col = 0 if kb.get("side", "L") == "L" else 1
+            out[:, col] |= (st >= float(kb["from_m"])) & (st <= float(kb["to_m"]))
+        return out
+
+    def _race_covers(self, sc, lay, surface, P, st):
+        """`race_day.covers` (T-035): padded covers round a point (the lamp island's lamp: SEEN 2022 car film and 2023
+        onboard, blue padded blocks round its base), drawn as a ring of race-day padding (the scenery's wall builder,
+        RaceDay kind) `size_m` across, `height_m` high, on the island's top. Off with the race_day switch."""
+        if not self.race_day_on(getattr(sc, "c", None)) or not hasattr(sc, "_wall"):
+            return
+        for cv in (self.spec.get("race_day") or {}).get("covers") or []:
+            c = to_grid([cv["around"]])[0]
+            a, b = (float(v) / 2 for v in cv.get("size_m", [2.4, 2.4]))
+            ring = np.array([c + [-a, -b], c + [a, -b], c + [a, b], c + [-a, b], c + [-a, -b]])
+            d, _ = resample(ring, 0.5)
+            isl = self._island_at(*c)
+            lift = float(isl["spec"].get("kerb_h_m", KERB_H)) if isl is not None else 0.0
+            zf = (lambda e, n, _l=lift: self.z(e, n) + _l)
+            sc._wall(lay, d, float(cv.get("height_m", 1.1)), float(cv.get("depth_m", 0.4)), cv.get("look", "air_fence_blue"),
+                     zf, P, kind="RaceDay")
+            st["race_covers"] += 1
+
+    def _island_at(self, x, y):
+        """The standing kerbed island this layout draws whose outline holds (x, y), or None."""
+        for i_ in self.islands:
+            if i_["kind"] == "kerbed" and i_["stands"] and i_["drawn_here"] and \
+                    shapely.contains_xy(i_["poly"], x, y):
+                return i_
+        return None
+
+    def _bollard_runs(self, lay, P, st):
+        """`bollard_runs` (T-035, Parliament Square): a row of cast bollards along a line at spacing_m, painted `look`
+        (sign_blue: the square's blue heritage bollards), linked by a sagging chain when `chain` is set. Each stands
+        on the pad, or on a kerbed island's top. Switch: scenery.junction_layouts.bollard_runs (false = none drawn)."""
+        import street_furniture as sf
+        for run in self.spec.get("bollard_runs") or []:
+            d = to_grid(run["line"])
+            ln_ = LineString(d)
+            sp = float(run.get("spacing_m", 2.4))
+            n = max(2, int(round(ln_.length / sp)) + 1)
+            pts = np.array([ln_.interpolate(f, normalized=True).coords[0] for f in np.linspace(0.0, 1.0, n)])
+            look = run.get("look", "sign_blue")
+            h = float(run.get("height_m", 0.9))
+            zs = []
+            for x, y in pts:
+                z = float(self.z(np.array([x]), np.array([y]))[0])
+                isl = self._island_at(x, y)
+                if isl is not None:
+                    z += float(isl["spec"].get("kerb_h_m", KERB_H))
+                zs.append(z)
+                sf._octo(lay, look, x, y, z - 0.1, z + 0.12, 0.13, 0.10, P=P, sides=8, top=False)     # foot
+                sf._octo(lay, look, x, y, z + 0.12, z + h - 0.12, 0.085, 0.075, P=P, sides=8, top=False)
+                sf._octo(lay, look, x, y, z + h - 0.12, z + h - 0.04, 0.10, 0.10, P=P, sides=8, top=False)   # collar
+                sf._octo(lay, look, x, y, z + h - 0.04, z + h + 0.06, 0.07, 0.02, P=P, sides=8)              # cap
+                st["chained_bollards"] += 1
+            if not run.get("chain", False):
+                continue
+            ch = h - 0.2                                            # chain eye below the collar
+            for k in range(len(pts) - 1):
+                a, b = pts[k], pts[k + 1]
+                L = float(np.linalg.norm(b - a))
+                u = (b - a) / max(L, 1e-9)
+                nrm = np.array([-u[1], u[0], 0.0])
+                f = np.linspace(0.0, 1.0, 7)
+                sag = float(run.get("sag_m", 0.25)) * 4 * f * (1 - f)
+                q = a[None, :] + (b - a)[None, :] * f[:, None]
+                zc = zs[k] * (1 - f) + zs[k + 1] * f + ch - sag
+                for j in range(len(f) - 1):
+                    quad = [P(*q[j], zc[j] - 0.015), P(*q[j + 1], zc[j + 1] - 0.015),
+                            P(*q[j + 1], zc[j + 1] + 0.015), P(*q[j], zc[j] + 0.015)]
+                    lay.look(sf.KIND, "trim_black", *q[j], quad, nrm, corners=False)
+                    lay.look(sf.KIND, "trim_black", *q[j], quad[::-1], -nrm, corners=False)
+                st["chain_m"] = round(st["chain_m"] + L, 1)
 
     # ------------------------------------------------------------------ islands and walls
     def _flat(self, lay, kind, mat, poly, P, lift, st_key=None, st=None):
@@ -721,8 +885,11 @@ class Junction:
             self._quad_strip(lay, P, kind, pts, -0.05, 0.05, nl, st)
 
     def _signal_pos(self, sg):
-        """Foot of a signal pole (e, n) and whether it stands on a footway."""
+        """Foot of a signal pole (e, n) and whether it stands on a footway. `at: point` (T-035): a map point
+        `point: [lat, lon]` (a lamp on an island in a square)."""
         crs = self.course
+        if sg.get("at") == "point":
+            return to_grid([sg["point"]])[0]
         if sg.get("at") == "course":
             s_map = crs.s_map if getattr(crs, "s_map", None) is not None else None
             if s_map is None:
@@ -820,6 +987,29 @@ def keep_left(lay, x, y, z, P, kind="keep_left"):
     sf._octo(lay, "banner_yellow", x, y, z + 0.92, z + 1.05, 0.14, 0.11, P=P, sides=10)
 
 
+def lamp_standard(lay, x, y, z, P, look="sign_blue"):
+    """T-035: a Victorian cast-iron lamp standard with three arms and lanterns on an island in a square (Parliament
+    Square): a stepped base, fluted column, collar, three arms with lanterns, finial (as landmark_models.lamp_standard,
+    without its own island block: the layout's kerbed island is the base). SEEN 2022 car film 38,170-38,190 (a dark blue
+    column, three lanterns); sizes ESTIMATED: 5.2 m to the finial."""
+    import street_furniture as sf
+    from landmark_models import _abox
+    kind = sf.KIND
+    sf._octo(lay, look, x, y, z - 0.1, z + 0.5, 0.42, 0.36, P=P, sides=8)        # base, stepped
+    sf._octo(lay, look, x, y, z + 0.5, z + 1.1, 0.26, 0.2, P=P, sides=8)
+    sf._octo(lay, look, x, y, z + 1.1, z + 4.4, 0.14, 0.11, P=P, sides=8, top=False)   # column
+    sf._octo(lay, look, x, y, z + 4.4, z + 4.6, 0.22, 0.22, P=P, sides=8)        # collar
+    for j in range(3):
+        a = math.pi / 2 + j * 2 * math.pi / 3
+        u = np.array([math.cos(a), math.sin(a)])
+        q = np.array([x, y]) + u * 0.5
+        _abox(lay, kind, look, q[0], q[1], z + 4.5, P, 1.0, 0.07, 0.07, a)          # arm
+        q2 = np.array([x, y]) + u * 0.98
+        sf._octo(lay, "sign_cream", q2[0], q2[1], z + 4.05, z + 4.5, 0.15, 0.19, P=P, sides=6)   # lantern glass
+        sf._octo(lay, look, q2[0], q2[1], z + 4.5, z + 4.68, 0.22, 0.04, P=P, sides=6)          # lantern cap
+    sf._octo(lay, look, x, y, z + 4.6, z + 5.2, 0.07, 0.03, P=P, sides=6)        # finial
+
+
 def signal_pole(lay, x, y, z, heads, P):
     """A UK signal pole (as street_furniture.traffic_signals: grey pole, black housings, white-bordered backboards,
     three aspects with visors), with one head per (facing unit 2-vector, lit aspect). Sizes ESTIMATED (200 mm aspects)."""
@@ -885,6 +1075,18 @@ class Layouts:
     def owns_point(self, kind, e, n):
         return any(j.owns_point(kind, e, n) for j in self.js)
 
+    def owns_mouth(self, d):
+        return any(j.owns_mouth(d) for j in self.js)
+
+    def rule_boundaries(self, d):
+        return all(j.rule_boundaries(d) for j in self.js)
+
+    def barrier_keep(self, st, sc_cfg):
+        out = np.zeros((len(np.asarray(st)), 2), bool)
+        for j in self.js:
+            out |= j.barrier_keep(st, sc_cfg)
+        return out
+
     def mini_discs(self, pe, pn, st, entries):
         """markings.py's mini-roundabout discs as (station, offset_m, diameter_m, basis, clip), in markings.py's own
         rows: pe, pn its course points and st their stations. The layouts' own discs (clip: cut at the course's edge,
@@ -911,9 +1113,12 @@ class Layouts:
                 out.append((float(e_[0]), float(e_[1]), float(e_[2]), e_[3] if len(e_) > 3 else "config", False))
         return out
 
-    def contact_rows(self, sc):
+    def contact_rows(self, sc, own_mouth_only=False):
+        """own_mouth_only (T-036): only the layouts with `mouth_rows: layout`."""
         out = np.zeros((len(sc.pe), 2), bool)
         for j in self.js:
+            if own_mouth_only and str(j.spec.get("mouth_rows", "map")) != "layout":
+                continue
             out |= j.contact_rows(sc.pe, sc.pn, sc.le, sc.ln, sc.half)
         return out
 
@@ -921,8 +1126,10 @@ class Layouts:
         mc = {"collide": True, **(getattr(sc, "markings_cfg", None) or {})}
         kind = "RoadPaint" if mc.get("collide", True) else "Markings"
         stats = {}
+        furn = bool(self.cfg.get("furniture", True))       # T-036: false = no layout street furniture (lamps, bins)
+        runs = bool(self.cfg.get("bollard_runs", True))     # T-035: false = no chained bollard rows
         for j in self.js:
-            stats[j.name] = j.build(sc, lay, surface, P, kind)
+            stats[j.name] = j.build(sc, lay, surface, P, kind, furniture=furn, bollard_runs=runs)
         out = getattr(sc, "out_dir", None)
         if out is not None:
             write_plan(self.js, Path(out))
@@ -1005,6 +1212,9 @@ def for_build(cfg, root, pe, pn, le, ln, half, zl, zr, s_map, ground_fn):
     only = set(c.get("only") or [])
     for spec in data.get("junctions") or []:
         if not spec.get("enabled", True) or (only and spec["name"] not in only):
+            continue
+        sw = spec.get("switch")                              # T-035: a scenery switch of its own (false = not drawn)
+        if sw and not bool((cfg.get("scenery") or {}).get(sw, True)):
             continue
         cxy = to_grid(spec["centre"])[0]
         d, i = course.tree.query(cxy)
