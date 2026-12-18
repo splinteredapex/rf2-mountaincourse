@@ -4,10 +4,10 @@ title: 'Stable woods: tree placement with its own per-place random numbers'
 lane: edge
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: stable-woods (Opus agent)
+branch: stable-woods
 needs_chris:
 validated_by: two lap builds with an unrelated change between them place the same trees
 updated: 2026-12-18
@@ -39,3 +39,4 @@ used to should stay where it is.
 
 - 2026-12-18: opened from T-060
 - 2026-12-18: review-v0.39.0 plan 3, rank 3 of the delta. Do this before any more tree or fps tuning. The woods moved again in 0.39.0. 2,250 m rose from 9.70 to 11.88 screens, nearly all trees within 50 m, at a place that already failed in 0.36.0 (95 fps 1 % low against 110). The Glen Vine cypresses at 5,920 m that showed the T-060 fault are gone in 0.39.0, so that fix cannot be confirmed at its own test place. Done when a change before 13 km moves no tree after it and the alpha figures at 2,250 and 13,850 m are the same across two builds.
+- 2026-12-18: claimed by stable-woods (Opus agent)
