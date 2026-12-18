@@ -245,7 +245,9 @@ def main(section="lap", config=None):
             # one collision object per chunk and response (wall, barrier, air fence, bales...): review-v16k, 215 of
             # 235 chunks mixed responses, so an air fence hit like the wall it stood beside
             r_ = resp.get(o["material"], "wall")
-            r_ = r_ if r_ in ("barrier", "air_fence", "bales") else "wall"     # a solid is hard unless it gives
+            # T-079: hedge leaves (material hedge, surfaces.yaml soft_hedges) are their own object and give; the bank
+            # under a hedge (Walls, bank) and a wall inside it stay in `wall`
+            r_ = r_ if r_ in ("barrier", "air_fence", "bales", "hedge") else "wall"     # a solid is hard unless it gives
             groups[f"{chunk}_{r_}" if c.get("split_by_response", True) else chunk].append(
                 (o["material"], v, o["f"]))
             replaced.append(o["name"])

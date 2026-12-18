@@ -4,7 +4,7 @@ title: Does the game draw our vertex colour on IBL materials?
 lane: platform
 sections: [all]
 priority: 1
-status: checked
+status: validated
 depends: []
 owner:
 branch:
@@ -37,3 +37,4 @@ T-029 found that an offline render of 0.36.0 matches Chris's game stills of the 
 - 2026-12-18: checked. In lap build 0.37.0 (18 Dec, not exported): tests 457, pre-flight 0, film check 97.3 / 88.4 / 20, reviewed in docs/reviews/review-v0.37.0.md. Not validated: needs Chris's drive.
 - 2026-12-18: checked. Review-v0.37.0 5: 35 of the 48 AlbedoMultiply materials are on L2IBLSTANDARDBLEND, a combination the game has not compiled for this track (0.18.0 crashed on the first BLEND compile). So the Material Editor test should include one BLEND material (field or stone_wall), not only bld_render. Recovery needs no export: the JSONs are read by name. Dials if the look is too strong: scenery.contact_ao strengths (halve), hedge drift's warm end, house family tints; fallbacks AlbedoOverlay, then "@Null" per material.
 - 2026-12-18: checked. DECIDED by Chris on a card, 18 Dec: if the game looks too dark or wrong, try AlbedoOverlay first, then @Null.
+- 2026-12-18: validated. Chris, card after his drive of 0.39.1, 18 Dec - the scenery's colours looked right (houses, fields, nothing too dark). So AlbedoMultiply works in the game; no fallback needed.

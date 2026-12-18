@@ -4,7 +4,7 @@ title: Quarterbridge junction
 lane: road
 sections: [1A]
 priority: 1
-status: checked
+status: validated
 depends: [T-009]
 owner:
 branch: quarterbridge
@@ -39,3 +39,4 @@ Chris, 17 Dec: "Quarterbridge roundabouts not aligned properly."
 - 2026-12-18: claimed by quarterbridge agent
 - 2026-12-18: merged. Merged by the coordinator (18 Dec, 457 tests pass). Two layouts (Peel Road, New Castletown Road): kerbs, footways, give-way lines, pelican crossing; disc 2 moved to 1,993.5 m, 4.0 m left, 3.8 m across (aerial, 2023 onboard, map node). Islands are now general in pipeline/junction_layouts.py (mini, kerbed, race_day: removed, drawn_by: road.islands). Pictures beside the films: work/quarterbridge_t033/qb_new.jpg. Open: discs are flat paint without arrows; race-day barriers still hide much of the opened mouths (handoff card 3); side-road asphalt renders lighter than the course for 45 m (scenery.junction_surface).
 - 2026-12-18: checked. In lap build 0.37.0 (18 Dec, not exported): tests 457, pre-flight 0, film check 97.3 / 88.4 / 20, reviewed in docs/reviews/review-v0.37.0.md. Not validated: needs Chris's drive.
+- 2026-12-18: validated. Chris, card after his drive of 0.39.1, 18 Dec - the junctions read as real junctions.

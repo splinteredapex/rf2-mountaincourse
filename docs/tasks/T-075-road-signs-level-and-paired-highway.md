@@ -4,9 +4,9 @@ title: 'Road signs: level and paired, Highway Code variants, the Mountain''s sig
 lane: objects
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: road-signs (Opus agent)
+owner:
 branch: road-signs
 needs_chris:
 validated_by: Chris's drive
@@ -35,3 +35,5 @@ Chris, drive of 0.39.1 (18 Dec), five points on road signs: (1) the 40 mph signs
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
 - 2026-12-18: claimed by road-signs (Opus agent)
+- 2026-12-18: handed over by road-signs (branch `road-signs`). Causes and fixes in `docs/road-signs-t075.md`: speed pairs share one lower edge (`pair_level`; Union Mills 0.69 m and Cronk-y-Voddy 0.71 m apart before, 0.00 after on section builds); four partners added from the films and two yellow boards (`data/sign_audit_t075.csv`); UK bend and double-bend glyphs (`warning_glyphs: uk`, Greeba checked against video_car2022 570.0 s); the Mountain's one-way-system signs traced to 2023 frames and covered as on the 2022 open-roads film (`race_period_signs: mode covered`), 41,045 R face corrected. All ON. Not lap-built, not driven
+- 2026-12-18: merged. Merged into grip-and-events (18 Dec, d564216) after review of the diff and the sheets (work/road_signs_t075). Tests pass after the merge. Not yet in a lap build - run tools/sign_level_check.py on it. Default taken while Chris is away - race_period_signs mode covered (card waiting). Left for later - the 600 yds plate at 50,044 L, the sign on the right at 2023 1037.1 s, the no-cycling disc at 39,445 R.

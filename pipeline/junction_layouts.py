@@ -158,6 +158,19 @@ def fillet(u2, r, closings=FILLETS):
     return closed.difference(u2)
 
 
+def clear_of(road, d, nrm, reach, gap=0.05):
+    """T-080: how far each point of d may reach along its unit normal nrm (at most reach[k]) without entering the
+    polygon `road`: the distance to the first crossing less `gap`, never below zero. Points whose reach misses the road
+    keep it."""
+    reach = np.asarray(reach, float).copy()
+    ends = d + nrm * reach[:, None]
+    rays = shapely.linestrings(np.stack([d, ends], axis=1))
+    for k in np.flatnonzero(shapely.intersects(road, rays)):
+        hit = shapely.intersection(rays[k], road)
+        reach[k] = max(float(shapely.distance(shapely.points(*d[k]), hit)) - gap, 0.0)
+    return reach
+
+
 def sector(c, d0, d1, r):
     """The wedge from centre c between unit directions d0 and d1 (the shorter way round), radius r."""
     a0, a1 = math.atan2(d0[1], d0[0]), math.atan2(d1[1], d1[0])
@@ -571,6 +584,8 @@ class Junction:
         return out
 
     # ------------------------------------------------------------------ drawing
+    kerbs_clear_of_course = True      # T-080; scenery.junction_layouts.kerbs_clear_of_course (false = as 0.39.1)
+
     def build(self, sc, lay, surface, P, paint_kind, furniture=True, bollard_runs=True):
         st = {"pad_m2": round(float(self.pad.area)), "pad_tris": 0, "kerb_m": 0.0, "footway_m": 0.0,
               "paint_pieces": 0, "signal_poles": 0, "signal_heads": 0, "bollards": 0,
@@ -991,8 +1006,15 @@ class Junction:
             z = self.z(d[:, 0], d[:, 1])
             fw = np.array([self._footway_w(p) for p in d])
             fw = np.convolve(np.r_[fw[:2], fw, fw[-2:]], np.ones(5) / 5, mode="valid")   # no steps in the width
-            k1 = d + nrm * KERB_W
-            outer = d + nrm * (KERB_W + np.where(fw > 0.2, fw, VERGE_W))[:, None]
+            reach = KERB_W + np.where(fw > 0.2, fw, VERGE_W)
+            if self.kerbs_clear_of_course:
+                # T-080 (Chris's drive of 0.39.1, "bump on exit of Parliament Square"): where a kerb line ends beside
+                # the course and turns towards it, its footway ran on into the carriageway (38,180 L: a pavement corner
+                # 1.7 m inside the left edge, 8 cm above the road; also Braddan 2,645 R, the Nook 59,566 and 59,823 L).
+                # Each kerb, footway and verge now stops short of the course's edge.
+                reach = clear_of(self.course_poly, d, nrm, reach)
+            k1 = d + nrm * np.minimum(KERB_W, reach)[:, None]
+            outer = d + nrm * reach[:, None]
             zt = z + KERB_H
             for k in range(len(d) - 1):
                 cx, cy = d[k]
@@ -1003,6 +1025,8 @@ class Junction:
                      np.array([*(-nrm[k]), 0.0]), "kerb")
                 face(P(*d[k], zt[k]), P(*d[k + 1], zt[k + 1]), P(*k1[k + 1], zt[k + 1]), P(*k1[k], zt[k]), up, "kerb")
                 mat = "pavement" if fw[k] > 0.2 else "grass_verge"
+                if max(reach[k], reach[k + 1]) < 0.05:       # T-080: nothing fits between the kerb line and the course
+                    continue
                 face(P(*k1[k], zt[k]), P(*k1[k + 1], zt[k + 1]), P(*outer[k + 1], zt[k + 1] - 0.02),
                      P(*outer[k], zt[k] - 0.02), up, mat)
                 face(P(*outer[k], zt[k] - 0.02), P(*outer[k + 1], zt[k + 1] - 0.02), P(*outer[k + 1], z[k + 1] - 0.35),
@@ -1295,6 +1319,24 @@ class Layouts:
                 out.append(np.c_[p, j.z(p[:, 0], p[:, 1])])
         return np.concatenate(out) if out else np.zeros((0, 3))
 
+    def stand(self, e, n, z):
+        """Heights z with the pads' own surface where (e, n) stands on a junction's tarmac (T-082). The ground model
+        under a pad lies level.sink_m (0.25 m, + 0.03) below it, so the terrain never shows through the pad; anything
+        that took its foot from the ground model there stood that far into the tarmac (Chris, drive of 0.39.1:
+        "Barriers are sunk into ground at ballacraine junction"; MEASURED in 0.39.1: the yellow barriers' feet 0.11 to
+        0.40 m below the pad, median 0.29 m)."""
+        e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
+        z = np.array(np.atleast_1d(z), float)
+        for j in self.js:
+            x0, y0, x1, y1 = j.pad.bounds
+            c = np.flatnonzero((e >= x0) & (e <= x1) & (n >= y0) & (n <= y1))
+            if not len(c):
+                continue
+            c = c[j.covers(e[c], n[c])]
+            if len(c):
+                z[c] = np.maximum(z[c], j.z(e[c], n[c]))
+        return z
+
     def covers(self, e, n, margin=0.0):
         e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
         hit = np.zeros(len(e), bool)
@@ -1361,7 +1403,9 @@ class Layouts:
         stats = {}
         furn = bool(self.cfg.get("furniture", True))       # T-036: false = no layout street furniture (lamps, bins)
         runs = bool(self.cfg.get("bollard_runs", True))     # T-035: false = no chained bollard rows
+        clear = bool(self.cfg.get("kerbs_clear_of_course", True))   # T-080: false = footways may run into the course
         for j in self.js:
+            j.kerbs_clear_of_course = clear
             stats[j.name] = j.build(sc, lay, surface, P, kind, furniture=furn, bollard_runs=runs)
         out = getattr(sc, "out_dir", None)
         if out is not None:

@@ -4,7 +4,7 @@ title: 'Junctions that feel like junctions: the method, proven at Ballacraine'
 lane: road
 sections: [1C]
 priority: 1
-status: checked
+status: validated
 depends: []
 owner:
 branch: ballacraine
@@ -40,3 +40,4 @@ Chris, 17 Dec: places that are real-life junctions "feel like corners on a race 
 - 2026-12-17: merged. Merged c679adc (branch commit a8bbffe); 417 tests pass after the merge. pipeline/junction_layouts.py with data/junction_layouts.yaml, switch scenery.junction_layouts. Arms level: St Johns 0.54 m lower at 60 m, Curragh Road 1.26 m (were about 2 m in 50 m and 2.8 m in 20 m). Adds 2 objects and about 5,000 triangles per view. Method: docs/junction-layouts.md. Open: Chris's drive; arm grades and side-arm stop lines are ESTIMATED; kerbed islands not supported yet (Quarterbridge needs them)
 - 2026-12-18: checked. In lap build 0.37.0 (18 Dec, not exported): tests 457, pre-flight 0, film check 97.3 / 88.4 / 20, reviewed in docs/reviews/review-v0.37.0.md. Not validated: needs Chris's drive.
 - 2026-12-18: checked. Chris's drive of 0.39.1, 18 Dec - 'Barriers are sunk into ground at ballacraine junction'. Follow-up T-082.
+- 2026-12-18: validated. Chris, card after his drive of 0.39.1, 18 Dec - the junctions read as real junctions. Follow-up at Ballacraine - barriers sunk (T-082).

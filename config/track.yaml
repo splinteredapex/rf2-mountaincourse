@@ -282,8 +282,16 @@ performance:
     Livestock: 500                 # sheep on the Mountain
     TreesNear: 350                 # leaf clusters; the crossed crown cards (Trees) carry on beyond
     Shrubs: 450
-    NearTufts: 45                  # near-field hedgerow tufts (pipeline/hedgerow.py): LOD1 to here + the 30 m cell's radius; Full only, no shadow
-    Tufts: 100                     # verge grass tufts (scenery._tufts, item 3c): Full detail only, no shadow; alpha cards at the camera's feet
+    # T-076 part 2 (Chris, 18 Dec, drive of 0.39.1: "Shrubs popping in too much around course"). MEASURED on 0.39.1
+    # (tools/popin_check.py, whole lap): bushes (Shrubs) switch in 450 m ahead and the moor's plants 320 m or more, but the
+    # hedge-foot plants (NearTufts: foxgloves, ferns, cow parsley, long grass) switched in only 45 m ahead, the shorter
+    # 70 % of them 20 m ahead, and the verge tufts 100 m ahead: under a second before the car passes them. Now 160 m
+    # (and the full set from 60 m, lod.kinds below) and 200 m. Cost (0.39.1 objects.csv): a 30 m cell is 377 triangles
+    # at the near level and 35 at the far one, so about 12 more far cells (420 triangles) and 3 more near cells (1,100)
+    # in view; a verge-tuft chunk is 1,750, about one more in view. ESTIMATED: the distances. Back to 0.39.1:
+    # NearTufts 45, Tufts 100, lod.kinds NearTufts switch_m 20.
+    NearTufts: 160                 # near-field hedgerow tufts (pipeline/hedgerow.py): LOD1 to here + the 30 m cell's radius; Full only, no shadow (0.39.1: 45)
+    Tufts: 200                     # verge grass tufts (scenery._tufts, item 3c): Full detail only, no shadow; alpha cards at the camera's feet (0.39.1: 100)
     # Moor plants beside the Mountain road (scenery._moor_cover_v2), by size (moor_cover.v2.size_kinds in course.yaml), each in
     # its own scenery.chunk_grid cell. Pop-in fix (Chris, 0.19.2 lap: "shrubbery pops into view over the mountain"): 0.19.2 had
     # every plant in 60 m cells drawn to 40 m (+ the cell's ~42 m radius): whole cells of up to ~800 plants appeared at once,
@@ -352,7 +360,7 @@ performance:
     kinds:
       Walls: {switch_m: 250}       # LOD0 0-250 m (+radius): coping, batter, relief, foot ring; LOD1 to 1,000 m: plain
       Hedges: {switch_m: 200}      # LOD0 ragged volume; LOD1 today's slab
-      NearTufts: {switch_m: 20}    # LOD0 every hedgerow tuft (2 crossed cards) to 20 m + the cell's radius; LOD1 the tallest 30 %, one card
+      NearTufts: {switch_m: 60}    # LOD0 every hedgerow tuft (2 crossed cards) to 60 m + the cell's radius; LOD1 the tallest 30 %, one card (0.39.1: 20; T-076, see draw_m)
       # MoorCover: {switch_m: 60}  # v16w: LOD0 crossed cards, LOD1 one card facing the rider. Off from v16x: drawn to ~80 m
       #                            # only, a far card level is not worth a second GMT for each of ~700 cells (uncomment to restore)
       # T-039 (17 Dec): on again, now the moor is drawn to 400-460 m (draw_m above): crossed cards to the switch (+ the

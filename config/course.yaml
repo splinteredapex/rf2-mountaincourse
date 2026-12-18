@@ -756,6 +756,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # union_mills_bridge_runs (15 Dec): the Union Mills bridge's left parapet only where the 2023 film shows it (4,141-4,165),
   #   not along the map's 63 m, so the ivy-covered wall before it shows (config/landmarks.yaml). false = as staging-0.35.
   union_mills_bridge_runs: true
+  # braddan_bridge_right_run (T-087, 18 Dec; Chris: "Wall sticking out at jubilee oak"): Braddan Bridge's right parapet
+  #   starts at 2,671, where the 2023 film has it, not at 2,641 across the Braddan Road junction's tarmac
+  #   (config/landmarks.yaml). false = as 0.39.1.
+  braddan_bridge_right_run: true
   # ballaugh_terrace_wall: the white terrace after the bridge (27,540-27,598 L) behind a low white wall with capped
   #   piers and black iron railings, its path gates (566.5 s); was a 1.2 m buff rendered wall (front_garden_walls run)
   ballaugh_terrace_wall: true
@@ -1455,6 +1459,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # enabled: false = v1 as in v16w (rebuild).
     v2:
       enabled: true
+      # no_mountain_shrubs (T-076; Chris, 18 Dec 2026, after his drive of 0.39.1: "Remove shrubs over the mountains they're
+      # popping in too much and not adding much value"; docs/decisions.md): no plant clumps above the moor line: not the
+      # bands below, not the growth on the cut slopes (slope_per_m2), not the mapped scrub drawn as moor plants
+      # (shrubs_above), not the rushes along the burns. The long-grass fringe at the road's edge, the moor's ground colour
+      # and the film-placed patches below the moor line (moor_cover.patches: the Gooseneck, Brandish) stay. T-039's longer draw
+      # distances (400-460 m) did not hide the switch-in. false = the moor's plants as 0.39.1.
+      no_mountain_shrubs: true
       bands: [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 100.0]]   # 25-50 m: 40 -> 100 m2 a plant (v16x; review-v16w 2: none visible past ~30 m at 47,500)
       # patches (14 Dec, review-v0.28.0 finding 2: "the tussock and heather cards stand as evenly spaced dark clumps on a
       # smooth ground, a polka-dot look"; the 2023 film at 1036.8, 1044.5, 1075.0 s: a continuous straw sward, the darker
@@ -2340,7 +2351,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # furniture (T-036, Signpost Corner, 18 Dec): a layout's `furniture` list, the lamp columns and grit bins the films
   # show on its side arms. false = none drawn (the layouts as on 18 Dec before T-036).
   # bollard_runs (T-035): rows of cast bollards linked by chains (Parliament Square's blue bollards); false = none drawn.
-  junction_layouts: {enabled: true, file: data/junction_layouts.yaml, furniture: true, bollard_runs: true}
+  # kerbs_clear_of_course (T-080, 18 Dec; Chris's drive of 0.39.1: "bump on exit of parliament square"): a layout's kerbs,
+  # footways and verges stop 0.05 m short of the course's edge. MEASURED in the 0.39.1 lap: a footway corner stood 8 cm
+  # above the road 1.7 m inside the left edge at 38,180 m, and the same at 2,645 R, 59,566 L and 59,823 L. false = as 0.39.1.
+  # barriers_on_pads (T-082, 18 Dec; Chris's drive of 0.39.1: "Barriers are sunk into ground at ballacraine junction"): a
+  # race barrier, crowd barrier or sign post on a layout's tarmac takes its foot from the tarmac, not from the ground
+  # model under it (which lies 0.28 m below the pad so the terrain never shows through). MEASURED in the 0.39.1 lap: the
+  # yellow barriers at 12,246-12,277 stood 0.11-0.40 m into the pad (median 0.29 m). false = as 0.39.1.
+  junction_layouts: {enabled: true, file: data/junction_layouts.yaml, furniture: true, bollard_runs: true, kerbs_clear_of_course: true,
+                     barriers_on_pads: true}
   # junction_signs (T-036): the junction signs placed by hand in data/signs_manual.csv for the layouts (switch column
   # junction_signs: Signpost's blue mini-roundabout disc, diagram 611.1). false = those rows not drawn.
   junction_signs: true
@@ -2613,8 +2632,8 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # faces and tops, long grass, cow parsley and nettles at the feet, ivy over walls the notes call ivy-covered. Density
   # from the film survey's row (clipped hedges almost bare, dense or overgrown ones more, species from the words). None
   # above moor_bank_above_m unless moor: true. Kind NearTufts: Full detail only, no shadow, 30 m cells (chunk_grid), two
-  # levels (track.yaml performance.lod.kinds NearTufts: LOD0 to 20 m + the cell's radius, LOD1 = lod1_share of the
-  # tufts, the tallest first, one card facing the road, to draw_m 45 m). density: high | low (levels: per metre of edge).
+  # levels (track.yaml performance.lod.kinds NearTufts: LOD0 to 60 m + the cell's radius, LOD1 = lod1_share of the
+  # tufts, the tallest first, one card facing the road, to draw_m 160 m; 20 and 45 m up to 0.39.1, T-076). density: high | low (levels: per metre of edge).
   # Chris 14 Dec: on, lap-wide, at high; low or enabled: false after the fps run if it costs. SEEN: the plants (2023 film
   # 407-419 s Handley's, 634 s Sulby; 2025 film 125 s Glen Vine). ESTIMATED: every rate and size.
   near_tufts:

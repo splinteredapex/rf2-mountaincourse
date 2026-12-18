@@ -514,6 +514,20 @@ class Surface:
         return z
 
 
+class OnPads:
+    """A Surface whose height on a junction layout's tarmac is the pad's own (T-082; junction_layouts.Layouts.stand):
+    for what stands on the pad (race barriers, signs). Everything else of the Surface passes through."""
+
+    def __init__(self, surface, layouts):
+        self._surface, self._layouts = surface, layouts
+
+    def __getattr__(self, name):
+        return getattr(self._surface, name)
+
+    def __call__(self, e, n):
+        return self._layouts.stand(e, n, self._surface(e, n))
+
+
 class Mesh:
     """Collects faces for one material in one chunk; orients every face to a wanted normal."""
     uv_mismatch = 0             # faces given the wrong number of UVs (padded; reported by the build)
@@ -1814,7 +1828,7 @@ class Scenery:
                 wr.writerow([k, f"{s_:.1f}", f"{o_:.2f}"])
 
         # ---- road signs and the course's boards (pipeline/signs.py, config/signs.yaml)
-        self.stats["signs"] = road_signs.Signs(self, surface, P, out).run(lay)
+        self.stats["signs"] = road_signs.Signs(self, self._on_pads(surface), P, out).run(lay)   # T-082: a post on a pad
 
         # ---- road paint (pipeline/markings.py)
         mcfg = getattr(self, "markings_cfg", None) or {}
@@ -3271,6 +3285,14 @@ class Scenery:
             return np.ones((len(xy), 3))
         return 1.0 - share * (1.0 - c)
 
+    def _no_mountain_shrubs(self):
+        """T-076 (scenery.moor_cover.v2.no_mountain_shrubs): True = no plant clumps above the moor line: not the moor's
+        own (tussock, heather, bilberry, rush, bracken, gorse in bands from the edge), not the growth on the cut slopes,
+        not the mapped scrub and flavour shrubs drawn as moor plants. The long-grass fringe at the road's edge and the
+        ground's colour stay. Chris, 18 Dec: they pop in too much and add little."""
+        v2_ = ((self.c.get("moor_cover") or {}).get("v2") or {})
+        return bool(v2_.get("enabled")) and bool(v2_.get("no_mountain_shrubs", False))
+
     def _moor_cover_v2(self, lay, surface, P, cc, st_):
         """Mountain low vegetation v2 (13 Dec; Chris: "the landscape and nearby gorse/shrubbery etc looks underwhelming";
         evaluation-20261213 item 4). Three parts, all in the moor plant atlas veg_moor (pipeline/moorart.py, our own):
@@ -3309,8 +3331,11 @@ class Scenery:
             cl_args = (float(cl.get("share", 0.35)), float(cl.get("soft", 0.6)), tuple(cl.get("waves_m", [3.0, 25.0])))
             g_ = np.mgrid[0:600:1.0, 0:600:1.0].reshape(2, -1).T
             cl_mean = max(float(moorart.patch_keep(g_, *cl_args).mean()), 0.05)
+        # T-076 (Chris, 18 Dec, after his drive of 0.39.1: "Remove shrubs over the mountains they're popping in too much
+        # and not adding much value"): with moor_cover.v2.no_mountain_shrubs the clumps are not drawn; the fringe stays.
+        bands_ = [] if self._no_mountain_shrubs() else v2.get("bands", [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 40.0]])
         for col, sg in ((0, 1.0), (1, -1.0)):
-            for a_, b_, m2 in v2.get("bands", [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 40.0]]):
+            for a_, b_, m2 in bands_:
                 n = int(rng.poisson(on.sum() * step * (b_ - a_) / m2))
                 if cl_on:
                     n = int(round(n / cl_mean))                    # candidates; about cl_mean of them are kept
@@ -3531,6 +3556,8 @@ class Scenery:
     def _moor_stream_rush(self, lay, P, d, zd, every_m):
         """Rush and tussock clumps along a moor burn's line (scenery.moor_streams), in place of an open water ribbon."""
         import moorart
+        if self._no_mountain_shrubs():                         # T-076: the burns' rushes are moor clumps too
+            return
         rng = rng_for(("moor_stream_rush", int(d[0, 0]), int(d[0, 1])))
         seg = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
         at = rng.uniform(0, every_m)
@@ -5024,7 +5051,17 @@ class Scenery:
             self.stats["manx_gap_m"] = self.stats.get("manx_gap_m", 0) + int(b_ - a_)
         self.stats["manx_banks"] = self.stats.get("manx_banks", 0) + 1
 
+    def _on_pads(self, surface):
+        """`surface`, standing on the junction pads where there are any (scenery.junction_layouts.barriers_on_pads,
+        T-082). A height rule that is not the build's Surface (a landmark's fixed level) is left alone."""
+        jl_ = getattr(self, "junction_layouts", None)
+        if jl_ is None or not isinstance(surface, Surface) or not (jl_.cfg or {}).get("barriers_on_pads", True):
+            return surface
+        return OnPads(surface, jl_)
+
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
+        if kind == "RaceDay":
+            surface = self._on_pads(surface)     # T-082: a race barrier on a junction's tarmac stands on the tarmac
         if mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("leaf_cards", True):
             # v16q captures (c006_018, c011_020, c015_024, c018_006; run-v16q-captures): hedges stood as sheer boxes
             # 3 to 6 m tall. A roadside hedge is cut to about 1.5-2.5 m; what stands taller in the films is trees
@@ -6510,8 +6547,9 @@ class Scenery:
             bare_ = None
             if scar_m is not None:              # no plants standing in a scar: its band as shares of rc (toe ur_, brow 0.80)
                 bare_ = (ur_ + (0.80 - ur_) * np.where(sc_lo > 0, sc_lo, -1.0), ur_ + (0.80 - ur_) * sc_hi)
-            self._slope_growth(lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, float(v2_["slope_per_m2"]),
-                               bare=bare_)
+            if not self._no_mountain_shrubs():                 # T-076: no growth on the moor's cut slopes either
+                self._slope_growth(lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, float(v2_["slope_per_m2"]),
+                                   bare=bare_)
             at = sa[-1] + 1.0                                    # the moor bank's own growth replaces the lowland clumps
         while at < sa[-1]:
             i = int(np.searchsorted(sa, at).clip(0, len(k) - 1))
@@ -6868,6 +6906,7 @@ class Scenery:
         """Crowd-control barriers along the line d, one panel after another with the ends meeting:
         top and bottom rail, end posts and upright bars (4-sided tubes) and two feet."""
         g = PANEL
+        surface = self._on_pads(surface)         # T-082
         self.__dict__.setdefault("edge_log", []).append((np.asarray(d, float), float(g["height_m"]), 0.05, mat, "RaceDay", 0.0))
         seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
         arc = np.r_[0, np.cumsum(seg)]
@@ -9447,6 +9486,9 @@ class Scenery:
                 z > float(self.c.get("moor_bank_above_m", 230.0)):
             # Mountain look v2: the flavour heather/bracken and the mapped-scrub gorse above the moor line are drawn as
             # moor plants (v2a renders 47,500 and 51,000: the leafy blobs of veg_shrubs were the dark dots on the hill)
+            if self._no_mountain_shrubs():                     # T-076: no shrub above the moor line at all
+                self.stats["moor_shrubs_left_out"] = self.stats.get("moor_shrubs_left_out", 0) + 1
+                return
             import moorart
             lk = {"gorse_flower": "gorse", "gorse": "gorse", "heather": "heather", "bracken": "bracken"}.get(look, "tussock")
             if lk == "gorse" and self._moor_fit() and self._moor_gorse_share(z, 1.0) <= 0.0:

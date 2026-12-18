@@ -30,6 +30,15 @@ TestBed starts and stops everything itself: it turns HDR off (and back on after)
 stills, the lap logger and PresentMon, launches ModDev, waits for the game to close, then prints a summary.
 If changing Track Detail needs a restart of the session, change it before you leave the pits.
 
+**HDR (T-088, 18 Dec 2026).** By default the test bed still turns Windows HDR off for the run, because an 8-bit grab of
+an HDR desktop is washed out. `.\TestBed.exe --keep-hdr` leaves HDR on and takes the stills through an HDR chain
+(`capture_lap.ps1 -Hdr`: the screen's linear 16-bit frame, divided by the Windows SDR white level, written as sRGB;
+240 nits on the gaming PC, SEEN 18 Dec). The chain is within 2 levels of 255 on a made-up frame
+(`python windows/hdr_capture_test.py --self-test`), but is ESTIMATED on the real desktop until
+`python windows/hdr_capture_test.py` has passed once with HDR on and the screens awake (it shows a colour card for
+14 s and changes no setting). When it passes, `--keep-hdr` becomes the default. rFactor 2 draws SDR: with HDR on,
+what is seen is Windows' mapping of that picture (and Auto HDR if it is switched on), not more detail from the game.
+
 Graphics settings to leave as they are (ModDev, Run 11): 7680 x 1440 borderless, MSAA 4, Shadows as set,
 Texture Detail as set. Two to check once, before lap 1:
 - **Auto Detail Framerate** (Settings > Graphics, if shown): **0 / off** for these laps, or the game lowers detail by
