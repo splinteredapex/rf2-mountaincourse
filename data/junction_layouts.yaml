@@ -295,8 +295,13 @@ junctions:
       # scaffold on it, then the road opening right with the wall running on uphill), 2022 car film 196.0-197.9 s (the
       # high wall and bank on the right of Braddan Road). ESTIMATED: its line (2.25 m behind the kerb: kerb and a 1.8 m
       # footway), 2.2 m high (the 2023 row "~2 m"), how far up Braddan Road it is drawn (70 m).
+      # T-055 (18 Dec, review-v0.37.0 2.2: a sheared wedge, a gap and a second block at 2,590-2,600 R): the wall starts
+      # at 2,591 (two points along the course, 2.3 m behind its edge as the rest), where the survey's wall along the
+      # course (data/roadside_survey.csv 2,578-2,599 R, set back 2) stops at the junction's mouth rows, so the two meet
+      # end to end and one wall turns the corner. SEEN 2022 car film 196.0-197.9 s and 2023 onboard 75.0 s: one
+      # unbroken wall behind the footway, turning up Braddan Road. ESTIMATED: the two new points (MAP line offsets).
       - name: Braddan Road east retaining wall
-        line: [[54.1611326, -4.5047058], [54.1611794, -4.5047253], [54.1612214, -4.504731], [54.1612596, -4.504729], [54.1612993, -4.5047184], [54.1613647, -4.504734], [54.1614235, -4.5047487], [54.1615173, -4.5048791], [54.1615401, -4.5048653], [54.1615962, -4.5048519], [54.1616592, -4.5048412], [54.1617486, -4.5048259], [54.1618382, -4.5048107], [54.1619772, -4.5047907], [54.162113, -4.5047934]]
+        line: [[54.1610674, -4.504656], [54.1611003, -4.5046808], [54.1611326, -4.5047058], [54.1611794, -4.5047253], [54.1612214, -4.504731], [54.1612596, -4.504729], [54.1612993, -4.5047184], [54.1613647, -4.504734], [54.1614235, -4.5047487], [54.1615173, -4.5048791], [54.1615401, -4.5048653], [54.1615962, -4.5048519], [54.1616592, -4.5048412], [54.1617486, -4.5048259], [54.1618382, -4.5048107], [54.1619772, -4.5047907], [54.162113, -4.5047934]]
         height_m: 2.2
         width_m: 0.6
         look: stone_wall
