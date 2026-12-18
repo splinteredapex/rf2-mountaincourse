@@ -114,7 +114,7 @@ def colours(material, xy):
             out = out * zt
         if mt is not None:
             out = out * mt
-        ft = moortint.film_tone(material)  # T-029: the legacy moor ground's hue and level set against the film
+        ft = moortint.film_tone(material, xy)  # T-029: the moor ground's hue set against the film (T-052: less near the road)
         if ft is not None:
             out = out * ft
         return np.clip(out, 0.30, 1.0)

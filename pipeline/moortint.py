@@ -155,11 +155,26 @@ def tint(material, xy_local):
     return 1 + w[:, None] * (mul - 1)
 
 
-def film_tone(material):
+def film_tone(material, xy=None):
     """moor_measured.film_tone[material]: an (r, g, b) multiplier on the moor ground's whole vertex colour, set so the
     offline render (whose grade was fitted to the game's legacy shaders) matches the 2023 film's moor hue and level at
-    the ten Mountain viewpoints (docs/far-view.md "The Mountain"). None when off or not listed."""
+    the ten Mountain viewpoints (docs/far-view.md "The Mountain"). None when off or not listed.
+
+    film_tone_near (T-052, review-v0.37.0 section 4): with xy ((N,2) local metres, as vcol.colours gets them) the warming
+    is only this share of itself near the road, rising to the full tone where the measured pattern is full (weight(),
+    from_m to to_m from the centre line): an (N,3) array. The verges and the slopes within 160 m of the road read
+    ochre and orange in the 0.37.0 renders at the Verandah and the Bungalow, where both films show green grass and
+    olive-green to straw; the far slopes do read straw. 1 = the tone everywhere, as 0.37.0."""
     st = settings()
     t = (st.get("film_tone") or {}) if st.get("enabled", False) else {}
-    return np.asarray(t[material], float) if material in t else None
+    if material not in t:
+        return None
+    tone = np.asarray(t[material], float)
+    k = float(st.get("film_tone_near", 1.0))
+    import fieldtint
+    if xy is None or k == 1.0 or fieldtint.ORIGIN[0] is None:
+        return tone
+    w = weight(*(np.asarray(xy, float).reshape(-1, 2) + np.array(fieldtint.ORIGIN[0])).T)
+    share = k + (1 - k) * np.asarray(w, float).reshape(-1)
+    return 1 + (tone - 1)[None, :] * share[:, None]
 

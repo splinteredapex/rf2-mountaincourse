@@ -78,7 +78,7 @@ def test_masts_stand_on_the_ground_to_their_height():
 
 def test_masts_off_draws_nothing():
     out = Out()
-    st = farmarks.build(out, {"masts": {"enabled": False}, "mountain_railway": {"enabled": False}}, flat(), (0, 0, 0),
+    st = farmarks.build(out, {"masts": {"enabled": False}, "mountain_railway": {"enabled": False}, "coasts": {"enabled": False}}, flat(), (0, 0, 0),
                         ROOT, None)
     assert st == {} and out.objects == []
 
