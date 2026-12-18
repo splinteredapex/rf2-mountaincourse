@@ -439,6 +439,14 @@ markings:
   # a give-way line for the oncoming entry (ESTIMATED). false = the paint of 0.39.1 (a double broken line and a triangle
   # 2.5 m beyond the disc's centre, a double white line on the approach).
   signpost_040: true
+  # Cronk-ny-Mona, Johnny Watterson's Lane (T-081, 0.40.0; reason in docs/windows-findings.md, 19 Dec): the rows tagged
+  # "[Cronk-ny-Mona 0.40]" in data/road_paint_survey.csv, from the 2022 car film (3,148.7-3,164.0 s): the chevron island
+  # ends at 58,270, a right-turn lane beside the ahead lane up to the mouth (arrows), centre dashes across the mouth, the
+  # second hatched island 58,395-58,440, the right edge line and painted kerb from the south corner. The 2023 rows they
+  # replace (about 50 m late here: an island over the turn lane, a give-way line on the right edge at 58,442 where there is
+  # no road, the second island at 58,427-58,457) are tagged "[before Cronk-ny-Mona 0.40]". Lap stations.
+  # false = the paint of 0.39.1.
+  cronk_ny_mona_040: true
   # The 2022 road-car film (15 Dec 2026, docs/film-2022-car.md "Paint changes applied" has every change, the reason and
   # both films' frame times, as the road-paint rule asks): data/paint_survey_additions.csv rows of video_car2022 tagged
   # "[car2022 paint]" are drawn last, where the slow car resolved paint the 2023 race film did not (or logged as none);

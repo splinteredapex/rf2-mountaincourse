@@ -6698,7 +6698,8 @@ class Scenery:
         Carole Nash boards on a low wall; the railings it saw are the survey's, 32,557-32,580 L). Entries with
         enabled: false, or an empty list, = as 0.21.0."""
         for e in self.c.get("log_skip_rows") or []:
-            if not e.get("enabled", True) or e.get("feature") != r.get("feature") or e.get("side", r["side"]) != r["side"]:
+            # T-081: an entry may name a `switch` (scenery key), as the survey fixes do (fix_on)
+            if not fix_on(self.c, e) or e.get("feature") != r.get("feature") or e.get("side", r["side"]) != r["side"]:
                 continue
             if float(e["from_m"]) <= float(r["station_from_m"]) and float(r["station_to_m"]) <= float(e["to_m"]):
                 self.stats["log_rows_skipped"] = self.stats.get("log_rows_skipped", 0) + 1
@@ -7288,11 +7289,12 @@ class Scenery:
         for r in rows_:
             if r["kind"] == "opening" and rank.get((r["film"], r["confidence"]), 0) >= 2 and r["value"] in OPENING_M:
                 a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
-                if any(d_.get("enabled", True) and d_.get("side") == r["side"] and d_.get("film", r["film"]) == r["film"]
+                if any(fix_on(self.c, d_) and d_.get("side") == r["side"] and d_.get("film", r["film"]) == r["film"]
                        and abs(float(d_["at_m"]) - (a + b) / 2) <= float(d_.get("tol_m", 3.0))
                        for d_ in self.c.get("survey_opening_drops") or []):
                     # scenery.survey_opening_drops (fix pass 0.33): an opening row a reviewer places elsewhere (the film's
-                    # alignment runs early there); the edge runs on through the cells it would have cut
+                    # alignment runs early there); the edge runs on through the cells it would have cut. T-081: an entry
+                    # may name a `switch` (scenery key), as the edge fixes do (fix_on)
                     self.stats["survey_openings_dropped"] = self.stats.get("survey_openings_dropped", 0) + 1
                     continue
                 half = max(OPENING_M[r["value"]], b - a) / 2
