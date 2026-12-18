@@ -4,10 +4,10 @@ title: 'Road signs: level and paired, Highway Code variants, the Mountain''s sig
 lane: objects
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: road-signs (Opus agent)
+branch: road-signs
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-18
@@ -34,3 +34,4 @@ Chris, drive of 0.39.1 (18 Dec), five points on road signs: (1) the 40 mph signs
 ## Log
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
+- 2026-12-18: claimed by road-signs (Opus agent)
