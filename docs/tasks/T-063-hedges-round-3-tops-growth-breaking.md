@@ -4,9 +4,9 @@ title: 'Hedges round 3: tops, growth breaking through, blossom'
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: hedges-r3 (Opus agent)
+owner:
 branch: hedges-r3
 needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
 validated_by: sheets beside the films, then Chris's drive
@@ -36,3 +36,4 @@ dark card at 5,150 R put right, better shapes for the garden shrubs (they read a
 - 2026-12-18: review-v0.39.0 plan 11. Hedge faces still a plain dark mass. Light on top, thorn and trees breaking through, blossom. Handley's right as the first test.
 - 2026-12-18: ready. Chris's drive of 0.39.1, 18 Dec - 'Hedges generally look too blocky and underdeveloped, especially Vs road'. Two rounds have not carried them - raised to priority 1. Look at his stills (out/capture/drive_20261218_2056_20261218_2056) beside the films before drawing anything.
 - 2026-12-18: claimed by hedges-r3 (Opus agent)
+- 2026-12-18: merged. merged aed5f58 (hedges-r3 0b9225f). Causes from Chris's 0.39.1 stills beside both films - face an extruded slab, straight level foot on the bank, smooth top with nothing through. Switch scenery.hedges_r3 (bush_face, soft_foot, breakers), on. Section costs - alpha -1.6 % to +0.3 %, triangles +0.1 % to +1.1 %, Hedges triangles unchanged. Sheets in work/hedges_r3_t063/sheets. Coordinator added collision.hedge_leaf_inset_m 0.3 so the leaning bushes do not move the soft collision toward the road. Blossom and 1 m spacing not done. Needs Chris's drive
