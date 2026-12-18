@@ -36,3 +36,4 @@ Also say plainly what HDR does for rFactor 2 here: the game draws SDR, so with H
 ## Log
 
 - 2026-12-18: opened by the coordinator from Chris's message after the drive
+- 2026-12-18: ready. Prepared, not proved. Cause found: ffmpeg's converter clips the HDR desktop's float frames at 1.0 (SDR white is 3.0 at this PC's 240 nits), which is the washed-out look. New chain (float frame through libplacebo, gain 80/SDR white, linear to sRGB): worst patch 1 level of 255 on a made-up frame, 2 after JPEG; 10 triple stills at 2560x1440 in 1.7 s. capture_lap.ps1 -Hdr and testbed.py --keep-hdr use it (the SDR white level is read from Windows); default unchanged (HDR still turned off) until windows/hdr_capture_test.py passes on the real desktop: the screens were asleep on 18 Dec night and no display setting was touched. Auto HDR state not read. Next: run the test with screens awake, then make --keep-hdr the default.

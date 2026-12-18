@@ -514,6 +514,20 @@ class Surface:
         return z
 
 
+class OnPads:
+    """A Surface whose height on a junction layout's tarmac is the pad's own (T-082; junction_layouts.Layouts.stand):
+    for what stands on the pad (race barriers, signs). Everything else of the Surface passes through."""
+
+    def __init__(self, surface, layouts):
+        self._surface, self._layouts = surface, layouts
+
+    def __getattr__(self, name):
+        return getattr(self._surface, name)
+
+    def __call__(self, e, n):
+        return self._layouts.stand(e, n, self._surface(e, n))
+
+
 class Mesh:
     """Collects faces for one material in one chunk; orients every face to a wanted normal."""
     uv_mismatch = 0             # faces given the wrong number of UVs (padded; reported by the build)
@@ -1809,7 +1823,7 @@ class Scenery:
                 wr.writerow([k, f"{s_:.1f}", f"{o_:.2f}"])
 
         # ---- road signs and the course's boards (pipeline/signs.py, config/signs.yaml)
-        self.stats["signs"] = road_signs.Signs(self, surface, P, out).run(lay)
+        self.stats["signs"] = road_signs.Signs(self, self._on_pads(surface), P, out).run(lay)   # T-082: a post on a pad
 
         # ---- road paint (pipeline/markings.py)
         mcfg = getattr(self, "markings_cfg", None) or {}
@@ -5032,7 +5046,17 @@ class Scenery:
             self.stats["manx_gap_m"] = self.stats.get("manx_gap_m", 0) + int(b_ - a_)
         self.stats["manx_banks"] = self.stats.get("manx_banks", 0) + 1
 
+    def _on_pads(self, surface):
+        """`surface`, standing on the junction pads where there are any (scenery.junction_layouts.barriers_on_pads,
+        T-082). A height rule that is not the build's Surface (a landmark's fixed level) is left alone."""
+        jl_ = getattr(self, "junction_layouts", None)
+        if jl_ is None or not isinstance(surface, Surface) or not (jl_.cfg or {}).get("barriers_on_pads", True):
+            return surface
+        return OnPads(surface, jl_)
+
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
+        if kind == "RaceDay":
+            surface = self._on_pads(surface)     # T-082: a race barrier on a junction's tarmac stands on the tarmac
         if mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("leaf_cards", True):
             # v16q captures (c006_018, c011_020, c015_024, c018_006; run-v16q-captures): hedges stood as sheer boxes
             # 3 to 6 m tall. A roadside hedge is cut to about 1.5-2.5 m; what stands taller in the films is trees
@@ -6877,6 +6901,7 @@ class Scenery:
         """Crowd-control barriers along the line d, one panel after another with the ends meeting:
         top and bottom rail, end posts and upright bars (4-sided tubes) and two feet."""
         g = PANEL
+        surface = self._on_pads(surface)         # T-082
         self.__dict__.setdefault("edge_log", []).append((np.asarray(d, float), float(g["height_m"]), 0.05, mat, "RaceDay", 0.0))
         seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
         arc = np.r_[0, np.cumsum(seg)]

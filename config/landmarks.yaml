@@ -33,6 +33,14 @@ landmarks:
       # bridge_parapet, high). The left run now starts at the parapet. ESTIMATED: the ends (+-3 m). The right side
       # stays as before. false = as staging-0.35.
       - {station_ref: 4138, within_m: 20, switch: union_mills_bridge_runs, runs: {L: [4141, 4165]}}
+      # Braddan Bridge, right (T-087; Chris's drive of 0.39.1, 18 Dec: "Wall sticking out at jubilee oak";
+      # scenery.braddan_bridge_right_run). The map's bridge is 2,638-2,702 with extra_m, so its right parapet began at
+      # 2,641 and ran 22 m across the tarmac of the Braddan Road junction (T-034's pad, drawn since 0.37.0): MEASURED in
+      # 0.39.1 (tools/walls_on_pad.py) 254 vertices of the parapet and 150 of its coping inside the pad, up to 2.8 m in,
+      # 2,641-2,663 R, 1.2 m high, with two boards on it. SEEN 2023 onboard 74.6-75.2 s and the survey row 2,635-2,671 R:
+      # the wide mouth is open to about 2,671; 79.2 s (2,671): the grey rubble parapet starts there. The right run now
+      # starts at 2,671; the left side and the right's end stay. ESTIMATED: 2,671 (+-3 m). false = as 0.39.1.
+      - {station_ref: 2670, within_m: 20, switch: braddan_bridge_right_run, runs: {R: [2671, 2702]}}
       # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
       # the hump, black-and-white kerb at its foot; no stone parapet, no boards on the railings. SEEN: railings,
       # colour, both sides. ESTIMATED: wall 0.5 m, rails 0.7 m, run 22 m.

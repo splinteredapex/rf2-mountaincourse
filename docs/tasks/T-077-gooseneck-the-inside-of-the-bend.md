@@ -4,10 +4,10 @@ title: 'Gooseneck: the inside of the bend is see-through, the ground draws late'
 lane: far
 sections: [4A]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: far-views (Opus agent)
+branch: far-views
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-18
@@ -32,4 +32,5 @@ Chris, drive of 0.39.1 (18 Dec): "Inside of gooseneck landscape is see through/t
 ## Log
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
+- 2026-12-18: claimed by far-views (Opus agent)
 - 2026-12-18: worked (element session, branch far-views). Cause (strong lead, SEEN in the stills, not testable in the game tonight): the moor ground (scrub, moor_grass, moor_verge) on the legacy shader since 0.37.0 (`moor_ground_legacy`, T-029) draws dark and flat in the game (about sRGB 63, 70, 57, no texture: c029_004, c030_006), so inside the bend dark brown ground bands sit between bright gorse, walls and the road's upper arm. Ruled out: missing pieces, the 3,000 m ground rule (every piece in view within 2,420 m), plant ranges (350-490 m), missing maps or a stale JSON in ModDev, flipped normals. Fix: `moor_ground_legacy.enabled: false` (IBL again, now drawing vertex colour via T-053's validated AlbedoMultiply); true = as 0.39.1. +17.8 MB textures, no objects. Lap-wide (40-58 km and 68 lowland pieces). docs/far-view.md "T-077"; sheets work/far_views_t077/ (private). Needs a lap build and Chris's drive.
