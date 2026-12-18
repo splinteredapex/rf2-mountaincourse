@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 12:10 (0.37.0 and 0.38.0 built, reviewed, not exported; Chris answered the cards; T-059 and T-060 merged; T-037 at work, alone).
+Last updated: 18 Dec 2026, 13:20 (0.37.0 and 0.38.0 built, reviewed, not exported; Chris answered the cards; T-059, T-060 and T-037 merged; 0.39.0 building).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -27,8 +27,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   `staging-0.37`, `build_lap_v0.37.0`. 0.36.0 and its export: `staging-0.36`, `build_lap_v0.36.0`.
 - **Merged after 0.38.0 started, for 0.39.0:** Parliament Square's shopfronts (T-054), hedges round 2 with green lowland verges and
   Handley's left opened (T-058; the verge there now drives as grass: `docs/windows-findings.md`). 512 tests pass.
-- **At work, 12:10:** the Nook to Governor's onto the lane (T-037, branch and worktree `nook-lane`, an Opus agent). A road-line
-  change: it runs alone, so start no other writing session until it is merged. Then 0.39.0 (not exported; ask the export card again).
+- **At work, 13:20:** build 0.39.0 is running in `.claude/worktrees/staging-0.39` (started 13:20, about 70 minutes; log
+  `out/logs/build_v0.39.0.log` there). Then the checks, backup, CHANGES (not exported), review, and the export card again.
+- **Merged for 0.39.0, the Nook to Governor's (T-037):** the course runs on the lane 59,564-59,854 m (`road.reroutes`, switch
+  `scenery.nook_lane`; the map line is not edited and stations are kept, so no data file moved), the A18 drawn beside it as the
+  main road. Lane 6.0 m, its heights and crossfall ESTIMATED (Chris's laps drove the A18): a recorded pass is wanted. The hairpin
+  moves up to 1.7 m. To prove on the lap build: the line is identical to 0.38.0 outside 59,524-59,928. Left over: T-066. 545 tests.
 - **Also merged for 0.39.0:** the conifer card box (T-060: cypress crowns whole; the texture build stops when a drawing leaves its
   box). The leaf-area rise at 13,850 m is the woods reshuffling between builds, not the conifers: T-065 (stable woods). 538 tests pass.
 - **Review of 0.38.0** (`docs/reviews/review-v0.38.0.md`): fit to export and drive; plan in T-060 to T-064.
