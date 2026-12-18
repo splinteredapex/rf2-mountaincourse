@@ -608,7 +608,19 @@ pbr:
     # moor mosaic over 256 m and the vertex colour (seen in 0.19.2), which now carries the measured pattern
     # (moor_measured below). moor_bank (cut-bank faces) and moor_earth stay on IBL: their own maps carry their look.
     # enabled: false = as 0.36.0 (all ground on IBL).
-    moor_ground_legacy: {enabled: true, materials: [scrub, moor_grass, moor_verge]}
+    # T-077 (18 Dec, Chris's drive of 0.39.1, the first time this was seen in the game: "Inside of Gooseneck landscape
+    # is see-through / textures are late to draw"). SEEN: on the legacy shader the moor ground draws dark and flat in
+    # the game, not olive with patches: the hill behind the Gooseneck and the slopes at 41,839 m read sRGB about
+    # 63, 70, 57 with no texture (c029_004, c030_006), darker than 0.36.0's IBL grey and than 0.19.x's legacy olive-
+    # brown (13 Dec c024_010: about 95, 104, 69, textured). Inside the bend the scrub ground shows as dark brown bands
+    # between bright gorse, walls and road, so the gorse seems to float over nothing (work/far_views_t077, private).
+    # Why the legacy shader now draws it so dark is not known (no game test possible; the far land, also legacy, is
+    # baked bright). The reason for legacy is gone: T-053's AlbedoMultiply was validated in 0.39.1 (Chris: scenery
+    # colours right), so on IBL the moor now draws its vertex colour (moor_measured's heather blocks and drifts).
+    # So OFF: scrub, moor_grass and moor_verge back on IBL with vertex colour. ESTIMATED until Chris drives it.
+    # Needs `textures.py lap --only smc_` (their _Alb/_Ova maps come back, about +17.8 MB) and the JSONs; no GMT export.
+    # true = as 0.37.0 to 0.39.1 (moor ground on legacy).
+    moor_ground_legacy: {enabled: false, materials: [scrub, moor_grass, moor_verge]}
     # BC5 normal maps (smc_<grain>_Nm, two channels, as stock stores its IBL _NM maps: seen) for the IBL scenery
     # instead of the shared DXT1 n_<grain>: less banding in near relief, +1 byte a texel per grain. Our own encoder
     # (pipeline/textures.py write_bc5; texconv is not on the PC). OFF until the IBL scenery has been seen once in the
