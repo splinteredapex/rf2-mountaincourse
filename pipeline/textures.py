@@ -1601,6 +1601,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))
     import leafart
     leafart.FORM_V2[0] = bool(S.get("tree_form_v2", True))   # crowns from a branch skeleton, clusters with windows
+    leafart.FORM_V3[0] = bool(S.get("tree_form_v3", False))  # T-015: rounder crowns, the woodland-edge second drawing
     fx_ = S.get("tree_form_v2_fix")
     fx_ = {k: bool(fx_) for k in leafart.V2_FIX} if not isinstance(fx_, dict) else fx_
     leafart.V2_FIX.update({k: bool(fx_.get(k, False)) for k in leafart.V2_FIX})   # review-v0.32.0 4: flowers, bark, stem

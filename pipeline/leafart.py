@@ -640,6 +640,23 @@ FORM.update({"ash_dying": dict(FORM["ash"], gap=0.65, mass=(0.12, 0.18)), "coppe
              "elder": dict(FORM["hawthorn"], sweep=0.2, gap=0.20)})
 
 
+# Tree form v3 (T-015, 17 Dec 2026; docs/trees.md; config/materials.yaml settings.tree_form_v3, set by textures.py). Chris's
+# drive of 0.36.0 (stills 2,571 m and the lowland stretches): "flat, pine-like crowns" on tall bare stems. SEEN in the
+# crown atlas of 0.36.0: each broadleaf crown is a few big flat plates of leaves (mass height 0.62-0.85 of its width, kept
+# 0.62 x their radii apart) with sky between them and the heart and underside near black: a bonsai or a Scots pine, not
+# the 2023 onboard's sycamores, ash and beech (2,280-2,380 m, 9,000 m, 13,850 m R), which are billowing domes of many
+# small overlapping clumps, lit yellow-green on top, with only small holes. And the second drawing of the common
+# species was "older, high-crowned": a third of the card bare stem.
+#   v3 crowns: more, smaller, rounder, overlapping masses (mass x MASS, flat + FLAT up to 1, spacing SPACING), fewer
+#     holes (gap x GAP), a lighter heart and underside (ao, under x SHADE).
+#   v3 second drawing ("low"): the woodland-edge tree the films show beside the road: leaves from the card's foot to its
+#     top, a low fork, the lowest masses small and in shade (boughs and young growth). The scenery draws it on trees whose
+#     run the films call wood_full, hedgerow, garden or scrub, and on the woods behind (pipeline/tree_kinds.py).
+# ESTIMATED: every number. False = the v2 drawings (0.36.0).
+FORM_V3 = [True]
+V3 = dict(MASS=0.78, FLAT=0.14, SPACING=0.47, GAP=0.7, SHADE=0.72, LOW_FORK=0.30, LOW_RX=0.97)
+
+
 def _blur(a, s):
     from scipy import ndimage
     return ndimage.gaussian_filter(a, s, mode="constant")
@@ -701,13 +718,23 @@ def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
     RX = n * {"oval": 0.36, "narrow": 0.28, "dome": 0.46, "weeping": 0.44, "windswept": 0.40}.get(o, 0.44)
     RY = n * (0.46 if o != "dome" else 0.42)
     CY = n * 0.5
-    if variant:                                                       # a second build: narrower, lopsided, higher
+    v3 = bool(FORM_V3[0])
+    low = v3 and bool(variant)
+    if v3:                                                            # rounder, denser crowns of smaller clumps (V3)
+        F = dict(F, mass=(F["mass"][0] * V3["MASS"], F["mass"][1] * V3["MASS"]), flat=min(F["flat"] + V3["FLAT"], 1.0),
+                 gap=F["gap"] * V3["GAP"], ao=F["ao"] * V3["SHADE"], under=F["under"] * V3["SHADE"])
+    if low:                                                           # v3 second drawing: leaves from the foot to the top
+        RX *= V3["LOW_RX"] * rng.uniform(0.94, 1.0)
+        RY = n * 0.475
+        CY = n * 0.505
+        F = dict(F, fork=F["fork"] * V3["LOW_FORK"])
+    elif variant:                                                     # a second build: narrower, lopsided, higher
         RX *= rng.uniform(0.80, 0.92)
         RY *= rng.uniform(0.84, 0.94)
         CY = n * 0.04 + RY
     sweep = float(F.get("sweep", 0.0))
     side = 1.0 if (sweep or not variant) else float(rng.choice([-1, 1]))
-    CX = n * 0.5 + (n * side * rng.uniform(0.03, 0.06) if variant else 0.0) + sweep * RX * 0.25
+    CX = n * 0.5 + (n * side * rng.uniform(0.03, 0.06) if variant else 0.0) * (0.4 if low else 1.0) + sweep * RX * 0.25
     top_y, bot_y = CY - RY, CY + RY
     # trunk: from the card foot (the 3D trunk carries on under it) to the fork, thick, leaning a little to the crown
     fork_y = bot_y - (bot_y - top_y) * F["fork"] * rng.uniform(0.8, 1.2)
@@ -735,13 +762,15 @@ def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
     cand = []
     for _ in range(4000):
         u, v = rng.uniform(-1, 1, 2)
-        if u * u + v * v > 1:
-            continue
+        if (abs(u) ** 2.8 + abs(v) ** 2.8 > 1) if (low and v > 0) else (u * u + v * v > 1):
+            continue                                                  # low: a broad foot (a squarer lower half)
         x, y = CX + u * rx_in, CY + v * ry_in
         if sweep and (y < top_y + RY * (0.80 - 0.70 * (x - CX + RX) / (2 * RX)) or x < CX - RX * 0.85):
             continue                                                  # wind-bent: low on the windward side, streaming to leeward
         r = rng.uniform(r_lo, r_hi) * (1.15 - 0.3 * max(v, 0))          # smaller masses low down
-        if all((x - c[0]) ** 2 + (y - c[1]) ** 2 > (0.62 * (r + c[2])) ** 2 for c in cand):
+        if low and v > 0.55:                                          # the foot of a woodland-edge tree: a skirt of small
+            r *= 0.8                                                  # boughs and young growth down to the ground
+        if all((x - c[0]) ** 2 + (y - c[1]) ** 2 > ((V3["SPACING"] if v3 else 0.62) * (r + c[2])) ** 2 for c in cand):
             cand.append((x, y, r))
     # trunk fork and primary limbs, each toward a sector of the crown
     nl = int(rng.integers(F["limbs"][0], F["limbs"][1] + 1))

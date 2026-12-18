@@ -4,13 +4,13 @@ title: Quick fixes from the 17 Dec drive
 lane: objects
 sections: [1B, 1C, 2A, 2C, 3B]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: quick fixes agent
+branch: quick-fixes
 needs_chris:
 validated_by: Chris's drive
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -36,3 +36,4 @@ Six small faults, each seen or confirmed. Small edits in other lanes' files are 
 ## Log
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
+- 2026-12-18: claimed by quick fixes agent

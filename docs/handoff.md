@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 17 Dec 2026, late evening (Chris's verdict on 0.36.0 recorded; new priority; 51 tasks).
+Last updated: 17 Dec 2026, 23:00 (night run: Ballacraine merged; trees and Mountain views at work).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -29,19 +29,23 @@ The road itself is good. Now: real-life junctions (T-009, method proven at Balla
 (T-015 trees, then T-014 hedges), distant views from the Mountain (T-029). Frame rate at 2-2.5 and 13-14 km (T-002) is tuned after the
 tree remodel, which changes the same triangles; it must pass before any release.
 
-**Two sessions at once:** T-009 with T-015, or T-029 with either. The coordinator can do T-050 (reference pack) beside them.
-T-042 (quick fixes) is the shortest useful job.
+**Night of 17 Dec:** T-009 is merged, not yet built into a lap. T-015 (branch `trees`) and T-029 with T-039 (branch `mountain-views`) are at
+work in their own worktrees. Next: T-042, T-041, then T-033 and T-034 by the method in `docs/junction-layouts.md`. Then build 0.37.0, film
+check, backup, review. **Chris has not said to export:** 0.36.0 stays in ModDev.
 
 ## Waiting on Chris
 
 Nothing blocks the work above. The board lists what would help under "Needs Chris": where the trees flash (T-038), what looks wrong at the
-pit exit (T-048), and, only if easy, four aerial screenshots of junctions (T-050).
+pit exit (T-048). **The mapping email (T-027)** is the valuable one: GBP 500 buys the whole island's large scale map with aerial photos, if
+the licence allows our use. Text at the end of `docs/enquiry-mapping-2026-12.md`.
 
 ## Cards waiting
 
 1. Selborne Drive: steepen the guides' adverse tilt (0.46 % built at mid-row) towards the measured 3.6-3.9 %, or wait
    for a clean pass both ways (recommended: wait). Same direction as the build; the 13 Dec note said opposite, wrongly.
 2. Housekeeping (T-024): leftover folders and old worktrees, old bulk in `out/`, the 9 old pull requests, and `main`.
+3. Ballacraine: the yellow race-day barriers across the St Johns and Curragh mouths hide much of the open junction. Keep them (as the 2023
+   film and his 15 Dec decision), or leave the mouths open there? Kept for now.
 
 ## Hazards (read before touching these)
 

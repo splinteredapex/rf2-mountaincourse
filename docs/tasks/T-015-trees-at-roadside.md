@@ -4,13 +4,13 @@ title: Trees at the roadside
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: trees agent
+owner:
 branch: trees
 needs_chris:
 validated_by: Chris's drive, and the fps run
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -35,3 +35,4 @@ Chris, 17 Dec: "Trackside trees, hedges, bushes, foliage etc need an upgrade (li
 
 - 2026-12-17: raised and rewritten from Chris's feedback on 0.36.0
 - 2026-12-17: claimed by trees agent
+- 2026-12-18: merged. Merged 5f979a4 (branch commits 4f7bf7b, 172e270); 427 tests pass after the merge. data/tree_kinds.csv (1,057 runs per side, SEEN in the 2023 film), pipeline/tree_kinds.py, tree form v3; switches scenery.tree_kinds and settings.tree_form_v3. Leaf fill (tools/alpha_cost.py, screens): 13,850 m 22.92 to 13.87; 2,250 m 11.20 to 11.04; down at 9 of 12 places, up a little at Crosby, Creg Willey's and Milntown where leaves replace bare stems. Section 0.3-4.6 km worst view 1,067,408 to 910,495 triangles; lap worst estimated 1.25 M, to confirm on the lap build. Reviewed beside the film by the coordinator at 2,250, 2,571, 4,300, 13,850 and 36,300 m. Open: Chris's drive and the fps run; the right side at 2,250 m is still dark and streaked (dapple hulls, T-038); garden runs at Union Mills still hold tall trees where the film has a house and garden; two of four film readers gave one height per kind; low-confidence rows want a second film
