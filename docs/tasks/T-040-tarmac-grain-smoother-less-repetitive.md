@@ -4,13 +4,13 @@ title: 'Tarmac grain: smoother and less repetitive'
 lane: platform
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: tarmac agent
+branch: tarmac-grain
 needs_chris:
 validated_by: Chris's drive, with HDR off
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -32,3 +32,4 @@ Chris, 17 Dec: "Tarmac grain needs slightly smoothing; it's a little repetitive 
 ## Log
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
+- 2026-12-18: claimed by tarmac agent
