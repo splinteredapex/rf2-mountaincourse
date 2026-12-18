@@ -4,9 +4,9 @@ title: Quick fixes from the 17 Dec drive
 lane: objects
 sections: [1B, 1C, 2A, 2C, 3B]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: quick fixes agent
+owner:
 branch: quick-fixes
 needs_chris:
 validated_by: Chris's drive
@@ -37,3 +37,4 @@ Six small faults, each seen or confirmed. Small edits in other lanes' files are 
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-18: claimed by quick fixes agent
+- 2026-12-18: merged. Merged by the coordinator (18 Dec, 447 tests pass). Five fixed, each behind its own switch; the Kestrel spelling is not a model fault (the seam between two screens crosses the sign in the still; panel, atlas, DDS and UVs all read 'Kestrel Insurance'). Pictures: work/quick_fixes_t042/renders/. To check on the lap build: build/lap/barrier_cleared.csv (lap count; holes above boards?), porches_no_room count. Not cut by the guard: tree crowns and bark at about 11 places.

@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris:
 validated_by: reviewer against the film frames
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -33,3 +33,4 @@ updated: 2026-12-17
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-17: ready. Seen beside the 2022 and 2023 films at Ballacraine while reviewing T-009: the former hotel renders lilac and is white in the films; the farm building on the left at 12,219 m is drawn two storeys high and is long and low in the films
+- 2026-12-18: ready. SEEN 18 Dec (work/quarterbridge_t033/kb_new.jpg): Kirk Braddan church, a large stone church with a tower on the left at about 2,750 m in both films, is not in the model. A landmark at a junction: high on the list.

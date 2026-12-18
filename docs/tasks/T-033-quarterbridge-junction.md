@@ -4,9 +4,9 @@ title: Quarterbridge junction
 lane: road
 sections: [1A]
 priority: 1
-status: in-progress
+status: merged
 depends: [T-009]
-owner: quarterbridge agent
+owner:
 branch: quarterbridge
 needs_chris:
 validated_by: Chris's drive through it
@@ -37,3 +37,4 @@ Chris, 17 Dec: "Quarterbridge roundabouts not aligned properly."
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-17: ready. MAP (OpenStreetMap, Geofabrik extract of 17 Dec; plan in work/refpack/plans/quarterbridge.png): two mini roundabouts on the course, at about 1,950 m (Peel Road leaves to the south) and 1,994 m (New Castletown Road leaves to the south-west, with a signalled crossing about 45 m along it). A crossing with an island lies between them at about 1,964 m. Wall on the outside of both. Check against Chris's aerial and the film before building
 - 2026-12-18: claimed by quarterbridge agent
+- 2026-12-18: merged. Merged by the coordinator (18 Dec, 457 tests pass). Two layouts (Peel Road, New Castletown Road): kerbs, footways, give-way lines, pelican crossing; disc 2 moved to 1,993.5 m, 4.0 m left, 3.8 m across (aerial, 2023 onboard, map node). Islands are now general in pipeline/junction_layouts.py (mini, kerbed, race_day: removed, drawn_by: road.islands). Pictures beside the films: work/quarterbridge_t033/qb_new.jpg. Open: discs are flat paint without arrows; race-day barriers still hide much of the opened mouths (handoff card 3); side-road asphalt renders lighter than the course for 45 m (scenery.junction_surface).
