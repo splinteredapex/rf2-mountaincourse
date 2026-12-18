@@ -2167,6 +2167,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # nook_boards: the Arai boards on the right of the hairpin's approach start at 59,824, not 59,829 (config/dressing.yaml
   #   race_day.mouth_fixes; SEEN 2023 1,238.3-1,238.6 s). false = from 59,829, as 0.39.1.
   nook_boards: true
+  # T-061, black-and-white kerbs at the junctions (docs/tasks/T-061-*.md; review-v0.38.0 section 5, plan 9):
+  # junction_bw_kerbs: the raised black-and-white painted kerb on Signpost Corner's right (inside) and along Parliament
+  #   Square's Lezayre Road kerbs to the Swan corner (data/roadside_reference.csv kerb_painted rows with this switch; SEEN
+  #   2023 onboard 1,209.0-1,212.2 s and 2025 onboard 1,001.4-1,002.6 s at Signpost, 2023 773.1-777.6 s and 2022 car film
+  #   2,166-2,171 s at Parliament Square). false = the plain kerbs of 0.38.0 / 0.39.x (the flat painted band on the road
+  #   stays either way: it is road paint, from the paint survey).
+  junction_bw_kerbs: true
+  # painted_kerb_on_pavement_kerb: a kerb_painted row where the corridor has a pavement is drawn as that raised kerb
+  #   (blocks from the road's edge over the kerb's face, their top 0.015 m above the kerb's), and is split at junction
+  #   mouths, where the kerb drops (pipeline/scenery.py _painted_kerb_runs). false = every row as before T-061: blocks
+  #   centred 0.1 m beyond the edge with their top 0.15 m above the ground there (on a pavement, 0.15 m proud of it),
+  #   running on across mouths.
+  painted_kerb_on_pavement_kerb: true
   # survey_fix_exact_ends (0.35.0, review-v0.34.0 section 2, Kirk Michael 23,140 L): a hand fix or frame-height row ends
   # to the metre; the rest of a 10 m cell it only touches keeps the survey rows' edge (scenery._survey_edges). false =
   # whole cells, as 0.34.0.

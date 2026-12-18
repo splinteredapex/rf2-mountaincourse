@@ -531,17 +531,20 @@ def rail_piers(lay, d, z, P, h=1.6, every=3.2, size=0.55, look="stone_manx", kin
     return n + 1
 
 
-def painted_kerb(lay, d, z, P, block=1.0, kind="Walls"):
-    """Black-and-white painted kerb blocks along d: 0.15 m wide, 0.15 m high, alternating every metre."""
+def painted_kerb(lay, d, z, P, block=1.0, kind="Walls", top=0.15):
+    """Black-and-white painted kerb blocks along d: 0.15 m wide, alternating every metre, their top `top` metres above
+    z (0.15 by default; T-061: a scalar or one value per point of d, so a run can sit over the corridor's own raised
+    kerb where it has a pavement, its top just above the kerb's). Each block reaches 0.1 m below z."""
     seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
     s = np.r_[0, np.cumsum(seg)]
+    top = np.broadcast_to(np.asarray(top, float), (len(d),))
     for j, at in enumerate(np.arange(0, s[-1] - block * 0.5, block)):
         m = at + block / 2
         x, y = np.interp(m, s, d[:, 0]), np.interp(m, s, d[:, 1])
         k = min(int(np.searchsorted(s, m, side="right")) - 1, len(seg) - 1)
         hd = math.atan2(*(d[k + 1] - d[k])[::-1])
         _abox(lay, kind, "trim_black" if j % 2 else "steel_white", x, y, float(np.interp(m, s, z)) - 0.1,
-              P, block - 0.02, 0.15, 0.25, hd)
+              P, block - 0.02, 0.15, float(np.interp(m, s, top)) + 0.1, hd)
 
 
 POINT = {"milestone": milestone, "traffic_signals": traffic_signals, "lx_signal": lx_signal,
