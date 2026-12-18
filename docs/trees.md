@@ -208,3 +208,80 @@ The renewed box costs +0.001 screen at 13,850. Existing levers, section 13,850 /
 `tree_kinds.back_from_m` 30 -0.15 / -0.06; `fill_rate.deep_clusters` 30 m -0.17 / -0.03; `fill_rate.deep_crowns` 30 m
 -0.41 / -0.10; all three -0.59 / -0.14. None is turned on: they do not reach the -1.17 and thin the woods; the rest of the
 fill there is roadside crowns 50-200 m ahead (inner ring).
+
+## Stable woods (T-065, 18 Dec 2026)
+
+**The fault.** Up to 0.39.1 every tree's size, turn, limbs and crown (`scenery._tree`), its shadow hull (`_tree_hull`),
+every shrub clump (`_clump`) and the canopy squares' tie-break noise (`_canopy`, the 0.2 m that picks a square's
+highest point, so where its tree stands) drew from the scenery's one shared random stream, `Scenery.rng`, in the order
+the build called them. The trees the film survey and the hedges plant before the canopy, and the canopy's own trees in
+raster order, all moved that stream on, so a change anywhere re-drew the woods everywhere after it. Other plants had
+their own streams but still in call order: verge tufts (`_tufts`: one stream for the whole lap, both sides, then the wall
+feet), hedge and wall tufts (`hedgerow.place`: one stream through every edge in the edge log), roadside gorse and heather
+and mapped scrub (`_shrubs`), and the woodland understorey and saplings (`dressing.woodland`). Two more lap-wide
+couplings: the thinning took equal heights in an order that changed with the whole list's length (`np.argsort`
+quicksort), and `max_trees` cut the single trees wherever the 40,000th fell (79.2 m in 0.39.1), so a tree added anywhere
+moved that line everywhere.
+
+MEASURED (`tools/plant_diff.py`, the 0.39.0 and 0.39.1 lap backups, plants within 150 m of the place): 0.39.1 changed
+only the road at 59.5-59.9 km, yet 87 % of the stems at 2,250 m (162 of 1,274 stayed) and 70 % at 13,850 m (358 of
+1,198) moved, and nearly all the tree vertices changed (same: 3 % and 21 %); 0.38.0 -> 0.39.0, 2 % and 3 % of the stems
+stayed. Tufts: 0.1 % of the vertices the same at both places.
+
+**Now** (`scenery.stable_woods` in `config/course.yaml`, on): every one of those decisions takes its numbers from a
+generator seeded by its place, a sha1 hash (`styles.rng_for`, or its vectorised twin `styles.place_uniform` for grids)
+of the kind of decision and:
+
+| Decision | Seeded by |
+| --- | --- |
+| a tree's size, turn, lean, limbs, crown, lift over the road, understorey card | the tree's place to 0.1 m (`Scenery._prng("tree", x, y)`) |
+| its shadow hull | the tree's place (`"tree_hull"`) |
+| a shrub clump (gorse, heather, bracken; moor look) | the clump's place (`"clump"`) |
+| a canopy square's highest point | a noise fixed per cell of the canopy raster (its own seed over the raster's grid) |
+| which trees a wood's thinning keeps | tallest first, equal heights in raster order (a stable sort) |
+| how far out the single trees go | `trees_reach_m` (79.2 m from the edge, 0.39.1's cut) in place of the `max_trees` count; lap and section alike |
+| roadside gorse and heather | the station's row number and side (`Scenery.row_keys`) |
+| mapped scrub gorse | a grid fixed to the map (11 m), each point shifted by its own place |
+| verge tufts | the station's row number and side (group, count, each tuft's place and cards), each wall's two ends (wall feet) |
+| hedge, bank and wall tufts | each edge's kind, material, length and two ends |
+| woodland understorey, saplings and edge scrub | the station's row number and side |
+
+The draws the trees already made by place (species, kind form, near-tree stems, ivy, the dapple ring) are unchanged.
+A place-seeded tree still moves when its own inputs change: the canopy data, the road edge near it, a survey row, an
+open run, the films' clear verges, a building. That is meant. The per-station plants go by the row's number along the
+lap (station / row spacing), not its place: a road change that alters the lap's length respaces every row by a few
+centimetres, which would have re-drawn them lap-wide; by number they keep their numbers and slide with their row. The
+hedge and wall tufts go by their edge's two ends, so the edges that follow the road line (survey walls and hedges) are
+re-drawn when a length change moves them; the trees (from the canopy raster) are not. 0.38.0 -> 0.39.0 -> 0.39.1 kept
+every station point (the reroutes keep their stations).
+
+**Once.** Switching it on re-draws the lap's plants once: new places within each canopy square, new sizes and turns,
+new tufts, by the same rules and densities. After that they hold still. `false` restores the shared stream and the
+`max_trees` cut exactly as up to 0.39.1. Not tuned here: leaf area after the reshuffle is for the fps run (T-002).
+
+**Left on their own streams** (not the shared one; each moves only when its own feature's inputs change, never because
+of another feature): the Mountain's moor cover (`_moor_cover`, `_moor_cover_v2`, `_moor_patches`, `_moor_fringe`: one
+stream per feature, a Poisson count over the whole moor, so a change to the moor's own stretch re-draws all of it; none
+changed 0.39.0 -> 0.39.1), hedge-bank growth, garden shrubs, the survey's trees, hedge emergents, rough sward and far
+crown cards (all already seeded by their own hedge, wall, run or place).
+
+**Check:** `python tools/plant_diff.py <build A> <build B> [--sections s01,s03] --near 2250,13850` (stems that stand
+within 5 cm, and the share of plant vertices both builds share, per kind). Tests: `tests/test_t065_stable_woods.py`.
+
+**Measured** (section builds with the lap's 79.2 m reach, `tools/alpha_cost.py`, leaf area in screens; switch off -> on,
+the same code; `work/stable_woods_t065/`):
+
+| Station | off (0.39.1 draw) | on (the one re-draw) | other re-draws, off / on |
+| --- | --- | --- | --- |
+| 2,000 | 10.24 | 10.88 | |
+| 2,250 | 10.37 | 10.80 | |
+| 13,500 | 14.96 | 15.19 | 13.26, 13.12 / 15.05, 13.48 |
+| 13,850 | 11.98 | 13.18 | 12.85, 13.34 / 13.27, 13.01 |
+
+The random draw alone swings the leaf area at 13,500 by about 2 screens and at 13,850 by about 1.4 (three draws of each
+kind, the same rules): the size of the moves between 0.37.0, 0.38.0 and 0.39.0. No sign that place seeding draws denser
+woods than the shared stream did (means of three: off 13.78 / 12.72, on 14.57 / 13.15 at 13,500 / 13,850; within the
+spread). Not tuned: fill tuning waits for the fps run (T-002), now on woods that hold still. Lap figures: the next lap
+build. With the switch on a section build draws the lap's trees (the same raster, places and reach), so a section's
+leaf area should now predict the lap's away from the section's ends (ESTIMATED until a lap build is compared).
+Build time: section 13.0-14.5 km 66 s off, 66 s on.

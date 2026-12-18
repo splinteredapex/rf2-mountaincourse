@@ -2406,12 +2406,17 @@ class Dressing:
         n_u = n_e = 0
         every = max(1, int(round(5.0 / self.step)))
         rr = np.random.default_rng(21)
+        stable = sc.stable_woods() if hasattr(sc, "stable_woods") else False
         for i in range(0, self.n, every):
             if sc.pit_rows[i] or self.mountain[i]:
                 continue
             for col, side in ((0, 1.0), (1, -1.0)):
                 if self.block[i, col] or sc.pav[i, col] or self.town[i, col]:
                     continue
+                if stable:
+                    # T-065 (scenery.stable_woods): each station and side its own numbers, by its row number (row_keys),
+                    # so the understorey, saplings and edge scrub here do not move when anything before them changes
+                    rr = rng_for(("understorey", int(sc.row_keys()[i]), col))
                 for beyond in (rr.uniform(4, 12), rr.uniform(12, c["understorey_reach_m"])):
                     o = side * (sc.half[i] + beyond)
                     x, y = sc.pe[i] + sc.le[i] * o, sc.pn[i] + sc.ln[i] * o
