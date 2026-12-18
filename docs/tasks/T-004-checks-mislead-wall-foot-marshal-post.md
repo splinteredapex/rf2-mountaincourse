@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris:
 validated_by: mesh heights measured in the build
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -32,3 +32,4 @@ The film check reads 116 stone-wall cells too low because it misses the foot of 
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-18: ready. Review-v0.37.0 7: the walls-read-low artefact is still in the film check (wall:mid 63 below, wall:note 59 below); three survey rows are stale after the junction work (in T-055).

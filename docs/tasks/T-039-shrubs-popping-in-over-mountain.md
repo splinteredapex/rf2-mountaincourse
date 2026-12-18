@@ -4,7 +4,7 @@ title: Shrubs popping in over the Mountain
 lane: far
 sections: [4A, 4B, 4C]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch:
@@ -33,3 +33,4 @@ Chris, 17 Dec: "Too much popping in of shrubs over the mountain." He said the sa
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-18: merged. Merged e15236a with T-029. Moor plants drawn to 400-460 m (were 80-240 m) with a one-card far level; tools/popin_check.py on the built section: nearest switch-in ahead 311 m (0.36.0: 48 m); plant triangles changing per 10 m, 95th percentile, 750 (was 2,352). Cost: plant triangles in view mean 18,669 (was 13,713), objects 84 (was 30). Verge tufts (edge lane) still drawn to 100 m; most are under 0.3 m. Open: 1 % low over the Mountain above 130, and Chris's drive
+- 2026-12-18: checked. In lap build 0.37.0 (18 Dec, not exported): tests 457, pre-flight 0, film check 97.3 / 88.4 / 20, reviewed in docs/reviews/review-v0.37.0.md. Not validated: needs Chris's drive.
