@@ -29,18 +29,20 @@ MATERIALS = re.compile(r"(?m)^([ \t]*Materials[ \t]*=[ \t]*)(.+?)[ \t]*$")
 
 
 def load_surfaces(path=None) -> dict:
-    """config/surfaces.yaml's `surfaces`, with its `soft_pads` switch applied: when enabled, the materials it
-    lists leave whatever surface names them and join `soft_pads.surface` (Chris, 13 Dec card: pole pads and
-    red-and-white blocks give like the air fences). collision.py, rf2_files.py and this script all read it here,
-    so the collision response, the surface check and the .tdf agree."""
+    """config/surfaces.yaml's `surfaces`, with its `soft_pads` and `soft_hedges` switches applied: when one is
+    enabled, the materials it lists leave whatever surface names them and join its `surface` (Chris, 13 Dec card:
+    pole pads and red-and-white blocks give like the air fences; Chris, 18 Dec, drive of 0.39.1: "Hedge collisions
+    are too strong", T-079). collision.py, rf2_files.py and this script all read it here, so the collision
+    response, the surface check and the .tdf agree."""
     data = yaml.safe_load(Path(path or ROOT / "config/surfaces.yaml").read_text()) or {}
     surfaces = {k: dict(v, materials=list(v.get("materials") or [])) for k, v in (data.get("surfaces") or {}).items()}
-    soft = data.get("soft_pads") or {}
-    if soft.get("enabled") and soft.get("surface") in surfaces:
-        move = list(soft.get("materials") or [])
-        for s in surfaces.values():
-            s["materials"] = [m for m in s["materials"] if m not in move]
-        surfaces[soft["surface"]]["materials"] += move
+    for switch in ("soft_pads", "soft_hedges"):             # soft_hedges (T-079): hedge leaves give, as the pads do
+        soft = data.get(switch) or {}
+        if soft.get("enabled") and soft.get("surface") in surfaces:
+            move = list(soft.get("materials") or [])
+            for s in surfaces.values():
+                s["materials"] = [m for m in s["materials"] if m not in move]
+            surfaces[soft["surface"]]["materials"] += move
     return surfaces
 
 

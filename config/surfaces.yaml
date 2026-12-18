@@ -82,6 +82,13 @@ surfaces:
                 bld_render, bld_render_bright, bld_pebbledash, bld_stone, bld_brick, bld_brick_buff, bld_cladding, bld_timber,
                 bld_concrete, bld_slate, bld_tile, bld_metalroof, bld_flatroof, bld_window, bld_door, bld_brand,   # textured building families
                 race_pad, camp_kit]   # 0.20.0: worn pads and blocks (race_pad, moved to air_fence by soft_pads below), camp kit
+  hedge:                      # hedge leaves (T-079; filled by soft_hedges below, empty with it off)
+    stock: HayB               # the stock hay-bale block: a surface that gives, with a soft thud for a sound
+    materials: []
+    # ESTIMATED: the stock hay-bale figures (Spring 7000, Damper 400, CollFrict 0.80), written out so they can be
+    # tuned after a drive without touching the bales. The stock wall block is Spring 0, Damper 0 (immovable).
+    # Stiffer = Spring and Damper up; more drag along the leaves = CollFrict up.
+    set: {Spring: 7000, Damper: 400, CollFrict: 0.80}
   bales:
     stock: HayB
     materials: [straw, bale_white, bale_orange, block_white_wrap, block_chevron]   # v14: wrapped bales (films)
@@ -107,3 +114,16 @@ soft_pads:
   enabled: true
   surface: air_fence
   materials: [race_pad]
+
+# T-079 (Chris, 18 Dec 2026, drive of 0.39.1: "Hedge collisions are too strong"). Up to 0.39.1 the leaves of a hedge
+# were in `wall`: immovable, one collision object with the walls beside them, so the lightest brush stopped the car
+# like stone (MEASURED on 0.39.1: 316 two-metre cells of hedge stand within 0.3 m of the road's edge; the outline is
+# within 0.2 m of the leaves at car height along 94 % of them, so the outline was not the cause). Enabled: the
+# material `hedge` leaves `wall` and joins `surface` (its own block in the .tdf, its own CollSolid_<chunk>_hedge
+# object): the leaves give. What stays hard, as in life: the sod or stone bank a hedge grows on (Walls, material bank,
+# its foot stands in front of the leaves), a wall or stone base inside a hedge, tree trunks, every wall and building.
+# ESTIMATED: the figures (surfaces.hedge.set). Off: the hedge back in `wall`, as 0.39.1.
+soft_hedges:
+  enabled: true
+  surface: hedge
+  materials: [hedge]
