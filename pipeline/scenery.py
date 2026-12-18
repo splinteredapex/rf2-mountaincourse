@@ -8568,11 +8568,16 @@ class Scenery:
         if veg and full and broad:
             base_f = min(base_f, (2.0 + 0.07 * h) / h)      # leaves from 2.5-3 m on a roadside tree
             rad *= 1.2                                      # grown in the open, not in a wood: a wide crown
+        base_pre = base_f
         if tkf is not None and broad and tkf["crown_from"] is not None and not over:
             # the films' roadside woods and hedgerow trees are in leaf from near the ground (wood_full 0.6-1.6 m), not on
             # 6-8 m of bare stem as the species' woodland crown base drew them (Chris's drive 17 Dec, 2,571 m)
             base_f = min(base_f, tkf["crown_from"] / max(h, 1.0))
         cb = z + h * base_f                         # crown base
+        # the shadow hull keeps the species' crown base: a hull taken down to a lowered crown (1-2 m) is tall and steep,
+        # its dapple texture (mapped from above) runs into streaks down its sides, and it shades the neighbouring crowns
+        # dark from top to foot (T-015 coordinator review, Glen Helen 13,850 m R and Braddan 2,250 m R)
+        cb_hull = z + h * base_pre
         floor = None
         if veg and broad and over:
             rad = max(rad, float(d_c) + rng.uniform(0.3, 1.8))      # past the centre line
@@ -8881,7 +8886,7 @@ class Scenery:
                       crown_rect(species or "sycamore", dr_), mass=(x, y, z + h_u / 2), up_weight=0.45, tint=tint_u,
                       trim=trees_mod._trim_of("veg_crowns", crown_rect(species or "sycamore", dr_), trees_mod.CROWN_GX, trees_mod.CROWN_GY))
                 self.stats["tree_kinds_undergrowth"] = self.stats.get("tree_kinds_undergrowth", 0) + 1
-            self._tree_hull(lay, x, y, z, P, cx, cy, cb, top, rad, tr, trunk=not veg or d_c < 25.0)
+            self._tree_hull(lay, x, y, z, P, cx, cy, max(cb, min(cb_hull, top - 1.0)), top, rad, tr, trunk=not veg or d_c < 25.0)
             return
 
         def ring(zr, r_, n, jit=0.18):
@@ -8956,6 +8961,28 @@ class Scenery:
         f = tree_kinds.form(row, trng, species or "sycamore", d_edge, tkc, woodland=wood, species_ok=tuple(SPECIES))
         if f["species"] not in SPECIES:
             f["species"] = species or "sycamore"
+        if f["species"] in tree_kinds.STRONG and not (row is not None and f["species"] in
+                                                       tree_kinds._named_species(row, tuple(SPECIES))):
+            # a species that stands out (copper beech, cordyline...) where no film row on this side names it: a common
+            # broadleaf instead (coordinator review 17 Dec 2026, Union Mills)
+            f["species"] = tree_kinds.pick(trng, tree_kinds.BROADLEAF_MIX)
+            f["strong_swapped"] = True
+        elif f["species"] in tree_kinds.STRONG:
+            # a species that stands out, named by the run: at most one per strong_per_m of the run and side
+            n_ = getattr(self, "_tk_strong", None)
+            if n_ is None:
+                n_ = self._tk_strong = {}
+            key_ = (row["station_from_m"], row["side"], f["species"])
+            span_ = float(row["station_to_m"]) - float(row["station_from_m"])
+            cap_ = max(1, int(span_ // float(tkc.get("strong_per_m", 200))))
+            if n_.get(key_, 0) >= cap_:
+                f["species"] = tree_kinds.pick(trng, tree_kinds.BROADLEAF_MIX)
+                self.stats["tree_kinds_strong_capped"] = self.stats.get("tree_kinds_strong_capped", 0) + 1
+            else:
+                n_[key_] = n_.get(key_, 0) + 1
+                self.stats["tree_kinds_strong_drawn"] = self.stats.get("tree_kinds_strong_drawn", 0) + 1
+        if f.get("strong_swapped"):
+            self.stats["tree_kinds_strong_swapped"] = self.stats.get("tree_kinds_strong_swapped", 0) + 1
         st_ = self.stats.setdefault("tree_kinds_by_kind", {})
         k_ = f"{f['kind']}/{f['basis']}"
         st_[k_] = st_.get(k_, 0) + 1

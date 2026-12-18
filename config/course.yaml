@@ -2203,12 +2203,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # the edge stands in its own undergrowth: one card of its woodland-edge drawing, under_height_m tall, along the road,
   # shaded under_shade at the foot; a lifted crown's skirts stand on the ground. thin: inside a block of canopy and more than from_m beyond the edge, the canopy map's trees are kept at
   # least spacing_m apart, tallest first, and spread rad_k wider (one tree in every 7.5 m square drew crowns overlapping
-  # four or five deep: most of the cut-out fill on screen; the roadside trees are not thinned).
+  # four or five deep: most of the cut-out fill on screen; the roadside trees are not thinned). strong_per_m: a species that
+  # stands out (copper beech, cordyline, cherry, Monterey cypress) is drawn only where a film row on that side names it,
+  # at most one per strong_per_m of the run (coordinator review 17 Dec: Union Mills drew a copper crown in every fifth
+  # tree). A conifer run whose conifers stand back or that names broadleaf (Glen Helen 13,757 R) has broadleaf in front
+  # (conifer_front_m, 12) and keeps the placer's trees behind. Review 17 Dec moved from_m 10 -> 12, back_from_m 30 -> 40
+  # and under_shade 0.62 -> 0.75 so the front two rows keep their billowing crowns and brightness.
   # enabled: false = every tree as 0.36.0.
   tree_kinds: {enabled: true, data: data/tree_kinds.csv, reach_m: 35, none_clear_m: 8, named_share: 0.6,
-               back_from_m: 30, back_cards: true, back_crown_cards: 2, back_clusters: 2,
-               under_within_m: 14, under_height_m: [2.2, 3.8], under_shade: 0.62,
-               thin: {enabled: true, from_m: 10, spacing_m: 9.0, rad_k: 1.1}}
+               back_from_m: 40, back_cards: true, back_crown_cards: 2, back_clusters: 2,
+               under_within_m: 14, under_height_m: [2.2, 3.8], under_shade: 0.75, strong_per_m: 200,
+               thin: {enabled: true, from_m: 12, spacing_m: 9.0, rad_k: 1.1}}
   # Contact darkening (item 4, capability audit 13 Dec): nothing stood IN the ground; walls, hedges and houses were lit to
   # the foot. The scenery build writes build/<section>/contact_feet.npz (both foot lines of every wall, hedge, bank and
   # barrier drawn, cut-slope toes, building footprints) and build_track darkens the ground's vertex colour near them:

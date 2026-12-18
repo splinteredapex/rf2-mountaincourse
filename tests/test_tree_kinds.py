@@ -142,3 +142,26 @@ def test_low_fork_and_drawing_choice():
     trees.crown_cards(far, None, P, np.random.default_rng(2), "oak", 0, 0, 0, 10, 4, 1, 10, drawing=1)
     u0, v0, u1, v1 = trees.crown_rect("oak", 1)
     assert all(min(u for u, _ in uv) >= min(u0, u1) - 1e-9 and max(u for u, _ in uv) <= max(u0, u1) + 1e-9 for uv in far.uv)
+
+
+def test_strong_species_only_where_named():
+    """A copper beech (or other species that stands out) is drawn near the road only where the run names it; a
+    "broadleaf;copper beech" run keeps mostly the placer's trees (coordinator review 17 Dec 2026, Union Mills)."""
+    rng = np.random.default_rng(5)
+    plain = {"kind": "garden", "species": "", "ivy": "no", "confidence": "high"}
+    got = {tree_kinds.form(plain, rng, "copper_beech", 5.0, CFG, species_ok=SPECIES)["species"] for _ in range(50)}
+    assert "copper_beech" not in got
+    mixed = {"kind": "wood_full", "species": "broadleaf;copper beech", "ivy": "yes", "confidence": "med"}
+    n = sum(tree_kinds.form(mixed, rng, "sycamore", 5.0, CFG, species_ok=SPECIES)["species"] == "copper_beech"
+            for _ in range(400))
+    assert n < 400 * 0.4
+
+
+def test_conifer_run_front_row_broadleaf():
+    """A conifer run with its conifers at the back, or naming broadleaf, has broadleaf in front (Glen Helen 13,757 R)."""
+    rng = np.random.default_rng(6)
+    row = {"kind": "conifer", "species": "conifer;broadleaf", "ivy": "no", "confidence": "med", "distance": "back"}
+    f = tree_kinds.form(row, rng, "spruce", 5.0, CFG, species_ok=SPECIES)
+    assert f["kind"] == "wood_full" and f["species"] not in tree_kinds.CONES
+    f = tree_kinds.form(row, rng, "sycamore", 25.0, CFG, species_ok=SPECIES)
+    assert f["kind"] == "conifer" and f["species"] == "sycamore"          # behind: the placer's own tree, not a conifer

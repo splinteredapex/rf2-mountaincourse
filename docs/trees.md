@@ -54,18 +54,31 @@ Within `reach_m` (35 m) of the road edge a tree takes its run's kind (`tree_kind
 
 A row's ivy `yes` or `no` gives 0.85 or 0.1; 60 % of the trees take a species the row names. Beyond `reach_m`, or where
 no row covers the tree, the RULE (ESTIMATED): a tree in a block of canopy is a wood tree (the woodland-edge drawing,
-stem 0.6, leaves from 1.0-2.5 m) and, more than 30 m beyond the edge, leaves from 2.5-4.5 m with two crown cards at right
+stem 0.6, leaves from 1.0-2.5 m) and, more than 40 m beyond the edge, leaves from 2.5-4.5 m with two crown cards at right
 angles and two leaf clusters (it is seen through and over the roadside trees); any other tree is drawn as before with a
 stem of 0.85.
 
 **Undergrowth** (`under_within_m`, 14 m): a `wood_full` or `tunnel` tree within 14 m of the edge (row undergrowth not
 `no`) stands in one card of its own woodland-edge drawing, 2.2-3.8 m tall and no higher than 1.5 m over its crown base,
-along the road, shaded 0.62 at the foot. A tree lifted over the road keeps its skirts and they stand on the ground. This
+along the road, shaded 0.75 at the foot. A tree lifted over the road keeps its skirts and they stand on the ground. This
 is the leafy screen the films show to the wall at 2,300-2,600 m and 13,300-14,100 m; it is part of the tree, not a hedge.
 
-**Thinning** (`thin`): inside a block of canopy and more than 10 m beyond the edge, the canopy map's trees are kept at
+**Thinning** (`thin`): inside a block of canopy and more than 12 m beyond the edge, the canopy map's trees are kept at
 least 9 m apart, tallest first, and drawn 1.1 x wider. 0.36.0 drew one tree in every 7.5 m square there, crowns four or
 five deep, most of the cut-out fill on screen, and none of it seen past the first row. The roadside trees are not thinned.
+
+**Species that stand out** (`tree_kinds.STRONG`: copper beech, cordyline, cherry, Monterey cypress): drawn only where a
+film row on that side names them, and at most one per `strong_per_m` (200 m) of that run; a tree the placer made one
+anywhere else becomes a common broadleaf. A row's "broadleaf" counts as one of its names and keeps the placer's tree, so
+"broadleaf;copper beech" no longer makes copper half the trees. 69 runs (8.0 side-km) name such a species (copper beech
+38, cordyline 28, Monterey cypress 4, cherry 3); 77 runs mix "broadleaf" with a named species. Before the review a copper
+beech was every fifth tree near the road at Union Mills (4,165-4,360 m, both sides); the 2023 onboard shows one at about
+4,120 m R and one far off on the left at about 4,280 m.
+
+**Conifer runs with broadleaf in front**: 8 of the 23 conifer runs say the conifers stand back or name broadleaf too
+(8,733 R; 13,757 R; 14,506 L; 14,617 R; 22,380 L; 32,160 L; 39,344 L; 58,251 L). Their trees within 12 m of the edge
+are drawn as `wood_full` broadleaf, and behind that the placer's own trees stay; before the review every tree in them was
+turned into spruce or fir, the tall dark columns at Glen Helen 13,850 m R.
 
 **Tree form v3** (`leafart.V3`): every broadleaf crown is drawn with more, smaller and rounder leaf masses (mass x 0.78,
 height-to-width + 0.14, spacing 0.47 of their radii), 0.7 x the holes, and the heart and underside shaded 0.72 x as dark.
@@ -89,38 +102,44 @@ both triples).
 
 | Station | Place | Main kinds (film) | Before | After | Change |
 | --- | --- | --- | --- | --- | --- |
-| 2,250 | Braddan, Quarter Bridge Rd | tunnel L; tunnel, wood_full R | 11.20 | 9.57 | -15 % |
-| 2,571 | Braddan bridge | wood_full, parkland both | 11.05 | 8.72 | -21 % |
-| 4,300 | Union Mills | garden, tunnel both | 6.83 | 3.56 | -48 % |
-| 7,300 | Crosby | tunnel, wood_full L; none R | 3.54 | 3.96 | +12 % |
-| 9,000 | Greeba | tunnel, garden, hedgerow | 9.30 | 8.63 | -7 % |
-| 12,700 | Ballaspur | hedgerow, parkland L; tunnel, wood_full R | 8.89 | 5.66 | -36 % |
-| 13,850 | Glen Helen | wood_full L; wood_full, tunnel, conifer R | 22.92 | 11.59 | -49 % |
-| 15,900 | Creg Willey's | hedgerow, scrub, tunnel | 8.16 | 7.82 | -4 % |
-| 28,800 | Ballaugh approach | tunnel, wood_full, garden | 8.58 | 7.63 | -11 % |
-| 33,700 | Sulby | parkland, tunnel L; tunnel, wood_full R | 11.93 | 10.63 | -11 % |
-| 36,300 | Milntown | hedgerow, tunnel L; tunnel, wood_full R | 4.98 | 5.33 | +7 % |
-| 59,850 | Governor's | tunnel, wood_full, hedgerow, garden | 27.40 | 20.83 | -24 % |
+| 2,250 | Braddan, Quarter Bridge Rd | tunnel L; tunnel, wood_full R | 11.20 | 11.04 | -1 % |
+| 2,571 | Braddan bridge | wood_full, parkland both | 11.05 | 9.72 | -12 % |
+| 4,300 | Union Mills | garden, tunnel both | 6.83 | 4.75 | -30 % |
+| 7,300 | Crosby | tunnel, wood_full L; none R | 3.54 | 4.07 | +15 % |
+| 9,000 | Greeba | tunnel, garden, hedgerow | 9.30 | 8.87 | -5 % |
+| 12,700 | Ballaspur | hedgerow, parkland L; tunnel, wood_full R | 8.89 | 6.02 | -32 % |
+| 13,850 | Glen Helen | wood_full L; wood_full, tunnel, conifer R | 22.92 | 13.87 | -39 % |
+| 15,900 | Creg Willey's | hedgerow, scrub, tunnel | 8.16 | 8.47 | +4 % |
+| 28,800 | Ballaugh approach | tunnel, wood_full, garden | 8.58 | 7.91 | -8 % |
+| 33,700 | Sulby | parkland, tunnel L; tunnel, wood_full R | 11.93 | 11.03 | -8 % |
+| 36,300 | Milntown | hedgerow, tunnel L; tunnel, wood_full R | 4.98 | 5.39 | +8 % |
+| 59,850 | Governor's | tunnel, wood_full, hedgerow, garden | 27.40 | 21.31 | -22 % |
 
-The two rises are where 0.36.0 drew bare stems under high crowns beside a wood or tunnel and the films show leaves to
-the bank (Milntown R, Crosby L): the leaves are now where the film has them. The Governor's renders look away from the
+The three rises (Crosby, Creg Willey's, Milntown) are where 0.36.0 drew bare stems under high crowns beside a wood or
+tunnel and the films show leaves to the bank: the leaves are now where the film has them. The numbers are after the
+coordinator's review of 17 Dec (thinning from 12 m, back trees from 40 m, broadleaf in front of mixed conifer runs);
+before it Glen Helen was 11.59 and Braddan 9.57, with darker, streakier woods. The Governor's renders look away from the
 film's view (an offline-render camera fault at the dip, not the trees), so that sheet shows fill but not likeness. The 0.36.0 lap gives 21.50 at 13,850 m and 11.14 at 2,250 m (`alpha_cost.py
 out/backup/build_lap_v0.36.0`). Most of the saving is the thinning of the canopy map's trees in the woods behind the first
-row; trees within 10 m of the edge are not thinned.
+row; trees within 12 m of the edge are not thinned.
 
 Triangles (`tools/view_budget.py --step 25`, a 0.3-4.6 km section built both ways, which holds the lap's worst view):
-worst 180-degree view 1,067,408 before (2,150 m) and 885,677 after (2,100 m), -181,731; the section's whole build
-1,868,514 before and 1,540,166 after (-18 %); objects in the busiest view 683 and 679. The 0.36.0 lap's worst view is
-1,410,714 at 2,250 m (with the far layers a section does not have), so the lap's worst is ESTIMATED at about 1.23 M,
+worst 180-degree view 1,067,408 before (2,150 m) and 910,495 after (2,100 m), -156,913; the section's whole build
+1,868,514 before and 1,575,984 after (-16 %); objects in the busiest view 683 and 666. The 0.36.0 lap's worst view is
+1,410,714 at 2,250 m (with the far layers a section does not have), so the lap's worst is ESTIMATED at about 1.25 M,
 under the 1.35 M mark. To confirm on the next lap build.
 
 Not measured here: frame rate in the game (an fps run on the gaming PC), and the lap as a whole.
 
 Flashing (T-038), what was checked: coplanar crown cards are ruled out (0.36.0 Braddan section, 91,712 leaf faces of
 Trees and TreesNear: one overlapping coplanar pair within 0.02 m). The diagonal streaks over crown cards in the offline
-renders stay when the dapple shadow hulls (TreeDapple) are hidden, so they are not those hulls; their cause is not
-found. Still to test in the game: TreesNear switching at 350 m, the bark's draw limit at 600 m, TreeDapple's shadow at
-500 m.
+renders are the dapple hulls' shadows (TreeDapple, cast as Texture, groups 14): they go at `--shadows low`, which drops
+TreeDapple, and stay at medium. (An earlier test with `--hide TreeDapple` proved nothing: `render_offline.py --hide`
+filters drawn objects only, not shadow-only hulls.) The hull's leaf-gap texture is mapped from above, so on the hull's
+steep sides it runs into streaks, and those fall on every crown card in its shadow. If the game's shadow maps do the
+same, a sun-driven shimmer on the crowns as the car moves is a candidate for the flashing; to check in the game by
+setting shadows to Low at a place that flashes. Other untested candidates: TreesNear switching at 350 m, the bark's
+draw limit at 600 m.
 
 ## Adding to it
 

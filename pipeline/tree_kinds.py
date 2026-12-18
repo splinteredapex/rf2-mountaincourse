@@ -110,13 +110,29 @@ def pick(rng, mix):
     return keys[int(rng.choice(len(keys), p=p / p.sum()))]
 
 
+# Species that stand out by colour or shape (dark red, palm, blossom, gold): one tree of them is noticed in a run, so the
+# film's naming one means "one or two here", not "a share of every tree". Drawn only where a film row names them, at most
+# one per strong_per_m (scenery.tree_kinds) of that run and side; the placer's own choice of one elsewhere near the road is
+# swapped for a common broadleaf. Coordinator review 17 Dec 2026: Union Mills (4,165-4,360 m) drew a dark copper crown in
+# every fifth tree where the 2023 onboard shows one.
+STRONG = ("copper_beech", "cordyline", "cherry", "monterey_cypress")
+
+# words a reader used for "trees of no particular species": they keep the placer's own choice
+GENERIC = ("broadleaf", "shrubs", "mixed", "trees")
+
+
 def _named_species(row, species_ok):
-    """Species the row names that the model draws (e.g. "ash;sycamore" -> [ash, sycamore])."""
+    """Species the row names that the model draws (e.g. "ash;sycamore" -> [ash, sycamore]). A generic word
+    ("broadleaf") gives None: the placer's own species, so "broadleaf;copper beech" is mostly the placer's trees."""
     out = []
     for s in str(row.get("species") or "").lower().replace(" ", "_").split(";"):
         s = s.strip()
-        s = {"copper_beech": "copper_beech", "scots_pine": "pine", "horse_chestnut": "horse_chestnut",
-             "cypress": "leylandii", "golden_cypress": "leylandii", "leylandii": "leylandii", "fir": "douglas_fir"}.get(s, s)
+        if s in GENERIC:
+            out.append(None)
+            continue
+        s = {"copper_beech": "copper_beech", "copper": "copper_beech", "scots_pine": "pine", "horse_chestnut": "horse_chestnut",
+             "cypress": "leylandii", "golden_cypress": "leylandii", "leylandii": "leylandii", "fir": "douglas_fir",
+             "monterey": "monterey_cypress", "palm": "cordyline"}.get(s, s)
         if s in species_ok:
             out.append(s)
     return out
@@ -130,6 +146,16 @@ def form(row, rng, species, d_edge, cfg, woodland=False, species_ok=()):
     reach = float(cfg.get("reach_m", 35.0))
     near = row is not None and d_edge <= reach
     kind = row["kind"] if near else ("rule_wood" if woodland else "rule_open")
+    front_conifer = mixed_conifer = False
+    if near and kind == "conifer":
+        # a conifer run whose conifers stand back, or that names broadleaf too: the front row is broadleaf in leaf to
+        # the bank, and behind it the placer's own trees stay (no tree is turned into a conifer). SEEN: 2023 onboard
+        # 13,757-13,932 R "plantation back, broadleaf near"; coordinator review 17 Dec 2026 (dark columns at 13,850 m)
+        nm_ = _named_species(row, tuple(species_ok))
+        if str(row.get("distance") or "") == "back" or any(n is None or n not in CONES for n in nm_):
+            mixed_conifer = True
+            if d_edge <= float(cfg.get("conifer_front_m", 12.0)):
+                kind, front_conifer = "wood_full", True
     f = dict(FORMS[kind] if kind in FORMS else FORMS["rule_open"])
     out = dict(kind=kind, basis="film" if near else "rule", species=species, crown_from=None, full=f["full"], low=f["low"], under=False,
                bark=float(f["bark"]), ivy=float(f["ivy"]), back=False, drop=False)
@@ -143,9 +169,17 @@ def form(row, rng, species, d_edge, cfg, woodland=False, species_ok=()):
     sp_ok = tuple(species_ok)
     if near:
         named = _named_species(row, sp_ok)
+        if front_conifer:
+            named = [n for n in named if n is None or n not in CONES] or [None]
+        chosen = None
         if named and rng.random() < float(cfg.get("named_share", 0.6)):
-            out["species"] = named[int(rng.integers(0, len(named)))]
-        elif kind == "conifer" and species not in CONES:
+            chosen = named[int(rng.integers(0, len(named)))]
+        if chosen:
+            out["species"] = chosen
+        elif species in STRONG and species not in named:
+            out["species"] = pick(rng, BROADLEAF_MIX)       # not seen in this run: a common broadleaf
+            out["strong_swapped"] = True
+        elif kind == "conifer" and species not in CONES and not mixed_conifer:
             out["species"] = pick(rng, CONIFER_MIX)
         elif kind == "scrub" and species not in SCRUB_MIX:
             out["species"] = pick(rng, SCRUB_MIX)
