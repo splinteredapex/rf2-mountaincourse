@@ -4,10 +4,10 @@ title: Conifer card box and leaf fill at Glen Helen
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: conifer agent
+branch: conifer-box
 needs_chris:
 validated_by: the build log and the leaf-area tool, then Chris's fps run
 updated: 2026-12-18
@@ -36,3 +36,4 @@ re-run tools/atlas_trim.py`). And the cut-out leaf area at 13,850 m rose from 12
 ## Log
 
 - 2026-12-18: opened from the review of 0.38.0
+- 2026-12-18: claimed by conifer agent

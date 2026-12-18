@@ -30,3 +30,4 @@ and the fence is boards, not a smooth wall.
 ## Log
 
 - 2026-12-18: opened from the review of 0.38.0
+- 2026-12-18: ready. From T-007 (18 Dec): the fence along the Ballacraine hotel (12,276-12,315 L) draws in the partner-board print because it merges with an overlapping Harrison boards row; the film has a white HONDA air fence. Same lane: do it with this task.
