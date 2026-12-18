@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,3 +110,17 @@ def test_lighting_film_switches():
     off = dict(track, lighting_film={k: dict(v, enabled=False) for k, v in track["lighting_film"].items()})
     t0 = rf2_files.apply_lighting_film(off)
     assert t0["sky"] == track["sky"] and t0["probe"] == track["probe"]
+
+
+def test_vertex_colour_is_written_as_a_mode():
+    """T-053 (18 Dec): the game reads VERTEXCOLOR as a mode (AlbedoMultiply, ...); "@Null" drew no vertex colour."""
+    for doc in (materials_json.standard_json("x", TEX, PS, {}, vcol=True), materials_json.blend_json("x", TEX, PS, {}, vcol=True)):
+        assert doc["preprocessorFlags"]["VERTEXCOLOR"] == "AlbedoMultiply"
+    for doc in (materials_json.standard_json("x", TEX, PS, {}), materials_json.blend_json("x", TEX, PS, {})):
+        assert doc["preprocessorFlags"]["VERTEXCOLOR"] == "@Undef"
+    old = dict(PS, vertex_colour_mode="@Null")                       # the switch back to 0.36.0
+    assert materials_json.standard_json("x", TEX, old, {}, vcol=True)["preprocessorFlags"]["VERTEXCOLOR"] == "@Null"
+    own = materials_json.standard_json("x", TEX, PS, {"vertex_colour_mode": "AoMultiply"}, vcol=True)
+    assert own["preprocessorFlags"]["VERTEXCOLOR"] == "AoMultiply"
+    with pytest.raises(ValueError):
+        materials_json.standard_json("x", TEX, dict(PS, vertex_colour_mode="Multiply"), {}, vcol=True)

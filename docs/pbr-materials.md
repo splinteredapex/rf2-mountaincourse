@@ -115,6 +115,23 @@ What is on which shader is decided by `pbr.scenery` (`pipeline/textures.py` `sce
   its constant buffer is not, and the ground it would draw depends on vertex colour (drift, moor patches, contact
   darkening), so it waits on the same test as `vcol_group`.
 
+## Vertex colour was never drawn on IBL (T-053, 18 Dec 2026)
+
+- **SEEN:** in 0.36.0 the game draws vertex colour on none of the 51 IBL scenery materials. Chris's stills of 17 Dec match
+  offline renders made without vertex colour (`tools/render_offline.py --no-vcol`): every field one green (Glen Vine,
+  16,854 m), every lamp post one grey (Ramsey, 38,268 m), houses pale (Kirk Michael, 23,502 m), the moor one tone
+  (49,552 m). Stills of 0.19.2 on the legacy shader show the tints. Work files: `work/vcol_check_t053/` (private).
+- **SEEN:** `VERTEXCOLOR` is a mode. The game's shader cache (`ModDev/UserData/Log/Shaders/dynamic.cache`) lists
+  `@Undef`, `AlbedoMultiply`, `AlbedoOverlay`, `AlbedoMultiply_MaskAlbA`, `AlbedoOverlay_MaskAlbA`, `AoMultiply`.
+  We wrote `"@Null"`, which is none of them.
+- **ESTIMATED (about 80 %):** writing `AlbedoMultiply` makes the game draw it. From 0.37.0 that is the default:
+  `pbr.scenery.vertex_colour_mode` in `config/materials.yaml` (`"@Null"` restores 0.36.0). Expect scenery 10-25 % darker.
+- **Two-minute test in the game, on any installed build:** at Ramsey (about 38,270 m) open the Material Editor
+  (`localhost:5397`), pick `bld_render` or the lamp posts' material, set "Vertex Color" to AlbedoMultiply. Lamp posts
+  turning teal and houses taking their colours = it works.
+- If it works, the moor's ground can come back from the legacy shader (`moor_ground_legacy`, T-029) and `L2IBLTERRAIN`
+  is no longer blocked by this.
+
 ## Test in the game (v16r pilot or lap)
 
 1. Rendered houses (`bld_render`, L2IBLSTANDARD, `VERTEXCOLOR` on): several colours = vertex colour

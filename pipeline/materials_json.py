@@ -59,6 +59,24 @@ def on(b):
     return "@Null" if b else "@Undef"
 
 
+# VERTEXCOLOR is a mode, not an on/off switch: the game's shader cache (ModDev/UserData/Log/Shaders/dynamic.cache) lists
+# @Undef, AlbedoMultiply, AlbedoOverlay, AlbedoMultiply_MaskAlbA, AlbedoOverlay_MaskAlbA and AoMultiply for it (SEEN,
+# 18 Dec, T-053). Up to 0.36.0 we wrote "@Null", and the game drew no vertex colour on any IBL scenery material (SEEN in
+# the 17 Dec stills beside renders with and without it). That AlbedoMultiply cures it is ESTIMATED until seen in the game.
+VCOL_MODES = ("AlbedoMultiply", "AlbedoOverlay", "AlbedoMultiply_MaskAlbA", "AlbedoOverlay_MaskAlbA", "AoMultiply", "@Null")
+
+
+def vcol_flag(vcol, P=None, m=None):
+    """The VERTEXCOLOR flag of an IBL scenery material: "@Undef" when it draws none, else the mode from the material's
+    own `vertex_colour_mode` or pbr.scenery.vertex_colour_mode ("@Null" = as written up to 0.36.0)."""
+    if not vcol:
+        return "@Undef"
+    mode = (m or {}).get("vertex_colour_mode") or (P or {}).get("vertex_colour_mode") or "AlbedoMultiply"
+    if mode not in VCOL_MODES:
+        raise ValueError(f"vertex_colour_mode {mode!r}: not one of {VCOL_MODES}")
+    return mode
+
+
 def slot(name, texture, stage="CUBETST_BUMPMAP", channel=0, flags=None, mips=-1, runtime=False):
     return {"AnisoLevel": 0, "ChromaColor": 0, "Flags": list(flags or STD_FLAGS), "FrameCount": 1,
             "MipBias": 0, "MipLevels": mips, "Name": name, "ShaderPass": 0, "ShadowMipBias": 0,
@@ -287,7 +305,7 @@ def standard_json(name, tex, P, m, uv="UV_A", cutout=False, translucent=False, v
           "EMISSIVEMAP": "@Undef", "EMISSIVEMODE": "@Undef", "EMISSIVEUV": "UV_C", "METALLICROUGHNESSMAP": "@Null",
           "METALROUGHUV": uv, "NORMALMAP": "@Null", "NORMALUV": uv, "RETROREFLECTOR": "@Undef",
           "TRANSLUCENCY": on(translucent), "TRANSLUCENCYALBEDO": on(translucent), "VERTEXALPHA": "@Undef",
-          "VERTEXCOLOR": on(vcol)}
+          "VERTEXCOLOR": vcol_flag(vcol, P, m)}
     textures = []
     for key, sname, stage, ch in STD_SLOTS:
         fl = list(STD_FLAGS)
@@ -311,7 +329,7 @@ def blend_json(name, tex, P, m, vcol=False):
           "METALLICROUGHNESSALTMAP": "@Undef", "METALLICROUGHNESSMAP": "@Null", "METALROUGHALTUV": "UV_A",
           "METALROUGHUV": "UV_B", "NORMALALTMAP": "@Undef", "NORMALALTUV": "UV_A", "NORMALFUNCTION": "Overlay",
           "NORMALMAP": "@Null", "NORMALUV": "UV_B", "RETROREFLECTOR": "@Undef", "ROUGHNESSALBEDOALTALPHA": "@Null",
-          "ROUGHNESSFUNCTION": "Overlay", "VERTEXALPHA": "@Undef", "VERTEXCOLOR": on(vcol)}
+          "ROUGHNESSFUNCTION": "Overlay", "VERTEXALPHA": "@Undef", "VERTEXCOLOR": vcol_flag(vcol, P, m)}
     textures = [slot(sname, tex[key], stage, ch) for key, sname, stage, ch in BLEND_SLOTS]
     # no normalAltMap slot: NORMALALTMAP is off, and stock names that slot only when it is on (GRVL_A, GRVL_VERGE); its
     # one stock BLEND with NORMALALTMAP @Undef (VEH_TRAILER_MOSPORT) has none. Up to 0.19.1 we wrote it on TexChannel 0,

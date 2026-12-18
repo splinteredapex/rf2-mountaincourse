@@ -547,6 +547,15 @@ pbr:
     vertex_colour: true          # VERTEXCOLOR on for materials that use vertex colour (vcol drift; house and
                                  # bark tints). Stock never switches it on: if the game ignores it, ground loses
                                  # its km drift and tinted families their tints (check first, review-v16r)
+    # How the game is told to use it (T-053, 18 Dec). VERTEXCOLOR is a mode, not a switch: the game's shader cache lists
+    # AlbedoMultiply, AlbedoOverlay, AlbedoMultiply_MaskAlbA, AlbedoOverlay_MaskAlbA, AoMultiply. Up to 0.36.0 we wrote
+    # "@Null" and the game drew NO vertex colour on any IBL scenery material (SEEN: 17 Dec stills beside renders with and
+    # without it: one green for every field, one grey for every lamp post, pale houses). AlbedoMultiply = colour x
+    # vertex colour, as the legacy shader and the offline renders draw it. ESTIMATED until seen in the game: expect
+    # coloured houses, field parcels of different greens, darker foot of walls, and scenery 10-25 % darker overall.
+    # "@Null" restores 0.36.0 (no vertex colour drawn). A material may carry its own vertex_colour_mode.
+    # Needs `textures.py lap --only smc_`.
+    vertex_colour_mode: AlbedoMultiply
     roughness_range: [0.70, 0.97]   # grain roughness 0..1 -> metal/rough map G (grass, stone, render are rough)
     specular_map: 0.5            # AO/specular map R (stock foliage ~0.55)
     ao_min: 0.55                 # darkest grain AO
