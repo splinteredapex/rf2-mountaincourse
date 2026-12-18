@@ -497,6 +497,19 @@ junctions:
         look: sign_blue
         chain: true
         why: "SEEN 2022 car film 38,190-38,210 frames; line and spacing ESTIMATED"
+    race_day:
+      # T-035, coordinator's review 18 Dec (Chris 15 Dec: race-day barriers, boards and padding stay; the films first).
+      # Switch scenery.parliament_square_race_barriers (false = the open square, as on open roads).
+      switch: parliament_square_race_barriers
+      keep_barriers:
+        # data/raceday_survey.csv 38,082-38,207 L crowd_barrier_yellow "along forecourt and square, on pavement edge"
+        # (SEEN 2023 onboard 772.9-778.3 s, high). The layout's mouth cut it from 38,146 to 38,185 (the square is one
+        # sheet with the pad); kept across it here. SEEN 2023 onboard 775.3-777.5 s (frames 38,150-38,170): the yellow
+        # panels run along the square's front, the covered island behind them. ESTIMATED: the ends (+-5 m).
+        - {side: L, from_m: 38145, to_m: 38186}
+      covers:
+        - {around: [54.3221705, -4.3864462], size_m: [3.6, 2.4], height_m: 1.1, depth_m: 0.4, look: air_fence_blue,
+           why: "SEEN 2023 onboard 776-777 s and 2022 car film 38,170-38,190 frames: two blue padded blocks wrapped round the lamp's base; size ESTIMATED"}
     signals:
       # Race day (ESTIMATED as at Ballacraine): the course's heads green, the closed side roads' red.
       - {at: course, station_m: 38128, side: L, faces: [{arm: in, lit: green}],

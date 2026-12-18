@@ -411,6 +411,9 @@ def test_parliament_square_layout_data():
     data = yaml.safe_load((ROOT / sc["junction_layouts"]["file"]).read_text(encoding="utf-8"))
     ps = {j["name"]: j for j in data["junctions"]}["Parliament Square"]
     assert ps["switch"] == "parliament_square_layout" and ps["mouth_rows"] == "layout"
+    # race-day kit kept with the layout (Chris 15 Dec: barriers and padding stay; SEEN 2023 onboard)
+    assert sc["parliament_square_race_barriers"] is True and ps["race_day"]["switch"] == "parliament_square_race_barriers"
+    assert ps["race_day"]["keep_barriers"] and all(c_.get("why") for c_ in ps["race_day"]["covers"])
     arms = {a["id"]: a for a in ps["arms"]}
     bow, par = arms["bowring"], arms["parliament_st"]
     (cr,) = bow["crossings"]
@@ -426,3 +429,26 @@ def test_parliament_square_layout_data():
     lms = yaml.safe_load((ROOT / "config" / "landmarks.yaml").read_text(encoding="utf-8"))
     lamp = [lm for lm in (lms.get("landmarks") or lms) if isinstance(lm, dict) and lm.get("name") == "Parliament Square lamp standard"]
     assert lamp and lamp[0]["switch"] == "!parliament_square_layout"
+
+
+def test_race_day_kit_keeps_barriers_and_covers_behind_its_switch():
+    isl = {"kind": "kerbed", "name": "lamp island", "polygon": ll([(-14.0, 8.0), (-8.0, 8.0), (-8.0, 14.0), (-14.0, 14.0)]),
+           "why": "test"}
+    rd = {"switch": "test_race_kit", "keep_barriers": [{"side": "L", "from_m": 195, "to_m": 215}],
+          "covers": [{"around": ll([(-11.0, 11.0)])[0], "size_m": [3.0, 2.0], "why": "test"}]}
+    j = gw_junction(islands=[isl], race_day=rd)
+    st = np.arange(401, dtype=float)
+    keep = j.barrier_keep(st, {})
+    assert keep[195:216, 0].all() and not keep[:195, 0].any() and not keep[:, 1].any()
+    assert not j.barrier_keep(st, {"test_race_kit": False}).any()
+    assert (jl.Layouts([j], {}).barrier_keep(st, {}) == keep).all()
+
+    class _ScW(_ScWall):
+        c = {}
+    sc = _ScW()
+    out = j.build(sc, _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")
+    assert out["race_covers"] == 1 and sc.walls[-1][3] == "air_fence_blue" and sc.walls[-1][4] == "RaceDay"
+    sc = _ScW()
+    sc.c = {"test_race_kit": False}
+    assert j.build(sc, _Lay(), None, lambda e, n, z: (e, n, z), "RoadPaint")["race_covers"] == 0
+    assert not gw_junction().barrier_keep(st, {}).any()                         # no race_day block: the mouth cuts, as before

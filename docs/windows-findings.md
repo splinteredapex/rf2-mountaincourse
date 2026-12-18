@@ -1983,6 +1983,11 @@ level over 60 m); the square's open tarmac as one sheet with the pad; the lamp i
 blue three-armed lamp standard on the MAP point; nine blue bollards with chains along the exit's left; six signal poles
 (MAP points and SEEN poles). Plan: `docs/junctions/parliament-square.md`.
 
-To check in the game: the square open on the left as the course turns right (no barrier line across it), the lamp on
-its island, the blue bollards and chains on the left of the exit, signal heads on both sides, Bowring Road level with
-its crossing; the course line and paint as before.
+Coordinator's review (same night): the race barrier panels along the square's front (data/raceday_survey.csv,
+SEEN 2023 onboard 772.9-778.3 s), which the layout's mouth had cut from 38,145 to 38,186, are kept across it, and blue
+padded covers stand round the lamp (SEEN 2023 776-777 s); switch scenery.parliament_square_race_barriers (false = the
+open square). Not paint.
+
+To check in the game: the yellow panels along the square's front with the covered lamp island behind them, the blue
+bollards and chains on the left of the exit, signal heads on both sides, Bowring Road level with its crossing; the
+course line and paint as before.

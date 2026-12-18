@@ -67,6 +67,9 @@ Curragh Road 2.8 m within 20 m.
   `point: [lat, lon]` places furniture or a signal pole off any arm (on an island); furniture inside a kerbed island
   stands on its top. `bollard_runs: [{line, spacing_m, look, chain, height_m, sag_m}]`: a row of cast bollards along a
   line, linked by sagging chains when `chain` is set.
+- **Race-day kit** (T-035): `race_day: {switch, keep_barriers, covers}`: the race barrier runs of
+  `data/raceday_survey.csv` kept across the layout's mouth (dressing.py cuts runs at mouths; `keep_barriers` stations
+  and side), and padded covers round a point (`covers`, the race-day wall builder). Its own scenery switch.
 - **The mouth** (T-036): `mouth_rows: layout` makes the course's mouth from the pad alone (the map piece's rule
   bellmouth, 21 m for a trunk road, is not also marked) and paves the course's verge only where the pad lies, so the
   grass comes up to the corners' kerbs. Default `map` (both, as before).

@@ -2090,6 +2090,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # blue bollards, six signal poles). false = the 0.37.0 square: rule side roads, map signal points and the landmark
   # lamp standard (config/landmarks.yaml, "Parliament Square lamp standard").
   parliament_square_layout: true
+  # parliament_square_race_barriers (T-035, coordinator's review 18 Dec): the race-day kit the 2023 onboard shows at the
+  # square, kept with the layout: the yellow barrier panels along the square's front (data/raceday_survey.csv, not cut
+  # at the layout's mouth) and the blue padded covers round the lamp island. false = the open square, as on open roads.
+  parliament_square_race_barriers: true
   # Mapped junctions the films read otherwise (15 Dec, review-v0.29.0 finding 4). drop: the films show no opening (the
   # film's edge runs on, no side road built); mouth_from_m / mouth_to_m: the mouth only there (the film's wall runs on
   # into the map's bellmouth). at_m: the junction's station in build/lap/junctions.csv (within near_tol_m, 8).

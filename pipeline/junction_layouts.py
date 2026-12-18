@@ -432,7 +432,7 @@ class Junction:
         st = {"pad_m2": round(float(self.pad.area)), "pad_tris": 0, "kerb_m": 0.0, "footway_m": 0.0,
               "paint_pieces": 0, "signal_poles": 0, "signal_heads": 0, "bollards": 0,
               "islands": 0, "islands_race_day_removed": 0, "mini_discs": 0, "walls_m": 0.0, "furniture": 0,
-              "chained_bollards": 0, "chain_m": 0.0}
+              "chained_bollards": 0, "chain_m": 0.0, "race_covers": 0}
         self._pad(sc, lay, P, st)
         self._kerbs(sc, lay, P, st)
         self._paint(lay, P, paint_kind, st)
@@ -444,6 +444,7 @@ class Junction:
             self._furniture(lay, surface, P, st)
         if bollard_runs:
             self._bollard_runs(lay, P, st)
+        self._race_covers(sc, lay, surface, P, st)
         st["kerb_m"] = round(st["kerb_m"])                  # islands add their kerbs after _kerbs rounds
         return st
 
@@ -500,6 +501,44 @@ class Junction:
             else:
                 sf.bollard(lay, x, y, z, t, road, P)
             st["furniture"] += 1
+
+    def race_day_on(self, sc_cfg):
+        """T-035: the layout's `race_day` kit is drawn (its `switch`, a scenery key, default on)."""
+        rd = self.spec.get("race_day") or {}
+        sw = rd.get("switch")
+        return bool(rd) and (not sw or bool((sc_cfg or {}).get(sw, True)))
+
+    def barrier_keep(self, st, sc_cfg):
+        """(rows, 2) bool over course stations st (map stations): where the films' race barrier runs
+        (data/raceday_survey.csv, dressing.film_barriers) stand across this layout's mouth rather than stop at it
+        (`race_day.keep_barriers: [{side, from_m, to_m}]`; Parliament Square: the yellow panels along the square's front,
+        SEEN 2023 onboard). Off with the race_day switch: the mouth cuts them, as other mouths do."""
+        st = np.asarray(st, float)
+        out = np.zeros((len(st), 2), bool)
+        if not self.race_day_on(sc_cfg):
+            return out
+        for kb in (self.spec.get("race_day") or {}).get("keep_barriers") or []:
+            col = 0 if kb.get("side", "L") == "L" else 1
+            out[:, col] |= (st >= float(kb["from_m"])) & (st <= float(kb["to_m"]))
+        return out
+
+    def _race_covers(self, sc, lay, surface, P, st):
+        """`race_day.covers` (T-035): padded covers round a point (the lamp island's lamp: SEEN 2022 car film and 2023
+        onboard, blue padded blocks round its base), drawn as a ring of race-day padding (the scenery's wall builder,
+        RaceDay kind) `size_m` across, `height_m` high, on the island's top. Off with the race_day switch."""
+        if not self.race_day_on(getattr(sc, "c", None)) or not hasattr(sc, "_wall"):
+            return
+        for cv in (self.spec.get("race_day") or {}).get("covers") or []:
+            c = to_grid([cv["around"]])[0]
+            a, b = (float(v) / 2 for v in cv.get("size_m", [2.4, 2.4]))
+            ring = np.array([c + [-a, -b], c + [a, -b], c + [a, b], c + [-a, b], c + [-a, -b]])
+            d, _ = resample(ring, 0.5)
+            isl = self._island_at(*c)
+            lift = float(isl["spec"].get("kerb_h_m", KERB_H)) if isl is not None else 0.0
+            zf = (lambda e, n, _l=lift: self.z(e, n) + _l)
+            sc._wall(lay, d, float(cv.get("height_m", 1.1)), float(cv.get("depth_m", 0.4)), cv.get("look", "air_fence_blue"),
+                     zf, P, kind="RaceDay")
+            st["race_covers"] += 1
 
     def _island_at(self, x, y):
         """The standing kerbed island this layout draws whose outline holds (x, y), or None."""
@@ -1041,6 +1080,12 @@ class Layouts:
 
     def rule_boundaries(self, d):
         return all(j.rule_boundaries(d) for j in self.js)
+
+    def barrier_keep(self, st, sc_cfg):
+        out = np.zeros((len(np.asarray(st)), 2), bool)
+        for j in self.js:
+            out |= j.barrier_keep(st, sc_cfg)
+        return out
 
     def mini_discs(self, pe, pn, st, entries):
         """markings.py's mini-roundabout discs as (station, offset_m, diameter_m, basis, clip), in markings.py's own

@@ -28,7 +28,6 @@ private), photos 2012-2023 named in the brief (reference only, nothing copied). 
   and the map has signals on Bowring Road and on the exit.
 - No lamp island and no blue chained bollards in the square; the landmark lamp stood 13.7 m right of the course (the
   Swan's side), where the map and the films have it in the square on the left.
-- A run of race barrier panels along the square's front (race dressing) closed the square off at 38,130-38,165.
 
 ## The arms
 
@@ -54,12 +53,23 @@ private), photos 2012-2023 named in the brief (reference only, nothing copied). 
 
 Race day (ESTIMATED as at Ballacraine): the course's heads green, the closed side roads' red.
 
+**Race-day kit** (coordinator's review, 18 Dec; Chris 15 Dec: race-day barriers, boards and padding stay), switch
+`scenery.parliament_square_race_barriers` (on; false = the open square, as on open roads):
+
+| Item | Value | Source |
+| --- | --- | --- |
+| Yellow barrier panels along the square's front | the survey's run (38,082-38,207 L, "along forecourt and square, on pavement edge") kept across the layout's mouth from 38,145 to 38,186 (`race_day.keep_barriers`), in front of the bollards | SEEN 2023 onboard 772.9-778.3 s (`data/raceday_survey.csv`, high), frames 38,150-38,170 (775.3-777.5 s); ends ESTIMATED +-5 m |
+| Blue padded covers round the lamp | a ring of blue padded blocks 3.6 by 2.4 m, 1.1 m high, on the island's top (`race_day.covers`, the race-day wall builder) | SEEN 2023 onboard 776-777 s, 2022 car film 38,170-38,190 frames; size ESTIMATED |
+
 ## New in the junction system (T-035)
 
 - `furniture` kind `lamp_standard` (the three-armed cast lamp, `look`), and `at: point` with `point: [lat, lon]` for
   furniture and signal poles off any arm (on an island in a square). Furniture inside a kerbed island stands on its top.
 - `bollard_runs: [{line, spacing_m, look, chain, height_m, sag_m}]`: a row of cast bollards, chained when `chain` is set.
   Switch `scenery.junction_layouts.bollard_runs` (false: none drawn).
+- `race_day: {switch, keep_barriers: [{side, from_m, to_m}], covers: [{around, size_m, height_m, depth_m, look}]}`:
+  the films' race barrier runs kept across the layout's mouth (dressing cuts barrier runs at junction mouths), and
+  padded covers round a point; both off with the switch.
 - `switch: <scenery key>` on a layout entry: the layout is drawn only while that key is on (default on when unset).
 
 ## Course paint
@@ -92,9 +102,8 @@ Section build 37.60-38.70 km, per 180-degree view every 50 m (`tools/view_budget
 - **The course's own crossings** at 38,133 and 38,155 (MAP, signalled) and the stop line at 38,140 (survey, high):
   not drawn in the section; course paint, for the road lane. Also course paint: double yellow lines drawn on the left
   through the square where the 2022 car film reads none from 38,140.
-- **Race barriers**: the panels along the square's front (38,165 L) are no longer placed (the square is a junction
-  pad); the 2023 onboard shows barriers along the square's edge on race day and the lamp island in blue covers. A
-  card for Chris: keep the square open as now (the open-roads look), or put the race-day barriers back along its edge.
+- **Race barriers**: kept as the 2023 onboard shows them (switch above). A card for Chris (the coordinator's): the
+  square open as on open roads, or with its race-day barriers (as now, and as at Ballacraine).
 - Parliament Street's zebra (35 m along), its "20" roundel and the one-way and no-entry signs; the square's parking
   bay lines; the Millennium Stone and benches; the island's blue covers: not drawn.
 - The car2022 placing is 15-25 m late in the square: signal places read from it are ESTIMATED.
