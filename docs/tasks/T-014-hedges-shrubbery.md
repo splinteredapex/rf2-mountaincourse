@@ -4,13 +4,13 @@ title: Hedges and shrubbery
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: [T-015]
-owner:
-branch:
+owner: hedges agent
+branch: hedges
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -32,3 +32,4 @@ The most common edge on the lap (45 km), often a flat wall of leaves.
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-17: raised: part of the foliage upgrade Chris asked for on 17 Dec; after the trees
+- 2026-12-18: claimed by hedges agent
