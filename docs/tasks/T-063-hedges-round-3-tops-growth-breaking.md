@@ -33,3 +33,4 @@ dark card at 5,150 R put right, better shapes for the garden shrubs (they read a
 ## Log
 
 - 2026-12-18: opened from the review of 0.38.0
+- 2026-12-18: review-v0.39.0 plan 11. Hedge faces still a plain dark mass. Light on top, thorn and trees breaking through, blossom. Handley's right as the first test.

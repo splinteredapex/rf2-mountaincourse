@@ -34,3 +34,4 @@ updated: 2026-12-17
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-17: no longer waits for the road width work (T-006, lowered)
+- 2026-12-18: review-v0.39.0 plan 10. Laurel Bank 13,700-13,760 L now reads as a 1 m hedge (T-007 made it a sod bank). The films show a steep 3-4 m earth-and-rock face with grass and ferns (2022 car film 838.5 s, 2023 onboard 283.1 s). Render 13,720 beside them.

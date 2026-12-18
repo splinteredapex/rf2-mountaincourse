@@ -32,3 +32,4 @@ has plain kerbs. Also outstanding from T-035: the course's stop line and studs a
 ## Log
 
 - 2026-12-18: opened from the review of 0.38.0
+- 2026-12-18: review-v0.39.0 plan 9. Add the Nook lane's left kerb from 59,590 m (black and white, SEEN 2023) to Signpost and Parliament Square's Swan corner.
