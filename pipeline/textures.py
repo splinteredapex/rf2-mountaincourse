@@ -865,8 +865,10 @@ def dapple_texture(put, open_share=None, seed=31):
 
 
 def _trim_check(mat, a):
-    """data/atlas_trim.json (scenery.leaf_card_trim, 0.35.0): a WARNING for each cell whose drawing now reaches outside the
-    box the scenery cut its cards to (the drawings changed: re-run tools/atlas_trim.py on this build's textures)."""
+    """data/atlas_trim.json (scenery.leaf_card_trim, 0.35.0): the build STOPS when a cell's drawing reaches outside the box
+    the scenery cut its cards to, or into one of its corner cuts (the drawings changed: renew the file with
+    `python tools/atlas_trim.py --draw`, then rebuild the scenery, which cuts the cards). T-060: this was a WARNING, and
+    0.38.0 shipped the T-057 cypress (veg_crowns cell 13) cut to flat vertical sides."""
     import json
     import sys as _sys
     path = ROOT / "data/atlas_trim.json"
@@ -877,11 +879,10 @@ def _trim_check(mat, a):
         return
     _sys.path.insert(0, str(ROOT / "tools"))
     import atlas_trim
-    gx, gy = atlas_trim.grid_of(mat)
-    for i, b in atlas_trim.boxes(np.asarray(a)[..., 3] * 255.0, gx, gy, 8, 0.0).items():
-        t = have["cells"].get(str(i))
-        if t is None or b[0] < t[0] - 1e-4 or b[1] < t[1] - 1e-4 or b[2] > t[2] + 1e-4 or b[3] > t[3] + 1e-4:
-            print(f"WARNING atlas trim: {mat} cell {i} drawing {b} outside {t}: re-run tools/atlas_trim.py")
+    bad = atlas_trim.check_alpha(mat, np.asarray(a)[..., 3] * 255.0, have)
+    if bad:
+        _sys.exit("atlas trim: the leaf-card boxes in data/atlas_trim.json cut the drawings:\n  " + "\n  ".join(bad)
+                  + "\nrenew them: python tools/atlas_trim.py --draw [--config <the course config>], then rebuild the scenery")
 
 
 def tree_atlases(tex, put, keep=None, grade=None):
@@ -1615,6 +1616,25 @@ def section_dir(section, config=None):
     return work / "build" / section
 
 
+def leaf_settings(S, course_cfg):
+    """Set the leaf-card drawing switches (pipeline/trees.py, pipeline/leafart.py) as the build draws the atlases: S is
+    config/materials.yaml settings (texbudget.load()), course_cfg the course config path (scenery.conifer_form). Shared
+    with tests/test_t060_conifer_box.py, which draws cells with them and checks data/atlas_trim.json (T-060)."""
+    import trees
+    import leafart
+    import yaml as _y
+    trees.LEAF_ART = bool(S.get("leaf_art", True))
+    trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))     # leaf-card atlases drawn at this many times 512 px a cell
+    leafart.FORM_V2[0] = bool(S.get("tree_form_v2", True))   # crowns from a branch skeleton, clusters with windows
+    leafart.FORM_V3[0] = bool(S.get("tree_form_v3", False))  # T-015: rounder crowns, the woodland-edge second drawing
+    cf_ = ((_y.safe_load(Path(course_cfg).read_text(encoding="utf-8")) or {}).get("scenery") or {}).get("conifer_form") or {}
+    leafart.CONIFER_V2[0] = bool(cf_.get("enabled", False))   # T-057: broader, lighter cones (scenery.conifer_form)
+    leafart.CONIFER.update({k: float(cf_[k]) for k in ("dense_half_w", "pal_lift") if k in cf_})
+    fx_ = S.get("tree_form_v2_fix")
+    fx_ = {k: bool(fx_) for k in leafart.V2_FIX} if not isinstance(fx_, dict) else fx_
+    leafart.V2_FIX.update({k: bool(fx_.get(k, False)) for k in leafart.V2_FIX})   # review-v0.32.0 4: flowers, bark, stem
+
+
 def build(section="lap", use_photo=False, only=None, preview=False, cc0=True, config=None):
     """config: the course config the section was built with (None = config/course.yaml)."""
     COURSE_CFG[0] = (Path(config) if config else ROOT / "config/course.yaml")
@@ -1648,20 +1668,8 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True, co
     keep_x2 = tuple(S.get("two_stage_keep", []))           # materials left as they were (road paint and edge)
     G = S.get("green_grade")
     use_photo = use_photo or bool(S.get("use_photo", False))
-    import trees
-    trees.LEAF_ART = bool(S.get("leaf_art", True))
     texgen.STROKES_SOLID[0] = bool(S.get("strokes_solid", True))   # blades as lines, not dots (texgen.strokes)
-    trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))
-    import leafart
-    leafart.FORM_V2[0] = bool(S.get("tree_form_v2", True))   # crowns from a branch skeleton, clusters with windows
-    leafart.FORM_V3[0] = bool(S.get("tree_form_v3", False))  # T-015: rounder crowns, the woodland-edge second drawing
-    import yaml as _y
-    cf_ = ((_y.safe_load(COURSE_CFG[0].read_text(encoding="utf-8")) or {}).get("scenery") or {}).get("conifer_form") or {}
-    leafart.CONIFER_V2[0] = bool(cf_.get("enabled", False))   # T-057: broader, lighter cones (scenery.conifer_form)
-    leafart.CONIFER.update({k: float(cf_[k]) for k in ("dense_half_w", "pal_lift") if k in cf_})
-    fx_ = S.get("tree_form_v2_fix")
-    fx_ = {k: bool(fx_) for k in leafart.V2_FIX} if not isinstance(fx_, dict) else fx_
-    leafart.V2_FIX.update({k: bool(fx_.get(k, False)) for k in leafart.V2_FIX})   # review-v0.32.0 4: flowers, bark, stem
+    leaf_settings(S, COURSE_CFG[0])
     import crowds
     crowds.ATLAS_SCALE = int(S.get("crowd_atlas_scale", 1))   # crowd atlas drawn at this many times 4096 px (UVs unchanged)   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
     photo_skip = set(S.get("photo_skip", []))

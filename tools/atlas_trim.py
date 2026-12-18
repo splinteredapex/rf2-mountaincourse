@@ -11,6 +11,14 @@ pad; x left to right, y from the foot up), widened by --margin each side. pipeli
 scenery.leaf_card_trim is on: the same texels on screen, less fill. COMPUTED from the atlases the build wrote.
 --check: every cell's drawing must lie inside the file's box (exit 1 and the cells otherwise: re-run without --check).
 
+    python tools/atlas_trim.py --draw [--config <course.yaml>]   # T-060: draw the atlases as the build does, no textures
+
+--draw (T-060, 18 Dec): the atlases are drawn here with the build's leaf settings (pipeline/textures.leaf_settings:
+config/materials.yaml settings, scenery.conifer_form of --config), so the file can be renewed without a texture build.
+textures.py stops the build when a drawing reaches outside its box or into a corner cut (check_alpha below; it only
+warned before, and 0.38.0 shipped the T-057 cypress cut to flat sides), and tests/test_t060_conifer_box.py draws the
+cone cells with conifer_form on and off and checks them against the file.
+
 Corner cuts (0.36, scenery.fill_rate.card_hull): for each corner of the box, the largest triangle off it that holds no
 texel of the drawing: a supporting line of the drawing's convex hull (alpha >= --alpha) moved out by --margin, its legs
 along the box's edges at most half the edge. Written as "cuts": {cell: {bl|br|tl|tr: [leg x, leg y, area]}} in the same
@@ -112,51 +120,84 @@ def outside_cuts(pts, box, cuts):
     return bad
 
 
+def check_alpha(name, alpha, have, thr=8, cells=None):
+    """The faults of one atlas against its entry in data/atlas_trim.json: ["<name> cell i: ..."], [] when every drawing
+    lies inside its box and no texel in a corner cut. alpha: the atlas's alpha, 0-255; have: the file's entry for the
+    atlas ({"cells", "cuts"}); cells: only these cell indices (None = all). Used by --check, pipeline/textures.py
+    (which stops the build) and the tests."""
+    gx, gy = grid_of(name)
+    bad = []
+    now = boxes(alpha, gx, gy, thr, 0.0)
+    for i, b in now.items():
+        if cells is not None and i not in cells:
+            continue
+        t = (have.get("cells") or {}).get(str(i))
+        if t is None or b[0] < t[0] - 1e-4 or b[1] < t[1] - 1e-4 or b[2] > t[2] + 1e-4 or b[3] > t[3] + 1e-4:
+            bad.append(f"{name} cell {i}: drawing {b} outside the trim {t}")
+    cuts = have.get("cuts") or {}
+    if cuts:
+        for i, p_ in _cell_points(alpha, gx, gy, thr).items():
+            if cells is not None and i not in cells:
+                continue
+            t, c_ = (have.get("cells") or {}).get(str(i)), cuts.get(str(i))
+            if t is not None and c_ and outside_cuts(p_, t, c_):
+                bad.append(f"{name} cell {i}: {outside_cuts(p_, t, c_)} texels of the drawing in a corner cut")
+    return bad
+
+
+def draw_atlases(config=None):
+    """{atlas name: alpha 0-255} drawn as pipeline/textures.py draws them (its leaf_settings), without writing textures."""
+    import texbudget
+    import textures
+    import trees
+    textures.leaf_settings(texbudget.load()["settings"], Path(config) if config else ROOT / "config/course.yaml")
+    return {name: trees.atlas("crowns" if name == "veg_crowns" else "clusters")[..., 3] * 255.0 for name in ATLASES}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("textures")
+    ap.add_argument("textures", nargs="?", default=None, help="a build's textures folder (not with --draw)")
+    ap.add_argument("--draw", action="store_true", help="draw the atlases here (the build's settings) instead of reading DDS")
+    ap.add_argument("--config", default=None, help="--draw: the course config (scenery.conifer_form); default config/course.yaml")
     ap.add_argument("--out", default=str(ROOT / "data/atlas_trim.json"))
     ap.add_argument("--margin", type=float, default=0.02)
     ap.add_argument("--alpha", type=int, default=8)
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    tex = Path(a.textures)
+    if not a.draw and not a.textures:
+        ap.error("give a textures folder or --draw")
+    if a.draw:
+        drawn = draw_atlases(a.config)
+        src = f"tools/atlas_trim.py --draw{' --config ' + a.config if a.config else ''}"
+    else:
+        tex = Path(a.textures)
+        drawn = {}
+        for name in ATLASES:
+            f = tex / f"{name}.dds"
+            if f.exists():
+                drawn[name] = np.asarray(Image.open(f).convert("RGBA"))[:, :, 3]
+        src = f"tools/atlas_trim.py on {tex.as_posix()}"
     if a.check:
         have = json.loads(Path(a.out).read_text(encoding="utf-8")).get("atlases") or {}
         bad = []
-        for name in ATLASES:
-            f = tex / f"{name}.dds"
-            if not f.exists() or name not in have:
-                continue
-            gx, gy = grid_of(name)
-            now = boxes(np.asarray(Image.open(f).convert("RGBA"))[:, :, 3], gx, gy, a.alpha, 0.0)
-            for i, b in now.items():
-                t = have[name]["cells"].get(str(i))
-                if t is None or b[0] < t[0] - 1e-4 or b[1] < t[1] - 1e-4 or b[2] > t[2] + 1e-4 or b[3] > t[3] + 1e-4:
-                    bad.append(f"{name} cell {i}: drawing {b} outside the trim {t}")
-            cuts = have[name].get("cuts") or {}
-            if cuts:
-                pts = _cell_points(np.asarray(Image.open(f).convert("RGBA"))[:, :, 3], gx, gy, a.alpha)
-                for i, p_ in pts.items():
-                    t, c_ = have[name]["cells"].get(str(i)), cuts.get(str(i))
-                    if t is not None and c_ and outside_cuts(p_, t, c_):
-                        bad.append(f"{name} cell {i}: {outside_cuts(p_, t, c_)} texels of the drawing in a corner cut")
+        for name, al in drawn.items():
+            if name in have:
+                bad += check_alpha(name, al, have[name], a.alpha)
         print("\n".join(bad) if bad else "atlas trim: every drawing inside its trim")
         sys.exit(1 if bad else 0)
-    res = {"source": f"tools/atlas_trim.py on {tex.as_posix()} ({datetime.date.today().isoformat()}); COMPUTED",
+    res = {"source": f"{src} ({datetime.date.today().isoformat()}); COMPUTED",
            "alpha_min": a.alpha, "margin": a.margin, "atlases": {}}
     for name in ATLASES:
-        f = tex / f"{name}.dds"
-        if not f.exists():
-            sys.exit(f"missing {f}")
-        im = Image.open(f).convert("RGBA")
+        if name not in drawn:
+            sys.exit(f"missing {name}")
+        al = drawn[name]
         gx, gy = grid_of(name)
-        al = np.asarray(im)[:, :, 3]
         cells = boxes(al, gx, gy, a.alpha, a.margin)
         area = [(b[2] - b[0]) * (b[3] - b[1]) for b in cells.values()]
         pts = _cell_points(al, gx, gy, a.alpha)
         cuts = {i: corner_cuts(pts[i], cells[i], a.margin) for i in cells if i in pts}
-        res["atlases"][name] = {"grid": [gx, gy], "size": list(im.size), "cells": {str(k): v for k, v in sorted(cells.items())},
+        res["atlases"][name] = {"grid": [gx, gy], "size": [al.shape[1], al.shape[0]],
+                                "cells": {str(k): v for k, v in sorted(cells.items())},
                                 "cuts": {str(k): v for k, v in sorted(cuts.items())}}
         kept = {k_: np.mean([ar - sum(sorted((c_[2] for c_ in cuts.get(i, {}).values()), reverse=True)[:k_])
                              for i, ar in zip(cells, area)]) for k_ in (2, 4)}
