@@ -4,9 +4,9 @@ title: 'Trees round 2: slim dark columns, Ballacraine approach left'
 lane: edge
 sections: [1A, 2A, 3B, 4D]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: boards and trees agent
+owner:
 branch: boards-trees
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
@@ -33,3 +33,4 @@ Two tree faults the 0.37.0 review found after T-015: slim dark column trees (40,
 
 - 2026-12-18: opened by the coordinator from the plan of `docs/reviews/review-v0.37.0.md`
 - 2026-12-18: claimed by boards and trees agent
+- 2026-12-18: merged. Merged by the coordinator (18 Dec, 499 tests pass; into 0.38.0). Switch scenery.conifer_form (false = the 0.37.0 cones): cone crown cards wider by species (Leyland cypress 1.25, spruce and Douglas fir 1.1), two cards at right angles instead of three, lighter foot shade, every cone 15 % lighter in the atlas; a cypress is about 1:2.3 width to height (was 1:5). All sizes ESTIMATED. Fill in the six worst views unchanged or lower (2,250: 11.534 -> 11.535; 13,850: 12.191 -> 12.139); triangles fall. The rows at 40,800 L and 60,630 R are real conifers in the films: the fault was the shape. Ballacraine 12,185-12,218 L now none (low wall, open field). Pictures: work/trees2_t057/final_t057.jpg. The 40,800 render did not show the plantation.
