@@ -32,3 +32,4 @@ Chris, drive of 0.39.1 (18 Dec): "Crosby pub needs building properly", "Ramsey s
 ## Log
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
+- 2026-12-18: ready. Card, 18 Dec - Chris skipped the question of which house is the famous one missing before Ramsey. Ask again in plain words; do the other three buildings meanwhile.

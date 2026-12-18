@@ -4,7 +4,7 @@ title: Parliament Square and its shopfronts
 lane: road
 sections: [3B]
 priority: 2
-status: checked
+status: validated
 depends: [T-009]
 owner:
 branch:
@@ -41,3 +41,4 @@ Chris, 17 Dec: "Parliament square junction and shopfronts need improvement."
 - 2026-12-18: merged. Done by the Signpost session on branch signpost, merged by the coordinator (18 Dec; into 0.38.0). Bowring Road a level arm with its pelican crossing and stop line; Parliament Street one-way out, no stop line; the square's tarmac part of the junction; kerbed lamp island with the blue three-armed lamp on its map point (the old landmark lamp stood 13.7 m right of the course); nine blue bollards with chains; six signal poles. Race barriers kept along the square's front as the 2023 film shows, with the blue covers round the lamp: switch scenery.parliament_square_race_barriers (false = open square). Pictures: work/parliament_t035/final_films_barriers.jpg. NOT done: shopfronts (Town Hall, the Central, Kestrel, the hutch, the Trawlerman: objects lane, new task); the course's own crossing studs at 38,133 and 38,155 and stop line at 38,140; double yellows drawn on the left through the square where the 2022 film reads none; Parliament Street's zebra, parking bays.
 - 2026-12-18: checked. In 0.38.0 (built 18 Dec, not exported) and reviewed (docs/reviews/review-v0.38.0.md). Not validated: nothing seen in the game.
 - 2026-12-18: review-v0.39.0 plan 8. The Swan's own front was not changed by T-054. Cream render and black THE SWAN lettering as the 2023 onboard at 775.7 s. Render 38,140 beside the frame.
+- 2026-12-18: validated. Chris, card after his drive of 0.39.1, 18 Dec - the junctions read as real junctions. Follow-ups - the bump on the exit (T-080), the stop line and studs (T-061).
