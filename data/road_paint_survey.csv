@@ -303,8 +303,8 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 2785,2815,hatch,R,ghost_island,white,high,hatched island on the right of the exit with give-way triangles for the oncoming lane (212.3-212.8 s),video_car2022,212.0,213.6,2785,2815,,
 2785,3000,yellow,L,none,,high,,video_car2022,212.0,223.1,2785,3000,,
 2785,3000,yellow,R,none,,high,,video_car2022,212.0,223.1,2785,3000,,
-2770,2770,give_way,C,give_way_line,white,high,give way across course with triangles,video_2023,82.2,82.2,2765,2765,,
-2766,2766,other,C,,white,med,give-way triangle markings on approach,video_2023,82.3,82.3,2770,2770,,
+2770,2770,give_way,C,give_way_line,white,high,give way across course with triangles,video_2023,82.2,82.2,2765,2765,,hand@2782
+2766,2766,other,C,,white,med,give-way triangle markings on approach,video_2023,82.3,82.3,2770,2770,,hand@2784
 2800,2812,arrow,R,turn_left,white,med,arrows in the oncoming lane (213.3 s),video_car2022,212.8,213.4,2800,2812,,
 2803,2824,hatch,R,ghost_island,white,high,solid-bordered hatched island,video_2023,82.6,83.2,2780,2800,,
 2810,2850,surface,R,buff,buff,high,buff high-friction surfacing across the oncoming lane on its approach to the mini-roundabout (213.8-214.8 s),video_car2022,213.3,215.4,2810,2850,,

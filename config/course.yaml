@@ -1143,13 +1143,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # front of the grey two-storey house (spectators lean on it), a grey gate between two piers just before the white
       # gable cottage at the road edge. ESTIMATED: the ends (+-3 m; from the mapped house 0bf4c384, 11,203-11,214, and
       # the cottage d27b7fc8 from 11,214), the gate's place, heights (wall 0.9 m, piers 0.25 m above), back 0.5 m.
+      # T-055 (18 Dec, review-v0.37.0 film check 11,200 L): starts at 11,205, not 11,200. SEEN 2022 car film 696.0 s
+      # (11,204 m) the hedge still beside the car on the left; 696.5 s (11,215 m) past its end, the garden and the grey
+      # house's front open. Was 11,200 (the hedge's last 5 m drawn as the white wall).
       - side: L
-        from_m: 11200
+        from_m: 11205
         to_m: 11214
         back_m: 0.5
         switch: kennaa_cottages
         pieces:
-          - {from_m: 11200, to_m: 11214, look: render_white, height_m: 0.9, pier_rise_m: 0.25,
+          - {from_m: 11205, to_m: 11214, look: render_white, height_m: 0.9, pier_rise_m: 0.25,
              gates: [[11211.0, 11213.0]], gate_look: steel_grey}
       # Ballaugh, the white terrace after the bridge, left (15 Dec, landmark pass F; switch ballaugh_terrace_wall). SEEN
       # 2023 onboard 566.4-567.6 s (z_terrace crop): a low white rendered wall at the back of a narrow footway, square

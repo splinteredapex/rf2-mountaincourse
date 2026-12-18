@@ -78,11 +78,21 @@ before max 471 objects and 752,699 triangles; after max 477 objects and 757,481 
 ## Open
 
 - Chris's drive.
-- Kirk Braddan's signs (give way and mini-roundabout, 2,785 m L and 2,790 m R from the 2023 onboard at 81.45 s) are
-  likely about 16 m late, as that film's paint was: they now stand past the give-way line (signs lane).
 - A white railing on the course's left at about 2,625-2,635 m, opposite the oak, folds into a V across a mapped mouth
   (in 0.36.0 too; edge lane).
-- The side roads' first 45 m use the junction-surface asphalt, which renders lighter than the course offline; the
-  films show one sheet (check in the game).
 - The disc's raised dome and arrows, the white ring painted round the oak's island (SEEN 2022 198.5 s), the bank and
   scaffold above the Braddan Road wall (race-day life, off).
+
+## Follow-ups from the 0.37.0 review (T-055, 18 Dec 2026)
+
+| Fault (review-v0.37.0) | Change | Evidence |
+| --- | --- | --- |
+| Braddan Road wall: a sheared wedge, a gap and a second block at 2,590-2,600 R | The layout's wall starts at 2,591 (two points along the course, 2.3 m behind the edge as the rest of it); the survey rows along the course end at 2,599 at set-back 2 (the footway), the 2023 ivy bank row at 2,578 | SEEN 2022 car film 196.0-197.9 s, 2023 onboard 75.0 s: one unbroken wall behind the footway, turning up Braddan Road. Section render `work/junction_followups_t055/r_a1_2590.png` beside `frames/video_car2022_196.0.jpg` |
+| Kirk Braddan signs past the give-way line (2,783 L, 2,789 R built) | `data/sign_audit.csv`: 2,785 -> 2,767 L, 2,790 -> 2,769 R (map stations; built about 2,765 and 2,768) | SEEN 2022 car film 209.3 s: the give-way and mini-roundabout signs stand on the approach island before the line; the 2023 onboard's placing runs about 16 m late here |
+| Side roads' first 45 m lighter than the course | `road_mouth` and `road_side` 12 % darker (config/materials.yaml, old values in the comment) | Offline the course measures 0.83 of the mouth's brightness, of which about 0.9 is the renderer drawing the course's vertex colour, which the game does not: ESTIMATED in the game, the mouth up to about 5 % darker than the course |
+| Survey 2,620 R stale | the 2022 and 2023 wall rows now 2,578-2,599 R, set back 2, locked (`hand@`) | as the first row |
+
+The two Kirk Braddan give-way paint rows (2,766 and 2,770 m, moved there by hand in T-034 from the 2023 placing at
+2,782-2,784) were not locked: a `merge` would have moved them back. Locked (`hand@`) with `film_survey.py lock`; a
+`merge --dry-run` now moves 0 rows in all three files.
+

@@ -914,8 +914,16 @@ materials:
   # the course's colour and grain. road_side: the side road beyond, ESTIMATED 3 % lighter and a little warmer (Chris's
   # aerial of Quarterbridge 13 Dec reads New Castletown Road warmer than Peel Road; the film shows them closer).
   # Both on the IBL scenery shader (pbr.scenery.materials), lit as the road is; vcol 0: no darkening drift.
-  road_mouth:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.03, hue: 0.0}, colour: [91, 93, 96], reflect: 0.0, spec: [0.22, 18], vcol: 0.0}
-  road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.05, hue: 0.01}, colour: [95, 95, 93], reflect: 0.0, spec: [0.20, 16], vcol: 0.0}   # v16v: [85, 86, 89], tile 32, var 0.08, vcol 0.08, legacy shader
+  # T-055 (18 Dec, review-v0.37.0 finding 4 / plan 7): the mouths and side roads rendered as a pale fan beside the course
+  # (Quarterbridge 1,920 L; both films show one sheet). Measured in the section render at 1,920 (work/, offline): the
+  # course 150, the Peel Road mouth at the same depth 180 (0.83). Part of that is the renderer: it multiplies the course
+  # by its vertex colour (mean 0.89-0.92 on road_asphalt(_patched) here), which the game does not draw on L2IBLROAD
+  # (Real Road owns the road's vertex colour, review-v15). So both colours are 12 % darker (sRGB x 0.88), between the
+  # offline match (x 0.83) and the albedo match (x 1.0). ESTIMATED: in the game the mouth may read up to about 5 %
+  # darker than the course; roughness unchanged (the road's range, pbr.scenery.materials). road_side keeps a touch of
+  # warmth, no longer lighter. Was: road_mouth colour [91, 93, 96], road_side [95, 95, 93] (0.37.0).
+  road_mouth:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.03, hue: 0.0}, colour: [80, 82, 84], reflect: 0.0, spec: [0.22, 18], vcol: 0.0}
+  road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.05, hue: 0.01}, colour: [82, 82, 81], reflect: 0.0, spec: [0.20, 16], vcol: 0.0}   # v16v: [85, 86, 89], tile 32, var 0.08, vcol 0.08, legacy shader
   carpark:         {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.1, hue: 0.0}, colour: [88, 88, 86], spec: [0.15, 14]}
   hardstanding:    {shader: two_stage, detail: yard, macro: {gen: ground, tile_m: 256, var: 0.1, hue: 0.02}, colour: [118, 115, 108], spec: [0.1, 10]}
   pavement:        {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [104, 103, 100], spec: [0.12, 12], vcol: 0.08}   # Manx footways are mostly tarmac

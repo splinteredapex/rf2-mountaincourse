@@ -674,10 +674,10 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 2525,2597,L,edge,stone_wall,mid,1,"dark red-brown stone wall ~0.8 m, trees overhanging; small green sign on post at 2520",high,video_2023,72.5,74.7,
 2529,2614,L,edge,stone_wall,mid,0,dark stone wall about 1 m curving to Braddan Bridge (bridge parapet at the river),high,video_car2022,192.9,197.9,
 2529,2529,L,furniture,road_sign,,,small green sign on post,med,video_2023,72.6,72.6,
-2548,2594,R,edge,hedge_bank,high,2,ivy covered wall ~1.5 m; grey lamp column at 2560 on the verge,high,video_2023,73.1,74.6,
+2548,2578,R,edge,hedge_bank,high,2,"ivy covered wall ~1.5 m; grey lamp column at 2560 on the verge; [18 Dec, T-055: stations 2548-2594 -> 2548-2578: the tall rubble wall takes over at 2,578-2,582 (2022 car film 196.0 s, 2,582 m: the wall beside the car behind the footway); the 2023 rows here run about 15 m late (review-v0.37.0 2.2)]",high,video_2023,73.1,74.6,hand@2548
 2566,2566,R,furniture,street_lamp,,,grey lamp column leaning over,high,video_2023,73.6,73.6,
-2580,2614,R,edge,stone_wall,high,0,"tall dark stone retaining wall under the wooded bank, lamp column",high,video_car2022,195.9,197.9,
-2594,2635,R,edge,stone_wall,high,2,tall rubble stone retaining wall ~2 m with a timber spectator scaffold and a red notice board on top at 2600-2620,high,video_2023,74.6,76.7,
+2578,2599,R,edge,stone_wall,high,2,"tall dark stone retaining wall under the wooded bank, lamp column; [18 Dec, T-055: stations 2580-2614 set back 0 -> 2578-2599 set back 2: SEEN 196.0-197.9 s a footway in front of the wall, and from 2,599 the wall turns up Braddan Road (drawn by data/junction_layouts.yaml Braddan Bridge walls)]",high,video_car2022,195.9,197.9,hand@2580
+2578,2599,R,edge,stone_wall,high,2,"tall rubble stone retaining wall ~2 m with a timber spectator scaffold and a red notice board on top at 2600-2620; [18 Dec, T-055: stations 2594-2635 -> 2578-2599 (review-v0.37.0 film check 2,620 R, model right, row stale): SEEN 2023 74.6-75.5 s and 2022 car film 196.0-197.9 s, the wall runs along the course behind the footway to about 2,599, then turns up Braddan Road (the scaffold stands on that part; drawn by data/junction_layouts.yaml); the 2023 rows here run about 15 m late]",high,video_2023,74.6,76.7,hand@2594
 2597,2635,L,edge,railings,mid,2,"white painted steel railings ~1 m on a low wall, foliage behind; approach to roundabout, Metzeler hoarding ahead",high,video_2023,74.7,76.7,
 2601,2650,R,building,hall,high,5+,"red-brick hall with arched windows and a slate roof beyond the Jubilee Oak (seen ahead, right of the roundabout)",high,video_car2022,197.1,200.5,
 2612,2612,R,furniture,marshal_post,,,spectator scaffold platform on the wall,low,video_2023,75.3,75.3,
@@ -2779,13 +2779,13 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 12213,12238,L,edge,fence_post_wire,mid,2,metal field gate and tape; portable toilet; spectators,med,video_2023,247.1,248.1,
 12213,12213,R,furniture,road_sign,,,30 speed limit,high,video_2023,247.1,247.1,
 12215,12251,L,edge,stone_wall,mid,1,rubble wall with plants,med,video_harrison,207.6,208.6,
+12218,12240,L,edge,stone_wall,mid,2,"dry stone wall with grass top; spectators and white chairs behind; [18 Dec, T-055: stations 12238-12262 -> 12218-12240 (review-v0.37.0 film check 12,240 L, row placed late): SEEN 2023 248.0-248.7 s the wall runs to the signal pole at the start of the Curragh Road corner, open mouth with yellow barriers by 249.0 s; 2022 car film 754.2-755.5 s the wall ends at the signal pole about 12,220-12,230; the layout's corner (radius 10 m, arm 6.8 m) starts at about 12,241]",high,video_2023,248.1,249.4,hand@12238
 12219,12233,L,furniture,marshal_post,,,blue portable toilets and spectators,high,video_2023,247.3,247.9,
 12223,12223,R,opening,field_gate,,,metal field gate,med,video_harrison,207.8,207.8,
 12226,12235,L,furniture,road_sign,,,banner/sign board on the corner wall (756.2 s),high,video_car2022,755.9,756.5,
 12227,12268,R,edge,unclear,,,not visible: fairing or tilt,low,video_harrison,207.9,209.2,
 12233,12260,R,edge,hedge,mid,2,garden hedge and conifers beside white house,high,video_2023,247.9,249.3,
 12235,12265,R,edge,rendered_wall,low,0,low red-painted wall with hedge on the inside of the right turn (756.8-757.5 s),high,video_car2022,756.5,758.4,
-12238,12262,L,edge,stone_wall,mid,2,dry stone wall with grass top; spectators and white chairs behind,high,video_2023,248.1,249.4,
 12240,12255,L,building,other,,5+,white spectator chairs and shed,low,video_2023,248.2,249.0,
 12240,12300,L,building,house_detached,high,4,"Ballacraine: large white-rendered Georgian house (former hotel), hipped slate roof, planters and cones in front, monkey-puzzle tree behind (756.8-760.4 s)",high,video_car2022,756.8,760.4,
 12246,12250,R,furniture,traffic_signals,,,signal head,high,video_car2022,757.2,757.5,
