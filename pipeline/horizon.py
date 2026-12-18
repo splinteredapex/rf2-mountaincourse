@@ -440,6 +440,9 @@ def main(section="lap", config=None):
     stats = {}
     import farland
     fl = {**farland.DEFAULTS, **(c.get("far_land") or {})}
+    sb = fl.get("sea_blue") or {}                  # T-029 (17 Dec): a bluer sea with less baked haze; off = as 0.36.0
+    if sb.get("enabled", False):
+        fl.update({k: sb[k] for k in ("sea_rgb", "sea_haze_max") if k in sb})
     haze_rgb = np.asarray(fl["haze_rgb"], float) / 255.0
 
     def haze(e, n):

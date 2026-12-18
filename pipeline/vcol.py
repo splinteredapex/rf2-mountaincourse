@@ -88,6 +88,14 @@ def colours(material, xy):
         c = _field(a, xy)
         wh, wf = moor_mix(xy, st)
         grass, heather, flush = (np.asarray(st[k], float) for k in ("grass_rgb", "heather_rgb", "flush_rgb"))
+        import moortint                    # T-029: the measured pattern takes over from the made-up drifts away from the road
+        mt = moortint.tint(material, xy)
+        if mt is not None:
+            pf = float(moortint.settings().get("procedural_far", 1.0))
+            if pf != 1.0:
+                import fieldtint
+                k_ = 1 - (1 - pf) * moortint.weight(*(xy + np.array(fieldtint.ORIGIN[0])).T)
+                wh, wf = wh * k_, wf * k_
         mul = grass + (heather - grass) * wh[:, None] + (flush - grass) * wf[:, None]
         out = c / 0.9 * mul
         k = float(st.get("tone", 1.0))
@@ -104,6 +112,11 @@ def colours(material, xy):
         zt = rough_verges.zone_tint(material, xy)
         if zt is not None:
             out = out * zt
+        if mt is not None:
+            out = out * mt
+        ft = moortint.film_tone(material)  # T-029: the legacy moor ground's hue and level set against the film
+        if ft is not None:
+            out = out * ft
         return np.clip(out, 0.30, 1.0)
     out = _field(a, xy)
     import fieldtint                                   # field by field colour (capture review 0.19.2 WP7)

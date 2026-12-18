@@ -38,8 +38,10 @@ def test_default_everything_on():
     assert PS["groups"] == ["all"] and PS["vcol_group"] is True and not PS.get("legacy") and not PS.get("only")
     assert PS["albedo_format"] != "bc1_srgb"     # DXGI 72: the format the game died loading (0.19.1 dump)
     assert PS["stock_slots"] is True
+    mgl = PS.get("moor_ground_legacy") or {}         # T-029: the open moor's ground back on legacy (its own switch)
+    held = set(mgl.get("materials") or []) if mgl.get("enabled") else set()
     assert set(textures.scenery_pbr_selection(PB)) == {k for k, v in PS["materials"].items()
-                                                         if (v or {}).get("enabled", True)}
+                                                         if (v or {}).get("enabled", True)} - held
 
 
 def test_groups_switch_selects_only_named_groups():

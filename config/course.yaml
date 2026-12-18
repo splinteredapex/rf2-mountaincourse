@@ -476,6 +476,12 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
     haze_from_m: 1200
     haze_strength: 1.0         # lower it if the game's own haze (track.yaml sky, scene_fog) turns out to add to this
     sea_rgb: [64, 100, 132]    # 2023 film: 113, 168, 217 at the Verandah, darker and bluer than the sky above it; scaled to our ground level. ESTIMATED
+    # sea_blue (T-029, 17 Dec): Chris's 0.36.0 still at 52,122 m (c031_026) has the sea at sRGB 121, 160, 181 (saturation
+    # about 0.2) under a sky of 140, 177, 195: darker than the sky, as in the film, but grey. The 2023 film at 48,347
+    # and 52,212 m: 115-140, 172-178, 213-220 (saturation about 0.4). So the sea's own colour bluer (sea_rgb) and less
+    # of the horizon colour baked in (sea_haze_max; was 0.6), since the game adds its own haze over the sea. ESTIMATED
+    # levels; the game's haze over open sea is unseen offline. enabled: false = the two values above, as 0.36.0.
+    sea_blue: {enabled: true, sea_rgb: [50, 96, 146], sea_haze_max: 0.35}
   far_buildings_m: 2500        # mapped buildings beyond the roadside ones, as plain pitched-roof houses, out to here
   building_tile_m: 1000
 

@@ -562,6 +562,17 @@ pbr:
     # bld_render test passes in the game (houses in several colours, not all one pale colour; docs/pbr-materials.md
     # "Test in the game" 1). Until then they stay on the legacy shader, which draws their vertex colour (seen).
     vcol_group: true   # 14 Dec night: on with everything else (Chris); back to legacy in the game: ibl_switch.py --legacy ground,walls,houses,bark
+    # moor_ground_legacy (T-029, 17 Dec): the open moor's ground drawn on the legacy two-stage shader again. SEEN in the
+    # game: on IBL (0.32.0 on; Chris's 0.36.0 stills c029_021, c030_012, c030_025, c031_026, 46-52 km) the Mountain's
+    # slopes are one flat grey, hue 85-95, saturation 0.05-0.09, no drift or heather patch at all, where 0.19.2 (legacy;
+    # stills c026-c029 of 13 Dec) drew them olive-brown with visible patches and the 2023 film shows green and gold.
+    # Rendering 0.36.0 offline with and without the moor's vertex colour (tools/render_offline.py --no-vcol) matches the
+    # game only without: the IBL shader appears to ignore VERTEXCOLOR (the untested bld_render question), and its grain
+    # albedo tiles every 2 m with a 512 px overlay, so beyond 100 m it is one colour. The legacy shader draws the 4096 px
+    # moor mosaic over 256 m and the vertex colour (seen in 0.19.2), which now carries the measured pattern
+    # (moor_measured below). moor_bank (cut-bank faces) and moor_earth stay on IBL: their own maps carry their look.
+    # enabled: false = as 0.36.0 (all ground on IBL).
+    moor_ground_legacy: {enabled: true, materials: [scrub, moor_grass, moor_verge]}
     # BC5 normal maps (smc_<grain>_Nm, two channels, as stock stores its IBL _NM maps: seen) for the IBL scenery
     # instead of the shared DXT1 n_<grain>: less banding in near relief, +1 byte a texel per grain. Our own encoder
     # (pipeline/textures.py write_bc5; texconv is not on the PC). OFF until the IBL scenery has been seen once in the
@@ -1136,3 +1147,34 @@ field_parcels:
     grazed: {share: 0.5, rgb: [0.92, 0.98, 0.90]}
     silage: {share: 0.3, rgb: [1.10, 1.06, 0.84]}
     hay:    {share: 0.2, rgb: [1.18, 1.04, 0.72]}
+
+# The open moor's measured pattern on the near terrain (T-029, 17 Dec; pipeline/moortint.py, docs/far-view.md "The
+# Mountain"). Chris's 0.36.0 stills show the hills within 1.5 km of the road as one smooth grey-brown; the far land
+# beyond already carried Sentinel-2's pattern. Each moor vertex of `materials` further than from_m from the course
+# centre line takes the Sentinel-2 colour under it (16 May 2025, 20 m; SEEN) over the median moor round the Mountain
+# road (ref_stations, within ref_m; green fields and the darkest tenth left out), luma_k of its brightness difference
+# and chroma_k of its hue difference, clipped to `clip`, eased in to full at to_m. procedural_far: the made-up drifts
+# (vcol moor_patches) kept at this share where the measured colour is full (1 = both at full strength).
+# ESTIMATED: every number. enabled: false = as 0.36.0 (made-up drifts only).
+moor_measured:
+  enabled: true
+  materials: [scrub, moor_grass]
+  from_m: 40
+  to_m: 160
+  strength: 1.0
+  luma_k: 0.85
+  chroma_k: 0.7
+  clip: [0.5, 1.4]
+  smooth_px: 0.8
+  procedural_far: 0.5
+  ref_stations: [42500, 55500]
+  ref_m: 1500
+  ref_max_gr: 1.25
+  # film_tone: an (r, g, b) multiplier on each listed material's whole vertex colour. ESTIMATED from the ten
+  # film | before | after sheets (tools/mountain_views.py): the offline render of the legacy moor was 15-20 degrees
+  # greener in hue than the 2023 film's slopes (render hue 69-74, film 50-56) and its verge a lime flush. Warmer, less
+  # green. Remove a line (or the whole key) to restore the mosaic's own hue.
+  film_tone:
+    scrub: [1.04, 0.97, 0.95]
+    moor_grass: [1.04, 0.97, 0.95]
+    moor_verge: [1.04, 0.94, 0.92]

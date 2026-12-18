@@ -1527,6 +1527,9 @@ def scenery_pbr_selection(PB):
     if not (PB or {}).get("enabled") or not PS.get("enabled", True):
         return {}
     legacy = set(PS.get("legacy") or [])
+    mgl = PS.get("moor_ground_legacy") or {}         # T-029 (17 Dec): the open moor's ground on the legacy shader
+    if mgl.get("enabled", False):
+        legacy |= set(mgl.get("materials") or [])
     vg = bool(PS.get("vcol_group", False))
     only = set(PS.get("only") or [])   # bisect switch: when set, only these (of those otherwise on) go on IBL
     group_of = materials_json.scenery_group_of(PS)   # staged switch (14 Dec): pbr.scenery.groups
