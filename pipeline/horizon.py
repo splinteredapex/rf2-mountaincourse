@@ -622,6 +622,9 @@ def main(section="lap", config=None):
         for p in corners:
             fnodes[p[0][fill], p[1][fill]] = True
         pts = near_ground_points(out_dir)
+        if not len(pts):        # without the near ground the fill would stand at the island's own height, above the road
+            raise SystemExit(f"horizon: far_view.ground_fill is on but {out_dir} holds no near ground (track_s*.obj, "
+                             "scenery_s*.obj): run build_track.py first, or set ground_fill.enabled false")
         GZ_new, low = fill_heights(GX, GY, GZ, fnodes, pts, origin, gfill)
         drop = (GZ - GZ_new)[fnodes]
         stats.update(fill_cells=int(fill.sum()), fill_triangles=int(2 * fill.sum()), fill_nodes=int(fnodes.sum()),
