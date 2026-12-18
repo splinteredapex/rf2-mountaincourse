@@ -3847,7 +3847,7 @@ landmarks:
   # drawing). ESTIMATED: the ends (+-5 m), the set-back, every size (1.25 x 1.0 m, 0.6 m deep).
   - name: Signpost Corner, shield blocks
     type: block_run
-    switch: signpost_shields
+    switch: [signpost_shields, "!signpost_boards_on_fence"]
     station_ref: [58892, 58924]
     side: R
     beyond_edge_m: 3.4
@@ -3859,6 +3859,26 @@ landmarks:
     looks: [pastel_yellow, timber_dark]
     measured: seen in the 2023 onboard (1210.0-1210.2 s) and the 2025 onboard (1001.2 s) the row of yellow and dark printed blocks with the shield and hand on the grass inside the corner
     estimated: the ends (+-5 m), set-back, sizes and colours; the ribbon's lettering (not legible) left plain
+  # T-062 (18 Dec 2026, switch signpost_boards_on_fence): the same row as thin boards hung on the fence. SEEN 2023 onboard
+  # 1209.4-1210.2 s: past the kerb, the footway and the wide grass verge, the yellow and dark shield boards stand flat
+  # against the brown close-boarded timber fence, side by side with narrow gaps, the fence showing above them; nothing
+  # stands on the grass in front. The fence is the survey row 58,872-58,930 R fence_timber (set-back class 3-5, drawn
+  # with its face 4.00-4.08 m from the edge in the 0.39.0 lap, measured from scenery_s12.obj), so the boards' front is
+  # at 3.94 m and their back at 4.04 m, touching it. ESTIMATED: depth 0.10 m, the gap 0.15 m, sizes as before.
+  - name: Signpost Corner, shield boards on the fence
+    type: block_run
+    switch: [signpost_shields, signpost_boards_on_fence]
+    station_ref: [58892, 58924]
+    side: R
+    beyond_edge_m: 3.94
+    w: 1.25
+    h: 1.0
+    d: 0.1
+    gap_m: 0.15
+    images: [sp_shield_yellow, sp_shield_dark]
+    looks: [pastel_yellow, timber_dark]
+    measured: seen in the 2023 onboard (1209.4-1210.2 s) the yellow and dark shield boards flat against the timber fence behind the grass verge; the fence face 4.00-4.08 m from the edge measured in the 0.39.0 lap OBJ
+    estimated: depth (0.10 m), gaps (0.15 m), sizes and ends (+-5 m) as the blocks
 
   # ---- 2022 road-car film pass (15 Dec; scenery.car2022_buildings): small buildings beside the road the 2022 film shows
   # and the models had not. Sizes ESTIMATED from the film (a car on the road for scale).

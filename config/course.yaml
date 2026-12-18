@@ -820,6 +820,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   1001.2 s), in place of the race-day rule's sponsor boards there. false = the sponsor boards, as staging-0.34.
   #   docs/landmarks/signpost-to-governors.md
   signpost_shields: true
+  # signpost_boards_on_fence (T-062, 18 Dec 2026): the shield row as the 2023 onboard (1209.4-1210.2 s) shows it: thin
+  #   boards hung side by side on the brown timber fence behind the grass verge, not 0.6 m blocks standing on the verge
+  #   (0.10 m deep, their back at the fence's face 4.0 m from the edge; small gaps between). Needs signpost_shields.
+  #   false = the 0.6 m blocks with their front 3.4 m from the edge, as 0.39.
+  signpost_boards_on_fence: true
+  # ballacraine_honda_fence (T-062, 18 Dec 2026): the fence along the Ballacraine Hotel (12,279-12,312 L) drawn once, as
+  #   the 2023 onboard's white HONDA air fence over blue padding (250.4-251.4 s): the 2025 onboard's boards row there
+  #   (Harrison 209.9-210.9 s) is dropped (config/dressing.yaml race_day.mouth_fixes). false = both rows, merged into
+  #   one run printed with partner boards, as 0.39.
+  ballacraine_honda_fence: true
   # bray_villas (0.34): Bray Hill 560-1,240 in the film's grey and brown tile and slate (a range palette) and fourteen
   #   near houses typed off the 2023 onboard (24.4-35.4 s), among them the cream villa at 1,004 R under slate (was red
   #   tile). false = the [420, 1240] palette and the rule's colours, as staging-0.34. docs/landmarks/bray-hill.md

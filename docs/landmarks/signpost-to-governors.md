@@ -31,6 +31,15 @@ Sources: 2023 onboard 1207-1246 s (frames `sp_1209.4.jpg`, `sp_1210.2.jpg`, and 
 - Cost: 18 boxes (about 216 triangles), merged into the landmark objects; two cells in the `bld_brand` atlas
   (needs the full `textures.py lap` step of the next lap build to show).
 - Sheet: `startnook/after/sp_sheet.jpg`.
+- T-062 (18 Dec 2026, switch `signpost_boards_on_fence`, on): SEEN 2023 onboard 1209.4-1210.2 s, the row is thin
+  boards hung flat on the brown close-boarded fence behind the grass verge, not blocks on the grass. Now 16 boards
+  1.25 x 1.0 x 0.10 m with 0.15 m gaps, front 3.94 m and back 4.04 m from the edge, against the fence's face (4.00-4.08 m,
+  measured in the 0.39.0 lap's scenery_s12.obj from the survey row 58,872-58,930 R fence_timber). ESTIMATED: depth, gap.
+  Section figures (58.70-59.05 km): scenery faces 76,317 -> 76,297, objects 134 -> 134, no new texture.
+  Still not as the film (outside the objects lane): the fence is drawn as a smooth wall about 1.85 m high in the
+  `fence` material (generic timber grain, no vertical boards); the film's fence is lower and visibly boarded, and the
+  verge in front looks wider (fence about 5-6 m from the edge by eye, ESTIMATED). Sheet (private):
+  `work/signpost_t062/sheet_t062.jpg`.
 
 ## The Nook and Governor's Bridge: film re-fit (data)
 
