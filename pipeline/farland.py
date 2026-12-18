@@ -285,14 +285,41 @@ class Land:
         return np.clip(C * (1 - f) + np.asarray(c["haze_rgb"], float) / 255.0 * f, 0, 1)
 
 
+def mountain_distance(c, dist, lap_xy, lap_st):
+    """horizon.far_land.mountain_haze (T-052, 18 Dec 2026): the distance the far land's haze is reckoned from, as
+    f(e, n) -> metres. The haze was baked by distance from the nearest point of the course, but the far land is seen
+    mostly from the Mountain, and a field 5 km from Windy Corner may lie 1.5 km from the course at Crosby: it was baked
+    near-clear and read dark and green from the Mountain. SEEN: Chris's 0.36.0 stills at about 53.0 and 53.9 km
+    (c032_006, c032_016): the valley 3-5 km off 96-118, 118-136, 97-106 (hue 96-124) and the hill beyond it 103, 134, 123
+    (hue 158), where the 2023 film has 132, 143, 112 (hue 79) at 3 km and 136, 150, 162 (hue 208) at 5 km. Now the
+    larger of the distance from the course and k x the distance from the Mountain road (from_m to to_m of the lap).
+    ESTIMATED: k and the stretch. Riders in the lowlands see a little more haze on land 1.5-4 km off (it is mostly
+    hidden there by hedges and trees). None when off."""
+    mh = c.get("mountain_haze") or {}
+    if not mh.get("enabled", False):
+        return None
+    from scipy.spatial import cKDTree
+    a, b = (float(v) for v in mh.get("stretch_m", [44000.0, 56200.0]))
+    k = float(mh.get("k", 0.85))
+    lap_xy, lap_st = np.asarray(lap_xy, float), np.asarray(lap_st, float)
+    t_all = cKDTree(lap_xy[::2])
+    t_m = cKDTree(lap_xy[(lap_st >= a) & (lap_st <= b)])
+
+    def f(e, n):
+        pts = np.c_[np.ravel(e), np.ravel(n)]
+        return np.maximum(t_all.query(pts)[0], k * t_m.query(pts)[0]).reshape(np.shape(e))
+    return f
+
+
 def haze_share(c, d):
     """Share of the horizon colour at distance d (m) from the course."""
     d = np.maximum(np.asarray(d, float) - c["haze_from_m"], 0.0)
     return np.minimum(c["haze_strength"] * (1 - np.exp(-d / c["haze_length_m"])), c["haze_max"])
 
 
-def tiles(cfg, keys, tile_m, dist, out_dir, sea=None):
-    """Write out_dir/far_land_<i>_<j>.png for each tile; returns ({material: pixels}, stats)."""
+def tiles(cfg, keys, tile_m, dist, out_dir, sea=None, haze_dist=None):
+    """Write out_dir/far_land_<i>_<j>.png for each tile; returns ({material: pixels}, stats). haze_dist: the distance the
+    land's haze is reckoned from (horizon.far_land.mountain_haze), default dist (the course); map sizes go by dist."""
     from PIL import Image
     c = {**DEFAULTS, **(cfg or {})}
     import texbudget                     # texture budget tier 2 (config/materials.yaml texture_budget.far_land): px_near
@@ -309,7 +336,7 @@ def tiles(cfg, keys, tile_m, dist, out_dir, sea=None):
         dmin = float(dist(gx, gy).min())
         px = int(c["px_near"] if dmin < c["near_m"] else c["px_mid"] if dmin < c["far_m"] else c["px_far"])
         name = f"far_land_{i}_{j}"
-        Image.fromarray((land.tile(i, j, tile_m, px, dist) * 255).round().astype(np.uint8)).save(out_dir / f"{name}.png")
+        Image.fromarray((land.tile(i, j, tile_m, px, haze_dist or dist) * 255).round().astype(np.uint8)).save(out_dir / f"{name}.png")
         sizes[name] = px
     meta_sea = None
     if sea:                                              # (west, south, size m) of the sea sheet

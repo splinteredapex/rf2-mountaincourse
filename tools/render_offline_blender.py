@@ -366,6 +366,35 @@ def finish(path):
     img.file_format = "PNG"
     img.save()
     bpy.data.images.remove(img)
+def depth_grid(path):
+    """spec "depth_grid" k (render_offline.py --depth-grid, T-052): the distance (m) to what each k-th pixel shows and
+    the kind of object there (its name up to the first underscore), by casting the pixel's ray into the scene; saved
+    beside the picture as <name>.depth.json (rows top to bottom, -1 = sky). For measuring colour by distance."""
+    k = int(spec.get("depth_grid") or 0)
+    if not k:
+        return
+    import json
+    dg = bpy.context.evaluated_depsgraph_get()
+    w, h = sc.render.resolution_x, sc.render.resolution_y
+    fr = [cam.matrix_world.to_3x3() @ v for v in cam.data.view_frame(scene=sc)]
+    bl, br, tl = fr[2], fr[1], fr[3]
+    o = cam.matrix_world.translation
+    dist, kind = [], []
+    for y in range(k // 2, h, k):
+        rd, rk = [], []
+        for x in range(k // 2, w, k):
+            u, v = (x + 0.5) / w, 1.0 - (y + 0.5) / h
+            ray = (bl + u * (br - bl) + v * (tl - bl)).normalized()
+            hit, loc, _, _, ob, _ = sc.ray_cast(dg, o, ray, distance=cam.data.clip_end)
+            rd.append(round((loc - o).length, 1) if hit else -1)
+            rk.append(ob.name.split("_")[0].split(".")[0] if hit else "")
+        dist.append(rd)
+        kind.append(rk)
+    out_path = os.path.splitext(path)[0] + ".depth.json"
+    with open(out_path, "w") as f:
+        json.dump({"k": k, "dist": dist, "kind": kind}, f)
+
+
 screens = spec.get("screens")
 # extra views from the same cut (spec "views": [{cam, look, out}], used to place a camera along a few metres of road
 # against a game capture); default: the one view of spec cam/look/out
@@ -377,6 +406,7 @@ for view in spec.get("views") or [{"cam": spec["cam"], "look": spec["look"], "ou
         sc.render.filepath = view["out"]
         bpy.ops.render.render(write_still=True)
         finish(view["out"])
+        depth_grid(view["out"])
         print("RENDERED", view["out"])
         continue
     # --triple: one camera per screen, turned about the vertical by its yaw, each the screen's vertical FOV
@@ -391,4 +421,5 @@ for view in spec.get("views") or [{"cam": spec["cam"], "look": spec["look"], "ou
         sc.render.filepath = f"{root}_{k}{ext}"
         bpy.ops.render.render(write_still=True)
         finish(sc.render.filepath)
+        depth_grid(sc.render.filepath)
         print("RENDERED", sc.render.filepath)

@@ -444,10 +444,16 @@ def main(section="lap", config=None):
     if sb.get("enabled", False):
         fl.update({k: sb[k] for k in ("sea_rgb", "sea_haze_max") if k in sb})
     haze_rgb = np.asarray(fl["haze_rgb"], float) / 255.0
+    # T-052: haze reckoned from the Mountain too (far_land.mountain_haze), over the whole lap's line so a section build
+    # bakes what the lap would
+    lap_rows = list(csv.DictReader(open(root / "data/course_centreline.csv", encoding="utf-8")))
+    haze_dist = farland.mountain_distance(fl, dist, [(float(r["easting"]), float(r["northing"])) for r in lap_rows],
+                                          [float(r["station_m"]) for r in lap_rows]) or dist
 
     def haze(e, n):
-        """Share of the horizon colour at (e, n): by distance from the course (the rider is never nearer than that)."""
-        return farland.haze_share(fl, dist(e, n))
+        """Share of the horizon colour at (e, n): by distance from the course (the rider is never nearer than that),
+        or from the Mountain road (far_land.mountain_haze)."""
+        return farland.haze_share(fl, haze_dist(e, n))
 
     def canopy_tint(e, n):
         """Vertex colours for the far_treeline atlas: the near canopy colour, paler and bluer with distance."""
@@ -514,7 +520,8 @@ def main(section="lap", config=None):
         assert T % h == 0, f"horizon.far_land.tile_m {T} must be a multiple of horizon.cell_m {h}"
         ti, tj = np.floor(ce / T).astype(int), np.floor(cn / T).astype(int)
         keys = sorted(set(zip(ti[keep].tolist(), tj[keep].tolist())))
-        sizes, fstats = farland.tiles(fl, keys, T, dist, out_dir / "farland", sea=(cx - half, cy - half, 2 * half))
+        sizes, fstats = farland.tiles(fl, keys, T, dist, out_dir / "farland", sea=(cx - half, cy - half, 2 * half),
+                                      haze_dist=haze_dist)
         stats.update(fstats)
         for a, b in keys:
             n_h += 1
@@ -824,6 +831,12 @@ def main(section="lap", config=None):
             vv = np.array(v) - np.array([e0, n0, z0])
             out.add(f"FarBuildings_{n_t:03d}{tag}", m, vv, np.array(u), np.array(f), np.array(cc))
     stats["far_buildings"] = n_b
+
+    # ------------------------------------------------------------------ landmarks in the far view (T-052, pipeline/farmarks.py)
+    # masts on the skyline and the Snaefell Mountain Railway's bed and poles beyond the near tramway. horizon.far_marks:
+    # each part has its own enabled; false = as 0.37.0
+    import farmarks
+    stats.update(farmarks.build(out, c.get("far_marks"), ground, origin, root, line))
 
     # ------------------------------------------------------------------ hill fog on the tops (config: mist)
     # The game has no local fog, so the cloud sitting on the Mountain is drawn: a few see-through shells

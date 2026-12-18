@@ -1,0 +1,469 @@
+# tools/far_coasts.py: eye 239633,486813 at 422 m; sea horizon -0.615 deg. Heights: Copernicus DEM GLO-30 (SEEN); regions ESTIMATED by bearing
+azimuth_deg,angle_deg,distance_km,height_m,region
+0.0,-0.2878,103.8,635,"Galloway, Scotland"
+0.5,-0.2197,103.8,759,"Galloway, Scotland"
+1.0,-0.2153,97.2,701,"Galloway, Scotland"
+1.5,-0.1841,98.5,767,"Galloway, Scotland"
+2.0,-0.1806,98.6,775,"Galloway, Scotland"
+2.5,-0.1695,90.2,711,"Galloway, Scotland"
+3.0,-0.2275,90.4,621,"Galloway, Scotland"
+3.5,-0.2544,90.2,577,"Galloway, Scotland"
+4.0,-0.2677,90.2,556,"Galloway, Scotland"
+4.5,-0.271,89.0,542,"Galloway, Scotland"
+5.0,-0.2217,88.6,615,"Galloway, Scotland"
+5.5,-0.2154,102.6,754,"Galloway, Scotland"
+6.0,-0.1755,100.8,806,"Galloway, Scotland"
+6.5,-0.2183,98.6,710,"Galloway, Scotland"
+7.0,-0.2048,96.6,713,"Galloway, Scotland"
+7.5,-0.209,83.8,595,"Galloway, Scotland"
+8.0,-0.2786,84.1,496,"Galloway, Scotland"
+8.5,-0.3663,84.8,371,"Galloway, Scotland"
+9.0,-0.3601,86.6,390,"Galloway, Scotland"
+9.5,-0.3763,111.1,535,"Galloway, Scotland"
+10.0,-0.259,113.0,783,"Galloway, Scotland"
+10.5,-0.3278,112.4,642,"Galloway, Scotland"
+11.0,-0.3264,85.3,432,"Galloway, Scotland"
+11.5,-0.3097,85.8,460,"Galloway, Scotland"
+12.0,-0.3299,91.0,463,"Galloway, Scotland"
+12.5,-0.3635,120.2,646,"Galloway, Scotland"
+13.0,-0.3797,118.4,594,"Galloway, Scotland"
+13.5,-0.4065,119.6,550,"Galloway, Scotland"
+14.0,-0.4021,120.2,565,"Galloway, Scotland"
+14.5,-0.3693,113.8,572,"Galloway, Scotland"
+15.0,-0.3728,116.2,587,"Galloway, Scotland"
+15.5,-0.3844,111.4,521,"Galloway, Scotland"
+16.0,-0.3964,111.6,499,"Galloway, Scotland"
+16.5,-0.4,114.8,520,"Galloway, Scotland"
+17.0,-0.4072,114.7,505,"Galloway, Scotland"
+17.5,-0.4163,100.3,380,"Galloway, Scotland"
+18.0,-0.4235,100.4,368,"Galloway, Scotland"
+18.5,-0.4134,102.8,402,"Galloway, Scotland"
+19.0,-0.4248,121.6,530,"Galloway, Scotland"
+19.5,-0.4602,95.4,276,"Galloway, Scotland"
+20.0,-0.4649,94.2,263,"Galloway, Scotland"
+20.5,-0.4515,94.2,285,"Galloway, Scotland"
+21.0,-0.4451,106.8,370,"Galloway, Scotland"
+21.5,-0.419,106.4,417,"Galloway, Scotland"
+22.0,-0.4085,135.1,704,"Galloway, Scotland"
+22.5,-0.4444,132.6,593,"Galloway, Scotland"
+23.0,-0.4642,104.4,319,"Galloway, Scotland"
+23.5,-0.4416,103.2,353,"Galloway, Scotland"
+24.0,-0.4263,128.5,593,"Galloway, Scotland"
+24.5,-0.3917,129.8,685,"Galloway, Scotland"
+25.0,-0.4015,127.8,641,"Galloway, Scotland"
+25.5,-0.4118,126.0,599,"Galloway, Scotland"
+26.0,-0.3878,127.2,665,"Galloway, Scotland"
+26.5,-0.4508,103.6,339,"Galloway, Scotland"
+27.0,-0.4593,130.3,536,"Galloway, Scotland"
+27.5,-0.4164,127.6,606,"Galloway, Scotland"
+28.0,-0.4281,76.6,250,"Galloway, Scotland"
+28.5,-0.3904,77.6,304,"Galloway, Scotland"
+29.0,-0.3409,77.4,370,"Galloway, Scotland"
+29.5,-0.3901,78.7,309,"Galloway, Scotland"
+30.0,-0.4322,73.9,237,Cumbria
+30.5,-0.4386,149.2,799,Cumbria
+31.0,-0.4515,148.2,753,Cumbria
+31.5,-0.5003,70.9,146,Cumbria
+32.0,-0.4422,95.4,306,Cumbria
+32.5,-0.4664,93.8,259,Cumbria
+33.0,-0.419,93.2,333,Cumbria
+33.5,-0.3953,92.6,368,Cumbria
+34.0,-0.3642,92.0,415,Cumbria
+34.5,-0.4086,91.9,343,Cumbria
+35.0,-0.3999,93.2,364,Cumbria
+35.5,-0.3842,93.1,389,Cumbria
+36.0,-0.3499,92.4,440,Cumbria
+36.5,-0.3005,93.6,528,Cumbria
+37.0,-0.304,93.6,523,Cumbria
+37.5,-0.3968,93.0,368,Cumbria
+38.0,-0.5208,92.0,163,Cumbria
+38.5,-0.5606,91.9,99,Cumbria
+39.0,-0.566,147.8,453,Cumbria
+39.5,-0.5635,147.1,452,Cumbria
+40.0,-0.5771,145.9,405,Cumbria
+40.5,-0.5502,122.6,271,Cumbria
+41.0,-0.5372,133.3,385,Cumbria
+41.5,-0.5142,134.6,451,Cumbria
+42.0,-0.5156,132.4,427,Cumbria
+42.5,-0.5372,133.8,389,Cumbria
+43.0,-0.547,135.6,382,Cumbria
+43.5,-0.5681,134.2,321,Cumbria
+44.0,-0.5818,129.4,251,Cumbria
+44.5,-0.5969,129.7,219,Cumbria
+45.0,-0.5913,135.7,278,Cumbria
+49.5,-0.6024,94.9,39,Cumbria
+50.0,-0.6012,93.7,38,Cumbria
+50.5,-0.5944,95.0,52,Cumbria
+51.0,-0.6044,93.2,32,Cumbria
+51.5,-0.6033,86.0,21,Cumbria
+52.0,-0.5832,81.8,46,Cumbria
+52.5,-0.5714,89.0,75,Cumbria
+53.0,-0.5631,89.6,89,Cumbria
+53.5,-0.549,82.0,95,Cumbria
+54.0,-0.5438,82.2,103,Cumbria
+54.5,-0.5349,79.0,110,Cumbria
+55.0,-0.5277,80.6,123,Cumbria
+55.5,-0.5038,90.1,184,Cumbria
+56.0,-0.4754,87.6,218,Cumbria
+56.5,-0.4636,89.8,246,Cumbria
+57.0,-0.4884,91.0,211,Cumbria
+57.5,-0.4577,94.9,278,Cumbria
+58.0,-0.4577,101.0,311,Cumbria
+58.5,-0.4327,101.6,359,Cumbria
+59.0,-0.4335,102.0,360,Cumbria
+59.5,-0.3652,96.1,440,Cumbria
+60.0,-0.4509,96.6,298,Cumbria
+60.5,-0.4556,100.8,313,Cumbria
+61.0,-0.3824,100.6,441,Cumbria
+61.5,-0.3148,101.5,567,Cumbria
+62.0,-0.2892,101.2,610,Cumbria
+62.5,-0.2662,100.8,647,Cumbria
+63.0,-0.26,101.4,663,Cumbria
+63.5,-0.1372,96.6,827,Cumbria
+64.0,-0.0858,96.1,908,Cumbria
+64.5,-0.1471,96.2,807,Cumbria
+65.0,-0.1591,96.2,787,Cumbria
+65.5,-0.1581,86.6,695,Cumbria
+66.0,-0.1193,87.7,764,Cumbria
+66.5,-0.1,84.7,764,Cumbria
+67.0,-0.0885,85.4,788,Cumbria
+67.5,-0.129,85.4,728,Cumbria
+68.0,-0.1866,78.6,587,Cumbria
+68.5,-0.225,75.2,513,Cumbria
+69.0,-0.1994,81.4,591,Cumbria
+69.5,-0.094,81.6,742,Cumbria
+70.0,-0.0848,82.4,764,Cumbria
+70.5,-0.1309,82.4,697,Cumbria
+71.0,-0.1318,87.4,742,Cumbria
+71.5,-0.1551,81.2,652,Cumbria
+72.0,-0.0034,81.6,871,Cumbria
+72.5,-0.0673,80.4,768,Cumbria
+73.0,-0.0631,80.4,774,Cumbria
+73.5,-0.0738,83.4,788,Cumbria
+74.0,-0.0488,84.8,841,Cumbria
+74.5,-0.1289,88.3,755,Cumbria
+75.0,-0.1615,85.8,682,Cumbria
+75.5,-0.0221,85.6,889,Cumbria
+76.0,0.0408,84.4,968,Cumbria
+76.5,0.0181,83.5,924,Cumbria
+77.0,-0.0386,87.1,881,Cumbria
+77.5,-0.1176,87.2,762,Cumbria
+78.0,-0.0584,87.1,851,Cumbria
+78.5,-0.117,87.2,763,Cumbria
+79.0,-0.1369,87.0,730,Cumbria
+79.5,-0.255,88.4,562,Cumbria
+80.0,-0.2838,89.2,523,Cumbria
+80.5,-0.1772,88.6,683,Cumbria
+81.0,-0.1214,87.6,759,Cumbria
+81.5,-0.1304,88.6,756,Cumbria
+82.0,-0.15,88.3,723,Cumbria
+82.5,-0.1176,88.2,771,Cumbria
+83.0,-0.1397,87.2,729,Cumbria
+83.5,-0.1809,87.0,663,Cumbria
+84.0,-0.2187,86.2,600,Cumbria
+84.5,-0.2547,76.0,478,Cumbria
+85.0,-0.2559,76.2,477,Cumbria
+85.5,-0.2092,76.4,541,Cumbria
+86.0,-0.2193,75.6,522,Cumbria
+86.5,-0.2455,75.7,488,Cumbria
+87.0,-0.2381,75.6,497,Cumbria
+87.5,-0.2817,75.7,441,Cumbria
+88.0,-0.3121,75.0,397,Cumbria
+88.5,-0.3407,76.0,364,Cumbria
+89.0,-0.2892,76.3,434,Cumbria
+89.5,-0.2612,75.6,467,Cumbria
+90.0,-0.2512,74.4,473,Cumbria
+90.5,-0.2017,74.2,536,Cumbria
+91.0,-0.154,73.9,596,Cumbria
+91.5,-0.1985,73.8,537,Cumbria
+92.0,-0.3185,73.8,383,Cumbria
+92.5,-0.372,73.8,314,Cumbria
+93.0,-0.4143,86.2,306,Cumbria
+93.5,-0.4152,86.4,305,Cumbria
+94.0,-0.422,86.8,297,Cumbria
+94.5,-0.4149,85.0,299,Cumbria
+95.0,-0.4339,84.7,270,Lancashire coast
+95.5,-0.4689,84.4,217,Lancashire coast
+96.0,-0.4868,85.6,195,Lancashire coast
+96.5,-0.5124,85.9,157,Lancashire coast
+97.0,-0.5274,85.2,133,Lancashire coast
+97.5,-0.5166,83.6,145,Lancashire coast
+98.0,-0.5361,89.6,131,Lancashire coast
+98.5,-0.5478,89.5,113,Lancashire coast
+99.0,-0.5595,85.9,86,Lancashire coast
+99.5,-0.5614,85.0,82,Lancashire coast
+100.0,-0.557,84.8,88,Lancashire coast
+100.5,-0.5614,82.0,77,Lancashire coast
+101.0,-0.5698,84.8,69,Lancashire coast
+101.5,-0.5821,86.2,53,Lancashire coast
+102.0,-0.5914,85.4,38,Lancashire coast
+102.5,-0.5968,85.8,30,Lancashire coast
+103.0,-0.5964,86.0,31,Lancashire coast
+103.5,-0.6042,81.1,15,Lancashire coast
+104.0,-0.6102,80.6,7,Lancashire coast
+104.5,-0.6098,82.2,8,Lancashire coast
+105.0,-0.6106,82.0,7,Lancashire coast
+105.5,-0.6084,82.9,10,Lancashire coast
+106.0,-0.6045,83.6,17,Lancashire coast
+106.5,-0.6105,84.2,8,Lancashire coast
+107.0,-0.6117,85.4,8,Lancashire coast
+145.0,-0.6025,135.7,252,"North Wales, Anglesey"
+145.5,-0.6105,142.0,285,"North Wales, Anglesey"
+146.0,-0.6049,130.9,209,"North Wales, Anglesey"
+146.5,-0.5894,127.8,222,"North Wales, Anglesey"
+147.0,-0.5779,127.2,243,"North Wales, Anglesey"
+147.5,-0.5818,141.4,351,"North Wales, Anglesey"
+148.0,-0.5474,142.9,450,"North Wales, Anglesey"
+148.5,-0.5472,146.0,483,"North Wales, Anglesey"
+149.0,-0.58,150.7,446,"North Wales, Anglesey"
+149.5,-0.5763,160.2,562,"North Wales, Anglesey"
+150.0,-0.6141,154.8,398,"North Wales, Anglesey"
+150.5,-0.5841,160.2,540,"North Wales, Anglesey"
+151.0,-0.5935,160.4,517,"North Wales, Anglesey"
+151.5,-0.6017,160.4,494,"North Wales, Anglesey"
+152.5,-0.5915,142.8,339,"North Wales, Anglesey"
+153.0,-0.5829,143.4,366,"North Wales, Anglesey"
+153.5,-0.5653,131.0,301,"North Wales, Anglesey"
+154.0,-0.5493,134.6,368,"North Wales, Anglesey"
+154.5,-0.538,134.4,392,"North Wales, Anglesey"
+155.0,-0.5291,141.8,485,"North Wales, Anglesey"
+155.5,-0.5104,139.3,505,"North Wales, Anglesey"
+156.0,-0.524,140.0,480,"North Wales, Anglesey"
+156.5,-0.5101,125.5,380,"North Wales, Anglesey"
+157.0,-0.5257,138.7,462,"North Wales, Anglesey"
+157.5,-0.5339,124.4,319,"North Wales, Anglesey"
+158.0,-0.5254,136.0,437,"North Wales, Anglesey"
+158.5,-0.5259,136.8,443,"North Wales, Anglesey"
+159.0,-0.5214,121.9,327,"North Wales, Anglesey"
+159.5,-0.5327,133.4,397,"North Wales, Anglesey"
+160.0,-0.5122,126.2,381,"North Wales, Anglesey"
+160.5,-0.5334,137.2,429,"North Wales, Anglesey"
+161.0,-0.5217,148.8,578,"North Wales, Anglesey"
+161.5,-0.5484,114.8,223,"North Wales, Anglesey"
+162.0,-0.5514,114.4,214,"North Wales, Anglesey"
+162.5,-0.5212,116.6,289,"North Wales, Anglesey"
+163.0,-0.4669,118.8,417,"North Wales, Anglesey"
+163.5,-0.3934,118.9,570,"North Wales, Anglesey"
+164.0,-0.4013,119.0,555,"North Wales, Anglesey"
+164.5,-0.3889,122.4,613,"North Wales, Anglesey"
+165.0,-0.329,121.3,730,"North Wales, Anglesey"
+165.5,-0.2851,122.4,835,"North Wales, Anglesey"
+166.0,-0.2551,122.8,904,"North Wales, Anglesey"
+166.5,-0.25,124.3,934,"North Wales, Anglesey"
+167.0,-0.2329,125.5,987,"North Wales, Anglesey"
+167.5,-0.2517,126.8,963,"North Wales, Anglesey"
+168.0,-0.2453,126.7,975,"North Wales, Anglesey"
+168.5,-0.2713,131.0,974,"North Wales, Anglesey"
+169.0,-0.2822,131.2,951,"North Wales, Anglesey"
+169.5,-0.3097,131.0,886,"North Wales, Anglesey"
+170.0,-0.3351,127.3,783,"North Wales, Anglesey"
+170.5,-0.2933,133.4,954,"North Wales, Anglesey"
+171.0,-0.3109,134.5,927,"North Wales, Anglesey"
+171.5,-0.4095,134.5,695,"North Wales, Anglesey"
+172.0,-0.4333,132.0,612,"North Wales, Anglesey"
+172.5,-0.4551,131.6,559,"North Wales, Anglesey"
+173.0,-0.3823,130.2,710,"North Wales, Anglesey"
+173.5,-0.4374,135.8,645,"North Wales, Anglesey"
+174.0,-0.4442,132.7,595,"North Wales, Anglesey"
+174.5,-0.4318,137.0,671,"North Wales, Anglesey"
+175.0,-0.4291,137.6,684,"North Wales, Snowdonia"
+175.5,-0.4869,138.7,556,"North Wales, Snowdonia"
+176.0,-0.5002,138.7,524,"North Wales, Snowdonia"
+176.5,-0.5733,96.0,90,"North Wales, Snowdonia"
+177.0,-0.5608,96.2,112,"North Wales, Snowdonia"
+177.5,-0.5552,96.4,122,"North Wales, Snowdonia"
+178.0,-0.5778,97.4,87,"North Wales, Snowdonia"
+178.5,-0.5606,139.3,383,"North Wales, Snowdonia"
+179.0,-0.5462,139.0,416,"North Wales, Snowdonia"
+179.5,-0.5274,139.3,464,"North Wales, Snowdonia"
+180.0,-0.5691,92.0,86,"North Wales, Snowdonia"
+180.5,-0.5772,104.4,114,"North Wales, Snowdonia"
+181.0,-0.5748,98.6,96,"North Wales, Snowdonia"
+181.5,-0.5833,99.0,83,"North Wales, Snowdonia"
+182.0,-0.5886,98.0,71,"North Wales, Snowdonia"
+182.5,-0.5833,97.0,76,"North Wales, Snowdonia"
+183.0,-0.5814,97.9,82,"North Wales, Snowdonia"
+183.5,-0.5806,97.9,84,"North Wales, Snowdonia"
+184.0,-0.5778,98.4,90,"North Wales, Snowdonia"
+184.5,-0.5624,96.7,111,"North Wales, Snowdonia"
+185.0,-0.5554,96.4,122,"North Wales, Snowdonia"
+185.5,-0.569,97.3,102,"North Wales, Snowdonia"
+186.0,-0.5889,95.0,61,"North Wales, Snowdonia"
+189.0,-0.6108,106.3,60,"North Wales, Snowdonia"
+189.5,-0.5621,105.4,146,"North Wales, Snowdonia"
+190.0,-0.5732,105.8,128,"North Wales, Snowdonia"
+259.5,-0.536,117.0,261,"Ireland, the Mournes"
+260.0,-0.5215,116.6,289,"Ireland, the Mournes"
+260.5,-0.5094,116.6,313,"Ireland, the Mournes"
+261.0,-0.4545,116.8,426,"Ireland, the Mournes"
+261.5,-0.3871,117.0,565,"Ireland, the Mournes"
+262.0,-0.4233,117.7,498,"Ireland, the Mournes"
+262.5,-0.4807,119.4,393,"Ireland, the Mournes"
+263.0,-0.4676,111.2,359,"Ireland, the Mournes"
+263.5,-0.4307,112.0,436,"Ireland, the Mournes"
+264.0,-0.4382,112.2,423,"Ireland, the Mournes"
+264.5,-0.3705,108.7,525,"Ireland, the Mournes"
+265.0,-0.3586,108.6,547,"Ireland, the Mournes"
+265.5,-0.2492,99.7,667,"Ireland, the Mournes"
+266.0,-0.2756,99.8,622,"Ireland, the Mournes"
+266.5,-0.2578,95.2,612,"Ireland, the Mournes"
+267.0,-0.236,98.5,678,"Ireland, the Mournes"
+267.5,-0.2258,95.6,669,"Ireland, the Mournes"
+268.0,-0.1606,95.2,774,"Ireland, the Mournes"
+268.5,-0.1814,96.6,752,"Ireland, the Mournes"
+269.0,-0.26,96.4,618,"Ireland, the Mournes"
+269.5,-0.4006,96.4,382,"Ireland, the Mournes"
+270.0,-0.4642,101.2,301,"Ireland, the Mournes"
+270.5,-0.4723,100.9,285,"Ireland, the Mournes"
+271.0,-0.4889,98.6,244,"Ireland, the Mournes"
+271.5,-0.5087,100.3,218,"Ireland, the Mournes"
+272.0,-0.514,100.4,209,"Ireland, the Mournes"
+272.5,-0.4866,100.6,258,"Ireland, the Mournes"
+273.0,-0.5106,100.6,216,"Ireland, the Mournes"
+273.5,-0.505,99.2,219,"Ireland, the Mournes"
+274.0,-0.4863,97.6,244,"Ireland, the Mournes"
+274.5,-0.5451,97.3,142,"Ireland, the Mournes"
+275.0,-0.5484,98.8,142,"Ireland, the Mournes"
+275.5,-0.4867,97.2,241,"Ireland, the Mournes"
+276.0,-0.4971,98.2,228,"Ireland, the Mournes"
+276.5,-0.4236,99.0,358,"Ireland, the Mournes"
+277.0,-0.474,99.6,274,"Ireland, the Mournes"
+277.5,-0.3949,98.2,403,"Ireland, the Mournes"
+278.0,-0.3931,98.4,407,"Ireland, the Mournes"
+278.5,-0.3434,98.8,496,"Ireland, the Mournes"
+279.0,-0.4193,99.6,370,"Ireland, the Mournes"
+279.5,-0.4787,97.3,255,"Ireland, the Mournes"
+280.0,-0.4914,98.0,237,"Ireland, the Mournes"
+280.5,-0.524,99.7,188,"Ireland, the Mournes"
+281.0,-0.5067,98.8,214,"Ireland, the Mournes"
+281.5,-0.5248,98.0,180,"Ireland, the Mournes"
+282.0,-0.5187,100.8,202,"Ireland, the Mournes"
+282.5,-0.5412,100.9,164,"Ireland, the Mournes"
+283.0,-0.5498,100.0,145,"Ireland, the Mournes"
+283.5,-0.5541,106.0,163,"Ireland, the Mournes"
+284.0,-0.5443,94.4,133,"Ireland, the Mournes"
+284.5,-0.5503,95.6,128,"Ireland, the Mournes"
+285.0,-0.5444,96.2,140,"Ireland, the Mournes"
+285.5,-0.5401,73.4,97,"Ireland, the Mournes"
+286.0,-0.5316,92.4,147,"Ireland, the Mournes"
+286.5,-0.5545,91.6,108,"Ireland, the Mournes"
+287.0,-0.5514,94.0,120,"Ireland, the Mournes"
+287.5,-0.5476,95.4,131,"Ireland, the Mournes"
+288.0,-0.5397,95.0,143,"Ireland, the Mournes"
+288.5,-0.5298,95.0,160,"Ireland, the Mournes"
+289.0,-0.5151,95.2,184,"Ireland, the Mournes"
+289.5,-0.5446,99.6,152,"Ireland, the Mournes"
+290.0,-0.5318,110.2,228,"Ireland, the Mournes"
+290.5,-0.519,110.4,253,"Ireland, the Mournes"
+291.0,-0.4887,109.8,308,"Ireland, the Mournes"
+291.5,-0.478,109.0,323,"Ireland, the Mournes"
+292.0,-0.5029,110.2,283,"Ireland, the Mournes"
+292.5,-0.4981,110.8,296,"Ireland, the Mournes"
+293.0,-0.4649,107.5,338,"Ireland, the Mournes"
+293.5,-0.4529,107.8,363,"Ireland, the Mournes"
+294.0,-0.4495,107.4,366,"Ireland, the Mournes"
+294.5,-0.4208,108.7,430,"Ireland, the Mournes"
+295.0,-0.4646,109.3,351,"Ireland, the Mournes"
+295.5,-0.4806,109.3,320,"Ireland, the Mournes"
+296.0,-0.4874,110.0,312,"Ireland, the Mournes"
+296.5,-0.4569,107.6,354,"Ireland, the Mournes"
+297.0,-0.4571,106.3,345,"Ireland, the Mournes"
+297.5,-0.4695,106.8,325,"Ireland, the Mournes"
+298.0,-0.5119,96.7,196,"Ireland, the Mournes"
+298.5,-0.4947,92.8,208,"Ireland, the Mournes"
+299.0,-0.5188,93.0,170,"Ireland, the Mournes"
+299.5,-0.5375,89.5,129,"Ireland, the Mournes"
+300.0,-0.5402,89.2,124,"Galloway, Scotland"
+300.5,-0.5486,108.6,187,"Galloway, Scotland"
+301.0,-0.5293,108.4,222,"Galloway, Scotland"
+301.5,-0.4995,105.8,264,"Galloway, Scotland"
+302.0,-0.4882,105.1,280,"Galloway, Scotland"
+302.5,-0.4964,108.0,282,"Galloway, Scotland"
+303.0,-0.4983,107.4,275,"Galloway, Scotland"
+303.5,-0.4986,107.8,277,"Galloway, Scotland"
+304.0,-0.502,108.1,272,"Galloway, Scotland"
+304.5,-0.4988,105.6,263,"Galloway, Scotland"
+305.0,-0.4861,115.3,351,"Galloway, Scotland"
+305.5,-0.478,114.8,364,"Galloway, Scotland"
+306.0,-0.4937,123.2,397,"Galloway, Scotland"
+306.5,-0.4806,114.6,357,"Galloway, Scotland"
+307.0,-0.4658,115.3,392,"Galloway, Scotland"
+307.5,-0.4346,116.0,461,"Galloway, Scotland"
+308.0,-0.5063,116.4,318,"Galloway, Scotland"
+308.5,-0.5015,116.6,330,"Galloway, Scotland"
+309.0,-0.4889,117.0,357,"Galloway, Scotland"
+309.5,-0.4881,118.0,367,"Galloway, Scotland"
+310.0,-0.5071,118.9,334,"Galloway, Scotland"
+310.5,-0.5004,119.2,351,"Galloway, Scotland"
+311.0,-0.4974,120.8,370,"Galloway, Scotland"
+311.5,-0.5148,121.2,335,"Galloway, Scotland"
+312.0,-0.5668,131.4,300,"Galloway, Scotland"
+312.5,-0.6006,123.6,169,"Galloway, Scotland"
+313.0,-0.5909,130.3,237,"Galloway, Scotland"
+313.5,-0.5917,130.6,237,"Galloway, Scotland"
+314.0,-0.5732,132.1,291,"Galloway, Scotland"
+314.5,-0.5803,132.8,281,"Galloway, Scotland"
+326.5,-0.6004,144.2,331,"Galloway, Scotland"
+327.0,-0.5761,145.6,405,"Galloway, Scotland"
+327.5,-0.5812,144.8,385,"Galloway, Scotland"
+328.0,-0.6141,146.5,317,"Galloway, Scotland"
+328.5,-0.5882,150.6,423,"Galloway, Scotland"
+329.5,-0.5582,80.6,80,"Galloway, Scotland"
+330.0,-0.5318,80.4,116,"Galloway, Scotland"
+330.5,-0.5215,76.3,124,"Galloway, Scotland"
+331.0,-0.5094,82.6,153,"Galloway, Scotland"
+331.5,-0.5103,82.4,151,"Galloway, Scotland"
+332.0,-0.4915,79.8,172,"Galloway, Scotland"
+332.5,-0.5068,81.0,153,"Galloway, Scotland"
+333.0,-0.4976,77.8,159,"Galloway, Scotland"
+333.5,-0.5147,78.8,138,"Galloway, Scotland"
+334.0,-0.5401,73.9,98,"Galloway, Scotland"
+334.5,-0.551,81.6,91,"Galloway, Scotland"
+335.0,-0.563,88.9,88,"Galloway, Scotland"
+335.5,-0.5645,92.8,95,"Galloway, Scotland"
+336.0,-0.5675,93.7,93,"Galloway, Scotland"
+336.5,-0.5665,91.0,87,"Galloway, Scotland"
+338.0,-0.5894,89.4,47,"Galloway, Scotland"
+338.5,-0.4923,88.3,195,"Galloway, Scotland"
+339.0,-0.4791,93.8,238,"Galloway, Scotland"
+339.5,-0.4434,94.3,299,"Galloway, Scotland"
+340.0,-0.469,90.1,238,"Galloway, Scotland"
+340.5,-0.4535,94.9,285,"Galloway, Scotland"
+341.0,-0.4505,95.6,294,"Galloway, Scotland"
+341.5,-0.4714,92.5,245,"Galloway, Scotland"
+342.0,-0.4218,94.0,333,"Galloway, Scotland"
+342.5,-0.387,94.4,393,"Galloway, Scotland"
+343.0,-0.4171,93.0,335,"Galloway, Scotland"
+343.5,-0.3784,95.0,411,"Galloway, Scotland"
+344.0,-0.3713,95.4,424,"Galloway, Scotland"
+344.5,-0.3974,95.2,380,"Galloway, Scotland"
+345.0,-0.3722,94.6,418,"Galloway, Scotland"
+345.5,-0.4199,94.6,339,"Galloway, Scotland"
+346.0,-0.4357,95.4,317,"Galloway, Scotland"
+346.5,-0.4593,95.5,279,"Galloway, Scotland"
+347.0,-0.4421,87.6,269,"Galloway, Scotland"
+347.5,-0.4645,88.4,239,"Galloway, Scotland"
+348.0,-0.44,90.0,283,"Galloway, Scotland"
+348.5,-0.4571,90.6,259,"Galloway, Scotland"
+349.0,-0.4277,89.5,300,"Galloway, Scotland"
+349.5,-0.4157,88.3,313,"Galloway, Scotland"
+350.0,-0.4789,87.1,212,"Galloway, Scotland"
+350.5,-0.4892,85.6,191,"Galloway, Scotland"
+351.0,-0.5031,87.8,177,"Galloway, Scotland"
+351.5,-0.5004,86.4,176,"Galloway, Scotland"
+352.0,-0.495,107.8,284,"Galloway, Scotland"
+352.5,-0.4833,102.0,271,"Galloway, Scotland"
+353.0,-0.4492,101.5,329,"Galloway, Scotland"
+353.5,-0.4377,102.8,358,"Galloway, Scotland"
+354.0,-0.4121,103.3,407,"Galloway, Scotland"
+354.5,-0.3835,103.9,463,"Galloway, Scotland"
+355.0,-0.3765,103.9,476,"Galloway, Scotland"
+355.5,-0.3828,104.2,467,"Galloway, Scotland"
+356.0,-0.3625,104.4,505,"Galloway, Scotland"
+356.5,-0.3475,104.4,532,"Galloway, Scotland"
+357.0,-0.3423,105.2,549,"Galloway, Scotland"
+357.5,-0.3879,107.0,479,"Galloway, Scotland"
+358.0,-0.4253,106.4,405,"Galloway, Scotland"
+358.5,-0.3994,106.2,451,"Galloway, Scotland"
+359.0,-0.3787,104.6,478,"Galloway, Scotland"
+359.5,-0.3595,105.7,521,"Galloway, Scotland"

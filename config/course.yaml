@@ -481,9 +481,36 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
     # and 52,212 m: 115-140, 172-178, 213-220 (saturation about 0.4). So the sea's own colour bluer (sea_rgb) and less
     # of the horizon colour baked in (sea_haze_max; was 0.6), since the game adds its own haze over the sea. ESTIMATED
     # levels; the game's haze over open sea is unseen offline. enabled: false = the two values above, as 0.36.0.
-    sea_blue: {enabled: true, sea_rgb: [50, 96, 146], sea_haze_max: 0.35}
+    # T-052 (review-v0.37.0 section 4, plan item 12): at 47,840 m the 0.37.0 render's sea is a light saturated cyan; the
+    # 2023 film's sea is dark blue under a pale haze. sea_rgb darker and less green (hue about 218 from 210, value 0.49
+    # from 0.57): was [50, 96, 146] (0.37.0). ESTIMATED; the offline grade adds saturation, so judge it in the game.
+    sea_blue: {enabled: true, sea_rgb: [38, 70, 124], sea_haze_max: 0.35}
+    # mountain_haze (T-052, 18 Dec; pipeline/farland.mountain_distance): the haze baked into the far land reckoned from the
+    # larger of the distance from the course and k x the distance from the Mountain road (stretch_m of the lap), not from
+    # the nearest point of the course alone. The far land is seen mostly from the Mountain; land 3-5 km from Keppel Gate
+    # but near the course at Crosby was baked near-clear: Chris's 0.36.0 stills (c032_006, c032_016, about 53 km) show
+    # it dark and green-teal (hue 96-158) where the 2023 film has olive at 3 km and blue-grey at 5 km (hue 79, 208).
+    # ESTIMATED: k and the stretch. enabled: false = haze by distance from the course, as 0.37.0.
+    mountain_haze: {enabled: true, k: 0.85, stretch_m: [44000, 56200]}
   far_buildings_m: 2500        # mapped buildings beyond the roadside ones, as plain pitched-roof houses, out to here
   building_tile_m: 1000
+  # far_marks (T-052, 18 Dec; pipeline/farmarks.py, docs/far-view.md "The Mountain, round 2"): what stands in the view from
+  # the Mountain and the model lacked. masts: data/far_marks.csv (Snaefell's two summit towers SEEN 2023 977 and 1002 s,
+  # the mast above Creg-ny-Baa SEEN 1133 s; Carnane and Beary Park ESTIMATED by sight line), a tapering shaft with an
+  # aerial band, faces width_k of the lattice's width (ESTIMATED). mountain_railway: the Snaefell Mountain Railway's bed
+  # (a dark strip width_m wide, lift_m over the ground) where the line runs further than near_m from the course, and its
+  # poles beyond poles.from_m (the near tramway in config/landmarks.yaml draws the rest; SEEN 2023 1001.8 s the line as a
+  # dark strip across the slope opposite the Verandah, 1028 s poles climbing from the Bungalow). Positions: the map.
+  # Sizes and colours ESTIMATED. Cost: about 100 triangles of masts in 5 objects, and the line about 2k triangles of bed
+  # and 2k of poles in some 12 objects, drawn to performance.draw_m FarRail and FarPoles. enabled: false = as 0.37.0.
+  far_marks:
+    masts: {enabled: true}
+    mountain_railway: {enabled: true, near_m: 400, width_m: 3.2, poles: {enabled: true, from_m: 90, spacing_m: 30}}
+    # coasts: the land across the sea (Galloway, Cumbria, Wales, the Mournes; data/far_coasts.csv from tools/far_coasts.py over
+    # the Copernicus heights, SEEN) as a pale strip drawn 27-33 km from the Bungalow, its top at the skyline's angle. Only
+    # on clear days; not picked out in the 2023 film's frames. ESTIMATED: the colour, that one eye stands for the whole
+    # Mountain. Cost: one object, about 900 triangles. enabled: false = no coasts, as 0.37.0.
+    coasts: {enabled: true}
 
 mist:                          # hill fog sitting on the tops (pipeline/horizon.py); drawn, not weather: it does not cut visibility on the road
   enabled: true

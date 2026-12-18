@@ -165,11 +165,102 @@ tallest are at the limit. Left for the edge lane.
 4. No moor plant switching in nearer than about 300 m; no sudden lines of plants.
 5. fps over the Mountain: 1% low above 150 (T-029) and 130 (T-039) on the test PC.
 
+### Round 2 (T-052, 18 Dec 2026): landmarks and the sea in view
+
+Each viewpoint from the 2023 onboard film (SEEN, frame at the lap station; the 2022 road-car film was in fog over the
+Mountain and confirms only near things) against the 0.37.0 lap build (offline triple render, eye 0.9 m).
+
+| Station | Film shows (SEEN, 2023) | 0.37.0 had | Added |
+| --- | --- | --- | --- |
+| 43,066 Guthrie's | North Barrule's flank right, the northern plain, sea far behind | flank, plain | far clip 40 km (the sea beyond 13 km) |
+| 44,500 Mountain Mile | moor ahead, Snaefell's masts on the skyline ahead (-4 deg) | moor, no masts | Snaefell masts (`FarMasts`) |
+| 46,284 Mountain Box | Clagh Ouyr, the masts ahead right | no masts | masts |
+| 47,100 Black Hut | a mast on the hill ahead | no mast | masts |
+| 47,840 Verandah mid | green verge, olive-straw slopes, the sea far left | ochre verge, cyan sea | review items below |
+| 48,347 Verandah | the sea far left, the mountain railway a dark line across the left hill, two masts right | sea (only to 13 km), no railway beyond 600 m, no masts | railway bed beyond 400 m (`FarRail`), its poles beyond 90 m (`FarPoles`), masts |
+| 49,594 Bungalow | station gable, green poles, tram line climbing left | station, near tramway | railway and poles on up the slope |
+| 50,800 Hailwood's | the south of the island, Carnane mast far ahead | south hills, no mast | Carnane mast (ESTIMATED by sight line) |
+| 52,212 Windy Corner | sea left, Laxey valley fields right, hazy far hills | sea within 13 km only, far land dark-green | far clip; mountain haze |
+| 53,600 Keppel to Kate's | valley fields, plantation, bluish far hills | dark, saturated far land | mountain haze |
+| 54,200 Kate's | sea and Douglas Bay ahead left | no sea (beyond 13 km) | far clip |
+| 54,900 Creg-ny-Baa | sea across the horizon, Onchan and Douglas, Creg mast left, field walls right | no sea; no mast | far clip; Creg mast; land across the sea (`FarCoasts`) |
+
+Already present and confirmed by the films (nothing added): the Snaefell summit and Bungalow buildings (FarBuildings),
+plantations (FarWoods and the far land map), Sulby and West Baldwin reservoirs (far land map), farms and towns.
+
+**Why the sea was missing at 48,347 and 52,212 m.** Two causes. (1) The far clip was 13 km (`.scn` ClipPlanes, and the
+offline renderer used the same): Douglas Bay lies 18-26 km from Windy Corner, the sea horizon from Kate's and Creg
+further, so both were cut. (2) At the Verandah the sea lies 66-117 deg left of the road (viewshed from the 30 m DSM): within
+13 km only at -75 to -114 deg, outside the test PC's +-71 deg three screens, so it shows only as the road turns. Chris's
+0.36.0 still c031_026 does show sea left at about 52,122 m. Now: the clip is 40 km and the sea is in view at 47,840,
+48,347 (as the road turns), 52,212, 54,200 and 54,900 m.
+
+#### What changed (each switch on; `false` restores 0.37.0)
+
+| Switch | File | What it does | Cost |
+| --- | --- | --- | --- |
+| `far_view` | `config/track.yaml`, `pipeline/rf2_files.py` | ClipPlanes far 13,000 -> 40,000 m, Horizon drawn to 41,000 m. The sea sheet's edge at 40 km sits about 0.6 deg down from 420 m, near the true horizon dip. Near plane stays 0.5 m | no objects; the horizon's 136k triangles drawn further (the worst Mountain view counts them already) |
+| `horizon.far_marks.masts` | `config/course.yaml`, `data/far_marks.csv`, `pipeline/farmarks.py` | five lattice masts: Snaefell summit (two, SEEN 2023 977.4 s and 1,001.8 s), Creg-ny-Baa (SEEN 1,133.4 s), Carnane and Beary Park (ESTIMATED). Positions OSM (ODbL), heights ESTIMATED | 4 objects, 120 triangles |
+| `horizon.far_marks.mountain_railway` (+ `poles`) | same | the Snaefell Mountain Railway's bed (dark 3.2 m strip) beyond 400 m from the course and a pole every 30 m with its arm beyond 90 m, along OSM's line, drawn to 5 km / 1.5 km | 14 objects, 4,936 triangles, 243 poles |
+| `horizon.far_marks.coasts` | same, `data/far_coasts.csv`, `tools/far_coasts.py` | land across the sea, faint pastel blue: Galloway, Cumbria, Lancashire, Anglesey and Snowdonia, the Mournes; skyline angles from Copernicus GLO-30 seen from the Bungalow with refraction k 0.13 (467 bearings), drawn as one strip 27-33 km out | 1 object, 922 triangles |
+| `horizon.far_land.mountain_haze` | `config/course.yaml`, `pipeline/farland.py` | far land's baked haze reckoned from max(distance from the course, 0.85 x distance from the Mountain road 44.0-56.2 km), so land near Crosby but 5 km from Windy Corner is hazed as seen from the Mountain | none (texture contents only) |
+| `moor_measured.film_tone_near` = 0.5 (review-v0.37.0 item 2) | `config/materials.yaml`, `pipeline/moortint.py` | the warm film tone on scrub and moor_grass halved within 40 m of the centre line, easing to whole at 160 m; `moor_verge` loses it (was 1.04, 0.94, 0.92). 1.0 = 0.37.0 | none |
+| `horizon.far_land.sea_blue.sea_rgb` (review item 12) | `config/course.yaml` | sea 38, 70, 124 (was 50, 96, 146): darker, hue 218 not 210 | none |
+
+Draw budget, section build 41.8-56.2 km (`rf2_files.py`), full detail: worst 557,226 triangles, 340 objects at 42,050 m
+(T-029 section: 553,948 / 312). `tools/view_budget.py build/mountain`: worst 494,825 triangles at 54,500 m, 367 objects
+at 54,250 m. Textures: none new (far land maps rebuilt at the same sizes, 293 MB). Nothing new depends on vertex colour:
+masts, railway and coasts use the legacy `bld_wall` atlas cells; far land and sea are baked textures. The moor tone
+changes do (the moor ground's vertex colour on the legacy shader, as T-029).
+
+#### Proof
+
+Sheets (film 2023 | film 2022 | 0.37.0 | after), `python tools/mountain_views.py triple <frames> <before> <after> <out>`,
+three screens of the test PC (142 deg), eye 0.9 m, offline, no game haze: `work/mountain_views_t052/sheets/01..13*.jpg`
+(not in git). `--depth-grid` writes each render's distance per pixel, and `mountain_views.py landcol` measures the land
+by distance.
+
+Far land (Horizon and Terrain pixels), mean sRGB / saturation / hue, render grade (about x1.5 saturation):
+
+| | 3 km | 5 km | 8 km |
+| --- | --- | --- | --- |
+| 2023 film (above) | 132, 143, 112 / 0.22 / 79 | 136, 150, 162 / 0.15 / 208 | 152-168, 175-192, 192-216 / about 0.2 / about 205 |
+| 0.37.0, Windy Corner to Creg (52,212-54,900) | 145-155, 163-194, 102-132 / 0.32-0.38 | 149-164, 180-194, 118-143 / 0.28-0.34 / 90-94 | 136-152, 153-182, 91-114 / 0.38-0.41 / 76-86 |
+| after, same places | 147-155, 181-194, 115-134 / 0.31-0.38 | 160-166, 194-197, 145-150 / 0.23-0.26 / 96-103 | 166-179, 202-214, 166-181 / 0.16-0.20 / 121-141 |
+
+At 8 km the land now reads hazy (saturation in the film's range, hue moving from olive towards the film's blue-grey). At
+5 km saturation fell from 0.31 to 0.25: divided by the render's x1.5 it is 0.17 against the film's 0.15 (ESTIMATED
+within range); the hue stays green, the game's own haze is not in the render. 3 km is mostly near terrain, unchanged.
+
+Review items: at 47,840 the verge is now green and the slopes beyond 160 m straw; the bank right of the road
+(`moor_bank`, IBL, edge lane) keeps yellow-orange patches: its drift colours are neutral (grass 1.0, 0.99, 0.94, heather
+0.70, 0.68, 0.60), so the orange is in its albedo and the render's grade; left for the edge lane. The sea renders at hue
+207 against the film's 208-210 (was 196); the render draws it brighter than its sky (the texture itself is 74, 103,
+146), so judge its level in the game. North Barrule from 40,800 m (outside this section) is tan because the measured moor
+colour (Sentinel-2, 16 May) is warm there (vertex multipliers about 1.0, 0.9, 0.8 beyond 160 m); film_tone adds only 4 %
+red. Not changed: a seasonal question for the moor_measured lane.
+
+#### Check in the game
+
+1. The sea from the Verandah (left, as the road turns), Windy Corner (left), Kate's and Creg (ahead): blue, darker than
+   the sky. The far coastline across the sea: faint, steady, no flicker at 30 km (depth precision at the 40 km clip).
+2. Snaefell's masts from the Mountain Mile and Black Hut; the Creg mast left at 54.9 km; Carnane far ahead from Hailwood's.
+3. The railway: a dark line with poles up Snaefell's flank from the Verandah and the Bungalow.
+4. Far land from Windy Corner to Creg: hazier and bluer at 5-8 km.
+5. Verges at the Verandah and the Bungalow green, not ochre.
+6. fps over the Mountain: the far clip adds draw distance only to the horizon; 1% low as T-029.
+
+#### Left
+
+- The Laxey Wheel, Douglas's sea front, the Bungalow and summit buildings' detail from afar; the Snaefell mast heights.
+- Field walls up the slopes and fences beyond 40 m: edge lane or a later far round.
+- North Barrule's colour (above); `moor_bank`'s orange drifts (edge lane).
+
 ## Not done
 
 - The near terrain (road to 1.5 km, `build_track.py`): done 14 Dec, each field parcel tints its vertex colours
   (`pipeline/fieldtint.py`, `config/materials.yaml` `field_parcels`; docs/scenery.md "Moor plants, moor water, far slabs
   and fields"). The parcel edges are as sharp as the terrain's vertices.
 - Single far trees (`TreesFar`, `Trees`) carry no distance tint.
-- Snaefell's summit buildings and masts, the Laxey wheel, Douglas's sea front: not modelled as landmarks from afar.
+- The Laxey wheel, Douglas's sea front: not modelled as landmarks from afar (masts and the mountain railway: T-052).
 - Six of the twelve places are not rendered; no second film was measured.
