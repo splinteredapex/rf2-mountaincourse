@@ -224,6 +224,16 @@ def grade_green(rgb, G):
     return np.clip(out * lum(rgb) / max(lum(out), 1e-6), 0, 1)
 
 
+def paint_worn_on():
+    """T-041: config/track.yaml markings.worn.enabled (worn road paint; false = the clean paint of 0.36.0)."""
+    try:
+        import yaml
+        t = yaml.safe_load((ROOT / "config/track.yaml").read_text(encoding="utf-8")) or {}
+        return bool(((t.get("markings") or {}).get("worn") or {}).get("enabled", False))
+    except (OSError, ValueError):
+        return False
+
+
 def target_colour(spec, tints, G=None):
     """Mean sRGB 0..1 the finished surface should have."""
     if spec.get("tint") and spec["tint"] in tints:
@@ -1894,6 +1904,10 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             # the grain is shared: its alpha is details.<name>.reflect, or the default
             put(f"d_{dname}.dds", np.clip(rgb_d * dmean, 0, 1), reflect=cfg["details"][dname].get("reflect"))
             m = spec["macro"]
+            if spec.get("macro_worn") and paint_worn_on():
+                # T-041 (worn road paint): line_white / line_yellow take their worn macro while config/track.yaml
+                # markings.worn.enabled is on; off = the clean macro of 0.36.0
+                m = spec["macro_worn"]
             mt = float(m["tile_m"])
             assert period % mt == 0, f"{name}: macro tile {mt} m must divide period_m {period}"
             # maps_of (the wear layer, Chris 12 Dec): a road material that differs from `maps_of` only in its 512 m
@@ -1917,7 +1931,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                                                 kind=m.get("kind", "main"))
             else:
                 bs = int(m.get("size", S["base_size"]))   # size: this macro's own resolution (the moor mosaic: 4096)
-                kw = {k: v for k, v in m.items() if k not in ("gen", "tile_m", "size")}
+                kw = {k: v for k, v in m.items() if k not in ("gen", "tile_m", "size", "keep_level")}
                 t_ = time.time()
                 macro = texgen.MACRO[m["gen"]]((bs, bs), (mt, mt), rng, **kw)
                 if time.time() - t_ > 5:
@@ -1932,7 +1946,14 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                     f_.unlink(missing_ok=True)
             shared_done = not road and macro_done.get(("written", tname))
             if not shared_done:
-                base = macro / macro.reshape(-1, 3).mean(0) * (target / (dmean * comp))
+                # keep_level (T-041, the worn paint macro): the macro is a multiplier on the clean colour (1 = clean), so
+                # it is not scaled to mean 1 and the worn paint comes out darker and dirtier on average, as the films show
+                # (and the clean colour is clipped to the map's range first: the paint is kept at twice its colour, which
+                # stores as 1.0, so a worn texel must darken from 1.0, or the map's own clipping would hide the wear)
+                if m.get("keep_level"):
+                    base = macro * np.clip(target / (dmean * comp), 0, 1)
+                else:
+                    base = macro / macro.reshape(-1, 3).mean(0) * (target / (dmean * comp))
                 put(f"b_{tname}.dds", np.clip(base, 0, 1), reflect=refl)
                 ss = int(S["spec_size"])
                 sm = np.asarray(Image.fromarray((np.clip(1.15 - rough_m, 0, 1) * 255).astype(np.uint8)).resize(

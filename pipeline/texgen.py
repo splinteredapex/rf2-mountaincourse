@@ -1186,5 +1186,52 @@ def macro_moor_face(shape, size_m, rng, heather=0.22, bilberry=0.07, bracken=0.0
     return np.clip(rgb, 0.02, None).astype(np.float64)
 
 
+def macro_paint_wear(shape, size_m, rng, var=0.06, hue=0.0, grime=0.10, grime_rgb=(0.86, 0.84, 0.80), worn=0.10,
+                     worn_level=0.50, speckle=0.06, cracks=0.30, crack_level=0.55, fade_rgb=(1.0, 1.0, 1.0), fade=0.0):
+    """Worn road paint (T-041; Chris, 17 Dec 2026 after 0.36.0: "Line paintings are too perfect: we need to add some
+    general wear and discolouration to them"). A colour multiplier for the paint's base map, in world metres (the paint
+    takes ground UVs, scenery.metre_uvs), 1.0 = the clean paint of 0.36.0. Not normalised to mean 1 by textures.py
+    (`keep_level`): the paint as a whole comes out a little darker and dirtier, as the films show it. Layers:
+      grime   low-frequency dirt and tyre grime, darker and warmer (grime: its depth, grime_rgb its colour);
+      worn    blotches where the paint is worn thin, towards the asphalt under it (worn: share of the area, worn_level:
+              their brightness as a share of the clean paint; asphalt is about 0.45 of white paint);
+      speckle small chips where the aggregate shows through (share of the area);
+      cracks  thin lines where the road's cracks run through the paint (cracks: strength 0..1, crack_level: brightness);
+      fade    the paint's own colour bleached in patches (fade_rgb: what a fully faded texel is multiplied by, e.g. a
+              yellow line going pale: (1.02, 1.04, 1.9); fade: how far, 0..1).
+    SEEN (docs/road-paint.md "Wear and discolouration"): 2022 car film and 2023 onboard. ESTIMATED: every size and level."""
+    h, w = shape
+    one = np.ones(shape)
+    lum = 1 + var * noise(shape, size_m, rng, f_lo=0.05, f_hi=0.8, beta=2.2)
+    rgb = np.stack([lum * (1 + hue * 0.5), lum, lum * (1 - hue * 0.5)], -1)
+    # grime: a 1-4 m mottle, dirt settling where tyres leave it
+    g_ = noise(shape, size_m, rng, f_lo=0.15, f_hi=1.2, beta=2.0)
+    g_ = np.clip(0.5 + 0.35 * g_, 0, 1)
+    rgb = rgb * (1 - grime * g_[..., None] * (1 - np.asarray(grime_rgb)))
+    rgb = rgb * (1 - grime * 0.6 * g_)[..., None]
+    # worn blotches: 5-40 cm patches, soft-edged
+    b_ = noise(shape, size_m, rng, f_lo=1.0, f_hi=6.0, beta=2.2) + 0.6 * noise(shape, size_m, rng, f_lo=0.3, f_hi=1.5, beta=2.0)
+    thr = np.quantile(b_, 1.0 - max(min(worn, 0.95), 0.0)) if worn > 0 else np.inf
+    wb = np.clip((b_ - thr) * 2.5, 0, 1)
+    rgb = mix(rgb, rgb * worn_level, wb[..., None] * one[..., None])
+    # chips: 1-3 cm specks
+    s_ = noise(shape, size_m, rng, f_lo=12.0, f_hi=40.0, beta=1.0)
+    sthr = np.quantile(s_, 1.0 - max(min(speckle, 0.9), 0.0)) if speckle > 0 else np.inf
+    sp = np.clip((s_ - sthr) * 3.0, 0, 1)
+    rgb = mix(rgb, rgb * (worn_level * 0.9), sp[..., None] * one[..., None])
+    # cracks: the zero contours of a 0.3-2 m noise, a texel or two wide, broken up along their length
+    if cracks > 0:
+        c_ = noise(shape, size_m, rng, f_lo=0.4, f_hi=2.5, beta=2.6)
+        line = np.exp(-(c_ / 0.03) ** 2)                 # about 2-3 % of the area near a zero contour (ESTIMATED)
+        brk = np.clip(noise(shape, size_m, rng, f_lo=0.5, f_hi=3.0, beta=2.0) + 0.3, 0, 1)
+        cr = np.clip(line * brk * cracks * 1.6, 0, 1)
+        rgb = mix(rgb, rgb * crack_level, cr[..., None] * one[..., None])
+    # fade: the pigment bleached in broad patches (yellow lines go pale cream)
+    if fade > 0:
+        f_ = np.clip(0.5 + 0.5 * noise(shape, size_m, rng, f_lo=0.1, f_hi=0.8, beta=2.0), 0, 1) * fade
+        rgb = rgb * (1 + f_[..., None] * (np.asarray(fade_rgb) - 1))
+    return np.clip(rgb, 0.02, None).astype(np.float64)
+
+
 MACRO = {"ground": macro_ground, "road": macro_road, "wall": macro_wall, "moor_mosaic": macro_moor_mosaic,
-         "moor_face": macro_moor_face}
+         "moor_face": macro_moor_face, "paint_wear": macro_paint_wear}   # paint_wear: T-041 (worn road paint)

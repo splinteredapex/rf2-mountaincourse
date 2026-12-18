@@ -425,7 +425,28 @@ markings:
   # bus_bay_driver_text (T-042, Chris's 17 Dec drive): BUS STOP lettered across the bay, read from the driver's seat
   # (BUS beyond STOP), as the 2022 car film shows at Crosby (496.7 s). false = read from the footway, as 0.35.1-0.36.0.
   bus_bay_driver_text: true
-  paint_car2022_retire:            # data/road_markings.csv rows [from, to, marking]
+  # worn (T-041, 18 Dec; Chris, 17 Dec after 0.36.0: "Line paintings are too perfect: we need to add some general wear and
+  # discolouration to them"; docs/road-paint.md "Wear and discolouration", docs/windows-findings.md 18 Dec). The places
+  # and shapes of the paint do not change, only its look:
+  #   texture  config/materials.yaml `macro_worn` of line_white and line_yellow (grime, worn blotches, chips, cracks, the
+  #            yellow's pale fade), everywhere, in the paint's own base map;
+  #   stretch  data/paint_wear.csv: how worn the paint is by stretch, as the films show it (town and village paint worn
+  #            and dirty, the Mountain and the repainted junctions fresh), drawn as vertex colour on the paint faces with
+  #            a scatter per patch (`patch_m`) and extra wear where wheels cross a marking (`wheel_tracks_u`, as the
+  #            road's own details map). `dim` is how dark a fully worn patch goes (asphalt is about 0.45 of white paint).
+  # false = the clean paint of 0.36.0-0.37.0 (the macro and no vertex colour; needs textures.py --only line_ too).
+  worn:
+    enabled: true
+    data: data/paint_wear.csv
+    dim: 0.25                      # vertex colour of a fully worn patch (ESTIMATED). Deep, because the paint is drawn far above the
+                                   # exposure's white: only below about 0.45 does it read grey (offline render, 18 Dec)
+    scatter: 0.35                  # share of the stretch's wear that varies patch to patch (ESTIMATED)
+    patch_m: 1.5                   # size of a patch of the scatter, metres (ESTIMATED)
+    wheel_tracks_u: [0.114, 0.371, 0.629, 0.886]   # across the road 0..1, two per lane (config/materials.yaml pbr.road)
+    wheel_track_sd_u: 0.04
+    wheel_wear: 0.5                # extra wear in a wheel track, as a share of the stretch's own (ESTIMATED)
+    grime_rgb: [1.0, 0.97, 0.92]   # a worn patch also goes a little warm and dirty, not only grey (ESTIMATED)
+  paint_car2022_retire:           # data/road_markings.csv rows [from, to, marking]
     - [8150, 8300, centre_solid_broken]
     - [8300, 8620, centre_double_solid]
     - [10400, 10600, centre_double_solid]
