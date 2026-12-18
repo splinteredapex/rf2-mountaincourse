@@ -87,3 +87,26 @@ def test_a_hedge_and_the_bank_beside_it_are_separate_collision_objects(tmp_path,
     assert objs["CollSolid_001_wall"] in ("bank", "stone_wall")
     assert set((out / "collision_replaced.csv").read_text().split()[1:]) == {"Hedges_001_hedge", "Walls_001_bank",
                                                                              "Walls_001_stone_wall"}
+
+
+def test_hedge_leaf_inset_draws_the_outline_in_and_never_loses_a_hedge():
+    """0.40.0, with hedges round 3: the leaves' outline is drawn in by collision.hedge_leaf_inset_m, so a bush leaning
+    0.35 m out does not bring the collision nearer the road; a thin hedge keeps its outline as drawn."""
+    import shapely
+    import collision
+    wide = shapely.box(0, 0, 30, 1.6)                       # a hedge 1.6 m through, 30 m long
+    thin = shapely.box(0, 10, 30, 10.5)                     # 0.5 m through: an inset of 0.3 would leave nothing
+    out = collision.inset_outline(shapely.union_all([wide, thin]), 0.3)
+    parts = sorted(out.geoms, key=lambda g: g.bounds[1])
+    assert len(parts) == 2
+    assert parts[0].bounds == (0.3, 0.3, 29.7, 1.3)         # road face 0.3 m further back
+    assert parts[1].equals(thin)                            # kept as drawn
+    assert collision.inset_outline(wide, 0.0).equals(wide)  # 0 = the rule of 0.39.1
+    assert collision.DEFAULTS["hedge_leaf_inset_m"] == 0.0
+
+
+def test_hedge_leaf_inset_is_on_in_the_config():
+    import yaml
+    from pathlib import Path
+    c = yaml.safe_load((Path(__file__).resolve().parents[1] / "config/track.yaml").read_text(encoding="utf-8"))["collision"]
+    assert 0.0 < float(c["hedge_leaf_inset_m"]) <= 0.4

@@ -39,7 +39,7 @@ from scipy.spatial import cKDTree
 SOLID = ("Buildings", "Walls", "Hedges", "RaceDay", "Poles")       # Bridges stay as drawn
 DEFAULTS = {"mesh": True, "solid_reach_m": 12.0, "solid_tol_m": 0.12, "solid_segment_m": 25.0, "solid_grow_m": 0.03,
             "solid_close_m": 0.25, "solid_lid_below_m": 1.6, "pass_through": ["fence_wire"], "trunks": True,
-            "trunk_reach_m": 12.0, "trunk_height_m": 3.0, "terrain_band_m": 150.0}
+            "trunk_reach_m": 12.0, "trunk_height_m": 3.0, "terrain_band_m": 150.0, "hedge_leaf_inset_m": 0.0}
 TRUNK_MAT = "coll_tree"                 # config/surfaces.yaml: wall (hard)
 
 
@@ -131,7 +131,24 @@ def close_gaps(shape, d, closings=GAP_CLOSINGS):
     return shape, -1
 
 
-def proxy(v, faces, c, road_poly=None, notes=None):
+def inset_outline(shape, d):
+    """collision.hedge_leaf_inset_m (0.40.0): a hedge's leaf outline drawn in by d on every side, piece by piece. From
+    hedges round 3 (T-063) the bushes of an uncut hedge lean up to 0.35 m out over the verge at shoulder height, and the
+    outline pulled up from the ground would put that lean down at the verge as a soft wall 0.35 m nearer the road
+    (Chris, 18 Dec: "Hedge collisions are too strong"). A piece that would vanish, split or lose over 70 % of its area
+    (a thin hedge) keeps its outline as drawn, so no hedge loses its collision and no gap opens in one."""
+    if d <= 0 or shape.is_empty:
+        return shape
+    out = []
+    for poly in getattr(shape, "geoms", [shape]):
+        if poly.geom_type != "Polygon":
+            continue
+        q = poly.buffer(-d, join_style="mitre")
+        out.append(q if (q.geom_type == "Polygon" and not q.is_empty and q.area >= 0.3 * poly.area) else poly)
+    return shapely.union_all(out) if out else shape
+
+
+def proxy(v, faces, c, road_poly=None, notes=None, inset=0.0):
     """Triangles (corner coordinates) of the collision shape for one drawn object. notes (a dict, T-067): filled with
     `closing` (which way closed the gaps, close_gaps) and `footprint_m2` (the outline's area before the road is cut
     out), so the caller can count the outlines whose closing failed and the objects left with no collision."""
@@ -139,6 +156,7 @@ def proxy(v, faces, c, road_poly=None, notes=None):
     close = c["solid_close_m"]                                    # bridge small gaps (bars, panel joints, feet)
     shape, how = close_gaps(shape, close)
     shape = shape.simplify(c["solid_tol_m"])
+    shape = inset_outline(shape, inset)
     if notes is not None:
         notes["closing"], notes["footprint_m2"] = how, float(shape.area)
     if road_poly is not None:
@@ -237,7 +255,8 @@ def main(section="lap", config=None):
             lim_ = float(c.get("building_reach_m", 40.0)) if o["name"].startswith("Buildings_") else c["solid_reach_m"]
             if edge.min() > lim_:
                 continue                                          # out of reach: no collision at all (rf2_files.py)
-            if edge.min() < -0.3:
+            leaf_ = resp.get(o["material"], "wall") == "hedge"      # T-079: the leaves of a hedge, which give
+            if edge.min() < -0.3 - (float(c["hedge_leaf_inset_m"]) if leaf_ else 0.0):   # a bush leaning out is not an arch
                 kept["over the road"] += 1                        # footbridge, arch: stays as drawn
                 continue
             before += sum(len(f) - 2 for f in o["f"])
@@ -269,7 +288,8 @@ def main(section="lap", config=None):
             mat = by_len.most_common(1)[0][0]                     # one object, one material: the commonest here
             mats.add(mat)
             notes = {}
-            tris = proxy(np.vstack(vs), fs, c, road_poly, notes)
+            tris = proxy(np.vstack(vs), fs, c, road_poly, notes,
+                         inset=float(c["hedge_leaf_inset_m"]) if resp.get(mat, "wall") == "hedge" else 0.0)
             if notes["closing"] != 0:                             # T-067: the grow-and-shrink needed a fallback
                 fallback.append(f"{chunk} ({'outline kept as it was' if notes['closing'] < 0 else 'way ' + str(notes['closing'] + 1)})")
             if not tris:                                          # drawn, taken off the drawn collision, nothing put back

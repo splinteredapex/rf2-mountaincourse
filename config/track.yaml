@@ -400,6 +400,11 @@ collision:
   verge_far_span_m: 30
   solid_tol_m: 0.12                # outline of walls, hedges, buildings, barriers: simplified to within this
   solid_close_m: 0.25              # gaps narrower than twice this are closed (barrier bars, panel joints)
+  # hedge_leaf_inset_m (0.40.0, with hedges round 3, T-063): the soft outline of a hedge's leaves (T-079) drawn in by
+  # this on every side, so the bushes that now lean up to 0.35 m out over the verge do not bring the hedge's collision
+  # that much nearer the road, and a leaning bush is not taken for an arch over the road. ESTIMATED. 0 = the outline of
+  # the leaves as drawn (0.39.1's rule).
+  hedge_leaf_inset_m: 0.3
   solid_segment_m: 25              # longest collision wall face (it follows the ground between its ends)
   solid_lid_below_m: 1.6           # things lower than this get a top (a car can land on them); taller ones do not
 
