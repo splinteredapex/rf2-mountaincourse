@@ -320,7 +320,11 @@ performance:
     FarHedges: 800                 # field boundaries beyond the roadside (pipeline/horizon.py)
     FarBuildings: 2500             # distant houses
     FarWoods: 3000                 # distant woodland canopy
-    Horizon: 14000                 # the rest of the island; the far clip plane is 13 km
+    Horizon: 14000                 # the rest of the island; with far_view on (below) its horizon_draw_m instead
+    FarMasts: 41000                # T-052 masts on the skyline (pipeline/farmarks.py): a few dozen triangles, drawn as far as the land
+    FarRail: 5000                  # T-052 the Snaefell Mountain Railway's bed beyond 400 m of the road: a 3 m strip is 1-2 px at 5 km
+    FarCoasts: 41000               # T-052 the land across the sea, one faint strip 27-33 km from the Bungalow
+    FarPoles: 1500                 # T-052 its poles beyond the near tramway's 90 m: 0.3 m is under half a pixel past 1.5 km
     Sea: 100000
     Mist: 14000                    # hill fog on the tops (pipeline/horizon.py)
   # Per-object draw distance scatter (rf2_files.DRAW_JITTER): each object of the kind is drawn to draw_m x (1 +- share), fixed
@@ -656,6 +660,17 @@ scene_fog: {enabled: false, mode: EXP, in_m: 50, out_m: 13000, density: 0.00014,
 # Item 6: .gdb variants (build/lap/rf2/variants/<name>.gdb), the sky block above with these keys changed; the default
 # .gdb stays as is. haze_stock: Loch Drummond's HazeBaseScale (0.8) against our 1.2. Delete the key for none.
 sky_variants: {haze_v032: {HazeBaseScale: 1.2}}   # 14 Dec: the default is now 0.8 (lighting_film.haze_base); this variant is the old 1.2 for A/B
+# The view's far clip plane and how far the island is drawn (pipeline/rf2_files.far_view; T-052, 18 Dec 2026). At 13 km
+# the clip plane cut the view from the Mountain short: SEEN (2023 onboard 1078.6 s, Windy Corner) a hazy plain and a far
+# ridge right of the road and the sea's horizon; by line of sight over the 30 m height model (ESTIMATED) Douglas Bay's
+# open sea lies 18-26 km off there, South Barrule 16 km, Langness 22 km, and from Creg-ny-Baa the sea runs to its
+# horizon. The island and the sea sheet were drawn only to 13 km, so sky showed in their place. 40 km takes in the
+# whole island from anywhere on the course and puts the sea sheet's edge about where the true horizon dips (the game's
+# world is flat: from 420 m the edge 40 km off sits 0.6 degrees down, the real horizon 0.6). Depth precision is set by
+# the near plane (0.5 m), not the far one, so this should not add flicker (ESTIMATED: check the far coastline in the
+# game). Cost: the Horizon tiles beyond 14 km are drawn too, at most +55 objects and about +25k triangles in a view.
+# enabled: false = ClipPlanes 13,000 and Horizon drawn to performance.draw_m (14,000), as 0.37.0.
+far_view: {enabled: true, clip_m: 40000, horizon_draw_m: 41000}
 # Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
 # the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
 probe: {station_m: 25800, above_m: 2.0}

@@ -2,6 +2,16 @@
 
     python tools/mountain_views.py frames <frames dir>                       # cut the 2023 film frame at each viewpoint
     python tools/mountain_views.py sheet <frames dir> <before build> <after build> <out dir> [names] [--after-textures DIR]
+    python tools/mountain_views.py triple <frames dir> <before build> <after build> <out dir> [names] [--after-textures DIR]
+                                                                          # T-052: the rig's three screens, both films
+
+`triple` (T-052, 18 Dec 2026): the view as Chris sees it on the rig, the three screens side by side (render_offline.py
+--triple, the test PC's ViewParams: 142 degrees across), at the car's eye (0.9 m), before and after, under the 2023
+onboard and the 2022 road-car frame at the same station (film_survey.py frame; full-resolution frames named
+video_2023_<station>.jpg and video_car2022_<station>.jpg in <frames dir>). Each render also writes its depth grid
+(<png>.depth.json), so `landcol` can measure the far land's colour by distance:
+
+    python tools/mountain_views.py landcol <render.png> [...]   # mean sRGB, saturation, hue of the land at 3, 5, 8 km
 
 `frames` runs tools/film_survey.py frame --grab for the ten lap stations (film frames are reference only: keep them in
 work/ or outside the repo, never commit them). `sheet` renders each viewpoint from both builds with
@@ -63,8 +73,8 @@ def is_lap(build):
 
 
 def render(build, station, out_png, textures=None, extra=()):
-    cmd = [sys.executable, str(ROOT / "tools/render_offline.py"), str(build), f"{station:.1f}", str(out_png),
-           "--res", "1600x900", "--lens", "13", "--height", "2.2", "--ahead", "60", *extra]
+    base = () if "--triple" in extra else ("--res", "1600x900", "--lens", "13", "--height", "2.2", "--ahead", "60")
+    cmd = [sys.executable, str(ROOT / "tools/render_offline.py"), str(build), f"{station:.1f}", str(out_png), *base, *extra]
     if textures:
         cmd += ["--textures", str(textures)]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
@@ -99,10 +109,73 @@ def cmd_sheet(frames, before, after, out_dir, names, after_textures=None, before
         print("sheet", out_dir / f"{name}.jpg", "|", what, flush=True)
 
 
+TRIPLE_ARGS = ("--triple", "--res", "1280x720", "--height", "0.9", "--ahead", "60", "--depth-grid", "8")
+BANDS = ((2500, 3500), (4500, 5500), (7000, 9000))
+
+
+def land_colour(png, bands=BANDS, kinds=("Horizon", "Terrain")):
+    """[(band, n, mean sRGB, mean saturation, hue of the mean)] of the land a render shows at each distance band, from its
+    depth grid (render_offline.py --depth-grid)."""
+    import colorsys
+    import json
+    from PIL import Image
+    im = np.asarray(Image.open(png).convert("RGB"), float)
+    g = json.load(open(str(png)[:-4] + ".depth.json"))
+    k, D, K = g["k"], np.array(g["dist"], float), np.array(g["kind"])
+    out = []
+    for a, b in bands:
+        yy, xx = np.where((D >= a) & (D < b) & np.isin(K, kinds))
+        if len(yy) < 5:
+            out.append(((a, b), 0, None, None, None))
+            continue
+        px = im[np.minimum(yy * k + k // 2, im.shape[0] - 1), np.minimum(xx * k + k // 2, im.shape[1] - 1)]
+        c = px.mean(0)
+        sat = float(np.mean([colorsys.rgb_to_hsv(*(q / 255))[1] for q in px]))
+        out.append(((a, b), len(yy), tuple(int(round(v)) for v in c), round(sat, 2),
+                    int(round(colorsys.rgb_to_hsv(*(c / 255))[0] * 360))))
+    return out
+
+
+def cmd_triple(frames, before, after, out_dir, names, after_textures=None, before_textures=None, lap_ref=None):
+    from PIL import Image, ImageDraw
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lap_ref = Path(lap_ref or before)
+    W = 1920
+    for name in names:
+        st, what = VIEWS[name]
+        films = [Path(frames) / f"{f}_{st:05d}.jpg" for f in ("video_2023", "video_car2022")]
+        panes = []
+        row = Image.new("RGB", (W, W // 2 * 9 // 16), (20, 20, 20))
+        for k_, f in enumerate(films):
+            if f.exists():
+                row.paste(Image.open(f).convert("RGB").resize((W // 2, W // 2 * 9 // 16)), (k_ * W // 2, 0))
+        panes.append((f"films at {st} m: 2023 onboard (left), 2022 road car (right); reference only, not for release", row))
+        for tag, b, tx in (("before", before, before_textures), ("after", after, after_textures)):
+            png = out_dir / f"{name}_{tag}.png"
+            s_ = st if is_lap(b) else map_offset(lap_ref, st)
+            if not png.exists():
+                render(b, s_, png, tx, TRIPLE_ARGS)
+            im = Image.open(png).convert("RGB")
+            lc = "; ".join(f"{a / 1000:.0f}-{b_ / 1000:.0f} km {c} sat {sa}" for (a, b_), n, c, sa, h in land_colour(png) if c)
+            panes.append((f"{tag}: {Path(b).name} at {s_:.0f} m, three screens (142 deg), eye 0.9 m, offline render, no game "
+                          f"haze | land {lc}", im.resize((W, W * im.height // im.width))))
+        H = sum(p_.height + 28 for _, p_ in panes)
+        sh = Image.new("RGB", (W, H), (20, 20, 20))
+        dr = ImageDraw.Draw(sh)
+        y = 0
+        for cap, im in panes:
+            dr.text((10, y + 8), f"{name}: {cap}", fill=(240, 240, 240))
+            sh.paste(im, (0, y + 28))
+            y += im.height + 28
+        sh.save(out_dir / f"{name}.jpg", quality=88)
+        print("sheet", out_dir / f"{name}.jpg", "|", what, flush=True)
+
+
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["frames", "sheet"])
+    ap.add_argument("cmd", choices=["frames", "sheet", "triple", "landcol"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--after-textures", default=None)
     ap.add_argument("--before-textures", default=None)
@@ -112,6 +185,14 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.cmd == "frames":
         cmd_frames(a.args[0])
+    elif a.cmd == "landcol":
+        for p_ in a.args:
+            print(Path(p_).name, " | ".join(f"{b[0] / 1000:.1f}-{b[1] / 1000:.1f} km n={n}: {c} sat {sa} hue {h}"
+                                            for b, n, c, sa, h in land_colour(p_)))
+    elif a.cmd == "triple":
+        frames, before, after, out = a.args[:4]
+        names = a.args[4].split(",") if len(a.args) > 4 else list(VIEWS)
+        cmd_triple(frames, before, after, out, names, a.after_textures, a.before_textures, a.lap_ref)
     else:
         frames, before, after, out = a.args[:4]
         names = a.args[4].split(",") if len(a.args) > 4 else list(VIEWS)

@@ -52,7 +52,7 @@ View=mainview
   Color=(0, 0, 0)
   Size=(1.00, 1.00) Center=(0.5, 0.5)
   FOV=(77.75, 31.25)
-  ClipPlanes=(0.50, 13000.00)
+  ClipPlanes=(0.50, {far_clip:.2f})
   View=rearview
   {{
     Clear=False
@@ -368,6 +368,18 @@ def jitter_factor(name: str, share: float) -> float:
     return 1.0 + float(share) * (2.0 * (zlib.crc32(name.encode()) / 0xFFFFFFFF) - 1.0)
 
 
+def far_view(track: dict) -> tuple[float, float | None]:
+    """config/track.yaml far_view -> (the view's far clip plane in m, the Horizon draw distance or None to keep
+    performance.draw_m's). T-052 (18 Dec 2026): at 13 km the clip plane cut off the south of the island and the sea
+    beyond it from the Mountain (Windy Corner: South Barrule 16 km, Langness 22 km, Douglas Bay's open sea 18-26 km;
+    Creg-ny-Baa: the sea's horizon). Off = 13 km, as 0.37.0."""
+    fv = track.get("far_view") or {}
+    if not fv.get("enabled", False):
+        return 13000.0, None
+    clip = float(fv.get("clip_m", 40000.0))
+    return clip, float(fv.get("horizon_draw_m", clip + 1000.0))
+
+
 def draw_limit(r, draw_m: dict, default_m: float, draw_m_material: dict | None = None) -> float:
     """Draw distance of one object: performance.draw_m_material[kind][material] where set (item 2a-2: detail parts such
     as bark, doors and windows go before the rest of their kind), else performance.draw_m[kind]; times the object's
@@ -381,7 +393,7 @@ def draw_limit(r, draw_m: dict, default_m: float, draw_m_material: dict | None =
 
 
 def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0,
-                draw_m_material: dict | None = None, lod_stats: dict | None = None):
+                draw_m_material: dict | None = None, lod_stats: dict | None = None, far_clip_m: float = 13000.0):
     """What the game has to draw from each point of the lap with these draw distances, for a view
     180 degrees wide (three screens): triangles and objects (one draw call each, more with shadows)
     whose nearest part is in range and not behind the car. Worst point of each 5 km, by kind, at
@@ -420,7 +432,7 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
             continue
         kd = r["name"].split("_")[0]
         ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # always drawn, collidable or not
-        lim = 13000.0 if ground else draw_limit(r, draw_m, default_m, draw_m_material)
+        lim = far_clip_m if ground else draw_limit(r, draw_m, default_m, draw_m_material)
         if ground and kd != "Terrain":
             lim = 4000.0                                  # beyond this the road and verges are hidden by the land
 
@@ -639,9 +651,12 @@ def main(section="lap", config=None):
     if fog.get("enabled") and not lighting:
         lighting = fog_line(fog.get("density", 0.00014))
 
+    far_clip, horizon_m = far_view(track)
+
     def header(lighting_):
         return SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting_,
-                                 cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]))
+                                 cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]),
+                                 far_clip=far_clip)
     lines = [header(lighting)]
     perf = track.get("performance") or {}
     # Frame-rate steps for the TT rig (config/perf_profiles.yaml), applied on top when PERF_STEP=N is set, so a cut can
@@ -656,6 +671,8 @@ def main(section="lap", config=None):
                 perf.setdefault(key, {}).update(val)
             print(f"performance step: {st_.get('name')}")
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
+    if horizon_m:                                   # track.yaml far_view: the island drawn out to the far clip plane
+        draw_m["Horizon"] = horizon_m
     draw_m_material = perf.get("draw_m_material") or {}     # item 2a-2: per kind and material; delete the key to switch off
     DRAW_JITTER.clear()
     DRAW_JITTER.update({k: float(v) for k, v in (perf.get("draw_jitter") or {}).items() if v})
@@ -762,7 +779,7 @@ def main(section="lap", config=None):
     problems += lint_lod(scn_text, rows)
     lst_ = {}
     for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget, draw_m_material=draw_m_material,
-                                               lod_stats=lst_).items():
+                                               lod_stats=lst_, far_clip_m=far_clip).items():
         print(f"draw budget, {lv:6s} detail: worst point {s_w:6d} m, {t_w:9,} triangles, {o_w:5,} objects in a 180 degree view"
               + ("" if ok else "   OVER BUDGET"))
     print(f"LOD: {lst_.get('instances', 0)} instances with 2 levels; worst view ({lst_.get('station', 0)} m) LOD0 "
