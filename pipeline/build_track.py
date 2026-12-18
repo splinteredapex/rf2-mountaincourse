@@ -2028,7 +2028,8 @@ def build(section_name: str, config=None, profile_only=False):
         kb = {"enabled": True, "rise_m": 0.3, "ahead_m": 0.05, **(cfg["scenery"].get("keep_barriers_clear") or {})}
         if kb["enabled"]:
             from scenery import clear_barrier_faces
-            bcl = clear_barrier_faces(lay, surface, half, st, (e0, n0, z0), out, kb["rise_m"], kb["ahead_m"])
+            bcl = clear_barrier_faces(lay, surface, half, st, (e0, n0, z0), out, kb["rise_m"], kb["ahead_m"],
+                                      kb.get("solid", "setback"))
             print(f"barriers kept clear of plants: faces removed {bcl or 'none'} (build/{section_name}/barrier_cleared.csv)")
         # road islands kept clear of race-day kit (road.islands `clear_kinds`, e.g. [RaceDay, Crowds]; 0.20.0, Governor's
         # Bridge: the corner boards ran over the pillar's island, where the 2023 film has them stop at a stone block)
@@ -2048,7 +2049,8 @@ def build(section_name: str, config=None, profile_only=False):
             (out / "lod1").mkdir(exist_ok=True)
             clear_carriageway(lod1, surface, half, st, (e0, n0, z0), out / "lod1", kc["margin_m"], kc["height_m"])
             if kb["enabled"]:
-                clear_barrier_faces(lod1, surface, half, st, (e0, n0, z0), out / "lod1", kb["rise_m"], kb["ahead_m"])
+                clear_barrier_faces(lod1, surface, half, st, (e0, n0, z0), out / "lod1", kb["rise_m"], kb["ahead_m"],
+                                      kb.get("solid", "setback"))
         scn.stats["lod1"] = {"objects": len(lod1.parts), "triangles": int(sum(m.tris for m in lod1.parts.values())),
                              "orphans_dropped": int(getattr(lay, "lod1_orphans", 0)), "kinds": sorted(_Layer.lod_kinds),
                              "lod1_requests_with_lod_off": int(lay.lod1_dropped)}

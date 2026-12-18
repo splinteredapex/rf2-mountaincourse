@@ -37,7 +37,9 @@ def test_off_draws_the_old_face():
 
 def test_v2_face_has_no_black_hollows():
     """v2: the darkest texels stay a saturated green, not near black; the normal-map domes are lower."""
-    args = texbudget.load()["details"]["hedge"]["args"]
+    # the v2 item's own args; hedge_face_v3's `masses` (T-014) is a post-process in texgen.hedge_mass, tested in
+    # tests/test_hedges_v2.py
+    args = {k: v for k, v in texbudget.load()["details"]["hedge"]["args"].items() if k != "masses"}
     old, new = _face(), _face(**args)
     lum = np.array([0.2126, 0.7152, 0.0722])
 

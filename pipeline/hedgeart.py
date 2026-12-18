@@ -580,6 +580,37 @@ def tuft(m0, m1, P, rng, look, x, y, z, h, r, tint, toward, lean=0.0, cards=2, f
     return area0, area1
 
 
+
+def mass_light(d, shape, size_m, seed=1914, light=0.30, deep=0.35, mass_m=(0.35, 1.4), height_m=0.05, lift=None):
+    """Hedges v2 (T-014, 18 Dec 2026; config/materials.yaml texture_budget `hedge_face_v3`): the hedge face as leaf
+    masses lit from above, not one flat plateau of lit leaves. leafart.hedge_mass stamps every bough's lit leaves last,
+    so what shows is nearly all of one level: grain sRGB p10/p50/p90 62/102/109 at the film's mean (most of the face one
+    value, 2.5 % of it dark). SEEN (2023 onboard, sunlit unclipped hedges, 5,150 m R 128.5 s and 3,150 m R 90.6 s):
+    54/93/124 and 33/87/152, lit tops of masses 0.3-1.5 m over shaded undersides and dark gaps. Here a smooth field
+    (masses mass_m across) is read as heights lit from above: its upper slopes brightened and lower slopes darkened by up
+    to `light` (the brightening capped at `lift`, so lit tops do not turn to yellow patches: first try, 5,150 m R), its low ground (deep inside the hedge) darkened by up to `deep`; the heights go into the normal map
+    (height_m). A post-process on the drawn leaves: same leaves, same size of map. d: hedge_mass's dict. ESTIMATED:
+    every level. Own random numbers (seed), so the leaves drawn are unchanged."""
+    import texgen
+    rng = np.random.default_rng(int(seed))
+    n_ = texgen.noise(shape, size_m, rng, f_lo=1.0 / float(mass_m[1]), f_hi=1.0 / float(mass_m[0]), beta=1.6)
+    n_ = n_ + 0.35 * texgen.noise(shape, size_m, rng, f_lo=1.0 / (0.6 * float(mass_m[0])), f_hi=3.0 / float(mass_m[0]), beta=1.2)
+    n_ = (n_ - n_.mean()) / max(float(n_.std()), 1e-9)
+    # light from above: the field's slope up the map (row 0 is the top of the face)
+    g_ = (np.roll(n_, 1, 0) - np.roll(n_, -1, 0)) * 0.5
+    g_ = g_ / max(float(g_.std()), 1e-9)
+    t_ = np.tanh(0.8 * g_)
+    up_ = float(light) if lift is None else float(lift)
+    lit = 1.0 + np.where(t_ > 0, up_, float(light)) * t_
+    low = 1.0 - float(deep) * np.clip((-n_ - 0.3) / 1.3, 0.0, 1.0) ** 1.2
+    k_ = lit * low
+    rgb = np.asarray(d["rgb"], float) * k_[..., None]
+    out = dict(d)
+    out["rgb"] = texgen.norm_rgb(rgb)
+    if "height" in d and height_m:
+        out["height"] = np.asarray(d["height"], float) + float(height_m) * np.clip(n_, -2.5, 2.5) / 2.5
+    return out
+
 if __name__ == "__main__":
     # Preview / standalone write: python pipeline/hedgeart.py <out dir> [--png]
     #   writes veg_hedge.dds and a materials.json holding only its entry (for tools/render_offline.py --textures),

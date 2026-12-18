@@ -737,7 +737,12 @@ def leaf_mass(shape, size_m, rng, **kw):
 def hedge_mass(shape, size_m, rng, **kw):
     """Hedge face as a loose leafy mass: boughs 0.2-0.6 m with dark gaps and lit tips (pipeline/leafart.py; 13 Dec)."""
     import leafart
-    return leafart.hedge_mass(shape, size_m, rng, **kw)
+    masses = kw.pop("masses", None)        # hedges v2 (T-014): masses lit from above (hedgeart.mass_light); None = as 0.37.0
+    d = leafart.hedge_mass(shape, size_m, rng, **kw)
+    if masses:
+        import hedgeart
+        d = hedgeart.mass_light(d, shape, size_m, **masses)
+    return d
 
 
 DETAIL = {f.__name__: f for f in (leaf_mass, hedge_mass, bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, moor_face, moor_tussock, earth_face, leaf_litter, soil_gravel,
