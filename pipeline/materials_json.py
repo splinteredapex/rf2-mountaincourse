@@ -199,6 +199,24 @@ def grain_maps(put, dname, rgb_d, rough_d, height, target, P):
     return alb
 
 
+def grain_mottle(shape, M, period=512.0, width_m=7.0):
+    """T-040 (Chris, 17 Dec: the tarmac grain "a little repetitive on the eyes, especially with HDR off"): a soft,
+    non-repeating brightness mottle laid over the 2 m grain through the road overlay (UV_A: 512 m along), so no two
+    2 m grain tiles on a stretch look the same. M = pbr.road.grain_mottle {strength: std as a share of the level,
+    wavelength_m: [shortest, longest]}; None or strength 0 = ones (the overlay of 0.36.0). One fixed seed for every
+    road material, so the mottle runs on unbroken where one road material meets the next. Mean 1 (tone unchanged).
+    ESTIMATED: strength and wavelengths, chosen against offline renders, not measured on the real road."""
+    M = M or {}
+    k = float(M.get("strength", 0.0))
+    if k <= 0:
+        return np.ones(shape)
+    lo_m, hi_m = M.get("wavelength_m", [0.7, 8.0])
+    n = texgen.noise(shape, (width_m, period), np.random.default_rng(4040), f_lo=1.0 / float(hi_m),
+                     f_hi=1.0 / float(lo_m), beta=1.0)
+    m = np.clip(1.0 + k * n, 1.0 - 3 * k, 1.0 + 3 * k)
+    return m / m.mean()
+
+
 def write_road(name, put, tex_dir, spec, grain, macro, rough_m, target, P, period, shared, albedo_of=None):
     """Maps and JSON for one road material. grain = (rgb_d, rough_d, normal, tile, src, height).
     albedo_of: the material whose albedo this one shares (same colour and grain; config `maps_of`): its
@@ -210,6 +228,7 @@ def write_road(name, put, tex_dir, spec, grain, macro, rough_m, target, P, perio
     # overlay: the 512 m macro (wear, repairs, joints) as colour around mid-grey, roughness change in alpha
     ov = _resize(macro, (2048, 64)) if macro.shape[0] >= 2048 else macro
     ov = 0.5 * ov / ov.reshape(-1, 3).mean(0)
+    ov = ov * grain_mottle(ov.shape[:2], P.get("grain_mottle"), period)[..., None]
     rm = _resize(rough_m, ov.shape[:2]) if rough_m.shape != ov.shape[:2] else rough_m
     ova = np.clip(0.5 + float(P.get("overlay_rough", 0.5)) * (rm - rm.mean()), 0, 1)
     put(f"smc_{name}_Ova.dds", np.clip(np.dstack([ov, ova]), 0, 1))

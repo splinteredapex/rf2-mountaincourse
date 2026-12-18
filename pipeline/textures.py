@@ -1,7 +1,14 @@
 """Texture set for rFactor 2: DDS maps per material and materials.json for the GMT export.
 
-    python pipeline/textures.py lap [--photo] [--only tarmac,verge] [--preview] [--no-cc0]
+    python pipeline/textures.py lap [--config course.yaml] [--photo] [--only tarmac,verge] [--preview] [--no-cc0]
         -> build/lap/textures/*.dds, build/lap/textures/materials.json, build/lap/textures/textures_preview.png
+    --config: the course config build_track.py used for the section (default config/course.yaml): the textures go
+        into <its workdir>/build/<section>/textures, beside that section's OBJs, never into another build.
+    --only a,b: only the DDS files whose name contains one of these parts are written, and only the materials that can
+        write such a file (their name, maps_of or detail in the file name) are made; every other material keeps its
+        entry in the existing materials.json and its IBL JSON (T-031 hazard, 18 Dec: `--only` still made every
+        material, a near-full texture build). Files a material writes under other names (shared atlases such as
+        s_leaf) need the material's own name in --only.
     python pipeline/textures.py fetch [--only tarmac,...]
         -> private/photo_textures/<detail>/ (CC0 photos from Poly Haven / ambientCG; run on the PC)
 
@@ -38,6 +45,7 @@ import wear  # noqa: E402
 import materials_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
+COURSE_CFG = [ROOT / "config/course.yaml"]   # the course config of the section being textured (--config; build())
 PHOTO = ROOT / "private/photo_textures"
 PHOTO_DIRS = [PHOTO, ROOT / "work/look/photo_textures"]   # the fetch target, then sets fetched by a worktree (work/ is shared)
 SHADERS = {"two_stage": "L2BUMPSPECMAPT0XT1", "bump": "L2BUMPSPECMAPT0", "plain": "L2DIFFUSET0", "atlas": "L2DIFFUSET0"}
@@ -836,7 +844,7 @@ def dapple_texture(put, open_share=None, seed=31):
     so about open_share squared of the sun reaches the road through the middle of a crown, more at its rim).
     ESTIMATED, against the 2023 onboard at 28,800 m and 12,300 m (sun flecks a stride or two across)."""
     import yaml as _y
-    c = ((_y.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8")).get("scenery") or {})
+    c = ((_y.safe_load(COURSE_CFG[0].read_text(encoding="utf-8")).get("scenery") or {})
          .get("near_trees") or {}).get("dapple") or {}
     open_share = float(c.get("open_share", 0.42) if open_share is None else open_share)
     tile = float(c.get("tile_m", 9.0))
@@ -1583,7 +1591,35 @@ def vertex_colour_ignored(cfg=None):
     return {k for k, v in scenery_pbr_selection(PB).items() if not scenery_vertex_colour_on(k, mats.get(k), v, PS)}
 
 
-def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
+# file names a material can write, as patterns with X = its name, maps_of or detail (for --only)
+_FILE_FORMS = ("X.dds", "b_X.dds", "s_X.dds", "c_X.dds", "d_X.dds", "n_X.dds", "smc_X_Albr.dds", "smc_X_Alb.dds",
+               "smc_X_Alba.dds", "smc_X_Ova.dds", "smc_X_Aos.dds", "smc_X_Mr.dds", "smc_X_Nm.dds")
+_ROAD_SHARED = ("smc_road_Rdt.dds", "smc_road_Gr.dds", "smc_road_Bwm.dds", "smc_road_Mdm.dds")
+
+
+def only_wants(name, spec, only):
+    """--only: can material `name` write a DDS whose name contains one of the parts in `only`?"""
+    if not only:
+        return True
+    keys = {name} | {k for k in ((spec or {}).get("maps_of"), (spec or {}).get("detail")) if k}
+    files = [f.replace("X", k) for k in keys for f in _FILE_FORMS]
+    if (spec or {}).get("uv") == "road":
+        files += list(_ROAD_SHARED)
+    return any(o in f for o in only for f in files)
+
+
+def section_dir(section, config=None):
+    """build folder of `section` under the course config's workdir (as pipeline/build_track.py writes it)."""
+    from project import read
+    _cfg, _root, work = read(config)
+    return work / "build" / section
+
+
+def build(section="lap", use_photo=False, only=None, preview=False, cc0=True, config=None):
+    """config: the course config the section was built with (None = config/course.yaml)."""
+    COURSE_CFG[0] = (Path(config) if config else ROOT / "config/course.yaml")
+    if not COURSE_CFG[0].is_absolute():
+        COURSE_CFG[0] = (Path.cwd() / COURSE_CFG[0]) if (Path.cwd() / COURSE_CFG[0]).exists() else ROOT / COURSE_CFG[0]
     import texbudget
     cfg = texbudget.load()      # config/materials.yaml with the texture_budget items applied (docs/texture-budget-plan.md)
     print(f"texture budget items on: {', '.join(texbudget.active()) or 'none'}")
@@ -1592,12 +1628,19 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     BC_FIT4 = bool(S.get("bc_multiple_of_4", True))
     global BC_POW2
     BC_POW2 = bool(S.get("bc_pow2", True))
-    out_dir = ROOT / "build" / section
-    tex = out_dir / "textures"
-    tex.mkdir(parents=True, exist_ok=True)
+    out_dir = section_dir(section, COURSE_CFG[0])
     names = read_materials(out_dir)
     if not names:
-        sys.exit(f"no .mtl files in {out_dir}: run build_track.py {section} first")
+        sys.exit(f"no .mtl files in {out_dir}: run build_track.py {section}"
+                 f"{' --config ' + str(config) if config else ''} first")
+    tex = out_dir / "textures"
+    tex.mkdir(parents=True, exist_ok=True)
+    # --only: materials that cannot write a named file keep their old entry (materials.json) and IBL JSON, unmade
+    old_entries = {}
+    if only and (tex / "materials.json").exists():
+        old_entries = json.loads((tex / "materials.json").read_text()).get("materials", {})
+    skipped = []
+    print(f"textures for {section} -> {tex}" + (f" (only files with: {', '.join(only)})" if only else ""))
     tints = ground_tints()
     gain = float(S.get("albedo_gain", 1.0))
     dmean = float(S["detail_mean"])
@@ -1613,7 +1656,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     leafart.FORM_V2[0] = bool(S.get("tree_form_v2", True))   # crowns from a branch skeleton, clusters with windows
     leafart.FORM_V3[0] = bool(S.get("tree_form_v3", False))  # T-015: rounder crowns, the woodland-edge second drawing
     import yaml as _y
-    cf_ = ((_y.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8")) or {}).get("scenery") or {}).get("conifer_form") or {}
+    cf_ = ((_y.safe_load(COURSE_CFG[0].read_text(encoding="utf-8")) or {}).get("scenery") or {}).get("conifer_form") or {}
     leafart.CONIFER_V2[0] = bool(cf_.get("enabled", False))   # T-057: broader, lighter cones (scenery.conifer_form)
     leafart.CONIFER.update({k: float(cf_[k]) for k in ("dense_half_w", "pal_lift") if k in cf_})
     fx_ = S.get("tree_form_v2_fix")
@@ -1741,6 +1784,10 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     t0 = time.time()
     for name in names:
         spec = wear.look_spec(name, cfg["materials"].get(name))   # config/materials.yaml barrier_look (air fences, boards)
+        if only and name in old_entries and not only_wants(name, spec, only):
+            entries[name] = old_entries[name]
+            skipped.append(name)
+            continue
         if name in ("veg_crowns", "veg_clusters", "veg_shrubs"):
             if "veg_crowns" not in entries:
                 atl = {}
@@ -2036,7 +2083,14 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
           "keep this build out of public releases: tools/release_check.py)")
     # every JSON is rebuilt whatever --only says (only the DDS writes are filtered), so with `--only smc_` the files of
     # materials taken off IBL (pbr.scenery.only / legacy, the bisect) are removed too
-    materials_json.write_all(out_dir, pbr_docs, prune=not only or any(o.startswith("smc") for o in only))
+    # (never when --only left materials unmade: their JSONs stay as they were)
+    materials_json.write_all(out_dir, pbr_docs,
+                             prune=not skipped and (not only or any(o.startswith("smc") for o in only)))
+    if only:
+        print(f"--only: {len(sizes)} DDS files written ({', '.join(sorted(sizes)) or 'none'}); "
+              f"{len(skipped)} materials kept from the existing materials.json")
+        if not sizes:
+            print("WARNING: --only matched no file: check the names (a material, maps_of or detail name part)")
     total = sum(p.stat().st_size for p in tex.glob("*.dds"))
     print(f"textures: {len(list(tex.glob('*.dds')))} DDS files, {total / 2**20:.1f} MB on disk and in video "
           f"memory (DXT1/DXT5 + mips), {len(entries)} materials, {time.time() - t0:.0f} s -> {tex}")
@@ -2175,7 +2229,7 @@ def fetch(only=None, res="2k", dest=None):
     print(f"photos in {PHOTO} (private/, not committed; CC0, credited in docs/textures.md)")
 
 
-if __name__ == "__main__":
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("what", help="section to texture (lap, pilot, ...) or 'fetch'")
     ap.add_argument("--photo", action="store_true", help="use fetched photos where present")
@@ -2183,9 +2237,14 @@ if __name__ == "__main__":
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--no-cc0", action="store_true", help="ignore config `cc0` (scanned sets): generator / photo grain as before")
     ap.add_argument("--dest", default=None, help="fetch: folder to fetch into (default private/photo_textures)")
-    a = ap.parse_args()
-    only = a.only.split(",") if a.only else None
+    ap.add_argument("--config", default=None, help="course config the section was built with (default config/course.yaml): "
+                                                   "textures go to <its workdir>/build/<section>/textures")
+    a = ap.parse_args(argv)
+    only = [o for o in a.only.split(",") if o] if a.only else None
     if a.what == "fetch":
-        fetch(only, dest=a.dest)
-    else:
-        build(a.what, a.photo, only, a.preview, cc0=not a.no_cc0)
+        return fetch(only, dest=a.dest)
+    return build(a.what, a.photo, only, a.preview, cc0=not a.no_cc0, config=a.config)
+
+
+if __name__ == "__main__":
+    main()
