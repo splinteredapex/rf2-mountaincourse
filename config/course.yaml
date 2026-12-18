@@ -463,7 +463,15 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   # green tents on the hillsides (render 14,060, the fields above the Laurel Bank exit). height_k: the canopy data's 80th
   # percentile counts the hedge's own trees. SEEN 2022 road-car 856.97 s: thin dark hedge lines between those fields.
   # ESTIMATED: every number. Same material and objects; fewer cut-out pixels. enabled: false = blocks, as 0.35.
-  hedge_lines: {enabled: true, within_m: 700, width_m: 1.6, height_k: 0.85, solid_k: 0.6, crown_k: 0.25, side_shade: 0.7}
+  # ---- T-007 min_run_m (18 Dec, review-v0.36.0 finding 4 / plan item 7; pipeline/horizon.py short_line_runs) ----
+  # A group of hedge-line cells shorter than min_run_m end to end is a lone bush, tree or data fragment in a field, not a
+  # boundary: it is not drawn (it stood as a short capped hedge wall, from the road a flat-topped green box: the fields
+  # above the Laurel Bank exit, render 14,060 against the 2023 onboard 293.1 s and 2022 car film 856.97 s, open grass
+  # between long thin hedges; also in Chris's stills at 14,184 and 15,841). SEEN: the boxes and the open fields;
+  # ESTIMATED: 40 m. Count in horizon_info (far_hedge_line_cells_short_dropped). 0 = every group drawn, as 0.38.
+  # ---- end T-007 ----
+  hedge_lines: {enabled: true, within_m: 700, width_m: 1.6, height_k: 0.85, solid_k: 0.6, crown_k: 0.25, side_shade: 0.7,
+                min_run_m: 40}
   far_hedges_from_m: 30         # 0.18.0: no hedge shell nearer the centre line than this (a solid slab beside the road nearer in); 0 = as 0.17.0 (12 m)
   # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
   soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
@@ -2158,6 +2166,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
          rail: {look: trim_black, h_m: 0.95, post_every_m: 1.6, top_run_m: 3.0}}
   film_edge_taper: {enabled: true, length_m: 6.0, min_share: 0.2, row_ramps: true, wall_top_rail: true,
                     opening_square: [stone_wall]}
+  # ---- T-007 wall_end_under_hedge (18 Dec, review-v0.36.0 finding 4 / plan item 8; pipeline/scenery.py wall_end_taper) ----
+  # A stone wall run that starts right after, or ends right before, a hedge or hedge bank on the same side (the next
+  # 10 m cell) starts at start_share of its height and rises to full height over ramp_m; a hedge drawn on the wall's top
+  # comes down with it. Before, the wall began as a square stone block a metre in front of the hedge's end (Greeba
+  # 9,856 L, where the 2023 onboard at 203.8-204.3 s shows the wall low under the hedge). SEEN: the place; ESTIMATED:
+  # both numbers. Lap-wide count in build_info (wall_end_under_hedge_ends). enabled: false = square wall ends, as 0.38.
+  wall_end_under_hedge: {enabled: true, walls: [stone_wall], hedges: [hedge, hedge_bank], start_share: 0.4, ramp_m: 6.0}
+  # ---- end T-007 ----
   # A bank note's height is the bank and its hedge together where the note names a hedge bank and does not put the hedge
   # on top (15 Dec, review-v0.29.0 finding 4): "grass and hedge bank ~1 m" (1,800-1,840 R; SEEN 2023 onboard 48.1 s, a
   # clipped hedge mound about 1-1.3 m over the pavement, built 2.4-2.6 m: a 1 m bank under a 1.3 m hedge) and
