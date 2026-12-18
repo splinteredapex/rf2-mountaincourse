@@ -1625,6 +1625,17 @@ def build(section_name: str, config=None, profile_only=False):
         # `scrub` (rough grass) stays where it was. The 5 m beside the road becomes `moor_verge`, the same turf
         # greener and without heather.
         out_ = np.where(high & moorish, "scrub", mats)
+        import hedges_r2
+        lv_ = hedges_r2.part(cfg["scenery"], "lowland_verge")
+        if lv_ is not None and beyond_of is not None:
+            # hedges round 2 (T-058, scenery.hedges_r2.lowland_verge): below the moor line the land cover's scrub (ESA
+            # shrub, mapped heath) reached the road edge and drew the verge in the moor's ochre mosaic (render 18,470 m,
+            # both sides; the 2023 and 2022 films show green mown grass there). The faces within within_m of the road
+            # edge are the grass verge, as the Mountain's verge already is (moor_verge). Look and drive (rough grass ->
+            # grass) of that strip only. false = as round 1.
+            low_ = cen[:, 2] + z0 <= moor
+            near_v = np.minimum(np.abs(ba), np.abs(bb)) < float(lv_["within_m"])
+            out_ = np.where((out_ == "scrub") & low_ & near_v, "grass_verge", out_)
         if cfg["scenery"].get("moor_look", True):
             hi_all = cen[:, 2] + z0 > moor
             fld = hi_all & np.isin(mats, ("field", "grass_verge"))

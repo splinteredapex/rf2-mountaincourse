@@ -269,16 +269,20 @@ def place(sc, lay, surface, P):
     # enabled: false = as 0.33.0.
     wv2 = cfg.get("walls_v2") or {}
     ivy_rows = sc._ivy_wall_rows() if wv2.get("enabled", False) and hasattr(sc, "_ivy_wall_rows") else []
+    # hedges round 2 (T-058, scenery.hedges_r2.near_groups): plants in groups of one kind, shaded, blossom high up
+    import hedges_r2
+    ng = hedges_r2.part(sc.c, "near_groups")
     rows = []                       # build/<section>/near_tufts.csv: every tuft (where, what, on which edge)
     cur = ["", -1]
 
-    def emit(look, x, y, z, h, r, toward, lean, part, cards=2, hang=False, tint=None, limit=None):
+    def emit(look, x, y, z, h, r, toward, lean, part, cards=2, hang=False, tint=None, limit=None, foot=0.8):
         m0 = lay.mesh(KIND, MAT, x, y)
         m0.mark_near = True
         tall = (h > 0.6) or part == "top"
         m1 = lay.mesh(KIND, MAT, x, y, lod=1) if (rng.random() < lod1_share * (1.6 if tall else 0.5)) else None
         t_ = tint if tint is not None else tuple(float(v) * c_ for v, c_ in zip(rng.uniform([0.86, 0.88, 0.84], [1.04, 1.04, 1.0]), TINT))
-        a0, a1 = hedgeart.tuft(m0, m1, P, rng, look, x, y, z, h, r, t_, toward, lean=lean, cards=cards, hang=hang, limit=limit)
+        a0, a1 = hedgeart.tuft(m0, m1, P, rng, look, x, y, z, h, r, t_, toward, lean=lean, cards=cards, hang=hang, limit=limit,
+                               foot=foot)
         lp = P(x, y, z)
         rows.append((round(float(lp[0]), 2), round(float(lp[1]), 2), round(float(lp[2]), 2), look, part, round(float(h), 2), cur[0], cur[1], int(m1 is not None)))
         st["tufts"] += 1
@@ -408,7 +412,40 @@ def place(sc, lay, surface, P):
             hidden = ek == "bank" and under_hedge is not None and bool(under_hedge[k])
             if hidden:
                 fr *= 0.5
-            if rng.random() < fr:
+            grp = ng is not None and not (R.v2 and R.clipped)
+            if grp and rng.random() < fr * float(ng["keep"]) / hedges_r2.group_mean(ng):
+                # a group of one plant (hedges_r2.near_groups): n plants within spread_m along the edge, at about one
+                # height on the face, smaller, darker, darker still at the foot; blossom only on the upper face
+                n_g = hedges_r2.group_n(rng, ng)
+                look_g = R.sprig(rng) if ek == "hedge" else R.face_look(rng)
+                fz_g = float(rng.uniform(0.3, 0.95)) if ek == "hedge" else float(rng.uniform(0.05, 0.4 if hidden else 0.8) ** 1.3)
+                shade_g = float(ng["shade"]) * float(rng.uniform(0.94, 1.06))
+                for _j in range(n_g):
+                    qk = q[k] + tg[k] * float(rng.uniform(-1.0, 1.0)) * float(ng["spread_m"])
+                    fz = float(np.clip(fz_g + rng.uniform(-0.08, 0.08), 0.05, 0.95))
+                    look = look_g
+                    if look == "blossom" and fz < float(ng["blossom_from"]):
+                        look = "hawthorn"
+                    (h0, h1), (r0, r1) = hedgeart_size(look)
+                    hh = float(rng.uniform(h0, h1)) * float(ng["size"])
+                    t_ = tuple(float(v) * c_ * shade_g for v, c_ in zip(rng.uniform([0.9, 0.92, 0.88], [1.0, 1.02, 0.98]), TINT))
+                    if ek == "hedge":
+                        lean = float(rng.uniform(0.5, 0.95))
+                        if R.v2:
+                            cap_ = (float(h) * (1.0 - fz) + float(R.cv["wild_top_above_m"])) / 0.9
+                            hh = max(min(hh, cap_), min(0.12, cap_))
+                        lean = min(lean, room / max(hh / hedgeart.FILL[look], 0.1))
+                        off = hw * float(_profile("hedge", fz)) * 0.75
+                        pt = qk + f_n * off
+                        emit(look, pt[0], pt[1], float(z[k] + fz * h) - 0.12 * hh, hh, float(rng.uniform(r0, r1)) * float(ng["size"]),
+                             f_n, lean, "face", tint=t_, limit=lim(off), foot=float(ng["foot"]))
+                    else:
+                        hh *= 0.5 if R.mown and look == "grass" else 1.0
+                        off = hw * float(_profile("bank", fz)) - 0.12
+                        pt = qk + f_n * off
+                        emit(look, pt[0], pt[1], float(z[k] + fz * h) - 0.1, hh, float(rng.uniform(r0, r1)) * float(ng["size"]), f_n,
+                             min(0.15, room / max(hh, 0.1)), "face", tint=t_, limit=lim(off), foot=float(ng["foot"]))
+            elif not grp and rng.random() < fr:
                 if ek == "hedge":
                     look = R.sprig(rng)
                     fz = float(rng.uniform(0.3, 0.95))
@@ -442,7 +479,28 @@ def place(sc, lay, surface, P):
             tr = float(lv["top_per_m"]) * R.top * step
             if ek == "bank" and under_hedge is not None and under_hedge[k]:
                 tr = 0.0
-            if rng.random() < tr:
+            if grp and rng.random() < tr * float(ng["keep"]) / hedges_r2.group_mean(ng):
+                # a group on the top (hedges_r2.near_groups): on an uncut hedge leafy sprigs (no bare shoots) standing up
+                # to crown_above_m over the drawn top, so the top line breaks in clumps; on a bank one plant's patch
+                n_g = hedges_r2.group_n(rng, ng)
+                look_g = R.top_look(rng, ek == "bank")
+                if ek == "hedge" and look_g == "shoot":
+                    look_g = "hawthorn"
+                shade_g = float(ng["shade"]) * float(rng.uniform(1.0, 1.12))      # the crown is in the sun
+                for _j in range(n_g):
+                    qk = q[k] + tg[k] * float(rng.uniform(-1.0, 1.0)) * float(ng["spread_m"]) * 1.5
+                    (h0, h1), (r0, r1) = hedgeart_size(look_g)
+                    hh = float(rng.uniform(h0, h1)) * float(ng["size"])
+                    off = float(rng.uniform(-0.2, 0.5)) * hw * (0.8 if ek == "hedge" else 0.3)
+                    pt = qk + f_n * off
+                    zt = float(z[k] + h * (0.78 if ek == "hedge" else 0.9))
+                    if ek == "hedge":
+                        hh = max(min(hh, float(z[k] + h) + float(ng["crown_above_m"]) - zt), 0.1)
+                    t_ = tuple(float(v) * c_ * shade_g for v, c_ in zip(rng.uniform([0.9, 0.92, 0.88], [1.0, 1.02, 0.98]), TINT))
+                    emit(look_g, pt[0], pt[1], zt, hh, float(rng.uniform(r0, r1)) * float(ng["size"]), f_n,
+                         float(rng.uniform(-0.1, 0.2)), "top", tint=tuple(min(1.0, v) for v in t_), limit=lim(off),
+                         foot=float(ng["foot"]) + 0.2)
+            elif not grp and rng.random() < tr:
                 look = R.top_look(rng, ek == "bank")
                 (h0, h1), (r0, r1) = hedgeart_size(look)
                 hh = float(rng.uniform(h0, h1))

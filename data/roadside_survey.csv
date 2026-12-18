@@ -3742,10 +3742,12 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 18432,18461,L,edge,unclear,,,car2022 stretch 2; mouth of junction_lane; no boundary,low,video_car2022,1090.5,1092.0,
 18443,18443,L,opening,junction_lane,,,car2022 stretch 2; left fork (old road) with a whitewashed stone pier with a pitched cap at its nose,high,video_car2022,1091.1,1091.1,
 18443,18443,L,side_road,hedges_both,,,"car2022 stretch 2; narrow lane, grass and hedges, seen 30 m",high,video_car2022,1091.1,1091.1,
-18461,18595,L,edge,hedge_bank,high,0,car2022 stretch 2; bushy hedge and trees on a bank,high,video_car2022,1092.0,1098.7,
+18461,18545,L,edge,open_grass,low,2,"car2022 stretch 2; [18 Dec, T-058: was hedge_bank high 18461-18595 'bushy hedge and trees on a bank'. SEEN 2022 car film 1092.0-1096.2 s and 2023 onboard 387.4-388.9 s: past the old-road fork a long-grass verge on a low bank falling to the old road and the valley, the view open, one or two hawthorn bushes at about 18,490-18,510; the bushy hedge and trees start at about 18,545]",high,video_car2022,1092.0,1096.2,hand@18461
+18545,18595,L,edge,hedge_bank,high,0,"car2022 stretch 2; bushy hedge and trees on a bank; [18 Dec, T-058: stations 18461-18595 -> 18545-18595: open grass verge before (SEEN car film 1096.2 s, 2023 389.0 s)]",high,video_car2022,1096.2,1098.7,hand@18461
 18465,18465,L,opening,junction_lane,,,"tarmac lane or old road meeting from the left, grass strip between, black bale at verge",med,video_2023,387.3,387.3,
 18465,18465,L,side_road,open,,,broken tarmac edge; seen about 25 m; falls away to left,low,video_2023,387.3,387.3,
-18480,18561,L,edge,hedge,high,1,tall hawthorn blossom and shrubs on grass verge,high,video_2023,387.6,389.2,
+18480,18545,L,edge,open_grass,low,2,"long grass verge on a low bank, one hawthorn bush in blossom at about 18,500, open view over the valley; [18 Dec, T-058: was hedge high 18480-18561 'tall hawthorn blossom and shrubs on grass verge'. SEEN 2023 387.4-388.9 s and 2022 car film 1092.5-1096.2 s: grass falling to the old road and the valley with a single bush, no hedge, to about 18,545 (the 0.38 render drew a dark block and a large tree here, review sheet s_18470)]",high,video_2023,387.6,388.9,hand@18480
+18545,18561,L,edge,hedge,high,1,"tall hawthorn blossom and shrubs on grass verge; [18 Dec, T-058: stations 18480-18561 -> 18545-18561: open grass verge before (SEEN 2023 388.9 s)]",high,video_2023,388.9,389.2,hand@18480
 18547,18746,R,edge,hedge_bank,high,1,"trees close, canopy over road",med,video_harrison,323.6,326.6,
 18561,18733,L,edge,hedge_bank,high,1,"dense tall hedge and trees, grass and ivy at base; shaded tunnel",high,video_2023,389.2,392.4,
 18561,18857,L,trees,canopy_over_road,,,trees meet over road,high,video_2023,389.2,394.6,

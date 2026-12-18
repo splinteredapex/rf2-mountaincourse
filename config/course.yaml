@@ -1893,6 +1893,32 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     #   is replaced by leaf_tint (same brightness, red under green), and the leaf drift's yellow end capped at warm_max
     #   (was 0.05 on one side). Vertex colour only. ESTIMATED; the offline renderer adds about x1.5 saturation.
     tint: {enabled: true, leaf_tint: [0.84, 0.86, 0.80], warm_max: 0.02}
+  # Hedges round 2 (T-058, 18 Dec; pipeline/hedges_r2.py, docs/hedges.md "Round 2"). Each part on; enabled: false on the
+  # block or a part draws that part as round 1 (0.38) did:
+  # - grouped_growth: the shrub clumps on bank faces and tops, at hedge feet, in Manx bank gaps and on ragged hedge tops
+  #   (scenery._wall) in groups of `group` clumps of one plant within spread_m, x size, sunk sink_m, shaded (vertex
+  #   colour: shade, x foot at the foot); groups start keep / mean-group as often, so keep x the clumps a metre of round 1.
+  #   A ragged hedge's top bush: top_bush_parts bushes x top_bush_size (about 0.6 of the card area). The films show a
+  #   mass where single clumps stood as stickers (16,680, 19,230 R, 56,300, 5,150 R). false = single clumps.
+  # - near_groups: the near-field plants (NearTufts) the same way; blossom only above blossom_from of the face; leafy
+  #   groups on uncut hedge tops up to crown_above_m over the drawn top (the round 1 cap 0.45 m). false = single plants.
+  # - tall_hedges: class-high hedges and hedge banks the note calls tall, overgrown, dense or with trees (no gorse or
+  #   scrub, no stated height, trees behind do not count) at height_m, not 2.3-2.4 m, and not capped by hedge_max_m.
+  #   SEEN at 6 of 10 places 2.7-3.5 m (frames in docs/hedges.md). false = the class height.
+  # - lowland_verge: below the moor line, land-cover scrub within within_m of the road edge drawn and driven as the
+  #   grass verge (it drew the moor's ochre mosaic, 18,470 m). false = scrub there, as round 1.
+  # - garden_shrubs: clipped domes (hedge material, opaque) and loose flowering shrubs (cards; none in no_cards_m, the
+  #   worst views for fill) behind front-garden walls with a house behind, per_m a metre of wall. false = none.
+  # ESTIMATED: every number here.
+  hedges_r2:
+    enabled: true
+    grouped_growth: {enabled: true, group: [2, 4], spread_m: 0.7, keep: 0.8, size: 0.8, shade: 0.95, foot: 0.62,
+                     sink_m: 0.12, top_bush_parts: 3, top_bush_size: 0.55}
+    near_groups: {enabled: true, group: [2, 4], spread_m: 0.5, keep: 0.7, size: 1.1, shade: 0.95, foot: 0.55,
+                  blossom_from: 0.6, crown_above_m: 0.65}
+    tall_hedges: {enabled: true, height_m: 3.0}
+    lowland_verge: {enabled: true, within_m: 4.9}
+    garden_shrubs: {enabled: true, per_m: 0.3, clipped_share: 0.65}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over

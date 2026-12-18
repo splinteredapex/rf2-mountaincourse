@@ -45,6 +45,7 @@ import stone_walls
 import street_furniture as sf
 import signs as road_signs
 import surface_check
+import hedges_r2
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -1786,6 +1787,9 @@ class Scenery:
         if (self.c.get("near_tufts") or {}).get("enabled", False):
             import hedgerow
             hedgerow.place(self, lay, surface, P)
+        # garden shrubs behind front-garden walls (hedges round 2, T-058; scenery.hedges_r2.garden_shrubs)
+        if self.c.get("use_film_survey", True):
+            hedges_r2.garden_shrubs(self, lay, surface, P)
         self._contact_feet(out)
         if (self.c.get("near_detail") or {}).get("enabled", False):
             self._lod_fill(lay)
@@ -4852,7 +4856,27 @@ class Scenery:
             # a gap: gorse, bramble and the odd hawthorn on the bank's top, a clump every gap_every_m
             at_ = a_ + rr.uniform(0.2, 1.0)
             ge0, ge1 = mb.get("gap_every_m", [1.0, 2.2])
-            while at_ < b_ - 0.3:
+            gg_ = hedges_r2.part(self.c, "grouped_growth")
+            while gg_ is not None and at_ < b_ - 0.3:
+                # hedges round 2 (T-058): the gap's growth in groups of one plant, sunk and shaded; keep x as many
+                look = str(rr.choice(looks, p=pk))
+                n_ = hedges_r2.group_n(rr, gg_)
+                sz_ = float(gg_["size"])
+                for _j in range(n_):
+                    at_j = min(max(at_ + rr.uniform(-1.0, 1.0) * float(gg_["spread_m"]), a_), b_)
+                    x_ = float(np.interp(at_j, s, d[:, 0])) + rr.normal(0, wb_ * 0.07)
+                    y_ = float(np.interp(at_j, s, d[:, 1])) + rr.normal(0, wb_ * 0.07)
+                    zt = float(np.interp(at_j, s, zb)) + bh * 0.92
+                    if look == "hawthorn":
+                        hh_, r_ = rr.uniform(1.0, 1.9) * max(grow, 0.6), rr.uniform(0.8, 1.3)
+                    elif look in ("gorse", "gorse_flower", "bramble"):
+                        hh_, r_ = rr.uniform(0.7, 1.1) * max(grow, 0.6), rr.uniform(0.6, 1.1)
+                    else:
+                        hh_, r_ = rr.uniform(0.45, 0.8), rr.uniform(0.45, 0.8)
+                    hedges_r2.group_cards(sh, P, rr, look, x_, y_, zt, hh_ * sz_, r_ * sz_, gg_)
+                self.stats["manx_gap_clumps"] = self.stats.get("manx_gap_clumps", 0) + n_
+                at_ += rr.uniform(ge0, ge1) * n_ / float(gg_["keep"])
+            while gg_ is None and at_ < b_ - 0.3:
                 look = str(rr.choice(looks, p=pk))
                 x_ = float(np.interp(at_, s, d[:, 0])) + rr.normal(0, wb_ * 0.07)
                 y_ = float(np.interp(at_, s, d[:, 1])) + rr.normal(0, wb_ * 0.07)
@@ -4881,6 +4905,8 @@ class Scenery:
                 # a hedge grown out into trees: not held to the cap (0.30.0, Milntown 36,621-36,680 R: the 3.5 m ivy
                 # hedge bank was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check). false = capped, as 0.29.0
                 cap = max(cap, h)
+            if getattr(self, "_tall_r2", False):
+                cap = max(cap, h)                    # hedges_r2.tall_hedges: the film's tall hedge, not trees
             self._hedge_tall = h > cap + 0.6
             h = min(h, cap)
         # every wall, hedge, bank, fence and barrier drawn is logged, so the crowd can stand behind a real edge
@@ -5602,8 +5628,26 @@ class Scenery:
                 rr_g = rng_for(("hedge_growth", *seed_))
                 sh = lay.mesh("Shrubs", "veg_shrubs", *d[mid_])
                 looks_f, p_f = verdure.growth_mix(tr, fl_, "face")
+                gg_ = hedges_r2.part(self.c, "grouped_growth")
                 at = rr_g.uniform(0, 5)
                 while at < s_all[-1]:
+                    if gg_ is not None:
+                        # hedges round 2 (T-058): a group of one plant at the foot, sunk and shaded (hedges_r2)
+                        look_ = str(rr_g.choice(looks_f, p=p_f))
+                        n_ = hedges_r2.group_n(rr_g, gg_)
+                        sz_ = float(gg_["size"])
+                        for _j in range(n_):
+                            at_j = min(max(at + rr_g.uniform(-1.0, 1.0) * float(gg_["spread_m"]), 0.0), s_all[-1])
+                            kk_ = min(int(np.searchsorted(s_all, at_j)), len(d) - 1)
+                            un2 = nrm[kk_] / max(np.linalg.norm(nrm[kk_]), 1e-9)
+                            out_ = np.linalg.norm(nrm[kk_]) * (1.1 + rr_g.uniform(0.0, 0.2))
+                            x_ = float(np.interp(at_j, s_all, d[:, 0])) + sg_f * un2[0] * out_
+                            y_ = float(np.interp(at_j, s_all, d[:, 1])) + sg_f * un2[1] * out_
+                            hedges_r2.bank_group_clump(sh, P, rr_g, look_, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]) + base,
+                                                       rr_g.uniform(0.45, 0.85) * sz_, rr_g.uniform(0.5, 0.9) * sz_, sg_f * un2, 0.0, gg_)
+                        self.stats["hedge_foot_clumps"] = self.stats.get("hedge_foot_clumps", 0) + n_
+                        at += rr_g.uniform(2.5, 6.0) * (0.6 if tr["lush"] else 1.0) * 1.083 * n_ / float(gg_["keep"])
+                        continue
                     kk_ = min(int(np.searchsorted(s_all, at)), len(d) - 1)
                     un2 = nrm[kk_] / max(np.linalg.norm(nrm[kk_]), 1e-9)
                     out_ = np.linalg.norm(nrm[kk_]) * (1.15 + rr_g.uniform(0.0, 0.3))
@@ -5619,6 +5663,21 @@ class Scenery:
                     while at < s_all[-1]:
                         look = str(rr_g.choice(looks_t))
                         tall_ = look in ("hawthorn", "fuchsia")
+                        if gg_ is not None:
+                            # hedges round 2 (T-058): one big card bush on the top read as a sticker against the sky
+                            # (render 18,470 R); top_bush_parts smaller bushes (x top_bush_size, about the same card area)
+                            # along 2-3 m of the top, sunk into it and shaded from the foot
+                            hb_ = rr_g.uniform(1.0, 1.9) if tall_ else rr_g.uniform(0.6, 1.0)
+                            rb_ = rr_g.uniform(0.8, 1.3)
+                            ts_ = float(gg_["top_bush_size"])
+                            for _j in range(int(gg_["top_bush_parts"])):
+                                at_j = min(max(at + rr_g.uniform(-1.4, 1.4), 0.0), s_all[-1])
+                                hedges_r2.group_cards(sh, P, rr_g, look, float(np.interp(at_j, s_all, d[:, 0])),
+                                                      float(np.interp(at_j, s_all, d[:, 1])), float(np.interp(at_j, s_all, z + hk)) - 0.15,
+                                                      hb_ * ts_ * rr_g.uniform(0.85, 1.15), rb_ * ts_ * rr_g.uniform(0.85, 1.15), gg_)
+                            self.stats["hedge_top_bushes"] = self.stats.get("hedge_top_bushes", 0) + 1
+                            at += rr_g.uniform(8, 25)
+                            continue
                         shrub_cards(sh, P, rr_g, look, float(np.interp(at, s_all, d[:, 0])), float(np.interp(at, s_all, d[:, 1])),
                                     float(np.interp(at, s_all, z + hk)) - 0.35, rr_g.uniform(1.0, 1.9) if tall_ else rr_g.uniform(0.6, 1.0),
                                     rr_g.uniform(0.8, 1.3))
@@ -5679,7 +5738,42 @@ class Scenery:
                 k_f = float(g_.get("spacing_k", 2.2))
                 f_lo = float(g_.get("from", 0.5))
             at = rr.uniform(0, hi_f)
+            gg_ = hedges_r2.part(self.c, "grouped_growth") if (veg and mat == "bank") else None
             while at < s_all[-1]:
+                if gg_ is not None:
+                    # hedges round 2 (T-058): the face's plants in groups of one kind (a patch of bracken, a bramble
+                    # mound, campion and grass together), sunk into the face and shaded from the foot, longer gaps
+                    # between groups: keep x the clumps a metre of before. The films (16,680, 56,300, 19,230 R) show a
+                    # continuous mass where single clumps stood as stickers. ESTIMATED: sizes, spread, shade.
+                    look = str(rr.choice(looks_f, p=p_f))
+                    big_ = look in ("bramble", "gorse", "gorse_flower", "fuchsia")
+                    n_ = hedges_r2.group_n(rr, gg_)
+                    foot_g = rr.random() < 0.36
+                    f_g = rr.uniform(0.45, 0.9)
+                    sz_ = float(gg_["size"])
+                    for _j in range(n_):
+                        at_j = min(max(at + rr.uniform(-1.0, 1.0) * float(gg_["spread_m"]), 0.0), s_all[-1])
+                        kk_ = min(int(np.searchsorted(s_all, at_j)), len(d) - 1)
+                        un2 = nrm[kk_] / max(np.linalg.norm(nrm[kk_]), 1e-9)
+                        hw_, hh_k = float(np.linalg.norm(nrm[kk_])), float(np.interp(at_j, s_all, hk))
+                        if foot_g:
+                            f_, out_, slope_ = 0.0, hw_ * 1.0 + rr.uniform(0.0, 0.2), 0.0
+                        else:
+                            f_ = float(np.clip(f_g + rr.uniform(-0.1, 0.1), 0.4, 0.97))
+                            out_ = hw_ * float(np.interp(f_, rb_, ra_)) - 0.02
+                            j_ = 1 if f_ < 0.80 else 2
+                            slope_ = float(np.arctan2((rb_[j_ + 1] - rb_[j_]) * hh_k, max((ra_[j_] - ra_[j_ + 1]) * hw_, 0.05)))
+                        x_ = float(np.interp(at_j, s_all, d[:, 0])) + sg_f * un2[0] * out_
+                        y_ = float(np.interp(at_j, s_all, d[:, 1])) + sg_f * un2[1] * out_
+                        zf = float(np.interp(at_j, s_all, z)) + f_ * hh_k
+                        if f_ == 0.0:
+                            zf = float(surface(np.array([x_]), np.array([y_]))[0]) + base
+                        hedges_r2.bank_group_clump(sh, P, rr, look, x_, y_, zf,
+                                                   rr.uniform(0.5, 1.0) * (1.15 if look == "bracken" else 1.0) * sz_,
+                                                   rr.uniform(0.55, 1.0) * (1.25 if big_ else 1.0) * sz_, sg_f * un2, slope_, gg_)
+                    at += rr.uniform(lo_f, hi_f) * k_f * 1.033 * n_ / float(gg_["keep"])
+                    self.stats["bank_face_clumps"] = self.stats.get("bank_face_clumps", 0) + n_
+                    continue
                 kk_ = min(int(np.searchsorted(s_all, at)), len(d) - 1)
                 un2 = nrm[kk_] / max(np.linalg.norm(nrm[kk_]), 1e-9)
                 hw_, hh_k = float(np.linalg.norm(nrm[kk_])), float(np.interp(at, s_all, hk))
@@ -5729,7 +5823,27 @@ class Scenery:
             else:
                 looks_t, p_t, gap_t = ["gorse", "bracken", "heather", "gorse_flower"], [0.45, 0.35, 0.15, 0.05], (3.0, 9.0)
             at = rr.uniform(0, 4)
+            gg_ = hedges_r2.part(self.c, "grouped_growth") if veg else None
             while at < s_all[-1]:
+                if gg_ is not None:
+                    # hedges round 2 (T-058): the top's growth in groups of one plant (a gorse patch, a bramble mound
+                    # with grass), sunk into the top, shaded from the foot; keep x the clumps a metre of before
+                    look = str(rr.choice(looks_t, p=p_t))
+                    hh_, rr2 = {"hawthorn": ((1.1, 2.2), (0.8, 1.3)), "fuchsia": ((0.9, 1.6), (0.7, 1.2)), "bramble": ((0.5, 0.9), (0.8, 1.4)),
+                                "gorse": ((0.6, 1.3), (0.6, 1.1)), "gorse_flower": ((0.6, 1.3), (0.6, 1.1)), "grass": ((0.45, 0.8), (0.5, 0.9)),
+                                "bracken": ((0.6, 1.1), (0.5, 0.9))}.get(look, ((0.4, 0.9), (0.4, 0.8)))
+                    hs_ = float((self.c.get("manx_banks") or {}).get("bank_top_h_x", 0.65)) if getattr(self, "_manx_edge", False) else 1.0
+                    n_ = hedges_r2.group_n(rr, gg_)
+                    sz_ = float(gg_["size"])
+                    for _j in range(n_):
+                        at_j = min(max(at + rr.uniform(-1.0, 1.0) * float(gg_["spread_m"]), 0.0), s_all[-1])
+                        x_ = float(np.interp(at_j, s_all, d[:, 0])) + rr.normal(0, w * 0.08)
+                        y_ = float(np.interp(at_j, s_all, d[:, 1])) + rr.normal(0, w * 0.08)
+                        zt = float(np.interp(at_j, s_all, z + hk)) - 0.1
+                        hedges_r2.group_cards(sh, P, rr, look, x_, y_, zt, rr.uniform(*hh_) * hs_ * sz_, rr.uniform(*rr2) * sz_, gg_)
+                    at += rr.uniform(*gap_t) * n_ / float(gg_["keep"])
+                    self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + n_
+                    continue
                 x_ = float(np.interp(at, s_all, d[:, 0])) + rr.normal(0, w * 0.08)
                 y_ = float(np.interp(at, s_all, d[:, 1])) + rr.normal(0, w * 0.08)
                 zt = float(np.interp(at, s_all, z + hk)) - 0.1
@@ -7504,6 +7618,24 @@ class Scenery:
                     if mh_:
                         h = float(mh_.group(1))
                         self.stats["survey_height_from_note_m"] = self.stats.get("survey_height_from_note_m", 0) + int(len(sub) * step)
+                    self._tall_r2 = False
+                    tl_r2 = hedges_r2.part(self.c, "tall_hedges")
+                    if tl_r2 is not None and sh_on:
+                        # hedges round 2 (T-058): a tall, overgrown or tree-grown hedge (class high, the note's words; a
+                        # best row with no note takes the other films' notes for the cell) at tall_hedges.height_m, not
+                        # the class's 2.3-2.4 m. SEEN 2023 / 2022 car frames at 1,550 L, 10,915 R, 18,520 R, 20,080 R,
+                        # 24,810 R, 28,845 L: 2.7-3.5 m of leaves; 6,576 R, 33,440 R, 56,400 R (no word, trees behind,
+                        # gorse) 1.5-2.5 m and kept (docs/hedges.md round 2). ESTIMATED: the height. Not capped by
+                        # hedge_max_m (the cap made the extra height trees). false = as round 1.
+                        nt_r2 = note_ if note_.strip() else hedges_r2.cell_notes(
+                            Path(getattr(self, "work", self.root)) / "data/roadside_survey.csv").get((side, int(cell[sub[0]])), "")
+                        h2_ = hedges_r2.tall_height(tl_r2, val[sub[0]], hcl[sub[0]], nt_r2, self._manx_form,
+                                                    bool(mh_) or bool(NOTE_HEIGHT.search(nt_r2)))
+                        if h2_ is not None:
+                            vary_ = float(sh_cfg.get("vary", 0.0))
+                            h = h2_ * (1.0 + (rng_for(("survey_h", side, int(cell[sub[0]]))).uniform(-vary_, vary_) if vary_ > 0 else 0.0))
+                            self._tall_r2 = True
+                            self.stats["hedges_r2_tall_m"] = self.stats.get("hedges_r2_tall_m", 0) + int(len(sub) * step)
                     self._ivy_face = self._ivy_face_of(val[sub[0]], note_, h)     # read by _wall: an ivy face, no bank
                     mib_ = re.search(r"#([\d.]+)#", tfc[sub[0]])
                     self._ivy_base = float(mib_.group(1)) if (self._ivy_face and mib_) else 0.0   # read by _wall
@@ -7936,6 +8068,7 @@ class Scenery:
         self._edge_traits = None
         self._edge_note = None
         self._frame_h = False
+        self._tall_r2 = False
         self._ivy_face = False
         self._ivy_base = 0.0
         self._manx_form = ""
