@@ -115,6 +115,9 @@ SURVEY_EDGE = {"stone_wall": ("stone_wall", (0.8, 1.2, 1.8), 0.5), "rendered_wal
                # (villages pass 12 Dec: the value was unknown here, so a `building_front` row never claimed its cells and
                # a lower-ranked row, the map or the front-garden rule put a wall before a house the film has at the kerb)
                "building_front": None}
+# T-066: the vertex tint of a dark-stained timber fence (survey_edge_fixes top "D"), over the dark timber cladding it is
+# drawn in. ESTIMATED to read as the near black-brown of stained boards in the 2023 onboard at the Nook (1,230.6-1,231.8 s).
+DARK_TIMBER_TINT = (0.62, 0.58, 0.55)
 OPENING_M = {"drive": 4.0, "field_gate": 4.0, "junction_lane": 7.0, "junction_road": 10.0, "car_park": 8.0,
              "layby": 15.0, "forecourt": 12.0}   # gap cut in a film edge at a film opening (ESTIMATED widths)
 WHITE_WALL = re.compile(r"white[- ]?washed|white-painted|whitened wall|white[- ](painted |rendered |washed )?(rubble |stone |concrete |bridge |gate |front |massive stone )*"
@@ -7786,6 +7789,14 @@ class Scenery:
                     if "W" in tfc[sub[0]]:
                         mat = "wall_white"
                         self.stats["survey_white_wall_m"] = self.stats.get("survey_white_wall_m", 0) + int(len(sub) * step)
+                    if "D" in tfc[sub[0]] and mat == "fence":
+                        # T-066: a dark-stained close-board timber fence (a survey_edge_fixes entry's top "D"; the Nook
+                        # lane's right, SEEN 2023 onboard 1,230.6-1,231.8 s): drawn in the houses' dark timber cladding
+                        # (bld_timber, the timber_dark family), which takes vertex colour; the fence board is a kit
+                        # material without it, so a tint on it does not show (config/materials.yaml group_members)
+                        mat = "bld_timber"
+                        self._wall_tint = DARK_TIMBER_TINT
+                        self.stats["survey_dark_fence_m"] = self.stats.get("survey_dark_fence_m", 0) + int(len(sub) * step)
                     if mat == "bank":
                         w = max(w, 1.25 * h)        # a tall bank is a wide one: at 1.6 m wide a 1.8 m bank stood as a slab
                     if "B" in tfc[sub[0]]:

@@ -37,7 +37,16 @@ Islands (T-033, 18 Dec 2026: Quarterbridge, Braddan; for Signpost, the Nook and 
   pulls the course's edge clear of it and pipeline/landmarks.py draws it round its tree; the layout only keeps its
   pad off it.
 
+  T-066 (the Nook lane's planted island): a kerbed island may be given as a `strip` instead of a polygon or circle:
+  the ground between the course's edge and an arm that runs beside it, from_m to to_m (map stations), measured on this
+  build's own line, so the section and the lap draw it against their own edges. `kerb_paint: black_white` draws its
+  kerb as the race-day black-and-white painted blocks (street_furniture.painted_kerb) in place of the plain kerb;
+  `planting` sets low clipped shrubs and flowering clumps on its top; `nose_bollard` stands a bollard at its to_m end.
+  An `islands`, `fences` or `furniture` entry may name its own scenery `switch` (false = that entry is not drawn).
+
 `walls`: a wall along a side arm (Braddan Road's retaining wall), drawn with the scenery's own wall builder.
+`fences` (T-066): a timber post-and-rail fence along one side of an arm, out_m beyond its edge (footway included),
+from s0_m to s1_m along it, on the ground model (street_furniture.railings).
 
 The course itself (its line, heights, camber, paint) is not touched: the pad stops at the course's edge.
 """
@@ -317,6 +326,8 @@ class Junction:
         cut = [i_["poly"] for i_ in self.islands if i_["kind"] == "kerbed" and i_["stands"]]
         if cut:
             pad = pad.difference(unary_union(cut))
+            if pad.geom_type == "GeometryCollection":        # T-066: an island that only touches the pad leaves a line
+                pad = unary_union([g for g in pad.geoms if g.geom_type in ("Polygon", "MultiPolygon")])
         if pad.is_empty or not np.all(np.isfinite(pad.bounds)):
             # the build used to die later in _pad with "arange: cannot compute length" and no name (0.39.0, 18 Dec 2026)
             r0, r1 = max(self.ic - nr, 0), min(self.ic + nr, len(course.pe) - 1)
@@ -388,9 +399,59 @@ class Junction:
             out["centre"] = c
         elif isl.get("polygon"):
             out["poly"] = Polygon(to_grid(isl["polygon"])).buffer(0)
+        elif isl.get("strip"):
+            out["poly"], out["nose"] = self._strip_island(isl["strip"])
         out["stands"] = out["poly"] is not None and str(isl.get("race_day", "kept")) != "removed"
         out["drawn_here"] = out["stands"] and isl.get("drawn_by") is None
         return out
+
+    def _strip_island(self, sp):
+        """T-066: (polygon, nose point) of an island filling the strip between the course's edge (side L or R) and the
+        arm `arm` from map station from_m to to_m: at each course row a ray from course_gap_m beyond the edge, outwards,
+        to the arm's carriageway (less arm_gap_m); rows where the strip is narrower than min_w_m are left out (where the
+        two roads meet, the nose). The corners are rounded to round_m. (None, None) when nothing of it is on this build."""
+        crs = self.course
+        s_map = getattr(crs, "s_map", None)
+        a = self.arms.get(sp.get("arm"))
+        if s_map is None or a is None:
+            return None, None
+        sm = np.asarray(s_map, float)
+        k = np.flatnonzero((sm >= float(sp["from_m"])) & (sm <= float(sp["to_m"])))
+        if len(k) < 3:
+            return None, None
+        sg = 1.0 if str(sp.get("side", "L")) == "L" else -1.0
+        gap_c, gap_a = float(sp.get("course_gap_m", 0.0)), float(sp.get("arm_gap_m", 0.0))
+        reach, min_w = float(sp.get("max_w_m", 12.0)), float(sp.get("min_w_m", 0.6))
+        road = a.poly.buffer(gap_a) if gap_a > 0 else a.poly
+        near, far = [], []
+        for i in k:
+            nl = np.array([crs.le[i], crs.ln[i]]) * sg
+            p0 = np.array([crs.pe[i], crs.pn[i]]) + nl * (crs.half[i] + gap_c)
+            if shapely.contains_xy(road, p0[0], p0[1]):
+                continue
+            hit = LineString([p0, p0 + nl * reach]).intersection(road)
+            if hit.is_empty:
+                continue
+            d = float(shapely.distance(shapely.Point(*p0), hit))
+            if d < min_w:
+                continue
+            near.append(p0)
+            far.append(p0 + nl * d)
+        if len(near) < 3:
+            return None, None
+        poly = Polygon(np.r_[np.array(near), np.array(far)[::-1]]).buffer(0)
+        r = float(sp.get("round_m", 0.5))
+        if r > 0:
+            poly = poly.buffer(-r, quad_segs=4).buffer(r, quad_segs=4)
+        if poly.is_empty:
+            return None, None
+        if poly.geom_type == "MultiPolygon":
+            poly = max(poly.geoms, key=lambda g: g.area)
+        # the nose: the middle of the last row kept, set back along the island by its rounding
+        nose = (near[-1] + far[-1]) / 2
+        back = (near[-2] + far[-2]) / 2 - nose
+        nose = nose + back / max(float(np.linalg.norm(back)), 1e-9) * max(r, 0.6)
+        return poly, nose
 
     def mini_discs(self):
         """Painted mini-roundabout discs on this layout: [(grid centre, diameter_m, basis)]."""
@@ -515,6 +576,8 @@ class Junction:
               "paint_pieces": 0, "signal_poles": 0, "signal_heads": 0, "bollards": 0,
               "islands": 0, "islands_race_day_removed": 0, "mini_discs": 0, "walls_m": 0.0, "furniture": 0,
               "chained_bollards": 0, "chain_m": 0.0, "race_covers": 0}
+        if self.spec.get("fences") or any(i_["spec"].get("planting") or i_["spec"].get("kerb_paint") for i_ in self.islands):
+            st.update({"fences_m": 0.0, "island_shrubs": 0, "island_painted_kerb_m": 0.0})   # T-066
         self._pad(sc, lay, P, st)
         self._kerbs(sc, lay, P, st)
         self._paint(lay, P, paint_kind, st)
@@ -522,6 +585,7 @@ class Junction:
         self._bollards(lay, P, st)
         self._islands_draw(lay, P, paint_kind, st)
         self._walls(sc, lay, surface, P, st)
+        self._fences(lay, surface, P, st)
         if furniture:
             self._furniture(lay, surface, P, st)
         if bollard_runs:
@@ -531,7 +595,7 @@ class Junction:
         return st
 
     # ------------------------------------------------------------------ street furniture (T-036)
-    FURNITURE_KINDS = ("lamp", "grit_bin", "litter_bin", "bollard", "lamp_standard")
+    FURNITURE_KINDS = ("lamp", "grit_bin", "litter_bin", "bollard", "lamp_standard", "field_gate")
 
     def furniture_spots(self):
         """`furniture` entries as (entry, foot (e, n), unit direction from the foot towards the road it serves)."""
@@ -580,6 +644,9 @@ class Junction:
                 sf.litter_bin(lay, x, y, z, t, road, P, look=it.get("look", "metal_green"))
             elif kind == "lamp_standard":
                 lamp_standard(lay, x, y, z, P, look=it.get("look", "sign_blue"))
+            elif kind == "field_gate":                  # T-066: a five-bar gate along the road, `span_m` wide
+                sf.five_bar_gate(lay, np.array([x, y]), t, z, P, span=float(it.get("span_m", 3.6)),
+                                 look=it.get("look", "steel_grey"))
             else:
                 sf.bollard(lay, x, y, z, t, road, P)
             st["furniture"] += 1
@@ -732,11 +799,25 @@ class Junction:
         if apron > 0 and poly.buffer(-apron).area > 0.5:
             rings.append((poly.buffer(-apron), kh + float(spec.get("centre_kerb_h_m", 0.10)), top_mat))
         up = np.array([0, 0, 1.0])
+        painted = str(spec.get("kerb_paint", "")) == "black_white"
         for k_, (pg, h, mat) in enumerate(rings):
             ring = shapely.segmentize(pg.exterior, 1.0)
             d = np.asarray(ring.coords)[:, :2]
             zb = self.z(d[:, 0], d[:, 1])
             z0 = zb - 0.03 if k_ == 0 else zb + rings[k_ - 1][1]
+            if painted and k_ == 0:
+                # T-066: the outer kerb as race-day painted blocks, black and white a metre each (street_furniture
+                # painted_kerb: 0.15 m wide, their top 0.15 m up), centred half a kerb inside the outline; its own top
+                # band and face are not drawn under them
+                import street_furniture as sf
+                dk = np.asarray(shapely.segmentize(pg.buffer(-KERB_W / 2, join_style="mitre").exterior, 0.5).coords)[:, :2]
+                if len(dk) >= 3:
+                    sf.painted_kerb(lay, dk, self.z(dk[:, 0], dk[:, 1]), P, kind="Walls")
+                    st["island_painted_kerb_m"] = round(st.get("island_painted_kerb_m", 0.0)
+                                                        + float(np.linalg.norm(np.diff(dk, axis=0), axis=1).sum()), 1)
+                inner = pg.buffer(-KERB_W)
+                self._flat(lay, "SideRoads", mat, inner, P, h)
+                continue
             for a in range(len(d) - 1):
                 cx, cy = d[a]
                 seg = d[a + 1] - d[a]
@@ -756,6 +837,73 @@ class Junction:
             z = float(self.z(np.array([x]), np.array([y]))[0]) + kh
             keep_left(lay, x, y, z, P, b.get("kind", "keep_left"))
             st["bollards"] += 1
+        if spec.get("nose_bollard") and i_.get("nose") is not None:          # T-066: at a strip island's nose
+            x, y = (float(v) for v in i_["nose"])
+            z = float(self.z(np.array([x]), np.array([y]))[0]) + kh
+            keep_left(lay, x, y, z, P, str(spec["nose_bollard"]))
+            st["bollards"] += 1
+        if spec.get("planting"):
+            self._planting(lay, P, i_, kh, st)
+
+    def _planting(self, lay, P, i_, kh, st):
+        """T-066 `planting` on a kerbed island's top: low clipped shrubs (hedge-material domes, as the garden shrubs of
+        hedges_r2) about one per `per_m2` square metres, inset_m in from the kerb, and a `flower_share` of them as
+        flowering clumps (shrub cards of `flower_look`). Sizes from dome_h_m and dome_r_m. Placed by the island's own
+        seeded numbers, so a change elsewhere does not move them (T-065)."""
+        import hedges_r2
+        import trees
+        from styles import rng_for
+        pl = i_["spec"]["planting"]
+        body = i_["poly"].buffer(-float(pl.get("inset_m", 0.5)))
+        if body.is_empty or body.area < 0.5:
+            return
+        rng = rng_for(("island_planting", self.name, i_["name"]))
+        step = math.sqrt(1.0 / max(float(pl.get("per_m2", 0.6)), 1e-3))
+        x0, y0, x1, y1 = body.bounds
+        gx, gy = np.meshgrid(np.arange(x0, x1 + step, step), np.arange(y0, y1 + step, step))
+        px = gx.ravel() + rng.uniform(-0.35, 0.35, gx.size) * step
+        py = gy.ravel() + rng.uniform(-0.35, 0.35, gy.size) * step
+        keep = shapely.contains_xy(body, px, py)
+        px, py = px[keep], py[keep]
+        if not len(px):
+            return
+        zt = self.z(px, py) + kh
+        h0, h1 = (float(v) for v in pl.get("dome_h_m", [0.5, 1.1]))
+        r0, r1 = (float(v) for v in pl.get("dome_r_m", [0.45, 0.85]))
+        share = float(pl.get("flower_share", 0.3))
+        look = str(pl.get("flower_look", "fuchsia"))
+        mesh_d = mesh_c = None
+        for x, y, z in zip(px, py, zt):
+            h, r = float(rng.uniform(h0, h1)), float(rng.uniform(r0, r1))
+            if rng.random() < share:
+                if mesh_c is None:
+                    mesh_c = lay.mesh("Shrubs", "veg_shrubs", float(x), float(y))
+                trees.shrub_cards(mesh_c, P, rng, look, float(x), float(y), float(z), h, r, cards=3)
+            else:
+                if mesh_d is None:
+                    mesh_d = lay.mesh("Shrubs", "hedge", float(x), float(y))
+                tv = float(rng.uniform(0.55, 0.75))                          # the dark gloss of rhododendron leaves
+                hedges_r2._dome(mesh_d, P, float(x), float(y), float(z), h, r, rng, (tv * 0.85, tv, tv * 0.8))
+            st["island_shrubs"] = st.get("island_shrubs", 0) + 1
+
+    def _fences(self, lay, surface, P, st):
+        """T-066 `fences`: a timber post-and-rail fence beside an arm (`arm`, `side` L/R walking out along it), out_m
+        beyond its carriageway's edge, from s0_m to s1_m along the arm, on the ground model (or the pad's level where
+        the ground model is lower), h_m high, a post every post_every_m, in `look` (pole_wood)."""
+        import street_furniture as sf
+        for f in self.spec.get("fences") or []:
+            a = self.arms.get(f.get("arm"))
+            if a is None:
+                continue
+            k = np.flatnonzero((a.s >= float(f.get("s0_m", 0.0))) & (a.s <= float(f.get("s1_m", a.s[-1]))))
+            if len(k) < 2:
+                continue
+            sg = 1.0 if str(f.get("side", "L")) == "L" else -1.0
+            d = a.pts[k] + a.nl[k] * sg * (a.w / 2 + float(f.get("out_m", 3.0)))
+            zz = np.ravel(surface(d[:, 0], d[:, 1])) if surface is not None else self.z(d[:, 0], d[:, 1])
+            sf.railings(lay, d, zz, P, look=f.get("look", "pole_wood"), h=float(f.get("h_m", 1.2)),
+                        post_every=float(f.get("post_every_m", 2.4)))
+            st["fences_m"] = round(st.get("fences_m", 0.0) + float(np.linalg.norm(np.diff(d, axis=0), axis=1).sum()), 1)
 
     def _walls(self, sc, lay, surface, P, st):
         """`walls`: a wall along a side arm, drawn with the scenery's own wall builder on the ground model."""
@@ -1285,6 +1433,14 @@ def write_plan(js, out: Path):
         for w in j.spec.get("walls") or []:
             d = to_grid(w["line"])
             ax.plot(d[:, 0] - c[0], d[:, 1] - c[1], "-", color="#6b5a45", lw=2.5)
+        for f in j.spec.get("fences") or []:                  # T-066
+            a = j.arms.get(f.get("arm"))
+            if a is None:
+                continue
+            k = (a.s >= float(f.get("s0_m", 0.0))) & (a.s <= float(f.get("s1_m", a.s[-1])))
+            sgf = 1.0 if str(f.get("side", "L")) == "L" else -1.0
+            d = a.pts[k] + a.nl[k] * sgf * (a.w / 2 + float(f.get("out_m", 3.0)))
+            ax.plot(d[:, 0] - c[0], d[:, 1] - c[1], ":", color="#8b5a2b", lw=1.5)
         ax.set_title(f"{j.name}: plan (north up, metres from the junction centre). Map (c) OpenStreetMap contributors, ODbL",
                      fontsize=9)
         ax.grid(alpha=0.3)
@@ -1317,5 +1473,19 @@ def for_build(cfg, root, pe, pn, le, ln, half, zl, zr, s_map, ground_fn, line_he
         d, i = course.tree.query(cxy)
         if d > 30.0 or i < 50 or i > len(pe) - 50:           # not on this section, or too near its ends
             continue
-        js.append(Junction(spec, course, ground_fn, line_heights))
+        js.append(Junction(switched(spec, cfg.get("scenery") or {}), course, ground_fn, line_heights))
     return Layouts(js, c) if js else None
+
+
+SWITCHED_LISTS = ("islands", "fences", "furniture")
+
+
+def switched(spec, sc_cfg):
+    """T-066: the layout without the `islands`, `fences` and `furniture` entries whose own `switch` (a scenery key) is
+    false. Entries with no switch always stand. The spec itself is not changed."""
+    def on(e):
+        sw = e.get("switch") if isinstance(e, dict) else None
+        return not sw or bool(sc_cfg.get(sw, True))
+    if all(on(e) for k in SWITCHED_LISTS for e in spec.get(k) or []):
+        return spec
+    return {**spec, **{k: [e for e in spec.get(k) or [] if on(e)] for k in SWITCHED_LISTS if k in spec}}

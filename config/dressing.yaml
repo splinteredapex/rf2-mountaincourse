@@ -322,6 +322,16 @@ race_day:
       - {film: video_harrison, side: L, value: crowd_barrier_yellow, from_m: 59553, to_m: 59585, drop: true, switch: nook_lane,
          why: "the 2025 film's yellow barriers 'on outside of the Nook' are the mouth's run, drawn from the 2023 row (59,530-59,561). SEEN"}
       # ---- end T-037 ----
+      # ---- T-066: the Arai boards on the right of the hairpin's approach (switch nook_boards; false = from 59,829) ----
+      # review-v0.39.0 2.4: the row drew 17 m in 0.38.0 and nothing in the 0.39.0 lap; 0.39.1 drew it again (the
+      # hairpin's line back within 0.45 m of 0.38.0's: the board's points stood on the line moved 2 m towards the ring in
+      # 0.39.0). SEEN 2023 onboard 1,237.6-1,238.9 s (frames every 0.15 s): the run begins about 5-10 m ahead of the rider
+      # at 1,238.45-1,238.6 s, after a low rubble wall with ivy and a hedge bank; the 2023 timing is right here (the
+      # anchor 1,240.8 s = 59,847 and the island's nose at 1,238.9 s against the map's 59,829). So it starts at about
+      # 59,824, not 59,800 as the review read it: in the frames before 1,238.3 s the boards seen far ahead are this same
+      # run round the bend. ESTIMATED: the start +-5 m. The clip 59,846-59,872 R (below) still ends it at the pad.
+      - {film: video_2023, side: R, value: boards, from_m: 59829, to_m: 59867, to_from_m: 59824, switch: nook_boards,
+         why: "the Arai run on the approach starts at about 59,824 (2023 1,238.3-1,238.6 s). SEEN; start ESTIMATED +-5 m"}
     add:
       # ---- T-007: the short yellow barrier across the lane mouth beside the Swan ----
       - {film: video_2023, side: R, value: crowd_barrier_yellow, from_m: 38120, to_m: 38126, height: mid, setback: "2", t_s: 774.8,

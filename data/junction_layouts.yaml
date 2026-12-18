@@ -583,6 +583,31 @@ junctions:
       - {at: arm, arm: a18, s_m: 212.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "ESTIMATED spacing"}
       - {at: arm, arm: a18, s_m: 247.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "SEEN 2023 1,238.5 s beyond the island; place ESTIMATED"}
       - {at: arm, arm: a18, s_m: 279.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "SEEN 2023 1,240.0 s; place ESTIMATED"}
+      # T-066 (switch nook_fences): the galvanised five-bar field gate on the lane's right where the hedge bank ends and the
+      # dark fence begins. SEEN 2022 car film 3,227.0-3,228.6 s (a grey steel gate beyond the lane's kerbed nose, on its
+      # right) and 2023 onboard 1,230.2-1,230.6 s (the gap before the fence). ESTIMATED: the station (+-10 m), the span.
+      - {at: course, station_m: 59584, side: R, out_m: 1.2, kind: field_gate, look: steel_grey, span_m: 3.6, switch: nook_fences,
+         why: "SEEN 2022 car film 3,227.0-3,228.6 s; station ESTIMATED (T-066)"}
+    # T-066 (switch nook_fences): the A18's east side, behind the footway and a grass verge: a timber post-and-rail fence.
+    # SEEN 2022 car film 3,225.2-3,228.6 s (three rails, grey-brown timber, along the A18 from the Nook on) and 2023
+    # onboard 1,229.8-1,230.2 s (across the A18 from the turn). ESTIMATED: how far it runs (110 m: the frames lose it
+    # where the woods close in), the verge (1.2 m behind the footway), the height.
+    fences:
+      - {arm: a18, side: L, s0_m: 5.0, s1_m: 110.0, out_m: 3.2, h_m: 1.2, post_every_m: 2.4, look: pole_wood, switch: nook_fences,
+         why: "SEEN 2022 car film 3,225.2-3,228.6 s; its length ESTIMATED (T-066)"}
+    # T-066 (switch nook_island): the kerbed planted island between the lane and the A18 before the roundabout. SEEN 2023
+    # onboard 1,237.2-1,238.9 s: a raised kerb painted in black and white blocks along the lane (race-day paint) from about
+    # 59,797, a raised bed behind it with pink-flowering rhododendrons and ferns, a lit yellow keep-left bollard on its nose
+    # where the two roads meet (1,238.9 s); 2023 1,230.2 s shows the same black-and-white kerb on the A18's side of the
+    # strip at the Nook. The island fills the ground between the lane's left edge and the A18's west kerb on this build's
+    # own line (`strip`), so it never overlaps either carriageway. ESTIMATED: its start (+-5 m), the kerb 0.15 m, the
+    # A18 side's paint, the planting's size and spacing (rhododendron drawn as dark clipped domes and fuchsia cards).
+    islands:
+      - {kind: kerbed, name: planted island before the roundabout, switch: nook_island, top: grass, kerb_h_m: 0.15,
+         kerb_paint: black_white, nose_bollard: keep_left,
+         strip: {from_m: 59797, to_m: 59840, side: L, arm: a18, course_gap_m: 0.05, arm_gap_m: 0.0, min_w_m: 0.9, round_m: 0.5},
+         planting: {per_m2: 0.45, inset_m: 0.6, dome_h_m: [0.5, 1.2], dome_r_m: [0.45, 0.9], flower_share: 0.35, flower_look: fuchsia},
+         why: "SEEN 2023 onboard 1,237.2-1,238.9 s; sizes ESTIMATED (T-066)"}
     own_radius_m: 40
     side_boundaries: none     # the layout says what lines the A18 (kerbs, footway, verge); no rule wall along the map's pieces
     mouth_rows: layout        # the course's mouths (at the Nook and at the split nose) from the pad only

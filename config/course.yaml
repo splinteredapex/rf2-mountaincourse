@@ -1137,6 +1137,26 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
              (data/building_fronts.csv b190d153) open to view over it. 0.19.2 drew the 2023 rows' 'hedge on low bank'
              (mid) and 'tall ivy bank' (high, 59,426-59,569, which the 2025 film places past the building) as a 2-3 m
              shell. ESTIMATED: height in the class (mid, about 1.15 m), the verge width"}
+    # T-066 (18 Dec 2026), the Nook lane's right (switch nook_fences, with nook_lane). The 2023 rows (59,581-59,609 R
+    # fence_timber, 59,609-59,633 sod_bank, 59,633-59,669 fence_timber) drew one brown board fence. SEEN 2023 onboard: a
+    # dark-stained close-board fence behind a verge about 2 m wide (1,230.6-1,231.8 s), a grassy bank, then a three-rail
+    # post-and-rail fence with the woods behind it (1,232.2-1,232.9 s). Stations: the 2023 timing here runs about 20 m
+    # early (the film anchor 1,229.6 s = 59,527, T-066 answer 1), so the fixes stand where the frames fall on the lane's
+    # map geometry: ESTIMATED +-10 m. The fence's colour (top "D", scenery.DARK_TIMBER_TINT) and heights ESTIMATED.
+    # false = the rows as 0.39.1.
+    - {from_m: 59581, to_m: 59586, side: R, value: open_grass, switch: "nook_fences&nook_lane",
+       why: "The Nook lane, right: the galvanised field gate's opening (the layout's furniture, 59,584 R; SEEN 2022 car film 3,227.0-3,228.6 s) (T-066)"}
+    - {from_m: 59586, to_m: 59621, side: R, value: fence_timber, height: mid, setback: "2", top: "D", switch: "nook_fences&nook_lane",
+       why: "The Nook lane, right: SEEN 2023 onboard 1,230.6-1,231.8 s, a dark-stained close-board timber fence behind a 2 m verge (T-066)"}
+    - {from_m: 59621, to_m: 59639, side: R, value: sod_bank, height: low, setback: "1", switch: "nook_fences&nook_lane",
+       why: "The Nook lane, right: SEEN 2023 onboard 1,231.8-1,232.2 s, a low grassy bank where the close-board fence ends (T-066)"}
+    - {from_m: 59639, to_m: 59669, side: R, value: fence_timber, height: mid, setback: "2", top: "rp", switch: "nook_fences&nook_lane",
+       why: "The Nook lane, right: SEEN 2023 onboard 1,232.2-1,232.9 s, a three-rail timber post-and-rail fence with the woods behind (T-066)"}
+    # T-066, the planted island before the roundabout (switch nook_island, with nook_lane): the layout's island
+    # (data/junction_layouts.yaml) stands from 59,797 to its nose; the 2023 row 59,774-59,821 L (sod_bank) would draw a
+    # bank over it. SEEN 2023 onboard 1,237.2-1,238.9 s: the black-and-white kerb at the lane's edge, the planted bed behind.
+    - {from_m: 59794, to_m: 59829, side: L, value: open_grass, switch: "nook_island&nook_lane",
+       why: "The Nook lane's planted island (layout island, T-066): no bank drawn over it. SEEN 2023 onboard 1,237.2-1,238.9 s"}
     - {from_m: 1895, to_m: 1935, side: L, value: pavement_only, enabled: true,
        why: "Quarterbridge cafe (capture review 0.19.2 worst 1): SEEN 2023 onboard 52.7-53.5 s, the cafe's white front across
              an open paved forecourt, the red air fence at the kerb (race-day rows 1,921-1,988 L). 0.19.2 ran the 2023 row's
@@ -2114,6 +2134,21 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # come from the height model (Chris's car laps drove the A18); no pass can be recorded, the lane is closed to the public (Chris, 18 Dec 2026): docs/real-world-data-plan.md B5.
   # false = the 0.37 course on the A18, as before (the map line itself was never changed).
   nook_lane: true
+  # T-066, the Nook lane's leftovers (each needs nook_lane on; docs/landmarks/signpost-to-governors.md "T-066"):
+  # nook_island: the kerbed planted island between the lane and the A18 before the roundabout (data/junction_layouts.yaml
+  #   "The Nook and Bemahague Road" islands; SEEN 2023 onboard 1,237.2-1,238.9 s: black-and-white painted kerb,
+  #   rhododendrons, a lit keep-left bollard on its nose), with the survey's bank there stood down (survey_edge_fixes
+  #   59,794-59,829 L), and the raised black-and-white kerbs along the lane's edges (data/roadside_reference.csv
+  #   kerb_painted rows; SEEN 2023 1,231.0-1,233.3 s). false = the plain strip and the paint alone, as 0.39.1.
+  nook_island: true
+  # nook_fences: the dark close-board fence, the post-and-rail and the galvanised field gate on the lane's right
+  #   (survey_edge_fixes 59,581-59,669 R, the layout's furniture; SEEN 2023 1,230.2-1,232.9 s, 2022 car film 3,227.0-3,228.6
+  #   s) and the post-and-rail fence along the A18's east side (the layout's fences; SEEN 2022 car film 3,225.2-3,228.6 s).
+  #   false = the survey's rows as 0.39.1 (a brown board fence 59,581-59,609 and 59,633-59,669 R), no gate, no A18 fence.
+  nook_fences: true
+  # nook_boards: the Arai boards on the right of the hairpin's approach start at 59,824, not 59,829 (config/dressing.yaml
+  #   race_day.mouth_fixes; SEEN 2023 1,238.3-1,238.6 s). false = from 59,829, as 0.39.1.
+  nook_boards: true
   # survey_fix_exact_ends (0.35.0, review-v0.34.0 section 2, Kirk Michael 23,140 L): a hand fix or frame-height row ends
   # to the metre; the rest of a 10 m cell it only touches keeps the survey rows' edge (scenery._survey_edges). false =
   # whole cells, as 0.34.0.
