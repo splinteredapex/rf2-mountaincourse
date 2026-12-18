@@ -428,7 +428,9 @@ within reach of the course from 50,000 to 56,200 m (the high views over Douglas 
 min(0.5 x its radius, 400 m) from its centre: 95 of 496 pieces, 3,002-3,400 m; the `.scn` line gets LODIn/LODOut, which
 `windows/export_gmt.py` writes into the GMT (**needs the GMT export**). `enabled: false` = as 0.39.1. Rendered from the
 0.39.1 build with the new `.scn` ranges (hard-linked copy): land under every house (`work/far_views_t078/sheet_kates_reach.jpg`,
-private). Cost (ESTIMATED, `objects.csv`, front half-plane): +25k triangles and +7 objects at most (2.5 km, Onchan's pieces
+private). Counted over five Mountain views (offline, `--depth-grid 2`: building pixels whose first non-building pixel
+below is `Sea` more than 300 m further): Windy Corner 52,212 0 -> 0, Kate's 54,200 0 -> 0, Kate's stop 54,639 261 -> 0,
+Creg-ny-Baa 54,900 201 -> 0, 56,000 0 -> 0. Cost (ESTIMATED, `objects.csv`, front half-plane): +25k triangles and +7 objects at most (2.5 km, Onchan's pieces
 seen from Douglas), +24k / +5 at Kate's, none at 34.5-36 km. The 2.0-2.5 km bin was already under the test PC's floor
 (99 fps): check it on the next fps run.
 
