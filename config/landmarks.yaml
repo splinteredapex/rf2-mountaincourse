@@ -2223,6 +2223,7 @@ landmarks:
 
   - name: The Swan, Parliament Square
     building: The Swan
+    switch: "!ps_swan_front"     # T-068: the entry after this one draws the Swan as the films show it
     model: inn
     model_opts: {storeys: 2, benches: 0, chimneys: 0, window_style: sash_white, plinth: render_cream, trim: render_cream,
                  wall_text: {text: "THE SWAN", at: front, along: 0.5, z: 3.0, h: 0.5, ink: trim_black}}
@@ -2230,8 +2231,119 @@ landmarks:
     measured: footprint (map); seen in photographs (CAMRA; Geograph 7643183 of 25 Oct 2023, 4618670) cream render, two storeys, a dark concrete tile roof, a canted bay on the east gable (not modelled), the name on a cream board; seen in the 2023 onboard (775.3 s) cream render, two storeys, THE SWAN in black letters on the wall facing the square, a low white-painted stone wall round the corner with spectators behind it; rebuilt in the early 1970s (published)
     estimated: window count, letter size
 
+  # T-068 (18 Dec 2026, scenery.ps_swan_front; false = the entry above). The Swan read face by face from three films:
+  # the 2023 onboard (video_2023 774.8-776.6 s, sunny; the best view, 775.5 s), the 2022 road-car film (video_car2022
+  # 2168-2170 s, overcast, open roads) and the 2025 onboard (video_harrison 632.4-633.0 s). The films are reference only:
+  # nothing is copied from a frame; the lettering and the swan are our own drawings (config/branding.yaml swan_*).
+  # SEEN, all three: a cream rendered two-storey pub. Its WEST part is a tall gabled block standing on the pavement of
+  # Lezayre Road, its gable to the road (2023 775.0 s, car2022 2168-2170 s, 2025 632.4 s): a big four-light window low
+  # in the gable over a black plinth, two upper windows at different heights, a black swan painted high in the gable
+  # (2023 775.0 s). East of it the FRONT stands back behind the low white wall, people on the paved strip between (2023
+  # 775.3-776.0 s, 2025 633.0 s): eaves to the road, three upper casements, THE SWAN in black serif capitals on a long
+  # cream band over the door, a small window left and a larger one right of the door (2023 775.5 s). Its east end faces
+  # the course after the corner (2023 776.3-776.6 s): sashes, a door under a small slate porch roof, a single-storey
+  # canted bay with its own roof further south. Roof dark grey concrete tile (photographs, as the entry above).
+  # MEASURED: the outline (map 778ba19d, 296 m2): its gable block (the map's 4.1 m wide wing, 1.4-1.9 m from the edge)
+  # and the front set 4 m behind it agree with the films, so the blocks follow the map. In the frame (pipeline/
+  # landmark_pubs.py, front_bearing 341, u east along the front, v back from the gable's road face) the outline is the
+  # wing u 4.8-8.9 v 0-5.2, the front v 4.0 from u 8.9 to 18.0, the east side u 18.0 (v 4-12.8) stepping to 16.6 and
+  # 12.8, a west range u 0-4.8 v 5.2-18. ESTIMATED: the gable block drawn 4.8 m wide (the map's 4.1 m; the 2023 frame
+  # shows the four-light window and margins needing about 5), all heights (eaves 5.2-5.6 m), pitches, the openings'
+  # sizes and places (read off 775.0 and 775.5 s with the lens's stretch), the rear ranges (unseen), the east side's
+  # porch and bay places. The colour: render_warm_white, a very pale warm cream (B/R 0.91). SEEN: the 2023 sunlit wall
+  # 245, 241, 236 at 774.6 s (pipeline/styles.py), B/R 0.96; car2022 overcast 2170 s 177, 178, 172, B/R 0.97; the 2023
+  # front in shade 128, 129, 134 (775.8 s), a light neutral grey. render_cream (B/R 0.87) drew a grey-olive offline in
+  # the shade, render_creg_cream (B/R 0.85) olive too; render_warm_white the nearest to the films' shade. ESTIMATED: the
+  # albedo; check in the game.
+  - name: The Swan, Parliament Square (as the films show it)
+    building: The Swan
+    switch: ps_swan_front
+    model: blocks
+    model_only: true
+    style: {kind: pub}
+    model_opts:
+      front_bearing_deg: 341
+      frame: frame_white
+      window_style: casement_white
+      plinth: false
+      blocks:
+        # the gable block on the pavement, its gable to Lezayre Road
+        - rect: [4.5, 9.3, 0.0, 12.8]
+          eave: 5.6
+          look: render_warm_white
+          plinth: trim_black
+          plinth_h: 0.3
+          roof: {type: gable, ridge: v, pitch: 45, look: tile_grey, over: 0.2}
+          faces:
+            front:
+              openings:
+                - {at: 7.05, z: 0.55, w: 2.7, h: 1.6, kind: shop, style: shopfront, frame: frame_white}
+                - {at: 8.35, z: 3.3, w: 0.85, h: 1.15}
+                - {at: 6.2, z: 3.75, w: 1.05, h: 1.3}
+              panels:
+                - {at: [7.05], z: 0.42, w: 2.95, h: 0.22, look: trim_black}
+              signs:
+                - {image: swan_emblem, at: 6.9, z: 5.85, h: 0.72, max_w: 1.1, text: "swan"}
+            end:
+              openings:
+                - {at: 2.7, z: 0.05, w: 0.9, h: 2.1, kind: door, look: trim_black}
+                - {at: 1.6, z: 3.5, w: 0.8, h: 1.1}
+        # the front behind the white wall
+        - rect: [9.3, 18.0, 4.0, 12.8]
+          eave: 5.2
+          look: render_warm_white
+          roof: {type: gable, ridge: u, pitch: 28, look: tile_grey, over: 0.25}
+          faces:
+            front:
+              openings:
+                - {at: 16.7, z: 3.45, w: 0.95, h: 1.2}
+                - {at: 14.5, z: 3.45, w: 0.95, h: 1.2}
+                - {at: 11.6, z: 3.45, w: 1.05, h: 1.25}
+                - {at: 16.3, z: 1.0, w: 0.8, h: 1.05}
+                - {at: 13.7, z: 0.05, w: 1.0, h: 2.15, kind: door, look: trim_black}
+                - {at: 11.0, z: 0.9, w: 1.25, h: 1.3}
+              panels:
+                - {at: [14.1], z: 2.9, w: 4.9, h: 0.68, look: render_warm_white}
+              signs:
+                - {image: swan_name, at: 14.1, z: 2.66, h: 0.48, max_w: 4.4, text: "THE SWAN"}
+            end:
+              openings:
+                - {at: 6.0, z: 3.45, w: 0.95, h: 1.25, style: sash_white}
+                - {at: 9.8, z: 3.45, w: 0.95, h: 1.25, style: sash_white}
+                - {at: 6.6, z: 0.05, w: 0.95, h: 2.1, kind: door, look: trim_black}
+                - {at: 10.2, z: 0.9, w: 1.1, h: 1.3, style: sash_white}
+          canopies:
+            - {face: end, from: 5.9, to: 7.3, depth: 1.0, z: 2.55, rise: 0.45, look: slate_grey}
+        # the range behind, its east end with the canted bay
+        - rect: [4.5, 16.6, 12.8, 17.0]
+          eave: 5.0
+          look: render_warm_white
+          roof: {type: gable, ridge: u, pitch: 30, look: tile_grey, over: 0.2}
+          faces:
+            end:
+              openings:
+                - {at: 14.9, z: 3.4, w: 0.95, h: 1.2, style: sash_white}
+          canted_bays:
+            - {face: end, at: 14.9, w: 2.6, depth: 0.8, storeys: 1, above_eave: -2.2, top: hip}
+        # the west range behind the gable block and the low back range (not seen from the course)
+        - rect: [0.0, 4.5, 5.2, 18.0]
+          eave: 4.6
+          look: render_warm_white
+          roof: {type: gable, ridge: v, pitch: 35, look: tile_grey, over: 0.2}
+        - rect: [5.5, 12.8, 17.0, 24.8]
+          eave: 3.2
+          look: render_warm_white
+          roof: {type: flat, look: felt_dark}
+    measured: footprint 296 m2 (map 778ba19d), its gable block on the pavement and the front 4 m behind it
+    seen: video_2023 774.8-776.6 s (775.0 s the gable, 775.5 s the front), video_car2022 2168-2170 s, video_harrison 632.4-633.0 s
+    estimated: the gable block's width (4.8 m, map 4.1), heights, pitches, the openings, the rear ranges, the porch and bay places, the albedo
+
+  # the low white wall in front of the Swan (0.39.0: from 38,108 m, through the Swan's gable block, which stands on the
+  # pavement there; scenery.ps_swan_front on: it starts at the gable's corner, as the 2023 onboard at 775.0 s and the
+  # car2022 film at 2170 s show)
   - name: The Swan, low white wall round the corner
     type: wall
+    switch: "!ps_swan_front"
     station_ref: [38108, 38146]
     side: R
     beyond_edge_m: 2.6
@@ -2240,6 +2352,18 @@ landmarks:
     look: render_white
     measured: seen in the 2023 onboard (775.3-776.4 s), a waist-high white-painted wall on the inside of the right-hander in front of the Swan, people standing behind it
     estimated: stations (+-10 m), 2.6 m behind the kerb
+
+  - name: The Swan, low white wall round the corner (from the gable)
+    type: wall
+    switch: ps_swan_front
+    station_ref: [38123, 38146]
+    side: R
+    beyond_edge_m: 2.6
+    height_m: 1.0
+    width_m: 0.45
+    look: render_white
+    measured: seen in the 2023 onboard (775.0-776.4 s), a waist-high white-painted wall from the gable block's corner round the inside of the right-hander in front of the Swan, people standing behind it; car2022 2170 s the wall's west end at the gable
+    estimated: stations (+-5 m; the start at the gable block's east corner, frame u 9.3), 2.6 m behind the kerb
 
   # Pass E (15 Dec, scenery.ps_swan_wall; false = the survey row's wall as staging-0.33): the wall runs on round the
   # corner from the Swan's front, white-painted, with the LEZAYRE ROAD street plate on its face just past the signals.
@@ -3723,7 +3847,7 @@ landmarks:
   # drawing). ESTIMATED: the ends (+-5 m), the set-back, every size (1.25 x 1.0 m, 0.6 m deep).
   - name: Signpost Corner, shield blocks
     type: block_run
-    switch: signpost_shields
+    switch: [signpost_shields, "!signpost_boards_on_fence"]
     station_ref: [58892, 58924]
     side: R
     beyond_edge_m: 3.4
@@ -3735,6 +3859,26 @@ landmarks:
     looks: [pastel_yellow, timber_dark]
     measured: seen in the 2023 onboard (1210.0-1210.2 s) and the 2025 onboard (1001.2 s) the row of yellow and dark printed blocks with the shield and hand on the grass inside the corner
     estimated: the ends (+-5 m), set-back, sizes and colours; the ribbon's lettering (not legible) left plain
+  # T-062 (18 Dec 2026, switch signpost_boards_on_fence): the same row as thin boards hung on the fence. SEEN 2023 onboard
+  # 1209.4-1210.2 s: past the kerb, the footway and the wide grass verge, the yellow and dark shield boards stand flat
+  # against the brown close-boarded timber fence, side by side with narrow gaps, the fence showing above them; nothing
+  # stands on the grass in front. The fence is the survey row 58,872-58,930 R fence_timber (set-back class 3-5, drawn
+  # with its face 4.00-4.08 m from the edge in the 0.39.0 lap, measured from scenery_s12.obj), so the boards' front is
+  # at 3.94 m and their back at 4.04 m, touching it. ESTIMATED: depth 0.10 m, the gap 0.15 m, sizes as before.
+  - name: Signpost Corner, shield boards on the fence
+    type: block_run
+    switch: [signpost_shields, signpost_boards_on_fence]
+    station_ref: [58892, 58924]
+    side: R
+    beyond_edge_m: 3.94
+    w: 1.25
+    h: 1.0
+    d: 0.1
+    gap_m: 0.15
+    images: [sp_shield_yellow, sp_shield_dark]
+    looks: [pastel_yellow, timber_dark]
+    measured: seen in the 2023 onboard (1209.4-1210.2 s) the yellow and dark shield boards flat against the timber fence behind the grass verge; the fence face 4.00-4.08 m from the edge measured in the 0.39.0 lap OBJ
+    estimated: depth (0.10 m), gaps (0.15 m), sizes and ends (+-5 m) as the blocks
 
   # ---- 2022 road-car film pass (15 Dec; scenery.car2022_buildings): small buildings beside the road the 2022 film shows
   # and the models had not. Sizes ESTIMATED from the film (a car on the road for scale).

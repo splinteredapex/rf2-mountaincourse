@@ -688,6 +688,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   yellow house on the exit, The Ramsey Trawlerman on Parliament Street, the Town Hall's tall arched entrance window and
   #   name board, THE CENTRAL drawn on its gable. false = the square's buildings as 0.38.0 (the remodel above).
   ps_shopfronts: true
+  # ps_swan_front (T-068, 18 Dec 2026): The Swan drawn as the 2023 onboard (774.8-776.6 s), the 2022 car film
+  #   (2168-2170 s) and the 2025 onboard (Harrison 632.4-633.0 s) show it: a pale cream (render_warm_white) two-storey
+  #   pub whose tall gable stands on the pavement of Lezayre Road (big four-light window, two staggered sashes, a black
+  #   swan high in the gable), the front behind the white wall with THE SWAN in black serif capitals on a cream band
+  #   over the door, the east end with its porch and a canted bay. The low white wall starts at the gable's corner (was
+  #   15 m earlier, through the gable). false = the Swan as 0.39.0 (inn model on the map outline, render_cream, block
+  #   letters; the wall from 38,108 m).
+  ps_swan_front: true
   # remodel_guthrie: Guthrie's Memorial as a rounded rubble cairn with a flat-topped square pillar, a dark slab, on a
   #   flagged platform behind a low coped wall (was a stepped pyramid under a tall obelisk); docs/landmarks/guthries-memorial.md
   remodel_guthrie: true
@@ -812,6 +820,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   1001.2 s), in place of the race-day rule's sponsor boards there. false = the sponsor boards, as staging-0.34.
   #   docs/landmarks/signpost-to-governors.md
   signpost_shields: true
+  # signpost_boards_on_fence (T-062, 18 Dec 2026): the shield row as the 2023 onboard (1209.4-1210.2 s) shows it: thin
+  #   boards hung side by side on the brown timber fence behind the grass verge, not 0.6 m blocks standing on the verge
+  #   (0.10 m deep, their back at the fence's face 4.0 m from the edge; small gaps between). Needs signpost_shields.
+  #   false = the 0.6 m blocks with their front 3.4 m from the edge, as 0.39.
+  signpost_boards_on_fence: true
+  # ballacraine_honda_fence (T-062, 18 Dec 2026): the fence along the Ballacraine Hotel (12,279-12,312 L) drawn once, as
+  #   the 2023 onboard's white HONDA air fence over blue padding (250.4-251.4 s): the 2025 onboard's boards row there
+  #   (Harrison 209.9-210.9 s) is dropped (config/dressing.yaml race_day.mouth_fixes). false = both rows, merged into
+  #   one run printed with partner boards, as 0.39.
+  ballacraine_honda_fence: true
   # bray_villas (0.34): Bray Hill 560-1,240 in the film's grey and brown tile and slate (a range palette) and fourteen
   #   near houses typed off the 2023 onboard (24.4-35.4 s), among them the cream villa at 1,004 R under slate (was red
   #   tile). false = the [420, 1240] palette and the rule's colours, as staging-0.34. docs/landmarks/bray-hill.md

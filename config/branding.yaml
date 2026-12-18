@@ -500,6 +500,20 @@ panels:
       - {text: "CENTRAL", font: serif_bold, ink: "#a3262b", box: [0.02, 0.2, 0.98, 0.62], arch: 0.12, spacing: 0.05}
       - {polygon: "#a3262b", ink: "#a3262b", box: [0.43, 0.66, 0.57, 0.98], points: [[0.1, 1.0], [0.9, 1.0], [0.8, 0.3], [1.0, 0.3], [1.0, 0.0], [0.78, 0.0], [0.78, 0.12], [0.6, 0.12], [0.6, 0.0], [0.4, 0.0], [0.4, 0.12], [0.22, 0.12], [0.22, 0.0], [0.0, 0.0], [0.0, 0.3], [0.2, 0.3]]}
 
+  # The Swan, Parliament Square (T-068, scenery.ps_swan_front). SEEN 2023 onboard 775.0-775.8 s (and 2025 onboard
+  # 633.0 s): THE SWAN in black serif capitals on a cream band over the front door, about two thirds of the band's
+  # width; a black swan painted high in the road gable (2023 775.0 s), swimming, its neck curved up. Our own drawings:
+  # the letters set in Palatino Bold, the swan a polygon drawn by us, nothing traced from a frame. ESTIMATED: the sizes
+  # (3.6 x 0.5 m and 1.1 x 0.72 m), the face (the film's is a plainer Roman), the swan's outline.
+  swan_name:
+    size_m: [3.6, 0.5]
+    items:
+      - {text: "THE SWAN", font: serif_bold, ink: "#161616", box: [0.0, 0.04, 1.0, 0.96], spacing: 0.08}
+  swan_emblem:
+    size_m: [1.1, 0.72]
+    items:
+      - {polygon: "#161616", ink: "#161616", box: [0.0, 0.0, 1.0, 1.0], points: [[0.02, 0.2], [0.1, 0.22], [0.14, 0.25], [0.15, 0.33], [0.13, 0.43], [0.12, 0.53], [0.15, 0.63], [0.22, 0.71], [0.3, 0.86], [0.45, 0.95], [0.7, 0.95], [0.88, 0.85], [0.99, 0.62], [0.9, 0.58], [0.8, 0.45], [0.66, 0.4], [0.5, 0.46], [0.36, 0.56], [0.26, 0.58], [0.22, 0.5], [0.22, 0.4], [0.24, 0.3], [0.24, 0.2], [0.2, 0.12], [0.14, 0.11], [0.08, 0.15]]}
+
   # ---- The Railway Inn, Union Mills (15 Dec 2026, landmark remodel, docs/landmarks/railway-inn.md): the black fascia
   # between the floors. SEEN in the photograph of 21 Apr 2009 (Wikimedia Commons, "Railway Inn - Union Mills - Isle of
   # Man - kingsley - 21-APR-09", reference only) and the 2023 onboard (107.25 s, still black with pale letters): RAILWAY
