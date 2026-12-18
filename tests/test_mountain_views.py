@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 sys.path.insert(0, str(ROOT / "tools"))
 import fieldtint  # noqa: E402
 import moortint  # noqa: E402
+import materials_json  # noqa: E402
 import textures  # noqa: E402
 import vcol  # noqa: E402
 import popin_check  # noqa: E402
@@ -38,7 +39,8 @@ def _with_origin(fn):
 def test_switches_on_by_default():
     assert MAT["moor_measured"]["enabled"] is True
     assert set(MAT["moor_measured"]["materials"]) == {"scrub", "moor_grass"}
-    assert MAT["pbr"]["scenery"]["moor_ground_legacy"]["enabled"] is True
+    # T-077 (18 Dec): off, the moor ground drew dark and flat on legacy in 0.39.1; IBL now draws vertex colour (T-053)
+    assert MAT["pbr"]["scenery"]["moor_ground_legacy"]["enabled"] is False
 
 
 def test_reference_is_moorland_olive():
@@ -90,13 +92,20 @@ def test_vcol_moor_takes_the_measured_pattern():
     assert (c[1] @ [0.2126, 0.7152, 0.0722]) < (c[0] @ [0.2126, 0.7152, 0.0722])
 
 
-def test_moor_ground_on_legacy_shader():
+def test_moor_ground_on_ibl_with_vertex_colour():
+    """T-077: scrub, moor_grass and moor_verge on IBL again, drawing their vertex colour (AlbedoMultiply, validated in
+    0.39.1 by T-053), so moor_measured's pattern still shows; the switch still puts them back on legacy."""
+    PS = MAT["pbr"]["scenery"]
     sel = textures.scenery_pbr_selection(MAT["pbr"])
+    for m in ("scrub", "moor_grass", "moor_verge", "moor_bank"):
+        assert m in sel
     for m in ("scrub", "moor_grass", "moor_verge"):
-        assert m not in sel
-    assert "moor_bank" in sel                    # its own maps carry its look on IBL
-    off = dict(MAT["pbr"], scenery=dict(MAT["pbr"]["scenery"], moor_ground_legacy={"enabled": False, "materials": ["scrub"]}))
-    assert "scrub" in textures.scenery_pbr_selection(off)
+        assert textures.scenery_vertex_colour_on(m, MAT["materials"].get(m), sel[m], PS)
+        assert materials_json.vcol_flag(True, PS, sel[m]) == "AlbedoMultiply"
+        assert m not in textures.vertex_colour_ignored(MAT)
+    on = dict(MAT["pbr"], scenery=dict(PS, moor_ground_legacy={"enabled": True, "materials": ["scrub", "moor_grass"]}))
+    sel_on = textures.scenery_pbr_selection(on)
+    assert "scrub" not in sel_on and "moor_grass" not in sel_on and "moor_verge" in sel_on
 
 
 def test_no_moor_plant_switches_in_nearer_than_300_m():

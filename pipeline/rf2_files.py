@@ -373,6 +373,42 @@ def jitter_factor(name: str, share: float) -> float:
     return 1.0 + float(share) * (2.0 * (zlib.crc32(name.encode()) / 0xFFFFFFFF) - 1.0)
 
 
+def ground_reach(track: dict, rows, cl_rows) -> dict:
+    """config/track.yaml far_view.ground_reach -> {Terrain instance name: its LODOut} for the near-ground pieces drawn
+    beyond the GMT's own 3,000 m (GMT_DEFAULT_M, from the piece's centre).
+
+    T-078 (Chris, drive of 0.39.1, 18 Dec 2026: "Buildings look like they're floating on water in distant view from
+    Kate's Cottage"). SEEN in his still c037_025 (54,639 m) and in an offline render as the game draws: Onchan's far
+    houses (FarBuildings_167, drawn to 2,500 m + their 717 m radius) stand 3.1-3.4 km off on the ground of Terrain_059*,
+    whose centres lie 3.08-3.30 km away, so the game no longer draws it; the T-059 fill under it lies 30-40 m lower
+    (it keeps under the lowest near ground within 210 m on Onchan's slope), below the line of sight, which runs on over
+    it to the sea 5.5-6.5 km off. So the houses stand on the sea. Each piece within reach of the course between from_m
+    and to_m (the high views over Douglas and Onchan) is drawn to 3,000 m + min(radius_k x its radius, cap_m) from its
+    centre instead: the ground under anything nearer than about 3 km is there. Only Terrain (not road, verges or
+    side roads). The .scn line gets LODIn/LODOut, which windows/export_gmt.py writes into its GMT (needs the export).
+    enabled: false = as 0.39.1 (no LODOut on ground)."""
+    gr = (track.get("far_view") or {}).get("ground_reach") or {}
+    if not gr.get("enabled", False):
+        return {}
+    import numpy as np
+    k, cap = float(gr.get("radius_k", 0.5)), float(gr.get("cap_m", 400.0))
+    lo, hi = float(gr.get("from_m", 50000.0)), float(gr.get("to_m", 56200.0))
+    pts = np.array([(float(r["x_east"]), float(r["y_north"])) for r in cl_rows if lo <= float(r["station_m"]) <= hi])
+    if not len(pts):
+        return {}
+    out = {}
+    for r in rows:
+        if r["kind"] not in ("ground", "scenery_ground") or not r["name"].startswith("Terrain"):
+            continue
+        ext = min(k * float(r["radius_m"]), cap)
+        if ext <= 0:
+            continue
+        d = float(np.min(np.hypot(pts[:, 0] - float(r["east"]), pts[:, 1] - float(r["north"]))))
+        if d < GMT_DEFAULT_M + ext:
+            out[r["name"]] = GMT_DEFAULT_M + ext
+    return out
+
+
 def far_view(track: dict) -> tuple[float, float | None]:
     """config/track.yaml far_view -> (the view's far clip plane in m, the Horizon draw distance or None to keep
     performance.draw_m's). T-052 (18 Dec 2026): at 13 km the clip plane cut off the south of the island and the sea
@@ -454,7 +490,7 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
         k_ = kinds.index(kd)
         if ground:              # as the game draws it: the whole piece while its centre is within GMT_DEFAULT_M
             de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
-            g_seen = (np.hypot(de, dn) <= GMT_DEFAULT_M) & (de * te + dn * tn > -r["radius_m"])
+            g_seen = (np.hypot(de, dn) <= r.get("_ground_out", GMT_DEFAULT_M)) & (de * te + dn * tn > -r["radius_m"])
             tri[g_seen, k_] += r["triangles"]
             obj[g_seen, k_] += 1
         vg = r.get("_verge")
@@ -720,6 +756,10 @@ def main(section="lap", config=None):
     import life3d                                   # crowds.yaml life3d: Crowds gets two levels (3D bodies, cards)
     lod_kinds = life3d.lod_kinds(lodc.get("kinds")) if lod_on else {}
     lod_note = {"pairs": 0, "single_collides": 0, "single_switch_beyond_out": 0, "lod1_unused": 0}
+    reach = ground_reach(track, rows, rows_c)
+    if reach:
+        print(f"far_view.ground_reach: {len(reach)} Terrain pieces drawn to {min(reach.values()):.0f}-"
+              f"{max(reach.values()):.0f} m from their centre (GMT default {GMT_DEFAULT_M:.0f})")
     for r in rows:
         n, gmt = r["name"], r["name"] + ".gmt"
         coll, hat = str(r["collide"]), str(r["drivable"])
@@ -741,7 +781,12 @@ def main(section="lap", config=None):
             lines.append(f"Instance={n}\n{{\n  VisGroups=(32)\n  MeshFile={gmt} CollTarget=False HATTarget=False "
                          f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
         elif r["kind"] in ("ground", "scenery_ground"):
-            lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
+            if n in reach:      # far_view.ground_reach (T-078): drawn beyond the GMT's own 3,000 m
+                r["_ground_out"] = reach[n]
+                lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat} "
+                             f"LODIn=(0.0) LODOut=({reach[n]:.1f})\n}}\n")
+            else:
+                lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:
             lod_ = draw_limit(r, draw_m, lod, draw_m_material) + float(r["radius_m"])
             vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0

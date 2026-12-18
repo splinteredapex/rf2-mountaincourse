@@ -129,7 +129,7 @@ What is on which shader is decided by `pbr.scenery` (`pipeline/textures.py` `sce
 - **Two-minute test in the game, on any installed build:** at Ramsey (about 38,270 m) open the Material Editor
   (`localhost:5397`), pick `bld_render` or the lamp posts' material, set "Vertex Color" to AlbedoMultiply. Lamp posts
   turning teal and houses taking their colours = it works.
-- If it works, the moor's ground can come back from the legacy shader (`moor_ground_legacy`, T-029) and `L2IBLTERRAIN`
+- If it works, the moor's ground can come back from the legacy shader (`moor_ground_legacy`, T-029; done in T-077, 18 Dec) and `L2IBLTERRAIN`
   is no longer blocked by this.
 
 ## Test in the game (v16r pilot or lap)

@@ -9484,6 +9484,23 @@ class Scenery:
         lo, hi = P(cx, cy, cb), P(cx, cy, top)
         nt = self.c.get("near_trees") or {}
         dap = nt.get("dapple") or {}
+        # scenery.tree_shade_sheet (T-038, 18 Dec night). Chris, 17 and 18 Dec: "Trees are flashing", "Shade on trees
+        # still flickering"; and part of T-074's "interlocking slats". The crown's caster was a closed blob round the
+        # crown itself, so every leaf card of the crown passed through it: the card was in the blob's shadow inside it
+        # and in the sun outside, split along the straight line where the flat card met a flat face of the blob, and
+        # with the leaf-gap cut-out that edge shimmers as the shadow map moves with the car. SEEN offline (T-015, T-074:
+        # straight dark wedges and streaks on the crowns at 13,850 m, the streaks gone at shadows Low). Now the caster is
+        # two flat sheets just UNDER the crown's cards (the same outline seen from above, one facing up and one down
+        # as the blob's two halves did), so a crown never shades its own cards; the road and verge are shaded as before
+        # (ESTIMATED: at a low sun the shade is a little shorter, the blob's height no longer adds to it). A crown that
+        # carries leaves below its own canopy base (woodland-edge drawings) has those in the sheet's shade: dark beneath.
+        # enabled: false = the 0.39.1 blobs.
+        sheet = self.c.get("tree_shade_sheet") or {}
+        flat = bool(sheet.get("enabled", False))
+        z_top = cb - float(sheet.get("below_m", 0.25))        # the crown's cards start 0.2 m under its base (trees.crown_cards)
+        z_bot = z_top - float(sheet.get("gap_m", 0.25))
+        if flat:
+            self.stats["tree_shade_sheets"] = self.stats.get("tree_shade_sheets", 0) + 1
         if nt.get("enabled", False) and dap.get("enabled", False):
             # Dappled shade (14 Dec, near_trees.dapple; capture review 0.19.2 WP8, review-v0.20.0: "no dappled light on
             # the road under canopies"; 2023 onboard 28,800 m and 12,300 m, 2025 "tree tunnel, sun-dappled road"). The
@@ -9504,9 +9521,16 @@ class Scenery:
 
             def uv(e_, n_, off):
                 return (e_ / tile + off, n_ / tile + off * 0.6)
+            up_ = np.array([0.0, 0.0, 1.0])
             for k in range(ns):
                 a_, b_ = ring[k], ring[(k + 1) % ns]
                 (ae, an), (be, bn) = ring_w[k], ring_w[(k + 1) % ns]
+                if flat:                                     # T-038: two sheets under the crown, the same outline from above
+                    md.face([P(ae, an, z_top), P(be, bn, z_top), P(cx, cy, z_top)], up_,
+                            [uv(ae, an, 0.0), uv(be, bn, 0.0), uv(cx, cy, 0.0)])
+                    md.face([P(be, bn, z_bot), P(ae, an, z_bot), P(cx, cy, z_bot)], -up_,
+                            [uv(be, bn, 0.37), uv(ae, an, 0.37), uv(cx, cy, 0.37)])
+                    continue
                 out = (a_ + b_) / 2 - P(cx, cy, mid)
                 md.face([a_, b_, hi], out + np.array([0, 0, rad]), [uv(ae, an, 0.0), uv(be, bn, 0.0), uv(cx, cy, 0.0)])
                 md.face([b_, a_, lo], out - np.array([0, 0, rad]), [uv(be, bn, 0.37), uv(ae, an, 0.37), uv(cx, cy, 0.37)])
@@ -9514,6 +9538,11 @@ class Scenery:
         else:
             for k in range(6):
                 a_, b_ = ring[k], ring[(k + 1) % 6]
+                if flat:                                     # T-038: as above, solid
+                    we = [(cx + math.cos(a) * rad * 0.9, cy + math.sin(a) * rad * 0.9) for a in (ang[k], ang[(k + 1) % 6])]
+                    m.face([P(*we[0], z_top), P(*we[1], z_top), P(cx, cy, z_top)], np.array([0.0, 0.0, 1.0]))
+                    m.face([P(*we[1], z_bot), P(*we[0], z_bot), P(cx, cy, z_bot)], np.array([0.0, 0.0, -1.0]))
+                    continue
                 out = (a_ + b_) / 2 - P(cx, cy, mid)
                 m.face([a_, b_, hi], out + np.array([0, 0, rad]))
                 m.face([b_, a_, lo], out - np.array([0, 0, rad]))

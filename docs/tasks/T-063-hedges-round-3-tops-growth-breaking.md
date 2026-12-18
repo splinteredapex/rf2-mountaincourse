@@ -4,10 +4,10 @@ title: 'Hedges round 3: tops, growth breaking through, blossom'
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: hedges-r3 (Opus agent)
+branch: hedges-r3
 needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
 validated_by: sheets beside the films, then Chris's drive
 updated: 2026-12-18
@@ -35,3 +35,4 @@ dark card at 5,150 R put right, better shapes for the garden shrubs (they read a
 - 2026-12-18: opened from the review of 0.38.0
 - 2026-12-18: review-v0.39.0 plan 11. Hedge faces still a plain dark mass. Light on top, thorn and trees breaking through, blossom. Handley's right as the first test.
 - 2026-12-18: ready. Chris's drive of 0.39.1, 18 Dec - 'Hedges generally look too blocky and underdeveloped, especially Vs road'. Two rounds have not carried them - raised to priority 1. Look at his stills (out/capture/drive_20261218_2056_20261218_2056) beside the films before drawing anything.
+- 2026-12-18: claimed by hedges-r3 (Opus agent)
