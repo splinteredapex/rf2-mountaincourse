@@ -533,3 +533,52 @@ junctions:
     mouth_rows: layout        # the course's mouth from the pad only (no rule bellmouth fans beyond the corners)
     markings:
       centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 200}
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # The Nook and Bemahague Road (T-037, 18 Dec 2026; Chris 17 Dec after 0.36.0: "the turn off for the Nook is actually
+  # off the A18 road at the moment (but it feels like that doesn't exist!)"; decided on a card 18 Dec: "move onto the
+  # lane"). The course leaves the A18 at the Nook for the lane (config/course.yaml road.reroutes) and the A18 runs on
+  # beside it, east (left of travel), to the Governor's Bridge roundabout: one arm that leaves the course at the Nook and
+  # meets it again at the split nose (`rejoins`). SEEN: 2022 car film 3,224.4-3,228.1 s (open roads: the car keeps to the
+  # A18; two lanes with a broken centre line, plain kerbs, footway, post-and-rail fence and lamp columns on its east side);
+  # 2023 onboard 1,229.6-1,240.8 s (race day: the A18 closed across its mouth at the Nook; beside the lane a verge, then
+  # near the roundabout a kerbed planted island with rhododendrons; the A18's two lanes and lamp columns beyond). MAP: the
+  # A18's nodes (ways 1196822907, 163040575, 25985972), the 0.37 course line (OpenStreetMap contributors, ODbL).
+  # Plan: docs/landmarks/signpost-to-governors.md "The Nook and the A18 (T-037)".
+  - name: The Nook and Bemahague Road
+    enabled: true
+    switch: nook_lane         # config/course.yaml scenery; false = no A18 beside the course (with the course on the A18, as 0.37)
+    station_m: 59564          # MAP: the Nook node, shared by the A18 and the lane, on our line at 59,563.78
+    centre: [54.1743637, -4.4686177]
+    type: fork
+    reach_m: 310              # the course is cut out of the pad as far as the split nose (the arm runs 285 m beside it)
+    arms:
+      - name: Bemahague Road (A18, straight on to Governor's Bridge)
+        id: a18
+        width_m: 7.3          # ESTIMATED: MAP trunk, the build's trunk width; SEEN 2022 car film 3,226.6 s two full lanes
+        rejoins: true         # meets the course again at the split nose before the roundabout
+        heights: map_line     # its own heights: Chris's car laps of 13 and 16 Dec drove this road (data/road_profile.csv, private)
+        kerb_m: 400           # kerbed its whole length (SEEN 2022 car film 3,226.6-3,228.1 s, 2023 1,238.5 s)
+        footway: {L: 1.8, R: 0.0}   # SEEN 2022 car film 3,224.4-3,227.3 s: a footway on the east side (L walking out), MAP sidewalk:right=separate; ESTIMATED 1.8 m. West side: grass verge (SEEN 2023 1,230.4-1,238.5 s)
+        centre_line: true     # SEEN 2022 car film 3,226.6 s: a broken centre line (lane modules)
+        centre_from_m: 10.0   # ESTIMATED: from where the A18 leaves the course's edge
+        centre_to_m: 270.0    # ESTIMATED: to the split nose
+        path: [[54.1743637, -4.4686177], [54.1742130, -4.4685352], [54.1740439, -4.4684878], [54.1738273, -4.4684752], [54.1734069, -4.4685098], [54.1732945, -4.4685102], [54.1731820, -4.4685106], [54.1730309, -4.4684832], [54.1729080, -4.4684610], [54.1726254, -4.4683658], [54.1723240, -4.4682397], [54.1721450, -4.4681405], [54.1720022, -4.4680170], [54.1719420, -4.4679487], [54.1718895, -4.4678670]]
+        notes: "MAP: the 0.37 course line, which is the A18's mapped line, from the Nook node (59,563.78) to its node on the roundabout ring (59,848.48)."
+    furniture:
+      # SEEN 2022 car film 3,224.4-3,228.1 s (lamp columns on the A18's east side at the Nook) and 2023 onboard
+      # 1,238.5-1,240.0 s (lamp columns beyond the island on the A18's far side). ESTIMATED: the spacing (about 35 m, as
+      # a lit 30 mph trunk road), every place.
+      - {at: arm, arm: a18, s_m: 20.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "SEEN car2022 3,227.3 s; place ESTIMATED"}
+      - {at: arm, arm: a18, s_m: 55.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "ESTIMATED spacing"}
+      - {at: arm, arm: a18, s_m: 90.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "ESTIMATED spacing"}
+      - {at: arm, arm: a18, s_m: 125.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "ESTIMATED spacing"}
+      - {at: arm, arm: a18, s_m: 160.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "ESTIMATED spacing"}
+      - {at: arm, arm: a18, s_m: 195.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "ESTIMATED spacing"}
+      - {at: arm, arm: a18, s_m: 230.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "SEEN 2023 1,238.5 s beyond the island; place ESTIMATED"}
+      - {at: arm, arm: a18, s_m: 262.0, side: L, out_m: 0.3, kind: lamp, style: column, why: "SEEN 2023 1,240.0 s; place ESTIMATED"}
+    own_radius_m: 40
+    side_boundaries: none     # the layout says what lines the A18 (kerbs, footway, verge); no rule wall along the map's pieces
+    mouth_rows: layout        # the course's mouths (at the Nook and at the split nose) from the pad only
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 20, lane: [2.0, 4.0], width_m: 0.1, to_m: 300}

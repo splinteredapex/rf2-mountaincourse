@@ -35,10 +35,12 @@ def smoothstep(t):
     return t * t * (3 - 2 * t)
 
 
-def load_table(path: Path, enabled: dict) -> tuple[list[dict], dict]:
+def load_table(path: Path, enabled: dict, exclude=None) -> tuple[list[dict], dict]:
     """Rows that act: status=use, a known source whose switch (enabled[measured|bends|film|guide]) is on, finite numbers.
+    exclude: [(from_m, to_m)] map stations where the table's rows belong to another road (road.reroutes measured_road:
+    false, T-037: the car measured the A18 where the course now takes the lane); rows there are left out.
     Returns (rows sorted by station, counts of what was read and dropped)."""
-    count = {"read": 0, "used": 0, "held": 0, "source_off": 0, "bad": 0}
+    count = {"read": 0, "used": 0, "held": 0, "source_off": 0, "bad": 0, "other_road": 0}
     if not Path(path).exists():
         return [], count
     rows = []
@@ -63,6 +65,9 @@ def load_table(path: Path, enabled: dict) -> tuple[list[dict], dict]:
         c_ = float(c_txt) if c_txt else np.nan
         if not (np.isfinite(s_) and np.isfinite(t_)):
             count["bad"] += 1
+            continue
+        if any(a_ <= s_ <= b_ for a_, b_ in exclude or []):
+            count["other_road"] += 1
             continue
         rows.append({"s": s_, "tilt": t_ / 100.0, "crown": c_ / 100.0 if np.isfinite(c_) else np.nan})
         count["used"] += 1
@@ -175,7 +180,7 @@ def limit_rate(d, r, periodic: bool):
 
 
 def resolve(s_map, step, curv_signed, guide_tilt, guide_presence, c0, switches: dict, cfg: dict, table_path: Path,
-            lap: float | None, closed: bool):
+            lap: float | None, closed: bool, exclude=None):
     """The tilt and crown per station, from today's guide tilt and the new sources.
 
     guide_tilt: today's tilt (fraction, already following the bend), guide_presence: 0..1 where a guide row acts.
@@ -188,7 +193,9 @@ def resolve(s_map, step, curv_signed, guide_tilt, guide_presence, c0, switches: 
     if not switches.get("table", False):
         return guide_tilt, np.full(n, c0), stats
     tcfg, rcfg = cfg.get("table") or {}, cfg.get("rule") or {}
-    rows, count = load_table(table_path, {k: bool(switches.get(k, False)) for k in ("measured", "bends", "film", "guide")})
+    rows, count = load_table(table_path, {k: bool(switches.get(k, False)) for k in ("measured", "bends", "film", "guide")},
+                             exclude)
+    stats["table_rows_other_road"] = count["other_road"]
     stats["table_rows_read"], stats["table_rows_used"] = count["read"], count["used"]
     stats["table_rows_held"], stats["table_rows_source_off"], stats["table_rows_bad"] = count["held"], count["source_off"], count["bad"]
     t_t, c_t, w_t, stats["table_runs"] = table_tilt(s_map, rows, c0, tcfg, lap)

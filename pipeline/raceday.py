@@ -135,7 +135,23 @@ def mouth_fixes():
         c = ((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("race_day") or {}).get("mouth_fixes") or {} \
             if p.exists() else {}
         _MF.append(c if c.get("enabled", False) else {})
-    return _MF[0]
+    c = _MF[0]
+    if not c or not any(e.get("switch") or e.get("unless") for k in ("rows", "add") for e in c.get(k) or []):
+        return c
+    # an entry with `switch` (a config/course.yaml scenery key, T-037) acts only with that switch on, one with `unless`
+    # only with it off; the build sets the switches (set_switches), default on
+    on = lambda e: (not e.get("switch") or bool(_SW.get(e["switch"], True))) and \
+        (not e.get("unless") or not bool(_SW.get(e["unless"], True)))
+    return {**c, "rows": [e for e in c.get("rows") or [] if on(e)], "add": [e for e in c.get("add") or [] if on(e)]}
+
+
+_SW = {}
+
+
+def set_switches(scenery: dict):
+    """The build's scenery switches, for mouth_fixes entries with a `switch` (T-037: nook_lane)."""
+    _SW.clear()
+    _SW.update(scenery or {})
 
 
 def _num(v):

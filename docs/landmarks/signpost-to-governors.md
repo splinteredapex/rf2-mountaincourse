@@ -43,8 +43,36 @@ Sources: 2023 onboard 1207-1246 s (frames `sp_1209.4.jpg`, `sp_1210.2.jpg`, and 
   hoardings match. The boards print house slots where the film shows Arai (sponsors not reproduced, Chris 14 Dec).
 - Sheets: `startnook/after/nk_sheet.jpg`, `gv_sheet.jpg`, `gh_sheet.jpg`.
 
+## The Nook to Governor's: the course on the lane (T-037, 18 Dec)
+
+Chris decided on a card (18 Dec) to move the course off the A18 onto the lane it really takes. Switch
+`scenery.nook_lane` (config/course.yaml), on; `false` = the 0.37 course on the A18. Reason and numbers:
+docs/windows-findings.md, 18 Dec (T-037).
+
+- **The lane** (config/course.yaml `road.reroutes`): OSM "Old Bemahague Road" (way 160422203), 294.6 m from the Nook node
+  (map 59,563.78) to the roundabout ring (59,853.83), up to 25.3 m west of the old line (59,638). SEEN 2023 onboard 1,229.6-
+  1,240.8 s (turn right off the wide road; edge lines both sides, no centre line, the paint survey already said so);
+  SEEN 2022 car film 3,226.6-3,228.5 s (the car stays on the A18 with the lane's kerbed nose on its right). ESTIMATED:
+  the width 6.0 m (5.5-6.5 m from the frames), the joins, and the heights (the lane is bridged straight between the
+  measured heights at its ends, 0 to 1.5 m below the A18; Chris's car laps drove the A18). Stations are kept: nothing
+  beyond the span moves.
+- **The A18** (data/junction_layouts.yaml "The Nook and Bemahague Road", same switch): drawn from the Nook node to where
+  it meets the course again at the ring, 7.3 m, centre dashes from 10 m to 270 m (the main road's, MAP class and the
+  2022 car film), kerbs both sides, a 1.8 m footway on the east side, eight lamp columns on the east side (SEEN 2022 car
+  film, spacing ESTIMATED), heights from the height model plus its own logged heights (`heights: map_line`). It never
+  changes the ground under the course. The strip between the roads is the ground model with the surveyed shrubs
+  (rhododendrons SEEN 2023 1,230.2 s); no separate kerbed island is drawn (ESTIMATED: its kerb near the roundabout).
+- **Race day** (config/dressing.yaml `race_day.mouth_fixes` and `clip`, switch nook_lane): the 2023 closure rows move on
+  27 m to the A18's mouth: yellow panels along the left kerb 59,530-59,561, the wrapped block, bales and chevron block
+  across the mouth at the road edge 59,564-59,577, two marshals behind them, nothing on the left past it (the 2025 row's
+  panels there are clipped). SEEN: what stands; ESTIMATED: the 27 m, from where the split falls in the frames (the 2023
+  anchor 1,229.6 s = 59,527 in data/film_anchors.csv looks about 25-30 m early for the split; not changed). The cones
+  and red board at the split's nose (config/landmarks.yaml, 59,836 L) now stand on the A18 where it rejoins.
+- **Not done**: the roundabout's other arms, the mini roundabout at 60,007 m, a recorded pass on the lane.
+
 ## Open
 
 - The whitewashed wall end and pillar at the hairpin nose (film 1242.7 s) are faint in the render.
-- Yellow barriers at 59,553-59,585 L come from a 2025 row; the 2023 film shows grass and a cone there.
+- Yellow barriers at 59,553-59,585 L come from a 2025 row; the 2023 film shows grass and a cone there (with nook_lane on
+  they are clipped; see above).
 - The 2023 alignment runs slightly backwards between 1240.8 s (59,847) and 1242.4 s (59,860).

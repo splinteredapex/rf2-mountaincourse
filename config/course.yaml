@@ -168,6 +168,59 @@ road:
     # the map's ring centred about 239,010 / 477,925), with 10-12 m of tarmac between the pillar island and the tyre-
     # stacked roundabout island; 0.19.2 had a 6.2 m lane. ESTIMATED: 4.5 m extra, the ends.
     - {name: "Governor's Bridge hairpin", from_m: 59840, to_m: 59868, side: L, add_m: 4.5, ramp_m: 12, enabled: true}
+  # The course leaves the traced map line for a road of its own over a span (pipeline/build_track.py splice_reroutes).
+  # The map line (data/course_centreline.csv) is not changed: the lap's line is a smoothing spline of the whole lap and
+  # moving any map point moves it everywhere (a trial moved it 6.8 m at 2 km), so the span is fitted on its own and
+  # blended into the lap's line over join_m before from_m and after to_m; outside 59,524-59,928 the built line is the
+  # 0.37 line to the bit. keep_stations (default true): the lap's stations are measured along the map line, so every
+  # station-keyed file (surveys, config rows, the private drive profile) stays on its place; inside the span the rows
+  # are about 2.4 % further apart than the 1 m step (294.6 m of lane, plus the hairpin's new entry, over 290 m of
+  # stations). width_m: the road's width over the span (eased over width_blend_m). measured_road: false = the logged
+  # heights (data/road_profile.csv) and the measured crossfall rows (data/crossfall.csv) inside the span belong to the
+  # road the drives took, not this one: they are left out, and the road there comes from the height model, joined to the
+  # measured heights at both ends (as any unmeasured gap). switch: a scenery key (false = no reroute, the 0.37 line).
+  reroutes:
+    # T-037 (Chris, 18 Dec 2026, on a card: "move onto the lane"). From the Nook to Governor's Bridge the course runs on
+    # the lane OpenStreetMap calls Old Bemahague Road (way 160422203, service, access=destination), not on the A18
+    # Bemahague Road that the map line (and every build up to 0.37) follows. SEEN 2023 onboard 1,229.6-1,240.8 s (the
+    # rider turns right off the wide road at the Nook; edge lines both sides, no centre line; the A18 beyond a verge and,
+    # near the roundabout, a kerbed planted island, on the left); SEEN 2022 car film 3,226.6-3,228.1 s (the car stays on the
+    # A18, the course's mouth with a black-and-white kerb on its right). MAP: the lane's nodes (OpenStreetMap contributors,
+    # ODbL), 294.6 m from the Nook node (map 59,563.78) to the roundabout ring's node (59,853.83), 6 to 25 m west of the
+    # A18. Chris's car laps of 13 and 16 Dec drove the A18 here: measured_road false. ESTIMATED: the width (5.5-6.5 m
+    # read from the 2023 frames against the edge lines; no measurement), the joins. Docs: docs/windows-findings.md
+    # 18 Dec, docs/landmarks/signpost-to-governors.md. The A18 itself is drawn by data/junction_layouts.yaml
+    # "The Nook and Bemahague Road", behind the same switch.
+    - name: "The Nook to Governor's Bridge: the course lane (Old Bemahague Road)"
+      switch: nook_lane
+      from_m: 59563.78        # MAP: the Nook node, shared by the A18 and the lane (data/course_centreline.csv row)
+      to_m: 59853.83          # MAP: the lane's node on the roundabout ring (data/course_centreline.csv row)
+      join_m: 40
+      # back onto the lap's line over the last 25 m before to_m, not after it: the lane meets the ring heading 142 deg,
+      # and joined there the hairpin closes to a 5 m radius (the corner ease cannot open it; the verge mesh folds). So
+      # from about 59,825 the line swings up to 4 m left over the merged mouth (the lane, the hatched area and the A18's
+      # entry are one wide tarmac there, SEEN 2023 1,239.7-1,240.8 s) and takes the hairpin as 0.37 did (tightest 7.9 m
+      # against 0.37's 8.0 m, row to row). The hairpin itself moves up to 1.7 m (the corner ease re-solves it), nothing
+      # beyond 59,919. ESTIMATED: 25 m (10 m gave 6.7 m, 40 m crossed the island's nose).
+      rejoin_before_m: 25
+      keep_stations: true
+      width_m: 6.0            # ESTIMATED from the 2023 onboard 1,230.4-1,238.5 s (5.5-6.5 m); the A18 is 7.3 m
+      measured_road: false
+      path: [[54.1743637, -4.4686177],
+             [54.1742581, -4.4686576],
+             [54.1739347, -4.4688082],
+             [54.1737346, -4.4688621],
+             [54.1735596, -4.4688680],
+             [54.1731610, -4.4687681],
+             [54.1726817, -4.4685980],
+             [54.1724306, -4.4684509],
+             [54.1723435, -4.4684063],
+             [54.1721552, -4.4683374],
+             [54.1720655, -4.4682707],
+             [54.1719980, -4.4681803],
+             [54.1719554, -4.4680824],
+             [54.1719153, -4.4680090],
+             [54.1718615, -4.4679327]]
   # Kinks in the traced line (heading turns sharply over about 10 m inside a gentle bend), smoothed (Chris, 11 Dec):
   # [map station, sigma_m, half_m]. Found by the 5 m against 25 m radius check; Kerrowmoar is the clearest (31 m
   # radius inside a 71 m bend, where the 2016 car is flat at 109+ mph, docs/film-2016-higgins.md).
@@ -2030,6 +2083,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # with fence panels both films show (2023 59,465-59,485, 1227.1-1227.6 s: concrete panels; 2025 59,470, 1015.5 s: "brick
   # wall with fence panels"). false = the 0.34.0 rows.
   nook_refit_fixes: true
+  # nook_lane (T-037, Chris 18 Dec 2026, on a card: "move onto the lane"): from the Nook (59,564) to Governor's Bridge
+  # (59,854) the course runs on the lane (Old Bemahague Road, road.reroutes), 6-25 m west of the A18 it followed up to
+  # 0.37, and the A18 is drawn beside it as the main road (data/junction_layouts.yaml "The Nook and Bemahague Road"), with
+  # the race-day closure across its mouth (config/dressing.yaml race_day.mouth_fixes, switch nook_lane). The lane's heights
+  # come from the height model (Chris's car laps drove the A18); a recorded pass is wanted (docs/real-world-data-plan.md).
+  # false = the 0.37 course on the A18, as before (the map line itself was never changed).
+  nook_lane: true
   # survey_fix_exact_ends (0.35.0, review-v0.34.0 section 2, Kirk Michael 23,140 L): a hand fix or frame-height row ends
   # to the metre; the rest of a 10 m cell it only touches keeps the survey rows' edge (scenery._survey_edges). false =
   # whole cells, as 0.34.0.

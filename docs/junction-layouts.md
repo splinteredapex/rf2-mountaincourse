@@ -75,6 +75,13 @@ Curragh Road 2.8 m within 20 m.
   grass comes up to the corners' kerbs. Default `map` (both, as before).
 - **Boundaries** (T-036): `side_boundaries: none` drops the rule's wall, hedge or bank each side of the map line of an
   arm the layout replaces (scenery._side_roads); the layout's `walls` say what stands there. Default `rule`.
+- **A road that rejoins** (T-037, the A18 beside the Nook lane): an arm with `rejoins: true` leaves the course and
+  meets it again (its path's far end lies on the course). Both ends meet the course's edge at its height; between, its
+  heights are `heights: map_line` (the road the course left: the height model plus that road's own logged heights,
+  `build_track.map_line_heights`) or the smoothed ground model, corrected linearly so both ends meet. `reach_m` (default
+  90) is how far the layout reaches from its centre (contact rows, plan); the far contact is an anchor for
+  `own_radius_m` too. `centre_line: true` with `centre_from_m` / `centre_to_m` draws a main road's centre line along the
+  arm. The plan writes `junction_<name>_<arm>_profile.csv` (s, position, height, source) for each rejoining arm.
 - It replaces, inside `own_radius_m`: the map's side-road ribbons that start there, the map's signal and bollard
   points, the rule gate piers and wall returns at the mouths, and the course's kerb across the mouth. Trees, walls and
   hedges are kept off the pad.

@@ -148,7 +148,7 @@ class Course:
 
 
 class Arm:
-    def __init__(self, spec, course: Course, ground_fn, lv):
+    def __init__(self, spec, course: Course, ground_fn, lv, line_heights=None):
         self.spec = spec
         self.id = spec.get("id") or spec["name"]
         self.name = spec["name"]
@@ -169,7 +169,30 @@ class Arm:
             z0 = float(course.edge_z(i[self.k0:self.k0 + 1], o[self.k0:self.k0 + 1])[0])
         self.z0 = z0
         hold = float(spec.get("hold_m", lv["hold_m"]))
-        if spec.get("hold_all"):
+        self.k1 = len(self.pts) - 1
+        if spec.get("rejoins"):
+            # T-037: a road that leaves the course and comes back to it (the A18 beside the Nook lane): it meets the
+            # course's edge at both ends (k0, the first point beyond the edge, and k1, the last) at the edge's height.
+            # Between, its own profile: `heights: map_line` = the road the course left, as measured (build_track
+            # map_line_heights: the height model with the logged heights that belong to it), else the ground model
+            # smoothed as a road; either way tilted linearly so both ends meet the course's edge exactly.
+            self.k1 = int(out[-1]) if len(out) else len(self.pts) - 1
+            z1 = float(course.edge_z(i[self.k1:self.k1 + 1], o[self.k1:self.k1 + 1])[0])
+            if spec.get("heights") == "map_line" and line_heights is not None:
+                prof = np.asarray(line_heights(self.pts[:, 0], self.pts[:, 1]), float)
+                self.heights_from = "map_line"
+            else:
+                prof = gaussian_filter1d(np.asarray(ground_fn(self.pts[:, 0], self.pts[:, 1]), float), 25.0,
+                                         mode="nearest")
+                self.heights_from = "ground"
+            s0_, s1_ = float(self.s[self.k0]), float(self.s[self.k1])
+            corr = np.interp(self.s, [s0_, s1_], [z0 - prof[self.k0], z1 - prof[self.k1]])
+            zz = prof + corr
+            zz[:self.k0 + 1] = z0
+            zz[self.k1:] = z1
+            self.z, self.z1 = zz, z1
+            self.end_offsets = (float(z0 - prof[self.k0]), float(z1 - prof[self.k1]))
+        elif spec.get("hold_all"):
             self.z = np.full(len(self.pts), z0)
         else:
             target = ground_fn(self.pts[:, 0], self.pts[:, 1])
@@ -197,7 +220,7 @@ class Arm:
 
 
 class Junction:
-    def __init__(self, spec, course: Course, ground_fn):
+    def __init__(self, spec, course: Course, ground_fn, line_heights=None):
         self.spec = spec
         self.name = spec["name"]
         self.course = course
@@ -208,8 +231,12 @@ class Junction:
         self.c = to_grid(spec["centre"])[0]
         ic, _ = course.locate(self.c[:1], self.c[1:])
         self.ic = int(ic[0])
-        self.arms = {a.id: a for a in (Arm(a_, course, ground_fn, self.lv) for a_ in spec.get("arms") or [])}
-        reach = 90.0
+        self.arms = {a.id: a for a in (Arm(a_, course, ground_fn, self.lv, line_heights)
+                                       for a_ in spec.get("arms") or [])}
+        # reach_m (T-037): how far along the course either side of the centre the course is cut out of the pad (90 m;
+        # an arm that runs beside the course for 300 m needs the course's strip that far)
+        reach = float(spec.get("reach_m", 90.0))
+        self.reach = reach
         step = float(np.median(np.hypot(np.diff(course.pe), np.diff(course.pn)))) or 1.0
         nr = int(reach / max(step, 0.1))
         self.course_poly = course.strip(self.ic - nr, self.ic + nr)
@@ -254,6 +281,8 @@ class Junction:
         self.zone = self.pad.buffer(self.lv["shoulder_m"] + self.lv["fade_m"])
         shapely.prepare(self.zone)
         self.own_r = float(spec.get("own_radius_m", 60.0))
+        # where the layout's arms meet the course: the centre, and the far contact of an arm that rejoins it (T-037)
+        self.anchors = [self.c] + [a.pts[a.k1] for a in self.arms.values() if a.spec.get("rejoins")]
         # the pad's side of the course for every part of it (+1 left, -1 right), from a sample of its points
         self._side_pts = self._sample(self.pad, 2.0)
         _, o = course.locate(self._side_pts[:, 0], self._side_pts[:, 1])
@@ -390,7 +419,7 @@ class Junction:
         """A map side road the layout replaces: it starts at the course inside the layout's own radius and its
         first 10 m lie on the pad."""
         d = np.asarray(d, float)
-        if np.hypot(*(d[0] - self.c)) > self.own_r:
+        if min(np.hypot(*(d[0] - c_)) for c_ in self.anchors) > self.own_r:
             return False
         cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
         k = int(np.searchsorted(cum, min(10.0, cum[-1])))
@@ -419,7 +448,7 @@ class Junction:
         """(rows, 2) bool: where the pad meets the course's edge (left, right): it lies within 0.3 m of a point 0.5, 1.5
         or 2.5 m beyond the edge (where the course's own kerb and footway would stand)."""
         out = np.zeros((len(pe), 2), bool)
-        near = np.flatnonzero(np.hypot(pe - self.c[0], pn - self.c[1]) < 150.0)
+        near = np.flatnonzero(np.hypot(pe - self.c[0], pn - self.c[1]) < max(150.0, self.reach + 30.0))
         for col, sg in ((0, 1.0), (1, -1.0)):
             for b_ in (0.5, 1.5, 2.5):
                 x = pe[near] + le[near] * sg * (half[near] + b_)
@@ -850,7 +879,7 @@ class Junction:
             gw = a.spec.get("give_way_m")
             for cr in a.spec.get("crossings") or []:
                 self._crossing(lay, P, kind, a, cr, st)
-            if stop is None and gw is None:
+            if stop is None and gw is None and not a.spec.get("centre_line"):
                 continue
             sw = float(self.mk["stop_line_m"])
             if stop is not None:
@@ -861,12 +890,15 @@ class Junction:
                 ends = np.array([p - t * sw / 2, p + t * sw / 2])
                 self._quad_strip(lay, P, kind, ends, -(a.w / 2 - 0.2), -0.05, np.array([nl, nl]), st)
                 s0 = stop + sw / 2
-            else:
+            elif gw is not None:
                 s0 = self._give_way(lay, P, kind, a, float(gw), st)
+            else:                               # T-037: `centre_line: true` without a stop or give-way line
+                s0 = 0.0
             # centre_from_m: the centre line starts further out (beyond a splitter island in the mouth)
             s0 = max(s0, float(a.spec.get("centre_from_m", 0.0)))
-            # centre line out from the stop or give-way line: warning modules, then lane modules (TSRGD 1004 / 1008)
-            s_end = min(float(cl["to_m"]), a.s[-1] - 1.0)
+            # centre line out from the stop or give-way line: warning modules, then lane modules (TSRGD 1004 / 1008);
+            # centre_to_m (T-037): where it ends on the arm (an arm that rejoins the course)
+            s_end = min(float(cl["to_m"]), float(a.spec.get("centre_to_m", 1e9)), a.s[-1] - 1.0)
             s = s0
             while s < s_end:
                 warn = s - s0 < float(cl["warning_m"])
@@ -1148,6 +1180,16 @@ def write_plan(js, out: Path):
             w = csv.DictWriter(f, fieldnames=keys)
             w.writeheader()
             w.writerows(rows)
+    for j in js:                        # T-037: the heights along an arm that rejoins the course, for checking
+        for a in j.arms.values():
+            if not a.spec.get("rejoins"):
+                continue
+            with (out / f"junction_{j.name.lower().replace(' ', '_')}_{a.id}_profile.csv").open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["s_m", "easting", "northing", "z_m", "on_pad", "heights_from"])
+                for k in range(len(a.s)):
+                    w.writerow([f"{a.s[k]:.1f}", f"{a.pts[k, 0]:.2f}", f"{a.pts[k, 1]:.2f}", f"{a.z[k]:.3f}",
+                                int(a.k0 <= k <= a.k1), getattr(a, "heights_from", "")])
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -1179,8 +1221,9 @@ def write_plan(js, out: Path):
             p = j._signal_pos(sg)
             if p is not None:
                 ax.plot(p[0] - c[0], p[1] - c[1], "o", color="red", ms=5)
-        ax.set_xlim(-90, 90)
-        ax.set_ylim(-90, 90)
+        lim = max(90.0, float(getattr(j, "reach", 90.0)))     # T-037: a long arm beside the course
+        ax.set_xlim(-lim, lim)
+        ax.set_ylim(-lim, lim)
         ax.set_aspect("equal")
         for i_ in j.islands:
             if i_["poly"] is not None:
@@ -1196,9 +1239,10 @@ def write_plan(js, out: Path):
         plt.close(fig)
 
 
-def for_build(cfg, root, pe, pn, le, ln, half, zl, zr, s_map, ground_fn):
+def for_build(cfg, root, pe, pn, le, ln, half, zl, zr, s_map, ground_fn, line_heights=None):
     """The layouts on this section, or None when scenery.junction_layouts is off or none lies on it.
-    zl, zr: the course's left and right edge heights per row; ground_fn(e, n): the ground model beside the course."""
+    zl, zr: the course's left and right edge heights per row; ground_fn(e, n): the ground model beside the course;
+    line_heights(e, n): the heights of the road a reroute left (build_track.map_line_heights; T-037), or None."""
     c = (cfg.get("scenery") or {}).get("junction_layouts") or {}
     if not c.get("enabled", False):
         return None
@@ -1220,5 +1264,5 @@ def for_build(cfg, root, pe, pn, le, ln, half, zl, zr, s_map, ground_fn):
         d, i = course.tree.query(cxy)
         if d > 30.0 or i < 50 or i > len(pe) - 50:           # not on this section, or too near its ends
             continue
-        js.append(Junction(spec, course, ground_fn))
+        js.append(Junction(spec, course, ground_fn, line_heights))
     return Layouts(js, c) if js else None
