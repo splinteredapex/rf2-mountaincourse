@@ -90,15 +90,13 @@ Section build 37.60-38.70 km, per 180-degree view every 50 m (`tools/view_budget
 | Layout, arms, signals, crossings, island, bollards | done, open the course's own crossings | above |
 | Side by side with films | done | `work/parliament_t035/final_films.jpg` (38,110-38,190 m; 2022 car film, 2023 onboard, render), `render/b2_close.png`, private |
 | Overhead beside the map plan | done | `work/parliament_t035/final_overhead.jpg` (map plan, the base build, the layout), private |
-| Shopfronts (Town Hall, the Central, Kestrel, the hutch, the Trawlerman) | not done | objects lane: `config/landmarks.yaml` remodel entries (`landmark_fronts.py`) |
+| Shopfronts (Town Hall, the Central, Kestrel, the hutch, the Trawlerman) | built (T-054), not driven | "Buildings" below |
 | Within budget, switches | met | above |
 | Chris's drive | open | |
 
 ## Open
 
-- **Shopfronts**: not touched (objects lane, `config/landmarks.yaml`, `docs/landmarks/parliament-square.md`). The
-  renders still show pastel green, yellow and grey fronts across the square where the films show cream and white,
-  the Town Hall's arcade, Kestrel's red fascia (drawn), the hutch's grey timber fascia and the Trawlerman (not drawn).
+- **Shopfronts**: built in T-054 ("Buildings" below); what is left is listed there.
 - **The course's own crossings** at 38,133 and 38,155 (MAP, signalled) and the stop line at 38,140 (survey, high):
   not drawn in the section; course paint, for the road lane. Also course paint: double yellow lines drawn on the left
   through the square where the 2022 car film reads none from 38,140.
@@ -107,3 +105,40 @@ Section build 37.60-38.70 km, per 180-degree view every 50 m (`tools/view_budget
 - Parliament Street's zebra (35 m along), its "20" roundel and the one-way and no-entry signs; the square's parking
   bay lines; the Millennium Stone and benches; the island's blue covers: not drawn.
 - The car2022 placing is 15-25 m late in the square: signal places read from it are ESTIMATED.
+
+## Buildings (T-054, 18 Dec 2026)
+
+Switch `scenery.ps_shopfronts` (`config/course.yaml`, on; false = the square's buildings as 0.38.0). Entries in
+`config/landmarks.yaml` (the T-054 block before the 15 Dec "frontages"), panels in `config/branding.yaml`
+(`ps_*`, our own drawing of the lettering). Films: 2022 car film (c22, its placing 15-35 m late here) and the 2023
+onboard (v23). Map ids are the footprint ids in the landmark notes. Pictures (private): `work/shopfronts_t054/render/final_*.jpg`
+(film | 0.38.0 | T-054).
+
+| Building (side, m) | Films show (SEEN) | Model before | Now | ESTIMATED |
+| --- | --- | --- | --- | --- |
+| Kestrel Insurance + boutique (R, 38,150-38,165; 78c6cd14) | c22 2174-2178, v23 777-778: two single-storey shops under a cool grey three-floor house, gable to the square, French windows with rails; Kestrel red fascia, white "Kestrel Insurance", "Tel: 818072", red-framed window, red door, cream wall | white and green rule terraces; Kestrel drawn at the exit kerb (72b90f6f) | grey gabled house over a shop strip, Kestrel fascia `ps_kestrel_fascia`, boutique pale front | house depth and pitch; boutique name (not legible) |
+| LUXE (R, 38,160-38,176; b70f6778) | single-storey white shop, navy fascia, pale "LUXE" box | "cream three-storey shop" | single storey, navy band, `ps_luxe` | depth, window count |
+| the hutch (R, 38,170-38,180; 5ed7535b) | grey timber plank fascia, black "the hutch." with a burger mark | rule terrace | `ps_hutch` fascia, black door and window | mark drawn simply |
+| Low white shop + pale yellow house (R, 38,183-38,198; 72b90f6f) | low white flat-roofed shop with brown frames; pale yellow two storeys and attic, sash windows | Kestrel (wrong place) | as the films | rear depth, rooflight |
+| Grey range, white block behind LUXE (375c636f, 6c8d1645) | grey two-storey; flat white block | rule colours | grey render; flat white | from the map and one frame |
+| The Ramsey Trawlerman (L, Parliament Street, 38,140-38,152; 63143d5f) | cream, quoins, slate, three first-floor windows, canted west corner; white fascias, dark lettering: "Fish & Chips" on the cant and over the door, "The Ramsey Trawlerman" on the front | white rule terrace | `ps_trawlerman`, two `ps_fishchips`, cant, quoins, chimneys | letter colour (a 2012 photo had red), rear range |
+| Ramsey Town Hall entrance (L, 38,110-38,125) | tall round-headed window about 3.6 m wide over glazed doors, navy name board | small arch, no board | 3.6 x 3.0 m arch, doors, `ps_townhall` board (new `sign` key in `landmark_fronts._centre`) | board wording laid out from the film, size |
+| The Central gable (L, 38,100) | "THE" over an arched "CENTRAL" in red, red tower emblem, painted on the gable | block letters across a window | `ps_central_gable` painted panel under the ridge (`gable_sign` `image`, `foot_eave`) | emblem drawn simply |
+
+**Budget** (`tools/view_budget.py`, section 37.9-38.4 km, step 25 m): 0.38.0 200 objects, 325,525 triangles; per
+180-degree view 179 objects, 303,067. T-054: 201 objects, 324,191; per view 180, 301,733 (1,334 fewer triangles,
+one more object). Textures: the brand atlas stays 2048 x 2048 (54 panels), no new material, 0 MB added.
+`tools/sign_lettering_check.py`: 50 of 54 panels compared, 0 differ (the four gh_* need a font not installed here);
+24 brand triangles, 0 faults.
+
+**Vertex colour**: the walls (grey house `render_cool_grey`, new in `pipeline/styles.py`; yellow house
+`render_cream`; Trawlerman pale cream; whites) are bld_render tinted by vertex colour (AlbedoMultiply, not yet seen
+in the game). Fascias, signs, doors and frames are in the textures (brand atlas, flat cells).
+
+**Left open**
+- A yellow race barrier on the right through 38,140-38,217: `data/raceday_survey.csv` row 38119-38263 R
+  `crowd_barrier_yellow` (low, video_harrison); the 2023 onboard (high) shows the pub wall, planters and footway.
+  Suggest trimming it to 38,217-38,263 (race-day data; not changed here).
+- Some rule "white" houses render green or olive offline (e.g. behind the yellow house): vertex tint, check in game.
+- Not changed: the Swan, the Parliament Street terraces beyond the Trawlerman, the corner houses (7581a22e), the
+  white two-storey behind the hutch (a0bd3dd4).

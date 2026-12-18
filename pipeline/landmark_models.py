@@ -2319,6 +2319,12 @@ def gable_sign(lay, c, g, edges, spec, P):
     else:
         pick = [max(gables, key=lambda e: e[4])]
     rows0 = spec.get("rows", ["XXXXXXXX"])
+    if brand_image(spec.get("image")):        # the lettering as our own drawn panel (config/branding.yaml; T-054, The Central)
+        for a, b, ln, out, facing, t in pick:
+            h_ = float(spec.get("h", 1.6))                        # foot_eave: m over the eaves of the panel's foot
+            foot = g["eave"] + float(spec["foot_eave"]) if spec.get("foot_eave") is not None else g["eave"] - 0.25 - h_
+            brand_at(lay, c, (a + b) / 2, t, out, foot, h_, spec["image"], P, max_w=ln * 0.85, off=0.03)   # painted: close to the wall
+        return
     for gi, (a, b, ln, out, facing, t) in enumerate(pick):
         rows = spec.get("rows_second", rows0) if gi == 1 else rows0      # Creg: a different line on each gable
         mid = (a + b) / 2
