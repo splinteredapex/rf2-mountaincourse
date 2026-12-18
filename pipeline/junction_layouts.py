@@ -110,6 +110,29 @@ def grade_limited(z0, target, ds, hold_n, grade):
     return z
 
 
+CLOSINGS = (
+    lambda p, d: p.buffer(d).buffer(-d),
+    lambda p, d: shapely.set_precision(p, 0.001).buffer(d).buffer(-d),
+    lambda p, d: p.buffer(d, join_style="mitre").buffer(-d, join_style="mitre"),
+)
+
+
+def close_slivers(pad, d=0.02, closings=CLOSINGS):
+    """The pad grown and shrunk by d, which closes the slivers along the course's edge. A closing never loses area, but
+    the geometry library's shrink can fail and return nothing: on the 0.39.0 lap build (18 Dec 2026) it returned an empty
+    polygon for the Nook's 285 m A18 pad (1,876 m2 in two parts), though the same pad built on a section. So the result
+    is checked, and the next way is tried (the pad on a 1 mm grid first; then mitred joins); if none keeps 98 % of the
+    area the pad stays as it was. Pads the first way handles come out exactly as before."""
+    for f in closings:
+        try:
+            r = f(pad, d)
+        except Exception:
+            continue
+        if not r.is_empty and r.area >= 0.98 * pad.area:
+            return r
+    return pad
+
+
 def sector(c, d0, d1, r):
     """The wedge from centre c between unit directions d0 and d1 (the shorter way round), radius r."""
     a0, a1 = math.atan2(d0[1], d0[0]), math.atan2(d1[1], d1[0])
@@ -265,7 +288,7 @@ class Junction:
             self.fillets.append((a, b, r, fill))
             parts.append(fill)
         pad = unary_union(parts + [self.course_poly]).difference(self.course_poly)
-        pad = pad.buffer(0.02).buffer(-0.02)                 # no slivers along the course's edge
+        pad = close_slivers(pad)                             # no slivers along the course's edge
         if pad.geom_type == "MultiPolygon":                  # drop crumbs left between strips
             pad = unary_union([g for g in pad.geoms if g.area > 2.0])
         # fill pinholes left where strips, triangle and forecourt nearly meet (under 30 m2: no real island that small)

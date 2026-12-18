@@ -137,3 +137,17 @@ def test_closure_rows_follow_the_switch():
     finally:
         raceday.set_switches({})
         raceday._MF.clear()
+
+
+def test_pad_clean_up_survives_a_failed_shrink():
+    """0.39.0 lap build, 18 Dec 2026: the geometry library's grow-and-shrink returned an empty polygon for the Nook's A18
+    pad and the build died at the junction step. close_slivers checks the area and tries the next way."""
+    import junction_layouts as jl
+    from shapely.geometry import Polygon, box
+    pad = box(0, 0, 100, 7.3).union(box(120, 0, 123, 3))
+    same = jl.close_slivers(pad)
+    assert abs(same.area - pad.area) < 0.5
+    failed = lambda p, d: Polygon()                                     # what the library did
+    r = jl.close_slivers(pad, closings=(failed,) + jl.CLOSINGS)
+    assert abs(r.area - pad.area) < 0.5
+    assert jl.close_slivers(pad, closings=(failed,)).equals(pad)        # nothing works: the pad as it was
