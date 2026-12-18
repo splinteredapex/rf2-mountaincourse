@@ -322,6 +322,34 @@ def switch_on(c, sw):
     return True
 
 
+# ---- T-007 wall_end_under_hedge ----
+def wall_end_taper(cfg, taper, got, n10, c_first, c_last):
+    """scenery.wall_end_under_hedge (T-007, review-v0.36.0 finding 4 / plan item 8): a wall run that starts right after,
+    or ends right before, a hedge or hedge bank on the same side (the 10 m cell next to its first or last cell won by
+    one of cfg["hedges"]) starts low under the hedge and rises to its full height over ramp_m, instead of a square
+    end block standing in front of the hedge. Greeba 9,856 L: the 2023 onboard (203.8-204.3 s) shows the dry stone wall
+    low under the trimmed hedge, which runs on over it; the build stood a 1.2 m square stone end a metre in front of the
+    hedge's end. SEEN: the place; ESTIMATED: start_share, ramp_m. Combines with a film_edge_taper already on the run
+    (the lower of the two at each end). taper: (r0, r1, L0, L1) or None. Returns (taper, ends changed)."""
+    hv = tuple(cfg.get("hedges", ("hedge", "hedge_bank")))
+    share = float(cfg.get("start_share", 0.4))
+    ramp = float(cfg.get("ramp_m", 6.0))
+    r0, r1, L0, L1 = taper if taper is not None else (1.0, 1.0, ramp, ramp)
+    n = 0
+    for end, c_ in ((0, c_first - 1), (1, c_last + 1)):
+        g = got[c_] if 0 <= c_ < n10 else None
+        if not g or g[1] not in hv:
+            continue
+        if end == 0 and share < r0:
+            r0, L0, n = share, max(L0, ramp) if r0 < 1.0 else ramp, n + 1
+        elif end == 1 and share < r1:
+            r1, L1, n = share, max(L1, ramp) if r1 < 1.0 else ramp, n + 1
+    if not n:
+        return taper, 0
+    return (r0, r1, L0, L1), n
+# ---- end T-007 ----
+
+
 def film_edge_cells(path):
     """(side, 10 m cell) -> (edge value, setback class, notes) of the film survey there, best row first (ranks as
     _survey_edges). For generators that place something from the map and must not contradict the film
@@ -7729,6 +7757,14 @@ class Scenery:
                             r0_ = float(np.clip(float(m_ri.group(2)) / max(h, 0.1), 0.0, 1.0))
                         taper_ = (r0_, r1_, L0_, L1_)
                         self.stats["film_edge_tapers"] = self.stats.get("film_edge_tapers", 0) + 1
+                    # ---- T-007 wall_end_under_hedge (scenery.wall_end_under_hedge) ----
+                    weh_ = self.c.get("wall_end_under_hedge") or {}
+                    n_we_ = 0
+                    if weh_.get("enabled", False) and val[sub[0]] in tuple(weh_.get("walls", ("stone_wall",))):
+                        taper_, n_we_ = wall_end_taper(weh_, taper_, got, n10, int(cell[sub[0]]), int(cell[sub[-1]]))
+                        if n_we_:
+                            self.stats["wall_end_under_hedge_ends"] = self.stats.get("wall_end_under_hedge_ends", 0) + n_we_
+                    # ---- end T-007 ----
                     k = sub[::every] if len(sub) > 2 * every else sub[[0, -1]]
                     # the foot clear of the road edge (a hedge on a bank is drawn on a wider bank: review-v16j,
                     # 5.5 km of bank foot was 0.1 m inside the edge), and behind a pavement where there is one
@@ -8027,7 +8063,12 @@ class Scenery:
                                 if mt_:                 # the hedge's total height read off a frame (data/edge_heights_film.csv)
                                     top_ = float(mt_.group(1))
                                 if len(df) >= 2:
-                                    self._wall(lay, df, max(0.7, top_ - 0.85 * h), 0.8, "hedge", surface, P, base=0.85 * h)
+                                    base_h_ = 0.85 * h
+                                    if n_we_ and taper_ is not None:
+                                        # T-007 wall_end_under_hedge: the hedge behind the wall comes down with the
+                                        # wall's low end (hidden behind the wall elsewhere), not left floating over it
+                                        base_h_ = 0.85 * h * min(taper_[0], taper_[1])
+                                    self._wall(lay, df, max(0.7, top_ - base_h_), 0.8, "hedge", surface, P, base=base_h_)
                                     self.stats["survey_hedge_on_wall_m"] = self.stats.get("survey_hedge_on_wall_m", 0) + \
                                         int(len(df) * every * step)
                             elif "f" in tfc[sub[0]] and self.c.get("film_edge_heights", True):

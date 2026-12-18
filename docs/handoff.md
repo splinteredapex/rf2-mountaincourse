@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 07:15 (night run: 0.37.0 and 0.38.0 built, backed up, not exported; review of 0.38.0 at work).
+Last updated: 18 Dec 2026, 08:15 (0.37.0 and 0.38.0 built, backed up, not exported; Chris answered the cards; review of 0.38.0 at work).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -22,13 +22,13 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   `staging-0.37`, `build_lap_v0.37.0`. 0.36.0 and its export: `staging-0.36`, `build_lap_v0.36.0`.
 - **Merged after 0.38.0 started, for 0.39.0:** Parliament Square's shopfronts (T-054), hedges round 2 with green lowland verges and
   Handley's left opened (T-058; the verge there now drives as grass: `docs/windows-findings.md`). 512 tests pass.
-- **At work, 07:15:** the review of 0.38.0 (`docs/reviews/review-v0.38.0.md`, not yet written); small visible faults (T-007, branch
-  `small-faults`); tarmac grain, with the `textures.py --config` fix first (T-040, branch `tarmac-grain`). Next: T-059, then 0.39.0.
+- **At work, 08:15:** the review of 0.38.0 (`docs/reviews/review-v0.38.0.md`, not yet written); small visible faults (T-007, branch
+  `small-faults`); the far-ground fill (T-059, branch `far-ground`). Then the Nook to Governor's (T-037), which runs alone, and 0.39.0.
+- **Also merged for 0.39.0:** tarmac grain (T-040, `tarmac_grain_t040`; fewer white flecks, no 2 m repeat; at the strong end of
+  "slightly", `light_gain: 1.5` is halfway back). 516 tests pass.
 - **Review of 0.37.0** (`docs/reviews/review-v0.37.0.md`): fit to export and drive. Its plan is done in 0.38.0 (T-055, T-056, T-057)
   apart from what needs the game. Before any drive: the Material Editor test on one STANDARD and one BLEND material (below).
 - **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private).
-- **Hazard found 18 Dec:** `pipeline/textures.py` ignores `--config`: `textures.py <section> --only x` becomes a near-full texture
-  build (7 GB). No element session may call it for a section until T-040 fixes it.
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`)
 
@@ -50,20 +50,14 @@ use; text at the end of `docs/enquiry-mapping-2026-12.md`).
 
 ## Cards waiting
 
-1. Selborne Drive: steepen the guides' adverse tilt (0.46 % built at mid-row) towards the measured 3.6-3.9 %, or wait
-   for a clean pass both ways (recommended: wait).
-2. Housekeeping (T-024): leftover folders and old worktrees, old bulk in `out/`, the 9 old pull requests, and `main`.
-3. Race barriers across junction mouths: 0.38.0 moves them to where the 2023 film times them (T-056, `race_day.mouth_fixes`), which
-   opens most of the mouths. Keep that (now), or open the mouths fully? Parliament Square has its own switch
-   (`scenery.parliament_square_race_barriers`).
-4. Vertex colour (T-053): 0.37.0 and 0.38.0 ship it on. If the game then looks too dark or wrong: `AlbedoOverlay`, or `"@Null"` (as 0.36.0)?
-5. **The Nook to Governor's (T-037): the course is drawn on the A18; the real course is the lane beside it** (Old Bemahague Road, 6 to 25 m
-   west, about 290 m; SEEN in both films and on the map). Move the course onto the lane (line and heights change, nothing measured there),
-   or keep the line and draw the A18 alongside? And which road did his car laps drive there? Nothing changed meanwhile.
-6. Lifted for racing: the approach islands at Quarterbridge, Kirk Braddan and Signpost are in the open-roads film and gone in the race
-   film, so they are recorded but not built. Agreed?
-7. Which build to export when he is ready: 0.38.0 as it is (with `far_view` on or off), or wait about two hours for 0.39.0
-   (shopfronts, hedges round 2, T-059 if done). Recommended: 0.39.0 if he is not in a hurry.
+Answered by Chris on 18 Dec, 07:50 (rows in `docs/decisions.md`): **no export yet**; the Nook to Governor's moves onto the lane (T-037;
+his car laps drove the A18 there); race boards at the mouths stay as the film times them; the painted roundabout discs stay and the
+kerbed refuges lifted for racing are not built; vertex colour falls back to `AlbedoOverlay` first; Selborne Drive waits for a clean pass;
+old clean worktrees and leftover test folders deleted.
+
+1. Housekeeping, the rest (T-024): four old agent worktrees with one changed tracked file each, old bulk in `out/`, the 9 old pull
+   requests, and `main`.
+2. When to export, and which build: ask again when 0.39.0 is built.
 
 ## Hazards (read before touching these)
 
@@ -81,8 +75,7 @@ use; text at the end of `docs/enquiry-mapping-2026-12.md`).
 
 ## Housekeeping
 
-18 Dec, 07:00: 360 GB free. Removed this session with the tool (private folders unchanged each time): the finished worktrees
+18 Dec, 08:00: 391 GB free (30 GB more from the 7 clean worktrees and 9 leftover test folders Chris approved). Removed this session with the tool (private folders unchanged each time): the finished worktrees
 `ballacraine`, `trees`, `mountain-views`, `quick-fixes`, `quarterbridge`, `signpost`, `hedges`, `mountain-views-2`, `boards-trees`,
 `junction-followups`, `shopfronts`, `hedges-2`; and the backups `build_lap_v0.29.0`, `v0.34.0`, `v0.34.1` (19 GB; the rule keeps the
-installed build, the one before it and the five newest). Kept: `staging-0.36`, `staging-0.37`, `staging-0.38`. Old worktrees, leftover
-folders and other bulk in `out/` wait on card 2.
+installed build, the one before it and the five newest). Kept: `staging-0.36`, `staging-0.37`, `staging-0.38`. Other bulk in `out/` waits on card 1.

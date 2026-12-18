@@ -4,10 +4,10 @@ title: 'Course ground beyond 13 km: a coarse fill, not the full ground'
 lane: far
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: far-ground agent
+branch: far-ground
 needs_chris:
 validated_by: the build's draw budget, then an fps run
 updated: 2026-12-18
@@ -42,3 +42,5 @@ away as well: +185,008 triangles and about +160 objects at Quarterbridge (2,000 
 ## Log
 
 - 2026-12-18: opened by the coordinator from the 0.38.0 build (over budget at 2,000 m, Full detail)
+- 2026-12-18: claimed by far-ground agent
+- 2026-12-18: review of 0.38.0: all 494 Terrain instances are CollTarget=False HATTarget=False, so LODOut cannot touch collision. The cost that matters is objects: 874 -> 1,042 at 2,000 m (+19 %), an ESTIMATED 0.5-2 ms a frame on the rig's CPU. Acceptance tightened: within 30,000 triangles and 30 objects of 0.37.0. From the Mountain no ground piece lies 13-40 km away. Sent to the session.

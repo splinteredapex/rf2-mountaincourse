@@ -301,6 +301,28 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
     return n_obj
 
 
+# ---- T-007 hedge_lines.min_run_m ----
+def short_line_runs(lines, cell, min_run_m):
+    """horizon.hedge_lines.min_run_m (T-007, review-v0.36.0 finding 4 / plan item 7): the hedge-line cells of a group
+    (8-connected) shorter than min_run_m from end to end. Such a group is one bush or tree, or a fragment of the canopy
+    data, standing alone in a field; drawn as a capped piece of hedge wall 7-20 m long it read from the road as a
+    flat-topped green box (the field above the Laurel Bank exit, render 14,060 against the 2023 onboard 293.1 s and the
+    2022 car film 856.97 s, which show open grass between long, thin field hedges). Length: the longest side of the
+    group's bounding box in cells x cell (+1 cell). 0 = none dropped."""
+    if min_run_m <= 0 or not lines.any():
+        return np.zeros_like(lines, dtype=bool)
+    from scipy.ndimage import label, find_objects
+    lab, n = label(lines, structure=np.ones((3, 3)))
+    drop = np.zeros(n + 1, bool)
+    for k, sl in enumerate(find_objects(lab), start=1):
+        if sl is None:
+            continue
+        span = max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start) * cell
+        drop[k] = span < min_run_m
+    return drop[lab] & lines
+# ---- end T-007 ----
+
+
 def _hedge_line(quad, cols, lines, full, i, j, x0, y0, cell, top, ground, origin, shade, seed, L_, lc):
     """One line cell of shell(lines=...): its pieces of thin hedge wall to the line cells after it (east, north, and
     across a corner where neither side cell is a line), or one short piece when it joins none. quad(pts, uv) and cols as
@@ -788,6 +810,13 @@ def main(section="lap", config=None):
         lines_h = None
         if soft and hl_.get("enabled", False):
             lines_h = hedge & ~copse & (p80 < float(sco.get("canopy_tree_min_m", 5.0))) & (dh < float(hl_.get("within_m", 700.0)))
+            # ---- T-007 hedge_lines.min_run_m ----
+            short_ = short_line_runs(lines_h, cell_h, float(hl_.get("min_run_m", 0.0) or 0.0))
+            if short_.any():
+                stats["far_hedge_line_cells_short_dropped"] = int(short_.sum())
+                lines_h &= ~short_
+                hedge &= ~short_
+            # ---- end T-007 ----
             stats["far_hedge_line_cells"] = int(lines_h.sum())
             stats["far_hedge_block_cells"] = int(((hedge | copse) & ~lines_h).sum())
         stats["far_hedge_objects"] = shell(out, "FarHedges", "far_treeline" if soft else "far_canopy", x0h, y0h, cell_h,

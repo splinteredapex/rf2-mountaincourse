@@ -33,3 +33,4 @@ Small items left from the 15 Dec framework review.
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-18: ready. HAZARD found by the shopfronts session (18 Dec): pipeline/textures.py ignores --config, so 'textures.py <section> --only bld_brand' became a near-full texture build (about 7 GB) while a lap build was running. Fix the tool; until then element sessions must not call textures.py for a section.
+- 2026-12-18: ready. The textures.py hazard is fixed in T-040 (18 Dec): --config and --only are honoured, test tests/test_textures_only.py. Limit: a material's maps are matched by its own, maps_of or detail name (smc_pavement_Alb needs 'pavement' in --only).
