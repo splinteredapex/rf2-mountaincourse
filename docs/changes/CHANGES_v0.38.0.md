@@ -4,7 +4,7 @@ Built 18 Dec 2026 (05:14 to 06:26) from `staging-0.38` at `338a1ae`. **Not expor
 Nothing here has been seen in the game. Every item has a switch in `config/`; `false` restores 0.37.0.
 It holds all of 0.37.0 (`CHANGES_v0.37.0.md`), which was not exported either.
 
-**Correction, 18 Dec 10:30 (T-059):** the "over budget" figure below is a counting fault, not a real cost. SEEN by rendering
+**Correction, 18 Dec (T-059):** the "over budget" figure below is a counting fault, not a real cost. SEEN by rendering
 0.36.0 both ways against three stills of the 17 Dec drive: the game draws ground, road and verges only to 3,000 m from each
 piece's centre (the exported mesh's own range), in every build. The build's count assumed the far clip. So the course ground
 13-40 km away was never drawn, and 0.38.0's real extra cost is the far land drawn to 41 km (about +20 objects in a view).

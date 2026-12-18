@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 13:20 (0.37.0 and 0.38.0 built, reviewed, not exported; Chris answered the cards; T-059, T-060 and T-037 merged; 0.39.0 building).
+Last updated: 18 Dec 2026, 10:20 (0.37.0 and 0.38.0 built, reviewed, not exported; Chris answered the cards; T-059, T-060 and T-037 merged; 0.39.0 building).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -27,7 +27,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   `staging-0.37`, `build_lap_v0.37.0`. 0.36.0 and its export: `staging-0.36`, `build_lap_v0.36.0`.
 - **Merged after 0.38.0 started, for 0.39.0:** Parliament Square's shopfronts (T-054), hedges round 2 with green lowland verges and
   Handley's left opened (T-058; the verge there now drives as grass: `docs/windows-findings.md`). 512 tests pass.
-- **At work, 13:20:** build 0.39.0 is running in `.claude/worktrees/staging-0.39` (started 13:20, about 70 minutes; log
+- **At work, 10:20:** build 0.39.0 is running in `.claude/worktrees/staging-0.39` (started 10:17, about 70 minutes; log
   `out/logs/build_v0.39.0.log` there). Then the checks, backup, CHANGES (not exported), review, and the export card again.
 - **Merged for 0.39.0, the Nook to Governor's (T-037):** the course runs on the lane 59,564-59,854 m (`road.reroutes`, switch
   `scenery.nook_lane`; the map line is not edited and stations are kept, so no data file moved), the A18 drawn beside it as the
