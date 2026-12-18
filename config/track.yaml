@@ -325,7 +325,15 @@ performance:
     Bridges: 2000
     Trees: 2200
     TreesFar: 2600                 # woodland 120-150 m from the road (cheap crown cards, pipeline/dressing.py)
-    FarHedges: 800                 # field boundaries beyond the roadside (pipeline/horizon.py)
+    # FarHedges: field boundaries beyond the roadside (pipeline/horizon.py). T-078 (Chris, drive of 0.39.1, 18 Dec: "Distant
+    # scenery after Ballagarey builds too late, then pops in"). MEASURED on the 0.39.1 .scn (LODOut = 800 + radius from
+    # the centre): from 6,108 m (just past Ballagarey) to 9.4 km a far hedge line switches in ahead every 300-400 m, its
+    # nearest part 800-935 m away, 1-7 degrees up the hill sides of Crosby and Greeba; 181 such switch-ins from 1 to 40 km,
+    # median 830 m. They were the only far kind drawn shorter than the roadside hedges (900 m). At 2,000 m a 3 m hedge
+    # is about 3 px. Cost (ESTIMATED from objects.csv, front half-plane): worst +14.5k triangles, +15 objects (2.0-2.2 km,
+    # the bin already below the fps floor on the test PC: check it on the next fps run), 6-9.5 km +6k / +6.
+    # 800 restores 0.39.1 (and drop FarHedges from draw_jitter).
+    FarHedges: 2000
     FarBuildings: 2500             # distant houses
     FarWoods: 3000                 # distant woodland canopy
     Horizon: 14000                 # the rest of the island; with far_view on (below) its horizon_draw_m instead
@@ -337,7 +345,7 @@ performance:
     Mist: 14000                    # hill fog on the tops (pipeline/horizon.py)
   # Per-object draw distance scatter (rf2_files.DRAW_JITTER): each object of the kind is drawn to draw_m x (1 +- share), fixed
   # by its name, so the cells of a kind never switch in along one line. {} = every object at its kind's draw_m.
-  draw_jitter: {MoorCover: 0.2, MoorMid: 0.2, MoorTall: 0.2, MoorFringe: 0.2}   # T-039: 0.3 in 0.36.0 (at 400 m a +-20 % scatter still hides any line)
+  draw_jitter: {MoorCover: 0.2, MoorMid: 0.2, MoorTall: 0.2, MoorFringe: 0.2, FarHedges: 0.15}   # T-039: 0.3 in 0.36.0 (at 400 m a +-20 % scatter still hides any line); T-078: FarHedges 1,700-2,300 m
   # Item 2a-2 (capability audit, 13 Dec): detail parts drawn less far than the rest of their kind (rf2_files.draw_limit).
   # Rule: about 1.5 px at 1,886 px per radian (2560 px over the 77.75 degree FOV) and the part's contrast: a 0.4 m trunk
   # under a crown is 1.3 px at 600 m; a dark 1.2 m window at 1 km is 2.3 px (estimated, to check in the game: crowns
@@ -713,8 +721,18 @@ sky_variants: {haze_v032: {HazeBaseScale: 1.2}}   # 14 Dec: the default is now 0
 # can be drawn at every distance; never below sea_floor_m ASL (the sea sheet is at -0.5 m). Works with either clip.
 # enabled: false = the hole, as every build to 0.38.0 (re-run
 # horizon.py).
+# ground_reach (T-078, 18 Dec 2026; Chris, 0.39.1: "Buildings look like they're floating on water in distant view from
+# Kate's Cottage"). SEEN in his still c037_025 (54,639 m) and in a render as the game draws: Onchan's far houses stand
+# 3.1-3.4 km off on Terrain_059*, whose centres are 3.08-3.30 km away (not drawn); the fill under them is 30-40 m lower
+# and below the line of sight, which runs on to the sea. On: each Terrain piece within reach of the course from from_m
+# to to_m (the high views over Douglas and Onchan, the Bungalow to the Creg) is drawn to 3,000 m + min(radius_k x its
+# radius, cap_m) from its centre (95 of 496 pieces). Rendered with this rule: land under every house (docs/far-view.md).
+# Cost (ESTIMATED, objects.csv, front half-plane): +25k triangles and +7 objects at most (2.5 km, Onchan's pieces seen
+# from Douglas), +24k / +5 at Kate's; none at 34.5-36 km. NEEDS THE GMT EXPORT (the ranges go into the GMTs).
+# enabled: false = as 0.39.1.
 far_view: {enabled: true, clip_m: 40000, horizon_draw_m: 41000,
-           ground_fill: {enabled: true, margin_m: 6, reach_m: 210, sea_floor_m: 0.3}}
+           ground_fill: {enabled: true, margin_m: 6, reach_m: 210, sea_floor_m: 0.3},
+           ground_reach: {enabled: true, radius_k: 0.5, cap_m: 400, from_m: 50000, to_m: 56200}}
 # Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
 # the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
 probe: {station_m: 25800, above_m: 2.0}

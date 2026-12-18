@@ -398,6 +398,43 @@ in many places, and that is where the fill shows.
    coasts at Douglas, Kirk Michael and Ramsey.
 4. fps at Quarterbridge (2,000 m) and Ramsey (38,750 m): the same as 0.38.0 (+12k triangles, no objects).
 
+## T-078 (18 Dec 2026): far scenery switching in, houses on the sea from Kate's Cottage
+
+Chris, drive of 0.39.1: "Distant scenery after Ballagarey builds too late, then pops in" and "Buildings look like they're
+floating on water in distant view from Kate's Cottage".
+
+**After Ballagarey: the far hedge lines (MEASURED on the 0.39.1 `.scn` and OBJs; not caught in a pair of stills).**
+`FarHedges` (the field boundaries and copses on the hill sides beyond the roadside, `horizon.py`) were drawn to 800 m +
+radius from their centre, the shortest of every far kind and shorter than the roadside hedges (900 m). Walking the lap
+every 10 m (each switch-in while any part is within +-71 degrees of ahead, nearest part at that moment): from 6,108 m,
+just past Ballagarey, to 9.4 km a hedge line switches in every 300-400 m, its nearest part 800-935 m away and 1-7 degrees
+up the hill sides of Crosby and Greeba (19 events); 181 from 1 to 40 km, median 830 m. The other far kinds switch in
+further: ground 2.2-2.9 km (its pieces' nearest part, the 3,000 m rule), far houses 2.5 km, TreesFar 2.65 km, FarWoods
+3.0 km. The stills (one per 30-90 m, the views often blocked) do not show a clean before/after pair.
+Change: `performance.draw_m.FarHedges` 800 -> 2,000 and `draw_jitter.FarHedges` 0.15 (each line 1,700-2,300 m, so they
+never appear along one line). 800 (and no jitter) restores 0.39.1. Cost (ESTIMATED from `objects.csv`, front
+half-plane): +14.5k triangles and +15 objects at most (2.0-2.2 km), +6k / +6 at 6-9.5 km. Not changed: the ground's
+3,000 m rule after Ballagarey (the hills there are near terrain; drawing it further costs ~+40-90k triangles where the
+frame rate is short) and the other far kinds.
+
+**Kate's Cottage: the houses on the sea (SEEN in still c037_025 at 54,639 m, where he stopped; reproduced by an offline
+render as the game draws).** Onchan's far houses (`FarBuildings_167`, drawn to 2,500 m + their 717 m radius) stand 3.1-3.4
+km off on the ground of `Terrain_059*`, whose centres are 3.08-3.30 km away, so the game no longer draws it. The T-059 fill
+is there (it covers every cell, checked on a 25 m grid) but 30-40 m lower: it keeps under the lowest near ground within
+210 m on Onchan's slope. From 300 m up that is below the line of sight, which runs on over it to the sea 5.5-6.5 km away
+(`render_offline --depth-grid`: rays under the houses hit `Sea` at 5.5-6.5 km). So the houses stand on the sea.
+Change: `far_view.ground_reach` (on; `config/track.yaml`, `pipeline/rf2_files.py` `ground_reach`). Each Terrain piece
+within reach of the course from 50,000 to 56,200 m (the high views over Douglas and Onchan) is drawn to 3,000 m +
+min(0.5 x its radius, 400 m) from its centre: 95 of 496 pieces, 3,002-3,400 m; the `.scn` line gets LODIn/LODOut, which
+`windows/export_gmt.py` writes into the GMT (**needs the GMT export**). `enabled: false` = as 0.39.1. Rendered from the
+0.39.1 build with the new `.scn` ranges (hard-linked copy): land under every house (`work/far_views_t078/sheet_kates_reach.jpg`,
+private). Cost (ESTIMATED, `objects.csv`, front half-plane): +25k triangles and +7 objects at most (2.5 km, Onchan's pieces
+seen from Douglas), +24k / +5 at Kate's, none at 34.5-36 km. The 2.0-2.5 km bin was already under the test PC's floor
+(99 fps): check it on the next fps run.
+
+Check in the game: from Kate's Cottage and the Creg, Onchan and Douglas on land down to the shore; after Ballagarey, the
+hedge lines on the hills present well before you reach them; fps at 2.0-2.5 km and 54-55 km.
+
 ## Not done
 
 - The near terrain (road to 1.5 km, `build_track.py`): done 14 Dec, each field parcel tints its vertex colours
