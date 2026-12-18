@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 18:25 (0.39.1 built, checked and backed up; its export and install started 18:22 on Chris's word; 0.39.0 reviewed; 0.36.0 is still the build in ModDev).
+Last updated: 18 Dec 2026, 19:55 (0.39.1 built, checked and backed up; its export and install started 18:22 on Chris's word and is still running; 0.39.0 reviewed; 0.36.0 is still the build in ModDev; T-065, T-067 and T-004 merged since the build).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -31,16 +31,23 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   driven: the 6 m the fill lies under the ground, and that the step in the land at 3 km does not show.
 - **Leaf area** (screens, 0.39.1): 2,250 m 11.02 (0.38.0: 9.70), 13,500 m 14.44, 13,850 m 13.59, the Nook lane at 59,700 m 17.04. The
   woods reshuffle between builds (T-065). Frame rate at 2-2.5 km and 13-14 km (T-002) must pass before any release.
-- **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is in the register: 0.39.1 did the
-  Nook turn, the hairpin and the stray pad piece; T-065 (stable woods) comes before any more tree or fps work; T-066 (the Arai
-  boards lost at 59,820-59,846 R, planted island, fences, arms), T-067 (collision and fillet shrink unguarded), T-068 (the Swan).
+- **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is done (0.39.1, T-065, T-067) or in
+  the register (T-066, T-068). Reviews of 0.38.0 and 0.37.0: the same.
 - **At work:** (1) **the export of 0.39.1, on Chris's word** (card, 18 Dec: "Export and install now"): `python windows/build_mod.py
-  --moddev` in `staging-0.39`, log `out/logs/export_v0.39.1.log` there, about 95 minutes; it installs in ModDev over 0.36.0. Until
-  it says done: rF2 closed, no lap build or other heavy job. Then write "exported" in CHANGES and the changelog and tell Chris
-  what to check. (2) Stable woods (T-065, branch and worktree `stable-woods`, an Opus agent; section builds only for now).
+  --moddev` in `staging-0.39`, log `out/logs/export_v0.39.1.log` there, about 95 minutes or more; it installs in ModDev over 0.36.0.
+  Until it says done: rF2 closed, no lap build or other heavy job. Then write "exported" in CHANGES and the changelog and tell
+  Chris what to check. (2) Two Opus element sessions, section builds only: **T-066** the Nook lane's leftovers (worktree and
+  branch `nook-rest`; the line is frozen; it answers the four station questions, the coordinator applies any anchor move) and
+  **T-068** the Swan's front, then T-062 Signpost blocks (`swan-front`).
+- **Merged since 0.39.1, in no build yet** (`grip-and-events`, 561 tests): **stable woods** (T-065, `scenery.stable_woods`: every
+  plant keyed by its place; the next lap build re-draws the lap's plants ONCE, then they hold still; validate with
+  `tools/plant_diff.py` build A against 0.39.1, then build B against A, and `alpha_cost.py` at 2,000, 2,250, 13,500, 13,850 m);
+  **checked grow-and-shrink** in the collision outlines and corner fillets (T-067; on the 0.39.1 lap's objects: 0 of 440 without
+  an outline, collision file identical; look for the `collision check` line in the next lap log); **the film check's wall foot**
+  (T-004, `WALL_FOOT_LOWEST`: walls reading below 144 to 46 on 0.39.1, all heights 95.8 to 97.0 %; so the next build's height
+  figures are not like for like with 0.39.1's 95.8 %). The 46 left are T-070; the check's stale race-day rows are T-069.
 - **A section build is not the lap:** the first 0.39.0 lap build died at the junction step on a pad that built on the section
   (fixed, `close_slivers`), and the hairpin's island figures differ between the two. Prove road changes on a lap build.
-- **Reviews:** 0.38.0 (`docs/reviews/review-v0.38.0.md`) and 0.37.0: fit to export and drive; their plans are done or in the register.
 - **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private).
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`)

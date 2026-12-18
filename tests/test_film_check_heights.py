@@ -38,3 +38,35 @@ def test_plain_wall_measure_unchanged():
     g = np.array(["wall"] * len(o))
     h, _ = film_check.cell_heights(g, o, z)["wall"]
     assert abs(h - 1.0) < 0.05
+
+
+def _stone_by_stone_cell(face_stones, seed=5):
+    """One 10 m cell of a wall topped stone by stone (scenery.stone_walls) as the 0.39.1 lap draws 36,870-36,880 L: the
+    body's foot 1.0 m off the edge, sunk 0.32 m, 0.5 m wide, and stones up to 1.1 m; `face_stones` vertices of them lie
+    in the road face's own 0.04 m band (34 at 36,870 L, about 200 at 36,880 L)."""
+    rng = np.random.default_rng(seed)
+    o, z = [], []
+    for _ in range(4):                                  # the foot: a few vertices each side, as the mesh has
+        o += [1.0, 1.0, 1.5, 1.5]
+        z += [-0.32, -0.32, -0.32, -0.32]
+    o += list(rng.uniform(1.0, 1.04, face_stones))      # stones on the road face
+    z += list(rng.uniform(0.28, 1.10, face_stones))
+    o += list(rng.uniform(1.04, 1.5, 900))              # the rest of the stones
+    z += list(rng.uniform(0.28, 1.12, 900))
+    return np.array(["wall"] * len(o)), np.array(o), np.array(z)
+
+
+def test_stone_by_stone_wall_reads_its_height_however_many_stones():
+    # T-004: 36,880 L read 0.60 m beside 36,870 L's 1.21 m, the same wall, because more stones lay on its face
+    for face_stones in (34, 200, 600):
+        g, o, z = _stone_by_stone_cell(face_stones)
+        h, o0 = film_check.cell_heights(g, o, z)["wall"]
+        assert 1.1 <= h <= 1.3, (face_stones, h)
+        assert o0 == 1.0
+
+
+def test_wall_foot_switch_restores_the_old_measure(monkeypatch):
+    monkeypatch.setattr(film_check, "WALL_FOOT_LOWEST", False)
+    g, o, z = _stone_by_stone_cell(600)
+    h, _ = film_check.cell_heights(g, o, z)["wall"]
+    assert h < 0.8, h                                   # the artefact, as up to 0.39.1

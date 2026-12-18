@@ -1,0 +1,38 @@
+---
+id: T-069
+title: 'Film check: race-day rows it still expects, stale rows, the Nook'
+lane: platform
+sections: [all]
+priority: 2
+status: ready
+depends: []
+owner:
+branch:
+needs_chris:
+validated_by: the film check's lists read against the frames
+updated: 2026-12-18
+---
+
+## Objective
+
+The film check's accuracy lists still hold rows that are not faults of the model, so a real regression hides among them. Split off T-004 (whose wall measure is fixed):
+
+1. Marshal-post barriers at 40,030 L, 47,910 L and 55,350 L went with race-day life (off by default, Chris 15 Dec). Stop the check expecting them while that switch is off.
+2. The check should read `race_day.mouth_fixes` (`config/dressing.yaml`): rows 1,970 R, 1,980 L and R, 12,270 R and 58,890 L are stale, the new placing is right by the 2023 frames (review-v0.38.0 plan 8).
+3. At Ballacraine the 2023 film's stations run 40-50 m late against the 2022 film (review-v0.38.0).
+4. The Nook: rows 59,540 L, 59,550 L, 59,560 L, 59,820 L and 59,830 R regressed with the move onto the lane (0.39.0, 0.39.1). Settle them once T-066 has answered the 2023 film's 25-30 m station offset there (review-v0.39.0 plan 14).
+
+## Start from
+
+- `tools/film_check.py` (`accuracy`, `regressions`), `out/film_check/v0.39.1/` in the main checkout
+- T-066's hand-over (the four station answers); `docs/reviews/review-v0.38.0.md` plan 8, `review-v0.39.0.md` plan 14
+
+## Acceptance
+
+- [ ] Each row above is either right in the model, or no longer expected, with the frame that settles it
+- [ ] Re-run on the newest lap build: the edge and building shares, with the reason for each row that moved
+- [ ] Validated by: the film check's lists read against the frames
+
+## Log
+
+- 2026-12-18: opened by the coordinator when T-004's wall measure was done
