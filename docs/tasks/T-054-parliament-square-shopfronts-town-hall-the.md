@@ -4,10 +4,10 @@ title: 'Parliament Square shopfronts: Town Hall, the Central, Kestrel, the hutch
 lane: objects
 sections: [3B]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: shopfronts agent
+branch: shopfronts
 needs_chris:
 validated_by: Chris's drive through the square
 updated: 2026-12-18
@@ -33,3 +33,4 @@ The square's layout is right from 0.38.0 (T-035), but its buildings are flat whi
 ## Log
 
 - 2026-12-18: opened by the coordinator from what T-035 left for the objects lane
+- 2026-12-18: claimed by shopfronts agent
