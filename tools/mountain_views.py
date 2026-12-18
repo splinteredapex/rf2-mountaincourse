@@ -46,6 +46,13 @@ VIEWS = {
     "10_creg_ny_baa":    (54900, "Creg-ny-Baa approach: Onchan, Douglas Bay, Langness far ahead"),
 }
 
+# review-v0.37.0 section 4 (T-052): the near-road moor colour and the sea, checked at the reviewer's three places too
+EXTRA_VIEWS = {
+    "11_verandah_mid":   (47840, "Verandah, mid: green verge, olive to straw slopes, the sea far left (2023 film 992.0 s)"),
+    "12_bungalow_app":   (49552, "Bungalow approach: green verge, straw slopes (2023 film 1,026.7 s)"),
+    "13_kates":          (54200, "Kate's Cottage: the sea and Douglas Bay ahead left"),
+}
+
 
 def cmd_frames(out_dir):
     out_dir = Path(out_dir)
@@ -143,7 +150,7 @@ def cmd_triple(frames, before, after, out_dir, names, after_textures=None, befor
     lap_ref = Path(lap_ref or before)
     W = 1920
     for name in names:
-        st, what = VIEWS[name]
+        st, what = {**VIEWS, **EXTRA_VIEWS}[name]
         films = [Path(frames) / f"{f}_{st:05d}.jpg" for f in ("video_2023", "video_car2022")]
         panes = []
         row = Image.new("RGB", (W, W // 2 * 9 // 16), (20, 20, 20))
