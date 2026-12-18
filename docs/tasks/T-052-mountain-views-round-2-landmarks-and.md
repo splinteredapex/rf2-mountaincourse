@@ -4,10 +4,10 @@ title: 'Mountain views, round 2: landmarks and the sea in view'
 lane: far
 sections: [4A, 4B, 4C]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: mountain views 2 agent
+branch: mountain-views-2
 needs_chris:
 validated_by: Chris's drive over the Mountain
 updated: 2026-12-18
@@ -37,3 +37,4 @@ Chris, 17 Dec: distant views over the Mountain are "critical for immersion" and 
 ## Log
 
 - 2026-12-18: opened by the coordinator after reviewing T-029
+- 2026-12-18: claimed by mountain views 2 agent
