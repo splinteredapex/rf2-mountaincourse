@@ -31,9 +31,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   driven: the 6 m the fill lies under the ground, and that the step in the land at 3 km does not show.
 - **Leaf area** (screens, 0.39.1): 2,250 m 11.02 (0.38.0: 9.70), 13,500 m 14.44, 13,850 m 13.59, the Nook lane at 59,700 m 17.04. The
   woods reshuffle between builds (T-065). Frame rate at 2-2.5 km and 13-14 km (T-002) must pass before any release.
-- **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is in the register: 0.39.1 did the
-  Nook turn, the hairpin and the stray pad piece; T-065 (stable woods) comes before any more tree or fps work; T-066 (the Arai
-  boards lost at 59,820-59,846 R, planted island, fences, arms), T-067 (collision and fillet shrink unguarded), T-068 (the Swan).
+- **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is done (0.39.1, T-065, T-067) or in
+  the register (T-066, T-068). Reviews of 0.38.0 and 0.37.0: the same.
 - **At work:** (1) **the export of 0.39.1, on Chris's word** (card, 18 Dec: "Export and install now"): `python windows/build_mod.py
   --moddev` in `staging-0.39`, log `out/logs/export_v0.39.1.log` there, about 95 minutes or more; it installs in ModDev over 0.36.0.
   Until it says done: rF2 closed, no lap build or other heavy job. Then write "exported" in CHANGES and the changelog and tell
@@ -49,7 +48,6 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   figures are not like for like with 0.39.1's 95.8 %). The 46 left are T-070; the check's stale race-day rows are T-069.
 - **A section build is not the lap:** the first 0.39.0 lap build died at the junction step on a pad that built on the section
   (fixed, `close_slivers`), and the hairpin's island figures differ between the two. Prove road changes on a lap build.
-- **Reviews:** 0.38.0 (`docs/reviews/review-v0.38.0.md`) and 0.37.0: fit to export and drive; their plans are done or in the register.
 - **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private).
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`)
