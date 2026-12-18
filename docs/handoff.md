@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 10:20 (0.37.0 and 0.38.0 built, reviewed, not exported; Chris answered the cards; T-059, T-060 and T-037 merged; 0.39.0 building).
+Last updated: 18 Dec 2026, 12:00 (0.39.0 built and backed up, not exported, under review; 0.36.0 is still the build in ModDev).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -11,35 +11,30 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   good"; his 24 points are in the findings and the register. Capture: `out/capture/drive_20261217_1952_20261217_1952`.
 - **fps, 0.36.0, test PC** (that drive): whole lap 225 avg, 1 % low 140. **Short of the 110 floor: 13.5-14.0 km (93) and 2.0-2.5 km (95).**
   Just under: 13.0-13.5 km (106), 57.5-58.0 km (108). T-002. The High run is not done.
-- **Newest build: 0.38.0, built 18 Dec 05:14-06:26, NOT exported, never seen in the game.** `docs/changes/CHANGES_v0.38.0.md`. It holds
-  0.37.0 (not exported either: four junctions, trees by film run, the moor, six drive fixes, vertex colour) plus Signpost Corner and
-  Parliament Square, junction follow-ups, race boards moved off the mouths by the film's timing, hedges round 1, conifers, worn road
-  paint and the Mountain's far views. Film check 97.3 / 88.4 / 19. Tests 499 at its commit. Pre-flight 0 problems. Textures 2,073 MB.
-- **The game draws ground, road and verges only to 3,000 m from each piece's centre** (SEEN 18 Dec, T-059: 0.36.0 rendered both
-  ways against three stills of the 17 Dec drive; sheets in `work/far_ground_t059/finding2/`). Two consequences. (1) The build's draw
-  budget overstated ground in every build: 0.38.0's "1.2 % over budget" (1,517,366 / 1,042) is a counting fault; its real extra cost
-  is the far land drawn to 41 km, about +20 objects. (2) The blue strips and "bays" seen from the Mountain are the sea sheet through
-  the far land's hole under the course ground beyond 3 km. **Fixed for 0.39.0 (T-059, merged):** the hole is filled inside the 55
-  far-land tiles, below the near ground (12,236 triangles, no new objects; `far_view.ground_fill`), and `draw_budget` counts ground
-  as the game draws it (old rule printed alongside). True worst view, Full: 0.37.0 983,273 / 680; 0.38.0 995,742 / 710; with the
-  fill 1,000,186 / 710, all at 2,000 m. To check in the game: no blue strips, no flicker 2-5 km off, the step in the land at 3 km.
-- **Where it is:** built in `.claude/worktrees/staging-0.38` at `338a1ae`; backup `out/backup/build_lap_v0.38.0`. 0.37.0:
-  `staging-0.37`, `build_lap_v0.37.0`. 0.36.0 and its export: `staging-0.36`, `build_lap_v0.36.0`.
-- **Merged after 0.38.0 started, for 0.39.0:** Parliament Square's shopfronts (T-054), hedges round 2 with green lowland verges and
-  Handley's left opened (T-058; the verge there now drives as grass: `docs/windows-findings.md`). 512 tests pass.
-- **At work:** build 0.39.0 is running in `.claude/worktrees/staging-0.39` (second start; the first died at the junction step, fixed in `9d16c3c`; about 70 minutes; log
-  `out/logs/build_v0.39.0.log` there). Then the checks, backup, CHANGES (not exported), review, and the export card again.
-- **Merged for 0.39.0, the Nook to Governor's (T-037):** the course runs on the lane 59,564-59,854 m (`road.reroutes`, switch
-  `scenery.nook_lane`; the map line is not edited and stations are kept, so no data file moved), the A18 drawn beside it as the
-  main road. Lane 6.0 m, its heights and crossfall ESTIMATED (Chris's laps drove the A18): a recorded pass is wanted. The hairpin
-  moves up to 1.7 m. To prove on the lap build: the line is identical to 0.38.0 outside 59,524-59,928. Left over: T-066. 545 tests.
-- **Also merged for 0.39.0:** the conifer card box (T-060: cypress crowns whole; the texture build stops when a drawing leaves its
-  box). The leaf-area rise at 13,850 m is the woods reshuffling between builds, not the conifers: T-065 (stable woods). 538 tests pass.
-- **Review of 0.38.0** (`docs/reviews/review-v0.38.0.md`): fit to export and drive; plan in T-060 to T-064.
-- **Also merged for 0.39.0:** small visible faults (T-007: Laurel Bank face, hillside boxes, wall ends, Ballacraine wall); tarmac grain (T-040, `tarmac_grain_t040`; fewer white flecks, no 2 m repeat; at the strong end of
-  "slightly", `light_gain: 1.5` is halfway back). 516 tests pass.
-- **Review of 0.37.0** (`docs/reviews/review-v0.37.0.md`): fit to export and drive. Its plan is done in 0.38.0 (T-055, T-056, T-057)
-  apart from what needs the game. Before any drive: the Material Editor test on one STANDARD and one BLEND material (below).
+- **Newest build: 0.39.0, built 18 Dec 10:45-11:43, NOT exported, never seen in the game.** `docs/changes/CHANGES_v0.39.0.md`.
+  It holds 0.37.0 and 0.38.0 (not exported either: junctions, trees by film run, the moor, hedges round 1, conifers, worn paint, the
+  Mountain's far views) plus: the course on the Nook lane with the A18 beside it (T-037), the far land filled under the course
+  (T-059), hedges round 2 (T-058), Parliament Square's shopfronts (T-054), small visible faults (T-007), cypress cards whole
+  (T-060), tarmac grain (T-040). Film check 97.3 / 88.4 / 20. Tests 546. Pre-flight 0 problems. Textures 2,073 MB. AI lap 18:47.8.
+- **Where it is:** built in `.claude/worktrees/staging-0.39` at `9d16c3c`; backup `out/backup/build_lap_v0.39.0`. 0.36.0 and its
+  export: `staging-0.36`, `build_lap_v0.36.0`. Film-check histories of every build: `out/film_check/` in the main checkout.
+- **The road changed only at the Nook** (proved against 0.38.0's `centreline.csv`): line 59,519-59,907 m (up to 25.3 m), heights
+  59,560-59,824 m, width 59,559-59,863 m, camber 59,521-59,728 m. Switch `scenery.nook_lane`; the map line is not edited and
+  stations are kept (`road.reroutes`), so no data file moved. Lane width 6.0 m, heights and camber ESTIMATED (Chris's laps drove
+  the A18): a recorded pass on the lane is wanted. The pillar island narrows the hairpin to 5.25 m (0.38.0: 5.68 m). Left over: T-066
+  (planted island, fences, roundabout arms, the boards and hedge lost at 59,820-59,840 R, the 2023 film's stations at the Nook).
+- **The game draws ground, road and verges only to 3,000 m from each piece's centre** (SEEN 18 Dec, T-059; `docs/far-view.md`).
+  So the old budget count overstated ground, and the blue strips seen from the Mountain were the sea through the far land's hole.
+  0.39.0 fills the hole inside the far-land tiles, below the near ground (`far_view.ground_fill`), and counts the worst view as the
+  game draws it: Full 1,013,313 triangles / 717 objects at 2,000 m (0.38.0 on the same count 995,742 / 710). ESTIMATED until
+  driven: the 6 m the fill lies under the ground, and that the step in the land at 3 km does not show.
+- **Leaf area** (screens): 2,250 m 11.88 (0.38.0: 9.70), 13,500 m 14.16, 13,850 m 13.33, the Nook lane at 59,700 m 17.14. The
+  woods reshuffle between builds (T-065). Frame rate at 2-2.5 km and 13-14 km (T-002) must pass before any release.
+- **At work:** the Opus review of 0.39.0 (`docs/reviews/review-v0.39.0.md`, read-only apart from that file). Then its plan into
+  tasks, the build's tasks to `checked`, and the export card to Chris (he said: ask again when 0.39.0 is built).
+- **A section build is not the lap:** the first 0.39.0 lap build died at the junction step on a pad that built on the section
+  (fixed, `close_slivers`), and the hairpin's island figures differ between the two. Prove road changes on a lap build.
+- **Reviews:** 0.38.0 (`docs/reviews/review-v0.38.0.md`) and 0.37.0: fit to export and drive; their plans are done or in the register.
 - **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private).
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`)
@@ -69,7 +64,7 @@ old clean worktrees and leftover test folders deleted.
 
 1. Housekeeping, the rest (T-024): four old agent worktrees with one changed tracked file each, old bulk in `out/`, the 9 old pull
    requests, and `main`.
-2. When to export, and which build: ask again when 0.39.0 is built.
+2. When to export, and which build: 0.39.0 is built; ask Chris when its review is in.
 
 ## Hazards (read before touching these)
 
@@ -87,7 +82,7 @@ old clean worktrees and leftover test folders deleted.
 
 ## Housekeeping
 
-18 Dec, 08:00: 391 GB free (30 GB more from the 7 clean worktrees and 9 leftover test folders Chris approved). Removed this session with the tool (private folders unchanged each time): the finished worktrees
-`ballacraine`, `trees`, `mountain-views`, `quick-fixes`, `quarterbridge`, `signpost`, `hedges`, `mountain-views-2`, `boards-trees`,
-`junction-followups`, `shopfronts`, `hedges-2`; and the backups `build_lap_v0.29.0`, `v0.34.0`, `v0.34.1` (19 GB; the rule keeps the
-installed build, the one before it and the five newest). Kept: `staging-0.36`, `staging-0.37`, `staging-0.38`. Other bulk in `out/` waits on card 1.
+18 Dec, 12:00: 398 GB free. Removed today with the tool (private folders unchanged each time): the finished worktrees of every
+merged task, `staging-0.37` and `staging-0.38`; the 9 leftover test folders Chris approved; the backups `build_lap_v0.29.0`,
+`v0.34.0`, `v0.34.1`, `v0.35.0` (the rule keeps the installed build, the one before it and the five newest: 0.35.1 to 0.39.0).
+Kept: `staging-0.36` (the installed build's export), `staging-0.39`. Other bulk in `out/` and four old agent worktrees wait on card 1.
