@@ -251,6 +251,7 @@ COPED_WALL_MATS = ("wall_mtn_white",)   # walls drawn with coping stones on top 
 EDGE_DEPTH_M = 4.0             # a hedge's or bank's vertices within this of its road foot (a 2 m hedge bank is about 3 m deep)
 WALL_DEPTH_M = 1.2             # a wall's vertices within this of its road face: the nearest wall, not one behind it
 WALL_FACE_BAND_M = 0.04       # a wall's road face: vertices within this of its least offset (the foot of a battered face)
+WALL_FOOT_LOWEST = True       # a stone-by-stone wall's foot from the face's lowest vertices (T-004); False = the 5th percentile, as up to 0.39.1
 HEDGE_STONE_TOE = True         # a stone base under a hedge counts as its toe (--no-hedge-stone-toe = as 0.33.0)
 GROWTH_BAND_M = (0.3, 0.5)     # a clump counts within the edge's footprint: this far before its front, behind its back
 # a bank note whose height is the bank's and whose hedge stands on top of it ("grass bank about 1 m, gorse, hedge on top")
@@ -297,6 +298,9 @@ def note_height(note, grp=None):
         if grp and kind == grp:
             return lo, hi
     return found[0][1], found[0][2]
+
+
+CELL_TAP = None                # set to f(station_m, side, g, o, z) to study what the height check sees in each cell
 
 
 def cell_heights(g, o, z):
@@ -365,6 +369,12 @@ def cell_heights(g, o, z):
             face = solid & (o <= o0 + WALL_FACE_BAND_M)
             if face.sum() >= 3:
                 foot = min(foot, float(np.percentile(z[face], 5)) + 0.2)
+                if WALL_FOOT_LOWEST:
+                    # T-004 (18 Dec; review-v0.36.0 4.3): where the stones are many, even the face's 5th percentile
+                    # lands on the first course: 36,880 L in 0.39.1 has 201 face vertices and under ten of them at the
+                    # foot, so it read 0.60 m; its neighbour 36,870 L, the same wall with 34 face vertices, read 1.21 m.
+                    # The foot is where the face's lowest vertices are: the third lowest (two strays do not set it).
+                    foot = min(foot, float(np.sort(z[face])[2]) + 0.2)
         fr = sel & (g == "fringe")
         if fr.sum() >= 4:
             top = max(top, float(np.percentile(z[fr], 95)) - FRINGE_HALF_COVER)
@@ -452,6 +462,8 @@ def heights(build, out, growth=True):
     cuts = np.r_[0, np.flatnonzero(np.diff(key)) + 1, len(key)]
     built = {}
     for a, b in zip(cuts[:-1], cuts[1:]):
+        if CELL_TAP is not None:                   # a study hook: the cell's station, side and vertices as measured
+            CELL_TAP(int(key[a] // 2) * 10, "LR"[int(key[a] % 2)], G[a:b], off[a:b], zrel[a:b])
         for want, v in cell_heights(G[a:b], off[a:b], zrel[a:b]).items():
             built[(int(key[a] // 2), "LR"[int(key[a] % 2)], want)] = v
     lo_b, hi_b = float(st[0]) // 10, float(st[-1]) // 10
