@@ -162,6 +162,52 @@ class Paint:
         self.radius = 1.0 / np.maximum(np.abs(self.curv), 1e-6)
         self.stats: dict[str, float] = {}
         self.log: list[tuple] = []
+        self.wear = self._wear_rows()
+
+    # ------------------------------------------------------------------ wear (T-041)
+    def _wear_rows(self):
+        """markings.worn (T-041; Chris, 17 Dec 2026: "Line paintings are too perfect"): the paint's wear per mesh row,
+        0 = clean, 1 = worn to the asphalt, from data/paint_wear.csv (stretches read off the films, SEEN or ESTIMATED per
+        row). None when the switch is off (the clean paint of 0.36.0: no vertex colour on the paint)."""
+        wc = self.c.get("worn") or {}
+        if not wc.get("enabled", False):
+            return None
+        path = getattr(self.sc, "work", self.sc.root) / wc.get("data", "data/paint_wear.csv")
+        w = np.full(self.n, float(wc.get("default", 0.3)))
+        if path.exists():
+            st = np.asarray(self.sc.st, float)
+            for r in csv.DictReader(path.open(encoding="utf-8")):
+                a, b, v = float(r["from_m"]), float(r["to_m"]), float(r["wear"])
+                w[(st >= a) & (st < b)] = v
+            self.stats["wear_rows_mean"] = round(float(w.mean()), 3)
+        return np.clip(w, 0.0, 1.0)
+
+    @staticmethod
+    def _hash01(a, b):
+        """A repeatable 0..1 value for an integer cell (a, b): the same patch wears alike in every build."""
+        x = ((int(a) * 73856093) ^ (int(b) * 19349663)) & 0xFFFFFFFF
+        x = ((x ^ (x >> 13)) * 1274126177) & 0xFFFFFFFF
+        return ((x ^ (x >> 16)) & 0xFFFFFF) / float(0xFFFFFF)
+
+    def wear_tint(self, mat, f, o):
+        """Vertex colour of a paint cell at row f, o metres left of the centre: the stretch's wear, scattered patch by
+        patch and raised where wheels cross the marking (the road's wheel tracks, across the width). None = untouched."""
+        if self.wear is None or mat not in ("line_white", "line_yellow"):
+            return None
+        wc = self.c.get("worn") or {}
+        k = min(max(int(f), 0), self.n - 1)
+        h = max(self.half(f), 0.5)
+        u = min(max((o + h) / (2 * h), 0.0), 1.0)
+        sd = float(wc.get("wheel_track_sd_u", 0.04))
+        track = min(1.0, sum(math.exp(-0.5 * ((u - c) / sd) ** 2) for c in wc.get("wheel_tracks_u", [0.114, 0.371, 0.629, 0.886])))
+        pm = float(wc.get("patch_m", 1.5))
+        r = 2.0 * self._hash01(math.floor(float(self.sc.st[k]) / pm), math.floor((o + 50.0) / pm)) - 1.0
+        we = float(self.wear[k]) * (1.0 + float(wc.get("scatter", 0.35)) * r) * (1.0 + float(wc.get("wheel_wear", 0.5)) * track)
+        we = min(max(we, 0.0), 1.0)
+        t = 1.0 - we * (1.0 - float(wc.get("dim", 0.65)))
+        g = wc.get("grime_rgb", [1.0, 0.97, 0.92])
+        self.stats["wear_cells"] = self.stats.get("wear_cells", 0) + 1
+        return tuple(round(t * (1.0 - we * (1.0 - float(c_))), 4) for c_ in g)
 
     # ------------------------------------------------------------------ geometry
     def half(self, f):
@@ -201,8 +247,9 @@ class Paint:
                 k0 = min(max(int(cell[0][0]), 0), self.n - 1)
                 m = self.lay.mesh(self.kind, mat, self.sc.pe[k0], self.sc.pn[k0])
                 v = [self.pt(*p) for p in cell]
+                tint = self.wear_tint(mat, sum(p[0] for p in cell) / len(cell), sum(p[1] for p in cell) / len(cell))
                 for j in range(1, len(v) - 1):
-                    m.face([v[0], v[j], v[j + 1]], np.array([0, 0, 1.0]))
+                    m.face([v[0], v[j], v[j + 1]], np.array([0, 0, 1.0]), tint=tint)
 
     def band(self, mat, f0, f1, lo, hi):
         """A strip along the road from row f0 to f1 between two offsets. lo and hi are numbers, or

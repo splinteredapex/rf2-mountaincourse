@@ -928,8 +928,19 @@ materials:
   hardstanding:    {shader: two_stage, detail: yard, macro: {gen: ground, tile_m: 256, var: 0.1, hue: 0.02}, colour: [118, 115, 108], spec: [0.1, 10]}
   pavement:        {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [104, 103, 100], spec: [0.12, 12], vcol: 0.08}   # Manx footways are mostly tarmac
   kerb:            {shader: bump, detail: concrete, colour: [150, 148, 140], spec: [0.1, 10]}
-  line_white:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [196, 196, 190], reflect: 0.04, spec: [0.3, 24]}   # RoadPaint_* (pipeline/markings.py)
-  line_yellow:     {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [206, 168, 40], reflect: 0.04, spec: [0.3, 24]}
+  # macro_worn (T-041, worn road paint; switch config/track.yaml markings.worn.enabled, false = `macro`, the clean paint
+  # of 0.36.0): texgen.macro_paint_wear, a 16 m tile at 2048 px (8 mm a texel) laid in world metres as the paint's UVs
+  # are: grime mottle, blotches worn thin towards the asphalt, chips, cracks through the paint; keep_level: the paint
+  # comes out darker on average instead of being scaled back to its clean colour. The paint is stored at twice its
+  # colour (two_stage_keep), i.e. at 1.0, and drawn far above the exposure's white: only marks darker than about
+  # 0.45 of it read as worn (measured in the offline render; so the worn levels are deep, 0.25-0.4). SEEN which kinds wear how:
+  # docs/road-paint.md "Wear and discolouration"; every size and level ESTIMATED. Cost: about 5.3 MB per map (DXT5 with
+  # mips, the reflect alpha), two maps.
+  line_white:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [196, 196, 190], reflect: 0.04, spec: [0.3, 24],   # RoadPaint_* (pipeline/markings.py)
+                    macro_worn: {gen: paint_wear, tile_m: 16, size: 2048, keep_level: true, var: 0.05, grime: 0.12, worn: 0.10, worn_level: 0.25, speckle: 0.03, cracks: 0.35, crack_level: 0.35}}
+  # the yellow also fades pale in broad patches (SEEN 2023 onboard 27.8 s, Bray Hill: the double yellows pale cream)
+  line_yellow:     {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [206, 168, 40], reflect: 0.04, spec: [0.3, 24],
+                    macro_worn: {gen: paint_wear, tile_m: 16, size: 2048, keep_level: true, var: 0.05, grime: 0.12, worn: 0.10, worn_level: 0.30, speckle: 0.03, cracks: 0.35, crack_level: 0.4, fade: 0.35, fade_rgb: [1.0, 1.0, 2.0]}}
   line_green:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.02}, colour: [70, 120, 70], spec: [0.15, 14]}  # coloured cycle-lane surfacing
   line_black:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [52, 52, 52], reflect: 0.04, spec: [0.3, 24]}
   line_red:        {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [176, 36, 32], reflect: 0.04, spec: [0.3, 24]}   # red-white kerbs (films)

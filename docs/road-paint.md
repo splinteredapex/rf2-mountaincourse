@@ -145,3 +145,61 @@ left (the generator draws hatching on the centre only).
 
 The open road between junctions had a lighter look only (the frames named above and their approaches): dash types,
 edge lines and yellow lines matched the survey there; no lap-wide frame-by-frame pass of the open road was done.
+
+## Wear and discolouration (T-041, 18 Dec 2026)
+
+Chris, 17 Dec, after driving 0.36.0: "Line paintings are too perfect: we need to add some general wear and
+discolouration to them." The places and shapes of the paint do not change; only its look. Switch
+`config/track.yaml` `markings.worn` (false = the clean paint of 0.36.0-0.37.0).
+
+### What the films show (SEEN, frames in `work/worn_paint_t041/`)
+
+Read from full frames of the 2022 road-car film (April 2022, open roads, slow, dull light) and the 2023 onboard
+(race week, bright sun). Both are compressed web video: chips and hairline cracks finer than about 5 cm are not
+resolved, so what is read is the state of a line over metres: bright or greyed, continuous or broken, white or dirty.
+
+| Place (station) | Kind of paint | 2022 car film | 2023 onboard (race week) |
+| --- | --- | --- | --- |
+| Bray Hill (760) | centre dashes, double yellows, edge line | 69.2 s: dashes crisp, yellows pale | 27.8 s: yellows faded pale cream, dashes grey and thin, the right edge line soft |
+| Quarterbridge (1,950) | discs, arrows, give-way dashes, edge line | 156.1 s: not resolved (barriers, dusk) | 55.4 s: all clean and bright: repainted |
+| Glen Vine (5,960) | stop line, edge line, black and white kerb | 382.4 s: stop line thin and greyed; edge line bright | |
+| Crosby (7,550) | zig-zags, bus bay | 496.1 s: readable, a little greyed | |
+| Kirk Michael (22,930) | double yellows, SLOW, zig-zags, kerb paint | 1327.8 s: yellows faint, dashes bright | 479.8 s: yellows, SLOW and kerb paint fresh and saturated: repainted for the races |
+| Ballaugh Bridge (27,500) | centre line, edge | 1587.6 s: the centre line nearly worn away | |
+| Ramsey, Parliament Square (38,150) | stop lines, box, double yellows | 2171.0 s: stop lines thin, grey and broken; yellows pale; road patched | 776.1 s: the yellow by the kerb dull |
+| The Mountain (45,500; 49,700) | centre and edge lines | 2547.2, 2746.0 s: bright, continuous, crisp | 947.5 s: the same; the edge lines a little grey at their edges |
+| Windy Corner (52,260) | hatching, edge lines | 2859.4 s: fresh, one diagonal thinner | 1080.0 s: fresh and bright |
+| Signpost Corner (58,890) | give-way blocks, disc, arrows | 3189.0 s: freshly painted, bright, on a cracked and patched road | |
+
+So: **the paint is not uniformly worn.** Town and village streets (Douglas, Glen Vine, Ballaugh, Ramsey) show the most
+wear: lines greyed, thinned and broken, yellows bleached pale. The Mountain and the junctions the organisers repaint
+(Quarterbridge, Windy, Signpost, Kirk Michael before race week) are bright and crisp. Wear is greatest where wheels
+cross a marking (stop and give-way lines, the Ballaugh centre line on the bridge); centre and edge lines that wheels
+rarely touch hold up best. Many lines are repainted before the races: the 2023 film shows race-week paint fresher
+than the April 2022 film at Kirk Michael.
+
+### What is drawn
+
+- **Texture, everywhere** (`config/materials.yaml` `macro_worn` of `line_white` and `line_yellow`,
+  `pipeline/texgen.py macro_paint_wear`): the paint's base map carries grime mottle (1-4 m), blotches worn thin
+  towards the asphalt (5-40 cm, 10 % of the area), chips (1-3 cm), cracks through the paint, and on the yellow broad
+  pale patches (bleached). 16 m tile at 2048 px (8 mm a texel), in world metres as the paint's UVs are. The paint
+  comes out about 12 % darker on average (mean 0.885 of the clean map; it is not scaled back to the clean colour),
+  and about 8 % of its area falls under 0.45, the part that reads as worn through the exposure (the rest still reads
+  white: the paint is stored at 1.0, twice its colour). Cost: 2048 px in place of 1024, +4.2 MB a map, +8.4 MB for
+  the two (2,064 to about 2,072 MB of the 3 GB budget). ESTIMATED: every size and level.
+- **By stretch** (`data/paint_wear.csv`, one row per stretch, SEEN or ESTIMATED per row with film and time): a wear
+  level 0-1 per stretch, drawn in `pipeline/markings.py` as vertex colour on the paint cells, scattered patch by patch
+  (1.5 m) and raised where the road's wheel tracks cross the marking (the same four tracks across the width as the
+  road's details map). A fully worn patch goes to 0.25 and a little warm (deep: the paint is drawn far above the exposure's white, so only marks under about 0.45 of it read as worn) (`markings.worn.dim`, `grime_rgb`). Town 0.4-0.6,
+  open road 0.3, junctions repainted 0.15, the Mountain 0.15.
+- Nothing is added: no triangle (the same paint faces, coloured), no new object.
+
+### In the game
+
+- The paint materials are on the legacy two-stage shader (`L2BUMPSPECMAPT0XT1`), never on the IBL ones
+  (`docs/pbr-materials.md`). Their base map is what the game draws today, so **the texture wear is certain to show**
+  (the same map, new content, same size class: 2048 px each).
+- **The stretch wear is vertex colour.** The game ignored vertex colour on IBL materials until 0.37.0 (T-053), but the
+  legacy two-stage shader draws it: SEEN on the moor in 0.19.2 (olive-brown patches that are vertex colour). Not yet
+  seen on the paint objects themselves: ESTIMATED, likely. If it does not show, the texture wear still does.

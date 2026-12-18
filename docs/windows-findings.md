@@ -1991,3 +1991,36 @@ open square). Not paint.
 To check in the game: the yellow panels along the square's front with the covered lamp island behind them, the blue
 bollards and chains on the left of the exit, signal heads on both sides, Bowring Road level with its crossing; the
 course line and paint as before.
+
+## 18 Dec, worn and discoloured road paint (T-041; reason for a road paint change; test sections only, not exported)
+
+**Reason.** Chris, 17 Dec, after driving 0.36.0: "Line paintings are too perfect: we need to add some general wear and
+discolouration to them." The places, shapes and widths of the paint do not change; only how it looks.
+
+**Film evidence** (full frames, `work/worn_paint_t041/frames/`; table in `docs/road-paint.md` "Wear and
+discolouration"): town and village paint is greyed, thinned and broken, yellows bleached pale (Bray Hill 2023 27.8 s;
+Glen Vine 2022 382.4 s; Ballaugh Bridge 2022 1587.6 s, the centre line nearly gone; Ramsey 2022 2171.0 s). The Mountain
+and the junctions repainted for the races are bright and crisp (2022 2547.2, 2746.0, 2859.4, 3189.0 s; 2023 55.4,
+947.5, 1080.0 s). Kirk Michael's yellows are faint in April 2022 (1327.8 s) and fresh in race week 2023 (479.8 s):
+much of the paint is repainted before the races. The 0.37.0 paint in the offline render: every line pure white
+(255) and the yellows neon, wherever it is.
+
+**What changed** (switch `config/track.yaml` `markings.worn`, on; false = the clean paint of 0.36.0-0.37.0):
+- `line_white` and `line_yellow` get a worn base map (`config/materials.yaml` `macro_worn`, `texgen.macro_paint_wear`):
+  grime mottle, blotches worn to the asphalt, chips, cracks, and broad pale patches on the yellow. 2048 px over a
+  16 m tile in place of 1024 px: +4.2 MB per map, +8.4 MB in all (budget 3 GB, 2,064 MB used before).
+- `data/paint_wear.csv`: wear by stretch from the films (11 SEEN rows, 10 ESTIMATED), drawn by `pipeline/markings.py` as
+  vertex colour on the paint, patch by patch, deeper where wheel tracks cross a marking. No triangle added.
+- Found on the way: the paint is stored at twice its colour (`two_stage_keep`), i.e. 1.0 in the map, and drawn far above
+  the exposure's white (offline render: only marks darker than about 0.45 of it read as anything but white). So the
+  worn levels are deep (worn blotches 0.25-0.3, a fully worn patch 0.25) and a patch has to be well worn before it
+  shows: as in the films, where worn paint reads as grey breaks in a white line.
+
+**In the game:** the paint is on the legacy two-stage shader (`L2BUMPSPECMAPT0XT1`). The base map is drawn today, so the
+texture wear is certain to show. The stretch wear is vertex colour: the same shader drew the moor's vertex colour in
+0.19.2 (SEEN), never yet checked on the paint (ESTIMATED, likely). Needs `textures.py --only line_` (the lap texture
+build does it).
+
+**To check in the game:** Bray Hill, Ballaugh Bridge and Ramsey: grey, broken patches in the white lines, the double
+yellows duller and paler in places; the Mountain and Quarterbridge: lines still crisp and white; no line looks dirty
+from a distance on the Mountain.
