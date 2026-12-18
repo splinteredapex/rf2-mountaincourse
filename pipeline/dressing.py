@@ -49,6 +49,24 @@ class _BackM(dict):
         except (TypeError, ValueError):
             return d
 
+
+# ---- T-007 survey_barriers.against_buildings ----
+def against_buildings_mask(c, st, side):
+    """config/dressing.yaml race_day.survey_barriers.against_buildings: True at the stations of `st` inside a stretch on
+    `side`, where a race barrier run may stand at a building's foot though the mapped footprint reaches the course edge
+    (Ballacraine 12,279-12,312 L, the HONDA fence along the hotel). All False when off."""
+    st = np.asarray(st, float)
+    m = np.zeros(len(st), bool)
+    ab = (c or {}).get("against_buildings") or {}
+    if not ab.get("enabled", False):
+        return m
+    for e in ab.get("stretches") or []:
+        if e.get("enabled", True) and e.get("side", "B") in (side, "B"):
+            m |= (st >= float(e["from_m"])) & (st <= float(e["to_m"]))
+    return m
+# ---- end T-007 ----
+
+
 class Dressing:
     def __init__(self, sc, lay, surface, P, cfg_path: Path):
         self.sc, self.lay, self.surface, self.P = sc, lay, surface, P
@@ -2066,8 +2084,10 @@ class Dressing:
                         stats["far_setback_dropped_m"] = stats.get("far_setback_dropped_m", 0) + int((~keep_).sum() * every * self.step)
                     o = sc.half[k] + o_
                     dd = np.c_[sc.pe[k] + sg * sc.le[k] * o, sc.pn[k] + sg * sc.ln[k] * o]
-                    ok = np.flatnonzero(np.array([(self.clear_of_buildings(x, y, 0.3) or bool(self.block[j, col])) and bool(kp)
-                                                  for (x, y), j, kp in zip(dd, k, keep_)]))
+                    # T-007 survey_barriers.against_buildings: named stretches stand at a building's foot
+                    ab_ = against_buildings_mask(c, st0, sd)
+                    ok = np.flatnonzero(np.array([(self.clear_of_buildings(x, y, 0.3) or bool(self.block[j, col]) or bool(ab_[j]))
+                                                  and bool(kp) for (x, y), j, kp in zip(dd, k, keep_)]))
                     for sub in (np.split(ok, np.where(np.diff(ok) > 1)[0] + 1) if len(ok) else []):
                         if len(sub) < 2:
                             continue

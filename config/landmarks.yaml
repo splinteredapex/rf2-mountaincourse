@@ -388,7 +388,10 @@ landmarks:
     side: L
     from_edge_m: 0.5
     to_edge_m: 11
-    material: hardstanding
+    # T-007 (18 Dec, from T-055): carpark (dark grey tarmac), was hardstanding (pale worn concrete), which read as a
+    # beige-cream apron beside the kerb in the renders at 1,920. SEEN: 2022 car film 151.4-153.3 s and 2023 onboard
+    # 52.6 s, grey tarmac under the parked van, the same grey as the footway. Data correction, no switch.
+    material: carpark
     measured: seen in the 2023 onboard (52.7-53.5 s) a paved forecourt between the kerb and the white cafe, a van parked on it, no trees or bank in front of the building; 2025 onboard (47.0 s) the white art-deco building behind the Motul barrier
     estimated: extent (the cafe's map footprint 10 m from the edge, +-10 m along); the van is not modelled
 

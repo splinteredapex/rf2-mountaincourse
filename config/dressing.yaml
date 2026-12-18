@@ -294,7 +294,16 @@ race_day:
          why: "no boards across a mouth here in the frames (250.34-252.07 s): the HONDA fence along the hotel, then hedge. SEEN"}
       - {film: video_2023, side: L, value: air_fence, from_m: 12316, to_m: 12342, to_from_m: 12279, to_to_m: 12312,
          why: "the white HONDA fence over blue padding along the hotel's foot and the stone wall from the hotel's corner (250.34 s) to beside the camera (251.66 s); 252.07 s hedge, no barrier. SEEN"}
+      # ---- T-007: Parliament Square, the Swan (18 Dec, from T-054 / T-056) ----
+      - {film: video_harrison, side: R, value: crowd_barrier_yellow, from_m: 38119, to_m: 38263, to_from_m: 38217,
+         why: "low-confidence Harrison row (632.6-637.4 s, camera rolled). The 2023 onboard shows the Swan's low white wall and its footway with people behind the wall and no barrier from 38,130 to 38,217 R (775.3-778.8 s); the yellow barriers stand along the pavement edge from 38,217 (778.8 s, the 2023 row 38,217-38,263 R). SEEN"}
+      # ---- end T-007 ----
     add:
+      # ---- T-007: the short yellow barrier across the lane mouth beside the Swan ----
+      - {film: video_2023, side: R, value: crowd_barrier_yellow, from_m: 38120, to_m: 38126, height: mid, setback: "2", t_s: 774.8,
+         notes: "short run of yellow crowd barrier across the lane between the Swan and the house before it, at the back of the footway",
+         why: "2023 onboard 774.8 s (38,119 m) ahead right: one or two yellow panels closing the lane mouth at the Swan's west corner, a man standing in them; gone from view by 775.3 s. SEEN; ends and set-back ESTIMATED"}
+      # ---- end T-007 ----
       - {film: video_2023, side: R, value: boards, from_m: 12240, to_m: 12272, height: high, setback: "1", t_s: 247.8,
          notes: "dark navy boards with white lettering on the grass bank inside the corner, behind the kerb",
          why: "247.77 s ahead on the right, 249.82 s beside the camera; the survey had none. SEEN"}
@@ -354,6 +363,18 @@ race_day:
     # entry with match: overlap gave it (37,692-37,712 R, "at junction corner", set-back 0: the blue tarpaulin barrier
     # along the garden hedge at the kerb, SEEN 2023 onboard 762.95 s, was dropped in 0.34.0). false = as 0.34.0.
     far_setback: {enabled: true, min_back_m: 3.0, min_share: 0.5, own_setback: true}
+    # ---- T-007 against_buildings (18 Dec; T-056 left it open) ----
+    # Stretches where the film shows a run standing at a building's foot, though the mapped footprint reaches the course
+    # edge (so the run's points fell inside it and were all dropped as "not clear of buildings"). Within each stretch and
+    # side a run's points stand regardless of the footprint, in front of the building at its set-back. Ballacraine
+    # 12,279-12,312 L: the white HONDA air fence over blue padding along the Ballacraine Hotel's foot (2023 onboard
+    # 250.34-251.66 s; race_day.mouth_fixes moved the row there). SEEN: the run; ESTIMATED: ends +-3 m.
+    # enabled: false = no run inside a mapped footprint, as 0.38.
+    against_buildings:
+      enabled: true
+      stretches:
+        - {from_m: 12276, to_m: 12315, side: L, why: "HONDA fence along the Ballacraine Hotel (2023 250.34-251.66 s). SEEN"}
+    # ---- end T-007 ----
     # cell_share (review-v0.32.0 finding 4): two typed film rows of one layer that meet inside a 10 m cell share it;
     # the lower-ranked row draws the stations the first does not cover (+-1 m). Ginger Hall 32,490 R: the 2023 onboard
     # (656.6-657.2 s) shows the yellow panels ending and the blue Carole Nash banner starting at the kerb at 32,491,
