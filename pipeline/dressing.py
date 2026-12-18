@@ -2414,9 +2414,9 @@ class Dressing:
                 if self.block[i, col] or sc.pav[i, col] or self.town[i, col]:
                     continue
                 if stable:
-                    # T-065 (scenery.stable_woods): each station and side its own numbers, by the place of its centre-line
-                    # point, so the understorey, saplings and edge scrub here do not move when anything before them changes
-                    rr = rng_for(("understorey", int(round(float(sc.pe[i]) * 10)), int(round(float(sc.pn[i]) * 10)), col))
+                    # T-065 (scenery.stable_woods): each station and side its own numbers, by its row number (row_keys),
+                    # so the understorey, saplings and edge scrub here do not move when anything before them changes
+                    rr = rng_for(("understorey", int(sc.row_keys()[i]), col))
                 for beyond in (rr.uniform(4, 12), rr.uniform(12, c["understorey_reach_m"])):
                     o = side * (sc.half[i] + beyond)
                     x, y = sc.pe[i] + sc.le[i] * o, sc.pn[i] + sc.ln[i] * o

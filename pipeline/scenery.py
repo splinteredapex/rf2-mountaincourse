@@ -2409,19 +2409,20 @@ class Scenery:
         self.junctions()
         n_st = len(self.st)
         step = np.r_[np.diff(self.st), 0.0]
-        pts, outs = [], []
+        pts, outs, keys = [], [], []          # keys (T-065): each tuft's own key for its cards
         stable = self.stable_woods()
         for col, sg in ((0, 1.0), (1, -1.0)):
             ok = ~self.pav[:, col] & ~self.junc[:, col] & ~self.mouth[:, col]
             if stable:
-                # T-065: each station and side its own numbers, by the place of its centre-line point (the group size, the
-                # count, and each tuft's offset and place along), so a change elsewhere moves none of these
-                U = place_uniform(("tufts_row", col), self.pe, self.pn, 2)
+                # T-065: each station and side its own numbers, by its row number (row_keys: the group size, the count,
+                # and each tuft's offset and place along), so a change elsewhere moves none of these
+                rk_ = self.row_keys().astype(float) / 10.0     # place_uniform holds its inputs to 0.1: the row number exactly
+                U = place_uniform(("tufts_row", col), rk_, np.zeros(len(rk_)), 2)
                 grp = np.array([0.0, 0.6, 1.0, 1.8])[np.minimum(np.searchsorted([0.25, 0.5, 0.8], U[:, 0], side="right"), 3)]
                 lam = float(tc["per_m"]) * np.maximum(step, 0.0) * grp
                 cnt = _poisson_from_u(lam, U[:, 1])
                 idx = np.nonzero((cnt > 0) & ok)[0]
-                Ut = place_uniform(("tufts_at", col), self.pe[idx], self.pn[idx], 2 * int(cnt[idx].max())) if len(idx) else None
+                Ut = place_uniform(("tufts_at", col), rk_[idx], np.zeros(len(idx)), 2 * int(cnt[idx].max())) if len(idx) else None
                 for r_, i in enumerate(idx):
                     for j_ in range(int(cnt[i])):
                         u = b0 + (b1 - b0) * Ut[r_, 2 * j_]
@@ -2429,6 +2430,7 @@ class Scenery:
                         o = sg * (self.half[i] + u)
                         pts.append((self.pe[i] + self.le[i] * o + self.te[i] * a, self.pn[i] + self.ln[i] * o + self.tn[i] * a))
                         outs.append((-sg * self.le[i], -sg * self.ln[i]))
+                        keys.append(("tuft", int(self.row_keys()[i]), col, j_))
                 continue
             lam = float(tc["per_m"]) * np.maximum(step, 0.0) * rr.choice([0.0, 0.6, 1.0, 1.8], n_st, p=[0.25, 0.25, 0.3, 0.2])
             cnt = rr.poisson(lam)
@@ -2441,6 +2443,7 @@ class Scenery:
                     y = self.pn[i] + self.ln[i] * o + self.tn[i] * a
                     pts.append((x, y))
                     outs.append((-sg * self.le[i], -sg * self.ln[i]))
+                    keys.append(None)
         every = float(tc["wall_feet_every_m"])
         for d, h, w, mat, kind, base in list(self.__dict__.get("edge_log", [])):
             if not str(mat).startswith(("stone_wall", "wall")) or float(base) > 0.3 or len(d) < 2 or every <= 0:
@@ -2449,8 +2452,9 @@ class Scenery:
             s0 = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             if s0[-1] < 2.0:
                 continue
+            wk_ = tuple(int(round(float(v) * 10)) for v in (d[0, 0], d[0, 1], d[-1, 0], d[-1, 1]))
             if stable:                                     # T-065: each wall its own numbers, by its two ends
-                rr = rng_for(("tufts_feet", *(int(round(float(v) * 10)) for v in (d[0, 0], d[0, 1], d[-1, 0], d[-1, 1]))))
+                rr = rng_for(("tufts_feet", *wk_))
             si = np.arange(rr.uniform(0, every), s0[-1], every)
             si = si[rr.random(len(si)) < 0.5]
             if not len(si):
@@ -2466,6 +2470,7 @@ class Scenery:
             for k in range(len(f)):
                 pts.append((float(f[k, 0]), float(f[k, 1])))
                 outs.append((float(toward[k, 0]), float(toward[k, 1])))
+                keys.append(("tuft_feet", *wk_, k))
         if not pts:
             return
         pts = np.asarray(pts)
@@ -2477,10 +2482,11 @@ class Scenery:
             ~self.on_side_road(pts[:, 0], pts[:, 1]) & ~self.in_pit_strip(surface, pts)
         keep &= ~self.pav[i_, np.where(o_ > 0, 0, 1)]
         n = 0
-        for (x, y), zz, (ox, oy) in zip(pts[keep], z[keep], outs[keep]):
+        keys = [k_ for k_, q_ in zip(keys, keep) if q_]
+        for (x, y), zz, (ox, oy), key_ in zip(pts[keep], z[keep], outs[keep], keys):
             m = lay.mesh("Tufts", "veg_shrubs", x, y)
-            if stable:                                     # T-065: each tuft drawn by its own place
-                rr = rng_for(("tuft", int(round(float(x) * 10)), int(round(float(y) * 10))))
+            if stable:                                     # T-065: each tuft drawn by its own key (row and side, or wall)
+                rr = rng_for(key_)
             bank_clump(m, P, rr, "grass", x, y, float(zz), rr.uniform(h0, h1), rr.uniform(0.18, 0.32), np.array([ox, oy]))
             n += 1
         self.stats["tufts"] = n
@@ -2714,6 +2720,17 @@ class Scenery:
             return self.rng
         return rng_for((kind, int(round(float(x) * 10.0)), int(round(float(y) * 10.0)), *extra))
 
+    def row_keys(self):
+        """T-065: each station row's number along the lap (station / row spacing, so 0, 1, 2 ... in the lap). The plants
+        drawn per station and side (verge tufts, roadside gorse and heather, woodland understorey) take their numbers by
+        it. Steadier than the row's place: a road change elsewhere that alters the lap's length moves every station
+        point a little (the rows are respaced), which would re-draw these plants lap-wide; by row number they keep their
+        numbers and only slide with their row."""
+        if getattr(self, "_row_k", None) is None or len(self._row_k) != len(self.st):
+            stp = float(np.median(np.diff(self.st))) if len(self.st) > 1 else 1.0
+            self._row_k = np.round(np.asarray(self.st, float) / stp).astype(np.int64)
+        return self._row_k
+
     def flavour(self, i):
         if not hasattr(self, "_flav"):
             self._load_flavours()
@@ -2754,7 +2771,7 @@ class Scenery:
                 if self.mouth[i, col] or self.pav[i, col]:
                     continue
                 if stable:
-                    rng = rng_for(("shrubs_bank", int(round(float(self.pe[i]) * 10)), int(round(float(self.pn[i]) * 10)), col))
+                    rng = rng_for(("shrubs_bank", int(self.row_keys()[i]), col))
                 if rng.random() < pg:
                     o = self.half[i] + rng.uniform(1.2, 3.5)
                     x, y = self.pe[i] + side * self.le[i] * o, self.pn[i] + side * self.ln[i] * o
