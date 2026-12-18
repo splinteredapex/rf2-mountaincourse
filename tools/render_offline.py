@@ -433,6 +433,9 @@ def main():
                     "line (z: metres above the camera's ground; default the eye height, a level view)")
     ap.add_argument("--lens", type=float, default=None, help="single view: focal length in mm (default 20)")
     ap.add_argument("--parts", default="", help="only these OBJ parts, e.g. 1,13 (default: all; slow)")
+    ap.add_argument("--cull-cards", action="store_true",
+                    help="cull the back faces of the veg_* leaf cards as the game does (T-074): each double-sided card is lit "
+                         "only by the normals of the face turned to the eye")
     ap.add_argument("--faceted", action="store_true", help="ignore the OBJ's normals and smoothing: every face flat (as the offline renders were before 12 Dec)")
     ap.add_argument("--res", default=None, help="image size (default 2400x1000; with --triple each screen, default 2560x1440)")
     ap.add_argument("--draw", choices=("game", "reach"), default="game",
@@ -549,7 +552,7 @@ def main():
             "tex_overlay": str(Path(a.tex_overlay).resolve()) if a.tex_overlay else None,
             "cam": [0.0, 0.0, a.height], "look": [q[0] - p[0], q[1] - p[1], q[2] - p[2] + a.height * 0.6],
             "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve()),
-            "grain_linear": bool(a.grain_linear), "normals": bool(a.normals),
+            "grain_linear": bool(a.grain_linear), "normals": bool(a.normals), "cull_cards": bool(a.cull_cards),
             "res": [int(x) for x in (a.res or ("2560x1440" if a.triple else "2400x1000")).split("x")],
             "alpha": a.alpha, "sky": a.sky, "sun_az": a.sun_az if a.sun_az is not None else (200.0 if june else 215.0),
             "view": a.view or ("Standard" if june else "AgX"), "exposure": None if june else a.exposure}

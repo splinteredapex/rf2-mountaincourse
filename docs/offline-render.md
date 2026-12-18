@@ -17,6 +17,7 @@ predict the game, not to flatter or understate it.
 | Sky and sun | `--sky june`: sun 55 degrees up from 200 (`--sun-az`), Nishita sky light 0.12, sun lamp 4. The sky the camera sees is a gradient from sRGB 159, 201, 239 at the horizon to 134, 178, 223 at 27 degrees up, measured in the 2023 film (every 8th of 1,289 frames, blue-sky pixels, median; IQR about +-25) | work/video_2023/frames | `--sky legacy` (sun 28 degrees, pale grey sky, AgX) |
 | Tone | Standard view, then a grade fitted to the v16q captures: x 2^1.0, blue x 0.8, saturation x 1.5 about the luminance (`--exposure`, `--wb`, `--saturation`) | section below | AgX (legacy sky) |
 | Camera | `--triple`: the rig's three screens from rF2 `ViewParams` (default the test PC's 0.597 x 0.341 m screens, eye 0.69 m, sides turned 48 degrees, 7 mm bezel: 27.8 degrees high, 46.8 wide each, side lenses shifted 1.6 %), side by side in one image as the captures are; `--height 0.9` for the car's eye | windows-findings run 11 | one 20 mm view, 1.15 m |
+| Leaf cards | drawn double-sided with their back faces unculled (both coplanar faces of each card, the far one lit with its normal flipped) | | `--cull-cards` (T-074): back faces of `veg_*` culled, as the game culls them |
 | Sea | scaled 2 % away from the camera (same picture, a depth bias), near clip 0.3 m | | not drawn |
 
 Still not modelled: the mist shells' haze, the game's IBL probe and reflections, fog and haze (`.gdb`), mipmaps and anisotropic filtering,

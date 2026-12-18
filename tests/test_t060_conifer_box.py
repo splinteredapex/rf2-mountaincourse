@@ -29,11 +29,13 @@ def _have():
 def leaf_state():
     """Save and restore the drawing switches leaf_settings sets (module globals shared with the other tests)."""
     saved = (trees.LEAF_ART, trees.ATLAS_SCALE, leafart.FORM_V2[0], leafart.FORM_V3[0], leafart.CONIFER_V2[0],
-             dict(leafart.CONIFER), dict(leafart.V2_FIX))
+             dict(leafart.CONIFER), dict(leafart.V2_FIX), leafart.OPEN[0], dict(leafart.OPEN_K))
     yield
     (trees.LEAF_ART, trees.ATLAS_SCALE, leafart.FORM_V2[0], leafart.FORM_V3[0], leafart.CONIFER_V2[0]) = saved[:5]
     leafart.CONIFER.clear(); leafart.CONIFER.update(saved[5])
     leafart.V2_FIX.clear(); leafart.V2_FIX.update(saved[6])
+    leafart.OPEN[0] = saved[7]                                  # T-074 crown_open (leaf_settings sets it too)
+    leafart.OPEN_K.clear(); leafart.OPEN_K.update(saved[8])
 
 
 @pytest.mark.parametrize("conifer_form", [True, False])
@@ -81,8 +83,9 @@ def test_texture_build_stops_on_a_stale_box(monkeypatch, tmp_path):
     a = np.zeros((gy * n, gx * n, 4))
     a[10:60, 2 * n + 8:2 * n + 56, 3] = 1.0
     (tmp_path / "data").mkdir()
-    (tmp_path / "data/atlas_trim.json").write_text(json.dumps(
-        {"atlases": {"veg_crowns": {"cells": {"2": [0.3, 0.0, 0.7, 1.0]}, "cuts": {}}}}), encoding="utf-8")
+    for f in ("atlas_trim.json", "atlas_trim_open.json"):       # T-074: the file scenery.crown_open points at is checked
+        (tmp_path / "data" / f).write_text(json.dumps(
+            {"atlases": {"veg_crowns": {"cells": {"2": [0.3, 0.0, 0.7, 1.0]}, "cuts": {}}}}), encoding="utf-8")
     monkeypatch.setattr(textures, "ROOT", tmp_path)
     monkeypatch.setattr(sys, "path", sys.path + [str(ROOT / "tools")])
     with pytest.raises(SystemExit):

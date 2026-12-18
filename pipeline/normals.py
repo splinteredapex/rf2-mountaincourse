@@ -162,13 +162,14 @@ def smooth_meshes(parts):
     return done
 
 
-def card_normal(points, centre, up_weight=0.6, face=None):
+def card_normal(points, centre, up_weight=0.6, face=None, round_k=None):
     """Normals for the corners of a leaf or shrub card. face: the unit normal of the side being written.
     Each corner's normal is that face normal turned part of the way (CARD_ROUND) toward "out from `centre` and
     up" (centre: the middle of the crown or clump), so the cards of one clump are lit as one rounded mass rather
     than as separate boards, but a card never takes light as if it faced the viewer when it is seen edge-on.
     (First try, 12 Dec: the full "out and up" normal on both faces. Offline at Hillberry every crown card seen at a
-    glancing angle came out as a pale flat board; the face normal has to dominate.)"""
+    glancing angle came out as a pale flat board; the face normal has to dominate.)
+    round_k: this card's turn instead of CARD_ROUND (T-074, scenery.crown_open.card_round on crown cards)."""
     out = []
     c = np.asarray(centre, float)
     f = np.zeros(3) if face is None else np.asarray(face, float)
@@ -179,7 +180,7 @@ def card_normal(points, centre, up_weight=0.6, face=None):
         r = d + np.array([0.0, 0.0, up_weight])
         ln = np.linalg.norm(r)
         r = r / ln if ln > 1e-6 else np.array([0.0, 0.0, 1.0])
-        n = f + CARD_ROUND[0] * r if face is not None else r
+        n = f + (CARD_ROUND[0] if round_k is None else float(round_k)) * r if face is not None else r
         ln = np.linalg.norm(n)
         out.append(n / ln if ln > 1e-6 else (f if face is not None else np.array([0.0, 0.0, 1.0])))
     return out

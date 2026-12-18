@@ -1427,7 +1427,7 @@ class Scenery:
         lct_ = self.c.get("leaf_card_trim") or {}
         _trees.TRIM.clear()
         if lct_.get("enabled", False):
-            _trees.load_trim(self.root / lct_.get("file", "data/atlas_trim.json"))
+            _trees.load_trim(self.root / _trees.trim_file(self.c))      # T-074: the open crowns' own file when crown_open is on
             self.stats["leaf_card_trim_cells"] = sum(len(v_) for v_ in _trees.TRIM.values())
         # scenery.fill_rate (0.36, review-v0.35.0 plan 7; docs/performance.md "Fill-rate switches (0.36)"): card_hull cuts
         # the clear corners off each trimmed crown and cluster card (needs leaf_card_trim and the file's "cuts")
@@ -1436,6 +1436,11 @@ class Scenery:
         _trees.HULL[0] = int(ch_.get("corners", 2)) if (ch_.get("enabled", False) and lct_.get("enabled", False)) else 0
         if _trees.HULL[0]:
             self.stats["card_hull_corners"] = _trees.HULL[0]
+        # scenery.crown_open (T-074): crown cards lit as one rounded mass, one hue per crown (trees.CROWN_ROUND, CROWN_HUE);
+        # the drawings' side of it is in the crown atlas (textures.leaf_settings, leafart.OPEN). off = as 0.39.1
+        co_ = self.c.get("crown_open") or {}
+        _trees.CROWN_ROUND[0] = float(co_["card_round"]) if (co_.get("enabled", False) and co_.get("card_round") is not None) else None
+        _trees.CROWN_HUE[0] = not (co_.get("enabled", False) and co_.get("card_hue", True) is False)
         BALES_AS[0] = str(self.c.get("bales_as", "sheeted"))
         P = lambda e, n, z: np.array([e - e0, n - n0, z - z0])  # noqa: E731
         up = np.array([0, 0, 1.0])
@@ -9282,7 +9287,8 @@ class Scenery:
                 tint_u = [tuple(c_ * k_ for c_ in (0.92, 0.95, 0.88)) for k_ in (sh_u, sh_u, sh_u + 0.18, sh_u + 0.18)]
                 _card(lay.mesh("Trees", "veg_crowns", x, y), P, (x, y, z - 0.15), tgt, np.array([0.0, 0.0, 1.0]), w_u, h_u + 0.15,
                       crown_rect(species or "sycamore", dr_), mass=(x, y, z + h_u / 2), up_weight=0.45, tint=tint_u,
-                      trim=trees_mod._trim_of("veg_crowns", crown_rect(species or "sycamore", dr_), trees_mod.CROWN_GX, trees_mod.CROWN_GY))
+                      trim=trees_mod._trim_of("veg_crowns", crown_rect(species or "sycamore", dr_), trees_mod.CROWN_GX, trees_mod.CROWN_GY),
+                      round_k=trees_mod.CROWN_ROUND[0])        # T-074 crown_open: lit as a mass, not a board along the road
                 self.stats["tree_kinds_undergrowth"] = self.stats.get("tree_kinds_undergrowth", 0) + 1
             self._tree_hull(lay, x, y, z, P, cx, cy, max(cb, min(cb_hull, top - 1.0)), top, rad, tr, trunk=not veg or d_c < 25.0)
             return

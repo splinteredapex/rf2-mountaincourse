@@ -871,7 +871,10 @@ def _trim_check(mat, a):
     0.38.0 shipped the T-057 cypress (veg_crowns cell 13) cut to flat vertical sides."""
     import json
     import sys as _sys
-    path = ROOT / "data/atlas_trim.json"
+    import trees as _trees
+    import yaml as _y
+    sc_ = ((_y.safe_load(Path(COURSE_CFG[0]).read_text(encoding="utf-8")) or {}).get("scenery") or {}) if COURSE_CFG[0] else {}
+    path = ROOT / _trees.trim_file(sc_)                  # T-074: data/atlas_trim_open.json with scenery.crown_open on
     if not path.exists():
         return
     have = (json.loads(path.read_text(encoding="utf-8")).get("atlases") or {}).get(mat)
@@ -881,7 +884,7 @@ def _trim_check(mat, a):
     import atlas_trim
     bad = atlas_trim.check_alpha(mat, np.asarray(a)[..., 3] * 255.0, have)
     if bad:
-        _sys.exit("atlas trim: the leaf-card boxes in data/atlas_trim.json cut the drawings:\n  " + "\n  ".join(bad)
+        _sys.exit(f"atlas trim: the leaf-card boxes in {path.name} cut the drawings:\n  " + "\n  ".join(bad)
                   + "\nrenew them: python tools/atlas_trim.py --draw [--config <the course config>], then rebuild the scenery")
 
 
@@ -1627,7 +1630,11 @@ def leaf_settings(S, course_cfg):
     trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))     # leaf-card atlases drawn at this many times 512 px a cell
     leafart.FORM_V2[0] = bool(S.get("tree_form_v2", True))   # crowns from a branch skeleton, clusters with windows
     leafart.FORM_V3[0] = bool(S.get("tree_form_v3", False))  # T-015: rounder crowns, the woodland-edge second drawing
-    cf_ = ((_y.safe_load(Path(course_cfg).read_text(encoding="utf-8")) or {}).get("scenery") or {}).get("conifer_form") or {}
+    sc_ = (_y.safe_load(Path(course_cfg).read_text(encoding="utf-8")) or {}).get("scenery") or {}
+    cf_ = sc_.get("conifer_form") or {}
+    co_ = sc_.get("crown_open") or {}
+    leafart.OPEN[0] = bool(co_.get("enabled", False))          # T-074: open crowns, whole leaves at the cell's rim
+    leafart.OPEN_K.update({k: float(co_[k]) for k in ("gap", "gap_max", "interior", "border") if k in co_})
     leafart.CONIFER_V2[0] = bool(cf_.get("enabled", False))   # T-057: broader, lighter cones (scenery.conifer_form)
     leafart.CONIFER.update({k: float(cf_[k]) for k in ("dense_half_w", "pal_lift") if k in cf_})
     fx_ = S.get("tree_form_v2_fix")

@@ -64,9 +64,10 @@ def test_leaf_atlases_keep_vertex_colour():
 
 
 def _draw_fix(name, fix, n=256, cluster=False):
-    old = dict(leafart.V2_FIX), leafart.FORM_V2[0]
+    old = dict(leafart.V2_FIX), leafart.FORM_V2[0], leafart.OPEN[0]
     leafart.V2_FIX.update({k: fix for k in leafart.V2_FIX})
     leafart.FORM_V2[0] = True
+    leafart.OPEN[0] = False                     # T-074 crown_open off: another test's leaf_settings may have left it on
     try:
         rng = np.random.default_rng(5)
         return trees.cluster_texture(name, rng, n=n) if cluster else trees.crown_texture(name, rng, n=n)
@@ -74,6 +75,7 @@ def _draw_fix(name, fix, n=256, cluster=False):
         leafart.V2_FIX.clear()
         leafart.V2_FIX.update(old[0])
         leafart.FORM_V2[0] = old[1]
+        leafart.OPEN[0] = old[2]
 
 
 def test_v2_fix_blossom_is_shaded_with_the_crown():

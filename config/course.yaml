@@ -2543,6 +2543,20 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # and every cone's palette x pal_lift. ESTIMATED: every number. enabled: false = the 0.37.0 cones (cards and atlas).
   conifer_form: {enabled: true, width_k: {leylandii: 1.25, spruce: 1.1, douglas_fir: 1.1, larch: 1.0}, cards: 2,
                  shade_lo: 0.86, dense_half_w: 0.82, pal_lift: 1.15}
+  # crown_open (T-074, 18 Dec; docs/trees.md "Round 3"). Chris's drive of 0.39.1: "Trees look like interlocking slats now."
+  # SEEN in his stills (2,287 m R, 12,717 m R, 13,870 m R) and in the offline render of 0.39.1 at 13,866 m: straight vertical
+  # steps in tone where crossed crown cards meet, pale flat sheets at a glancing angle, leaf sheets cut straight at a side.
+  # MEASURED in the 0.39.1 crown atlas: the broadleaf drawings fill 0.82-0.90 of their outline (0.36.0: 0.65-0.80) and 14 of
+  # 32 cells are cut by the cell's edge. Now, in the crown atlas (textures.py, pipeline/leafart.py OPEN): holes through the
+  # crown (the v3 gap x gap, at most gap_max), the dark fill behind the masses at interior of its density, masses near the
+  # cell's edge drawn smaller and any leaf within border of it left out whole; on the cards (pipeline/trees.py): the crown
+  # cards' and the undergrowth cards' normals turned card_round toward "out of the crown and up" (scenery.card_round,
+  # 0.45, elsewhere: card_round 3 brings two crossed cards' light within about 22 degrees where they meet, 64 before), and with
+  # card_hue false one hue per crown, not per card. Same cards, same count: leaf area and triangles unchanged but for the
+  # trim boxes: the open drawings have their own, trim_file (tools/atlas_trim.py --draw). ESTIMATED: every number.
+  # enabled: false = the 0.39.1 crowns (drawings, normals, hue and data/atlas_trim.json).
+  crown_open: {enabled: true, gap: 4.0, gap_max: 0.6, interior: 0.25, border: 0.03, card_round: 3.0, card_hue: false,
+               trim_file: data/atlas_trim_open.json}
   tree_kinds: {enabled: true, data: data/tree_kinds.csv, reach_m: 35, none_clear_m: 8, named_share: 0.6,
                back_from_m: 40, back_cards: true, back_crown_cards: 2, back_clusters: 2,
                under_within_m: 14, under_height_m: [2.2, 3.8], under_shade: 0.75, strong_per_m: 200,
