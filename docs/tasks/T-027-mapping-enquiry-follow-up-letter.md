@@ -32,3 +32,4 @@ The LiDAR was quoted at GBP 7,000 and ruled out. The large-scale maps, aerial ph
 - 2026-12-17: blocked. Waits for Chris to send it
 - 2026-12-17: ready. Chris found the product list on gov.im (17 Dec). Ask for the large scale mapping in DXF, course only, one sample tile first. New text at the end of docs/enquiry-mapping-2026-12.md
 - 2026-12-17: ready. Price list and tile index from Chris: whole island DXF is GBP 500 with current aerial photos included; by tile the course alone would be GBP 1,865 or more (90 tiles). Recommended: the whole island, once the licence is confirmed in writing
+- 2026-12-18: one more use for the large-scale map and aerial photos. The Nook lane (59,564-59,854 m) and Governor's dip are closed to the public (Chris, 18 Dec), so no car pass can measure them. The map would give the lane's edges and width, the flare of its mouth at the Nook, the planted island and the hairpin.

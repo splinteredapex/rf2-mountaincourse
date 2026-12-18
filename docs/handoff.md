@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 13:35 (0.39.1 built, checked and backed up, not exported; 0.39.0 reviewed; 0.36.0 is still the build in ModDev).
+Last updated: 18 Dec 2026, 18:25 (0.39.1 built, checked and backed up; its export and install started 18:22 on Chris's word; 0.39.0 reviewed; 0.36.0 is still the build in ModDev).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -22,8 +22,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   59,539-59,817 m, width 59,542-59,862 m, camber 59,521-59,728 m. Switch `scenery.nook_lane`; the map line is not edited and
   stations are kept (`road.reroutes`). **0.39.1 (from the review):** the turn onto the lane is a 46 m bend (0.39.0: 18.7 m, a
   flick; AI 116 km/h, film about 125), and the hairpin is back within 0.45 m of the driven line (5.81 m at the pillar island).
-  ESTIMATED: the lane's width 6.0 m, heights, camber and the mouth's flare (Chris's laps drove the A18): a recorded pass on the
-  lane is wanted. The hairpin's line jumps about with `rejoin_before_m`: a test holds it. Left over: T-066.
+  ESTIMATED: the lane's width 6.0 m, heights, camber and the mouth's flare (Chris's laps drove the A18): the lane and the dip are
+  closed to the public, so no car pass can measure them (Chris, 18 Dec): the large-scale map (T-027) is the next source. The hairpin's line jumps about with `rejoin_before_m`: a test holds it. Left over: T-066.
 - **The game draws ground, road and verges only to 3,000 m from each piece's centre** (SEEN 18 Dec, T-059; `docs/far-view.md`).
   So the old budget count overstated ground, and the blue strips seen from the Mountain were the sea through the far land's hole.
   0.39.0 fills the hole inside the far-land tiles, below the near ground (`far_view.ground_fill`), and counts the worst view as the
@@ -34,7 +34,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is in the register: 0.39.1 did the
   Nook turn, the hairpin and the stray pad piece; T-065 (stable woods) comes before any more tree or fps work; T-066 (the Arai
   boards lost at 59,820-59,846 R, planted island, fences, arms), T-067 (collision and fillet shrink unguarded), T-068 (the Swan).
-- **At work:** nothing running. Next by the register: T-065, then T-066 and T-067. The export card is with Chris.
+- **At work:** (1) **the export of 0.39.1, on Chris's word** (card, 18 Dec: "Export and install now"): `python windows/build_mod.py
+  --moddev` in `staging-0.39`, log `out/logs/export_v0.39.1.log` there, about 95 minutes; it installs in ModDev over 0.36.0. Until
+  it says done: rF2 closed, no lap build or other heavy job. Then write "exported" in CHANGES and the changelog and tell Chris
+  what to check. (2) Stable woods (T-065, branch and worktree `stable-woods`, an Opus agent; section builds only for now).
 - **A section build is not the lap:** the first 0.39.0 lap build died at the junction step on a pad that built on the section
   (fixed, `close_slivers`), and the hairpin's island figures differ between the two. Prove road changes on a lap build.
 - **Reviews:** 0.38.0 (`docs/reviews/review-v0.38.0.md`) and 0.37.0: fit to export and drive; their plans are done or in the register.
@@ -67,7 +70,7 @@ old clean worktrees and leftover test folders deleted.
 
 1. Housekeeping, the rest (T-024): four old agent worktrees with one changed tracked file each, old bulk in `out/`, the 9 old pull
    requests, and `main`.
-2. When to export: asked on a card, 18 Dec 13:35 (the build would be 0.39.1).
+2. Answered 18 Dec: export and install 0.39.1 now. (If its colours are wrong in the game: the `AlbedoOverlay` fallback, then reinstall.)
 
 ## Hazards (read before touching these)
 

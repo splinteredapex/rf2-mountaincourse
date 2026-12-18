@@ -68,7 +68,7 @@ docs/windows-findings.md, 18 Dec (T-037).
   panels there are clipped). SEEN: what stands; ESTIMATED: the 27 m, from where the split falls in the frames (the 2023
   anchor 1,229.6 s = 59,527 in data/film_anchors.csv looks about 25-30 m early for the split; not changed). The cones
   and red board at the split's nose (config/landmarks.yaml, 59,836 L) now stand on the A18 where it rejoins.
-- **Not done**: the roundabout's other arms, the mini roundabout at 60,007 m, a recorded pass on the lane.
+- **Not done**: the roundabout's other arms, the mini roundabout at 60,007 m. No recorded pass is possible on the lane: it and the dip are closed to the public (Chris, 18 Dec 2026).
 
 ## Open
 
