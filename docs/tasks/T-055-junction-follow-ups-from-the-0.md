@@ -4,9 +4,9 @@ title: 'Junction follow-ups from the 0.37.0 review: Braddan wall join, side-road
 lane: road
 sections: [1A]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: junction follow-ups agent
+owner:
 branch: junction-followups
 needs_chris:
 validated_by: renders beside the films, then Chris's drive
@@ -38,3 +38,4 @@ Four small, visible faults the 0.37.0 review found at the new junctions (plan it
 
 - 2026-12-18: opened by the coordinator from the plan of `docs/reviews/review-v0.37.0.md`
 - 2026-12-18: claimed by junction follow-ups agent
+- 2026-12-18: merged. Merged by the coordinator (18 Dec, commit b871c4a of branch junction-followups, 484 tests pass; into 0.38.0). Braddan Road wall starts at 2,591 on the course and joins the survey wall (rows 2,578-2,599 R at set-back 2); road_mouth and road_side 12 % darker (offline the Peel Road mouth 1.18x -> about 1.1x the course; ESTIMATED: in the game it may read up to 5 % darker than the course, which draws no vertex colour on L2IBLROAD); Kirk Braddan signs to 2,767 L and 2,769 R (data/sign_audit.csv); rows 2,620 R and 12,240 L corrected and locked; the two Kirk Braddan give-way paint rows locked (a merge would have moved them back); Kennaa wall starts at 11,205. Coordinator's look at side_2590_film196.jpg: one wall now, but the near right corner still reads more open and paved than the 2022 film, where the retaining wall stands close to the kerb: check on the lap render. Left: beige paving west of the Peel Road mouth at Quarterbridge (pavement material); the lap render of the signs at 2,745.

@@ -4,10 +4,10 @@ title: 'Trees round 2: slim dark columns, Ballacraine approach left'
 lane: edge
 sections: [1A, 2A, 3B, 4D]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: boards and trees agent
+branch: boards-trees
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
 updated: 2026-12-18
@@ -32,3 +32,4 @@ Two tree faults the 0.37.0 review found after T-015: slim dark column trees (40,
 ## Log
 
 - 2026-12-18: opened by the coordinator from the plan of `docs/reviews/review-v0.37.0.md`
+- 2026-12-18: claimed by boards and trees agent

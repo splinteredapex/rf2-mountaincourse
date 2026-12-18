@@ -123,12 +123,73 @@ def cell_share():
     return _CS[0]
 
 
+_MF = []
+
+
+def mouth_fixes():
+    """config/dressing.yaml race_day.mouth_fixes (T-056, 18 Dec): the race-day rows at the six opened junctions
+    corrected against the 2023 onboard. {} when off (the rows as surveyed, as 0.37.0)."""
+    if not _MF:
+        import yaml
+        p = Path(__file__).resolve().parents[1] / "config/dressing.yaml"
+        c = ((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("race_day") or {}).get("mouth_fixes") or {} \
+            if p.exists() else {}
+        _MF.append(c if c.get("enabled", False) else {})
+    return _MF[0]
+
+
+def _num(v):
+    return f"{float(v):g}"
+
+
+def apply_row_fixes(rows, fixes):
+    """Corrections to survey rows (dicts with the CSV's columns), as config/dressing.yaml race_day.mouth_fixes:
+    `rows` entries match one row by film, side, value and its surveyed stations (+-0.5 m) and give new stations
+    (`to_from_m`, `to_to_m`), a set-back or notes, or `drop: true`; `add` entries are new rows (CSV columns, SEEN
+    with film and time). Returns (rows, matched count); an entry that matches no row is left out of the count."""
+    out, hit = [], 0
+    ents = [e for e in (fixes or {}).get("rows") or [] if e.get("enabled", True)]
+    for r in rows:
+        e = next((e for e in ents if e["film"] == r.get("film") and e["side"] == r.get("side")
+                  and e["value"] == r.get("value") and r.get("kind", "barrier") == e.get("kind", "barrier")
+                  and abs(float(e["from_m"]) - float(r["station_from_m"])) <= 0.5
+                  and abs(float(e["to_m"]) - float(r["station_to_m"])) <= 0.5), None)
+        if e is None:
+            out.append(r)
+            continue
+        hit += 1
+        if e.get("drop", False):
+            continue
+        r = dict(r)
+        if "to_from_m" in e:
+            r["station_from_m"] = _num(e["to_from_m"])
+        if "to_to_m" in e:
+            r["station_to_m"] = _num(e["to_to_m"])
+        for k in ("setback", "notes", "height"):
+            if k in e:
+                r[k] = str(e[k])
+        out.append(r)
+    for a in (fixes or {}).get("add") or []:
+        if not a.get("enabled", True):
+            continue
+        out.append({"station_from_m": _num(a["from_m"]), "station_to_m": _num(a["to_m"]), "side": a["side"],
+                    "kind": a.get("kind", "barrier"), "value": a["value"], "height": str(a.get("height", "")),
+                    "setback": str(a.get("setback", "")), "notes": a.get("notes", ""), "confidence": a.get("confidence", "high"),
+                    "film": a.get("film", "video_2023"), "t_from_s": _num(a.get("t_s", 0)), "t_to_s": _num(a.get("t_s", 0)),
+                    "placed": "fix"})
+    return out, hit
+
+
 class RaceDay:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, fixes=None):
+        """fixes: race_day.mouth_fixes to apply (None: read config/dressing.yaml; {}: none)."""
         self.path = Path(root) / "data/raceday_survey.csv"
         self.rows = []
+        self.fixed = 0
         if self.path.exists():
-            for r in csv.DictReader(self.path.open(encoding="utf-8")):
+            raw = list(csv.DictReader(self.path.open(encoding="utf-8")))
+            raw, self.fixed = apply_row_fixes(raw, mouth_fixes() if fixes is None else fixes)
+            for r in raw:
                 if r.get("film") in NOT_RACEDAY:
                     continue
                 try:
