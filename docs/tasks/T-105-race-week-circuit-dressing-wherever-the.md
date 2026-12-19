@@ -25,8 +25,7 @@ piece, both what he still does not want (people, tents, gazebos, toilets, vans, 
 he now wants (marshal posts at corners, marshals' huts and shelters from the film furniture rows, TV towers and camera
 platforms, scaffold stands, enclosures). Split it: every fixed, unpeopled piece of race-week dressing that a race film
 shows, with at least medium confidence, is drawn where the film shows it, each kind behind its own switch (on). People,
-campsites, vehicles stay off. Coordinator's reading until Chris says otherwise: marshal figures, flags, bunting and
-sheep stay off too.
+campsites, vehicles stay off. Chris, card, 19 Dec about 09:50: marshal figures, flags and bunting stay off too ("None of them yet").
 
 Kinds to cover (not exhaustive): red-and-white padded modules, air fence, straw bales (sheeted or bare as the film),
 tyre walls and tyre stacks (Governor's island, SEEN 2023 1,241.8 s), yellow and grey crowd barriers, sheeted fence,

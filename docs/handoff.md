@@ -71,8 +71,7 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 ## Cards waiting
 
 1. Housekeeping (T-024): four old `agent-*` worktrees, old bulk in `out/`, the 9 old pull requests, and `main`.
-2. Race-week dressing: do marshal figures, flags and bunting stay off with the crowds? (Default taken: yes, off.)
-3. After the next drive, which overnight defaults to reverse: Mountain race-period signs covered; far hedges to 2 km, Onchan's
+2. After the next drive, which overnight defaults to reverse: Mountain race-period signs covered; far hedges to 2 km, Onchan's
    ground to 3.4 km; the Crosby moved 24 m; the Creg's forecourt walls gone; rule piers capped 0.3 m over their wall; the
    bank at 9,590 R, the far coast's white strip and hedge blossom not drawn (`python tools/switches.py --since 3e68b63`).
 
