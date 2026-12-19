@@ -1,101 +1,102 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 22:05 (**Chris drove 0.39.1** tonight: 33 points, all in the register; fps short only at 2.0-2.5 km; six tasks merged since the build; T-061 stopped for the drive, its branch waits for review).
+Last updated: 19 Dec 2026, 03:50 (**0.40.0 built, checked, backed up and reviewed overnight; 0.40.1, a fix-only rebuild, is
+building; nothing exported; Chris approves the export in the morning**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
 
 ## State
 
-- **In ModDev: 0.39.1**, exported and installed 18 Dec 20:36. **Chris drove a full lap of it on 18 Dec, 20:56.** Capture
-  `out/capture/drive_20261218_2056_20261218_2056` (1,118 stills), trace `out/rf2_state_20261218_2056.csv`. His 33 points and
-  where each went: `docs/windows-findings.md`, "18 Dec, evening: Chris's drive of 0.39.1". Verdicts per section: `docs/sections.md`.
-- **What he said.** Good: road texture (T-040 validated), aged paint (T-041 validated), the sea and horizon into Kirk Michael.
-  Wrong, the big ones: **trees read as interlocking slats (T-074)**, **hedges blocky and underdeveloped (T-063, now P1)**,
-  **things appear late** (shrubs lap-wide and **no shrubs over the Mountain**, his decision: T-076; far scenery after Ballagarey
-  and buildings floating on the sea from Kate's: T-078; the Gooseneck's inside see-through: T-077), hedge collisions too strong
-  (T-079), a bump leaving Parliament Square (T-080), road signs (T-075). The rest: T-081 to T-087, T-045, T-038.
-- **fps, 0.39.1, test PC** (that drive): lap 238 avg, 1 % low 144. 13.5-14.0 km 112 (0.36.0: 93): passes. **2.0-2.5 km 99
-  (95): still short of the 110 floor, the only half-kilometre under it** (T-002; leaf area there must not rise).
-- **Not remarked on, so not validated; ask him:** the Nook bend and the hairpin, the blue strips from the Mountain, the
-  scenery's colours with vertex colour on, the junctions as junctions. The installer's "kept 51 material files" is a false
-  flag (T-031); 0.36.0's installed materials are in `staging-0.39/out/backup/materials_20261218_203640`.
-- **0.39.1 holds** 0.37.0, 0.38.0 and 0.39.0: `docs/changes/CHANGES_v0.39.1.md` and the three before it. Film check 97.2 / 88.4 / 20.
-- **Where it is:** built in `.claude/worktrees/staging-0.39` at `3e68b63`; backups `out/backup/build_lap_v0.39.1` and `v0.39.0`.
-  0.36.0 and its export: `staging-0.36`, `build_lap_v0.36.0`. Film-check histories: `out/film_check/` in the main checkout.
-- **The road changed only at the Nook** (proved against 0.38.0's `centreline.csv`): line 59,501-59,906 m (up to 25.9 m), heights
-  59,539-59,817 m, width 59,542-59,862 m, camber 59,521-59,728 m. Switch `scenery.nook_lane`; the map line is not edited and
-  stations are kept (`road.reroutes`). **0.39.1 (from the review):** the turn onto the lane is a 46 m bend (0.39.0: 18.7 m, a
-  flick; AI 116 km/h, film about 125), and the hairpin is back within 0.45 m of the driven line (5.81 m at the pillar island).
-  ESTIMATED: the lane's width 6.0 m, heights, camber and the mouth's flare (Chris's laps drove the A18): the lane and the dip are
-  closed to the public, so no car pass can measure them (Chris, 18 Dec): the large-scale map (T-027) is the next source. The hairpin's line jumps about with `rejoin_before_m`: a test holds it. Left over: T-066.
-- **The game draws ground, road and verges only to 3,000 m from each piece's centre** (SEEN 18 Dec, T-059; `docs/far-view.md`).
-  So the old budget count overstated ground, and the blue strips seen from the Mountain were the sea through the far land's hole.
-  0.39.0 fills the hole inside the far-land tiles, below the near ground (`far_view.ground_fill`), and counts the worst view as the
-  game draws it: Full 1,013,313 triangles / 717 objects at 2,000 m (0.38.0 on the same count 995,742 / 710). ESTIMATED until
-  driven: the 6 m the fill lies under the ground, and that the step in the land at 3 km does not show.
-- **Leaf area** (screens, 0.39.1): 2,250 m 11.02 (0.38.0: 9.70), 13,500 m 14.44, 13,850 m 13.59, the Nook lane at 59,700 m 17.04. The
-  woods reshuffle between builds (T-065). Frame rate at 2-2.5 km and 13-14 km (T-002) must pass before any release.
-- **Review of 0.39.0** (`docs/reviews/review-v0.39.0.md`): fit to export and drive. Its plan is done (0.39.1, T-065, T-067) or in
-  the register (T-066, T-068). Reviews of 0.38.0 and 0.37.0: the same.
-- **At work:** nothing running. Branch `kerbs-bw` (T-061, commit 9eedde0 plus a merge; the session was stopped for the
-  drive before its hand-over) waits for the coordinator's review. **Next:** review and merge it; start T-074 (trees) and
-  T-075 (signs) as element sessions; T-076's Mountain switch is a config change; then build 0.40.0.
-- **Merged since 0.39.1, in no build yet** (576 tests): stable woods (T-065, `scenery.stable_woods`: the next lap build re-draws
-  the plants ONCE; validate with `tools/plant_diff.py` build A against 0.39.1, then B against A, and `alpha_cost.py`); the Nook
-  lane's island, kerbs, fences, gate and boards (T-066; island checked on the lap's course arrays); the Swan as the films show
-  it (T-068); Signpost boards on the fence and the Ballacraine fence drawn once (T-062, part: what is left is in its log);
-  checked grow-and-shrink in collision and fillets (T-067: look for `collision check` in the lap log); the film check's wall
-  foot (T-004: walls below 144 to 46 on 0.39.1, so height figures are not like for like with 0.39.1's 95.8 %).
-  New tasks: T-069 to T-073. **Next build is 0.40.0: not while Chris drives or captures fps** (a lap build takes the CPU).
-- **A section build is not the lap** (a pad died on the lap only; the hairpin's island differs): prove road changes on a lap build.
+- **In ModDev: 0.39.1** (exported 18 Dec 20:36; Chris drove it 18 Dec 20:56: 33 points, `docs/windows-findings.md`
+  "18 Dec, evening"). fps on that drive: lap 238, 1 % low 144; **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002).
+- **0.40.0** answers those 33 points. Built 19 Dec 02:11-03:05 in `.claude/worktrees/staging-0.40` at `51176c5`; backup
+  `out/backup/build_lap_v0.40.0`; **not exported, not seen in the game**. What changed, the checks table and known faults:
+  `docs/changes/CHANGES_v0.40.0.md`. Logs `out/logs/build_v0.40.0/` (`final/`; two trial laps before it). 673 tests.
+  In short: Signpost's give-way paint, Johnny Watterson's Lane and the Creg's Back Road as junctions, the Creg's open
+  forecourt, race box and stand; hedges round 3 with soft collision; trees round 3 and shade sheets; far hedges to 2 km, the
+  moor ground lit, Onchan's ground to 3.4 km; the Black Dub, the Crosby, the filling station, Ramsey school; stray piers and
+  brown gates gone (336 lone piers to 2); the Mountain's posts on the right and one wire fence; sign pairs level; black-and-
+  white kerbs at Signpost and Parliament Square; the Parliament Square lip gone.
+- **Measured on 0.40.0:** worst view 1,033,079 triangles / 728 objects at 2,250 m (0.39.1: 1,010,862 / 715); textures
+  2,090 MB; collision solids 220,999 triangles; AI lap 18:46.8 (the road is unchanged); film check 97.2 / 88.3 / 21.
+- **Review of 0.40.0** (`docs/reviews/review-v0.40.0.md`): fit to export and drive once the filling station fix is in. Of
+  the 33 points: 14 answered, 7 partly, 1 not (the famous house: waits on Chris), 7 only tellable in the game, 3 were praise.
+  Top findings: hedges still faceted on the narrow roads and their tops lean 0.16-0.27 m over the edge line (T-091); slat
+  panels left in crowns at 2.2-2.3 km (T-092); fps at 2.0-2.5 km probably unchanged (first lever
+  `performance.draw_m.FarHedges` 2000 to 1500); Braddan's wall only part gone (T-093); 8 speed signs still single (T-095).
+  Its plan is in the register: T-091 to T-096 opened, notes on T-002, T-013, T-064, T-069, T-089, T-090.
+- **0.40.1 (patch, building since 03:32, commit `f3515f4`; logs `out/logs/build_v0.40.1/`; script in the session's scratch):**
+  the filling station after Parliament Square on a paved forecourt, its canopy's long side to the road and a glazed shop
+  front under the SPAR fascia (`ramsey_fuel_r2`; `along_road`, `kiosk_front`); the Crosby's red tree drawn red
+  (`tree_kinds.landmark_species_kept`); two switch comments corrected. Both SEEN right in section renders
+  (`work/review_v0.40.0/final/fs_sheet.jpg`, `cr_sheet.jpg`). 675 tests. **When it is built:** read `chk_*.log` against
+  `out/logs/build_v0.40.0/final/`, look at `work/review_v0.40.0/p1/r_*.png`, back up to `build_lap_v0.40.1`, CHANGES,
+  changelog row, a short section in `docs/windows-findings.md` (a patch gets no review). **Export 0.40.1, not 0.40.0.**
+- **At work (03:50):** two Opus element sessions, each in its own worktree: `braddan-wall` (T-093, road lane) and `hedges-r4`
+  (T-091 parts 2-4 only: foot seam, tops off the edge line, Kerrowmoar's height; edge lane). They push and hand back; the
+  coordinator reviews the diff and sheets, merges, runs the tests. Whether they go into the build Chris drives depends on
+  the time: a further lap takes 65 minutes with checks, and the export 2 h 14 min.
+- **ESTIMATED until driven:** that the shade sheets cure the tree flicker (T-038); the hedge collision's feel (T-079); pop-in
+  (T-076, T-078); the Gooseneck's inside (T-077); houses on the sea from Kate's (`far_view.ground_reach` takes effect only
+  with the export); the oncoming give-way line at Signpost; the Nook bend's feel (never remarked on).
+- **Film anchors are off in three places:** the 2023 onboard runs about 50 m late at 58,250-58,520 m (T-089) and 23 m early
+  at the Nook (T-072); at Creg-ny-Baa the 2022 car film's frames sit 10-20 m beyond their labels. The layouts there follow
+  the 2022 car film; the film check's rows there are late.
+- **The film check got more honest:** with the stray piers gone, about 20 cells show walls and fronts drawn 5-10 m back from
+  where the films have them (T-090). The right side's edge coverage moved 4.5 points from "film" to "open on film" with
+  the Mountain's one fence (the mapped fence is kept); the fence is still drawn.
+- **A section build is not the lap** (the Nook fence crossed a lane's mouth only on the lap): prove layouts on a lap build.
+  Section builds run in map stations; render stations are absolute (`build/<name>/centreline.csv`).
 - **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private).
 
-## Priority (Chris, 17 Dec; `CLAUDE.md`), as the 18 Dec drive leaves it
+## Priority (Chris, 17 Dec; `CLAUDE.md`), as the review of 0.40.0 leaves it
 
-Junctions (eight layouts built; follow-ups T-061, T-071, T-081, T-082, T-087), trackside foliage (trees T-074 and hedges T-063:
-neither reads right in the game yet), distant views (T-076 to T-078). fps at 2.0-2.5 km (T-002) must pass before any release.
-
-**The game never drew our vertex colour on IBL materials (T-053, SEEN 18 Dec):** house colours, field greens, lamp post paint and contact
-darkening were missing in every game build since the IBL move; offline renders showed them and so flattered the model. Cause, about 80 %
-sure: we wrote `VERTEXCOLOR "@Null"`, the game wants a mode. 0.37.0 and 0.38.0 write `AlbedoMultiply` (`pbr.scenery.vertex_colour_mode`; `"@Null"`
-restores 0.36.0). ESTIMATED until seen in the game: scenery may be 10-25 % darker. Two-minute test: `docs/pbr-materials.md`.
+1. Export and drive 0.40.1 with an fps capture (T-002): it decides the rest. 2. Foliage he will judge first: hedges (T-091),
+crowns (T-092). 3. Junction finish: Braddan (T-093), Cronk-ny-Mona's film anchor and left side (T-089), kerbs and stop line
+(T-061), Governor's (T-071). 4. Walls at the pavement (T-090). 5. Moor colour and the Mountain views (T-064), Kate's cutting
+(T-013). 6. Buildings finish (T-094), sign singles (T-095), checks in the build (T-096).
 
 ## Waiting on Chris
 
-Only he can: say which "famous house on the way to Ramsey" is missing (T-086); say what he saw of the Nook, the blue strips and
-the colours; set shadows to Low where trees flash (T-038); say what looks wrong at the pit exit (T-048); send the mapping email
-(T-027; text at the end of `docs/enquiry-mapping-2026-12.md`; now the only way to measure the Nook lane). Never ask him for
-a car pass on the Nook lane or Governor's Bridge: closed to the public.
+Only he can: **approve the export** (card 1); say which "famous house on the way to Ramsey" is missing (T-086, T-094); run
+`python windows/hdr_capture_test.py` with HDR on and the screens awake, or allow the session to (it shows a colour card for
+14 s and changes no setting; until then stills switch HDR off, T-088); say whether he saw blue strips from the Mountain and
+how the Nook bend felt; set Shadows to Low at Glen Helen if trees still flicker (T-038); say what looks wrong at the pit
+exit (T-048); send the mapping email (T-027); screenshots of the 7 unread direction signs (T-017). Never ask him for a car
+pass on the Nook lane or Governor's Bridge: closed to the public.
 
 ## Cards waiting
 
-Answered by Chris on 18 Dec, 07:50 (rows in `docs/decisions.md`): **no export yet**; the Nook to Governor's moves onto the lane (T-037;
-his car laps drove the A18 there); race boards at the mouths stay as the film times them; the painted roundabout discs stay and the
-kerbed refuges lifted for racing are not built; vertex colour falls back to `AlbedoOverlay` first; Selborne Drive waits for a clean pass;
-old clean worktrees and leftover test folders deleted.
-
-1. Housekeeping, the rest (T-024): four old agent worktrees with one changed tracked file each, old bulk in `out/`, the 9 old pull
-   requests, and `main`.
-2. Done: export and install of 0.39.1 (answered 18 Dec).
+1. **Export and install 0.40.1** (2 h 14 min, rFactor 2 closed). Recommended: yes, as soon as he approves.
+2. Defaults taken overnight, each behind a switch, for him to confirm or reverse after the drive: the Mountain's race-period
+   signs drawn covered; the moor ground back on the lit shader lap-wide; far hedges to 2 km and Onchan's ground to 3.4 km at
+   about +2 % triangles in the slow 2.0-2.5 km stretch; hedges allowed to lean over the edge line on narrow stretches
+   (T-091 is capping it); the Crosby moved 24 m on the 2022 car film's evidence; the Creg's forecourt walls removed.
+3. Hedge blossom: a seasonal choice (June hawthorn is over; not drawn).
+4. Housekeeping, the rest (T-024): four old `agent-*` worktrees with one changed tracked file each, old bulk in `out/`, the
+   9 old pull requests, and `main`.
 
 ## Hazards (read before touching these)
 
 - **Audio device:** rF2 crashes on load (`onFatalError 11`) when Windows has no working playback device. Check the
   headset is on before blaming a build (`docs/windows-findings.md`, "15 Dec evening").
-- **Film survey merge:** the committed survey is the source. From 0.36.0 its settled rows are locked and an ingest ledger
-  keeps old `work/` files from moving about 150 rows. Run `merge --dry-run` first: it should move 0 rows.
+- **Film survey merge:** the committed survey is the source; settled rows are locked. Run `merge --dry-run` first: 0 rows.
 - **Hand-set stations:** Windy Corner and Creg-ny-Baa rows in `data/raceday_survey.csv`, and the paint holds in
   `data/paint_survey_holds.csv`, must survive any merge.
-- **Exports:** no pipeline build in the main checkout while an export reads `build/lap` (about 95 minutes). rF2 closed.
-  If the game crashes after `ps30_IBLStandard`, `python windows/ibl_switch.py --legacy all` restores the old materials.
-- **One heavy job at a time** (build, export or texture run): 31 GB of memory, and a texture build has run out before.
+- **Exports:** no pipeline build in the staging worktree while an export reads its `build/lap`. rF2 closed. Never
+  `--skip-gmt --moddev` on a build that was not exported. If the game crashes after `ps30_IBLStandard`,
+  `python windows/ibl_switch.py --legacy all` restores the old materials.
+- **One heavy job at a time** (lap build, export or texture run): 31 GB of memory. Section builds may run beside a lap.
 - **Hoardings:** `python pipeline/hoardings.py` before `textures.py`; `git checkout -- assets/hoardings` after a build.
+- **Branding panels:** `python pipeline/branding.py` on this PC re-renders the four `gh_*.png` Ginger Hall panels in the
+  wrong font: `git checkout --` them afterwards.
 - **Worktrees:** `data/raw`, `data/drives`, `private`, `work` are junctions. Remove only with `tools/worktree.py`.
+- **Display:** do not toggle Windows HDR or start rFactor 2 unattended (Steam's prompt needs a click; no permission given).
 
 ## Housekeeping
 
-18 Dec, 20:45: 392 GB free. Backups kept under the rule: `build_lap_v0.36.0` to `v0.39.1` (0.35.1 deleted when 0.39.1 was
-installed). Worktrees: `staging-0.39` (the installed build and its export), `staging-0.36` (the build installed before it; remove
-once 0.39.1 has been driven), `kerbs-bw`. Removed today with the tool, private folders unchanged each time: every merged task's
-worktree, `staging-0.37`, `staging-0.38`. Other bulk in `out/` and four old agent worktrees wait on card 1.
+19 Dec, 03:50: 389 GB free. Backups kept under the rule: `build_lap_v0.36.0` (installed before 0.39.1) and `v0.37.0` to
+`v0.40.0`; when 0.40.1 is backed up, `v0.37.0` may go. Worktrees: `staging-0.40` (the build), `staging-0.39` (the
+installed build's export), `braddan-wall`, `hedges-r4`, four old `agent-*` (card 4). Removed overnight with the tool, private
+folders unchanged each time: ten merged task worktrees and `staging-0.36`. Scratch section builds deleted from `build/`.
