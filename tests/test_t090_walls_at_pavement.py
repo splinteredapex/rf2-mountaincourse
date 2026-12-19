@@ -34,8 +34,9 @@ def _fix(c, st, side):
 def test_switch_on_and_entries_carry_it():
     c = _scenery_cfg()
     assert c[SW] is True
-    mine = [e for e in c["junction_fixes"]["entries"] if e.get("switch") == SW]
-    assert sorted((e["side"], e["at_m"]) for e in mine) == [
+    # T-106 split the 38,847 R entry in two (switches "walls_at_pavement_t090&!mouths_clear_t106" and "...&mouths_clear_t106")
+    mine = [e for e in c["junction_fixes"]["entries"] if SW in str(e.get("switch")).split("&")]
+    assert sorted(set((e["side"], e["at_m"]) for e in mine)) == [
         ("L", 17757), ("L", 24621), ("R", 13764), ("R", 15450), ("R", 15461), ("R", 38833), ("R", 38847)]
     for e in mine:
         assert e["enabled"] is True and e["why"]
@@ -49,7 +50,7 @@ def test_fixes_find_their_mouths_in_lap_and_section_stations():
             (38833, "R"): "drop", (38838, "R"): "drop", (38847, "R"): 38838, (38852, "R"): 38838}
     for (st, side), w in want.items():
         hit = _fix(c, st, side)
-        assert hit is not None and hit.get("switch") == SW, (st, side)
+        assert hit is not None and SW in str(hit.get("switch")).split("&"), (st, side)
         if w == "drop":
             assert hit.get("drop") is True, (st, side)
         else:

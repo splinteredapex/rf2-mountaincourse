@@ -2561,3 +2561,12 @@ corner padding, the Bungalow's shortened blue run, Governor's bale ring, bales l
   from `mountain-edge.md` on four stretches) and Hickman's 2023 lap (a third witness for dressing and edges only).
 - **Housekeeping:** `build_lap_v0.40.1` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.2 to 0.40.6 kept); 366 GB free.
 
+
+## 19 Dec, 11:35: T-106, walls and hedges out of side-road mouths (no game run)
+
+No change to the road paint, surface or line: every RaceSurface object is identical before and after on ten section
+builds. Reason for the edge changes: the onboard films (car2022, 2023), frame by frame at each place in
+`docs/walls-on-pad-triage.md` ("What T-106 did"), show the openings at 13,437 L, 12,239 R, 38,849 R, 32,534 R,
+52,470 L and the absence of mapped mouths at 14,309 L and 30,885/30,896 L; 1,193 R and 58,324 L are a gateway and an
+apron, kept as short mouths. Switch `scenery.mouths_clear_t106` (false restores 0.40.5). Kirk Michael 21,949 R needs
+the bridge parapet's `runs` shortened (objects lane). Not yet driven or built on the lap.

@@ -116,3 +116,29 @@ Road 57,808 L (2.5 m), Balleira Road 23,518 L (2.2 m), Eyreton Road 7,497 R (1.5
 - 52,470 L: whether a gate is there. 1,193 R, 37,663 R, 400 R, 58,324 L: plan only, no film looked at.
 - The 46 clips: measurement and plan only. Depths are to the merged tarmac outline (course surface plus side roads), so a
   vertex near a mouth measures to the nearest edge of either.
+
+## What T-106 did, groups A and B (19 Dec 2026, branch `mouths-clear`)
+
+Switch `scenery.mouths_clear_t106` (on; `false` restores 0.40.5 exactly, proved byte-identical on ten section builds).
+Fixes are `scenery.junction_fixes` entries with that switch; new keys in `pipeline/scenery.py`: `clear_edges` (cut
+surveyed walls, hedges, banks and fences where they cross that side road's tarmac; true or a list of materials),
+`road_m` (draw only that many metres of a mapped way beyond the edge), `shift_m` / `turn_deg` (move a mis-mapped
+mouth, fading over `blend_m`, default 20 m). Film times are SEEN; the class widths that set the cut are ESTIMATED.
+
+| Place | Film (SEEN) | Done | Section rows before -> after |
+| --- | --- | --- | --- |
+| 13,437-13,458 L, lane | car2022 822.3-823.2 s, 2023 276.0-276.4 s: lane open | `clear_edges` at 13,432 L: bank cut 23.9 m | Laurel Bank section 5 -> 0 (with 14,309) |
+| 14,309 L, track | car2022 868.5-870.3 s, 2023 298.2-299.0 s: unbroken edge, no opening | `drop` | as above |
+| 12,239 R, Ballacraine | car2022 754.4-756.6 s: red gate and forecourt open | `clear_edges` at 12,247 R: hedge cut 4.1 m (hotel buildings stay, group D) | 4 -> 3 |
+| 38,849 R, Ramsey | 2023 794.75-794.95 s: street leaves steeply behind the phone box | T-090 entry gets `shift_m -5, turn_deg 35` (fades over 20 m) | 6 -> 2 (two unrelated buildings) |
+| 30,885 and 30,896 L, Sulby | car2022 1766.0-1767.8 s, 2023 625.3-625.7 s: terrace unbroken | `drop` both | Sulby section 9 -> 4 (with Ginger) |
+| 32,534 R, Ginger Hall | car2022 1860.5-1862.3 s: lane and van forecourt open | `clear_edges` at 32,526 R: white wall cut 2.2 m | as above |
+| 52,470 L, Windy Corner | 2023 1084.4-1085.1 s: two timber posts, open between | `clear_edges: [fence_wire]` at 52,421 L: 3.5 m | 3 -> 2 (moor bank row is a section-build artefact, there before) |
+| 1,193 R, Bray Hill | 2023 35.5-35.6 s, car 105.5-106.0 s: a gateway, lane behind not seen | `road_m: 6` | 5 -> 3 (963 L and 407 R remain) |
+| 58,324 L, Cronk-ny-Mona | car2022 3152.3-3152.7 s: a drive apron | `road_m: 5`; house untouched | 3 -> 0 |
+| 21,949 R, Kirk Michael | parapet is the landmark bridge's (`landmarks.py`), not an edge | left: objects lane, shorten `config/landmarks.yaml` bridge 21,943 `runs` R to about 21,946 | 2 -> 2 |
+| 4,227 R, Union Mills | car2022 289.7-290.8 s, 2023 112.3-112.7 s: edge hidden by blue sheeting and hoardings | left: not settled | 3 -> 3 |
+| 407 R, 24,016 L | `bld_brand` quads are shop fascia panels on buildings | left: objects lane | 5 -> 5 at 24,016 |
+
+feet_on_pad and pad_on_road were identical before and after in every section. To check on the lap: no walls_on_pad
+row at the ten fixed places, no new row anywhere, and the film check losing agreeing rows only inside these openings.

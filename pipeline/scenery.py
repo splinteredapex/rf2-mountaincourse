@@ -1257,6 +1257,7 @@ class Scenery:
                     ed = np.abs(o) - self.half[i]
                     met = False
                     clear_ = False
+                    fxs_t106 = []                          # the junction_fixes entries this piece met (T-106)
                     for col in (0, 1):                     # 0 = left of travel, 1 = right
                         on_side = ((o > 0) == (col == 0)) & (ed > -0.5)
                         if not on_side.any() or ed[on_side].min() > 3.0:
@@ -1267,6 +1268,8 @@ class Scenery:
                         span = int(round((w / 2 + MOUTH_SPLAY_M[cls]) / step))
                         rows = np.arange(i[k] - span, i[k] + span + 1) % nst
                         fx_ = self._junction_fix(float(self.st[i[k]]), "L" if col == 0 else "R")
+                        if fx_ is not None and not fx_.get("drop"):
+                            fxs_t106.append(fx_)            # T-106: road_m, turn_deg, clear_edges (below)
                         if fx_ is not None and fx_.get("drop"):
                             # scenery.junction_fixes drop (review-v0.29.0 finding 4): a mapped road the films show no
                             # opening for; the film's edge runs on unbroken and no side road is built
@@ -1298,6 +1301,8 @@ class Scenery:
                             "side_road_built_m": round(float(np.linalg.norm(np.diff(d, axis=0), axis=1).sum())),
                             "basis": "map (OpenStreetMap); width and bellmouth by class, estimated"})
                     if met and not was_used:
+                        if fxs_t106:
+                            d, ed = self._t106_piece(cls, d, ed, fxs_t106, tree)
                         self._side_pieces.append((cls, d, ed))
                     elif clear_ and not met and not was_used:
                         self._clear_pieces.append((cls, d))
@@ -1312,6 +1317,115 @@ class Scenery:
         self.junction_list.sort(key=lambda j: j["station_m"])
         self.stats["junction_mouths"] = len(self.junction_list)
         return self.junc
+
+    def _t106_piece(self, cls, d, ed, fxs, tree):
+        """scenery.junction_fixes keys of T-106 (19 Dec 2026; each entry behind scenery.mouths_clear_t106, whose false
+        restores 0.40.5): the map's side road where the films put it, without moving its mouth rows.
+        - shift_m: the line moved this far along the course (negative = back), to where the films put the mouth.
+        - turn_deg: the line turned about the point where it leaves the course's edge, by this many degrees away from
+          the course (a way the map draws leaving at too shallow an angle, its ribbon under the film's corner wall).
+          Shift and turn fade to nothing over blend_m (20 m) along the line: the far end stays the map's.
+          The side road's rule boundaries keep the material the map's line drew them in (seeded by its first point).
+        - road_m: the ribbon only this far along the line from that point (a drive the map carries on under a house).
+        - clear_edges: true, or a list of edge materials: walls, hedges, banks and fences drawn across this piece's
+          tarmac are cut where they stand on it (_t106_cut), at any distance from the course (the T-098 hedge cut only
+          works over 4 m out and only on hedges). Returns (d, ed)."""
+        k0 = int(np.argmin(np.abs(ed)))
+        d0_ = (round(float(d[0, 0])), round(float(d[0, 1])))
+        for f_ in fxs:
+            # shift and turn fade out along the line over blend_m (default 20 m), so a long side road's far end stays
+            # where the map has it (the map is right away from the course; only the mouth's approach is moved)
+            cum_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+            wgt_ = np.clip(1.0 - np.abs(cum_ - cum_[k0]) / max(float(f_.get("blend_m", 20.0)), 1.0), 0.0, 1.0)
+            sh_ = float(f_.get("shift_m", 0.0) or 0.0)
+            if sh_:
+                _, ic_ = tree.query(d[k0])
+                d = d + sh_ * wgt_[:, None] * np.array([self.te[ic_], self.tn[ic_]])[None, :]
+                _, i_ = tree.query(d)
+                o_ = self.map_offset(i_, (d[:, 0] - self.pe[i_]) * self.le[i_] + (d[:, 1] - self.pn[i_]) * self.ln[i_])
+                ed = np.abs(o_) - self.half[i_]
+                k0 = int(np.argmin(np.abs(ed)))
+                self.stats["t106_shifted"] = self.stats.get("t106_shifted", 0) + 1
+            tdeg = float(f_.get("turn_deg", 0.0) or 0.0)
+            if tdeg:
+                best = None
+                cum_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+                wgt_ = np.clip(1.0 - np.abs(cum_ - cum_[k0]) / max(float(f_.get("blend_m", 20.0)), 1.0), 0.0, 1.0)
+                for sg_ in (1.0, -1.0):
+                    a_ = math.radians(tdeg) * sg_ * wgt_
+                    rel = d - d[k0]
+                    dr = d[k0] + np.c_[rel[:, 0] * np.cos(a_) - rel[:, 1] * np.sin(a_),
+                                       rel[:, 0] * np.sin(a_) + rel[:, 1] * np.cos(a_)]
+                    _, i_ = tree.query(dr)
+                    o_ = self.map_offset(i_, (dr[:, 0] - self.pe[i_]) * self.le[i_] + (dr[:, 1] - self.pn[i_]) * self.ln[i_])
+                    ed_ = np.abs(o_) - self.half[i_]
+                    if best is None or float(np.mean(ed_)) > best[0]:
+                        best = (float(np.mean(ed_)), dr, ed_)
+                d, ed = best[1], best[2]
+                self.stats["t106_turned"] = self.stats.get("t106_turned", 0) + 1
+            if f_.get("road_m") is not None:
+                cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+                keep = np.abs(cum - cum[k0]) <= float(f_["road_m"]) + 1e-6
+                if keep.sum() >= 2:
+                    self.stats["t106_road_cut_m"] = round(self.stats.get("t106_road_cut_m", 0.0) + float(
+                        cum[-1] - (cum[keep][-1] - cum[keep][0])), 1)
+                    d, ed = d[keep], ed[keep]
+                    k0 = int(np.argmin(np.abs(ed)))
+            ce_ = f_.get("clear_edges")
+            if ce_:
+                self.__dict__.setdefault("_t106_clear", []).append(
+                    (cls, np.array(d, float), None if ce_ is True else tuple(ce_)))
+                self.__dict__.pop("_t106_cache", None)
+        if (round(float(d[0, 0])), round(float(d[0, 1]))) != d0_:
+            self.__dict__.setdefault("_t106_seed", {})[(round(float(d[0, 0])), round(float(d[0, 1])))] = d0_
+        return d, ed
+
+    def _t106_cut(self, d, w, mat):
+        """scenery.junction_fixes clear_edges (T-106): the line d of a wall, hedge, bank or fence (thickness w) cut where
+        it stands on the tarmac of a side road an entry names (its class width, plus half the edge's thickness and
+        5 cm, so no face reaches the tarmac); pieces under 0.5 m dropped. None = nothing cut (draw d as it is), else the
+        pieces (each n x the columns of d: the line's own vertices and the two cut ends), possibly none."""
+        cl_ = self.__dict__.get("_t106_clear") or []
+        if not cl_ or len(d) < 2:
+            return None
+        cache_ = self.__dict__.setdefault("_t106_cache", {})
+        if mat not in cache_:
+            from shapely.geometry import LineString as LS
+            areas = [LS(p_[:, :2]).buffer(SIDE_ROAD_WIDTH[c_] / 2) for c_, p_, mats_ in cl_ if mats_ is None or mat in mats_]
+            cache_[mat] = None
+            if areas:
+                a_ = unary_union(areas)
+                shapely.prepare(a_)
+                cache_[mat] = (a_, a_.bounds)
+        if cache_[mat] is None:
+            return None
+        area, bb = cache_[mat]
+        d = np.asarray(d, float)
+        seg = np.linalg.norm(np.diff(d[:, :2], axis=0), axis=1)
+        cum = np.r_[0.0, np.cumsum(seg)]
+        if cum[-1] <= 1e-6:
+            return None
+        m_ = float(w) / 2 + 0.05
+        if d[:, 0].max() < bb[0] - m_ or d[:, 0].min() > bb[2] + m_ or d[:, 1].max() < bb[1] - m_ or d[:, 1].min() > bb[3] + m_:
+            return None
+        s = np.unique(np.r_[np.linspace(0.0, cum[-1], max(int(np.ceil(cum[-1] / 0.25)), 1) + 1), cum])
+        q = np.column_stack([np.interp(s, cum, d[:, j]) for j in range(d.shape[1])])
+        bad = shapely.dwithin(area, shapely.points(q[:, 0], q[:, 1]), m_)
+        if not bad.any():
+            return None
+        out = []
+        keep = np.flatnonzero(~bad)
+        if len(keep):
+            for run in np.split(keep, np.flatnonzero(np.diff(keep) > 1) + 1):
+                s0_, s1_ = float(s[run[0]]), float(s[run[-1]])
+                if len(run) >= 2 and s1_ - s0_ >= 0.5:
+                    # the line's own vertices between the cut ends (no resampling: the vertex cost stays the line's)
+                    mid_ = (cum > s0_ + 1e-6) & (cum < s1_ - 1e-6)
+                    out.append(np.vstack([q[run[0]], d[mid_], q[run[-1]]]))
+        self.stats["t106_edges_cut"] = self.stats.get("t106_edges_cut", 0) + 1
+        self.stats["t106_edges_cut_m"] = round(self.stats.get("t106_edges_cut_m", 0.0) + float(
+            cum[-1] - sum(np.linalg.norm(np.diff(p_[:, :2], axis=0), axis=1).sum() for p_ in out)), 1)
+        return out
 
     def _junction_fix(self, station_m, side):
         """scenery.junction_fixes (review-v0.29.0 finding 4, 15 Dec): a reviewer's reading of the films for one mapped
@@ -5299,6 +5413,19 @@ class Scenery:
             self._fence_rec.append(np.array(d, float)[:, :2])   # a film wire fence (T-084, _one_fence_draw)
         if kind == "RaceDay":
             surface = self._on_pads(surface)     # T-082: a race barrier on a junction's tarmac stands on the tarmac
+        if kind in (None, "Walls", "Hedges") and len(d) > 1 and self.__dict__.get("_t106_clear") \
+                and not self.__dict__.get("_t106_in") and not mat.startswith(("board_", "ad_", "air_fence", "banner")):
+            # T-106 (scenery.junction_fixes clear_edges, switch mouths_clear_t106): an edge stops where it stands on the
+            # tarmac of a side road the films show open (_t106_cut). false = drawn across it, as 0.40.5
+            pcs_ = self._t106_cut(d, w, mat)
+            if pcs_ is not None:
+                self._t106_in = True
+                try:
+                    for q_ in pcs_:
+                        self._wall(lay, q_, h, w, mat, surface, P, kind=kind, base=base, clumps=clumps)
+                finally:
+                    self._t106_in = False
+                return
         if mat == "hedge" and kind in (None, "Hedges") and len(d) > 1 and not self.__dict__.get("_mouth_cut_in"):
             mc_ = hedges_r4.part(self.c, "mouth_cut")
             if mc_ is not None:
@@ -10133,7 +10260,9 @@ class Scenery:
             town = bool(self.pav_area[i0].any()) if hasattr(self, "pav_area") else False
             if fl.get("open_moor") or (fl.get("exposed") and not town and float(surface(d[:1, 0], d[:1, 1])[0]) > 250):
                 continue
-            pick = rng_for(("sideroad", round(float(d[0, 0])), round(float(d[0, 1])))).random()
+            seed_ = (round(float(d[0, 0])), round(float(d[0, 1])))
+            seed_ = (self.__dict__.get("_t106_seed") or {}).get(seed_, seed_)    # T-106: a moved line keeps its pick
+            pick = rng_for(("sideroad", *seed_)).random()
             if town:
                 mat, h, th, gap = ("wall_house", 1.0, 0.3, 2.0) if pick < 0.6 else ("stone_wall", 1.1, 0.5, 2.0)
             else:
