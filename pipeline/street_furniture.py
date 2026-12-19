@@ -816,11 +816,11 @@ def wrapped_block(lay, x, y, z, t, P, length=2.4, h=1.0, depth=1.0, look="block_
            [(float(np.dot(p_ - c, t)) + length / 2, float(np.dot(p_ - c, s)) + depth / 2) for p_ in cn])
 
 
-def five_bar_gate(lay, c, u, z, P, span=3.6, look="steel_grey", open_=False, kind="Furniture"):
-    """Field gate: two posts and a five-bar gate with a diagonal brace, spanning `span` along u."""
+def five_bar_gate(lay, c, u, z, P, span=3.6, look="steel_grey", open_=False, kind="Furniture", post="pole_wood"):
+    """Field gate: two posts and a five-bar gate with a diagonal brace, spanning `span` along u. `post`: the posts' look
+    (T-083: scenery.piers_gates.post_look, the films' weathered timber; pole_wood, dark brown, as before)."""
     u = np.asarray(u, float) / max(np.linalg.norm(u), 1e-9)
     hd = _hd(u)
-    post = "pole_wood"
     for s in (-1, 1):
         q = c + u * s * (span / 2 + 0.12)
         _abox(lay, kind, post, q[0], q[1], z - 0.3, P, 0.2, 0.2, 1.65, hd)

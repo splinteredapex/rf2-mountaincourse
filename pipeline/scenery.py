@@ -40,6 +40,7 @@ import trees as trees_mod
 from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, paint_house, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, place_uniform, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
+import piers_gates as pg_mod
 import house_types
 import stone_walls
 import street_furniture as sf
@@ -1732,6 +1733,8 @@ class Scenery:
         self._water_lines(lay, surface, P)
         from dressing import Dressing
         self.stats["dressing"] = Dressing(self, lay, surface, P, self.root / "config/dressing.yaml").build(out)
+        if self.__dict__.get("_pending_piers"):
+            pg_mod.resolve(self, lay, surface, P)      # T-083: the held gateposts, now every wall and hedge is drawn
         map_trees = "trees_from_canopy" not in self.stats      # mapped trees and woods only without canopy data
 
         # ---- trees
@@ -6665,6 +6668,10 @@ class Scenery:
                 continue
             side = 1.0 if col == 0 else -1.0
             rr = rng_for(("mouth", row, col))
+            # T-083 (scenery.piers_gates.piers_need_wall): the pier waits for the walls (piers_gates.resolve) and both
+            # ends of a mouth share one look, not one drawn per pier (0.39.1 stood a white and a stone pier side by side)
+            pw_ = pg_mod.part(self.c, "piers_need_wall")
+            mouth_look = ("render_white" if rr.random() < 0.55 else "stone_manx") if pw_ else None
             for end in (-1, 1):
                 i = (row + end * (span + 1)) % nst
                 if self.junc[i, col] or (col == getattr(self, "pit_side", 0) and self.pit_rows[i]):
@@ -6674,6 +6681,12 @@ class Scenery:
                 t = np.array([self.te[i], self.tn[i]])
                 p0 = np.array([self.pe[i], self.pn[i]]) + le * o
                 if cls in ("service", "track"):
+                    if pw_:
+                        pg_mod.want_pier(self, x=float(p0[0]), y=float(p0[1]), look=mouth_look, h=rr.uniform(1.1, 1.5),
+                                         z0=-0.1, heading=math.atan2(t[1], t[0]), layer="Walls", cap=None,
+                                         src="junction_end")
+                        n_p += 1
+                        continue
                     look = "render_white" if rr.random() < 0.55 else "stone_manx"
                     z = float(surface(p0[0], p0[1])[0])
                     lm_._abox(lay, "Walls", look, p0[0], p0[1], z - 0.1, P, 0.5, 0.5, rr.uniform(1.1, 1.5),
@@ -8834,6 +8847,13 @@ class Scenery:
                 notes_ = (g_[3] if len(g_) > 3 else "").lower()
                 if kind not in ("drive", "field_gate"):
                     continue
+                if kind == "field_gate" and pg_mod.part(self.c, "gate_needs_note") and not pg_mod.leaf_wanted(notes_):
+                    # T-083: the film's note names no gate ("gap in hedge", "sandy track into field"): the opening
+                    # stays open; a note naming piers or pillars gets the piers, as at a drive
+                    self.stats["field_gates_no_leaf"] = self.stats.get("field_gates_no_leaf", 0) + 1
+                    if not pg_mod.names_piers(notes_):
+                        continue
+                    kind = "drive"
                 ia, ib = int(np.searchsorted(st0, a_)), int(np.searchsorted(st0, b_))
                 if ia < 3 or ib > len(st0) - 4 or ib <= ia:
                     continue
@@ -8849,15 +8869,44 @@ class Scenery:
                     # the look the film's notes give (furniture audit): white, timber or metal; else as before
                     lk_ = "steel_white" if "white" in notes_ else "pole_wood" if re.search(r"timber|wood", notes_) else \
                         "steel_grey" if re.search(r"metal|galvan|steel", notes_) else ("steel_grey" if (ia % 3) else "pole_wood")
-                    sf.five_bar_gate(lay, c, u, z, P, span=span - 0.3, look=lk_)
+                    pgc_ = pg_mod.cfg(self.c)
+                    if pgc_ and pgc_.get("gate_looks", True):
+                        # T-083: the gate's own words (a "metal gate with timber posts" is metal; "white notices" are not
+                        # a white gate); timber in the films' pale weathered grey; no word = galvanised
+                        lk_ = pg_mod.gate_look(notes_, pgc_.get("timber_look", "sill_stone"))
+                    sf.five_bar_gate(lay, c, u, z, P, span=span - 0.3, look=lk_,
+                                     post=(pgc_ or {}).get("post_look", "pole_wood") if pgc_ and pgc_.get("gate_looks", True)
+                                     else "pole_wood")
                     n_gate += 1
                     n_post += 2
+                    if pg_mod.part(self.c, "piers_need_wall") and pg_mod.names_piers(notes_):
+                        # T-083: the film shows the gate hung between piers ("timber gate between stone piers", 2023
+                        # onboard 143.4 s at 6,150 R): a pier each side, in the note's look, held for the walls like any
+                        hd_ = float(np.arctan2(u[1], u[0]))
+                        pl_ = pg_mod.pier_look(notes_)
+                        for s_ in (-1, 1):
+                            q = c + u * s_ * (span / 2 + 0.35)
+                            pg_mod.want_pier(self, x=float(q[0]), y=float(q[1]), look=pl_ or "stone_manx", h=1.45, z0=-0.2,
+                                             heading=hd_, layer="Furniture",
+                                             cap="v2" if (v2_["enabled"] and v2_["pier_caps"].get("enabled", True)) else "flat",
+                                             src="gate_pier", film_piers=True, look_fixed=pl_ is not None)
+                        self.stats["field_gate_piers"] = self.stats.get("field_gate_piers", 0) + 2
                     continue
                 hd = float(np.arctan2(u[1], u[0]))
                 for s_ in (-1, 1):
                     q = c + u * s_ * (span / 2 + 0.25)
                     pl_ = "render_white" if re.search(r"white|render", notes_) else "stone_manx" if re.search(r"stone|slate", notes_) \
                         else ("stone_manx" if ia % 4 else "render_white")
+                    if pg_mod.part(self.c, "piers_need_wall"):
+                        pl_ = pg_mod.pier_look(notes_) or pl_
+                        # T-083: the post waits for the walls (piers_gates.resolve): it stands against one, moves onto
+                        # the end of one within snap_m, or is not drawn
+                        pg_mod.want_pier(self, x=float(q[0]), y=float(q[1]), look=pl_, h=1.45, z0=-0.2, heading=hd,
+                                         layer="Furniture", cap="v2" if (v2_["enabled"] and v2_["pier_caps"].get("enabled", True))
+                                         else "flat", src="gatepost", film_piers=pg_mod.names_piers(notes_),
+                                         look_fixed=pg_mod.pier_look(notes_) is not None)
+                        n_post += 2
+                        continue
                     _abox(lay, "Furniture", pl_, q[0], q[1], z - 0.2, P, 0.5, 0.5, 1.45, hd)
                     if v2_["enabled"] and v2_["pier_caps"].get("enabled", True):
                         pier_cap(lay, "Furniture", pl_ if pl_ == "render_white" else "concrete", q[0], q[1], z + 1.25, P, 0.5, hd)
