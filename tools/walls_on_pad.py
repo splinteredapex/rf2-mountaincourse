@@ -45,6 +45,11 @@ def objects(path, want):
         yield name, np.array(v), f
 
 
+def files(build, kind):
+    """A lap's split files (track_s01.obj...) or a section build's one file (track.obj) (T-093)."""
+    return sorted(glob.glob(f"{build}/{kind}_s*.obj")) or sorted(glob.glob(f"{build}/{kind}.obj"))
+
+
 def is_tarmac(name):
     return name.startswith("RaceSurface") or (name.startswith("SideRoads") and name.endswith(TARMAC))
 
@@ -52,7 +57,7 @@ def is_tarmac(name):
 def tarmac(build):
     """(STRtree of the tarmac's faces, KD-tree of its vertices, their heights)."""
     polys, pts = [], []
-    for path in sorted(glob.glob(build + "/track_s*.obj")) + sorted(glob.glob(build + "/scenery_s*.obj")):
+    for path in files(build, "track") + files(build, "scenery"):
         for _, v, faces in objects(path, is_tarmac):
             pts.append(v)
             for fc in faces:
@@ -72,16 +77,20 @@ def on_tarmac(tree, xy):
 
 def scan(build, kinds=("Walls", "Hedges", "Buildings"), a=0.0, b=1e9, in_m=0.15, up_m=0.3):
     cl = np.genfromtxt(build + "/centreline.csv", delimiter=",", names=True)
-    st, line = cl["station_m"], cKDTree(np.c_[cl["x_east"], cl["y_north"]])
+    xy = np.c_[cl["x_east"], cl["y_north"]]
+    st, line = cl["station_m"], cKDTree(xy)
+    t = np.gradient(xy, axis=0)
+    t /= np.maximum(np.hypot(t[:, 0], t[:, 1]), 1e-9)[:, None]
+    left = np.c_[-t[:, 1], t[:, 0]]
     tree, vtree, vz = tarmac(build)
     out = []
-    for path in sorted(glob.glob(build + "/scenery_s*.obj")):
+    for path in files(build, "scenery"):
         for name, v, _ in objects(path, lambda n: n.split("_")[0] in kinds and not is_tarmac(n)):
             d, j = line.query(v[:, :2])
             m = (st[j] >= a) & (st[j] <= b) & (d < 60)
             if not m.any():
                 continue
-            p, s = v[m], st[j][m]
+            p, s, jm = v[m], st[j][m], j[m]
             ins = on_tarmac(tree, p[:, :2])
             for dx, dy in ((in_m, 0), (-in_m, 0), (0, in_m), (0, -in_m)):
                 if not ins.any():
@@ -92,7 +101,9 @@ def scan(build, kinds=("Walls", "Hedges", "Buildings"), a=0.0, b=1e9, in_m=0.15,
             up = p[ins, 2] - vz[vtree.query(p[ins, :2])[1]]
             high = up >= up_m
             if high.any():
-                out.append((name, int(high.sum()), float(s[ins][high].min()), float(s[ins][high].max()), float(up[high].max())))
+                q, jq = p[ins][high], jm[ins][high]
+                side = "L" if np.einsum("ij,ij->i", q[:, :2] - xy[jq], left[jq]).mean() > 0 else "R"
+                out.append((name, int(high.sum()), float(s[ins][high].min()), float(s[ins][high].max()), float(up[high].max()), side))
     return out
 
 
@@ -106,8 +117,8 @@ def main():
     ap.add_argument("--up-m", type=float, default=0.3)
     g = ap.parse_args()
     rows = scan(g.build, tuple(g.kinds.split(",")), g.a, g.b, g.in_m, g.up_m)
-    for name, n, s0, s1, up in rows:
-        print(f"{name:36s} {n:5d} vertices on the tarmac, stations {s0:.0f}-{s1:.0f}, up to {up:.2f} m above it")
+    for name, n, s0, s1, up, side in rows:
+        print(f"{name:36s} {n:5d} vertices on the tarmac, stations {s0:.0f}-{s1:.0f} {side}, up to {up:.2f} m above it")
     print(f"objects standing on the tarmac: {len(rows)}")
     return 1 if rows else 0
 

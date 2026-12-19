@@ -96,3 +96,61 @@ The two Kirk Braddan give-way paint rows (2,766 and 2,770 m, moved there by hand
 2,782-2,784) were not locked: a `merge` would have moved them back. Locked (`hand@`) with `film_survey.py lock`; a
 `merge --dry-run` now moves 0 rows in all three files.
 
+
+## The wall on the tarmac and the pale "pier" at Braddan Bridge (T-093, 19 Dec 2026)
+
+Chris, drive of 0.39.1: "Wall sticking out at jubilee oak". T-087 moved the bridge's right parapet off Braddan Road's
+tarmac; review-v0.40.0 (finding 5) still measured 98 wall vertices on tarmac at 2,654-2,657 and a stone pier standing
+alone between blue sheets at about 2,650 R.
+
+**Cause (MEASURED, 0.40.0 lap and section build bw093).** Both came from one map road, not from the Braddan layout:
+
+- The wall on the tarmac is the bridge's **left** parapet (`Walls_011_bld_stone`, `_bld_wall`; `walls_on_pad.py` now
+  prints the side), standing on a 7 m mouth (`SideRoads_*_road_mouth`) that the side-road rule opened at 2,656 L for the
+  map's "TT Access Road" (OSM ways 26475284 / 1175418335). A second mouth opened at 2,662 R.
+- That road passes **under** the course: MAP, the course's way at Braddan Bridge is bridge=yes, layer 1; the access road
+  is layer 0 with a 3.35 m height limit. ESTIMATED: it is the old Douglas-Peel railway line. The rule took it for a level
+  crossing and drew 766 m of road ribbon at ground level from the course, with rule boundaries (stone walls, a hedge)
+  along both sides.
+- The "pier" is the end of that rule wall beside the right-hand ribbon (pale `stone_wall` / `wall_industrial`, about 8 m,
+  1.3 m high), showing between the blue air fence pieces. It is not a bridge pier (`lone_piers.py`: 0 lone piers).
+
+**What the films show (SEEN).** 2023 onboard 77.3-78.7 s: on the left an unbroken white railing on the low parapet over
+the gully, no opening; 77.2-79.2 s on the right the Metzeler hoarding runs on to the grey rubble parapet. 2022 car film
+199.6-202.0 s: red-white water barriers along the right to the parapet's end pier; no road at the course's level on
+either side. (The 2022 end pier is real and stays: it is the bridge's own, at 2,671 R.)
+
+**Change.** `scenery.braddan_access_road_under` (on): two `junction_fixes` entries drop the access road's mouths (lap
+2,656 L, 2,662 R; a section build meets them at 2,655 and 2,660). false = the two mouths and the ribbon as 0.40.1.
+
+| Check, section bw093 (2.35-2.95 km), 2,630-2,670 | Off (= 0.40.1) | On |
+| --- | --- | --- |
+| `walls_on_pad.py` | 2 objects: `Walls_001_bld_stone` 56 and `_bld_wall` 42 vertices, 2,653-2,656 L, up to 1.15 m | none |
+| `pad_on_road.py` (drawn road, T-093) | none | none |
+| `pad_on_road.py --centreline-width` (the old reading) | `SideRoads_002_pavement` 2 vertices, 10 cm, 2,643 R, 0.31 m inside | the same |
+| `lone_piers.py` | 0 lone piers | 0 |
+| Section triangles / objects (objects.csv) | 316,676 / 233 | 285,308 / 229 |
+| Worst 180-degree view, full detail (draw_budget.csv) | 282,224 tris, 160 objects (2,600) | 251,262, 158 (2,600) |
+
+The course is unchanged: centre line, paint (`road_paint_items.csv`) and every RaceSurface and collision vertex are
+identical; only the verge pieces in the two former mouths change (kerb, pavement and grass run on in place of mouth
+tarmac), and the ground's vertex colours where the rule walls stood (their contact darkening goes with them). Off gives a build identical to the baseline (track.obj and objects.csv byte for byte).
+
+**The footway lip at 2,644 R is not on the carriageway.** The Braddan layout's footway corner stands 10 cm proud at 4.56 m
+right of the centre, but the drawn road there ends at about 4.15 m (its edge pulled in round the oak's island), so the
+corner lies about 0.4 m outside the drawn road, on the junction's own tarmac. `pad_on_road.py` measured against the
+centre line's `width_m`; it now measures against the drawn RaceSurface (0.10 m in from its edge). On the 0.40.0 lap that
+drops only this item (5 objects to 4); the old reading stays as `--centreline-width`.
+
+**Side effects to know.** The access road's ribbon and its rule boundaries (ESTIMATED, by rule, not from a film) go
+with the mouths: walls 10-20 m left of the course along 2,350-2,630, down in the valley. The films there show a dark
+rubble wall about 0.8-1.1 m at the verge's edge (2023 rows 2,329-2,525 L, 2022 rows 2,375-2,529 L, setback 1), with the
+ground falling away behind; neither build draws that wall at 2,470 L (render `on_2470.png` / `off_2470.png`). That is
+a separate gap (edge lane), not made by this change.
+
+Evidence (private, `work/braddan_wall_t093/`): `sheet_2650_before_after.jpg` (2023 frame 78.0 s, 2022 frame 201.2 s,
+renders off and on at 2,650), `sheet_pier_before_after.jpg`, `sheet_leftwall_before_after.jpg`,
+`sheet_2470_before_after.jpg`.
+
+Open: the white railing on the left parapet (SEEN 2023 77.3-78.7 s) is not visible in the renders at 2,650 (a stone
+parapet with a grey coping is drawn); Chris's drive.
