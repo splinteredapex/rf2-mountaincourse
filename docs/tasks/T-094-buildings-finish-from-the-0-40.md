@@ -4,10 +4,10 @@ title: Buildings finish from the 0.40.0 review - Ramsey school's range, the Blac
 lane: objects
 sections: [1B,2A,3B]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: piers-r2
+owner: objects-off-roads (Opus agent)
+branch: objects-off-roads
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-19
@@ -51,3 +51,4 @@ What the review of 0.40.0 found left over on the buildings Chris named (T-086, T
 - 2026-12-19: ready. review-v0.40.4 - the lone pier at 19,995 L is drawn by the wall maker (_wall - Walls_079_bld_stone is in the same group as that run's wall, bank and verge), not by a landmark or the piers rule. Also plan 13 - 3,860 R hedge built at 0 m, heights at 18,390 R and 38,580 R, Mooragh Park's gate at 38,497 R (T-069)
 - 2026-12-19: ready. 19 Dec triage (docs/walls-on-pad-triage.md group C, objects lane) - Ballaugh Bridge's left parapet runs 7.6 m across Station Road (27,510 L, 0.4 m from the course) and the right parapet's sweep 6 m across Glen Road (27,513 R); a building closes the one-way alley at Parliament Square's exit (38,236 L, open in the 2022 car film 2176.6 s and 2023 778.5 s); the start tower stands on the service road at 0 R (its notes place it 140 m later); Cronk-ny-Mona's drive runs through the house (58,324 L); pieces at 37,663 R, 400 R, 32,722 R
 - 2026-12-19: ready. from T-106 - Kirk Michael, Douglas Road bridge 21,949 R - the landmark parapet stands on the side road (shorten runs R of the bridge at station_ref 21943 to about 21,946); shop fascia panels flagged on tarmac at 407 R and 24,016 L
+- 2026-12-19: claimed by objects-off-roads (Opus agent)
