@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 16:55 (**0.40.11 building; two element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 17:15 (**0.40.11 building; two element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -11,11 +11,9 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   night." Overnight defaults: keep all, he judges on the drive. The famous house: deferred, none of the map's named houses.
 - **Raised kerbs** (Chris, 19 Dec: "Make the raised kerbs solid at real height"; T-109, `docs/kerb-form.md`): checked on
   lap 0.40.8, 12.9 km raised and painted, in the collision mesh. Later slice: corner radii, lone stone top, Ballaugh.
-- **Film anchors applied and merged 14:39** (T-108, `1f58081`; `docs/film-anchors-applied.md`): 50 twice-read anchors
-  in, 10 retired; survey rows re-placed (roadside 2,011, race day 630, paint 635 rows over 10 m; the reason for the paint
-  moves is in the findings); 638 keyed data entries and 79 config numbers moved with them (`tools/film_rekey.py`, `undo`
-  restores; its ledger pins **data rows by line: append to `data/*.csv`, never insert**). Next slice (task log): car
-  P105 at Quarry Bends (+51 m), the Jubilee Oak (2023 now +17 m), Glencrutchery's paint holds of 14 Dec.
+- **Film anchors applied** (T-108, `1f58081`; `docs/film-anchors-applied.md`): 50 twice-read anchors in, 10 retired;
+  every film row re-placed with its keyed data and config numbers (`tools/film_rekey.py`, `undo` restores; its ledger
+  pins **data rows by line: append to `data/*.csv`, never insert**).
 - **0.40.10 built, read and backed up** (`docs/changes/CHANGES_v0.40.10.md`): the film anchors alone, plus the sign
   limit. All 24 speed-sign pairs level; film check 97.31 % (like for like 97.36 to 97.31 %); worst view 1,029,531 / 734.
   **Fault: Glen Auldyn Road's mouth at Milntown is walled across** (36,870-36,892 R): the car film's estate-wall row
@@ -39,9 +37,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   face was 0.27-0.30 of the road's brightness against 0.44-0.85 in the films; now brighter (`hedge_face_v4`), toned bush
   by bush (`bush_light`), rows wandering (`row_wander`); no triangles or alpha added. Still a faceted mass: next is
   bushes with their own shape (+15-33 % hedge triangles, behind a switch), when a slot frees.
-- **At work: `far-land`** (T-064, far lane): the sea showing where the films show land (Kate's, 54,900, the Creg,
-  Governor's), geometry only. **`film-anchors-2`** (T-108, platform): the Milntown mouth, a lap-wide check of row
-  ends moved into mouths, the 16 clusters, then the first slice's weak spots.
+  **Far land** (T-064, `a75454e`, 925 tests; `docs/far-view.md`): the sea truly is in view at Kate's, the Creg and
+  Governor's; the model showed 21 % too much (`horizon.fill_fit`, `sea_curve`: excess cut about 40 %, +360 triangles).
+  The films' far sea is dark and hazed, ours bright with a hard edge: the colour is Chris's (he likes it), not changed.
+- **At work: `far-land`** again (T-064): land under the Hillberry-Signpost houses seen from 54,500 (`ground_reach`
+  in `track.yaml`'s `far_view` block only), then haze by distance. **`film-anchors-2`** (T-108, platform): the Milntown
+  mouth, a lap-wide check of row ends moved into mouths, the 16 clusters, then the first slice's weak spots.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
