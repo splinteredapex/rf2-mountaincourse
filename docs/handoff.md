@@ -96,5 +96,4 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 
 19 Dec, 09:45: 368 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.1` to `v0.40.5`
 (`v0.40.0` deleted). Worktrees: `staging-0.40` (the build), `staging-0.39`, `yellow-lines`, `race-dressing` (at work),
-`pavements-2` (merged, to remove when no session writes to `work/`), `trees-r4` (unmerged WIP), one old `agent-*`.
-Research session at work: the race dressing audit.
+`pavements-2` (merged, to remove when no session writes to `work/`), `trees-r4` (unmerged WIP), one old `agent-*`. Research: dressing audit.
