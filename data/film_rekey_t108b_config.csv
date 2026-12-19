@@ -1,0 +1,9 @@
+file,line,path,film,mode,side,anchor_text,stations,why
+config/dressing.yaml,115,lamps.film_runs Quarterbridge-Braddan,video_2023,place,R,"from_m: 2068, to_m: 2443",2068;2443,2023 film 62.0-68.2 s (pass 2: T-108 slice 2 anchors)
+config/dressing.yaml,117,lamps.film_runs Braddan,video_2023,place,R,"from_m: 2497, to_m: 2858",2497;2858,2023 film 70.7-82.6 s (pass 2: T-108 slice 2 anchors)
+config/dressing.yaml,361,race_day.mouth_fixes key,video_2023,rows,R,"from_m: 1998, to_m: 2397",1998;2397,key = the race-day row's stations (pass 2: T-108 slice 2 anchors)
+config/dressing.yaml,733,race_day.setback_fixes Milntown,video_2023,place,R,"from_m: 36655, to_m: 36739",36655;36739,window over the roadside rows 36692-36756 (wins over a row it covers by more than half) (pass 2: T-108 slice 2 anchors)
+config/track.yaml,589,markings.lanes Peel Road,video_2023,rows,C,"from_m: 2479, to_m: 2608",2479;2608,copy of the 2023 paint row 2420-2566 (pass 2: T-108 slice 2 anchors)
+config/track.yaml,590,markings.lanes Braddan Bridge,video_2023,rows,C,"from_m: 2650, to_m: 2780",2650;2780,lane count read with the 2023 paint rows (pass 2: T-108 slice 2 anchors)
+config/course.yaml,2851,scenery.survey_opening_drops Milntown gate,video_2023,rows,R,at_m: 37188,37188,key = the opening row's station (matched within 3 m) (pass 2: T-108 slice 2 anchors)
+config/signs.yaml,152,mile_boards_film mile 19,video_car2022,place,L,station_m: 30563,30563,station from the car film's alignment at 1751.0 s (pass 2: T-108 slice 2 anchors)

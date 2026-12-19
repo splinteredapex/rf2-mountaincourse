@@ -64,7 +64,7 @@ poles:
     - {from_m: 22520, to_m: 22820, side: L, spacing_m: 50, type: lv, film: "2023 film 470-476 s", why: "Kirk Michael approach: poles on the left (22,500, 22,600, 22,800 L; survey 22,529-22,628 L)"}
     - {from_m: 24700, to_m: 25050, side: R, spacing_m: 50, type: lv, film: "2023 film 513-519 s; 2025 film 415-423 s", why: "Kirk Michael to Rhencullen: poles and wire on the right (survey 24,657-25,041 R). Was from 24,400 (review-v0.23.0 4): 2023 frames 24,420-24,580 clear sky on the right, first poles in the 24,600-24,700 frames, one beside the camera at 24,700"}
     - {from_m: 25430, to_m: 25560, side: R, spacing_m: 50, type: lv, film: "2023 film 525-528 s", why: "Rhencullen: pole and wire on the right (25,400 R; survey 25,437-25,550 R)"}
-    - {from_m: 27380, to_m: 28766, side: R, spacing_m: 50, type: hv, film: "2023 film 559-589 s; 2025 film 457-480 s", why: "Ballaugh: poles and wires on the right through the village and out to the Ginger Hall road (survey 27,348-28,705 R)"}
+    - {from_m: 27380, to_m: 28762, side: R, spacing_m: 50, type: hv, film: "2023 film 559-589 s; 2025 film 457-480 s", why: "Ballaugh: poles and wires on the right through the village and out to the Ginger Hall road (survey 27,348-28,705 R)"}
     - {from_m: 30243, to_m: 30724, side: L, spacing_m: 50, type: lv, film: "2023 film 615-623 s", why: "Quarry Bends approach: timber poles on the left (survey 30,290-30,646 L); 2023 frames: a pole beside the camera at 30,230 and 30,600, the last about 30,715 (30,700 frame)"}
     - {from_m: 32400, to_m: 33595, side: L, spacing_m: 50, type: lv, film: "2023 film 654-682 s; 2025 film 536-551 s", why: "Sulby crossroads and straight: poles on the left (survey 32,404-33,598 L)"}
     - {from_m: 34189, to_m: 35499, side: L, spacing_m: 55, type: lv, film: "2023 film 693-721 s", why: "Ginger Hall to Kerrowmoar: poles and wires on the left (survey 34,256-35,541 L; wires 34,500-34,700 and 35,100)"}
@@ -112,9 +112,9 @@ lamps:
        why: "Bray Hill bottom to Ballaquayle: galvanised columns at the right-hand kerb, each in an orange-red MOTUL pad about 2 m tall (2023 film 32.0-38.6 s)", film: "2023 film 35.8 s"}
     - {from_m: 1660, to_m: 1930, side: R, every_m: 45, style: column, pad: sign_red, pad_h_m: 2.0,
        why: "Quarterbridge Road: columns at the right-hand kerb in red MOTUL pads (2023 film 44.2-51.6 s; raceday 1,681-1,955 R)", film: "2023 film 44.6 s"}
-    - {from_m: 2068, to_m: 2443, side: R, every_m: 40, style: column, pad: sign_red, pad_h_m: 2.0,
+    - {from_m: 2068, to_m: 2440, side: R, every_m: 40, style: column, pad: sign_red, pad_h_m: 2.0,
        why: "Quarterbridge to Braddan: columns at the right-hand kerb by the wall, red MOTUL pads with a blue foot (2023 film 62.0-68.2 s; 2025 film 53.5 s 'about every 30-50 m')", film: "2023 film 63.8 s"}
-    - {from_m: 2497, to_m: 2858, side: R, every_m: 60, style: column,
+    - {from_m: 2491, to_m: 2858, side: R, every_m: 60, style: column,
        why: "Braddan: columns at the back of the right-hand verge and the bridge parapet end, bare (2023 film 70.7-82.6 s)", film: "2023 film 79.4 s"}
     - {from_m: 3428, to_m: 3780, side: R, every_m: 50, style: column, look: metal_green, pad: trim_black, pad_h_m: 2.0,
        why: "Union Mills approach: green columns at the right-hand kerb in black pads with a green logo (2023 film 95.0-100.3 s; raceday 3,409-3,728 R)", film: "2023 film 95.8 s"}
@@ -414,7 +414,7 @@ race_day:
          why: "no barrier on the left past the mouth: the kerbed grass strip, then the woodland (2023 1230.05-1241.6 s). SEEN"}
       - {kind: people, film: video_2023, side: L, value: "none@", from_m: 59531, to_m: 59551, to_from_m: 59561, to_to_m: 59578, switch: nook_lane,
          why: "the 2023 row's empty stretch, moved with the mouth. ESTIMATED"}
-      - {film: video_harrison, side: L, value: crowd_barrier_yellow, from_m: 59522, to_m: 59554, drop: true, switch: nook_lane,
+      - {film: video_harrison, side: L, value: crowd_barrier_yellow, from_m: 59505, to_m: 59536, drop: true, switch: nook_lane,
          why: "the 2025 film's yellow barriers 'on outside of the Nook' are the mouth's run, drawn from the 2023 row (59,530-59,561). SEEN"}
       # ---- end T-037 ----
       # ---- T-066: the Arai boards on the right of the hairpin's approach (switch nook_boards; false = from 59,829) ----
@@ -432,7 +432,7 @@ race_day:
       # pub's front corner, where the blue padded METZELER barrier (two tiers of lettering) stands facing the riders
       # (2023 onboard 565.2 s, the corner beside the camera at 565.9 s; Harrison 461.8 s "blue boards, white METZELER
       # lettering, two high on corner of The Raven"). SEEN; the split at 27,538 ESTIMATED +-4 m
-      - {t105: true, film: video_2023, side: R, value: crowd_barrier_yellow, from_m: 27524, to_m: 27550, to_to_m: 27536,
+      - {t105: true, film: video_2023, side: R, value: crowd_barrier_yellow, from_m: 27524, to_m: 27549, to_to_m: 27536,
          why: "the yellow run across the mouth ends at the Raven's corner, where the blue METZELER padding stands (2023 565.2 s). SEEN"}
       # The Bungalow: the blue barrier closes the car park's mouth in front of the first building only; past it the
       # right is the kerbed grass wedge and the open junction (2023 onboard 1027.4-1028.9 s; review-v0.40.4: the run went
@@ -676,7 +676,7 @@ race_day:
       # kerb). Past the mouth the 2023 frames at true 59,545, 59,565 and 59,575 (1230.05-1230.85 s) show no barrier on the
       # left: the orange arrow board at the kerb, then the grass and fern verge and the blue pad on a tree (2023 race-day
       # row "none" from 59,531). The mouth's own run (2023 row 59,503-59,531) stays. SEEN. switch off = as 0.34.0.
-      - {from_m: 59501, to_m: 59559, side: L, kinds: [panels], enabled: true, switch: nook_refit_fixes, unless: nook_lane,
+      - {from_m: 59485, to_m: 59541, side: L, kinds: [panels], enabled: true, switch: nook_refit_fixes, unless: nook_lane,
          why: "The Nook: no barrier on the left past the closed road's mouth (2023 film 1230.05-1230.85 s); the 2025 row's barriers are the mouth's, seen 20 m late. SEEN"}
       # T-037 (switch nook_lane; the two clips above act only with it off): with the course on the lane the mouth is the
       # A18's, 59,561-59,577 (race_day.mouth_fixes moves the 2023 rows there); past it the left is bare (2023 1230.05-
@@ -730,7 +730,7 @@ race_day:
     setback_fixes:
       - {from_m: 14660, to_m: 14725, side: R, setback: "3-5",
          why: "Glen Helen: the blue barrier stands on the grass verge 3-5 m off the edge line (2023 film 307.2 and 308.2 s; roadside_survey 14,630-14,692 R barrier_temp at 3-5); the race-day row said 0. SEEN"}
-      - {from_m: 36655, to_m: 36739, side: R, setback: "3-5",
+      - {from_m: 36653, to_m: 36736, side: R, setback: "3-5",
          why: "36,721 R: the plain blue barrier with a white block at its start stands beyond a strip of tarmac outside the edge line, in front of the bungalow gardens (2023 film 744.1 s; roadside_survey 36,692-36,756 R barrier_temp at 3-5); the race-day row said 0. SEEN. From 36,690 (review-v16u 6, 12 Dec): the 2023 frames 743.3 and 743.6 s show the roadside hedge ending and a paved apron before the gardens with the barrier and its white block well back; the older row's barrier at 36,690-36,700 stood at 1.6 m because the hedge cell there held it in. SEEN; the hedge's end at 36,690 ESTIMATED (row 36,678-36,692). The edge behind it (the 2025 film's hedge at 1 m) now stands at the fix's set-back (scenery._survey_edges, edge_behind_barrier_fix): barrier 3.2-3.4 m in a section build (was 1.4)"}
       - {from_m: 37706, to_m: 37760, side: R, setback: "5+", match: overlap,
          why: "37,716 R: the blue sponsor barrier stands on the grass strip behind the kerb of a widened road, well off the edge line (2023 film 763.5 s; roadside_survey 37,709-37,744 R at 5+); the race-day row said 1. SEEN. The wall inferred behind it at 2 m now stands at the fix's set-back (edge_behind_barrier_fix): barrier 5.2 m at 37,720 in a section build (was 1.4); from 37,735 the real brick wall at 2 m (film 764.5 s) holds it in again. From 37,706 with match overlap (review-v16u 6, 12 Dec): the race-day row 37,692-37,712 R 'at junction corner' kept 37,706-37,712 at the kerb (0.2 m at 37,710); the 2023 frames 762.7-763.3 s show the kerb barrier along the hedge ending where the road widens to a paved apron with gate piers, and a short blue piece set well back at its far corner. The row's part along the hedge stays at the hedge. SEEN"}

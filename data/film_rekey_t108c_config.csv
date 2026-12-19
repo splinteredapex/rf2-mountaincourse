@@ -1,0 +1,6 @@
+file,line,path,film,mode,side,anchor_text,stations,why
+config/dressing.yaml,67,poles.film_lines Ballaugh,video_2023,place,R,"from_m: 27380, to_m: 28766",27380;28766,2023 film 559-589 s (pass 3)
+config/dressing.yaml,417,race_day.mouth_fixes key,video_harrison,rows,L,"from_m: 59522, to_m: 59554",59522;59554,key = the race-day row's stations (pass 3)
+config/dressing.yaml,679,race_day.survey_barriers.clip Nook (refit),video_harrison,place,L,"from_m: 59501, to_m: 59559",59501;59559,window over the 2025 race-day row 59553-59585 and its neighbours (pass 3)
+config/course.yaml,1475,scenery.survey_edge_fixes Ballacrye,video_2023,place,L,"from_m: 28637, to_m: 28706",28637;28706,replaces the 2023 rows of these stations (587.0 s) (pass 3)
+config/crowds.yaml,281,seated rows Ballaugh,video_2023,place,L,"from_m: 28144, to_m: 28166",28144;28166,window over the 2023 race-day row of five seated (578.7 s) (pass 3)

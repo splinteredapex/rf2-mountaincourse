@@ -1503,7 +1503,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # 28,621 L has "about 6 seated in shade under trees" (verge, set-back 2). The 2023 edge row (28,585-28,662 L, hedge bank
     # at set-back 0) left no verge, so the verge-seated rule could seat nobody and the bank hid the rest. ESTIMATED: the
     # verge's width (set-back 2: the bank's near face about 1.3 m off the road). enabled: false = as staging-0.28.
-    - {from_m: 28637, to_m: 28706, side: L, value: hedge_bank, height: high, setback: "2", enabled: true,
+    - {from_m: 28624, to_m: 28698, side: L, value: hedge_bank, height: high, setback: "2", enabled: true,
        why: "28,600 L: SEEN 2023 onboard 587.0 s, a metre or more of shaded verge in front of the hedge bank, people seated there"}
     # to_m 2830 (15 Dec, review-v0.28.0 finding 7, the film check's only regression: 2,840 L "extra" wall): the wall ends
     # where the hoarding does; from 2,837 the 2023 row has the block-paved forecourt of the cream house, no wall (83.7 s).
@@ -2879,7 +2879,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # T-047 (switch milntown_gate): Milntown's gate is the mapped drive at 37,180 R (Chris's pin, lap 37,179); the 2023 and
     # Harrison rows place the same white piers 23-27 m late (the films' timing runs 25-40 m late here, as at 36,900), where
     # they cut a second opening with two rule posts in the estate wall. The landmark draws the gate at the drive.
-    - {at_m: 37188, side: R, film: video_2023, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (2023 753.0-753.1 s runs late)"}
+    - {at_m: 37186, side: R, film: video_2023, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (2023 753.0-753.1 s runs late)"}
     - {at_m: 37207, side: R, film: video_harrison, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (Harrison 615.5 s runs late)"}
     # 0.34: superseded by the Nook re-fit (data/film_anchors.csv 1227.6 s = 59,487): the row now stands at 59,477 R, on the
     # map's mouth, so nothing is left at 59,422 to drop: off, kept for the record (true would match nothing).

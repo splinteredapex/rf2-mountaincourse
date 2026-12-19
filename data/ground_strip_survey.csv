@@ -43,18 +43,18 @@ station_from_m,station_to_m,side,strip,width_m,kerb,surface,behind,film,t_from_s
 2291,2403,R,pavement,1.2,raised,tarmac,wall,video_car2022,162.3,183.5,high,SEEN,"footway behind stone wall, rugby fields beyond; 2nd film agrees (video_2023 68.02 s at 2326 m)"
 2403,2421,R,pavement,0.8,raised,tarmac,wall,video_car2022,184.1,184.7,med,SEEN,"footway narrowing, wall and bank"
 2421,2503,L,verge,1.0,flush,grass,wall,video_car2022,185.3,190.0,high,SEEN,brown verge at foot of stone wall; 2nd film agrees (video_2023 70.36 s at 2439 m)
-2421,2488,R,pavement,2.5,raised,tarmac,hedge,video_2023,69.88,69.88,med,SEEN,part 2: video_2023 reads pavement 2.5 m (footway along hedge/trees); car2022 read none 0.0 - later film preferred
-2488,2515,R,pavement,2.0,raised,tarmac,hedge,video_2023,70.48,70.48,med,SEEN,part 2: video_2023 reads pavement 2.0 m (sunlit kerbed footway to hedge/bank); car2022 read none 0.0 - later film preferred
-2515,2542,R,pavement,2.0,raised,tarmac,bank,video_2023,71.08,71.08,med,SEEN,part 2: video_2023 reads pavement 2.0 m (kerbed footway (yellow lines) to wooded bank/hedge); car2022 read unclear 0.0 (car2022 unclear)
+2421,2482,R,pavement,2.5,raised,tarmac,hedge,video_2023,69.88,69.88,med,SEEN,part 2: video_2023 reads pavement 2.5 m (footway along hedge/trees); car2022 read none 0.0 - later film preferred
+2482,2508,R,pavement,2.0,raised,tarmac,hedge,video_2023,70.48,70.48,med,SEEN,part 2: video_2023 reads pavement 2.0 m (sunlit kerbed footway to hedge/bank); car2022 read none 0.0 - later film preferred
+2508,2533,R,pavement,2.0,raised,tarmac,bank,video_2023,71.08,71.08,med,SEEN,part 2: video_2023 reads pavement 2.0 m (kerbed footway (yellow lines) to wooded bank/hedge); car2022 read unclear 0.0 (car2022 unclear)
 2503,2594,L,verge,1.0,raised,grass,wall,video_car2022,190.6,195.9,med,SEEN,"kerbed brown strip against stone wall, Braddan approach"
-2542,2568,R,pavement,1.5,raised,tarmac,wall,video_2023,71.7,71.7,med,SEEN,part 2: video_2023 reads pavement 1.5 m (kerbed footway to low wall under wooded bank); car2022 read unclear 0.0 (car2022 unclear)
-2568,2587,R,pavement,2.0,raised,tarmac,bank,video_2023,72.39,72.39,med,SEEN,part 2: video_2023 reads pavement 2.0 m (kerbed footway to wooded bank/hedge); car2022 read unclear 0.0 (car2022 unclear)
-2587,2603,R,pavement,2.0,raised,tarmac,hedge,video_2023,72.68,72.68,med,SEEN,part 2: video_2023 reads pavement 2.0 m (kerbed footway to hedge/bank); car2022 read unclear 0.0 (car2022 unclear)
+2533,2557,R,pavement,1.5,raised,tarmac,wall,video_2023,71.7,71.7,med,SEEN,part 2: video_2023 reads pavement 1.5 m (kerbed footway to low wall under wooded bank); car2022 read unclear 0.0 (car2022 unclear)
+2557,2575,R,pavement,2.0,raised,tarmac,bank,video_2023,72.39,72.39,med,SEEN,part 2: video_2023 reads pavement 2.0 m (kerbed footway to wooded bank/hedge); car2022 read unclear 0.0 (car2022 unclear)
+2575,2603,R,pavement,2.0,raised,tarmac,hedge,video_2023,72.68,72.68,med,SEEN,part 2: video_2023 reads pavement 2.0 m (kerbed footway to hedge/bank); car2022 read unclear 0.0 (car2022 unclear)
 2603,2612,R,none,0.0,raised,tarmac,wall,video_car2022,194.7,197.1,low,SEEN,wall and bank at edge
 2594,2664,L,none,0.0,raised,tarmac,wall,video_car2022,196.5,198.8,low,SEEN,kerb and curved wall at tarmac edge
 2612,2830,R,pavement,2.0,raised,tarmac,fence,video_2023,80.7,80.7,high,SEEN,part 2: video_2023 reads pavement 2.0 m (kerbed footway to metal railings with hedge behind); car2022 read unclear 0.0 (car2022 unclear); harrison agrees
-2664,2701,L,none,0.0,none,tarmac,fence,video_2023,76.09,76.09,high,SEEN,part 2: video_2023 reads none 0.0 m (Braddan Bridge: Metzeler race barrier at tarmac with steep vegetated b); car2022 read unclear 0.0 (car2022 unclear); harrison agrees
-2701,2820,L,none,0.0,none,tarmac,fence,video_2023,80.6,80.6,med,SEEN,part 2: video_2023 reads none 0.0 m (Metzeler barrier ~0.5 m off edge line; spectator bank (church grounds)); car2022 read unclear 0.0 (car2022 unclear)
+2664,2693,L,none,0.0,none,tarmac,fence,video_2023,76.09,76.09,high,SEEN,part 2: video_2023 reads none 0.0 m (Braddan Bridge: Metzeler race barrier at tarmac with steep vegetated b); car2022 read unclear 0.0 (car2022 unclear); harrison agrees
+2693,2820,L,none,0.0,none,tarmac,fence,video_2023,80.6,80.6,med,SEEN,part 2: video_2023 reads none 0.0 m (Metzeler barrier ~0.5 m off edge line; spectator bank (church grounds)); car2022 read unclear 0.0 (car2022 unclear)
 2820,2880,L,none,0.0,raised,tarmac,wall,video_car2022,213.8,216.4,high,SEEN,"brick/stone retaining wall at edge, gardens above; 2nd film agrees (video_2023 83.35 s at 2840 m)"
 2830,2880,R,none,0.0,none,tarmac,hedge,video_car2022,214.3,216.4,high,SEEN,hedge at edge; 2nd film agrees (video_2023 83.41 s at 2842 m)
 2880,2890,L,none,0.0,raised,tarmac,wall,video_car2022,216.9,216.9,low,SEEN,retaining wall end
@@ -644,40 +644,40 @@ station_from_m,station_to_m,side,strip,width_m,kerb,surface,behind,film,t_from_s
 28766,28784,R,none,0.0,none,tarmac,hedge,video_car2022,1657.1,1661.1,med,SEEN,hedge at tarmac edge
 28784,28978,L,none,0.0,none,tarmac,hedge,video_car2022,1661.5,1671.5,med,SEEN,hedge/trees at tarmac edge; rural lane
 28784,28817,R,verge,2.0,none,grass,hedge,video_car2022,1661.5,1663.2,med,SEEN,wide grass verge then hedge
-28817,29396,R,verge,1.2,none,grass,hedge,video_car2022,1663.2,1690.3,med,SEEN,grass verge 1-1.5 m then hedge; trees
+28817,29364,R,verge,1.2,none,grass,hedge,video_car2022,1663.2,1690.3,med,SEEN,grass verge 1-1.5 m then hedge; trees
 28978,28999,L,none,0.0,none,tarmac,building,video_car2022,1671.5,1672.6,med,SEEN,house gable at tarmac edge; one film only (part 2: high capped at med)
 28999,29010,L,none,0.0,raised,tarmac,wall,video_car2022,1672.6,1673.1,med,SEEN,side-road mouth left with stop sign; stone wall
-29010,29188,L,none,0.0,none,tarmac,hedge,video_car2022,1673.1,1681.2,med,SEEN,hedge/bank at tarmac edge
-29188,29278,L,verge,0.7,none,grass,bank,video_car2022,1681.2,1685.1,high,SEEN,narrow grass edge then bank; 2nd film agrees (video_2023 597.53 s at 29235 m)
-29278,29327,L,none,0.0,none,tarmac,bank,video_car2022,1685.1,1687.2,med,SEEN,bank at edge
+29010,29173,L,none,0.0,none,tarmac,hedge,video_car2022,1673.1,1681.2,med,SEEN,hedge/bank at tarmac edge
+29173,29256,L,verge,0.7,none,grass,bank,video_car2022,1681.2,1685.1,high,SEEN,narrow grass edge then bank; 2nd film agrees (video_2023 597.53 s at 29235 m)
+29256,29327,L,none,0.0,none,tarmac,bank,video_car2022,1685.1,1687.2,med,SEEN,bank at edge
 29327,29396,L,pavement,1.5,flush,tarmac,hedge,video_2023,599.51,599.51,med,SEEN,part 2: video_2023 reads pavement 1.5 m (edge line then hard strip ~1.5 m to hedge; brown sign and white house ); car2022 read verge 0.8 - later film preferred
-29396,29476,L,none,0.0,none,tarmac,hedge,video_car2022,1690.3,1693.7,med,SEEN,hedge at edge with low kerb; TT marker
-29396,29505,R,verge,1.3,none,grass,hedge,video_car2022,1690.3,1695.0,med,SEEN,grass verge then stone-faced hedge bank
-29476,29505,L,pavement,1.0,raised,tarmac,hedge,video_car2022,1693.7,1695.0,med,SEEN,narrow footway starts by house; low hedge behind
+29396,29437,L,none,0.0,none,tarmac,hedge,video_car2022,1690.3,1693.7,med,SEEN,hedge at edge with low kerb; TT marker
+29364,29464,R,verge,1.3,none,grass,hedge,video_car2022,1690.3,1695.0,med,SEEN,grass verge then stone-faced hedge bank
+29437,29505,L,pavement,1.0,raised,tarmac,hedge,video_car2022,1693.7,1695.0,med,SEEN,narrow footway starts by house; low hedge behind
 29505,29550,L,verge,1.5,raised,grass,fence,video_2023,602.06,602.06,med,SEEN,part 2: video_2023 reads verge 1.5 m (Quarry Bends: painted kerb then grass ~1.5 m to spectator railing; car); car2022 read pavement 1.3 - later film preferred
-29505,29545,R,verge,1.0,none,grass,hedge,video_car2022,1695.0,1696.8,med,SEEN,grass verge then hedge
+29464,29500,R,verge,1.0,none,grass,hedge,video_car2022,1695.0,1696.8,med,SEEN,grass verge then hedge
 29550,29580,L,none,0.0,flush,tarmac,open,video_car2022,1696.8,1698.2,low,SEEN,side-road/drive mouth left (wide bellmouth)
-29545,29585,R,none,0.0,raised,tarmac,hedge,video_car2022,1696.8,1698.6,med,SEEN,hedge/stone wall at edge with kerb on bend
+29500,29537,R,none,0.0,raised,tarmac,hedge,video_car2022,1696.8,1698.6,med,SEEN,hedge/stone wall at edge with kerb on bend
 29580,29640,L,verge,1.0,raised,grass,fence,video_car2022,1698.2,1700.9,med,SEEN,grass strip with post-and-rail fence behind; Wildlife Park sign
-29585,29634,R,none,0.0,raised,tarmac,wall,video_car2022,1698.6,1700.9,med,SEEN,stone wall at tarmac edge with kerb
-29640,29753,L,pavement,1.2,raised,tarmac,verge,video_car2022,1700.9,1707.4,high,SEEN,tarmac footway beside kerb; grass 1.5 m then fence/hedge; 2nd film agrees (video_2023 605.02 s at 29688 m)
-29634,29654,R,pavement,0.9,raised,tarmac,building,video_car2022,1700.9,1702.0,low,SEEN,narrow strip in front of stone house
-29654,29753,R,verge,1.2,raised,grass,hedge,video_car2022,1702.0,1707.4,med,SEEN,raised kerb and grass verge then hedge; gravel drive mouths 29700-29720
-29753,29862,L,pavement,1.0,raised,tarmac,verge,video_car2022,1707.4,1713.3,high,SEEN,narrow tarmac strip by kerb; grass 1.5 m then trees; 2nd film agrees (video_2023 606.77 s at 29785 m)
-29753,29862,R,verge,1.8,none,grass,hedge,video_car2022,1707.4,1713.3,med,SEEN,wide grass verge then trees/scrub
-29862,29921,L,pavement,1.1,raised,tarmac,verge,video_car2022,1713.3,1728.3,high,SEEN,tarmac strip beside raised kerb; grass 1.5 m behind then hedge/fence; 2nd film agrees (video_2023 608.66 s at 29882 m)
-29862,29911,R,verge,1.5,none,grass,hedge,video_car2022,1713.3,1715.9,med,SEEN,grass edge; red-white barriers on verge
-29911,30109,R,verge,2.0,none,grass,bank,video_car2022,1715.9,1726.7,med,SEEN,wide grass verge then hedge bank
-29921,30016,L,pavement,1.1,raised,tarmac,verge,video_car2022,1713.3,1728.3,high,SEEN,tarmac strip beside raised kerb; grass 1.5 m behind then hedge/fence; 2nd film agrees (video_2023 610.52 s at 29978 m)
-30016,30138,L,pavement,1.1,raised,tarmac,verge,video_car2022,1713.3,1728.3,high,SEEN,tarmac strip beside raised kerb; grass 1.5 m behind then hedge/fence; 2nd film agrees (video_2023 612.35 s at 30075 m)
-30109,30257,R,verge,2.0,none,grass,hedge,video_car2022,1726.7,1734.7,med,SEEN,wide grass verge then hedge; drive entrance 30160-30190
-30138,30208,L,pavement,0.8,raised,tarmac,verge,video_car2022,1728.3,1732.0,high,SEEN,narrow tarmac strip then grass then hedge; drive mouth; 2nd film agrees (video_2023 614.12 s at 30172 m)
-30208,30257,L,pavement,1.2,raised,tarmac,wall,video_car2022,1732.0,1734.7,med,SEEN,footway in front of stone wall and houses; gate at 30250
+29537,29584,R,none,0.0,raised,tarmac,wall,video_car2022,1698.6,1700.9,med,SEEN,stone wall at tarmac edge with kerb
+29640,29710,L,pavement,1.2,raised,tarmac,verge,video_car2022,1700.9,1707.4,high,SEEN,tarmac footway beside kerb; grass 1.5 m then fence/hedge; 2nd film agrees (video_2023 605.02 s at 29688 m)
+29584,29605,R,pavement,0.9,raised,tarmac,building,video_car2022,1700.9,1702.0,low,SEEN,narrow strip in front of stone house
+29605,29710,R,verge,1.2,raised,grass,hedge,video_car2022,1702.0,1707.4,med,SEEN,raised kerb and grass verge then hedge; gravel drive mouths 29700-29720
+29710,29825,L,pavement,1.0,raised,tarmac,verge,video_car2022,1707.4,1713.3,high,SEEN,narrow tarmac strip by kerb; grass 1.5 m then trees; 2nd film agrees (video_2023 606.77 s at 29785 m)
+29710,29826,R,verge,1.8,none,grass,hedge,video_car2022,1707.4,1713.3,med,SEEN,wide grass verge then trees/scrub
+29825,29888,L,pavement,1.1,raised,tarmac,verge,video_car2022,1713.3,1728.3,high,SEEN,tarmac strip beside raised kerb; grass 1.5 m behind then hedge/fence; 2nd film agrees (video_2023 608.66 s at 29882 m)
+29826,29878,R,verge,1.5,none,grass,hedge,video_car2022,1713.3,1715.9,med,SEEN,grass edge; red-white barriers on verge
+29878,30088,R,verge,2.0,none,grass,bank,video_car2022,1715.9,1726.7,med,SEEN,wide grass verge then hedge bank
+29888,29989,L,pavement,1.1,raised,tarmac,verge,video_car2022,1713.3,1728.3,high,SEEN,tarmac strip beside raised kerb; grass 1.5 m behind then hedge/fence; 2nd film agrees (video_2023 610.52 s at 29978 m)
+29989,30118,L,pavement,1.1,raised,tarmac,verge,video_car2022,1713.3,1728.3,high,SEEN,tarmac strip beside raised kerb; grass 1.5 m behind then hedge/fence; 2nd film agrees (video_2023 612.35 s at 30075 m)
+30088,30245,R,verge,2.0,none,grass,hedge,video_car2022,1726.7,1734.7,med,SEEN,wide grass verge then hedge; drive entrance 30160-30190
+30118,30193,L,pavement,0.8,raised,tarmac,verge,video_car2022,1728.3,1732.0,high,SEEN,narrow tarmac strip then grass then hedge; drive mouth; 2nd film agrees (video_2023 614.12 s at 30172 m)
+30193,30257,L,pavement,1.2,raised,tarmac,wall,video_car2022,1732.0,1734.7,med,SEEN,footway in front of stone wall and houses; gate at 30250
 30257,30287,L,verge,1.0,none,grass,hedge,video_2023,616.07,616.07,med,SEEN,part 2: video_2023 reads verge 1.0 m (edge line then thin hard strip ~1 m to low hedge with field; car2022 s); car2022 read pavement 0.8 - later film preferred
-30257,30336,R,verge,0.6,none,grass,hedge,video_car2022,1734.7,1739.0,high,SEEN,narrow grass edge then tall hedge; 2nd film agrees (video_2023 616.48 s at 30310 m)
-30287,30336,L,none,0.3,raised,tarmac,hedge,video_car2022,1736.3,1739.0,med,SEEN,wide kerb with hedge at edge
-30336,30465,L,none,0.3,raised,tarmac,hedge,video_car2022,1739.0,1745.9,med,SEEN,hedge/stone bank at wide kerb; drive dropped kerb 30380
-30336,30425,R,none,0.3,none,tarmac,hedge,video_car2022,1739.0,1743.8,med,SEEN,hedge at tarmac edge
+30245,30328,R,verge,0.6,none,grass,hedge,video_car2022,1734.7,1739.0,high,SEEN,narrow grass edge then tall hedge; 2nd film agrees (video_2023 616.48 s at 30310 m)
+30287,30328,L,none,0.3,raised,tarmac,hedge,video_car2022,1736.3,1739.0,med,SEEN,wide kerb with hedge at edge
+30328,30465,L,none,0.3,raised,tarmac,hedge,video_car2022,1739.0,1745.9,med,SEEN,hedge/stone bank at wide kerb; drive dropped kerb 30380
+30328,30425,R,none,0.3,none,tarmac,hedge,video_car2022,1739.0,1743.8,med,SEEN,hedge at tarmac edge
 30425,30455,R,pavement,2.0,raised,tarmac,wall,video_2023,618.87,618.87,med,SEEN,part 2: video_2023 reads pavement 2.0 m (footway to low wall in front of white cottages); car2022 read forecourt 2.0 - later film preferred
 30455,30485,R,none,0.3,none,tarmac,wall,video_car2022,1745.4,1747.0,med,SEEN,stone wall at edge
 30465,30475,L,none,0.0,flush,tarmac,open,video_car2022,1745.9,1746.4,low,SEEN,drive/side-road mouth left
