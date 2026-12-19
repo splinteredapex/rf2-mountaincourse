@@ -62,7 +62,7 @@ their own data files; the lanes' sessions fold them in.
   bales; no white marker posts on the right at 43,770-44,580 (the rule draws one every 50 m); right posts run on to
   about 47,420; left red-banded posts 50,640-52,320 and 53,270-54,170. Hickman - a third witness for dressing and
   edges only (camera turned on the rider at 3.9-6.3 km); 15 anchors PROPOSED, not applied. Dressing rows passed to T-105.
-- 2026-12-19 11:45: blind second reading done (docs/film-anchor-second-reading.md, data/film_anchor_second_reading.csv;
+- 2026-12-19 11:40: blind second reading done (docs/film-anchor-second-reading.md, data/film_anchor_second_reading.csv;
   125 readings by 7 blind readers, 19 tie-breaks). 51 of the 68 proposed anchors have two readings (2023 26, car 23,
   Harrison 2), median difference 3.4 m (2023) and 2.4 m (car). Keep 790.7 s = 38,592; retire the other 7 and the car's
   1699.6 s = 29,615. Unsettled - Glencrutchery Road P186-P191 (needs a count of side roads from the Dip exit), 2023

@@ -57,3 +57,5 @@ none is built (the Gooseneck's inside, the Nook, Governor's) there is no kerb at
   Sulby Straight). Paint is renewed for race week - some runs are plain in the April films. Step 2 (build) waits for
   the edge lane.
 - 2026-12-19: claimed by raised-kerbs (Opus agent)
+- 2026-12-19 11:45: Chris decided - "Make the raised kerbs solid at real height" (docs/decisions.md). Passed to the
+  session. Step 2 at work (session raised-kerbs, edge lane, with markings.py for the kerb paint).
