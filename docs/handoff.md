@@ -36,9 +36,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   15,460 R) and T-064's land colour (`rough_grazing` in `config/materials.yaml`: the Gooseneck's inside as moor grass).
 - **At work (06:05):** two Opus element sessions: `cuttings` (T-013, edge: the rock faces at Kate's Cottage 53,600-53,800 L
   and Laurel Bank 13,700-13,760 L) and `fronts-at-pavement` (T-100, objects: six buildings the films show at the pavement).
-- **Tree "slats" (T-092, blocked on a drive):** the straight-edged panels in crowns at 2.2-2.3 km are the SHADOWS of
-  neighbouring trees' shade sheets (T-038) cutting the leaf cards; shadows Low or Off removes them offline. A fix was tried
-  and not merged (branch and worktree `trees-r4`, WIP `d476713`). Chris: one pass through Braddan with Shadows on Low.
+- **Tree "slats" (T-092, blocked on a drive):** the panels in crowns at 2.2-2.3 km are the SHADOWS of neighbouring trees'
+  shade sheets (T-038); Shadows Low or Off removes them offline. A fix was tried, not merged (worktree `trees-r4`, `d476713`).
 - **ESTIMATED until driven:** the tree flicker cure (T-038); the hedge collision's feel (T-079); pop-in (T-076, T-078); the
   Gooseneck's inside (T-077); houses on the sea from Kate's; Signpost's give-way line; the Nook bend's feel; the growth over
   the banks' seam (flat clumps at 59,610 offline; switch `hedges_r4.bank_seam`); fps at 2.0-2.5 km for any 0.40.x.
@@ -97,5 +96,4 @@ lane or Governor's Bridge: closed to the public.
 19 Dec, 05:52: 384 GB free. Backups kept under the rule: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.0` to
 `v0.40.2` (`v0.37.0` and `v0.38.0` deleted overnight, 11 GB). Worktrees: `staging-0.40` (the build), `staging-0.39` (the
 installed build's export), `cuttings`, `fronts-at-pavement`, `trees-r4` (unmerged WIP), four old `agent-*` (card 3).
-Removed overnight with the tool, private folders unchanged each time: every merged task's worktree. Scratch section
-builds `build/fs0401`, `cr0401`, `kcon`, `kcoff` in the main checkout may be deleted (not in git).
+Removed overnight with the tool, private folders unchanged each time: every merged task's worktree.
