@@ -24,13 +24,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   limit below. Read the film check row by row (expected worse: Cronk-ny-Mona, Ballaugh; new `walls_on_pad` rows at
   38,846 R and 58,546-58,587 L); give-way lines on their junctions; RaceSurface and AI lap unchanged; speed-sign pairs
   not level 2 to 0. Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.5`, version 0.40.11, lap 0.40.11.
-- **0.40.9** (`docs/changes/CHANGES_v0.40.9.md`): pavements part 3 (T-011: 38.05 km of side, was 25.4; **Chris, 14:00:
-  "Keep the narrow kerbed strip as a footway"**), dressing slice 2 (T-105), objects off side roads (T-094, checked).
-  Worst view 1,028,613 / 730; film check 97.16 %. Faults: the Crosby 50 pair 0.20 m out of level, a new footway under
-  one sign (`pair_level.max_raise_m` 0.8 to 1.0 for 0.40.10; **read `chk_sign_level.log` after every pavement change**);
-  **a blue board on end still on Governor's island** (T-105). Left on T-011: footways narrowed to 0.85 m before a
-  set-back wall, 1.6 km with no room. Left on T-105: mouth closures, padding at objects, the stands, Windy's air fence.
-- **0.40.8** (`docs/changes/CHANGES_v0.40.8.md`): raised kerbs (T-109) and ten cleared mouths (T-106), both checked.
+- **0.40.8:** raised kerbs, ten cleared mouths, both checked. **0.40.9** (`docs/changes/CHANGES_v0.40.9.md`): pavements
+  part 3 (T-011: 38.05 km of side, was 25.4; **Chris, 14:00: "Keep the narrow kerbed strip as a footway"**), dressing
+  slice 2 (T-105), objects off side roads (T-094, checked). Worst view 1,028,613 / 730; film check 97.16 %. Faults: the
+  Crosby 50 pair 0.20 m out of level, a new footway under one sign (`pair_level.max_raise_m` 0.8 to 1.0 for 0.40.10;
+  **read `chk_sign_level.log` after every pavement change**); **a blue board on end still on Governor's island**
+  (T-102's session has it). Left on T-011: footways narrowed to 0.85 m, 1.6 km with no room. T-105: the task log.
 - **Merged for 0.40.11** (each behind its switch; what each lap must show is in its task log):
   **hedge skyline** (T-091 third part, `b732c25`): tops rise and fall as rounded bushes, triangles down 2-6 %, the six
   raised banks and the panel at 18,500 R fixed; subtle, the faces still read as faceted masses.
