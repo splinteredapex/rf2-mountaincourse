@@ -4,10 +4,10 @@ title: 'Mountain views round 3: sea, far coast and open moor colour'
 lane: far
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: moor-colour
+owner: far-land (Opus agent)
+branch: far-land
 needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
 validated_by: Chris's word on Creg-ny-Baa and Windy Corner
 updated: 2026-12-19
@@ -41,3 +41,4 @@ open moor right of the road at Kate's is still orange and the hill at Windy Corn
 - 2026-12-19: ready. 0.40.4 lap render at 41,000 - the Gooseneck's inside in the moor's straw colour, no step against the fields. Chris's eye next
 - 2026-12-19: ready. review-v0.40.4 (finding 7, plan 7 and 12) - the sea shows where the film shows land - from Kate's (53,720-53,780) a broad sea band crosses the horizon where the 2023 onboard at 1,108 s shows hazy hills; from 54,900 and the Creg the sea band is far wider than the film's thin line. The band's height is geometry - the far land there is too low or missing (Chris's point 30). Raise or extend the far land; renders 53,780, 54,900, 55,390 beside 2023 1,108.4, 1,133.4, 1,143.4 s. Also gorse clumps below the moor line as cheap far shapes, Kate's ridge wall pale grey
 - 2026-12-19: ready. 0.40.5 render at 59,825 - a blue band of sea shows beyond Governor's roundabout where the films show trees and houses
+- 2026-12-19: claimed by far-land (Opus agent)
