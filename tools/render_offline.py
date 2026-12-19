@@ -412,7 +412,8 @@ def stitch_depth(parts, out):
     """--triple --depth-grid: the three screens' depth grids side by side, as stitch() does the pictures."""
     gs = [json.load(open(p_)) for p_ in parts]
     json.dump({"k": gs[0]["k"], "dist": [sum((g["dist"][r] for g in gs), []) for r in range(len(gs[0]["dist"]))],
-               "kind": [sum((g["kind"][r] for g in gs), []) for r in range(len(gs[0]["kind"]))]}, open(out, "w"))
+               "kind": [sum((g["kind"][r] for g in gs), []) for r in range(len(gs[0]["kind"]))],
+               "mat": [sum((g.get("mat", g["kind"])[r] for g in gs), []) for r in range(len(gs[0]["kind"]))]}, open(out, "w"))
     for p_ in parts:
         Path(p_).unlink()
 

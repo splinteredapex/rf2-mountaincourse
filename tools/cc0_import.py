@@ -136,7 +136,8 @@ records the same facts. Regenerate this file with `python -I tools/cc0_import.py
 ## Scanned PBR sets (grain, relief, roughness, AO)
 
 Resized, non-square scans cropped, normals renormalised, roughness / AO / height packed in `rah.jpg`. The build
-recolours each scan to the material's own film-calibrated colour (`config/materials.yaml` `cc0`): brightness only.
+recolours each scan to the material's own film-calibrated colour (`config/materials.yaml` `cc0`): brightness only,
+or with part of the scan's own colour kept around that mean where a detail sets `chroma` (the T-113 photo-texture items).
 
 | Folder | Set | Library | Authors | URL | Licence | Fetched | Real size -> tile, stored |
 | --- | --- | --- | --- | --- | --- | --- | --- |

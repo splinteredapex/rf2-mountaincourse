@@ -384,20 +384,99 @@ def depth_grid(path):
     fr = [cam.matrix_world.to_3x3() @ v for v in cam.data.view_frame(scene=sc)]
     bl, br, tl = fr[2], fr[1], fr[3]
     o = cam.matrix_world.translation
-    dist, kind = [], []
+    dist, kind, mats = [], [], []
     for y in range(k // 2, h, k):
-        rd, rk = [], []
+        rd, rk, rm = [], [], []
         for x in range(k // 2, w, k):
             u, v = (x + 0.5) / w, 1.0 - (y + 0.5) / h
             ray = (bl + u * (br - bl) + v * (tl - bl)).normalized()
-            hit, loc, _, _, ob, _ = sc.ray_cast(dg, o, ray, distance=cam.data.clip_end)
+            hit, loc, ob, mname = _cast_mat(dg, o, ray, cam.data.clip_end)
             rd.append(round((loc - o).length, 1) if hit else -1)
             rk.append(ob.name.split("_")[0].split(".")[0] if hit else "")
+            rm.append(mname if hit else "")
         dist.append(rd)
         kind.append(rk)
+        mats.append(rm)
     out_path = os.path.splitext(path)[0] + ".depth.json"
     with open(out_path, "w") as f:
-        json.dump({"k": k, "dist": dist, "kind": kind}, f)
+        json.dump({"k": k, "dist": dist, "kind": kind, "mat": mats}, f)
+
+
+_alpha_cache = {}
+
+
+def _alpha_at(mname, uv):
+    """The cut-out map's alpha test at uv for material mname: True = drawn (T-113 material pass). Non-cut-outs: True."""
+    e = spec["materials"].get(mname) or {}
+    if e.get("kind") != "cutout":
+        return True
+    name = (e.get("slots") or {}).get("sBase")
+    if name not in _alpha_cache:
+        img = image(name)
+        a = None
+        if img is not None and img.size[0] > 0:
+            import numpy as np
+            w_, h_ = img.size
+            px = np.empty(w_ * h_ * 4, np.float32)
+            img.pixels.foreach_get(px)
+            a = px.reshape(h_, w_, 4)[..., 3]
+        _alpha_cache[name] = a
+    a = _alpha_cache[name]
+    if a is None:
+        return True
+    sc_ = (e.get("uv") or {}).get("UV_A", [1.0, 1.0])
+    h_, w_ = a.shape
+    xx = int((uv[0] * sc_[0]) % 1.0 * w_) % w_
+    yy = int((uv[1] * sc_[1]) % 1.0 * h_) % h_          # Blender's image rows run bottom to top, as UV v
+    return a[yy, xx] >= (float(e.get("alpha_ref", 191)) - 0.5) / 255.0
+
+
+def _cast_mat(dg, o, ray, far):
+    """Cast a ray; return (hit, location, object, material name), passing through the transparent texels of cut-outs
+    as the game's alpha test does (T-113: screen share by material)."""
+    from mathutils import geometry
+    start, left = o.copy(), far
+    for _ in range(24):
+        hit, loc, _n, idx, ob, _m = sc.ray_cast(dg, start, ray, distance=left)
+        if not hit:
+            return False, loc, None, ""
+        mname = ""
+        if not ob.original.visible_camera:      # shadow hulls cast and are not seen
+            step = (loc - start).length + 0.002
+            start, left = start + ray * step, left - step
+            if left <= 0:
+                return False, loc, None, ""
+            continue
+        try:
+            oe = ob.evaluated_get(dg)
+            me = oe.data
+            poly = me.polygons[idx]
+            if me.materials and poly.material_index < len(me.materials) and me.materials[poly.material_index]:
+                mname = me.materials[poly.material_index].name.split(".")[0]
+            e = spec["materials"].get(mname) or {}
+            if e.get("kind") == "cutout" and me.uv_layers.active:
+                mw = oe.matrix_world
+                vs = [mw @ me.vertices[me.loops[li].vertex_index].co for li in poly.loop_indices]
+                uvs = [me.uv_layers.active.data[li].uv for li in poly.loop_indices]
+                uv = None
+                for t in range(1, len(vs) - 1):
+                    b = geometry.barycentric_transform(loc, vs[0], vs[t], vs[t + 1],
+                                                       uvs[0].to_3d(), uvs[t].to_3d(), uvs[t + 1].to_3d())
+                    uv = b
+                    tri = geometry.intersect_point_tri(loc, vs[0], vs[t], vs[t + 1])
+                    if tri is not None:
+                        break
+                if uv is not None and not _alpha_at(mname, uv):
+                    step = (loc - start).length + 0.002
+                    start = start + ray * step
+                    left -= step
+                    if left <= 0:
+                        return False, loc, None, ""
+                    continue
+        except Exception:
+            pass
+        return True, loc, ob, mname
+    return True, loc, ob, mname
 
 
 screens = spec.get("screens")

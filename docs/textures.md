@@ -560,6 +560,10 @@ build folder and leaves the other materials unmade (T-031 hazard).
   LeafSet016, 024, 001, 022 and 013 the same way.
 - Photo grain added in v16r: Poly Haven rock_wall_05 (stone walls), castle_wall_slates (building stone),
   grass_ground (sod banks), sparse_grass (moor), mud_forest (woodland floor), roof_slates_03 (slate roofs). CC0.
+- T-113 (19 Dec 2026, `docs/photo-textures.md`): Poly Haven concrete_floor_02 (kerbstones, kerb paint),
+  asphalt_04 (footways), forest_leaves_02 (woodland floor), committed under `assets/cc0/`. Details may now keep part
+  of the scan's own colour (`chroma`) and part of its occlusion (`ao_keep`); switches `texture_budget.items.photo_*`.
+  The road surface and road paint use none of them.
 - IBL material structure (slots, switches, map packing) learnt by reading Loch Drummond's JSON files;
   nothing copied (`docs/pbr-materials.md`).
 - Far land (v16s, `pipeline/farland.py`, `docs/far-view.md`): per-parcel and 20 m colour statistics from the same two
