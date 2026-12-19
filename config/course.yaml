@@ -3048,6 +3048,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # docs/junctions/cronk-ny-mona.md. false = the 0.39.1 junction: the map's ribbon, 21 m rule bellmouth, rule wall
   # returns, the 2023 rows' hedge bank across the mouth and the two-storey pebble-dash houses.
   cronk_ny_mona_layout: true
+  # bungalow_layout_t110 (T-110, 19 Dec; Chris's priority 1, real junctions): the Bungalow drawn from its plan
+  # (data/junction_layouts.yaml "The Bungalow": the station forecourt with its yellow box, edge line and the rails laid
+  # in it, Sulby Glen Road merging round the kerbed grass island with its hatched triangle and give-way, the lane round
+  # the island, the tarmac strip beyond the left edge line). docs/junctions/bungalow.md. The course itself is not touched.
+  # false = the Bungalow of 0.40.13: grass from the right edge line, the map's 49,575 R service mouth and Sulby ribbon.
+  bungalow_layout_t110: true
   # Mapped junctions the films read otherwise (15 Dec, review-v0.29.0 finding 4). drop: the films show no opening (the
   # film's edge runs on, no side road built); mouth_from_m / mouth_to_m: the mouth only there (the film's wall runs on
   # into the map's bellmouth). at_m: the junction's station in build/lap/junctions.csv (within near_tol_m, 8).

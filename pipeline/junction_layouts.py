@@ -48,6 +48,11 @@ Islands (T-033, 18 Dec 2026: Quarterbridge, Braddan; for Signpost, the Nook and 
 `fences` (T-066): a timber post-and-rail fence along one side of an arm, out_m beyond its edge (footway included),
 from s0_m to s1_m along it, on the ground model (street_furniture.railings).
 
+T-110 (the Bungalow, 19 Dec 2026): `hatches` (white diagonal hatching, TSRGD 1040: an outline and stripes at angle_deg
+to the course), `boxes` (the yellow box junction, TSRGD 1043: a border and criss-cross lines), `edge_skirt_m` (with
+`kerbs: none`, a vertical face that far down from the pad's outer edge, so a raised pad shows no gap at the grass) and
+`tram_rails` (the map's rails where they cross the pad: grooves, a field joint and the rail heads, on the pad only).
+
 The course itself (its line, heights, camber, paint) is not touched: the pad stops at the course's edge.
 """
 from __future__ import annotations
@@ -655,7 +660,11 @@ class Junction:
             st.update({"fences_m": 0.0, "island_shrubs": 0, "island_painted_kerb_m": 0.0})   # T-066
         self._pad(sc, lay, P, st)
         self._kerbs(sc, lay, P, st)
+        self._skirt(sc, lay, P, st)
         self._paint(lay, P, paint_kind, st)
+        self._hatches(lay, P, paint_kind, st)
+        self._boxes(lay, P, paint_kind, st)
+        self._tram_rails(sc, lay, P, paint_kind, st)
         self._signals(sc, lay, P, st)
         self._bollards(lay, P, st)
         self._islands_draw(lay, P, paint_kind, st)
@@ -1100,6 +1109,147 @@ class Junction:
                 if fw[k] > 0.2:
                     st["footway_m"] += float(np.linalg.norm(d[k + 1] - d[k]))
         st["kerb_m"], st["footway_m"] = round(st["kerb_m"]), round(st["footway_m"])
+
+    # ------------------------------------------------------------------ T-110 (the Bungalow, 19 Dec 2026)
+    def _skirt(self, sc, lay, P, st):
+        """`edge_skirt_m` with `kerbs: none`: a face of the pad's own tarmac from its outline straight down this far,
+        where the outline is not the course's edge, so a flush pad with no kerb shows no gap over the ground held
+        level.sink_m under it (the forecourt meets the grass the way the films show it, with no kerb)."""
+        dz = float(self.spec.get("edge_skirt_m", 0.0))
+        if dz <= 0 or str(self.spec.get("kerbs", "")) != "none":
+            return
+        lines = self.pad.boundary.difference(self.course_poly.buffer(0.4))
+        cut = [i_["poly"].buffer(0.3) for i_ in self.islands if i_["kind"] == "kerbed" and i_["stands"]]
+        if cut:
+            lines = lines.difference(unary_union(cut))
+        st["skirt_m"] = 0.0
+        for ln_ in (lines.geoms if hasattr(lines, "geoms") else [lines]):
+            if ln_.geom_type != "LineString" or ln_.length < 0.5:
+                continue
+            d = np.asarray(shapely.segmentize(ln_, 2.0).coords)[:, :2]
+            z = self.z(d[:, 0], d[:, 1])
+            for k in range(len(d) - 1):
+                t = d[k + 1] - d[k]
+                nrm = np.array([t[1], -t[0]]) / max(float(np.linalg.norm(t)), 1e-9)
+                mid = (d[k] + d[k + 1]) / 2
+                if shapely.contains_xy(self.pad, *(mid + nrm * 0.2)):
+                    nrm = -nrm                                   # outward, away from the pad
+                cx, cy = d[k]
+                lay.mesh("SideRoads", sc.junction_material(99.0), cx, cy).face(
+                    [P(*d[k], z[k]), P(*d[k + 1], z[k + 1]), P(*d[k + 1], z[k + 1] - dz), P(*d[k], z[k] - dz)],
+                    np.array([*nrm, 0.0]))
+                st["skirt_m"] += float(np.linalg.norm(t))
+        st["skirt_m"] = round(st["skirt_m"])
+
+    def _stripes(self, poly, angle, gap, width):
+        """Parallel stripes `width` wide every `gap` metres across `poly`, at `angle` (radians, world)."""
+        u = np.array([math.cos(angle), math.sin(angle)])
+        v = np.array([-u[1], u[0]])
+        c = np.asarray(poly.centroid.coords[0])
+        r = math.hypot(poly.bounds[2] - poly.bounds[0], poly.bounds[3] - poly.bounds[1])
+        out = []
+        for k in np.arange(-r, r + 1e-9, gap):
+            ln_ = LineString([c + v * k - u * r, c + v * k + u * r]).buffer(width / 2, cap_style="flat")
+            g = ln_.intersection(poly)
+            if not g.is_empty and g.area > 0.005:
+                out.append(g)
+        return out
+
+    def _course_angle(self, p):
+        """World angle of the course's direction of travel nearest point p."""
+        i, _ = self.course.locate(p[:1], p[1:])
+        return math.atan2(-float(self.course.le[i[0]]), float(self.course.ln[i[0]]))
+
+    def _hatches(self, lay, P, kind, st):
+        """`hatches` (TSRGD diagram 1040, white diagonal hatching): the polygon's outline (outline_m wide) and stripes
+        every stripe_m metres at angle_deg to the course's direction of travel, line_m wide; on the pad only."""
+        keep = self.pad.buffer(-0.05)
+        for h in self.spec.get("hatches") or []:
+            poly = Polygon(to_grid(h["polygon"])).buffer(0)
+            lw, ow = float(h.get("line_m", 0.15)), float(h.get("outline_m", 0.15))
+            ang = self._course_angle(np.asarray(poly.centroid.coords[0])) + math.radians(float(h.get("angle_deg", 45.0)))
+            parts = [poly.difference(poly.buffer(-ow))] if ow > 0 else []
+            parts += self._stripes(poly.buffer(-ow), ang, float(h.get("stripe_m", 2.0)), lw)
+            for g in parts:
+                g = g.intersection(keep)
+                if g.is_empty or g.area < 0.005:
+                    continue
+                self._flat(lay, kind, h.get("material", "line_white"), g, P, PAINT_LIFT)
+                st["paint_pieces"] += 1
+                st["hatch_pieces"] = st.get("hatch_pieces", 0) + 1
+
+    def _boxes(self, lay, P, kind, st):
+        """`boxes` (TSRGD diagram 1043, the yellow box): the outline border_m wide and criss-cross lines line_m wide
+        every cross_m metres both ways at 45 degrees to the box's first side; on the pad only."""
+        keep = self.pad.buffer(-0.05)
+        for b in self.spec.get("boxes") or []:
+            pts = to_grid(b["polygon"])
+            poly = Polygon(pts).buffer(0)
+            bw, lw, gap = float(b.get("border_m", 0.15)), float(b.get("line_m", 0.1)), float(b.get("cross_m", 2.0))
+            a0 = math.atan2(*(pts[1] - pts[0])[::-1])
+            inner = poly.buffer(-bw)
+            parts = [poly.difference(inner)]
+            for da in (math.pi / 4, -math.pi / 4):
+                parts += self._stripes(inner, a0 + da, gap, lw)
+            for g in parts:
+                g = g.intersection(keep)
+                if g.is_empty or g.area < 0.005:
+                    continue
+                self._flat(lay, kind, b.get("material", "line_yellow"), g, P, PAINT_LIFT + 0.002)
+                st["paint_pieces"] += 1
+                st["box_pieces"] = st.get("box_pieces", 0) + 1
+
+    def _tram_rails(self, sc, lay, P, kind, st):
+        """`tram_rails`: the map's rails (data/raw/iom_segments.parquet, the classes given) where they cross the pad,
+        laid in it as on the course's crossing (T-104): each rail a grey head rail_m wide just over the pad (look
+        tram_rail) between a dark groove on the gauge side and a dark sealed joint on the field side (line_black). The
+        ground under the pad, where landmarks._tramway lays its ballast and rails, lies level.sink_m below it."""
+        tr = self.spec.get("tram_rails") or {}
+        if not tr or not tr.get("enabled", True):
+            return
+        from scenery import load
+        root = Path(getattr(sc, "work", None) or getattr(sc, "root", Path(__file__).resolve().parents[1]))
+        keep = self.pad.buffer(-0.05)
+        classes = tuple(tr.get("classes", ["light_rail"]))
+        segs = load(root / "data/raw/iom_segments.parquet", self.pad.buffer(2.0),
+                    lambda r: r["subtype"] == "rail" and r["class"] in classes)
+        gauge, rh = float(tr.get("gauge_m", 1.067)), float(tr.get("rail_m", 0.07)) / 2
+        gw, fw = float(tr.get("groove_m", 0.04)), float(tr.get("field_joint_m", 0.03))
+        st["tram_rail_m"] = 0.0
+        for _, g in segs:
+            for part in getattr(g, "geoms", [g]):
+                if part.geom_type != "LineString" or not part.intersects(self.pad):
+                    continue
+                for s_ in (-1.0, 1.0):
+                    o = s_ * gauge / 2
+                    rail = part.offset_curve(o).buffer(rh, cap_style="flat").intersection(keep)
+                    in_ = part.offset_curve(o - s_ * (rh + gw / 2)).buffer(gw / 2, cap_style="flat").intersection(keep)
+                    out_ = part.offset_curve(o + s_ * (rh + fw / 2)).buffer(fw / 2, cap_style="flat").intersection(keep)
+                    for gg, mat, lift in ((in_, "line_black", PAINT_LIFT), (out_, "line_black", PAINT_LIFT)):
+                        if not gg.is_empty and gg.area > 1e-4:
+                            self._flat(lay, kind, mat, gg, P, lift)
+                            st["paint_pieces"] += 1
+                    if not rail.is_empty and rail.area > 1e-4:
+                        self._flat_look(lay, "Rail", tr.get("look", "tram_rail"), rail, P, PAINT_LIFT + 0.01)
+                        st["tram_rail_m"] += float(rail.area / (2 * rh))
+        st["tram_rail_m"] = round(st["tram_rail_m"], 1)
+
+    def _flat_look(self, lay, kind, look, poly, P, lift):
+        """As _flat, in an atlas look (lay.look) rather than a material."""
+        for g in (poly.geoms if hasattr(poly, "geoms") else [poly]):
+            if g.geom_type != "Polygon" or g.area < 1e-4:
+                continue
+            for t in shapely.constrained_delaunay_triangles(g).geoms:
+                q = np.asarray(t.exterior.coords)[:3, :2]
+                u_, v_ = q[1] - q[0], q[2] - q[0]
+                cr = u_[0] * v_[1] - u_[1] * v_[0]
+                if abs(cr) < 1e-7:
+                    continue
+                if cr < 0:
+                    q = q[[0, 2, 1]]
+                z = self.z(q[:, 0], q[:, 1]) + lift
+                lay.look(kind, look, *q.mean(axis=0), [P(*q[k], z[k]) for k in range(3)], np.array([0, 0, 1.0]),
+                         corners=False)
 
     def _quad_strip(self, lay, P, kind, pts, lo, hi, nl, st):
         """Paint between offsets lo and hi (left of the arm) along the points pts (consecutive pairs)."""
