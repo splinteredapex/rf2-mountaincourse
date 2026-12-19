@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 22:34 (**0.40.15 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 22:44 (**0.40.16 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -14,28 +14,25 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Film anchors** (T-108): 55 in; `tools/film_rekey.py` pins **data rows by line: append, never insert** (also `race_day`).
 - **0.40.12 and 0.40.13** (`docs/changes/`): hedge faces and bush shapes (T-091), far land and far houses (T-064; the
   far ground **needs the export**), anchors slice 2, the Bungalow's paint. **Look for lime first at 9,590 R (sunlit hedge).**
-- **0.40.14 built, read and backed up** (`docs/changes/CHANGES_v0.40.14.md`; 20:09-21:20): **dressing slice 3**
-  (T-105: wall ends cut back at four mouths, **Milntown's mouth open**; Governor's rubble pillar, block and stub; five
-  mouth closures; five empty stands) and **the Bungalow as a junction** (T-110: forecourt, kerbed island, hatched
-  triangle, Sulby Glen Road). Worst view 1,033,973 / 734; RaceSurface identical to 0.40.13; film check 97.23 %; alpha
-  unchanged. **Faults (all cured in what is merged for 0.40.16): the left strip doubled the fence at 49,690-49,718 L;
-  Milntown's yellow barriers; holes in Governor's air fence.** Blocks and tramway fence cross the forecourt here only.
-- **0.40.15 is building** (started 21:22 from `staging-0.40`; logs `out/logs/build_v0.40.15/`; renders
-  `work/review_builds/v0.40.15/`): Sulby crossroads and the Bungalow's objects (T-103), verges part 1 (T-012),
-  Governor's part 4 (T-071), film anchors slice 3 (T-108). Must show: the spire from 30,860; open crossing and signals
-  at the Bungalow; `feet_on_pad` no worse; `verge_foot.py check build/lap` passing; alpha at 13,850, 15,300, 59,700
-  (about +0.19), 59,850; the block's print and give-way at 59,859; no lone pair at 30,473-30,477 R; film check within
-  0.1 of 97.24. Then back up, records, delete `build_lap_v0.40.10`, version 0.40.16. **Export candidate: 0.40.13 now
-  (clean); 0.40.15 if it reads clean (0.40.14 has the Bungalow's forecourt faults).**
-- **Merged for 0.40.16** (1,003 tests at `ce5d6b7`): **verges, part 2** (T-012; `docs/verges.md`: long-grass cards
-  on a hedge's lower face at the kerb, long-grass verges as a band; alpha +0.28 at 18,500, +0.12 at 33,300).
-  **Road lane** (T-061): the Bungalow's left strip narrowing to nothing by 49,716 with its bank and one fence
-  (`bungalow_left_strip_t061`), Parliament Square's stop line at 38,140 (`parliament_stop_line_t061`; reason in the
-  findings); "AHEAD ONLY" not drawn (one film; needs a photo). **Dressing slice 4** (T-105; `docs/race-dressing.md`):
-  Governor's block at the pillar, the island's air fence gone (it was the holed one: shrubs stood inside it), sentry
-  box, banded bales lap-wide (+256 triangles a bale: **read the worst view and bale-heavy corners**), the Bungalow's
-  blocks 49,604-49,639 clear of the rails, St Ninian's cushion, Milntown's yellow barriers, shrubs kept out of
-  barriers. Lap must show: fence doubles left 178 m, 36,890 R and 49,690-49,700 L agreeing, render 59,854.
+- **0.40.14** (`docs/changes/CHANGES_v0.40.14.md`): dressing slice 3 (Milntown's mouth open) and the Bungalow as a
+  junction (T-110). Its faults (double fence at 49,690-49,718 L, Milntown's barriers) are cured in 0.40.16's content.
+- **0.40.15 built, read and backed up** (`docs/changes/CHANGES_v0.40.15.md`; 21:22-22:40): Sulby crossroads and the
+  Bungalow's objects (T-103), verges part 1 (T-012), Governor's part 4 (T-071), film anchors slice 3 (T-108). Worst
+  view 1,034,353 / 734; film check 97.22 % (four Bungalow station-sides: the check wants the blocks at the edge, the
+  frames have them across the apron); piers 273, none lone; **leaf overdraw +0.2 screens at 13,500, 13,850 and 59,700
+  (17.55, the lap's highest): `scenery.verge_foot` and the Nook's `fern_banks` are the first switches if fps is short.**
+  Renders: the spire from 30,860, the Bungalow's clear crossing and signals, Glen Helen's fern bank. **Fault: the holed
+  air fence at 59,860-59,875 L is still there** (hedge through it; slice 4 removed a different fence).
+- **0.40.16 is building** (started 22:44 from `staging-0.40`; logs `out/logs/build_v0.40.16/`; renders
+  `work/review_builds/v0.40.16/`; 1,003 tests at `ce5d6b7`): **verges part 2** (T-012: long-grass skirt at a hedge at
+  the kerb, verges as a band; alpha +0.28 at 18,500, +0.12 at 33,300); **road lane** (T-061: the Bungalow's left strip
+  narrowing to nothing by 49,716 with bank and one fence; Parliament Square's stop line at 38,140); **dressing slice
+  4** (T-105: Governor's block at the pillar, island air fence gone, sentry box, banded bales lap-wide at +256
+  triangles a bale, the Bungalow's blocks 49,604-49,639, St Ninian's cushion, Milntown's yellow barriers, shrubs out
+  of barriers). Must show: fence doubles left 178 m; 36,890 R and 49,690-49,700 L agreeing; the worst view and
+  bale-heavy corners; render 59,854 (the holed fence), 38,135, 49,680, 400, 36,880. Then back up, records, delete
+  `build_lap_v0.40.11`, version 0.40.17. **Export candidate: 0.40.15 (reads clean but for the holed fence); 0.40.16
+  if it reads clean.** An export takes about 2 h 15 min: for a test on the evening of 20 Dec, start by late afternoon.
 - **Chris, 19 Dec, 22:35, going to bed: "Work autonomously through the night; I think the photographic textures work is
   going to be critical to improve the quality of our product."** He drove Pearson's course in the normal game to
   compare (never unpacked; `docs/decisions.md`): its textures read better (photographic), our 3D elements better.
@@ -95,5 +92,5 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 ## Housekeeping
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
-closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.10` to `v0.40.14`. Worktrees: `staging-0.40`,
+closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.11` to `v0.40.15`. Worktrees: `staging-0.40`,
 `staging-0.39`, `trees-r4`; at work `hedge-face-2`, `conker-fields`, `photo-textures`. Merged, to remove when `work/` is quiet: 26.

@@ -4,7 +4,7 @@ title: Sulby crossroads - St Stephen's church with its spire, the corner shop, t
 lane: objects
 sections: [3A]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: sulby-church
@@ -37,3 +37,4 @@ against the films.
 - 2026-12-19: claimed by sulby-church (Opus agent)
 - 2026-12-19: released: Merged 19 Dec 20:19 (e65817c, 972 tests) - the church is Sulby Methodist (the review's St Stephen's is the white chapel at 31,166) - blocks model with tower, 8-sided slate spire to about 17.5 m, lancets, traceried gable, porch (about 1,100 triangles; trees cleared 30,938-30,985 R so it shows); corner house as April 2025 (the pink-awning shop of 2022-23 not drawn); the two lone piers were a mapped wall and a rule return, both removed, low white wall drawn. Also the Bungalow - three signals (49,622 L, 49,655 L, 49,660 R), tramway fence, ballast and rails off the forecourt, railway board to 16 m, blocks and bales set back across the station front, race runs stand on a pad's own height lap-wide (race_runs_on_pads_t103). Switches in config/course.yaml scenery, false = 0.40.13. Lap 0.40.15 must show - spire above the trees from 30,860, no stubs at the corner, open crossing at the Bungalow, feet_on_pad lap-wide no worse. Left - notice board, corner piers and gate, hedge ends 3 m short of the white wall, spire a little stubby
 - 2026-12-19: merged. Waits for lap 0.40.15
+- 2026-12-19: checked. Lap 0.40.15 - the spire shows above the trees from 30,860, the church reads with tower, lancets and porch, the stubs are gone; the Bungalow's crossing and forecourt clear, three signals, blocks behind the apron; Braddan's bales on their pad (race_runs_on_pads). Film check loses 49,590-49,620 R where its rows expect the blocks at the road's edge (T-069). Not driven. Card waiting - the corner shop with the pink awning or the 2025 house

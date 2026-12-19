@@ -3413,3 +3413,19 @@ Branch `race-dressing-4`. Full record: `docs/race-dressing.md` "Slice 4". No lap
 - With every slice 4 switch off, five section builds are byte-identical to the base (scenery, track, rf2 files).
 - Nothing new on the course's tarmac. The Governor's closure now stands on the A18's tarmac at its own height
   (feet median -0.13 m before, -0.02 m now); Milntown's new closure stands on Glen Auldyn Road's mouth (+-0.02 m).
+
+## 19 Dec, 22:44: build 0.40.15 (patch on 0.40.14), lap build and checks only, no game run
+
+Sulby crossroads and the Bungalow's objects (T-103), verges part 1 (T-012), Governor's part 4 (T-071), film anchors
+slice 3 (T-108). Not exported. Full record: `docs/changes/CHANGES_v0.40.15.md`.
+- **Road surface, line and paint: unchanged** (no road change was merged into this build).
+- Sulby Methodist's spire shows above the trees from 30,860 (SEEN, render); the Bungalow's crossing and forecourt are
+  clear with three signals and the blocks behind the apron (SEEN, renders 49,606 and 49,639).
+- The film check loses 49,590-49,620 R: its rows expect the blue blocks at the road's edge; the frames and the build
+  have them across the apron. A reading of the check (T-069), not a fault.
+- Piers 276 to 273, none lone. The pier that went at 30,744 R is not yet checked against the films (T-108).
+- Leaf overdraw +0.18 to +0.22 screens at 13,500, 13,850 and 59,700 m from the verge cards; 59,700 m is 17.55, the
+  lap's highest. First switches if the fps run is short there: `scenery.verge_foot`, the Nook's `fern_banks` entry.
+- **The holed air fence at Governor's is still there** (about 59,860-59,875 L): hedge through its face. The fence
+  slice 4 removed is a different one (the island's, 59,796-59,824 L). Read again on 0.40.16.
+
