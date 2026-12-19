@@ -61,7 +61,7 @@ course decides left and right). ODbL: data (c) OpenStreetMap contributors, credi
 ## Log
 
 - 2026-12-19: opened by the coordinator from Chris's question and the audit of that morning
-- 2026-12-19 11:50: third witness (360-degree lap, data/ground_strip_lap360_2025.csv) - on seven of the eight right-side
+- 2026-12-19 11:45: third witness (360-degree lap, data/ground_strip_lap360_2025.csv) - on seven of the eight right-side
   runs the map's footway is right (17,200-18,750, 4,470-5,750, 13,090-14,150, 14,570-15,360, 16,400-17,150; about two
   thirds of 19,190-20,330 and 2,980-3,770); at 21,210-21,840 the one-film row is right (no footway). The film agrees
   with the map's sidewalk tags on 94 % (L) and 86 % (R), and sees a footway where our survey says none on 7.8 km (L)
