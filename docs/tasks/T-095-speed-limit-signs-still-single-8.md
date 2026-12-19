@@ -4,10 +4,10 @@ title: Speed-limit signs still single (8), the 27,187 L and 27,237 R pair first
 lane: objects
 sections: [all]
 priority: 3
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: sign-singles (Opus agent)
+branch: sign-singles
 needs_chris:
 validated_by: measurement
 updated: 2026-12-19
@@ -33,3 +33,4 @@ sign stands there.
 ## Log
 
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 11)
+- 2026-12-19: claimed by sign-singles (Opus agent)
