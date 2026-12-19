@@ -31,7 +31,7 @@ wet 0.55). Set `markings.collide: false` for paint that is only seen.
 | Quarterbridge junction (1,925-2,016 m) | Chris's Google aerial (13 Dec 2026) and the 2023 film 53-59 s; see below | Give-way lines and triangles as at side roads |
 | Deflection arrows | Films: three on the Mountain, one at Bishopscourt. **Rule**: two before each double white line of 150 m or more, both ways | 6 m |
 | Speed roundels | **Rule**: where the mapped speed limit changes. None was seen in the films (too small at one frame a second) | 4.3 m by 1.6 m |
-| Black and white kerbs, white kerbs | Films, nine places; and (T-101) where the survey logged white dashes inside yellow lines | 1 m blocks |
+| Black and white kerbs, white kerbs | Films, nine places; and (T-101) where the survey logged white dashes inside yellow lines | 1 m blocks. **T-109 (19 Dec, switch `scenery.raised_kerbs_t109`)**: where `data/kerb_form_survey.csv` reads the kerb raised, none or dropped there is no band on the tarmac; the blocks are painted on the raised kerb (`pipeline/kerbstones.py`, `docs/kerb-form.md` "As built"). Flush and unread runs, and film-log runs the kerb survey did not cover, keep the band |
 | Green cycle lane | Film: Ramsey approach | 1.5 m |
 | Yellow box | Film: the Bungalow tram crossing | 10 m |
 | Zebra crossings | Map, only where the paint survey has no crossing within 30 m | 0.5 m bars |
@@ -79,7 +79,8 @@ audit); how they were drawn was not. Four switches in `markings`, each `false` =
 - `yellow_side_dashes_are_kerb`: the white dashes logged inside the yellows are the kerb's black-and-white paint (SEEN in
   the frames of each run, list in `docs/yellow-lines.md`); drawn as kerb blocks, not as a broken edge line on the tarmac.
   `plain_kerb_m` and `keep_dashes_m` list the runs whose frames show a plain kerb or a real edge line.
-- `yellow_tight`: near line 0.12 m inside the edge (0.20 m beside kerb paint), was 0.25 m (`yellow_inset_m`).
+- `yellow_tight`: near line 0.12 m inside the edge (0.20 m beside kerb paint), was 0.25 m (`yellow_inset_m`). With T-109 on,
+  the kerb paint is on the raised kerb, so the yellows beside it sit at 0.12 m too.
 - `yellow_junction_returns`: carried round the kerb about 10 m into every public side road a yellow line reaches, on the
   built mouth and side road (or a junction layout's pad) only; `road_paint_items.csv` lists each corner
   (`yellow_return_*`, and `yellow_return_not_drawn_*` where no tarmac would carry it).

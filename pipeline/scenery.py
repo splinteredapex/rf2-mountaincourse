@@ -1592,6 +1592,10 @@ class Scenery:
                 first = (beyond[:, ci] > 1e-4) & (beyond[:, ci] < 0.3)
                 ks = self.kerbstone[:, col] & first
                 raise_[ks, ci] = self.kerb_forms.height[ks, col]
+                # a surveyed pavement kerb in a bend tight enough to squeeze that column inside kerb_m (Signpost 58,885 R:
+                # 0.015 m) was a ramp from the edge to the 0.5 m column: its top now stands on that column too
+                kp = self.pav[:, col] & (self.kerb_forms.form[:, col] == kerbstones.RAISED) & first
+                raise_[kp, ci] = self.kerb_forms.height[kp, col]
                 kd = self.kerb_drop[:, col] & first
                 raise_[kd, ci] = float(self.kerbstone_cfg["dropped_m"])
             self.stats["kerbstone_rows"] = int(self.kerbstone.sum())

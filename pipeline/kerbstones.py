@@ -5,8 +5,10 @@ kerbs in real life, so we need to verify that." Step 1 (docs/kerb-form.md, data/
 kerb paint in three films: 92 % of it is on raised kerbstones painted on the face and the top. This module builds what
 the survey says, row by row of the corridor (stations: the build's own, as the paint survey's, which markings.py reads):
 
-- form `raised_kerb` where the corridor has a pavement (scenery.pav): the pavement's own 0.12 m kerb carries the paint,
-  a thin skin over its face and the first 0.16 m of its top; markings.py draws no flat band on the tarmac in front.
+- form `raised_kerb` where the corridor has a pavement (scenery.pav): the pavement's own kerb carries the paint, a thin
+  skin over its face and the first 0.16 m of its top; markings.py draws no flat band on the tarmac in front. Chris,
+  19 Dec 2026: "Make the raised kerbs solid at real height": the pavement (scenery.kerb_raise) stands at the row's
+  height (0.08-0.17 m) instead of the rule's 0.12 m.
 - form `raised_kerb` with no pavement: a lone kerbstone. The corridor's first verge column (0.05 m beyond the edge) is
   raised by the row's height (scenery.kerb_raise), so the stone is solid and drivable exactly as the pavement's kerb is
   (the same ground and CollVerge mesh, kerb surface on its face); the verge falls back from its top to the 0.5 m column.

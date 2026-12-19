@@ -236,3 +236,29 @@ instead. K028 (white-parapet bridge), K033 and K020/K024 are low confidence on h
 7. **Ballaugh K052:** put the kerb 1-2 m back, on the line of the pavement.
 8. **Collision:** use the same solid kerb as the pavement kerb, rounded at the top, so that a car clipping 0.12-0.17 m
    does not launch (Chris's drive). The Gooseneck and the Governor's island are the tallest and the most often hit.
+
+## As built (T-109 step 2, 19 Dec 2026; switch `scenery.raised_kerbs_t109`)
+
+Chris, 19 Dec 2026: "Make the raised kerbs solid at real height". `pipeline/kerbstones.py` reads this survey row by row
+(the build's own stations, as the paint survey's). Section builds only so far; the lap's figures come from its
+`build_info.yaml` `raised_kerbs` block.
+
+| Survey form | What the build does |
+| --- | --- |
+| `raised_kerb`, pavement built | The pavement stands at the row's height (0.08-0.17 m; 0.12 m where the row gives none) and its own kerb carries the paint: a skin over the face and the first 0.16 m of the top. No band on the tarmac |
+| `raised_kerb`, no pavement | A lone kerbstone: the corridor's first verge column (0.05 m beyond the edge) raised by the row's height, the verge falling back to the 0.5 m column; painted skin with a battered face, a rounded edge, a top and a back. Solid: it is the drivable ground and CollVerge mesh, as the pavement kerb (kerb surface on the face) |
+| `dropped` | No stone, no paint; a pavement's kerb lowered to a 0.025 m crossover |
+| `none` | No kerb paint (the three T-101 give-way "dashes" included: their junction line is the give-way code's) |
+| `flush_paint`, `unread` | The flat band, as 0.40.7 |
+| Any row in a junction mouth, a layout's pad or the pit strip | No stone, no paint (the kerb drops) |
+
+- **Blocks** per row (`block_m`, white and dark lengths), phased from the row's start, cut between mesh rows where a
+  block ends mid-row. White in the road paint's `line_white` (its wear), black in the atlas black (`line_black` renders
+  dark grey on a lit face), plain gaps in `kerb`. `faded` rows painted as race week (the 2023 film's extent).
+- **Visual skin**: kind `Markings`, drawn to 350 m like the road paint; no collision of its own (the corridor is the
+  collision). Measured on seven sections: 6.7 triangles a metre of painted kerb.
+- **Not done (later slices):** paint wrapped round the mouths' corner radii (the paint stops cleanly at each mouth);
+  Ballaugh K052 1-2 m back (built at the edge); a second kerb line for the Ramsey K068 flush line; film-log kerb runs
+  the step-1 list did not include (`data/road_markings.csv`, e.g. 35,700 L, 54,200 L, 59,950-60,050 B white) keep the
+  flat band; the map-rule bellmouths that swallow surveyed raised runs (Tromode Road 939-963 R; 312 m of 4,086 m on the
+  seven sections).
