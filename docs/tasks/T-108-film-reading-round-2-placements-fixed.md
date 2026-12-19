@@ -4,10 +4,10 @@ title: Film reading round 2 - placements fixed, then villages, junctions and cor
 lane: platform
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: film-anchors-2
+owner: film-anchors-3 (Opus agent)
+branch: film-anchors-3
 needs_chris:
 validated_by: blind spot checks of the new rows against fresh frames, then the lap's film check
 updated: 2026-12-19
@@ -87,3 +87,4 @@ their own data files; the lanes' sessions fold them in.
 - 2026-12-19: claimed by film-anchors-2 (Opus agent)
 - 2026-12-19: released: film-anchors-2 8649522 merged (slice 2) - five twice-read anchors (2023 Glen Auldyn 747.95 = 36,890, Jubilee Oak, Ballaugh farm track; car P105; Harrison Hillberry Green), row ends read again at 15 mouths and in 6 clusters, tools/film_mouth_ends.py (121 rows listed, 49 read), ledger passes 2-4. Milntown mouth - the wall across it is the map bridge's right parapet (landmarks.py), handed to the objects session with the proven patch. Left - Bernahara P118 (third reading), 69 rows at service and track mouths unread, pier pair 28,706 R, fence double 58,290-58,320 L, Kirk Michael kerbs, tree_kinds.csv, Glencrutchery paint holds (Chris's decision), 38,842 R mouth 8 m late (edge), film_rekey prove not pass-aware. Weak - the Harrison anchor moves the Nook's rows about 17 m
 - 2026-12-19: ready. Lap 0.40.13 - slice 2 shown - film check 97.19 to 97.24 %, height misses 24 to 21, lone pair 28,706 R gone, the Nook unchanged to the eye. Faults for the next slice - garden wall lost at 30,460 R with its pier pair lone at 30,477 R; filling-station fence 4,250 L; hedge gone 4,290 R; check against the films the gate at 28,332 R and piers 28,317 R, 28,578 L, 29,520 L (all gone); the 2023 anchor at the Bungalow's rails (1,028.6 s = 49,644)
+- 2026-12-19: claimed by film-anchors-3 (Opus agent)
