@@ -125,6 +125,30 @@ Not judged from a low side view; the lap should be looked at from 59,825-59,850.
    against the landmark's.
 4. A render sheet with the camera turned to the film's heading (the renders here look along the line).
 
+## Third part (governors-paint, 19 Dec 2026): the A18 give-way, the nose, the ring pieces
+
+Chris's card answer "Draw both" (19 Dec). Films, times and sizes: `docs/windows-findings.md` (19 Dec, evening).
+
+- **The nose** (switch `markings.governors_nose`): flush, solid, worn white paint from the planted island's keep-left
+  bollard to the ring, 24 m long and 3.4 m wide at the ring, 35.2 m2. SEEN as paint, not a kerbed strip (the bike's
+  shadow lies across it, 2023 1,239.1 s); no hatching readable, so solid. Outline ESTIMATED.
+- **The A18's give-way** (switch `markings.governors_a18_give_way`): one broken line on the ring's edge across the A18's
+  two entry lanes, six 0.9 m dashes. SEEN (2022 car 3,246-3,247 s; 2023 1,240.5-1,241.2 s); sizes ESTIMATED.
+- **The ring's own markings:** none. The 2022 car film drives round it (3,247-3,251 s) and shows no paint on it.
+- **The A18's exit lane and kerbed splitter:** not there. The films and the map show the A18 as two-way, with its only
+  splitter the planted island (already drawn, T-066), whose tip carries the keep-left bollard. Nothing rebuilt.
+- **The map's ring pieces** (data `owns_ring_lines: true`): the two unnamed trunk ways that leave the course at map
+  59,849 and 59,858 L are the ring itself. They were laid as side-road ribbons 3-7 m below the ring's level pad (the
+  ground falls to the Dip), with a rule stone wall along one. They now count as the layout's (`Junction.owns_line`
+  tests the layout's keep area, ring included), so neither is laid. This was the cause of both check readings:
+  `feet_on_pad` measured the pillar (Furniture, +5.0 to +5.3 m) and the island's bales (+3.0 to +5.2 m) against the
+  buried ribbon, and `walls_on_pad` read the stone wall at 59,848-59,858 L against it. After: both rows gone, the yellow
+  barrier's maximum +7.54 to +0.16 m, `pad_on_road` unchanged; the remaining wall comes no closer than 13.39 m to the
+  ring's centre (pad 13.5 m). False = as 0.40.8.
+- **Weak spots:** the course's widened hairpin covers the real lane, the nose's west half and the A18's mouth, so the
+  A18 meets the ring about 8 m from where the films put it, and most of the give-way lies on the landmark's pad, not on
+  an A18 carriageway; from the course it is hard to see. The A18's view (2022 car) is the weakest match.
+
 ## What the lap must show
 
 The ring is found from the lap's own course arrays: the centre is within 30 m of the course and more than 50 rows from
@@ -137,3 +161,6 @@ either end, which the lap meets at about 59,854. The lap must show:
 - Glencrutchery Road from the ring to the mini roundabout as kerbed tarmac with a footway on its south-east side and a
   centre line; the course's edge line and the rule give-way line at the mini roundabout's mouth as in 0.40.4; no new
   `pad_on_road` or `walls_on_pad` row between 59,950 and 60,050.
+- (Third part) the white nose left of the course's line at 59,820-59,845, flush, ending square at the ring; the A18's
+  broken give-way on the ring's edge; no ribbon or rule wall under the ring at 59,845-59,860 L; `feet_on_pad` with no
+  Furniture or bale row at 59,851-59,855 and `walls_on_pad` with no stone wall row at 59,848-59,858 L.

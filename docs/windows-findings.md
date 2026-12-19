@@ -2754,3 +2754,37 @@ no longer sinks on slopes, the cause of 0.40.5's "raised" banks at 1,820, 2,920,
 and `foot_clear` (the hedge foot no longer buried in its bank: the grey-green panel at 18,500 R). Details, measurements
 and the two heights to fix in the data (Signpost 58,870 L, Ballacraine 12,235 R, 2022 car film times): `docs/hedges.md`
 "Round 4, third part". To see in the game: the tops of banked hedges at 15-60 m should rise and fall like separate bushes.
+
+## 19 Dec, evening: Governor's Bridge paint, the A18 give-way and the nose (T-071 third part; branch governors-paint, not built as a lap)
+
+**Reason for the road paint change:** Chris's card answer "Draw both" (19 Dec): draw the A18's give-way line at the ring
+and the white nose between the course's lane and the A18. Two new paint items, each behind its own switch in
+`config/track.yaml` markings; no other paint, no surface and no line changed. RaceSurface is identical vertex for vertex
+in a section build (59.3-60.3 km) with the switches on and off.
+
+- **Films read (SEEN, frames private in `work/governors_paint/`):** 2023 onboard 1,238.5-1,242.5 s at full resolution,
+  Harrison 2025 1,026-1,031 s, and the 2022 car film 3,232-3,251 s (the car leaves the course at the Nook and comes
+  down the A18 into the roundabout, the only film that looks along the A18).
+  - The nose is **flush white paint, not a kerbed island**: the bike's shadow lies across it (2023 1,239.1 s). It is a
+    solid, worn white wedge from the yellow keep-left bollard at the planted island's tip (1,238.8 s) to a square end
+    at the ring, about 25 m long. Two gullies lie along its A18 side (2022 car 3,245.5-3,247.0 s). **No hatch stripes
+    can be read** in any of the three films, so it is drawn solid. The "narrow kerbed strip" in earlier notes is this
+    paint.
+  - The A18's give-way is **one broken line along the ring's edge across both A18 entry lanes** (2022 car 3,246-3,247 s;
+    2023 1,240.5-1,241.2 s). The A18 has two entry lanes there; the near lane's arrow bends right (2022 car 3,246.5 s).
+  - **No markings on the ring's circulating carriageway** (2022 car 3,247-3,251 s). Nothing drawn there.
+  - **No separate A18 exit lane and no kerbed splitter** beyond the planted island already drawn (T-066): the films and
+    the map (OpenStreetMap: the A18 ways two-way; Old Bemahague Road a two-way service road) agree. The keep-left
+    bollard is the planted island's. So the A18 was not rebuilt.
+- **Drawn** (sizes ESTIMATED from the films, placed in polar form round the landmark ring's moved centre):
+  - `governors_a18_give_way`: 6 dashes 0.9 m by 0.2 m with 0.6 m gaps, on a 13.2 m radius from the nose's corner
+    (137 deg from the away bearing) to 104 deg, 7.8 m; 0.92 m2. Drawn on the course where it lies over the course and on
+    the landmark's level pad elsewhere.
+  - `governors_nose`: a solid white area 24 m long, 3.4 m wide at the ring (r 13.5, 137-151.5 deg) narrowing to the
+    island's tip (r 36.2 at 163.5 deg); 35.2 m2, worn at most 0.35 so the wear does not blacken it.
+  - Together: +294 vertices and +98 triangles in Markings_line_white; no new object (worst view at most +98).
+- **Check:** the 2023 survey row "59,845 C stop line, a broad single solid white line across the course at the hairpin"
+  is probably the nose's long edge read as a line across. It was not changed (survey data); the coordinator decides.
+- **To check in the game:** the nose from the course at 59,820-59,845 (left of the line, white, flush, ending square at
+  the ring); the give-way seen from the ring. Both switches false = the paint as driven in 0.39.1 (byte-identical
+  section build).

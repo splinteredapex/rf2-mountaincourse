@@ -129,6 +129,12 @@ as map ribbons already; the divided Governor's Road entry with its island and th
 splitter need the roundabout drawn as a layout of its own (ring and arms), which reaches into the landmark ring and the
 Nook layout: a task of its own.
 
+## Governor's Bridge paint (T-071 third part, 19 Dec)
+
+The white nose between the course's lane and the A18 (`markings.governors_nose`) and the A18's give-way line at the ring
+(`markings.governors_a18_give_way`) are drawn, each switchable (false = the paint as driven in 0.39.1); the map's ring
+pieces are no longer laid under the ring (`owns_ring_lines`). Details: `docs/junctions/governors-roundabout.md`.
+
 ## Open
 
 - The whitewashed wall end and pillar at the hairpin nose (film 1242.7 s) are faint in the render.

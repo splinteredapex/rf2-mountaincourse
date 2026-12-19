@@ -58,6 +58,9 @@ CENTRE = {"centre_lane_dashes": "lane", "centre_warning_dashes": "warning", "cen
           # T-081: the hatched strip that opens from the centre line to a splitter island at a junction and ends
           # square there (splitter), or starts square at the junction and closes again (splitter_rev)
           "splitter_centre": "splitter", "splitter_rev_centre": "splitter_rev"}
+# T-071 third part: markings config keys drawn by Paint.ring_paint (paint placed round a landmark roundabout), each its
+# own switch (`enabled`); config/track.yaml has them and what false restores
+RING_PAINT_KEYS = ("governors_a18_give_way", "governors_nose")
 SPLITTER_HALF_M = 0.65      # half the width of a splitter hatch at its square end, to the lines' centres (ESTIMATED:
                             # SEEN about 1.3 m between the lines, 2022 car film 3,187-3,189 s, 2023 onboard 1,210.3 s)
 
@@ -215,7 +218,7 @@ class Paint:
         pm = float(wc.get("patch_m", 1.5))
         r = 2.0 * self._hash01(math.floor(float(self.sc.st[k]) / pm), math.floor((o + 50.0) / pm)) - 1.0
         we = float(self.wear[k]) * (1.0 + float(wc.get("scatter", 0.35)) * r) * (1.0 + float(wc.get("wheel_wear", 0.5)) * track)
-        we = min(max(we, 0.0), 1.0)
+        we = min(max(we, 0.0), float(getattr(self, "_wear_cap", 1.0)))
         t = 1.0 - we * (1.0 - float(wc.get("dim", 0.65)))
         g = wc.get("grime_rgb", [1.0, 0.97, 0.92])
         self.stats["wear_cells"] = self.stats.get("wear_cells", 0) + 1
@@ -1420,6 +1423,9 @@ class Paint:
             self.text("line_white", "SLOW", f, self.half(f) / 2, 0.42, 1.6, +1)      # diagram 1024
             self.log.append(("SLOW", f, "config"))
         self.stats["speed_limit_known_km"] = km(np.isfinite(mph))
+        # ---- T-071 third part: paint placed round a landmark roundabout (Governor's Bridge), one switch each
+        for key in RING_PAINT_KEYS:
+            self.ring_paint(key)
         self.stats["items"] = len(self.log)
         tris = sum(m.tris for (name, _), m in self.lay.parts.items() if name.startswith(self.kind + "_"))
         self.stats["triangles"] = int(tris)
@@ -1444,6 +1450,157 @@ class Paint:
         h = self.half(i)
         for o in np.arange(-h + 0.3, h - 0.8, 1.0):
             self.band("line_white", i - 1.25 / self.step, i + 1.25 / self.step, float(o), float(o) + 0.5)
+
+    # ------------------------------------------------------------------ T-071: paint placed round a landmark roundabout
+    def _ring_frame(self, name):
+        """(x, y, away, zpad) of a landmark roundabout (config/landmarks.yaml, type roundabout) on this build: its
+        centre moved off the map point exactly as landmarks._roundabout moves it (landmarks.roundabout_centre), the
+        bearing `away` from the course to it, and zpad(e, n), the height of the landmark's flat junction pad (the
+        course's edge height on the island's side, eased to the local edge height within join_m of the course's
+        edge, as landmarks._roundabout builds it). None when the landmark is missing, off or not on this build."""
+        import yaml
+        import landmarks
+        cache = getattr(self, "_ring_cache", None)
+        if cache is None:
+            cache = self._ring_cache = {}
+        if name in cache:
+            return cache[name]
+        sc = self.sc
+        root = Path(__file__).resolve().parents[1]
+        items = yaml.safe_load((root / "config/landmarks.yaml").read_text(encoding="utf-8")) or {}
+        items = items.get("landmarks", items) if isinstance(items, dict) else items
+        it = next((x for x in items or [] if isinstance(x, dict) and x.get("name") == name
+                   and x.get("type") == "roundabout"), None)
+        cache[name] = None
+        if it is None or not it.get("enabled", True):
+            return None
+        x0, y0 = float(it["point"][0]), float(it["point"][1])
+        d2 = (np.asarray(sc.pe) - x0) ** 2 + (np.asarray(sc.pn) - y0) ** 2
+        k0 = int(np.argmin(d2))
+        if d2[k0] > 40.0 ** 2 or k0 < 20 or k0 > self.n - 20:
+            return None                                    # not on this build (or too near its ends)
+        x, y, away, k = landmarks.roundabout_centre(sc.pe, sc.pn, sc.le, sc.ln, sc.half, x0, y0,
+                                                    float(it.get("radius_m", 4.5)), float(it.get("clear_m", 0.3)))
+        ke = np.array([sc.pe[k] + math.cos(away) * sc.half[k], sc.pn[k] + math.sin(away) * sc.half[k]])
+        zc = float(self.surface(np.array([ke[0]]), np.array([ke[1]]))[0]) + float(it.get("pad_lift_m", 0.0))
+        join = float(it.get("join_m", 3.0))
+        near = np.flatnonzero(d2 < 60.0 ** 2)
+
+        def zpad(e, n_):
+            kk = near[int(np.argmin(np.hypot(sc.pe[near] - e, sc.pn[near] - n_)))]
+            g_ = float(np.hypot(sc.pe[kk] - e, sc.pn[kk] - n_) - sc.half[kk])
+            if g_ >= join:
+                return zc
+            u_ = np.array([e - sc.pe[kk], n_ - sc.pn[kk]])
+            u_ /= max(float(np.linalg.norm(u_)), 1e-9)
+            ep = np.array([sc.pe[kk], sc.pn[kk]]) + u_ * sc.half[kk]
+            ze = float(self.surface(np.array([ep[0]]), np.array([ep[1]]))[0])
+            w_ = float(np.clip(g_ / join, 0.0, 1.0))
+            return ze * (1 - w_) + zc * w_
+        cache[name] = (x, y, away, zpad)
+        return cache[name]
+
+    def _fo(self, k, p):
+        """(row, offset) of a grid point p lying between rows k and k + 1 (the inverse of pt() there)."""
+        sc = self.sc
+        c0, c1 = np.array([sc.pe[k], sc.pn[k]]), np.array([sc.pe[k + 1], sc.pn[k + 1]])
+        t0, t1 = np.array([sc.te[k], sc.tn[k]]), np.array([sc.te[k + 1], sc.tn[k + 1]])
+        d0, d1 = float((p - c0) @ t0), float((p - c1) @ t1)
+        t = float(np.clip(d0 / (d0 - d1), 0.0, 1.0)) if abs(d0 - d1) > 1e-9 else 0.0
+        c = c0 * (1 - t) + c1 * t
+        l_ = np.array([sc.le[k], sc.ln[k]]) * (1 - t) + np.array([sc.le[k + 1], sc.ln[k + 1]]) * t
+        l_ /= max(float(np.linalg.norm(l_)), 1e-9)
+        return (k + t, float((p - c) @ l_))
+
+    def world_paint(self, mat, geom, zpad, reach_m=30.0):
+        """Paint a convex grid polygon (shapely) on the course and, beyond its edge, on a level pad: cut into the
+        strips between mesh rows; the part on the carriageway follows the road surface (poly()), the part beyond
+        the edge lies at zpad(e, n) (a roundabout's junction pad). Returns the painted area, m2."""
+        from shapely.geometry import Polygon
+        sc = self.sc
+        cx, cy = geom.centroid.x, geom.centroid.y
+        rows = np.flatnonzero((np.asarray(sc.pe) - cx) ** 2 + (np.asarray(sc.pn) - cy) ** 2 < (reach_m + geom.length) ** 2)
+        area = 0.0
+        for k in rows:
+            if k + 1 >= self.n:
+                continue
+            c0, c1 = np.array([sc.pe[k], sc.pn[k]]), np.array([sc.pe[k + 1], sc.pn[k + 1]])
+            l0, l1 = np.array([sc.le[k], sc.ln[k]]), np.array([sc.le[k + 1], sc.ln[k + 1]])
+            h0, h1 = float(sc.half[k]), float(sc.half[k + 1])
+            for lo, hi, on in ((-h0, None, True), (None, reach_m, False)):
+                if on:
+                    q = Polygon([c0 - l0 * h0, c0 + l0 * h0, c1 + l1 * h1, c1 - l1 * h1])
+                else:
+                    q = Polygon([c0 + l0 * h0, c0 + l0 * hi, c1 + l1 * hi, c1 + l1 * h1])
+                if not q.is_valid or q.area < 1e-6:
+                    continue
+                piece = geom.intersection(q)
+                if piece.is_empty or piece.area < 1e-4 or piece.geom_type != "Polygon":
+                    continue
+                pc = piece.centroid                        # each piece once: by the strip of its nearest row
+                kn = int(np.argmin((np.asarray(sc.pe) - pc.x) ** 2 + (np.asarray(sc.pn) - pc.y) ** 2))
+                if kn not in (k, k + 1):
+                    continue
+                area += piece.area
+                pts = list(piece.exterior.coords)[:-1]
+                if on:
+                    fo = [self._fo(k, np.array(p_)) for p_ in pts]
+                    # the strip's rows exactly (the inverse is clipped to [k, k + 1]), then the surface follows the mesh
+                    self.poly(mat, fo)
+                else:
+                    m = self.lay.mesh(self.kind, mat, sc.pe[k], sc.pn[k])
+                    v = [self.P(p_[0], p_[1], zpad(p_[0], p_[1]) + self.c["lift_m"]) for p_ in pts]
+                    tint = self.wear_tint(mat, k + 0.5, h0 + 1.0)
+                    for j in range(1, len(v) - 1):
+                        m.face([v[0], v[j], v[j + 1]], np.array([0, 0, 1.0]), tint=tint)
+        return area
+
+    def ring_paint(self, key):
+        """T-071 third part (Chris's card of 19 Dec 2026, "Draw both"; reason in docs/windows-findings.md): paint
+        given round a landmark roundabout in polar terms, degrees from the bearing course -> island (`away`, as the
+        landmark's bollards are given) and metres from its moved centre, so it follows the island wherever the
+        course puts it. `kind: solid_area`: a flush painted area, `points: [[deg, r], ...]` a convex outline (the
+        hatched nose between the course's lane and the A18; SEEN worn solid white). `kind: broken_arc`: a single
+        broken line along the circle r_m from from_deg to to_deg, marks mark_m long and depth_m deep with gap_m
+        between, starting at from_deg (the A18's give-way line at the ring). Off when its switch is false."""
+        from shapely.geometry import Polygon
+        spec = self.c.get(key) or {}
+        if not spec.get("enabled", False):
+            return
+        fr = self._ring_frame(spec.get("ring", ""))
+        if fr is None:
+            self.stats[f"{key}_not_on_build"] = 1
+            return
+        x, y, away, zpad = fr
+
+        def at(deg, r):
+            a = away + math.radians(float(deg))
+            return (x + r * math.cos(a), y + r * math.sin(a))
+        area, marks = 0.0, 0
+        self._wear_cap = float(spec.get("wear_cap", 1.0))     # a big painted area: its wear held to this (grey, not black)
+        if spec["kind"] == "solid_area":
+            g = Polygon([at(d, r) for d, r in spec["points"]]).buffer(0)
+            area += self.world_paint("line_white", g, zpad)
+            marks = 1
+        elif spec["kind"] == "broken_arc":
+            r, dep = float(spec["r_m"]), float(spec.get("depth_m", 0.2))
+            a0, a1 = float(spec["from_deg"]), float(spec["to_deg"])
+            sg = 1.0 if a1 >= a0 else -1.0
+            mk, gp = float(spec["mark_m"]), float(spec["gap_m"])
+            s, total = 0.0, abs(a1 - a0) * math.pi / 180.0 * r
+            while s < total - 0.05:
+                s1 = min(s + mk, total)
+                d = [a0 + sg * math.degrees(v / r) for v in np.linspace(s, s1, 4)]
+                ring_pts = [at(d_, r + dep / 2) for d_ in d] + [at(d_, r - dep / 2) for d_ in d[::-1]]
+                area += self.world_paint("line_white", Polygon(ring_pts).buffer(0), zpad)
+                marks += 1
+                s = s1 + gp
+        self._wear_cap = 1.0
+        self.stats[f"{key}_m2"] = round(area, 2)
+        self.stats[f"{key}_marks"] = marks
+        sc = self.sc
+        kk = int(np.argmin((np.asarray(sc.pe) - x) ** 2 + (np.asarray(sc.pn) - y) ** 2))
+        self.log.append((key, float(kk), spec.get("basis", "config")))
 
     def write_log(self, path: Path):
         with path.open("w", newline="") as f:

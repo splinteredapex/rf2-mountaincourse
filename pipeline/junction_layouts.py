@@ -599,7 +599,12 @@ class Junction:
         cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
         k = int(np.searchsorted(cum, min(10.0, cum[-1])))
         p = d[min(k, len(d) - 1)]
-        return bool(shapely.dwithin(self.pad, shapely.points(p[0], p[1]), 2.0))
+        # T-071 third part (`owns_ring_lines`): a map line whose first 10 m lie on the ring (the landmark's pad, cut
+        # out of this pad) is the map's own roundabout carriageway: the layout and the landmark draw it, so the map's
+        # ribbon is not also laid on the ground under the ring (it lay 3-7 m below the ring's level pad at Governor's
+        # Bridge, where the ground falls to the Dip). false = only lines on the layout's own pad, as 0.40.8.
+        area = self.keep if (self.ring is not None and self.spec.get("owns_ring_lines")) else self.pad
+        return bool(shapely.dwithin(area, shapely.points(p[0], p[1]), 2.0))
 
     def rule_boundaries(self, d):
         """T-036: False for a map side road this layout replaces when it says `side_boundaries: none`: the rule's

@@ -520,6 +520,33 @@ markings:
   # Mills 4,176-4,224 L, where the 2023 film shows the bus stop's broken yellow bay border out in the lane (111.5-112.1 s;
   # the bay row 4,191-4,223 draws it). false = the 48 m single yellow at the kerb of 0.40.4.
   union_mills_bus_stop_t101: true
+  # Governor's Bridge (T-071 third part; Chris's card, 19 Dec 2026: "Draw both"; reason in docs/windows-findings.md
+  # "19 Dec, T-071 third part"). Paint where the A18 and the course's lane meet the roundabout, drawn by
+  # markings.Paint.ring_paint round the landmark "Governor's Bridge roundabout" (config/landmarks.yaml): angles in
+  # degrees from the bearing course -> island (as the landmark's bollards), radii in metres from its moved centre, so
+  # it follows the island. On this build the course's widened hairpin covers the ring's west half, so the nose lies on
+  # the course's tarmac and the give-way line partly on it, partly on the landmark's level pad.
+  # governors_a18_give_way: the A18's give-way line at the ring, ONE broken line across its two entry lanes (SEEN 2022 car
+  # film 3,246.0-3,247.0 s, open roads: a single row of long white dashes along the ring's edge; 2023 onboard 1,240.5-
+  # 1,241.2 s, the same row curving with the ring's edge, ending at the nose). ESTIMATED: marks 0.9 m, gaps 0.6 m, 0.2 m
+  # deep (from those frames, +-30 %), on the circle 13.2 m from the island's centre (just inside the pad's 13.5 m edge),
+  # from the nose's corner (137 deg) 7.8 m round to where the A18's far kerb would meet the ring (104 deg).
+  # false = the paint as driven in 0.39.1 (no give-way line there).
+  governors_a18_give_way: {enabled: true, kind: broken_arc, ring: "Governor's Bridge roundabout", r_m: 13.2,
+                           from_deg: 137.0, to_deg: 104.0, mark_m: 0.9, gap_m: 0.6, depth_m: 0.2,
+                           basis: "seen (2022 car film 3,246-3,247 s; 2023 onboard 1,240.5-1,241.2 s); sizes estimated"}
+  # governors_nose: the white nose between the course's lane and the A18, from the planted island's keep-left bollard
+  # to the ring. SEEN 2023 onboard 1,238.8-1,241.2 s (full-resolution frames: flush, the bike's shadow lies across it;
+  # widening from the bollard to a square end at the ring) and 2022 car film 3,245.5-3,247.0 s (from the A18: a solid
+  # white wedge, heavily worn, its long side beside the A18 with two gullies, its end square along the ring's edge); no
+  # separate hatch stripes can be read in either, so it is drawn solid, its wear (data/paint_wear.csv) held to 0.35 so
+  # the worn patches read grey as in the films, not as black holes.
+  # ESTIMATED: its outline on this build: the tip at the course's left edge where the island ends (map 59,831), its
+  # end 3.4 m wide on the ring's edge (13.5 m), 24 m long (the films: about 25 m from bollard to ring).
+  # false = the paint as driven in 0.39.1 (no nose).
+  governors_nose: {enabled: true, kind: solid_area, ring: "Governor's Bridge roundabout", wear_cap: 0.35,
+                   points: [[163.5, 36.2], [137.0, 13.5], [140.5, 13.5], [144.0, 13.5], [147.5, 13.5], [151.5, 13.5]],
+                   basis: "seen (2023 onboard 1,238.8-1,241.2 s; 2022 car film 3,245.5-3,247.0 s); outline estimated"}
   paint_car2022_retire:           # data/road_markings.csv rows [from, to, marking]
     - [8150, 8300, centre_solid_broken]
     - [8300, 8620, centre_double_solid]
