@@ -14,10 +14,9 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   Standing: overnight defaults kept, judged on the drive; the famous house deferred, do not ask.
 - **Film anchors** (T-108, `docs/film-anchors-applied.md`): 55 twice-read anchors in (`tools/film_rekey.py`; its
   ledger pins **data rows by line: append, never insert**, also inside `config/dressing.yaml`'s `race_day`).
-- **0.40.12 and 0.40.13** (`docs/changes/`): hedge faces and bush shapes (T-091: rounded bushes above, upright dark
-  joins that read as panels within 5 m), far land and far houses (T-064; the far ground pieces **need the export**; the
-  sea's colour is Chris's: kept, judged on the drive), film anchors slice 2, the Bungalow's paint (T-104).
-  **The sunlit hedge at 9,590 R is a strong yellow-green offline: look there first for lime.**
+- **0.40.12 and 0.40.13** (`docs/changes/`): hedge faces and bush shapes (T-091), far land and far houses (T-064; the
+  far ground pieces **need the export**; the sea's colour kept, judged on the drive), film anchors slice 2, the
+  Bungalow's paint (T-104). **The sunlit hedge at 9,590 R is a strong yellow-green offline: look there first for lime.**
 - **0.40.14 built, read and backed up** (`docs/changes/CHANGES_v0.40.14.md`; 20:09-21:20): **dressing slice 3**
   (T-105: wall ends cut back at four mouths, **Milntown's mouth open**; Governor's rubble pillar, block and stub; five
   mouth closures; five empty stands) and **the Bungalow as a junction** (T-110: forecourt, kerbed island, hatched
@@ -36,8 +35,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   Bungalow's rails and Ballacaley Road). Must show: the spire from 30,860; open crossing and signals at the Bungalow;
   `feet_on_pad` no worse; `verge_foot.py check build/lap` passing; alpha at 13,850, 15,300, 59,700 (about +0.19),
   59,850; the block's print and give-way at 59,859; no lone pair at 30,473-30,477 R; film check within 0.1 of 97.24.
-  Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.10`, version 0.40.16.
-  **Export candidate: 0.40.13 now (clean); 0.40.15 if it reads clean (0.40.14 has the Bungalow's forecourt faults).**
+  Then back up, records, delete `build_lap_v0.40.10`, version 0.40.16. **Export candidate: 0.40.13 now (clean);
+  0.40.15 if it reads clean (0.40.14 has the Bungalow's forecourt faults).**
 - **Merged for 0.40.16** (988 tests at `31004d9`): **verges, part 2** (T-012; `docs/verges.md`): long-grass cards on
   the lower face of a hedge at the kerb (`verge_foot.skirt`; lands mostly 33,200-33,900 R) and SEEN long-grass verges
   as a continuous band (`verge_foot.band`; 18,500 R, 2,508-3,129, 56,600-57,400). Alpha +0.28 at 18,500, +0.12 at
@@ -99,4 +98,4 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.10` to `v0.40.14`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `hedge-face-2`, `race-dressing-4`, `junctions-road`. Merged, to remove when no session writes to `work/`: 24.
+`staging-0.39`, `trees-r4`; at work `hedge-face-2`, `race-dressing-4`, `junctions-road`. Merged, to remove when `work/` is quiet: 24.
