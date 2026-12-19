@@ -4,9 +4,9 @@ title: Kerbs, gutters and pavements
 lane: edge
 sections: [1A, 1B, 1C, 2C, 3A, 3B, 4D]
 priority: 1
-status: in-progress
+status: ready
 depends: [T-009]
-owner: pavements-3 (Opus agent)
+owner:
 branch: pavements-3
 needs_chris:
 validated_by: Chris's drive through Crosby, Kirk Michael and Ramsey
@@ -42,3 +42,4 @@ Every village and Douglas: kerb kinds and heights, dropped and painted kerbs, dr
 - 2026-12-19: ready. stays open for what is left - kerbed strips under 0.8 m, the left side on one film, forecourt rows as real aprons at their true length, the map's sidewalk tags (T-107)
 - 2026-12-19: ready. 360-degree lap ground strip read (data/ground_strip_lap360_2025.csv) - a second or third witness for every 10 m of both sides; 42 runs over 50 m (12.0 km) contradict one-film rows, listed in docs/film-lap360-2025.md. Fold in with T-107
 - 2026-12-19: claimed by pavements-3 (Opus agent)
+- 2026-12-19: released: part 3 merged (834 passed, 3 skipped) - the 360 lap and the map's sidewalk tags (data/map_sidewalk_tags.csv) vote with the survey; switches witnesses, contested_strip, narrow_strips in scenery.pavements_film (all false = lap 0.40.8). Lap estimate L 16.7 km, R 20.6 km (0.40.7 - 25.4 km in all). 22 two-film rows overridden (listed in docs/pavements.md). Sheets at 13,400 R and 26,750 L read right beside both films. Left - footways narrowed to 0.85 m in front of a set-back-1 wall (Kirk Michael 22,800-22,890 R shows 1.5 m), no room at 25,476-26,230 L and 28,600-28,890 L, footways behind a grass strip (6,300-6,430 L), the pale pavement look, a Douglas section. Lap 0.40.9 must show ground_strip_witnesses

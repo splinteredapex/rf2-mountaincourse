@@ -67,3 +67,4 @@ course decides left and right). ODbL: data (c) OpenStreetMap contributors, credi
   with the map's sidewalk tags on 94 % (L) and 86 % (R), and sees a footway where our survey says none on 7.8 km (L)
   and 11.1 km (R). Rule to choose - the 1.0-1.3 m tarmac strip behind a low kerb in the country (L 22.9-35 km) - footway
   or kerbed edge strip.
+- 2026-12-19: ready. item 1 done inside T-011 part 3 (the sidewalk tags read into data/map_sidewalk_tags.csv, 209 runs, a witness in the ground-strip rule). Items 2 to 4 open (building names as a checklist, cattle grids and the tram crossing nodes, freshness)

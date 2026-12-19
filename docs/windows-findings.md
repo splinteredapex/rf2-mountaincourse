@@ -2633,7 +2633,7 @@ drive must check a car clipping the Gooseneck (0.15 m) or Governor's (0.15-0.17 
 
 
 
-## 19 Dec: T-011 part 3, pavements from three witnesses (no game run; section builds only)
+## 19 Dec, 13:05: T-011 part 3, pavements from three witnesses (no game run; section builds only)
 
 No change to the road paint, surface or line: RaceSurface has the same triangles, UVs and materials before and after on
 eight section builds (4.4-5.8, 13.0-14.2, 14.5-15.4, 16.3-17.1, 19.1-20.4, 22.8-24.0, 26.5-27.0, 33.5-34.0 km). The road's
