@@ -1,0 +1,561 @@
+station_m,side,film,t_s,edge,strip,umbel,fern,bramble,width_m,height_m,face,confidence,basis,note
+0,L,video_2023,11.30,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),start line; kerbed footway then fence and grandstand lawn
+0,R,video_2023,11.30,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),wide paved area and footway; railings and stone wall behind
+0,L,video_harrison,14.49,barrier,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),start line boards and barriers
+0,R,video_harrison,14.49,barrier,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),boards and fence by the timing building
+250,L,video_2023,18.95,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to a stone wall; no grass
+250,R,video_2023,18.95,pavement,none,0,0,0,0,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),kerb and footway to a tall clipped hedge
+500,L,video_2023,23.38,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway and railings in front of buildings
+500,R,video_2023,23.38,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to low garden walls; lawns behind walls
+500,L,video_harrison,26.03,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway and railings by buildings
+500,R,video_harrison,26.03,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to low garden walls
+750,L,video_2023,27.60,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to timber fence on a low wall
+750,R,video_2023,27.60,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to low rendered garden walls
+1000,L,video_2023,32.01,fence,unclear,0,0,0,0.3,0.1,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shaded; timber fence with shrubs over it; foot not readable
+1000,R,video_2023,32.01,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to dressed stone wall; garden shrubs above
+1000,L,video_harrison,33.19,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),dark trees; foot out of view
+1000,R,video_harrison,33.19,pavement,none,0,0,0,0,0,none,low,SEEN (survey of 19 Dec; one reader per sheet),footway and garden walls; frame tilted
+1250,L,video_2023,36.65,pavement,none,0,0,0,0,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),footway to white rendered wall topped by tall hedge
+1250,R,video_2023,36.65,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to stone wall; trees behind
+1500,L,video_2023,41.21,trees,unclear,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),deep shade under trees; foliage reaches road edge
+1500,R,video_2023,41.21,pavement,none,0,0,0,0,0,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),footway to low stone bank with shrubs and trees
+1500,L,video_harrison,39.66,trees,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shaded trees; foot not readable
+1500,R,video_harrison,39.66,pavement,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),wide footway and drive by a house
+1750,L,video_2023,46.58,hedge_bank,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dense leafy growth to the kerb; motion blur
+1750,R,video_2023,46.58,pavement,none,0,0,0,0,0,grass,med,SEEN (survey of 19 Dec; one reader per sheet),footway then grassy bank under trees
+2000,L,video_2023,58.07,open_grass,short,0,0,0,3,0.1,none,med,SEEN (survey of 19 Dec; one reader per sheet),Quarterbridge; short grass beyond kerb then trees
+2000,R,video_2023,58.07,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to stone wall and railings with spectators
+2000,L,video_harrison,51.88,open_grass,short,0,0,0,3,0.1,none,med,SEEN (survey of 19 Dec; one reader per sheet),Quarterbridge; mown grass to trees
+2000,R,video_harrison,51.88,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),junction markings; edge far away
+2250,L,video_2023,65.36,stone_wall,none,0,0,0,0,0,grass,low,SEEN (survey of 19 Dec; one reader per sheet),low stone wall at road edge; grass on top; blurred
+2250,R,video_2023,65.36,pavement,none,0,0,0,0,0,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),footway to low wall with shrubs and trees
+2500,L,video_2023,70.89,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass and leafy plants at foot of hedge and trees
+2500,R,video_2023,70.89,pavement,none,0,0,0,0,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),footway to hedge under trees
+2500,L,video_harrison,61.27,stone_wall,unclear,0,0,0,0,0,mixed,low,SEEN (survey of 19 Dec; one reader per sheet),stone bank with trees; foot not readable
+2500,R,video_harrison,61.27,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),bike banked; outside edge out of frame
+2750,L,video_2023,81.20,barrier,unclear,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),Braddan; sponsor boards and spectators; verge hidden
+2750,R,video_2023,81.20,pavement,none,0,0,0,0,0,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),footway to low stone wall with trees
+3000,L,video_2023,87.19,trees,long,0,0,0,3,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),wide grass verge to woodland edge; shaded
+3000,R,video_2023,87.19,hedge,long,0,0,0,3,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),footway then long grass then shrubs and hedge
+3000,L,video_harrison,74.75,trees,long,0,0,0,1,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),grass verge to trees; small and far
+3000,R,video_harrison,74.75,trees,long,0,0,0,2,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),bright long grass verge to trees and shrubs
+3250,L,video_2023,91.80,trees,short,0,0,0,3,0.2,none,med,SEEN (survey of 19 Dec; one reader per sheet),wide fairly short grass verge to tree line
+3250,R,video_2023,91.80,fence,long,0,0,0,3,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),footway then long grass with seed heads; post and wire fence and trees
+3500,L,video_2023,95.84,trees,long,0,0,0,3,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass bank rising to trees; motion blur
+3500,R,video_2023,95.84,hedge,long,0,0,0,3,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),kerb and footway then long grass verge to hedge and trees
+3500,L,video_harrison,80.91,sod_bank,unclear,0,0,0,0,0,grass,low,SEEN (survey of 19 Dec; one reader per sheet),grass bank with trees; foot blurred
+3500,R,video_harrison,80.91,trees,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass and shrubs under trees; blurred
+3750,L,video_2023,99.98,pavement,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),junction mouth; marshals; footway and garden shrubs
+3750,R,video_2023,99.98,trees,long,0,0,0,3,0.3,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),footway then wide grass verge with long grass to trees
+4000,L,video_2023,105.47,hedge,none,0,0,0,0.3,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),tall clipped hedge right to road edge; leaf litter at foot
+4000,R,video_2023,105.47,hedge,none,0,0,0,1.5,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),kerb then bare earth and gravel strip to clipped hedge
+4000,L,video_harrison,89.55,hedge_bank,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dense leafy bank close; blurred
+4000,R,video_harrison,89.55,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),bike banked; outside edge out of frame
+4250,L,video_2023,112.98,building,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),Union Mills petrol station forecourt
+4250,R,video_2023,112.98,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to stone wall with spectators
+4500,L,video_2023,117.56,stone_wall,short,0,0,0,0.3,0.1,bare,high,SEEN (survey of 19 Dec; one reader per sheet),low stone wall at road edge; thin grass line at foot
+4500,R,video_2023,117.56,hedge,long,0,0,0,3,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),long grass verge with buttercups to shrubs and hedge
+4500,L,video_harrison,98.93,stone_wall,short,0,0,0,0.3,0.1,bare,med,SEEN (survey of 19 Dec; one reader per sheet),low stone wall in front of houses
+4500,R,video_harrison,98.93,hedge,long,0,0,0,3,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),footway then long grass verge to shrubs
+4750,L,video_2023,121.57,sod_bank,short,0,0,0,0.3,0.1,mixed,high,SEEN (survey of 19 Dec; one reader per sheet),stone faced bank with grass top at road edge; field behind
+4750,R,video_2023,121.57,open_grass,long,0,0,0,3,0.5,none,high,SEEN (survey of 19 Dec; one reader per sheet),long grass verge running into open field; no hedge
+5000,L,video_2023,125.40,hedge_bank,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shaded leafy bank to road edge
+5000,R,video_2023,125.40,hedge,long,0,0,0,2,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge with some yellow flowers to hedge and trees
+5000,L,video_harrison,105.84,hedge_bank,long,0,0,0,1,0.3,grass,low,SEEN (survey of 19 Dec; one reader per sheet),grass bank under trees; small
+5000,R,video_harrison,105.84,hedge,long,0,0,0,2,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge with tall plants to shrubs and trees
+5250,L,video_2023,129.28,hedge_bank,short,0,0,0,0.3,0.1,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),clipped hedge on bank right at road edge
+5250,R,video_2023,129.28,hedge,long,0,0,0,3,0.3,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),wide rough dry grass verge to gorse and shrubs
+5500,L,video_2023,133.03,trees,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shaded long grass under trees
+5500,R,video_2023,133.03,hedge_bank,long,0,0,0,1,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),grass bank with trees on top; long grass at foot
+5500,L,video_harrison,112.24,hedge_bank,long,0,0,0,1,0.3,grass,low,SEEN (survey of 19 Dec; one reader per sheet),grassy bank under trees
+5500,R,video_harrison,112.24,open_grass,long,0,0,0,3,0.5,none,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge to field and trees
+5750,L,video_2023,136.71,rendered_wall,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),paved drive and rendered garden wall
+5750,R,video_2023,136.71,fence,long,0,0,0,3,0.5,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),wide rough long grass verge to low field boundary and fence
+6000,L,video_2023,141.12,barrier,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),red and white barrier blocks at road edge
+6000,R,video_2023,141.12,barrier,none,0,0,0,0,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),blue air fence in front of stone wall with hedge on top
+6000,L,video_harrison,118.56,barrier,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),blue air fence
+6000,R,video_harrison,118.56,barrier,none,0,0,0,0,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),blue air fence with hedge behind
+6250,L,video_2023,145.18,pavement,none,0,0,0,0,0,grass,high,SEEN (survey of 19 Dec; one reader per sheet),footway then grassy garden bank with shrubs
+6250,R,video_2023,145.18,hedge,long,0,0,0,2,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),long grass verge with orange and yellow flowers to tall clipped hedge
+6500,L,video_2023,149.05,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to low stone wall; pink valerian on wall
+6500,R,video_2023,149.05,pavement,none,0,0,0,0,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),footway to white rendered wall with ivy and hedge above
+6500,L,video_harrison,125.02,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway by houses and parked cars
+6500,R,video_harrison,125.02,pavement,none,0,0,0,0,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),footway to tall leafy hedge
+6750,L,video_2023,152.81,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway and low wall with spectators; building
+6750,R,video_2023,152.81,trees,long,0,0,0,3,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),wide rough long grass verge with seed heads to trees and hedge
+7000,L,video_2023,156.50,rendered_wall,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),bridge parapet at road edge
+7000,R,video_2023,156.50,pavement,none,0,0,0,0,0,ivy,high,SEEN (survey of 19 Dec; one reader per sheet),footway to stone wall with ivy and white gate pier
+7000,L,video_harrison,131.42,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),frame tilted; edge far away
+7000,R,video_harrison,131.42,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),blurred wall or bank close; not readable
+7250,L,video_2023,160.14,hedge,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),tall hedge to road edge; shaded
+7250,R,video_2023,160.14,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to block garden walls
+7500,L,video_2023,163.76,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway with yellow crowd barriers
+7500,R,video_2023,163.76,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to white rendered wall
+7500,L,video_harrison,137.52,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway at junction; walls behind
+7500,R,video_harrison,137.52,pavement,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),footway to rendered walls; yellow crowd barrier
+7750,L,video_2023,167.30,hedge_bank,unclear,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shaded dense hedge bank; foot not readable
+7750,R,video_2023,167.30,sod_bank,long,0,0,0,0.5,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass bank beside a driveway mouth
+8000,L,video_2023,170.97,hedge_bank,unclear,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shaded hedge with field gate; foot not readable
+8000,R,video_2023,170.97,hedge_bank,none,0,0,0,1,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),paved strip to dense leafy bank with ivy
+8000,L,video_harrison,143.73,hedge_bank,unclear,0,0,0,0,0,grass,low,SEEN (survey of 19 Dec; one reader per sheet),low grassy bank far away; blurred
+8000,R,video_harrison,143.73,hedge,long,0,0,0,2,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass with seed heads to hedge and trees
+8250,L,video_2023,174.59,sod_bank,short,0,0,0,1,0.1,grass,high,SEEN (survey of 19 Dec; one reader per sheet),short grass verge to low grass bank; house behind
+8250,R,video_2023,174.59,open_grass,long,0,0,0,3,0.3,none,high,SEEN (survey of 19 Dec; one reader per sheet),wide long grass verge with yellow flowers; open ground behind
+8500,L,video_2023,178.14,stone_wall,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass and leafy plants to wall and hedge; blurred
+8500,R,video_2023,178.14,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),narrow long grass and leafy shrubs to hedge
+8500,L,video_harrison,150.29,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),dark under trees
+8500,R,video_harrison,150.29,stone_wall,unclear,0,0,0,0,0,bare,low,SEEN (survey of 19 Dec; one reader per sheet),stone wall close; heavy blur
+8750,L,video_2023,181.66,fence,long,0,0,0,2,0.5,none,high,SEEN (survey of 19 Dec; one reader per sheet),long grass with seed heads by a field gate
+8750,R,video_2023,181.66,hedge,short,0,0,0,1,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),narrow strip to clipped hedge; field behind
+9000,L,video_2023,185.72,trees,unclear,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shaded woodland edge with leafy undergrowth
+9000,R,video_2023,185.72,trees,none,0,0,0,1.5,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),bare earth and leaf litter strip to shrubs under trees
+9000,L,video_harrison,157.11,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),bike banked; edge not readable
+9000,R,video_harrison,157.11,trees,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shrubs and trees; heavy blur
+9250,L,video_2023,190.84,stone_wall,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),low stone wall at road edge; shaded
+9250,R,video_2023,190.84,trees,long,0,0,0,1,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),leafy bank with ivy under trees; shaded
+9500,L,video_2023,196.85,barrier,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),red and white barrier blocks; grass and trees behind
+9500,R,video_2023,196.85,barrier,unclear,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),blue air fence; parkland behind
+9500,L,video_harrison,163.76,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),spectators and bank; tilted
+9500,R,video_harrison,163.76,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),bike banked; outside edge out of frame
+9750,L,video_2023,201.86,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass and leafy plants at foot of hedge
+9750,R,video_2023,201.86,hedge_bank,none,0,0,0,1,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),bare earth strip to dense leafy bank
+10000,L,video_2023,206.77,barrier,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),long white wall or barrier at road edge
+10000,R,video_2023,206.77,hedge_bank,none,0,0,0,0.5,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),leaf litter strip to dense leafy hedge bank
+10000,L,video_harrison,172.00,sod_bank,unclear,0,0,0,0,0,grass,low,SEEN (survey of 19 Dec; one reader per sheet),tall grass bank across the road; near edge not readable
+10000,R,video_harrison,172.00,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),leafy hedge close; foot blurred
+10250,L,video_2023,211.54,stone_wall,short,0,0,0,1.5,0.1,bare,med,SEEN (survey of 19 Dec; one reader per sheet),gravel apron then short grass to low stone bridge parapet; clipped shrub beyond
+10250,R,video_2023,211.54,sod_bank,long,0,0,0,3,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),junction mouth; long grass bank rising beside side road
+10500,L,video_2023,216.10,stone_wall,short,0,0,0,0.3,0.1,grass,high,SEEN (survey of 19 Dec; one reader per sheet),low dry stone wall at tarmac edge with grass tufts; mown field beyond
+10500,R,video_2023,216.10,pavement,none,0,0,0,1.5,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),kerbed footway then ivy and hedge wall; some long grass at hedge foot
+10500,L,video_harrison,182.42,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked hard; verge out of frame
+10500,R,video_harrison,182.42,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked hard; sky only
+10750,L,video_2023,222.44,building,none,0,0,0,0.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),rendered houses and wall behind narrow footway
+10750,R,video_2023,222.44,hedge,none,0,0,0,1,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),narrow paved strip to tall hedge and trees; shaded
+11000,L,video_2023,226.97,hedge_bank,long,0,0,0,0.5,0.8,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),blurred; long grass and herbs with pink flowers spilling to tarmac
+11000,R,video_2023,226.97,sod_bank,long,0,0,0,1,0.3,grass,med,SEEN (survey of 19 Dec; one reader per sheet),junction with farm track; grass bank with long grass
+11000,L,video_harrison,190.20,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge and trees at road edge; foot hidden by fairing
+11000,R,video_harrison,190.20,open_grass,long,0,0,0,2,0.3,none,low,SEEN (survey of 19 Dec; one reader per sheet),rough long grass verge and field; banked
+11250,L,video_2023,231.06,sod_bank,short,0,0,0,0.3,0.1,grass,med,SEEN (survey of 19 Dec; one reader per sheet),low earth bank with spectators seated; grass and red valerian on face
+11250,R,video_2023,231.06,hedge,long,0,0,0,2,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),wide long grass verge to hedge line
+11500,L,video_2023,235.07,barrier,unclear,0,0,0,0.5,0,unclear,high,SEEN (survey of 19 Dec; one reader per sheet),continuous Motul boards at tarmac edge; verge hidden
+11500,R,video_2023,235.07,trees,unclear,0,0,0,2,0.5,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),shaded woodland edge; motion blur
+11500,L,video_harrison,196.16,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; trees only
+11500,R,video_harrison,196.16,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees at edge; strip not visible
+11750,L,video_2023,238.93,hedge_bank,long,1,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass with white flower specks at foot possibly cow parsley; blurred
+11750,R,video_2023,238.93,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge at hedge foot; marshals ahead
+12000,L,video_2023,242.64,hedge_bank,long,0,0,0,0.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),scrubby hedge with long grass at foot; blossom in hedge
+12000,R,video_2023,242.64,sod_bank,long,0,0,0,2,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass bank with buttercups; hedge behind
+12000,L,video_harrison,203.27,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),compression blocks; trees far
+12000,R,video_harrison,203.27,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge and long grass; blurred
+12250,L,video_2023,248.82,hedge,short,0,0,0,0.5,0.1,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),Ballacraine; low clipped hedge behind short grass; spectators beyond
+12250,R,video_2023,248.82,stone_wall,none,0,0,0,0.3,0,mixed,high,SEEN (survey of 19 Dec; one reader per sheet),painted kerb then low stone wall with garden plants and valerian
+12500,L,video_2023,256.73,hedge_bank,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),blurred; long grass at foot of hedge bank
+12500,R,video_2023,256.73,hedge_bank,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge then hedge bank; blurred
+12500,L,video_harrison,216.05,unclear,none,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),painted kerb and trees; banked
+12500,R,video_harrison,216.05,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; tree canopy only
+12750,L,video_2023,262.32,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass strip at foot of low hedge
+12750,R,video_2023,262.32,hedge_bank,long,0,0,0,1.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass and herbs on bank; white blossom high in hedge (shrub not umbel); blurred
+13000,L,video_2023,268.18,trees,long,0,0,0,0.5,0.5,unclear,med,SEEN (survey of 19 Dec; one reader per sheet),woodland edge dropping away; undergrowth at road edge
+13000,R,video_2023,268.18,sod_bank,long,0,0,0,2,0.3,grass,med,SEEN (survey of 19 Dec; one reader per sheet),grassy bank under trees
+13000,L,video_harrison,224.11,trees,long,0,0,0,1,0.5,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees with long grass at road edge
+13000,R,video_harrison,224.11,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees overhanging; strip hidden
+13250,L,video_2023,272.11,hedge_bank,none,0,0,0,0,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),Laurel Bank; tall bank faced with dense dark small-leaved foliage (ivy-like) right to the white line; no fern fronds distinguishable
+13250,R,video_2023,272.11,open_grass,short,0,0,0,3,0.1,grass,low,SEEN (survey of 19 Dec; one reader per sheet),far side of bend; grass bank beyond wide tarmac
+13500,L,video_2023,277.70,sod_bank,unclear,0,0,0,0.5,0.3,mixed,low,SEEN (survey of 19 Dec; one reader per sheet),dark shaded bank; grass and low vegetation; blurred; fern not distinguishable
+13500,R,video_2023,277.70,stone_wall,none,0,0,0,2,0,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),wide paved/gravel shoulder to low stone wall topped with ivy and shrubs
+13500,L,video_harrison,232.82,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),wooded bank; banked hard
+13500,R,video_harrison,232.82,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),low kerb or wall with green above; unclear
+13750,L,video_2023,283.96,sod_bank,long,0,0,0,0.3,0.3,grass,low,SEEN (survey of 19 Dec; one reader per sheet),steep shaded bank; fine grass texture; fern not distinguishable at this blur
+13750,R,video_2023,283.96,other,none,0,0,0,3,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),gravel car park apron with parked cars; low stone wall beyond
+14000,L,video_2023,291.37,sod_bank,fern,0,1,0,0.3,0.5,fern,med,SEEN (survey of 19 Dec; one reader per sheet),steep bank with feathery fern fronds to near the kerb
+14000,R,video_2023,291.37,stone_wall,short,0,0,0,1,0.1,mixed,high,SEEN (survey of 19 Dec; one reader per sheet),short grass verge to low stone wall with grass and ivy on face
+14000,L,video_harrison,245.89,barrier,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),yellow boards with spectators beyond
+14000,R,video_harrison,245.89,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),outside of bend out of frame
+14250,L,video_2023,297.53,hedge_bank,none,0,0,0,0.3,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),low clipped leafy hedge bank at tarmac edge; field and fence behind
+14250,R,video_2023,297.53,pavement,none,0,0,0,1.5,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),kerbed footway with dark fence/wall behind
+14500,L,video_2023,303.43,sod_bank,long,0,0,0,0.3,0.5,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),rough bank with long grass and dead stems; scrub; no clear fern
+14500,R,video_2023,303.43,barrier,long,0,0,0,2,0.3,unclear,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge behind kerb to boarded wall with spectators
+14500,L,video_harrison,257.20,sod_bank,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),painted kerb then vegetated bank and trees
+14500,R,video_harrison,257.20,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),sky and trees only
+14750,L,video_2023,309.84,trees,long,0,0,0,1,0.5,unclear,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge then scrubby woodland slope
+14750,R,video_2023,309.84,sod_bank,long,0,0,0,1,0.8,grass,med,SEEN (survey of 19 Dec; one reader per sheet),narrow shoulder then rank long grass and broadleaf herbs on bank
+15000,L,video_2023,315.39,sod_bank,long,0,0,0,0.5,0.8,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),rough scrubby bank with long grass and shrubs; no clear fern fronds
+15000,R,video_2023,315.39,stone_wall,none,0,0,0,1.5,0,bare,high,SEEN (survey of 19 Dec; one reader per sheet),paved strip to dry stone wall; field beyond
+15000,L,video_harrison,265.75,sod_bank,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),painted kerb then vegetated bank under trees
+15000,R,video_harrison,265.75,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),sky only
+15250,L,video_2023,320.99,sod_bank,none,0,0,0,0.3,0.3,grass,med,SEEN (survey of 19 Dec; one reader per sheet),Glen Helen; steep high bank rising from the kerb; grass and herbs on face; fern not distinguishable
+15250,R,video_2023,320.99,stone_wall,long,0,0,0,1,0.5,mixed,low,SEEN (survey of 19 Dec; one reader per sheet),outside of bend; painted kerb then rough growth and low wall
+15300,L,video_2023,322.31,sod_bank,fern,0,1,0,0.3,0.8,fern,high,SEEN (re-read by the T-012 session),re-read full frame: steep bank under trees; male fern and bracken over the whole face down to the white line (review-v0.40.4 finding 5)
+15500,L,video_2023,328.01,stone_wall,none,0,0,0,0.5,0,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),Glen Helen; stone walls with ivy and shrubs; side road apron
+15500,R,video_2023,328.01,barrier,none,0,0,0,0,0,unclear,high,SEEN (survey of 19 Dec; one reader per sheet),RST boards at kerb; spectators on grass bank above
+15500,L,video_harrison,273.65,barrier,none,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),RST boards at kerb; trees above
+15500,R,video_harrison,273.65,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees and sky only
+15750,L,video_2023,336.22,barrier,none,0,0,0,3,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),wide tarmac apron to tyre/block barrier and wall with spectators
+15750,R,video_2023,336.22,sod_bank,fern,0,1,0,0.3,0.5,fern,high,SEEN (survey of 19 Dec; one reader per sheet),bank thick with fern fronds and long grass down to a narrow edge at the kerb
+16000,L,video_2023,343.54,hedge,long,0,0,0,1,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge to hedge and trees
+16000,R,video_2023,343.54,sod_bank,long,0,0,0,0.5,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass and broadleaf herbs on bank to the edge line
+16000,L,video_harrison,285.32,sod_bank,long,0,0,0,0.5,0.5,grass,low,SEEN (survey of 19 Dec; one reader per sheet),grassy vegetated bank; blurred
+16000,R,video_harrison,285.32,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees only
+16250,L,video_2023,348.89,rendered_wall,none,0,0,0,0.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),rendered garden wall behind kerb; houses
+16250,R,video_2023,348.89,sod_bank,long,0,0,0,3,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),2 m gravel shoulder then long grass bank
+16500,L,video_2023,353.39,sod_bank,long,0,0,0,0.5,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass bank to tarmac; gorse beyond
+16500,R,video_2023,353.39,sod_bank,long,0,0,0,1,0.3,grass,high,SEEN (survey of 19 Dec; one reader per sheet),narrow gravel shoulder then long grass bank with buttercups
+16500,L,video_harrison,294.98,sod_bank,long,0,0,0,0.5,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass bank to edge
+16500,R,video_harrison,294.98,sod_bank,long,0,0,0,1.5,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),gravel shoulder then long grass bank
+16750,L,video_2023,357.61,sod_bank,long,0,0,0,0.5,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),low bank of long grass with seed heads; field beyond
+16750,R,video_2023,357.61,hedge_bank,long,0,0,0,2,0.5,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),gravel shoulder then long grass bank; hawthorn blossom on top
+17000,L,video_2023,361.60,sod_bank,long,0,0,0,1,0.8,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass with seed heads on low bank; open field
+17000,R,video_2023,361.60,sod_bank,long,0,0,0,2,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),gravel shoulder then long grass bank; gorse beyond
+17000,L,video_harrison,301.85,sod_bank,long,0,0,0,1,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass low bank; field and spectators
+17000,R,video_harrison,301.85,sod_bank,long,0,0,0,2,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),kerb and gravel shoulder then long grass bank
+17250,L,video_2023,365.47,hedge,long,0,0,0,1.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge to scrubby hedge; spectators
+17250,R,video_2023,365.47,hedge,long,0,0,0,2,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),gravel shoulder then long grass to hedge and trees
+17500,L,video_2023,369.41,sod_bank,long,0,0,0,0.3,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass bank to tarmac with spectators and rail on top
+17500,R,video_2023,369.41,hedge_bank,none,0,0,0,2,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),junction mouth; tarmac to hedge on low stone wall
+17500,L,video_harrison,308.10,sod_bank,long,0,0,0,0.5,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass bank with spectators on top
+17500,R,video_harrison,308.10,hedge_bank,none,0,0,0,2,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),junction; wide tarmac to hedge on wall
+17750,L,video_2023,373.75,building,none,0,0,0,0.3,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),stone gable wall at tarmac edge
+17750,R,video_2023,373.75,hedge,none,0,0,0,3,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),wide gritty shoulder then clipped hedge
+18000,L,video_2023,377.83,sod_bank,long,0,0,0,1,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),low bank of long grass; spectators; gorse
+18000,R,video_2023,377.83,sod_bank,long,0,0,0,1,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),painted kerb and narrow gravel strip then long grass and herbs on bank
+18000,L,video_harrison,314.49,sod_bank,long,0,0,0,0,0.5,grass,low,SEEN (survey of 19 Dec; one reader per sheet),grass bank and trees; partly hidden
+18000,R,video_harrison,314.49,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),painted kerb then hedge and trees; banked
+18250,L,video_2023,382.47,open_grass,long,0,0,0,3,0.3,none,med,SEEN (survey of 19 Dec; one reader per sheet),open long grass slope falling away
+18250,R,video_2023,382.47,sod_bank,long,0,1,0,1.5,0.5,mixed,high,SEEN (survey of 19 Dec; one reader per sheet),gravel shoulder then long grass bank with a few fern fronds
+18500,L,video_2023,387.76,hedge_bank,fern,0,1,0,0.5,0.8,fern,high,SEEN (survey of 19 Dec; one reader per sheet),bracken/fern dominant on bank with long grass; hawthorn in blossom above
+18500,L,video_2023,387.8,hedge_bank,fern,0,1,0,0.5,0.8,fern,high,SEEN (re-read by the T-012 session),re-read: bracken and long grass at the foot to the edge line; hawthorn in blossom above; no cow parsley
+18500,R,video_2023,387.76,hedge_bank,long,0,1,0,1,0.5,mixed,low,SEEN (survey of 19 Dec; one reader per sheet),long grass to hedge bank; some fern fronds far right
+18500,R,video_2023,387.8,hedge_bank,long,0,1,0,1,0.5,leaves,med,SEEN (re-read by the T-012 session),re-read: long grass and a little fern along the hedge-bank foot; hawthorn blossom on top
+18500,L,video_harrison,322.83,sod_bank,long,0,0,0,0.5,0.5,mixed,low,SEEN (survey of 19 Dec; one reader per sheet),bank of long grass and scrub; banked
+18500,R,video_harrison,322.83,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),sky only
+18750,L,video_2023,392.45,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass at hedge foot; blurred
+18750,R,video_2023,392.45,hedge,long,0,0,0,1.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),painted kerb and gravel strip then shrubs; blurred
+19000,L,video_2023,396.83,hedge,long,0,0,0,0.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass at foot of hedge and trees
+19000,R,video_2023,396.83,hedge_bank,long,0,0,0,1,0.5,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),kerb and gravel strip then bank with long grass and pink flowers; junction ahead
+19000,L,video_harrison,330.25,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),grass verge to hedge and trees; junction
+19000,R,video_harrison,330.25,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees blurred
+19250,L,video_2023,402.74,hedge,none,0,0,0,0.3,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),tall dense hedge almost at tarmac edge
+19250,R,video_2023,402.74,sod_bank,long,0,0,0,1.5,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),paved strip then long grass bank
+19500,L,video_2023,407.36,hedge,long,0,0,0,0.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass at hedge foot; hawthorn blossom
+19500,R,video_2023,407.36,hedge_bank,fern,0,1,0,1,0.8,fern,med,SEEN (survey of 19 Dec; one reader per sheet),earth shoulder then bank thick with fern fronds; blurred
+19500,L,video_harrison,338.58,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees and hedge; strip hidden
+19500,R,video_harrison,338.58,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; tarmac and blurred hedge top
+19750,L,video_2023,411.57,hedge_bank,short,0,0,0,0.3,0.1,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),low clipped hedge on bank at tarmac edge; field beyond
+19750,R,video_2023,411.57,sod_bank,long,0,0,0,1.5,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),gravel shoulder then long grass bank with red campion; hawthorn blossom above
+20000,L,video_2023,415.71,stone_wall,none,0,0,0,0,0,bare,med,SEEN (survey of 19 Dec; one reader per sheet),low stone wall at tarmac edge under trees
+20000,R,video_2023,415.71,hedge,unclear,0,0,0,0.5,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dark shaded hedge; foot not visible
+20000,L,video_harrison,345.95,stone_wall,none,0,0,0,0.3,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),low wall under trees
+20000,R,video_harrison,345.95,hedge,long,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shaded hedge with grass at foot
+20250,L,video_2023,419.80,hedge,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),dense dark hedge close to the kerb; thin shaded strip
+20250,R,video_2023,419.80,hedge,long,0,0,0,2,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),long green grass over bare dry earth by the kerb; hawthorn blossom in hedge (not umbels)
+20500,L,video_2023,425.08,hedge_bank,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),tall hedge on bank almost to the tarmac; shaded
+20500,R,video_2023,425.08,open_grass,long,0,0,0,3,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),wide long-grass verge rising to a low bank with field gate behind; marshal standing in it
+20500,L,video_harrison,352.81,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; bodywork fills frame
+20500,R,video_harrison,352.81,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),green scrub and grass beyond the edge; banked
+20750,L,video_2023,431.28,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),low trimmed hedge with long grass at its foot; field beyond
+20750,R,video_2023,431.28,fence,long,0,0,1,1.5,0.5,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),post-and-rail fence in leafy undergrowth (nettles or bramble) under trees
+21000,L,video_2023,437.67,sod_bank,long,0,0,0,1,0.3,grass,med,SEEN (survey of 19 Dec; one reader per sheet),grassy bank under trees; grass to the kerb
+21000,R,video_2023,437.67,open_grass,long,0,0,0,2,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass and leafy weeds; open field and trees behind
+21000,L,video_harrison,360.17,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; verge out of frame
+21000,R,video_harrison,360.17,trees,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),trees against sky; verge out of frame
+21250,L,video_2023,443.25,hedge_bank,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass up to the tarmac at foot of hedge bank; blurred
+21250,R,video_2023,443.25,hedge,long,0,0,0,2,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),low hedge with grass strip about 2 m
+21500,L,video_2023,448.32,trees,unclear,0,0,0,0.3,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dark tree-lined edge; strip in shadow
+21500,R,video_2023,448.32,hedge,long,0,0,0,2,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),grass verge to shrubs and trees; chevron board on verge
+21500,L,video_harrison,367.88,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees ahead only
+21500,R,video_harrison,367.88,hedge,long,0,0,0,1.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),grass verge to trees; chevron post
+21750,L,video_2023,454.21,barrier,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),white and blue padded barrier wall right at the road edge
+21750,R,video_2023,454.21,stone_wall,none,0,0,0,0.3,0,grass,med,SEEN (survey of 19 Dec; one reader per sheet),low stone wall at a junction mouth; tarmac to the wall
+22000,L,video_2023,459.85,hedge_bank,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dense foliage to the tarmac; cones in verge; motion blur
+22000,R,video_2023,459.85,hedge,unclear,0,0,0,1,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge across the road far side; strip not readable
+22000,L,video_harrison,377.98,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; verge out of frame
+22000,R,video_harrison,377.98,trees,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),trees overhead; banked
+22250,L,video_2023,465.03,hedge,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),dense hedge close to the kerb
+22250,R,video_2023,465.03,hedge,long,0,0,0,1,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),grass strip about 1 m at foot of tall hedge
+22500,L,video_2023,469.74,hedge,none,0,0,0,0.3,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),garden hedge right at the kerb; houses behind
+22500,R,video_2023,469.74,pavement,short,0,0,0,3,0.1,none,low,SEEN (survey of 19 Dec; one reader per sheet),wide pale footway and mown grass with low white walls; overexposed
+22500,L,video_harrison,385.59,building,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),rendered house at road edge
+22500,R,video_harrison,385.59,hedge,long,0,0,0,2,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),grass verge to scrub and trees
+22750,L,video_2023,474.75,rendered_wall,none,0,0,0,3,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),junction mouth; white rendered wall set back across tarmac apron
+22750,R,video_2023,474.75,hedge,long,0,0,0,3,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),wide long-grass verge full of ox-eye daisies (not umbels); trees behind
+23000,L,video_2023,481.26,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),kerbed footway; garden gates and hedges behind
+23000,R,video_2023,481.26,building,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to stone building; small tufts at wall foot
+23000,L,video_harrison,393.93,sod_bank,long,0,0,0,1,0.5,grass,low,SEEN (survey of 19 Dec; one reader per sheet),long grass on low bank at frame bottom; banked
+23000,R,video_harrison,393.93,pavement,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),village footway and buildings
+23250,L,video_2023,486.44,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway then rendered and stone wall
+23250,R,video_2023,486.44,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to shop fronts
+23500,L,video_2023,490.70,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to houses
+23500,R,video_2023,490.70,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway to houses; double yellow lines
+23500,L,video_harrison,401.51,pavement,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),footway to houses; yellow barriers
+23500,R,video_harrison,401.51,pavement,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),footway to white houses
+23750,L,video_2023,494.99,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway then white rendered garden wall
+23750,R,video_2023,494.99,stone_wall,none,0,0,0,0.3,0,bare,high,SEEN (survey of 19 Dec; one reader per sheet),low stone wall at kerb with spectators on lawn behind
+24000,L,video_2023,499.28,hedge,long,0,0,0,1.5,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),grass verge with bin and bench; hedge and trees; garage ahead
+24000,R,video_2023,499.28,hedge_bank,long,0,0,0,0.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),dense hedge foliage almost to the tarmac
+24000,L,video_harrison,408.32,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; verge out of frame
+24000,R,video_harrison,408.32,trees,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),trees and sky; banked
+24250,L,video_2023,504.08,sod_bank,long,0,0,0,1,0.3,grass,high,SEEN (survey of 19 Dec; one reader per sheet),low bank of long dry grass behind black-white kerb; gorse beyond
+24250,R,video_2023,504.08,sod_bank,long,0,0,0,2,0.5,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge to low scrub of gorse and bramble
+24500,L,video_2023,509.25,fence,none,0,0,0,0.3,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),wooden picket fence close to the kerb; gravel garden behind
+24500,R,video_2023,509.25,open_grass,long,0,0,0,3,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),wide long-grass verge with scrub; open moorland behind
+24500,L,video_harrison,416.36,fence,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),fence line seen far up; banked hard
+24500,R,video_harrison,416.36,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),sky only; banked
+24750,L,video_2023,514.89,trees,long,0,1,0,2,0.5,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge with some fern under trees; wooden fence behind
+24750,R,video_2023,514.89,stone_wall,none,0,0,0,0.3,0,grass,med,SEEN (survey of 19 Dec; one reader per sheet),gravel drive opening then low stone wall
+25000,L,video_2023,519.29,trees,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass under trees; heavy blur
+25000,R,video_2023,519.29,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),leafy growth at hedge foot; blurred
+25000,L,video_harrison,424.30,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),grass and foliage at frame edge; blurred
+25000,R,video_harrison,424.30,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge and trees; strip hidden
+25250,L,video_2023,523.38,stone_wall,none,0,0,0,0.3,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),low wall at kerb with lawn and trees behind
+25250,R,video_2023,523.38,hedge,long,0,0,0,0.3,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dense undergrowth to the edge; blurred
+25500,L,video_2023,527.42,hedge,short,0,0,0,1,0.1,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),grass verge behind black-white kerb under trees
+25500,R,video_2023,527.42,hedge_bank,none,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),foliage right at the tarmac; heavy blur
+25500,L,video_harrison,431.30,trees,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),trees; blurred
+25500,R,video_harrison,431.30,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),blurred hedge; strip hidden
+25750,L,video_2023,531.74,hedge_bank,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),tall hedge on bank with long grass at the foot
+25750,R,video_2023,531.74,hedge,long,0,0,1,1,0.5,mixed,low,SEEN (survey of 19 Dec; one reader per sheet),tangled brambly growth at hedge foot
+26000,L,video_2023,535.95,trees,short,0,0,0,0.5,0.1,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),narrow grass strip under trees; shaded
+26000,R,video_2023,535.95,hedge_bank,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),green growth up to white line; blurred
+26000,L,video_harrison,437.77,trees,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),trees; banked
+26000,R,video_harrison,437.77,trees,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),trees; blurred
+26250,L,video_2023,540.10,trees,long,0,0,0,1,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),grass behind black-white kerb under trees
+26250,R,video_2023,540.10,hedge_bank,short,0,0,0,0.3,0.1,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dark hedge bank close to the tarmac
+26500,L,video_2023,545.06,rendered_wall,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),low white parapet wall at kerb; field behind; red-white barrier ahead
+26500,R,video_2023,545.06,hedge,unclear,0,0,0,0.3,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dark shaded hedge and trees
+26500,L,video_harrison,444.89,barrier,unclear,0,0,0,0,0,none,low,SEEN (survey of 19 Dec; one reader per sheet),red-white barrier along edge; trees behind
+26500,R,video_harrison,444.89,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; rider and trees
+26750,L,video_2023,549.65,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass at hedge foot; blurred
+26750,R,video_2023,549.65,hedge,long,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),leafy shrubs near the edge; blurred
+27000,L,video_2023,553.92,open_grass,short,0,0,0,3,0.1,grass,high,SEEN (survey of 19 Dec; one reader per sheet),wide mown dry grass verge; gorse scrub behind
+27000,R,video_2023,553.92,hedge,short,0,0,0,2,0.1,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),mown dry grass strip behind black-white kerb; longer green at hedge foot
+27000,L,video_harrison,452.50,open_grass,long,0,0,0,2,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),green long grass verge
+27000,R,video_harrison,452.50,hedge,long,0,0,0,2,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),green grass strip behind black-white kerb to hedge
+27250,L,video_2023,558.02,hedge,short,0,0,0,0.3,0.1,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dark hedge; Metzeler board at the foot
+27250,R,video_2023,558.02,hedge,short,0,0,0,0.3,0.1,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),tall dark hedge close to the tarmac
+27500,L,video_2023,564.50,fence,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),white railing at kerb; footway and lawns behind
+27500,R,video_2023,564.50,rendered_wall,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),low white wall with railing; Metzeler barrier boards
+27500,L,video_harrison,460.91,fence,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),white railing; footway behind
+27500,R,video_harrison,460.91,barrier,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),Metzeler boards along edge
+27750,L,video_2023,571.41,hedge_bank,long,0,0,0,0.5,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),low hedge on bank with long grass at foot; field beyond
+27750,R,video_2023,571.41,pavement,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),footway; low stone garden wall and drive opening
+28000,L,video_2023,576.28,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass strip behind black-white kerb to hedge
+28000,R,video_2023,576.28,rendered_wall,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),cream rendered wall of house at the road edge
+28000,L,video_harrison,470.53,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),grass verge to hedge; long grass at frame bottom
+28000,R,video_harrison,470.53,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees ahead; verge out of frame
+28250,L,video_2023,580.49,hedge,long,0,0,0,1,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),low hedge with grass verge
+28250,R,video_2023,580.49,hedge_bank,short,0,0,0,0.3,0.1,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dark hedge bank close to the tarmac
+28500,L,video_2023,584.51,hedge,short,0,0,0,0.5,0.1,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),trimmed hedge with narrow grass strip
+28500,R,video_2023,584.51,hedge,short,0,0,0,0.5,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),trimmed hedge with narrow strip; telegraph pole
+28500,L,video_harrison,477.65,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge seen far; banked hard
+28500,R,video_harrison,477.65,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),sky only; banked
+28750,L,video_2023,589.07,hedge,short,0,0,0,0.5,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),tall hedge behind black-white kerb; narrow grass
+28750,R,video_2023,589.07,hedge,long,0,0,0,0.3,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),tall hedge almost to the tarmac
+29000,L,video_2023,593.08,stone_wall,none,0,0,0,0,0,bare,high,SEEN (survey of 19 Dec; one reader per sheet),low stone wall at junction; marshals and barriers behind
+29000,R,video_2023,593.08,hedge_bank,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),tall dense hedge bank to the tarmac
+29000,L,video_harrison,485.46,trees,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),trees ahead; blurred
+29000,R,video_harrison,485.46,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),blurred hedge
+29250,L,video_2023,597.27,hedge,long,0,0,0,1,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),grass verge to low hedge and scrub
+29250,R,video_2023,597.27,hedge_bank,none,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),foliage right at the tarmac; blurred
+29500,L,video_2023,601.27,barrier,short,0,0,0,3,0.1,none,med,SEEN (survey of 19 Dec; one reader per sheet),junction; grass verge with yellow crowd barriers
+29500,R,video_2023,601.27,hedge_bank,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),tall hedge bank behind black-white kerb
+29500,L,video_harrison,492.10,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; sky
+29500,R,video_harrison,492.10,hedge_bank,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),dark bank behind black-white kerb; banked
+29750,L,video_2023,605.98,trees,long,0,0,0,2,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),sunlit long grass verge under trees
+29750,R,video_2023,605.98,sod_bank,none,0,0,0,3,0,grass,med,SEEN (survey of 19 Dec; one reader per sheet),tarmac apron to a grassy bank; tyre wall ahead
+30000,L,video_2023,610.89,open_grass,long,0,0,0,3,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),wide long grass verge; scrub and trees beyond
+30000,R,video_2023,610.89,hedge_bank,long,1,0,0,1,0.5,mixed,low,SEEN (survey of 19 Dec; one reader per sheet),small white flower heads on bank (possibly cow parsley); grey dry strip by kerb
+30000,L,video_harrison,500.03,open_grass,long,0,0,0,2,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge to scrub and trees
+30000,R,video_harrison,500.03,hedge_bank,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),hedge bank with long grass at foot
+30250,L,video_2023,615.5,stone_wall,none,0,0,0,0.3,0,bare,med,SEEN (survey of 19 Dec; one reader per sheet),low whitewashed stone wall close to the tarmac; shrubs behind
+30250,R,video_2023,615.5,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass at foot of tall hedge; motion blur
+30500,L,video_2023,619.7,hedge,long,0,0,0,2,0.8,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),wide strip of long seeding grass before scrubby hedge; field beyond
+30500,R,video_2023,619.7,open_grass,short,0,0,0,3,0.1,none,high,SEEN (survey of 19 Dec; one reader per sheet),low white kerb stones then mown lawn under trees
+30500,L,video_harrison,507.1,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees; verge hidden by fairing
+30500,R,video_harrison,507.1,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees and shrubs; verge hidden
+30750,L,video_2023,623.6,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass at foot of low hedge; road sign
+30750,R,video_2023,623.6,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge with long grass at foot; blurred
+31000,L,video_2023,627.4,hedge,long,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),tall hedge; narrow grassy foot; heavy blur
+31000,R,video_2023,627.4,trees,long,0,0,0,1,0.3,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees with grass beneath; spectators; shaded
+31000,L,video_harrison,513.4,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge and trees; verge hidden
+31000,R,video_harrison,513.4,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),dark trees
+31250,L,video_2023,631.1,hedge,long,0,0,0,1,0.8,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),pale concrete edge strip then long grass and low hedge; field beyond
+31250,R,video_2023,631.1,hedge,long,0,0,0,1.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge before hedge and trees; fence post
+31500,L,video_2023,634.4,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge then low scrubby hedge; crop field beyond
+31500,R,video_2023,634.4,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass and shrubs; blurred
+31500,L,video_harrison,519.1,open_grass,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),field beyond; verge hidden
+31500,R,video_harrison,519.1,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees
+31750,L,video_2023,637.9,pavement,none,0,0,0,1.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then rendered garden walls and houses
+31750,R,video_2023,637.9,building,none,0,0,0,1.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement to whitewashed buildings; small planter
+32000,L,video_2023,641.9,open_grass,short,0,0,0,3,0.1,none,med,SEEN (survey of 19 Dec; one reader per sheet),shaded grass under trees; open field
+32000,R,video_2023,641.9,hedge,short,0,0,0,0.5,0.1,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),tall dark clipped hedge; foot in shadow
+32000,L,video_harrison,525.1,trees,long,0,0,0,1,0.3,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees with grassy verge
+32000,R,video_harrison,525.1,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dark clipped hedge
+32250,L,video_2023,649.8,barrier,unclear,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),RL360 boards along the edge; trees behind
+32250,R,video_2023,649.8,stone_wall,none,0,0,0,1,0,bare,high,SEEN (survey of 19 Dec; one reader per sheet),black and white kerb; paved strip with a few tufts; stone wall
+32500,L,video_2023,657.2,hedge,none,0,0,0,0,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),leafy hedge growth right to the tarmac edge
+32500,R,video_2023,657.2,barrier,none,0,0,0,1.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement with Carole Nash boards and crowd barriers
+32500,L,video_harrison,537.6,barrier,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),boards ahead; banked hard
+32500,R,video_harrison,537.6,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; outside out of frame
+32750,L,video_2023,663.6,trees,unclear,0,0,0,0.5,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),dark shaded tree edge
+32750,R,video_2023,663.6,hedge,unclear,0,0,0,0.5,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge with padded pole; foot unclear
+33000,L,video_2023,669.5,building,none,0,0,0,1,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),whitewashed cottage; overexposed
+33000,R,video_2023,669.5,hedge,long,0,0,0,0.3,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),hedge foliage nearly to the tarmac; narrow grassy foot
+33000,L,video_harrison,547.5,building,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),cottage; blurred
+33000,R,video_harrison,547.5,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),blurred hedge foliage
+33250,L,video_2023,674.4,hedge,long,0,0,0,0.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass at foot of scrubby hedge
+33250,R,video_2023,674.4,rendered_wall,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),concrete parapet wall at road edge with wooden fence above
+33500,L,video_2023,680.2,hedge,long,0,0,0,0.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),low scrubby hedge with long growth to the edge
+33500,R,video_2023,680.2,rendered_wall,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),white rendered wall at the tarmac edge; lawn behind
+33500,L,video_harrison,555.9,hedge,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),scrubby hedge with long grass
+33500,R,video_harrison,555.9,rendered_wall,none,0,0,0,0,0,none,low,SEEN (survey of 19 Dec; one reader per sheet),concrete wall at the edge; lawn behind
+33750,L,video_2023,685.2,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass verge before hedge
+33750,R,video_2023,685.2,hedge,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge with long grass at foot; blurred
+34000,L,video_2023,689.9,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge and shrubs with long grass verge; blurred
+34000,R,video_2023,689.9,hedge,unclear,0,0,0,0.5,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge; heavy blur
+34000,L,video_harrison,563.5,trees,short,0,0,0,1,0.1,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees with grassy verge and spectators
+34000,R,video_harrison,563.5,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees; verge hidden
+34250,L,video_2023,694.4,hedge_bank,long,0,0,0,1,0.5,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),sloping bank with shrubs; long grass at foot
+34250,R,video_2023,694.4,hedge,long,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),tall dark hedge; grassy foot
+34500,L,video_2023,698.8,hedge,long,0,0,0,1,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),long grass at foot of hedge
+34500,R,video_2023,698.8,hedge,unclear,0,0,0,0.3,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),tall hedge foliage close to the edge; blurred
+34500,L,video_harrison,570.3,hedge,long,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge with grass at foot
+34500,R,video_harrison,570.3,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),tall hedge foliage close
+34750,L,video_2023,703.6,pavement,none,0,0,0,1.5,0,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),paved footway then shrubs and trees; sign
+34750,R,video_2023,703.6,open_grass,short,0,0,0,3,0.1,none,high,SEEN (survey of 19 Dec; one reader per sheet),mown verge into parkland under trees
+35000,L,video_2023,710.5,hedge,long,0,0,0,1,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),long grass verge before shrubby hedge
+35000,R,video_2023,710.5,sod_bank,long,0,0,0,3,0.8,grass,med,SEEN (survey of 19 Dec; one reader per sheet),open grassy slope with long grass and scrub
+35000,L,video_harrison,578.2,hedge,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; scrub
+35000,R,video_harrison,578.2,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),outside of bend out of frame
+35250,L,video_2023,716.5,hedge,unclear,0,0,0,0.5,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dark hedge; foot in shade
+35250,R,video_2023,716.5,hedge,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),dense hedge foliage close to the tarmac
+35500,L,video_2023,721.4,pavement,none,0,0,0,1.5,0,bare,med,SEEN (survey of 19 Dec; one reader per sheet),tarmac footway then bare earth under shrubs
+35500,R,video_2023,721.4,hedge_bank,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),vegetated bank; blurred
+35500,L,video_harrison,588.5,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),shrubby hedge; verge hidden
+35500,R,video_harrison,588.5,hedge_bank,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),dark leafy bank
+35750,L,video_2023,725.9,fence,short,0,0,0,3,0.1,none,high,SEEN (survey of 19 Dec; one reader per sheet),mown verge to post and rail fence; parkland
+35750,R,video_2023,725.9,hedge,none,0,0,0,0.3,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),low trimmed leafy hedge at the tarmac edge; spectators behind
+36000,L,video_2023,730.3,fence,short,0,0,0,2,0.1,none,high,SEEN (survey of 19 Dec; one reader per sheet),kerb then mown verge to rail fence; parkland
+36000,R,video_2023,730.3,sod_bank,none,0,0,0,0,0,ivy,med,SEEN (survey of 19 Dec; one reader per sheet),low bank covered in ivy right at the edge; open parkland behind
+36000,L,video_harrison,596.2,fence,short,0,0,0,2,0.1,none,low,SEEN (survey of 19 Dec; one reader per sheet),grass verge to rail fence; parkland
+36000,R,video_harrison,596.2,sod_bank,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),low vegetated bank
+36250,L,video_2023,735.0,trees,short,0,0,0,1.5,0.1,bare,low,SEEN (survey of 19 Dec; one reader per sheet),trees with blue padded trunks; short grass and bare earth
+36250,R,video_2023,735.0,hedge_bank,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass at foot of hedge bank; blurred
+36500,L,video_2023,740.2,hedge_bank,long,0,0,0,0.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),scrub on bank with long grass at foot
+36500,R,video_2023,740.2,hedge_bank,long,0,0,0,0.5,0.5,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),scrub bank with long grass; broad leaves possibly bramble or nettle not confirmed
+36500,L,video_harrison,604.3,hedge,long,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge with long grass
+36500,R,video_harrison,604.3,hedge_bank,long,0,0,0,0.5,0.5,mixed,low,SEEN (survey of 19 Dec; one reader per sheet),scrub bank with red flowers; blurred
+36750,L,video_2023,745.3,hedge,short,0,0,0,0.5,0.1,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge foliage; earthy foot; blurred
+36750,R,video_2023,745.3,hedge,short,0,0,0,2,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),mown verge then low hedge; houses
+37000,L,video_2023,749.9,other,none,0,0,0,0,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),junction mouth with blue padding
+37000,R,video_2023,749.9,stone_wall,none,0,0,0,0,0,bare,high,SEEN (survey of 19 Dec; one reader per sheet),stone wall with railing at the tarmac edge
+37000,L,video_harrison,612.5,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; trees
+37000,R,video_harrison,612.5,stone_wall,none,0,0,0,0,0,bare,low,SEEN (survey of 19 Dec; one reader per sheet),wall with railing at the edge
+37250,L,video_2023,754.2,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then stone garden walls; bungalows
+37250,R,video_2023,754.2,stone_wall,none,0,0,0,0.3,0,bare,high,SEEN (survey of 19 Dec; one reader per sheet),stone wall at the road edge; trees behind
+37500,L,video_2023,758.3,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement with railings and bench; school field
+37500,R,video_2023,758.3,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then rendered garden wall
+37500,L,video_harrison,619.6,pavement,none,0,0,0,1.5,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),pavement; railings and field
+37500,R,video_harrison,619.6,pavement,none,0,0,0,1.5,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),pavement then garden walls
+37750,L,video_2023,764.7,pavement,none,0,0,0,2,0,grass,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then mown grass bank with hedge on top
+37750,R,video_2023,764.7,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then low brick wall
+38000,L,video_2023,770.2,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement; gate pillars and terraces
+38000,R,video_2023,770.2,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement; railings and trees
+38000,L,video_harrison,629.0,pavement,none,0,0,0,1.5,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),pavement and garden walls
+38000,R,video_harrison,629.0,pavement,none,0,0,0,1.5,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),pavement and railings
+38250,L,video_2023,780.2,building,none,0,0,0,1.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement to shopfront
+38250,R,video_2023,780.2,barrier,none,0,0,0,1.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),Bremont boards on pavement before buildings
+38500,L,video_2023,787.7,pavement,none,0,0,0,1.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement; railings and houses
+38500,R,video_2023,787.7,pavement,none,0,0,0,1,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),narrow pavement then railings and park
+38500,L,video_harrison,642.9,pavement,none,0,0,0,1.5,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),pavement and garden walls
+38500,R,video_harrison,642.9,pavement,none,0,0,0,1,0,none,low,SEEN (survey of 19 Dec; one reader per sheet),pavement and railings under trees
+38750,L,video_2023,793.9,rendered_wall,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),white rendered wall at the edge; crowd behind
+38750,R,video_2023,793.9,pavement,none,0,0,0,1.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then garden walls
+39000,L,video_2023,802.0,pavement,none,0,0,0,1.5,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),tarmac footway then clipped hedge
+39000,R,video_2023,802.0,hedge,short,0,0,0,0.5,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),kerb then narrow grass to clipped hedge
+39000,L,video_harrison,655.2,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),clipped hedge; verge hidden
+39000,R,video_harrison,655.2,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),outside of bend out of frame
+39250,L,video_2023,807.5,hedge,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),heavy blur and lens smudge
+39250,R,video_2023,807.5,hedge,short,0,0,0,0.5,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),black and white kerb then narrow verge to clipped hedge
+39500,L,video_2023,819.5,hedge,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),clipped hedge with narrow grassy foot
+39500,R,video_2023,819.5,hedge_bank,fern,0,1,0,0.5,0.5,fern,med,SEEN (survey of 19 Dec; one reader per sheet),fern fronds on wooded bank beside steps; 50 sign
+39500,L,video_harrison,670.3,hedge,unclear,0,0,0,0,0,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge and trees; verge hidden
+39500,R,video_harrison,670.3,hedge_bank,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),bank with long grass; blurred
+39750,L,video_2023,825.7,hedge_bank,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),leafy hedge on bank close to the edge
+39750,R,video_2023,825.7,hedge_bank,unclear,0,0,0,0.3,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),tall shaded bank with trees
+40000,L,video_2023,833.4,open_grass,long,0,0,0,2,0.5,none,med,SEEN (survey of 19 Dec; one reader per sheet),long grass and scrub verge; lens smudge
+40000,R,video_2023,833.4,sod_bank,long,0,0,0,0.3,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),steep bank of long grass to the kerb; some fronds possibly fern not confirmed
+40000,L,video_harrison,683.5,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; boards ahead
+40000,R,video_harrison,683.5,sod_bank,long,0,0,0,0.3,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass bank close to the edge
+40250,L,video_2023,841.2,open_grass,long,0,0,0,2,0.5,none,low,SEEN (survey of 19 Dec; one reader per sheet),long grass verge before trees; lens smudge
+40250,R,video_2023,841.2,hedge,long,0,0,0,0.3,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),long grass and weeds at foot of hedge right at the edge line
+40500,L,video_2023,847.4,open_grass,short,0,0,0,3,0.1,none,high,SEEN (survey of 19 Dec; one reader per sheet),wide mown verge with signs and marshals
+40500,R,video_2023,847.4,stone_wall,short,0,0,0,0.3,0.1,mixed,high,SEEN (survey of 19 Dec; one reader per sheet),stone faced bank wall with vegetation on top; sheep field
+40500,L,video_harrison,695.3,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; verge out of frame
+40500,R,video_harrison,695.3,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),banked; vegetation low in frame
+40750,L,video_2023,852.8,hedge,short,0,0,0,0.3,0.1,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),low trimmed hedge at the edge
+40750,R,video_2023,852.8,stone_wall,short,0,0,0,0.3,0.1,bare,high,SEEN (survey of 19 Dec; one reader per sheet),dry stone faced wall with shrubs on top
+55500,L,video_2023,1147.8,open_grass,long,0,0,0,3,0.5,none,high,SEEN (survey of 19 Dec; one reader per sheet),wide long grass verge; fence and field; a few yellow flowers
+55500,R,video_2023,1147.8,open_grass,long,0,0,0,3,0.5,none,high,SEEN (survey of 19 Dec; one reader per sheet),wide long grass verge to rough grazing; scrub
+55500,L,video_harrison,946.9,barrier,unclear,0,0,0,0,0,none,low,SEEN (survey of 19 Dec; one reader per sheet),scaffold stand and banners with spectators
+55500,R,video_harrison,946.9,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),outside of bend; grass far
+55750,L,video_2023,1153.9,sod_bank,long,0,0,0,1.5,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass on low sod bank; field gate
+55750,R,video_2023,1153.9,sod_bank,long,0,0,0,1,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),low sod bank with long grass and gorse
+56000,L,video_2023,1158.2,sod_bank,long,0,0,0,1,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass sod bank; gorse on top
+56000,R,video_2023,1158.2,sod_bank,long,0,0,0,1,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass bank with scrub
+56000,L,video_harrison,956.2,sod_bank,long,0,0,0,1,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass bank with spectators on top
+56000,R,video_harrison,956.2,open_grass,long,0,0,0,2,0.5,none,low,SEEN (survey of 19 Dec; one reader per sheet),long grass verge and scrub
+56250,L,video_2023,1162.0,sod_bank,long,0,0,0,1,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass bank; lens smudge
+56250,R,video_2023,1162.0,stone_wall,long,0,0,0,1.5,0.5,bare,high,SEEN (survey of 19 Dec; one reader per sheet),long grass verge in front of loose dry stone wall
+56500,L,video_2023,1165.5,sod_bank,long,0,0,0,2,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass verge on low bank
+56500,R,video_2023,1165.5,sod_bank,long,0,0,0,1,0.8,grass,high,SEEN (survey of 19 Dec; one reader per sheet),dense long grass and scrub on bank
+56500,L,video_harrison,962.8,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass then scrub hedge; fence
+56500,R,video_harrison,962.8,sod_bank,long,0,0,0,0.5,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass and gorse scrub bank
+56750,L,video_2023,1169.0,open_grass,long,0,0,0,3,0.5,none,high,SEEN (survey of 19 Dec; one reader per sheet),wide long grass verge; open rough ground
+56750,R,video_2023,1169.0,sod_bank,long,0,0,0,1,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass bank with yellow flowers
+57000,L,video_2023,1173.0,open_grass,long,0,0,0,3,0.5,none,high,SEEN (survey of 19 Dec; one reader per sheet),dry gravelly edge then wide long grass
+57000,R,video_2023,1173.0,open_grass,long,0,0,0,3,0.5,none,low,SEEN (survey of 19 Dec; one reader per sheet),wide long grass verge; marquee; far side
+57000,L,video_harrison,969.4,open_grass,long,0,0,0,3,0.3,none,low,SEEN (survey of 19 Dec; one reader per sheet),banked; wide grass verge
+57000,R,video_harrison,969.4,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),outside of bend out of frame
+57250,L,video_2023,1176.9,hedge,long,0,0,0,2,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),long grass verge before gorse scrub
+57250,R,video_2023,1176.9,sod_bank,long,0,0,0,1,0.8,grass,high,SEEN (survey of 19 Dec; one reader per sheet),tall long grass and scrub on bank; possible bracken not confirmed
+57500,L,video_2023,1181.0,hedge,long,0,0,0,2,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),long grass verge then gorse and scrub
+57500,R,video_2023,1181.0,sod_bank,long,0,0,0,1,0.8,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass and scrub bank
+57500,L,video_harrison,976.4,hedge_bank,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),scrub bank with long grass
+57500,R,video_harrison,976.4,trees,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees and scrub
+57750,L,video_2023,1185.5,stone_wall,none,0,0,0,0,0,bare,high,SEEN (survey of 19 Dec; one reader per sheet),stone parapet at the edge; shrubs beyond
+57750,R,video_2023,1185.5,stone_wall,short,0,0,0,0.5,0.1,bare,med,SEEN (survey of 19 Dec; one reader per sheet),low stone wall with narrow weedy strip; trees
+58000,L,video_2023,1190.8,hedge_bank,long,0,0,0,1.5,0.5,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),long grass verge before sycamore hedge on bank
+58000,R,video_2023,1190.8,other,none,0,0,0,0,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),junction mouth with marshals and gate
+58000,L,video_harrison,984.0,hedge_bank,long,0,0,0,0.5,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),hedge bank with trees; long grass foot
+58000,R,video_harrison,984.0,open_grass,long,0,0,0,2,0.5,none,low,SEEN (survey of 19 Dec; one reader per sheet),wide verge with scrub
+58250,L,video_2023,1195.1,open_grass,long,0,0,0,3,0.5,none,high,SEEN (survey of 19 Dec; one reader per sheet),wide long grass verge and scrub
+58250,R,video_2023,1195.1,pavement,none,0,0,0,1.5,0,leaves,high,SEEN (survey of 19 Dec; one reader per sheet),black and white kerb; footway then gorse hedge
+58500,L,video_2023,1200.4,sod_bank,long,0,0,0,0.3,0.8,grass,high,SEEN (survey of 19 Dec; one reader per sheet),tall long grass bank right to the kerb
+58500,R,video_2023,1200.4,hedge,long,0,0,0,0.5,0.3,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),narrow grass then hedge; far side
+58500,L,video_harrison,992.5,sod_bank,long,0,0,0,0.5,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass bank
+58500,R,video_harrison,992.5,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),outside of bend out of frame
+58750,L,video_2023,1205.4,sod_bank,long,0,0,0,0.3,0.8,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass bank with hedge and trees on top
+58750,R,video_2023,1205.4,pavement,none,0,0,0,1.5,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then low stone wall; bungalows
+59000,L,video_2023,1215.4,hedge_bank,long,0,0,0,0.5,0.5,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),long grass at foot of hedge bank
+59000,R,video_2023,1215.4,pavement,none,0,0,0,1.5,0,grass,high,SEEN (survey of 19 Dec; one reader per sheet),footway then long grass bank and hedge
+59000,L,video_harrison,1005.3,hedge,long,0,0,0,1,0.5,leaves,low,SEEN (survey of 19 Dec; one reader per sheet),long grass verge then scrub hedge
+59000,R,video_harrison,1005.3,sod_bank,long,0,0,0,0.5,0.5,grass,med,SEEN (survey of 19 Dec; one reader per sheet),long grass and scrub bank
+59250,L,video_2023,1222.2,sod_bank,long,0,0,0,0.5,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),long grass bank with dandelions; fence and gorse beyond
+59250,R,video_2023,1222.2,pavement,none,0,0,0,1.5,0,grass,med,SEEN (survey of 19 Dec; one reader per sheet),footway then long grass bank and shrubs; houses
+59500,L,video_2023,1228.2,sod_bank,long,0,0,0,0.3,0.5,grass,high,SEEN (survey of 19 Dec; one reader per sheet),Nook approach: steep grass bank with yellow flowers and scrub; no fern visible on face
+59500,R,video_2023,1228.2,hedge,long,0,0,0,0.5,0.3,leaves,med,SEEN (survey of 19 Dec; one reader per sheet),narrow grass then shrubby hedge
+59500,L,video_harrison,1017.1,barrier,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),yellow crowd barrier with spectator; bank behind; fern not visible
+59500,R,video_harrison,1017.1,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),outside of bend out of frame
+59610,L,video_2023,1231.83,sod_bank,fern,0,1,0,0.5,0.8,fern,high,SEEN (re-read by the T-012 session),re-read full frame: bracken and fern bank to the black-and-white kerb; long grass under it (review-v0.40.4 finding 5)
+59750,L,video_2023,1235.8,hedge_bank,fern,0,1,0,0.3,0.5,fern,med,SEEN (survey of 19 Dec; one reader per sheet),Nook lane: gate then bank with fern fronds in the foliage to the edge
+59750,R,video_2023,1235.8,stone_wall,none,0,0,0,0.3,0,mixed,med,SEEN (survey of 19 Dec; one reader per sheet),stone faced bank with leafy growth under trees
+60000,L,video_2023,1252.3,pavement,none,0,0,0,2,0,none,med,SEEN (survey of 19 Dec; one reader per sheet),open junction area; marshals; pavement
+60000,R,video_2023,1252.3,stone_wall,none,0,0,0,0.3,0,ivy,med,SEEN (survey of 19 Dec; one reader per sheet),ivy clad vertical face at the edge; wall or clipped hedge not certain
+60000,L,video_harrison,1038.1,unclear,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),trees and boards; banked
+60000,R,video_harrison,1038.1,hedge,unclear,0,0,0,0,0,unclear,low,SEEN (survey of 19 Dec; one reader per sheet),dark foliage close; blurred
+60250,L,video_2023,1259.5,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then wooden fence and gate
+60250,R,video_2023,1259.5,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then stone garden wall
+60500,L,video_2023,1264.0,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement and fence; Police HQ
+60500,R,video_2023,1264.0,pavement,none,0,0,0,2,0,none,high,SEEN (survey of 19 Dec; one reader per sheet),pavement then low wall and hedge
+60500,L,video_harrison,1047.2,pavement,none,0,0,0,1.5,0,none,low,SEEN (survey of 19 Dec; one reader per sheet),pavement; open junction area
+60500,R,video_harrison,1047.2,pavement,none,0,0,0,1.5,0,none,low,SEEN (survey of 19 Dec; one reader per sheet),pavement then low hedge
