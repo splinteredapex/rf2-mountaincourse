@@ -4,9 +4,9 @@ title: Hedges round 4 - bushes with their own form on the narrow roads, the foot
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: ready
 depends: []
-owner: hedge-shapes (Opus agent)
+owner:
 branch: hedge-shapes
 needs_chris:
 validated_by: Chris's drive
@@ -61,3 +61,4 @@ has driven by then; (2) to (4) do not depend on it.
 - 2026-12-19: ready. Lap 0.40.11 - third part shown - hedge triangles 490,736 to 476,372, alpha within 0.3 at the five places, height misses 22 to 24 (crests at 3,280 L, 30,080 R, 60,010 R). Fourth part is in 0.40.12
 - 2026-12-19: ready. Chris, 19 Dec - 'Go ahead with the hedge bush shapes'. Fifth part, next free session slot (edge lane) - bushes with their own shape at points closer than 2 m, about +15-33 pct hedge triangles, behind a switch (false = lap 0.40.12); then a ragged top carried by the fringe texture
 - 2026-12-19: claimed by hedge-shapes (Opus agent)
+- 2026-12-19: released: Fifth part merged 19 Dec 18:35 (6604105, 942 tests) - scenery.hedges_r4.bush_shapes on, false is the face of lap 0.40.12. Bushes 2-4 m wide, joins drawn in 0.35-0.6 m at the top, lit side and shaded side. Hedge triangles +22 % estimated (476k to about 581k near), alpha and objects unchanged. Sheets work/hedge_shapes/sheets - a row of bushes from 10 to 40 m, still panels within 5 m. Lap 0.40.13 must show - near hedge triangles about 581k, far 128,188, height misses not up, walls_on_pad Hedges unchanged, worst view about 1.034 M. Left - ragged top needs pipeline/leafart.py fringe (not edge lane), fringe band unbroken over joins, crown slope at joins, fine_bulge. Chris to judge on the drive - 18,450 R, 33,300 R, 3,137.
