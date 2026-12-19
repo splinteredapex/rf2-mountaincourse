@@ -3137,3 +3137,57 @@ paint, the road surface or the line. RaceSurface and every Road object are byte-
   - Governor's nose reads like the film.
   - The start straight's stands do not fall in the pit rows.
   - Every walls_on_pad and feet_on_pad row for this slice is a mouth closure.
+
+
+## 19 Dec, 19:03: T-110 the Bungalow as a junction, read from the same four films and the map (before the change)
+
+Why: Chris's priority 1 (real junctions). At the Bungalow 0.40.13 draws the course's own paint over the tram crossing
+(T-104) but grass from the right edge line outwards, the map's 7 m service mouth at 49,575 R and a 7 m rule ribbon for
+Sulby Glen Road at 49,697 R. The films show a station forecourt, a merging arm round a kerbed grass island and a tarmac
+strip on the left. The course's own line, heights, width, camber, surface and grip are not changed: everything below
+lies beyond the course's edges, on a junction layout's pad that meets the edge flush (`pipeline/junction_layouts.py`).
+
+Films (lap stations, map-aligned): 360 lap 2025 3,142-3,152 s (yaw 84 = 45 degrees right of forward, -16 = 55 left,
+129 = right and down), Mountain 2025 312-320 s, car 2022 2,739-2,747 s, 2023 onboard 1,026.7-1,031 s. MAP: OSM extract
+(Overture) of 17 Dec: the forecourt's parking polygon, the station lane, the grass island, Sulby Glen Road, the rails.
+
+| Where | SEEN | MAP | Drawn (ESTIMATED where not seen) |
+| --- | --- | --- | --- |
+| 49,550-49,600 R | 360 3,142-3,143 s: tarmac 8-10 m beyond the solid edge line to grass with black bales and blue sheeting; 2023 1,026.7-1,029.3 s "wide tarmac apron"; car 2022 2,740-2,746 s "wide apron" | the station lane 7-8 m out (49,573-49,596), the 49,575 service way (3.5 m, its first 10 m on the apron) | apron from the course's edge to 10-11 m out, eased in from 2.5 m at 49,548 to 4.8 m at 49,566 and 10 m at 49,575 (so the 2022 survey's wire fence stub at 49,564-49,568 stays on grass); the 49,575 service way taken into it (its ribbon not also laid) |
+| 49,596-49,650 R | 360 3,144-3,146 s: the forecourt wide to the blue fencing in front of the station; a yellow box with criss-cross lines over the rails, "AHEAD ONLY" with an arrow on the lane, a white line along the lane's far side | parking polygon 49,596-49,637, 9-17 m out; station 49,638-49,648, 31-47 m out; railway land and platforms 12-32 m out | forecourt to 17-18 m out at 49,600-49,632, to the station's palisade (29 m) at 49,634-49,648, clear of the stone hut (49,618-49,623, 24-28 m); its own white line along the parking's edge (9-12 m out); the yellow box (TSRGD 1043) over both tracks 4.5-11.5 m out, 49,632-49,650. The lettering and arrow are not drawn (layouts paint lines only) |
+| 49,651-49,683 R | 360 3,147-3,148 s (yaw 84): a grass island with a black-and-white painted kerb, cones and the signal post on it | grass polygon 49,651.9-49,683, 6-42 m out | kerbed island, grass top, black-and-white kerb, cut out of the pad |
+| 49,639-49,671 R, beyond the island | 360 3,147 s: the lane runs on to the station's apron behind the island | service way 49,639 (8 m out) to Sulby Glen Road at 49,671 (49 m out) | a 6 m lane on the pad round the island's far side |
+| 49,662-49,690 R | 360 3,148 s (yaw 84), M 317-318 s: white diagonal hatching between the course's broken edge and the island, a solid white line round it | | hatched area (TSRGD 1040) between the course's edge and the island, its outline solid, stripes 2 m apart |
+| 49,690-49,700 R | 360 3,150 s (yaw 84): the Sulby give-way pair across its mouth at an acute angle to the course, the give-way triangle beyond it, its centre line | Sulby Glen Road (primary) meets at 49,697; give-way node 5.2 m along it | arm 7.3 m wide, give-way at 5.5 m, triangle, centre line; held level with the course 35 m, then the ground model at no more than 5 % |
+| 49,648-49,718 L | 360 3,146-3,152 s (yaw -16): a tarmac strip 2-3 m wide beyond the solid left edge line, grass behind it, a yellow marker on it; the rails cross it on a panel up to the tram gates | footway and fence 12-17 m out | strip to 5.3 m from the centre line (2 m beyond the edge line), tapering at both ends, kept inside the edge lane's wire fence at 5.5 m |
+
+Drivable or fenced (the coordinator's question): the forecourt, the island lane, the Sulby arm and the left strip are
+drivable tarmac flush with the course (the films show them open; the race-week blocks and bales on the forecourt are
+the objects lane's, `config/dressing.yaml` T-105). The island is kerbed (0.12 m) as the films show it.
+
+Not this lane's (briefs in the report): the tram's ballast bed and rails drawn by `pipeline/landmarks.py` `_tramway`
+cross the forecourt as on open ground (ballast 4 cm and rails 10 cm over the ground, now under a pad held 0.25 m
+above it); the signals at 49,622 L, 49,655 L and 49,660 R; the blocks and bales; the railway board at 49,625 R.
+
+Switch: `config/course.yaml` `scenery.bungalow_layout_t110` (false = the Bungalow of 0.40.13).
+
+Ground under the forecourt (found while building, 19:15): `corridor.ground_shapes` (config/course.yaml, 49,380-49,600 R,
+a 0.23 m bank with a 25 m fade) is applied after the corridor's blend and laid its bank over the layout's level, so the
+forecourt pad lay up to 1.5-2 m under the verge. `pipeline/build_track.py` now lays the layout's level again where the
+profile moved a vertex beyond the edge; with no layout there Z is the profile's bit for bit (the switch-off build is
+byte-identical). The course's own vertices are never touched.
+
+### Result (19 Dec, 19:27; section builds 48.9-50.2 km, lap stations)
+
+- Switch off: `track.obj` and `scenery.obj` byte-identical with the base (md5 ce206b5a..., 662dd63e...).
+- Switch on: the six RaceSurface objects hash the same (4cdfabc767da, 5,200 faces, none gone or new). Only the verge
+  chunks VergeL/R 003-004 differ (571 faces re-heighted, none inside the course's edges). Markings 7,373 to 7,975: 136
+  gone (the map's Sulby ribbon paint, 49,694-49,713), 738 new, none on the course.
+- Layout: pad 3,260 m2 (1,555 triangles), 172 paint pieces (hatch 18, box 15), island painted kerb 101 m, skirt 550 m,
+  tram rails 127 m. `pad_on_road` 0 objects. `walls_on_pad` 2 (both the railway board landmark at 49,624-49,626 R, the
+  objects lane's; base had 1, the wire fence at 49,578 now cleared).
+- 180-degree view (tools/view_budget.py's count): 49,560 121 to 128 objects, 104,949 to 109,029 triangles; 49,650
+  100 to 106 objects, 101,507 to 104,848 triangles. Well inside the budget.
+- Sheets `work/bungalow/sheets/t110_{49600,49634,49650,49680,49667_left}.jpg` (private). 49,634 and 49,650: the
+  forecourt, the yellow box and the island with its black-and-white kerb read as the 360 film. 49,680: the hatching
+  and the Sulby mouth read as the film's ghost island. 49,667 left: the strip reads, a little wider than the film's.
