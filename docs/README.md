@@ -57,6 +57,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `photo-sources.md` | Open photo libraries and the indexer (no Mapillary); the reference pack of 17 Dec 2026 |
 | `film-survey.md` | **Living.** How the films are surveyed every 10 m per side, and how film time becomes a station |
 | `paint-survey.md` | How the road paint was surveyed continuously from the 2023 film |
+| `yellow-lines.md` | The yellow-line audit of 19 Dec (T-101): where they run against three films, the drawing faults with counts, the proposed rule changes, the six photos that would settle the doubts; `data/yellow_line_audit.csv` |
 | `video-reference.md` | Record (cloud era): the first film log and its tools |
 | `film-2023-2017.md` | Record: the 2023 360-degree lap and "Learn the Course" (2017) against the model |
 | `film-2025-harrison.md` | Record: the 2025 Harrison onboard |
