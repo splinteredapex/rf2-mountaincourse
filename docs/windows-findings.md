@@ -2501,3 +2501,14 @@ on sampled frames, not on every metre; 41.75 km of open road per side was not re
   band of sea shows beyond the roundabout (T-064); at 18,500 R the hedge's skyline is still straight and one flat
   grey-green panel shows low in the face (T-091). SEEN in renders only; nothing since 0.39.1 has been in the game.
 - **Housekeeping:** `build_lap_v0.40.0` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.1 to 0.40.5 kept).
+
+## 19 Dec 2026: race-week dressing (T-105, section builds, no game run)
+
+No road paint, surface or line changed. Race-week dressing drawn where the race films show it (Chris, 19 Dec; card
+"Race week, done properly" for the four mouths): `race_day.life` stays false (people, figures, tents, toilets, vans,
+campsites, the rule-placed posts, towers and enclosures); the film's posts (board only), huts, scaffold platforms and
+camera towers come back under `race_day.fixed`; the audit's med/high rows nothing drew under `race_day.audit`; better
+tyre, bale, air fence, pole pad and scaffold models under `race_day.models`. Proofs on 12 section builds:
+RaceSurface identical; every new switch false = byte-identical output; zero people, vehicles, tents. Details,
+weak spots and what is left: `docs/race-dressing.md`. To check in the game: Gooseneck tyre wall, the Raven's blue
+corner padding, the Bungalow's shortened blue run, Governor's bale ring, bales looking chrome-glossy.

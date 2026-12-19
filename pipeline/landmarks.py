@@ -613,6 +613,12 @@ class Landmarks:
         if kinds:
             keep = {apron, top, "board_black", "kerb", it.get("pad_look", "road_mouth"), "bale_black_wrap",
                     (it.get("boards") or {}).get("look", "board_blue")} | {b[1] for b in it.get("bollards") or []}
+            # T-105 (config/dressing.yaml race_day.models.island_bales): the ring of black-wrapped bales the films show
+            # round Governor's island (2023 onboard 1241.4-1241.8 s, about ten) is drawn in the round_bale_form material
+            # (bale_wrap_gloss) since 0.33, which the clearing did not keep: so the ring was cleared away. false = as 0.40.5
+            import street_furniture as sf_
+            if sf_.race_models().get("island_bales", False):
+                keep |= {(sf_.BALE_FORM.get("look_map") or {}).get("bale_black_wrap", "bale_black_wrap")}
             clear_r = float(it.get("clear_radius_m", pad if pad > R else R + 0.5))
             sc.extra_island_clear = getattr(sc, "extra_island_clear", []) + [(x, y, clear_r, kinds, keep)]
         self.rows.append(self._row(it, Point(x, y), "roundabout",

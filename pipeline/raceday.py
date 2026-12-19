@@ -134,7 +134,16 @@ def mouth_fixes():
         p = Path(__file__).resolve().parents[1] / "config/dressing.yaml"
         c = ((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("race_day") or {}).get("mouth_fixes") or {} \
             if p.exists() else {}
-        _MF.append(c if c.get("enabled", False) else {})
+        c = c if c.get("enabled", False) else {}
+        # T-105 (19 Dec): entries with `t105: true` (the four mouths drawn as the race film shows them) follow
+        # race_day.mouth_fixes.t105; false = those entries left out, as 0.40.5
+        if c and not c.get("t105", False):
+            c = {**c, "rows": [e for e in c.get("rows") or [] if not e.get("t105")],
+                 "add": [e for e in c.get("add") or [] if not e.get("t105")]}
+        elif c:                                         # on: a t105 entry speaks first for a row an older one also matches
+            rs_ = c.get("rows") or []
+            c = {**c, "rows": [e for e in rs_ if e.get("t105")] + [e for e in rs_ if not e.get("t105")]}
+        _MF.append(c)
     c = _MF[0]
     if not c or not any(e.get("switch") or e.get("unless") for k in ("rows", "add") for e in c.get(k) or []):
         return c
