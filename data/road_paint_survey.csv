@@ -398,6 +398,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 4168,4168,arrow,C,deflection,white,high,large deflection arrow on the centre line before the Strang Road island (285.8 s),video_car2022,286.5,286.5,4168,4168,,
 4173,4197,centre,C,hatch,white,med,right-turn pocket in village centre,video_2023,111.3,112.0,4195,4225,,
 4176,4223,yellow,L,single,yellow,low,yellow bay border at bus stop,video_2023,111.4,112.6,4200,4250,,
+4176,4224,yellow,L,none,,high,"[car2022 paint] [T-101 bus stop] Union Mills bus stop: no yellow line at the kerb; the 2023 row 4176-4223 'yellow bay border at bus stop' (single, low) is the bay's broken yellow border out in the lane, drawn by the bay row 4191-4223",video_car2022,285.8,289.2,4176,4224,,
 4181,4181,give_way,L,give_way_line,white,low,side road left,video_2023,111.5,111.5,4205,4205,service,
 4182,4182,give_way,R,give_way_line,white,low,side road right,video_2023,112.0,112.0,4225,4225,primary Strang Road,
 4186,4223,edge,L,none,,high,bus stop bay (see bay row),video_2023,111.8,112.6,4215,4250,,

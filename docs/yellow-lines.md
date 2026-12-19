@@ -150,3 +150,53 @@ No faults found:
 
 Not reached: Glen Helen, Ginger Hall, Lezayre, the Bungalow (a yellow box is already drawn from the 2023 film), the Creg,
 and Hillberry to Cronk-ny-Mona (56.0-58.25 km). The drawn values there are the 2023 survey's, mostly none.
+
+## Drawing fixes made (T-101, road lane, 19 Dec 2026)
+
+Four switches in `config/track.yaml` `markings`, all on; each `false` gives back the paint of 0.40.4. They were proved on
+five section builds that hold every yellow line on the lap (Bray Hill to Braddan 0.05-2.6 km, Union Mills 3.9-4.7, Kirk
+Michael 22.6-24.2, Sulby 30.5-32.1, Ramsey 37.4-38.7). Code: `pipeline/markings.py` (edge and yellow block; `Paint.yellow_returns`);
+tests: `tests/test_t101_yellow_lines.py`.
+
+| Switch | What it does | Before (0.40.4) | After |
+| --- | --- | --- | --- |
+| `yellow_side_dashes_are_kerb` | A broken edge line logged under a yellow line is drawn as 1 m black-and-white kerb blocks (0-0.15 m), not white dashes on the tarmac; `plain_kerb_m` runs get neither, `keep_dashes_m` runs keep the dashes | 20 runs of white dashes inside the yellows, 1,606 m L and 777 m R | none; 1,646 m of kerb blocks added; 353 m left plain; 23 m kept as an edge line |
+| `yellow_tight` | Near yellow line 0.12 m inside the road edge, 0.20 m where kerb paint lies inside it | 0.25 m (pair 0.25-0.475 m) | 0.12-0.345 m; 0.20-0.425 m beside kerb paint |
+| `yellow_junction_returns` | A yellow line that reaches a public side road's mouth turns round the kerb (the rule bellmouth radius, at most 4.5 m) and runs about 10 m into the side road, on built tarmac only | cut dead at every mouth | 56 corners at 35 mouths, 1,385 m of line (both lines of each double); no corner had to stop for want of tarmac |
+| `union_mills_bus_stop_t101` | The data row tagged `[T-101 bus stop]` (Union Mills 4,176-4,224 L, yellow none) | a 48 m single yellow at the kerb | none; the bay row 4,191-4,223 draws the broken yellow bay border |
+
+Yellow along the course (MEASURED in the section builds): left 3,298 m before, 3,277 m after (-48 m at Union Mills, +27 m
+where lines now run on to the kerb's corner); right 2,771 m before, 2,774 m after.
+
+**Each run of white dashes, checked in the frames** (full-resolution 2023 frames and 2022 car frames,
+`work/yellow_lines_t101/t101/`, not committed). SEEN: a black-and-white painted kerb with the yellows just inside it at
+Bray Hill 417-429 L (2023, 21.9 s), 540-614 R (24.4 s), 1,470-1,546 R (41.2 s); Kirk Michael 22,998-23,521 L (car film
+1,336.9-1,366.0 s; 2023 482.9 s), 23,053-23,217 R (2023 482.9 s), 23,577-23,635 L (492.2 s), 23,653-23,999 L (495.0 s);
+Sulby 31,816-31,909 L (639.2 s, at full resolution: the white blocks lie on the dark kerb between the yellows and the
+footway); Ramsey 37,834-38,121 L (car film 2,150.1 and 2,158.0 s; 2023 770.0 s) and 38,240-38,347 R (781.3 s). Taken as
+kerb paint where kerb paint was already logged (not checked by eye): 22,899-22,935 L, 1,914-1,968 R, 38,072-38,122 R,
+38,395-38,530 L. SEEN plain (no white at all): 1,001-1,025 R (32.1 s), 23,577-23,647 R (492.2 s), 23,731-23,863 R (495.5,
+496.7 s), 31,674-31,690 R (636.7 s), 38,240-38,346 L (car film 2,184.8 s; 2023 782.0 s). SEEN a real broken edge line on
+the tarmac: 22,998-23,020 R (481.3 s; the single yellow there is still unclear). Not looked at: Crosby 7,595-7,600 L (6 m)
+and Sulby 30,934 L (1 m).
+
+**Returns.** ESTIMATED: the radius (the rule bellmouth's, by road class), 10 m into the side road, and that every public
+mouth reached by a yellow line has them (SEEN at two: Kella Road, Sulby, car film 1,818 s; Kirk Michael 23,050 m R,
+1,335 s). Where two mouths share one cut (Alexander Drive, Parliament Square), only the outer corners get one; the
+course's line is never drawn between them. The returns follow the built mouth, which is the map's: at Devonshire Road
+(1,767-1,779 L) the map's mouth is about 9 m before the film's, so the line turns there too. The course's line now ends at
+the tangent of the corner: up to 14 m further into the old cut (Alexander Drive 1,652-1,665 L) or a few metres short of it.
+
+**Not changed here:** the ends at Ramsey 38,231-38,384 L (a photo first), the colour, and Kirk Michael 22,956-23,021 R. The
+0.40.4 build draws yellow at Ramsey 38,155-38,196 L and 38,213-38,294 L, which the audit table lists as "drawn none"
+(38,123-38,231 L): the 2023 survey is unclear there and the older film log fills it. To check with the Ramsey photo.
+
+**Recheck of the "none seen" places** (item 5; a fork of this session, 13 minutes; `work/yellow_lines_t101/recheck/`).
+A thin-yellow-line detector read every decoded frame (car film 11,564, 2023 3,239, Harrison 898; tuned on Kirk Michael,
+Sulby and Ramsey). It works on the 2023 film and is weak on the 2022 car film's pale lines, so the verdicts are from the
+eye: all 345 car-film frames at 20 m (39 sheets) over the seven places it covers, 16 of 23 sheets of the 2023 film, one of
+four Harrison sheets (its fairing hides the kerbs). Result, SEEN: no yellow kerb line on either side at Union Mills
+(3,700-4,800), Glen Vine, Crosby (apart from the bus stop 7,540-7,600 L, drawn), Ballacraine, Ballaugh (a yellow utility
+plate at 27,620 L, 568.4 s, not a line), Hillberry, Signpost (59,160 R, car film 3,205.6 s: buff blocks between white
+dashes read as weathered kerb, low confidence), Governor's and Glencrutchery Road (a yellow box marking inside the Police
+HQ entrance at about 60,520 L, 1,264.2 s, off the carriageway). The audit's verdicts stand.

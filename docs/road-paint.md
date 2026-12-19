@@ -26,12 +26,12 @@ wet 0.55). Set `markings.collide: false` for paint that is only seen.
 | Solid edge lines | Films: Cronk-y-Voddy, the Mountain (both sides), Creg to Hillberry (left) | 100 mm, 0.15 m inside the road edge |
 | Broken edge lines | Films, nine stretches | 1 m line, 1 m gap |
 | Edge lines at bends only | Films: Braddan to Glen Vine, Glen Helen | Solid, where the bend is tighter than 250 m radius |
-| Yellow lines | Films: Bray Hill, Kirk Michael, Sulby, Ramsey, the Bungalow | 75 mm, double where seen as double |
+| Yellow lines | Films: Bray Hill, Kirk Michael, Sulby, Ramsey, the Bungalow (where they run: T-101 audit, `docs/yellow-lines.md`) | 75 mm, double where seen as double; near line 0.12 m inside the edge, 0.20 m beside kerb paint; carried round the kerb about 10 m into public side roads (T-101, below) |
 | Give-way lines at side roads | **Rule**: every public road that joins (map). Films confirm ten of them | Two rows of 0.6 m dashes on the side road's approach half (kerb to centre) and a 2 m centre line back from them; the whole mouth only where `data/give_way_width.csv` has a film showing it (14 Dec; see below) |
 | Quarterbridge junction (1,925-2,016 m) | Chris's Google aerial (13 Dec 2026) and the 2023 film 53-59 s; see below | Give-way lines and triangles as at side roads |
 | Deflection arrows | Films: three on the Mountain, one at Bishopscourt. **Rule**: two before each double white line of 150 m or more, both ways | 6 m |
 | Speed roundels | **Rule**: where the mapped speed limit changes. None was seen in the films (too small at one frame a second) | 4.3 m by 1.6 m |
-| Black and white kerbs, white kerbs | Films, nine places | 1 m blocks |
+| Black and white kerbs, white kerbs | Films, nine places; and (T-101) where the survey logged white dashes inside yellow lines | 1 m blocks |
 | Green cycle lane | Film: Ramsey approach | 1.5 m |
 | Yellow box | Film: the Bungalow tram crossing | 10 m |
 | Zebra crossings | Map, only where the paint survey has no crossing within 30 m | 0.5 m bars |
@@ -68,8 +68,24 @@ at full resolution (1 frame each, by film time; small mouths seen at 50-150 m ar
 So: two clearly half, two clearly full (both wide mouths), the rest not resolvable at this film's distance. Stop
 lines (diagram 1002.1) are not changed. No triangle is drawn on side roads.
 
-Not drawn: SLOW (none seen; add stations to `markings.slow`), STOP at St Ninian's (it is in the side road), bus-stop boxes, surface patches,
+Not drawn: SLOW (none seen; add stations to `markings.slow`), STOP at St Ninian's (it is in the side road), surface patches,
 race-week paint (none seen).
+
+## Yellow lines at the kerb (T-101, 19 Dec 2026)
+
+Chris, 19 Dec: "Also review our placement of yellow lines". Where they run was nearly right (`docs/yellow-lines.md`, the
+audit); how they were drawn was not. Four switches in `markings`, each `false` = 0.40.4:
+
+- `yellow_side_dashes_are_kerb`: the white dashes logged inside the yellows are the kerb's black-and-white paint (SEEN in
+  the frames of each run, list in `docs/yellow-lines.md`); drawn as kerb blocks, not as a broken edge line on the tarmac.
+  `plain_kerb_m` and `keep_dashes_m` list the runs whose frames show a plain kerb or a real edge line.
+- `yellow_tight`: near line 0.12 m inside the edge (0.20 m beside kerb paint), was 0.25 m (`yellow_inset_m`).
+- `yellow_junction_returns`: carried round the kerb about 10 m into every public side road a yellow line reaches, on the
+  built mouth and side road (or a junction layout's pad) only; `road_paint_items.csv` lists each corner
+  (`yellow_return_*`, and `yellow_return_not_drawn_*` where no tarmac would carry it).
+- `union_mills_bus_stop_t101`: no kerb yellow at the Union Mills bus stop (4,176-4,224 L); the bay border is drawn.
+
+The white paint is otherwise unchanged (centre lines, edge lines, give-ways: face for face, MEASURED on section builds).
 
 ## Quarterbridge (13 Dec 2026)
 

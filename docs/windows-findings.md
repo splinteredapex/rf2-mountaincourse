@@ -2501,3 +2501,27 @@ on sampled frames, not on every metre; 41.75 km of open road per side was not re
   band of sea shows beyond the roundabout (T-064); at 18,500 R the hedge's skyline is still straight and one flat
   grey-green panel shows low in the face (T-091). SEEN in renders only; nothing since 0.39.1 has been in the game.
 - **Housekeeping:** `build_lap_v0.40.0` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.1 to 0.40.5 kept).
+
+## 19 Dec, 10:20: yellow lines redrawn at the kerb (T-101, road lane; the reason for these paint changes)
+
+Reason: Chris's request of 19 Dec ("Also review our placement of yellow lines") and the audit of 08:30 above, checked
+again run by run in full-resolution frames (2023 onboard, 2022 car film; `work/yellow_lines_t101/t101/`, not committed).
+Not seen in the game yet. Four switches in `config/track.yaml` `markings`, all on, each `false` = 0.40.4
+(`docs/yellow-lines.md` "Drawing fixes made", `docs/road-paint.md`):
+
+- **Road paint changed:** the white dashes logged inside yellow lines (20 runs, 1,606 m L, 777 m R) are no longer drawn on
+  the tarmac. They are the kerb's black-and-white paint (SEEN at each run, e.g. Kirk Michael 2023 482.9 s, Sulby 639.2 s,
+  Ramsey 770.0 and 781.3 s, Bray Hill 24.4 s), now drawn as kerb blocks (1,646 m), or nothing where the frames show a
+  plain kerb (353 m, 5 runs). One run is a real edge line and is kept (Kirk Michael 22,998-23,020 R, 481.3 s). No other
+  white paint changed (face for face on five section builds).
+- **Yellow lines:** 0.12 m from the edge (0.20 m beside kerb paint), was 0.25 m (ESTIMATED from the 75 mm lines in the car
+  film); carried round the kerb about 10 m into the side road at 35 public mouths, 56 corners (SEEN at Kella Road, car
+  film 1,818 s, and Kirk Michael 1,335 s; elsewhere by rule); the Union Mills bus stop's 48 m kerb yellow removed (2023
+  111.5-112.1 s: the bay's broken border out in the lane, drawn by the bay row).
+- **Road surface, line, heights, camber, width:** unchanged. Every RaceSurface object identical vertex for vertex on the
+  five section builds, and with the four switches off the paint is identical face for face to 0.40.4's.
+- **The "none seen" villages** were read again frame by frame (car film at 20 m, every frame through a detector): no
+  yellow kerb lines at Union Mills, Glen Vine, Crosby, Ballacraine, Ballaugh, Hillberry, Signpost, Governor's or
+  Glencrutchery Road. The audit stands.
+- **To check in the game:** the black-and-white kerb blocks beside the yellows (Kirk Michael, Ramsey, Sulby, Bray Hill),
+  the returns into the side roads at Kirk Michael and Ramsey, and the yellow's colour (still lemon offline).
