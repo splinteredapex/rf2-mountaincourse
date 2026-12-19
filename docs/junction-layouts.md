@@ -85,6 +85,15 @@ Curragh Road 2.8 m within 20 m.
   roundabout): `course_contact: false` leaves the arm's tarmac out of `contact_rows`, so the course's own paint, verge
   and the rule give-way line at the map's mouth stay as they were (where the course's paint is frozen). An arm that
   meets the course far from the centre needs `reach_m` long enough for the course to be cut out of its pad there.
+- **Switched variants and quiet areas** (T-071 fourth part, 19 Dec 2026): `when_on: [{switch, set: {...}}]` on a
+  layout, an arm or an island replaces those keys while the scenery switch is on (default on); off, the entry is as
+  written, so false restores the build before it. An arm's `give_way: {rows, mark_m, gap_m}` overrides
+  `markings.give_way` (rows 1 = one row of dashes, the triangle set back by one mark width). An area with
+  `course_contact: false` adds tarmac (pad, kerb, footway, level) but the course's mouth rows, the rule give-way line
+  and the map lines the layout owns are read from the pad as it would be without it (`contact_pad`); the course's verge
+  is still paved where that tarmac meets the edge. Used at Governor's Bridge (`governors_entry_seen`,
+  `governors_a18_mouth`). `road.islands` entries take `keep_looks: {enabled, looks}`: faces in those looks' materials
+  survive the island's clearing of `clear_kinds` (the blue padded block against the pillar).
 - **A road that rejoins** (T-037, the A18 beside the Nook lane): an arm with `rejoins: true` leaves the course and
   meets it again (its path's far end lies on the course). Both ends meet the course's edge at its height; between, its
   heights are `heights: map_line` (the road the course left: the height model plus that road's own logged heights,

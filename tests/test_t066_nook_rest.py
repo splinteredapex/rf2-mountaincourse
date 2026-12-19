@@ -66,7 +66,8 @@ def test_island_lies_between_the_lane_and_the_a18(nook):
 
 def test_switched_drops_only_entries_whose_switch_is_off():
     spec = _spec()
-    assert jl.switched(spec, CFG["scenery"]) is spec                   # all on: the layout as written
+    # all on: the layout as written (T-071 fourth part's `when_on`, governors_a18_mouth, set aside: it adds the ring)
+    assert jl.switched(spec, {**CFG["scenery"], "governors_a18_mouth": False}) is spec
     off = jl.switched(spec, {**CFG["scenery"], "nook_island": False, "nook_fences": False})
     assert not any(i.get("switch") == "nook_island" for i in off["islands"])
     assert not off.get("fences")

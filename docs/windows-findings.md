@@ -3262,3 +3262,56 @@ The Nook's is two rows of smaller fronds every 1.2 m, all fern, with no foot str
 +0.23 / +0.19 at 59,610 / 59,650 / 59,700, 59,850 +0.02 (section 59.3-59.95). It reads as faint fronds over the lower
 bank, not the film's full cover (SEEN 2023 1231.8-1234.4 s). Glen Helen and the eight other sections byte-identical to
 the first T-012 result; `track.obj` and the collision set unchanged.
+
+## 19 Dec, 20:12: T-071 fourth part, Governor's Bridge read again in three films (before the change)
+
+Films: 2023 onboard (`video_2023`) 1,240.6-1,243.2 s at full resolution, 2022 car film (`video_car2022`, open roads,
+April) 3,245.5-3,256.0 s, Harrison 2025 1,028.3 s. Frames and sheets in `work/governors_4/f/` (private). Reasons for
+the changes of the fourth part, written before them; nothing here changes the course's own paint, surface or line.
+
+- **The pillar island and the padded block.** 2023 1,241.0-1,241.8 s: the whitewashed rubble drum on the island's
+  black-and-white kerb, a short white rubble stub, then the blue Arai block wrapping the end of the rubble wall that
+  carries the boards along the nose's in-leg side (1,242.8 s: that wall with the boards on it, seen across the island).
+  The block's near end is about 0.4-0.6 m beyond the drum's face, about 1.2-1.4 m from the drum's centre (ESTIMATED from
+  the drum's 1.5 m). The model's island clearing (`road.islands`, radius 1.5 + margin 1.0 = 2.5 m, kinds RaceDay and
+  Crowds) leaves out any race-day face nearer than 2.5 m: it keeps the block 3 m off and, as built, cuts 22 faces of the
+  block's own ARAI print, whose face stands 2.48-2.52 m from the pillar (section g4_base). A smaller margin (0.3, 1.8 m)
+  would still cut the block where the film has it, so the block's two looks (`board_blue`, and the print's
+  `score_white`) are kept by the clearing instead, as `island_bales` are. Nothing else race-day lies within 2.5 m of
+  the pillar on the section or on lap 0.40.12.
+- **The ring's own markings: none, confirmed.** 2022 car film 3,247.0-3,251.5 s (the car goes round the ring and back
+  up the A18) and 2023 1,241.0-1,241.8 s: no paint on the circulating carriageway, no arrows, no disc. The centre is a
+  raised island (setts, a black-and-white kerb, red brick, keep-left and white bollards), not a painted disc: Chris's
+  "painted white discs" (18 Dec) are the mini roundabouts (Signpost, the top of the Dip), not this one. Nothing drawn.
+- **Governor's Road's entry.** 2022 car film 3,250.5-3,252.0 s (a car waiting to enter): one row of long broken white
+  dashes along the ring's edge, as at the A18 (third part), not the double line of diagram 1003 the layout drew; the
+  splitter island before it is pale and paved, not grass (with the keep-left bollard on its nose, 3,250.0 s). 2023
+  1,241.4-1,241.8 s: the same pale patch beside the yellow barriers at that side of the ring (the dashes not resolved
+  at that distance). So: one row of 0.9 m dashes with 0.6 m gaps (the A18's), and the island paved. The triangle stays
+  ESTIMATED (behind the waiting car; not seen).
+- **The A18 at the ring.** 2022 car film 3,245.5-3,247.0 s and 2023 1,240.5-1,241.2 s: the A18's two lanes run straight
+  into the ring between the white nose (137 degrees from the course-to-island bearing) and the A18's east kerb, which
+  meets the ring's edge where the give-way dashes end (104 degrees, third part). On this build the A18's mapped line
+  bends into the course from 59,822 m, so its east kerb reaches the ring at 145 degrees, about 9.7 m round from 104
+  (grass between, behind 5 m of the course's paved mouth). Change: the A18's tarmac widened on its east side, a straight
+  kerb and its footway from where the mapped kerb bends (its node at 59,820) to the ring at 104 degrees; cut at the
+  ring's outline and at the course's edge (the course is not touched). ESTIMATED: the kerb's line between the two
+  ends.
+- **Still open (not changed):** the hedge at 59,985-59,999 L stands on the rule mouth of Glencrutchery Road at the mini
+  roundabout on laps 0.40.12 and 0.40.13 (`chk_walls_on_pad`: `Hedges_240_hedge` 127 vertices, up to 1.25 m above the
+  tarmac). 2023 1,249.5-1,252.5 s: the left hedge runs unbroken up the Dip to the corner where the road opens at the top.
+  The rule mouth (21 m, a trunk's) reaches back into the hedge; trimming it moves the rule give-way line there, which is
+  the course's paint (frozen at that mouth by `course_contact: false`), so it is left for its own change.
+
+## 19 Dec, 20:39: T-071 fourth part, what was built (section build 59,300-59,950, not driven)
+
+- Pillar island: `keep_looks` keeps the blue block and its print through the clearing (RaceDay faces removed 35 -> 13).
+  The block still stands about 2.5 m from the pillar: its move is the objects lane's (`pad3` in config/landmarks.yaml).
+- Ring: no paint drawn (two films agree there is none).
+- Governor's Road entry: one row of dashes and a paved splitter (`governors_entry_seen`).
+- A18 at the ring: the east-side tarmac (`governors_a18_mouth`) stops 1.9 m short of the stone wall the build has at the
+  ring's north-east, so its kerb meets the ring at about 125 degrees, not the films' 104: the wall stands where the
+  films show the A18's footway. Course paint, RaceSurface and the course's mouth rows unchanged; the course's verge is
+  paved where the new tarmac meets it (59,836-59,847 L).
+- Glencrutchery's rule mouth at 59,985-59,999 L still cuts through the hedge (laps 0.40.12 and 0.40.13): not changed.
+  Trimming it moves the course's rule give-way line there, which is frozen; left for the edge lane.
