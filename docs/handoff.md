@@ -12,14 +12,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   morning"**: no usage stop line. `python tools/usage_proxy.py --since 2026-12-19T17:50` gives the night's cost for the
   morning note. **No export without his word**; name the best export candidate here for him.
 - **Standing (Chris):** overnight defaults kept, judged on the drive. The famous house: deferred, do not ask.
-- **Film anchors applied** (T-108, `1f58081`; `docs/film-anchors-applied.md`): 50 twice-read anchors in, 10 retired;
-  every film row re-placed with its keyed data and config numbers (`tools/film_rekey.py`, `undo` restores; its ledger
-  pins **data rows by line: append to `data/*.csv`, never insert**).
-- **0.40.10** (`docs/changes/CHANGES_v0.40.10.md`): the film anchors alone, plus the sign limit. All 24 speed-sign
-  pairs level; film check level (97.16 to 97.15 % over all station-sides). **Fault: Glen Auldyn Road's mouth at
-  Milntown is walled across** (36,870-36,892 R); 55 station-sides left "agree" (16 clusters, in the CHANGES).
-- **0.40.11**: hedge skyline, Governor's paint, eight mouths, corner planting. Open: two gem-cut shrubs on Governor's
-  left island; the pillar drawn square.
+- **Film anchors** (T-108, `docs/film-anchors-applied.md`): 55 twice-read anchors in; every film row re-placed with
+  its keyed data and config numbers (`tools/film_rekey.py`; its ledger pins **data rows by line: append, never
+  insert**, also inside `config/dressing.yaml`'s `race_day`). 0.40.10 brought the fault at Milntown (Glen Auldyn
+  Road's mouth walled, 36,870-36,892 R). 0.40.11: hedge skyline, Governor's paint, eight mouths, corner planting.
 - **0.40.12 built, read and backed up** (`docs/changes/CHANGES_v0.40.12.md`; 17:31-18:46): hedge faces (T-091 fourth
   part: brighter, toned bush by bush) and the far land's first part (T-064: `horizon.fill_fit`, `sea_curve`; the sea's
   colour is Chris's: kept, judged on the drive). No marked line: worst view 1,030,799 / 734, every other count as
