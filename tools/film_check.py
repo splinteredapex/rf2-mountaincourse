@@ -253,6 +253,8 @@ WALL_DEPTH_M = 1.2             # a wall's vertices within this of its road face:
 WALL_FACE_BAND_M = 0.04       # a wall's road face: vertices within this of its least offset (the foot of a battered face)
 WALL_FOOT_LOWEST = True       # a stone-by-stone wall's foot from the face's lowest vertices (T-004); False = the 5th percentile, as up to 0.39.1
 HEDGE_STONE_TOE = True         # a stone base under a hedge counts as its toe (--no-hedge-stone-toe = as 0.33.0)
+HEDGE_FOOT_FACE_M = 0.8       # a hedge's road foot also from the lowest hedge vertices within this of its least offset
+                              # (T-091; None = the near half's 5th percentile only, as up to 0.40.1)
 GROWTH_BAND_M = (0.3, 0.5)     # a clump counts within the edge's footprint: this far before its front, behind its back
 # a bank note whose height is the bank's and whose hedge stands on top of it ("grass bank about 1 m, gorse, hedge on top")
 BANK_THEN_HEDGE = re.compile(r"hedge (?:on|along) (?:the |its )?top|(?:topped|capped) (?:by|with)[^,;.]{0,30}hedge|hedge above", re.I)
@@ -353,6 +355,15 @@ def cell_heights(g, o, z):
         # the road-side foot: the lowest points of the half nearer the road (a bulge stands nearer than the foot;
         # the far foot may sit lower or higher on a cross slope). Faces are sunk 0.2 m into the ground.
         foot = float(np.percentile(z[solid & (o <= np.median(o[solid]))], 5)) + 0.2
+        if want == "hedge" and HEDGE_FOOT_FACE_M and (g[solid] == "hedge").sum() >= 6:
+            # T-091 (19 Dec): a hedge whose bush masses lean out over its verge (hedges round 3, 0.40.0) has its road foot
+            # in the far half of the offsets: the near half was all bulge, shoulder and top, so its 5th percentile fell
+            # about 1 m up the face and Kerrowmoar's 2.6-2.9 m hedge read 1.30-1.45 m (32,900, 32,910, 33,050 R in the
+            # lap; 32,990 R in a section build). The foot is also taken from the lowest hedge vertices (the third
+            # lowest) within HEDGE_FOOT_FACE_M of the hedge's least offset: the road face's foot, not the far face's.
+            hf_ = solid & (g == "hedge") & (o <= o0 + HEDGE_FOOT_FACE_M)
+            if hf_.sum() >= 3:
+                foot = min(foot, float(np.sort(z[hf_])[2]) + 0.2)
         top = float(np.percentile(z[solid], 90))
         if want == "wall" and (g[sel] == "wallc").any():
             # a wall with coping stones: its foot from its road face alone (review-v0.23.0 finding 1, plan item 3).

@@ -270,3 +270,78 @@ hanging leaves, the face shows masses and the top line crowns in the distance; a
 - Ivy-clad banks (24,810 R), garden shrubs shape at Bray Hill, the Glen Vine seam (not seen in 0.39.0): carried from
   rounds 1 and 2.
 - All of it is offline renders: check the faces at 10-40 m and the bank foot on the next drive.
+
+## Round 4, first part (T-091, 19 Dec 2026)
+
+Parts (2), (3) and (4) of T-091, from the review of 0.40.0 (section 3). Part (1), the bush form, waits for Chris's drive of
+0.40.1. Switch block `hedges_r4` in `config/course.yaml` (code: `pipeline/hedges_r4.py`, called from `scenery._wall`).
+Every part is on; `enabled: false` on the block or a part draws as 0.40.1 (section builds with the block off are byte
+for byte the same as with the code before it).
+
+### The faults and their causes
+
+1. **Tops over the edge line** (MEASURED on the 0.40.0 lap OBJs against `centreline.csv`): 10 hedge objects more than
+   0.10 m inside the edge line, worst 0.27 m at 34,106 R (1.86 m up, road 7.3 m); also 9,594 R 0.21 m, 22,041 0.12 m,
+   24,756 0.21 m, 32,704-34,324 R 0.16-0.24 m. Cause: round 3's masses lean 0.35 m toward the road at the shoulder and
+   top, and a hedge with setback 0 then hangs over the tarmac. All ten are on roads 6.7-7.3 m wide.
+2. **The foot seam at 59,580 L** (SEEN `work/review_v0.40.0/reviewer/v_59580.png`): there is no hedge there. The edge is a
+   film `sod_bank` (2023 onboard 1,231.0 s: "steep earth bank with ferns, ivy and shrubs"), drawn as a Manx bank whose
+   steep lower face is fern-rock (`rock_bank_face`, code f) or bare earth in patches. That face ends at ring 1 of the
+   bank's section, which wandered only 5 % over 10 m, so where the lower face is rock, stone or earth and turf starts
+   above it the line is level and ruled. Round 3's `soft_foot` only works on a hedge standing on its bank, so it never
+   reached a bank alone. The same case is on every film bank with a stone, rock or earth foot.
+3. **9,590 R a smooth slab**: SEEN in both films (2022 car 608.7 s, 2023 onboard 198.8 s): a long, tall, trimmed hedge
+   with a flat face; the survey row (2022 car, high confidence) says "long tall clipped hedge". Round 3 is for uncut
+   hedges by design, so it did not touch it. The film shows a clipped hedge, not bushes: not changed. Its lean over
+   the edge line (0.19-0.21 m) is fixed by edge_keep.
+4. **Kerrowmoar's height** (`height_misses.csv` of 0.40.0: 32,900, 32,910, 33,050 R built 1.30-1.44 m against "very tall
+   trimmed hedge about 2.5 to 3 m"): the hedge is not low. MEASURED in the lap OBJs: its top (90th percentile) is
+   2.48-2.55 m over the road and its foot at road level, so it stands 2.6-2.7 m. The check read the foot from the
+   nearer half of the cell's offsets; with the masses leaning out, that half held only bulge, shoulder and top, and
+   its 5th percentile fell 0.9-1.2 m up the face. The tool was wrong.
+
+### What changed
+
+| Part | Switch / place | What it does | SEEN / ESTIMATED |
+| --- | --- | --- | --- |
+| Leaves kept off the edge line | `hedges_r4.edge_keep` | Every vertex of a hedge (foot, bulge, shoulder, top edge, crown; both faces) that would stand more than 0.1 m inside the edge line where the road is under 7.5 m wide (0 m on wider roads) is drawn back along the road's normal. A soft knee of 0.12 m: points short of it do not move, points far over it come to just inside the limit, so masses still stand out of hollows and nothing is planed along the edge. At most 0.6 m | MEASURED cause. Knee ESTIMATED |
+| The bank seam | `hedges_r4.bank_seam` | The top of a sod bank's steep lower face is ragged point by point (12 % of the height either way); where the face below is rock, stone or bare earth, the face's own plants (the note's ferns, ivy, bramble, grass) hang over the seam every 0.7-1.6 m, and bare earth fades into the turf above in vertex colour instead of stopping on a level line | SEEN cause (review render; 2023 onboard 1,231.0 s shows no line). Sizes, rate ESTIMATED |
+| Height check | `tools/film_check.py` `HEDGE_FOOT_FACE_M = 0.8` | A hedge's road foot is also read from its lowest hedge vertices within 0.8 m of its least offset (the road face's foot, not the far face's). `None` = as up to 0.40.1 | MEASURED |
+
+### Measurements (section builds 9.3-9.9, 32.6-34.4 and 59.3-59.9 km, block off then on)
+
+| | Off (as 0.40.1) | On |
+| --- | --- | --- |
+| Worst hedge vertex inside the edge line, roads under 7.5 m | 0.19 m (9,616), 0.24 m (33,574) | 0.05 m in all three |
+| Hedge objects more than 0.10 m over the edge line | 1 + 7 + 0 | 0 |
+| `walls_on_pad --kinds Hedges` objects | 2 + 7 + 1 | 2 + 1 + 1 (all on junction or drive mouths, `road_mouth`, unchanged by this) |
+| Largest move | | 0.19 m (Kerrowmoar), 0.14 m (Greeba) |
+
+On the 0.40.0 lap, the new foot rule changes 391 of 8,809 cells, all upward (median +0.02 m); 9 move from below to
+within (32,900, 32,910, 33,050 R among them: 1.44, 1.30, 1.31 m read as 2.67, 2.58, 2.62 m), none leave "within".
+
+| Station | Alpha % off -> on | View triangles off -> on | Hedges triangles |
+| --- | --- | --- | --- |
+| 9,594 Greeba | 3.527 -> 3.529 | 120,842 -> 121,642 | 7,994 = |
+| 32,850 (worst view) | 15.138 -> 15.138 | 293,456 -> 293,816 | 21,750 = |
+| 33,304 Kerrowmoar | 5.972 -> 5.972 | 187,784 = | 16,976 = |
+| 34,110 | 6.828 -> 6.830 | 153,014 -> 153,190 | 11,168 = |
+| 59,587 the Nook lane | 14.437 -> 14.509 | 139,228 -> 140,588 | 12,600 = |
+| 59,610 | 14.284 -> 14.478 | 140,046 -> 141,406 | 12,600 = |
+| 59,850 Governor's (worst view) | 9.688 -> 9.691 | 140,952 -> 142,312 | 12,600 = |
+
+Hedge triangles do not change (vertex positions only). Alpha rises at most 1.4 % (59,610, the seam growth on the Nook
+lane bank); view triangles at most +1.0 %. The 2 % limit of T-091 holds.
+
+Sheets (film frames | off | on, side crop; private): `work/hedges_r4_t091/s_<station>.jpg` for 9,590, 32,900, 33,300,
+34,106, 59,580 (render at 59,610) and `s_59580_rock_59690.jpg`. The 2022 car film does not show 59,580 (it leaves the
+course at the Nook); the 2023 onboard does.
+
+### What is left
+
+- Part (1), the bush form on the road face: waits for Chris's verdict on round 3 in his drive of 0.40.1.
+- Hedges on junction and drive mouths (`road_mouth` tarmac at 9,380-9,548 R, 34,150-34,308 R, 59,851): the mouth's
+  flare runs under the hedge's end. A junction-layout matter for the `walls_on_pad` work, not the edge line.
+- 9,590 R: the survey row says the clipped hedge stands on a stone-faced bank; no bank is drawn under it. Worth a look
+  with the clipped-hedge work, not changed here.
+- The seam growth is the existing card clumps: at 5-10 m they still read as cards. Check on the next drive.
