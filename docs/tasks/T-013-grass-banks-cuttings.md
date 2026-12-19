@@ -4,13 +4,13 @@ title: Grass banks and cuttings
 lane: edge
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: [T-007]
-owner:
-branch:
+owner: cuttings (Opus agent)
+branch: cuttings
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -36,3 +36,4 @@ updated: 2026-12-17
 - 2026-12-17: no longer waits for the road width work (T-006, lowered)
 - 2026-12-18: review-v0.39.0 plan 10. Laurel Bank 13,700-13,760 L now reads as a 1 m hedge (T-007 made it a sod bank). The films show a steep 3-4 m earth-and-rock face with grass and ferns (2022 car film 838.5 s, 2023 onboard 283.1 s). Render 13,720 beside them.
 - 2026-12-19: review-v0.40.0 plan 9 - Kate's Cottage cutting 53,600-53,800 L is a sheer smooth grey rock face about 3 m high with a hard top line (v_53700.png); check against the 2023 onboard, grass and heather over the rock if the film shows it
+- 2026-12-19: claimed by cuttings (Opus agent)
