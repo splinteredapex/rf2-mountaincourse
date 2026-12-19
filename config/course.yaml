@@ -963,7 +963,8 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # not by a site below. SEEN 2023 onboard 778.3-779.3 s: broad red band on the white fascia, Manx Petroleum's
       # emblem at its ends, SPAR on the shop under the canopy, the pole sign at the approach corner (config/branding.yaml).
       ramsey_mp: {fascia: stripe, look: sign_red, band_m: [0.3, 0.64], fascia_panel: ramsey_mp_emblem, totem: ramsey_mp_totem,
-                  totem_size: [1.2, 4.4], totem_at: start, kiosk_panel: ramsey_spar_kiosk, kiosk_at: 0.5}
+                  totem_size: [1.2, 4.4], totem_at: start, kiosk_panel: ramsey_spar_kiosk, kiosk_at: 0.5,
+                  kiosk_front: true}       # 0.40.1: a glazed shop front under the SPAR fascia; false = the fascia alone, as 0.40.0
     sites:
       - {at: [270, 600], side: R, brand: evf}
       - {at: [4090, 4410], side: L, brand: kaneens}
@@ -2024,7 +2025,8 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # 13,850 m moved (tools/plant_diff.py). trees_reach_m: the single canopy trees stop this far from the road edge, in
   # place of the max_trees count (which cut wherever the 40,000th tree fell, so a tree added anywhere moved that line
   # everywhere; 0.39.1 cut at 79.2 m). Switching this on re-draws the lap's plants ONCE (new places, same rules and
-  # density); after that they hold still. false = the shared stream and the max_trees cut, as up to 0.39.1.
+  # density); after that they hold still. false = the old method (the shared stream and the max_trees cut): not
+  # 0.39.1's woods tree for tree, since any change upstream since then re-draws them under the old method anyway.
   stable_woods: {enabled: true, trees_reach_m: 79.2}
   # Far-slab fix (14 Dec; the 0.23.0 corner renders at Governor's Bridge 59,830, Braddan Bridge 2,630 and Glen Helen
   # 13,800): the lap's max_trees cut stops the single trees about 79 m from the edge (build_info trees_kept_within_m),
@@ -2257,7 +2259,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # SEEN: the road face of an uncut hedge is a planed slab with level creases, it meets its bank or verge on a straight
   # level line, and its top is a smooth line nothing grows through; the films show a row of bushes leaning out over the
   # verge with hollows and shade between them, thorn standing out of the top. Uncut, film-styled hedges only (clipped
-  # hedges stay clipped). Each part on; enabled: false on the block or a part draws that part as round 2 (0.39) did:
+  # hedges stay clipped). Each part on; enabled: false on the block or a part draws that part as round 2 (0.39) did.
+  # For 0.39.1's hedge COLLISION as well, also set config/track.yaml collision.hedge_leaf_inset_m and hedge_leaf_tol_m
+  # to 0 (they stay on with this switch off; review-v0.40.0 section 6):
   # - bush_face: each survey point (2 m) of the road face in a bush mass (masses 2-6 m: stay_mass) or a hollow
   #   (stay_hollow); a mass leans out overhang_m at the shoulder and top edge (bulge_out_share of it at the bulge) and
   #   rises lift x the height; a hollow goes in hollow_in x the half-width and dips dip x the height; the hollows darker
@@ -2798,6 +2802,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   tree_kinds: {enabled: true, data: data/tree_kinds.csv, reach_m: 35, none_clear_m: 8, named_share: 0.6,
                back_from_m: 40, back_cards: true, back_crown_cards: 2, back_clusters: 2,
                under_within_m: 14, under_height_m: [2.2, 3.8], under_shade: 0.75, strong_per_m: 200,
+               # landmark_species_kept (0.40.1, 19 Dec 2026): a tree placed by a landmark entry that names one species
+               # keeps it (the Crosby's red-leaved tree, 7,688 m R); false = swapped for a common broadleaf where no
+               # film row on that side names the species, as 0.40.0.
+               landmark_species_kept: true,
                thin: {enabled: true, from_m: 12, spacing_m: 9.0, rad_k: 1.1}}
   # Contact darkening (item 4, capability audit 13 Dec): nothing stood IN the ground; walls, hedges and houses were lit to
   # the foot. The scenery build writes build/<section>/contact_feet.npz (both foot lines of every wall, hedge, bank and

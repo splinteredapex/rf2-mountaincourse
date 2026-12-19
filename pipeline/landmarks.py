@@ -356,7 +356,8 @@ class Landmarks:
             for k_, (x, y) in enumerate(pts):
                 z = float(surface(np.array([x]), np.array([y]))[0])
                 h_ = float(hs[k_ % len(hs)] if isinstance(hs, list) else hs)
-                sc._tree(lay, x, y, z, P, h=h_, species=sp[k_ % len(sp)] if isinstance(sp, list) else sp, full=True)
+                sc._tree(lay, x, y, z, P, h=h_, species=sp[k_ % len(sp)] if isinstance(sp, list) else sp, full=True,
+                         named=isinstance(sp, str))        # one named species: the note's word for these trees (0.40.1)
             self.rows.append(self._row(it, Point(*pts[0]), "tree", f"{len(pts)} trees at map points; sizes estimated"))
             return
         want = str(it.get("map_tree", "")).lower()
@@ -386,7 +387,8 @@ class Landmarks:
             x, y = sc.pe[k] + sc.le[k] * side * need, sc.pn[k] + sc.ln[k] * side * need
             note += f"; held {need - abs(o):.1f} m off the map point, clear of the built road"
         z = float(surface(np.array([x]), np.array([y]))[0])
-        sc._tree(lay, x, y, z, P, h=float(it.get("height_m", 14.0)), species=it.get("species", "oak"), full=True)
+        sc._tree(lay, x, y, z, P, h=float(it.get("height_m", 14.0)), species=it.get("species", "oak"), full=True,
+                 named=isinstance(it.get("species"), str))
         pad = it.get("trunk_pad")
         if pad:                              # race-day padding wrapped round the trunk (RaceDay: solid)
             from street_furniture import _octo

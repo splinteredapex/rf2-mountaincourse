@@ -1100,6 +1100,20 @@ def _petrol_brand(lay, c, z, t, f, P, w, d, h, kind, b):
         lf = rs                                         # faces the road
         lv = np.array([-lf[1], lf[0]])                  # the viewer's left to right along the face
         brand_quad(lay, c, mid - lv * kw / 2, mid + lv * kw / 2, z0 + 0.04, z0 + 0.04 + kh, lf, P, kid, 0.02, kind)
+        if b.get("kiosk_front"):
+            # kiosk_front (0.40.1, 19 Dec 2026, Ramsey after Parliament Square): the band is the fascia of a shop front
+            # that stands under it, so it no longer hangs clear where the mapped shop is well behind the canopy. SEEN
+            # 2023 onboard 778.8-779.3 s: a white fascia with the red SPAR panel over a dark glazed front. ESTIMATED: a
+            # white riser 0.45 m, glass up to the band, a dark mullion about every 2.2 m, white piers at the ends.
+            zf = z - 0.2
+            _abox(lay, kind, "steel_white", qb[0], qb[1], zf, P, L, dep, z0 - zf, _hd(t), top=False)
+            g0, g1 = q - lv * (L / 2 - 0.35), q + lv * (L / 2 - 0.35)
+            rect(lay, "shopfront", c, g0, g1, z + 0.45, z0 - 0.06, lf, P, 0.03, kind)
+            gl = float(np.linalg.norm(g1 - g0))
+            n = max(1, int(round(gl / 2.2)))
+            for k_ in range(n + 1):
+                m_ = g0 + (g1 - g0) * (k_ / n)
+                rect(lay, "trim_black", c, m_ - lv * 0.04, m_ + lv * 0.04, z + 0.45, z0 - 0.06, lf, P, 0.05, kind)
     tid = brand_image(b.get("totem"))
     if tid:
         tw, th = (float(v_) for v_ in b.get("totem_size", [1.1, 3.6]))

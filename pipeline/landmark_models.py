@@ -2759,6 +2759,15 @@ def forecourt(lm, it, poly, st, lay, surface, P):
     e1, e2 = rc[1] - rc[0], rc[2] - rc[1]
     if np.linalg.norm(e1) < np.linalg.norm(e2):
         e1, e2 = e2, e1
+    if o.get("along_road"):
+        # along_road (0.40.1, 19 Dec 2026): the canopy's long side follows the road, whichever side of the footprint
+        # is the longer. Ramsey's old garage is 29.8 x 25.9 m with its longer side at right angles to the road, so the
+        # canopy stood end-on and its shop fascia faced along the road (lap render of 0.40.0 at 38,205 m). SEEN 2023
+        # onboard 778.3-779.3 s: the long red band faces the road. Without the option: the longer side, as before.
+        k0, _, _ = surface.station_offset(np.array([rc.mean(0)[0]]), np.array([rc.mean(0)[1]]))
+        tr0 = np.array([lm.sc.te[int(k0[0])], lm.sc.tn[int(k0[0])]])
+        if abs(float(np.dot(e2, tr0))) / np.linalg.norm(e2) > abs(float(np.dot(e1, tr0))) / np.linalg.norm(e1):
+            e1, e2 = e2, e1
     L, D = float(np.linalg.norm(e1)), float(np.linalg.norm(e2))
     t = e1 / L
     f = np.array([-t[1], t[0]])

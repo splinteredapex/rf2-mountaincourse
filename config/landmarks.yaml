@@ -2837,7 +2837,7 @@ landmarks:
     switch: ramsey_fuel_r2
     model: forecourt
     model_only: true
-    model_opts: {stripe: sign_red, fill: 0.62, h: 4.6, max_w: 22, max_d: 11, brand: ramsey_mp}
+    model_opts: {stripe: sign_red, fill: 0.62, h: 4.6, max_w: 22, max_d: 11, brand: ramsey_mp, along_road: true}   # along_road (0.40.1): the long side follows the road
     style: {kind: forecourt}
     measured: footprint 653 m2, 15 m from the right road edge (map, the old garage); seen in the 2023 onboard (778.3-779.3 s) a white canopy with a broad red band and the red three-lobed emblem with a white swirl (Manx Petroleum's) at its ends, SPAR on the shop's fascia under it, a tall white pole sign with the emblem and red price digits at the approach corner; the 2022 car film (2179.3 s) the canopy's edge and red band
     estimated: canopy size and place (62 % of the old footprint each way, 4.6 m high), the band's depth, the pole sign's size and place (the forecourt's approach end by the road), the SPAR panel's lettering
@@ -2851,6 +2851,19 @@ landmarks:
     style: {kind: forecourt}
     measured: footprint 653 m2, 15 m from the right road edge (map, the old garage); seen in the 2023 onboard (778.8 s) a low flat white canopy with a red band on the right after the square, spectators along its front; published (iomtoday 16 Apr 2020) the garage closed in October 2017 and the site reopened as a forecourt and shop in April 2020
     estimated: details pass 12 Dec, an open flat canopy on four columns over two pump islands, white with a thin red stripe, covering 62 % of the old footprint each way (it was a closed white block); height 4.6 m; the canopy's exact place on the site. No brand name is drawn
+
+  # 0.40.1 (19 Dec 2026): the forecourt's ground. The canopy stood on grass in 0.39.1 and 0.40.0 (lap render at 38,205 m).
+  - name: Parliament Square, filling station forecourt ground (right)
+    type: ground
+    clear: true
+    switch: ramsey_fuel_r2
+    station_ref: [38205, 38246]
+    side: R
+    from_edge_m: 0.0
+    to_edge_m: 32
+    material: hardstanding
+    measured: seen in the 2023 onboard (778.3-779.3 s), the canopy stands on an open paved forecourt that runs from the kerb to the shop, spectators and barriers along its front, no lawn and no verge; a filling station since April 2020 (iomtoday 16 Apr 2020)
+    estimated: extent (stations +-5 m; 32 m deep, to the mapped shop's front), the surface drawn as pale concrete
 
   - name: Parliament Square, forecourt shop, SPAR (right)
     switch: ramsey_fuel_r2

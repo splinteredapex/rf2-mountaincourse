@@ -29,6 +29,10 @@ which were fixed before this build. Logs: `out/logs/build_v0.40.0/` (`final/` is
   `creg_back_road_layout`, `creg_race_box_stand`. `docs/junctions/creg-ny-baa-back-road.md`.
 - **Parliament Square's exit bump** (T-080): the 8 cm lip of footway inside the carriageway at 38,180 m is gone
   (`tools/pad_on_road.py`: 9 objects on 0.39.1, 5 here, none of them new; the lip at the Creg's Back Road, 55,428 m, went with the new junction).
+- **Black-and-white kerbs** (T-061, part; left out of the first issue of these notes, review-v0.40.0): raised
+  black-and-white kerbs at Signpost Corner on the right (58,855-58,928 m) and at Parliament Square (38,088-38,205 m R,
+  38,103-38,135 m L), SEEN in the 2023 and 2025 onboards; painted kerbs sit on the pavement's own kerb and stop at
+  junction mouths. Switch `scenery.junction_bw_kerbs`.
 - **Braddan Bridge** ("Wall sticking out at jubilee oak", T-087) and **Ballacraine's sunk barriers** (T-082): as merged
   on 18 Dec.
 

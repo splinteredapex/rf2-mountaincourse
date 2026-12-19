@@ -151,3 +151,32 @@ def test_school_entries():
     b = rng["model_opts"]["blocks"]
     assert b[1]["z0"] == b[0]["eave"] and b[1]["rect"][2] > b[0]["rect"][2] + 2.0  # upper floor set in over the pent roof
     assert all(x["look"] != "brick_buff" for x in b)                 # not the blank buff box of 0.39.1
+
+
+def test_ramsey_forecourt_has_ground_and_a_shop_front_under_its_fascia():
+    """0.40.1: the canopy stood on grass and its SPAR fascia hung clear of the shop (lap render at 38,205 m)."""
+    lm = [l for l in _landmarks() if l["name"] == "Parliament Square, filling station forecourt ground (right)"]
+    assert len(lm) == 1 and lm[0]["type"] == "ground" and lm[0].get("switch") == "ramsey_fuel_r2"
+    assert lm[0]["material"] == "hardstanding" and lm[0]["side"] == "R" and lm[0].get("clear") is True
+    a, b = lm[0]["station_ref"]
+    assert a <= 38213 and b >= 38235 and float(lm[0]["to_edge_m"]) >= 25          # under the whole canopy, to the shop
+    assert _scenery()["petrol_brands"]["brands"]["ramsey_mp"]["kiosk_front"] is True
+    assert "kiosk_front" not in _scenery()["petrol_brands"]["brands"].get("kaneens", {})   # Union Mills as it was
+    fc = [l for l in _landmarks() if l.get("building") == "Ramsey Automotive Centre"]
+    new = [l for l in fc if l.get("switch") == "ramsey_fuel_r2"][0]
+    old = [l for l in fc if l.get("switch") == "!ramsey_fuel_r2"][0]
+    assert new["model_opts"].get("along_road") is True and "along_road" not in old["model_opts"]   # false = 0.39.1's canopy
+
+
+def test_a_landmark_tree_keeps_the_species_its_note_names():
+    """0.40.1: the Crosby's red-leaved tree (7,688 m R) was swapped for a common broadleaf and drawn green."""
+    import inspect
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    import scenery
+    import tree_kinds
+    tree = [l for l in _landmarks() if l["name"] == "The Crosby, red-leaved tree in the garden"]
+    assert len(tree) == 1 and tree[0]["species"] == "copper_beech" and "copper_beech" in tree_kinds.STRONG
+    assert _scenery()["tree_kinds"]["landmark_species_kept"] is True
+    assert "named" in inspect.signature(scenery.Scenery._tree).parameters
+    src = (ROOT / "pipeline/landmarks.py").read_text(encoding="utf-8")
+    assert src.count("named=isinstance(") == 2                       # both landmark tree paths pass it on

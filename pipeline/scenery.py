@@ -9189,7 +9189,7 @@ class Scenery:
         self.stats["roadside_log_runs"] = runs
         self.stats["roadside_log_km"] = round(metres / 1000, 1)
 
-    def _tree(self, lay, x, y, z, P, h=None, rad=None, species=None, full=False, over=False, rad_k=1.0):
+    def _tree(self, lay, x, y, z, P, h=None, rad=None, species=None, full=False, over=False, rad_k=1.0, named=False):
         """One tree of a species (styles.SPECIES): trunk plus a crown shaped for the species, in the
         veg_leaf atlas. Crowns are irregular (each ring point jittered) so no two trees match.
 
@@ -9211,7 +9211,7 @@ class Scenery:
         rng = self._prng("tree", x, y)                # T-065: the tree's own numbers, by its place (off: the shared stream)
         if getattr(self, "_hull_kd", None) is None:
             self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
-        tkf = self._tree_kind_form(x, y, h, species)
+        tkf = self._tree_kind_form(x, y, h, species, named=named)
         if tkf is not None and not self.stable_woods():
             # the tree's own generator (one draw from the shared one, whatever the tree draws), so a species the kind
             # changes does not shift the draws of the trees after it
@@ -9613,7 +9613,7 @@ class Scenery:
                 lay.look("Trees", leaf, x, y, [base_a, base_b, tip], np.array([0, 0, 1.0]), corners=False)
                 lay.look("Trees", leaf, x, y, [base_b, base_a, tip], np.array([0, 0, -1.0]), corners=False)
 
-    def _tree_kind_form(self, x, y, h, species):
+    def _tree_kind_form(self, x, y, h, species, named=False):
         """The tree kind's form for a tree at (x, y) (pipeline/tree_kinds.py), or None with scenery.tree_kinds off.
         Stats: tree_kinds_by_kind (trees per kind and basis), tree_kinds_dropped (film 'none' runs)."""
         tkc = self.c.get("tree_kinds") or {}
@@ -9639,8 +9639,15 @@ class Scenery:
         f = tree_kinds.form(row, trng, species or "sycamore", d_edge, tkc, woodland=wood, species_ok=tuple(SPECIES))
         if f["species"] not in SPECIES:
             f["species"] = species or "sycamore"
-        if f["species"] in tree_kinds.STRONG and not (row is not None and f["species"] in
-                                                       tree_kinds._named_species(row, tuple(SPECIES))):
+        # named (0.40.1, 19 Dec 2026): a tree placed by a landmark that names its species (config/landmarks.yaml type:
+        # tree) keeps it: the landmark's note is the film's word for that one tree (the Crosby's red-leaved tree at
+        # 7,688 m R was drawn green, review-v0.40.0 point 5). scenery.tree_kinds.landmark_species_kept: false = swapped
+        # like any other tree where no film row names the species, as 0.40.0.
+        if named and species in tree_kinds.STRONG and tkc.get("landmark_species_kept", True):
+            f["species"] = species
+            self.stats["tree_kinds_landmark_species_kept"] = self.stats.get("tree_kinds_landmark_species_kept", 0) + 1
+        elif f["species"] in tree_kinds.STRONG and not (row is not None and f["species"] in
+                                                         tree_kinds._named_species(row, tuple(SPECIES))):
             # a species that stands out (copper beech, cordyline...) where no film row on this side names it: a common
             # broadleaf instead (coordinator review 17 Dec 2026, Union Mills)
             f["species"] = tree_kinds.pick(trng, tree_kinds.BROADLEAF_MIX)
