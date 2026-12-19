@@ -2788,3 +2788,18 @@ in a section build (59.3-60.3 km) with the switches on and off.
 - **To check in the game:** the nose from the course at 59,820-59,845 (left of the line, white, flush, ending square at
   the ring); the give-way seen from the ring. Both switches false = the paint as driven in 0.39.1 (byte-identical
   section build).
+
+## 19 Dec, 15:47: T-010 slice 2, eight mouths and edges from the films (section builds only, no game run)
+
+No change to the road paint, the road surface or the driving line: RaceSurface vertex for vertex (positions, colours,
+UVs, normals, face counts) identical on eight section builds. One switch, `scenery.mouths_t010_2` (on; `false` = exactly
+lap 0.40.10: every file byte-identical on the eight sections, `build_info.yaml`'s `git_dirty` apart). Each place read in at
+least two of the 2022 car film, the 2023 onboard, Harrison 2025 and the April 2025 360 lap (frames private,
+`work/mouths_2`); table, film times and before/after in `docs/walls-on-pad-triage.md` "What T-010 slice 2 did".
+Changed: the Laurel Bank lane (13,432 L) turned 14 degrees off the course so the grass bank stands between them (the
+27 m opening becomes the lane's own mouth); Ballacraine 12,190-12,244 R a low clipped hedge, not a 2 m mass; Kirk
+Michael 21,934 R and Ramsey 37,655 R mouths dropped; the rule pier at 19,991 L dropped; Ballaugh's stone wall cut off
+Station Road's tarmac; the old log's phone box at 32,722 R stood down; Signpost 58,820-58,880 L a 1 m bank and a stone
+piece after the tall hedge, 58,872-58,935 R the fence 5 m back (Harrison's phantom right-hand mouth at 58,921 dropped).
+Two film cells at 58,860-58,870 L now read "wrong" against the 2023 June row (pink shrubs on the bank): the 2022 car
+film and the 2025 360 lap both show the grass bank and stone piece there, so the two films win.
