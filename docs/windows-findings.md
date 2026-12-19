@@ -2536,3 +2536,28 @@ tyre, bale, air fence, pole pad and scaffold models under `race_day.models`. Pro
 RaceSurface identical; every new switch false = byte-identical output; zero people, vehicles, tents. Details,
 weak spots and what is left: `docs/race-dressing.md`. To check in the game: Gooseneck tyre wall, the Raven's blue
 corner padding, the Bungalow's shortened blue run, Governor's bale ring, bales looking chrome-glossy.
+
+## 19 Dec, 11:25: build 0.40.6 (patch; not exported); kerbs verified raised; two films read
+
+- **0.40.6** (09:41 to 10:56, checks to 11:10, at `7ca2cff`): Milntown's gate, the pavements from the films, Glencrutchery
+  Road at Governor's. Detail and the table: `docs/changes/CHANGES_v0.40.6.md`. No road paint, surface or line changed.
+- **A fault found by the film check and fixed for 0.40.7:** 37 station-sides left "agree". 31 are walls and hedges moved
+  back to 4.1 m by `forecourt_paving`: a med or low `forecourt` row is one frame's reading of a drive or side-road mouth
+  about 10 m long, spread over a 20-90 m cell (SEEN 2023 onboard 19.0 s at 260-300 R, 137.2 s at 5,750-5,806 L, 417.5 s
+  at 20,110-20,160 L; a true apron at 9,846-9,884 R, 203.8 s). Now `scenery.pavements_film.forecourt_min_confidence:
+  high` (7 rows, 370 m, two films agree); `low` = 0.40.6. Lesson: a survey cell's one reading is not its whole length.
+- **Four race-week barriers follow the pavement, not their film row** (gone at 31,650 L, 55,370 L, 57,780 L; one new at
+  7,530 L where the film has open verge): with the dressing session (T-105).
+- **Seen in renders only:** Milntown's board, gate and apron at 37,176 R; the school's footway at 31,105-31,178 R and
+  the right side at 2,400-2,560 paved to the hedge; Glencrutchery Road leaving Governor's ring. Still open at Governor's
+  (T-071): `feet_on_pad` reads the pillar and the island's bales about 4 m above a pad; a blue board on end at the ring.
+- **Kerbs (Chris, 19 Dec: "Lots of the black and white kerbs show flat in our renderings but they're actually painted
+  raised kerbs in real life, so we need to verify that"):** verified. MEASURED in the build: 13,033 m of kerb paint is a
+  flat band on the tarmac, 426 m raised blocks. SEEN in three films (`docs/kerb-form.md`): 13,461 m of 14,642 m is a
+  raised kerbstone painted on face and top; 208 m is flush; 629 m has no kerb paint (survey or T-101 mistakes). This is
+  the reason for the paint change to come in T-109 step 2: the blocks move from the tarmac onto a raised kerb.
+- **Two films read** (T-108, `docs/film-mountain2025-hickman2023.md`): the race-week 2025 Mountain drive (218 dressing
+  rows; Guthrie's white tops are whitewashed coping; the Gooseneck's black row is wrapped bales; marker posts differ
+  from `mountain-edge.md` on four stretches) and Hickman's 2023 lap (a third witness for dressing and edges only).
+- **Housekeeping:** `build_lap_v0.40.1` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.2 to 0.40.6 kept); 366 GB free.
+

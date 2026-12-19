@@ -48,3 +48,11 @@ none is built (the Gooseneck's inside, the Nook, Governor's) there is no kerb at
 
 - 2026-12-19: opened from Chris's note. Step 1 started as a research session (film reading, no model change).
   Step 2 waits for the edge lane (T-106 holds it).
+- 2026-12-19 11:25: step 1 done (docs/kerb-form.md, data/kerb_form_survey.csv, 134 rows). SEEN in three films - 13,461 m
+  of the 14,642 m of kerb paint is on raised kerbstones painted face and top (0.10-0.13 m; about 0.15-0.17 m at the
+  Gooseneck, Governor's island, Ballaugh Bridge); 208 m is flush paint (9,884-10,063 R, Ballacraine 11,220-11,235 L);
+  247 m dropped at mouths and drives; 629 m has no kerb paint (three give-way lines read as kerb dashes by T-101 at
+  1,270, 1,668 and 1,765 L; Kirk Michael 23,030-23,218 R; 39,060-39,260 L; others in the doc); 97 m unread. Where a
+  pavement is built the painted kerb is the pavement's own kerb. Block lengths differ by place (1 m towns, up to 2 m
+  Sulby Straight). Paint is renewed for race week - some runs are plain in the April films. Step 2 (build) waits for
+  the edge lane.
