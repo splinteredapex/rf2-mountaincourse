@@ -62,13 +62,13 @@ outcrops (T-013). 4. Buildings: brick (T-044), lamps (T-043), Signpost blocks (T
 Only he can: **say when to export** (not today); name the "famous house on the way to Ramsey" (deferred); say where the
 yellow lines looked wrong, and send the six photos listed in `docs/yellow-lines.md`; say whether the board at the Glen
 Auldyn Road corner is a Milntown board; wake the screens for the HDR test (T-088); on the next drive: an fps capture,
-Braddan with Shadows on Low (T-092), blue strips from the Mountain, the Nook bend's feel; the pit exit (T-048); the
+Braddan with Shadows on Low (T-092), the far sea's look from Kate's and the Creg (card, 17:35: keep, judge on the drive), blue
+strips from the Mountain, the Nook bend's feel; the pit exit (T-048); the
 mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 ## Cards waiting
 
-1. Housekeeping (T-024): old bulk in `out/`, the 9 old pull requests, and `main`.
-2. After the next drive, which overnight defaults to reverse: Mountain race-period signs covered; far hedges to 2 km, Onchan's
+1. After the next drive, which overnight defaults to reverse: Mountain race-period signs covered; far hedges to 2 km, Onchan's
    ground to 3.4 km; the Crosby moved 24 m; the Creg's forecourt walls gone; rule piers capped 0.3 m over their wall; the
    bank at 9,590 R, the far coast's white strip and hedge blossom not drawn (`python tools/switches.py --since 3e68b63`).
 
@@ -91,6 +91,8 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 
 ## Housekeeping
 
-19 Dec, 17:30: 341 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.7` to `v0.40.11`.
+19 Dec, 17:35: 365 GB free (Chris's card: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests closed,
+#8 kept; `main` stays until 1.0). Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.7` to
+`v0.40.11`.
 Worktrees: `staging-0.40` (the build), `staging-0.39`, `far-land`, `film-anchors-2` (at work), `trees-r4` (WIP).
 Merged, to remove when no session writes to `work/`: today's twelve merges, `pavements-2`, one `agent-*`.
