@@ -1882,6 +1882,7 @@ class Scenery:
         # garden shrubs behind front-garden walls (hedges round 2, T-058; scenery.hedges_r2.garden_shrubs)
         if self.c.get("use_film_survey", True):
             hedges_r2.garden_shrubs(self, lay, surface, P)
+        self._shade_sheets_clear(lay, surface, P)   # T-092: shade sheets under the leaves of the crowns round them
         self._contact_feet(out)
         if (self.c.get("near_detail") or {}).get("enabled", False):
             self._lod_fill(lay)
@@ -9846,6 +9847,7 @@ class Scenery:
             def uv(e_, n_, off):
                 return (e_ / tile + off, n_ / tile + off * 0.6)
             up_ = np.array([0.0, 0.0, 1.0])
+            k0_ = len(md.v)
             for k in range(ns):
                 a_, b_ = ring[k], ring[(k + 1) % ns]
                 (ae, an), (be, bn) = ring_w[k], ring_w[(k + 1) % ns]
@@ -9858,8 +9860,11 @@ class Scenery:
                 out = (a_ + b_) / 2 - P(cx, cy, mid)
                 md.face([a_, b_, hi], out + np.array([0, 0, rad]), [uv(ae, an, 0.0), uv(be, bn, 0.0), uv(cx, cy, 0.0)])
                 md.face([b_, a_, lo], out - np.array([0, 0, rad]), [uv(be, bn, 0.37), uv(ae, an, 0.37), uv(cx, cy, 0.37)])
+            if flat:
+                self._sheet_note(md, k0_, P, cx, cy, rad * 1.05, z_top)
             self.stats["dappled_hulls"] = self.stats.get("dappled_hulls", 0) + 1
         else:
+            k0_ = len(m.v)
             for k in range(6):
                 a_, b_ = ring[k], ring[(k + 1) % 6]
                 if flat:                                     # T-038: as above, solid
@@ -9870,10 +9875,140 @@ class Scenery:
                 out = (a_ + b_) / 2 - P(cx, cy, mid)
                 m.face([a_, b_, hi], out + np.array([0, 0, rad]))
                 m.face([b_, a_, lo], out - np.array([0, 0, rad]))
+            if flat:
+                self._sheet_note(m, k0_, P, cx, cy, rad * 0.9, z_top)
         sq = [np.array([math.cos(a), math.sin(a)]) * tr for a in np.linspace(0, 2 * np.pi, 5)[:-1] + 0.4]
         for p0, p1 in zip(sq, sq[1:] + sq[:1]) if trunk else ():
             m.face([P(x + p0[0], y + p0[1], z), P(x + p1[0], y + p1[1], z), P(cx + p1[0], cy + p1[1], cb),
                     P(cx + p0[0], cy + p0[1], cb)], np.array([*(p0 + p1), 0.0]))
+
+    def _sheet_note(self, mesh, k0, P, cx, cy, r, z_top):
+        """scenery.tree_shade_clear (T-092): remember a flat shade sheet (its vertices mesh.v[k0:], centre, reach and
+        height) so _shade_sheets_clear can lower it once every crown of the section is drawn."""
+        if not (self.c.get("tree_shade_clear") or {}).get("enabled", False):
+            return
+        self.__dict__.setdefault("_sheets", []).append((mesh, k0, len(mesh.v), float(cx), float(cy), float(r),
+                                                        float(P(cx, cy, z_top)[2]), P(cx, cy, 0.0)))
+
+    def _shade_sheets_clear(self, lay, surface, P):
+        """scenery.tree_shade_clear (T-092, 19 Dec 2026; docs/trees.md "Round 4"). The review of 0.40.0 SEEN at 2,250 m R
+        (offline render v_2250): a straight-edged dark panel and a streaked card in the crowns. Traced (work/trees_r4_t092):
+        both are the shadow of a NEIGHBOURING tree's shade sheet (T-038) on a woodland-edge sycamore whose cards stand
+        from the ground to 26 m. Each sheet hung under its own crown's base (3-6 m up) with no regard to the crowns
+        round it, so where crowns overlap (every wood, and every crown the tree kinds bring down to the ground) a sheet
+        passed THROUGH the next crown's cards, and its flat shadow cut each of them along a level line: a level top,
+        straight sides, dapple flecks inside, and streaks where the card stands nearly along the sun. The 0.39.1 blobs
+        did the same (scenery._tree's cb_hull note: "shades the neighbouring crowns", T-015, Braddan 2,250 m R).
+        Now no sheet passes through a leaf card (Trees veg_crowns, TreesNear veg_clusters): a sheet whose outline crosses
+        a card that spans its height is lowered to margin_m under that card's foot, card after card, but never below its
+        floor: floor_m over the highest ground under it and, where its outline is over the carriageway, keep_road_clear
+        height_m over the road (the clearing would delete it, and the road would lose its shade). A card still crossed at
+        the floor is cleared by drawing the sheet smaller about its centre (to that card's distance, less margin_m), not
+        below min_share of its size; what is crossed after that is counted (shade_sheets_still_crossing). Leaves wholly
+        under a sheet are shaded whole, as before, and the shadow of a sheet's rim on them is its ragged outline, not a
+        level line. A sheet moves only in place: same faces, same triangles, nothing else in the scenery moves."""
+        sc = self.c.get("tree_shade_clear") or {}
+        sheets = getattr(self, "_sheets", None) or []
+        if not sc.get("enabled", False) or not sheets:
+            return 0
+        margin, floor_m, tol = float(sc.get("margin_m", 0.1)), float(sc.get("floor_m", 0.3)), float(sc.get("tol_m", 0.05))
+        min_share = float(sc.get("min_share", 0.4))
+        kc = self.c.get("keep_road_clear") or {}
+        road_h = float(kc.get("height_m", 4.2)) + float(sc.get("road_extra_m", 0.1))
+        road_in = float(kc.get("margin_m", 0.3))
+        pa, pb, lo, hi = [], [], [], []                       # each leaf card: its footprint (a segment) and height span
+        for (name, mat), m in lay.parts.items():
+            if not name.startswith(("Trees_", "TreesNear_")) or mat.split("#")[0] not in ("veg_crowns", "veg_clusters") or not m.f:
+                continue
+            V = np.asarray(m.v, float)
+            by_n = {}
+            for f in m.f:
+                by_n.setdefault(len(f), []).append(f)
+            for fs in by_n.values():
+                q = V[np.asarray(fs)]                          # faces x corners x 3
+                xy = q[:, :, :2]
+                r_ = np.arange(len(q))
+                j1 = np.argmax(((xy - xy[:, :1]) ** 2).sum(2), 1)
+                e1 = xy[r_, j1]
+                j2 = np.argmax(((xy - e1[:, None]) ** 2).sum(2), 1)
+                pa.append(e1)
+                pb.append(xy[r_, j2])
+                lo.append(q[:, :, 2].min(1))
+                hi.append(q[:, :, 2].max(1))
+        if not pa:
+            return 0
+        pa, pb, lo, hi = np.concatenate(pa), np.concatenate(pb), np.concatenate(lo), np.concatenate(hi)
+        mid = (pa + pb) / 2
+        half_len = np.hypot(*(pb - pa).T) / 2
+        kd = cKDTree(mid)
+        h_max = float(half_len.max())
+        z_loc0 = float(P(0.0, 0.0, 0.0)[2])
+        # the floor of each sheet, from its own corners (world): the ground under it, and the road under any corner over
+        # the carriageway (keep_road_clear tests every corner)
+        sv = [np.asarray(s_[0].v[s_[1]:s_[2]], float) for s_ in sheets]
+        n_s = np.array([len(v_) for v_ in sv])
+        allv = np.concatenate(sv)
+        o_en = -np.asarray(P(0.0, 0.0, 0.0), float)             # local -> world offset
+        ew, nw = allv[:, 0] + o_en[0], allv[:, 1] + o_en[1]
+        gz = np.asarray(surface(ew, nw), float)
+        i_, o_, al_ = surface.station_offset(ew, nw)
+        on_road = (np.abs(o_) < np.asarray(self.half)[i_] - road_in) & (np.abs(al_) < 1.5)
+        fl_v = np.where(on_road, gz + road_h, gz + floor_m)
+        cut_ = np.cumsum(n_s)[:-1]
+        fl_split = np.split(fl_v, cut_)
+        moved, raised, still, drops, lifts = 0, 0, 0, [], []
+        for (m, k0, k1, cx, cy, r, z0l, c0), fl_, v_s in zip(sheets, fl_split, sv):
+            # the lowest the upper sheet may go: every corner (the lower sheet's too) over its own floor
+            floor_l = min(float((fl_ + z_loc0 + (z0l - v_s[:, 2])).max()) if len(fl_) else -1e9, z0l)
+            xl, yl = float(c0[0]), float(c0[1])
+            idx = np.asarray(kd.query_ball_point((xl, yl), r + h_max), int)
+            if not len(idx):
+                continue
+            a_, b_ = pa[idx], pb[idx]
+            ab = b_ - a_
+            t_ = np.clip((((xl, yl) - a_) * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-9), 0.0, 1.0)
+            d_ = np.hypot(*(a_ + ab * t_[:, None] - (xl, yl)).T)     # sheet centre to the card's footprint
+            over = d_ < r
+            gap = z0l - float(v_s[:, 2].min()) + z_loc0 * 0 if len(v_s) else 0.0   # top sheet to the lowest corner
+
+            def crossing(zc):                               # cards the two sheets (zc and zc - gap) would pass through
+                return over & (lo[idx] + tol < zc) & (zc - gap < hi[idx] - tol)
+            cand, ok = z0l, False
+            for _ in range(64):                             # down: under the feet of the cards it crosses
+                hit = crossing(cand)
+                if not hit.any():
+                    ok = True
+                    break
+                cand = float(lo[idx][hit].min()) - margin
+                if cand < floor_l:
+                    break
+            if not ok:                                      # up: over the tops of the cards it crosses
+                cand = z0l
+                for _ in range(64):
+                    hit = crossing(cand)
+                    if not hit.any():
+                        ok = True
+                        break
+                    cand = float(hi[idx][hit].max()) + margin + gap
+                if not ok:
+                    still += 1
+                    continue
+            dz = cand - z0l
+            if abs(dz) > 1e-6:
+                for j in range(k0, k1):
+                    m.v[j] = np.asarray(m.v[j], float) + np.array([0.0, 0.0, dz])
+                moved += 1
+                (drops if dz < 0 else lifts).append(abs(dz))
+        self.stats["shade_sheets_moved"] = moved
+        self.stats["shade_sheets_lowered"] = len(drops)
+        self.stats["shade_sheets_raised"] = len(lifts)
+        self.stats["shade_sheets_still_crossing"] = still
+        if drops:
+            self.stats["shade_sheets_drop_m"] = [round(float(np.percentile(drops, q)), 2) for q in (10, 50, 90)]
+        if lifts:
+            self.stats["shade_sheets_lift_m"] = [round(float(np.percentile(lifts, q)), 2) for q in (10, 50, 90)]
+        self._sheets = []
+        return moved
 
     def _clump(self, lay, x, y, z, P, h, r, look):
         """A low shrub clump (gorse, heather, bracken): crossed cut-out cards (pipeline/trees.py,

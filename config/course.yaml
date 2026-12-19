@@ -2749,6 +2749,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # Now two flat sheets below_m under the crown's base, gap_m apart, with the same outline from above: the road is shaded
   # as before and a crown no longer shades its own cards. enabled: false = the 0.39.1 blobs.
   tree_shade_sheet: {enabled: true, below_m: 0.25, gap_m: 0.25}
+  # tree_shade_clear (T-092, 19 Dec 2026; docs/trees.md "Round 4"). The review of 0.40.0 SEEN at 2,250 m R a straight-edged
+  # dark panel and a streaked card in the crowns. Traced: the shadow of a neighbouring tree's shade sheet (above) on a
+  # woodland-edge sycamore whose leaves reach the ground; each sheet hung under its own crown only, so in a wood it passed
+  # through the next crown's cards and its flat shadow cut them along a level line (level top, straight sides, streaks
+  # where a card stands along the sun). Now, once the section's trees are drawn, no sheet passes through a leaf card: a
+  # sheet whose outline crosses a card spanning its height is lowered margin_m under that card's foot, but not below
+  # floor_m over the ground under it, nor below keep_road_clear.height_m + road_extra_m over the road where it hangs over
+  # the carriageway (the road keeps its shade); a card still crossed there is cleared by drawing the sheet smaller about
+  # its centre, to min_share of its size at least. Same faces, same triangles. ESTIMATED: every number.
+  # enabled: false = 0.40.1's crowns (each sheet at its own crown's base, full size).
+  tree_shade_clear: {enabled: true, margin_m: 0.1, floor_m: 0.3, road_extra_m: 0.1, min_share: 0.4, tol_m: 0.05}
   # Near-road trees (14 Dec; review-v0.20.0, capture review 0.19.2 WP8: crown card planes, flat-slab trunks, lime and
   # regular crowns, no dappled shade). A tree within within_m of the road edge (scenery._tree, trees.crown_cards):
   # - trunk_sides: a round trunk (was 5 sides; smooth-shaded), with a mid ring (taper and bend in two steps), carried
