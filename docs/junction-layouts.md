@@ -78,6 +78,10 @@ Curragh Road 2.8 m within 20 m.
 - **A private drive's apron** (Milntown, 19 Dec 2026): a layout with no arms, only `areas`, `kerbs: none` (no kerb
   anywhere) and `level: {sink_m: 0}` (the ground 3 cm under the pad, so no kerb skirt is needed to hide a step): a flush
   tarmac bellmouth from the course's edge to a gate, its verge paved with `mouth_rows: layout`. No paint.
+- **An arm with no mouth on the course** (T-071 second part, Glencrutchery Road from the Governor's ring to the mini
+  roundabout): `course_contact: false` leaves the arm's tarmac out of `contact_rows`, so the course's own paint, verge
+  and the rule give-way line at the map's mouth stay as they were (where the course's paint is frozen). An arm that
+  meets the course far from the centre needs `reach_m` long enough for the course to be cut out of its pad there.
 - **A road that rejoins** (T-037, the A18 beside the Nook lane): an arm with `rejoins: true` leaves the course and
   meets it again (its path's far end lies on the course). Both ends meet the course's edge at its height; between, its
   heights are `heights: map_line` (the road the course left: the height model plus that road's own logged heights,
