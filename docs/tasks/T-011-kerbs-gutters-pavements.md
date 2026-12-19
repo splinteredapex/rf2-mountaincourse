@@ -6,8 +6,8 @@ sections: [1A, 1B, 1C, 2C, 3A, 3B, 4D]
 priority: 1
 status: in-progress
 depends: [T-009]
-owner: pavements (Opus agent)
-branch: pavements
+owner: pavements-2 (Opus agent)
+branch: pavements-2
 needs_chris:
 validated_by: Chris's drive through Crosby, Kirk Michael and Ramsey
 updated: 2026-12-19
@@ -35,3 +35,5 @@ Every village and Douglas: kerb kinds and heights, dropped and painted kerbs, dr
 - 2026-12-17: no longer waits for the road width work (T-006, lowered)
 - 2026-12-19: ready. Chris, 19 Dec 08:05 - 'We seem to have an issue with pedestrian pavements rendering as flat green patches between the kerbs and hedges in lots of places. Are we having trouble detecting these from the footage?' Found by the coordinator - the films were never asked. scenery.pavements() decides a pavement from the MAP alone (mapped sidewalks and buildings within 20 m, over a 100 m window, a built-up side copied to the other at 0.7), 18.3 km of side in 0.40.4, always 2.0 m wide; anything else between the road edge and the wall or hedge is grass. The film survey records the edge every 10 m but not the ground strip in front of it - 150 pavement_only rows, and 478 rows that name a pavement or footway in their notes (10.9 km left, 7.3 km right, by 5 km band from the start - 3.8, 2.2, 1.3, 0.4, 2.4, 1.5, 2.7, 3.0 km, then none on the Mountain, 0.5 and 0.7 at the end). Raised to priority 1
 - 2026-12-19: claimed by pavements (Opus agent)
+- 2026-12-19: ready. First slice merged (pavements 25b5731 + coordinator's gate 7860d53, 776 tests). Switch scenery.pavements_film - data/ground_strip_survey.csv (938 rows, 2022 car film, every 10 m per side, 0-39,600 and 55,080-59,520; read from sheets by sub-agents - one of four spot checks wrong) drives the pavement - a film footway at the film's width (median 1.1 m, was always 2.0), widened up to 1 m to the wall or hedge at its back; where no row speaks the map rule. MEASURED on four sections (14 km of side) - the map rule missed 2,049 m of footway (the green patches - worst Sulby left, Lezayre Road left) and drew 3,364 m the film does not show. COORDINATOR'S GATE - remove_min_confidence high - a film row takes a mapped pavement away only at high confidence (31,005-31,178 R says verge where the film has the school's kerbed footway). LEFT (part 2) - a second film on every stretch where film and map disagree, the right side first; Quarterbridge 1,890-2,010 R (unclear) and 2,400-2,560 R; Parliament Square's corner 38,190-38,240 L (forecourt, green in the render); Douglas 59,520-60,792; kerbed strips under 0.8 m (2.3 km, drawn as grass); 1,330 m where the wall stands over 1 m behind the film's footway; footways behind a grass strip (6,300-6,430 L); the pavement's pale look (materials). HAZARD found - the car-film sheets and frames_true.csv in work/video_car2022/survey are stale by up to 335 m at 34.0-37.9 km - look frames up with film_survey.frame_at. Lap must show ground_strip in build_info.yaml and totals within 3 per cent
+- 2026-12-19: claimed by pavements-2 (Opus agent)
