@@ -10,6 +10,7 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 19 Dec | Jim Pearson's TT course (installed in the normal rFactor 2) is compared by driving it in the normal game; it is not unpacked into ModDev. For looking only: nothing from it is copied | Current |
 | 19 Dec | `main` stays as it is until 1.0: it is brought up to date at the first Sim Centre release, when Chris names it. Pull request #8 (grip-and-events into main) stays open as the route; the eight stale ones (#1-#7, #13) were closed on his card | Current |
 | 19 Dec | The far sea keeps its colour (he likes it into Kirk Michael); whether it reads wrong from Kate's Cottage and the Creg, where the films show it dark and hazed, is judged on the next drive | Current, until that drive |
 | 18 Dec | No shrubs over the Mountain: "they're popping in too much and not adding much value" (after the drive of 0.39.1). Replaces T-039's longer draw distance; the moor keeps its ground colour (T-076) | Current |
