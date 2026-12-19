@@ -2642,6 +2642,21 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   centred 0.1 m beyond the edge with their top 0.15 m above the ground there (on a pavement, 0.15 m proud of it),
   #   running on across mouths.
   painted_kerb_on_pavement_kerb: true
+  # T-109 step 2, raised black-and-white kerbs (Chris, 19 Dec 2026: "Lots of the black and white kerbs show flat in our
+  #   renderings but they're actually painted raised kerbs in real life"; then: "Make the raised kerbs solid at real
+  #   height"; docs/kerb-form.md, docs/windows-findings.md 19 Dec). From data/kerb_form_survey.csv (SEEN in three films,
+  #   row by row): a raised_kerb row is painted on the pavement's own kerb where a pavement is built, that kerb standing
+  #   at the row's height (0.08-0.17 m; 0.12 m where the row gives none), else built as a lone kerbstone of the row's
+  #   height at the road's edge (the corridor's first verge column raised: solid in collision, the same ground and
+  #   CollVerge mesh as the pavement kerb, face 0.05 m deep, kerb surface); dropped rows lower a
+  #   pavement kerb to a crossover and have no stone; raised, none and dropped rows lose the flat band on the tarmac
+  #   (markings.py); flush and unread rows keep it. Never across a junction mouth, a layout's pad or the pit strip.
+  #   pipeline/kerbstones.py. Keys: data, height_default_m (rows with no height), height_min_m / height_max_m (clamp),
+  #   block_default_m, dropped_m (a crossover's kerb face), top_m (paint over the kerb's top), proud_m (skin over the
+  #   corridor), faded_as (April-faded rows painted as race week). ESTIMATED: the profile and the crossover height.
+  #   enabled: false = the flat paint exactly as lap 0.40.7 (no stones, no skin, no crossover, every pavement kerb 0.12 m,
+  #   the band on the tarmac).
+  raised_kerbs_t109: {enabled: true}
   # survey_fix_exact_ends (0.35.0, review-v0.34.0 section 2, Kirk Michael 23,140 L): a hand fix or frame-height row ends
   # to the metre; the rest of a 10 m cell it only touches keeps the survey rows' edge (scenery._survey_edges). false =
   # whole cells, as 0.34.0.

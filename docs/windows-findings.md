@@ -2570,3 +2570,42 @@ builds. Reason for the edge changes: the onboard films (car2022, 2023), frame by
 52,470 L and the absence of mapped mouths at 14,309 L and 30,885/30,896 L; 1,193 R and 58,324 L are a gateway and an
 apron, kept as short mouths. Switch `scenery.mouths_clear_t106` (false restores 0.40.5). Kirk Michael 21,949 R needs
 the bridge parapet's `runs` shortened (objects lane). Not yet driven or built on the lap.
+
+
+## 19 Dec: T-109 step 2, raised black-and-white kerbs (section builds, no game run)
+
+**Reason for the road-paint change** (the rule in CLAUDE.md): Chris, 19 Dec 2026: "Lots of the black and white kerbs show
+flat in our renderings but they're actually painted raised kerbs in real life, so we need to verify that", and then
+"Make the raised kerbs solid at real height". Step 1 (`docs/kerb-form.md`, `data/kerb_form_survey.csv`, SEEN in the
+2023 race film, the 2022 car film and the 2025 360 lap) read 13,461 m of the 14,642 m of kerb paint as raised
+kerbstones painted on face and top, 629 m as no kerb paint, 247 m dropped, 208 m flush.
+
+**What changed** (switch `scenery.raised_kerbs_t109`, on; false = the flat paint exactly as 0.40.7, every pavement
+kerb 0.12 m): the band on the tarmac goes where the survey reads raised, none or dropped (`markings.py`); the paint goes
+onto the pavement's own kerb, which stands at the row's height, or onto a lone kerbstone of the row's height where no
+pavement is built (`pipeline/kerbstones.py`, `scenery.kerb_raise`); dropped rows lower a pavement kerb to a crossover;
+the yellows beside a moved kerb sit at their own 0.12 m inset. Flush and unread rows keep the band. The stones are the
+corridor's drivable ground and its CollVerge mesh (MEASURED: CollVergeR at Sulby 30,000 R carries the 0.13 m top),
+so a car meets them as it meets a pavement kerb. In a bend tight enough to squeeze the corridor's first verge column
+inside 0.05 m (Signpost 58,885 R: 0.015 m) a surveyed kerb was a ramp; its top now stands on that column.
+
+**Proof (seven section builds, before = the 0.40.7 code, worktree `raised-kerbs`):** RaceSurface identical vertex for
+vertex on all seven; switch off byte-identical to before (apart from `build_info` `git_commit`) on all seven;
+`pad_on_road`, `walls_on_pad`, `feet_on_pad` unchanged (one building's height above the tarmac 14.24 -> 14.25 m at
+Ramsey, the pavement now 0.13 m). Per section (metres; triangles net of the removed band):
+
+| Section | Pavement kerb painted | Lone stone | Dropped | None | In a mouth | Triangles | Objects |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bray Hill 0.3-1.1 km | 455 | 0 | 59 | 0 | 73 | +4,196 | +1 |
+| Kirk Michael 22.8-24.1 | 925 | 4 | 40 | 188 | 78 | +515 | -2 |
+| Sulby Straight 29.7-30.4 | 502 | 426 | 35 | 0 | 21 | +4,499 | +4 |
+| Ramsey 38.0-38.5 | 362 | 12 | 16 | 0 | 79 | +790 | +2 |
+| Hairpin to Waterworks 39.3-40.1 | 29 | 643 | 0 | 0 | 18 | +4,035 | +6 |
+| Gooseneck 40.8-41.1 | 0 | 86 | 0 | 0 | 0 | +514 | +2 |
+| Signpost to Governor's 58.8-60.1 | 155 | 175 | 0 | 0 | 43 | +772 | +6 |
+
+Cost: 6.7 triangles a metre of painted kerb (skin), 4.1 net of the band. ESTIMATED for the lap: about 84,000 skin
+triangles, about +51,000 net; drawn to 350 m (Markings), so a 180-degree view through Kirk Michael or Ramsey gains under
+1,000 triangles and 2-4 objects. Renders beside film frames: `work/raised_kerbs_t109/sheet_*.jpg` (private).
+Not yet built on the lap or driven: the lap must show its `raised_kerbs` totals, no stone across a mouth, and Chris's
+drive must check a car clipping the Gooseneck (0.15 m) or Governor's (0.15-0.17 m) kerb is not launched.

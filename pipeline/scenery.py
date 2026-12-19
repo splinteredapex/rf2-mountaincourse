@@ -1541,11 +1541,28 @@ class Scenery:
         pav[self.junctions()] = False                              # dropped kerb across every junction mouth
         self.pav = pav
         self.stats["pavement_km"] = round(float(pav.sum() * step / 1000), 2)
+        self._raised_kerb_rows()
         if fs is not None:
             import ground_strip
             self.stats["ground_strip"] = ground_strip.coverage(self.st, fs[0], pav, pav_map)
             self.pav_map = pav_map
         return pav
+
+    def _raised_kerb_rows(self):
+        """T-109 (scenery.raised_kerbs_t109; pipeline/kerbstones.py): the kerb-form survey per row and side
+        (self.kerb_forms), the rows of a lone kerbstone (self.kerbstone: a raised row with no pavement, out of the mouths
+        and the pit strip) and the pavement rows whose kerb drops to a crossover (self.kerb_drop). Nothing is set while
+        the switch is off (then kerb_raise, face_material and markings.py are as 0.40.7)."""
+        import kerbstones
+        kc = kerbstones.cfg(self.c)
+        if not kc.get("enabled", False):
+            return
+        rows = kerbstones.load(getattr(self, "work", self.root) / kc["data"])
+        self.kerb_forms = kerbstones.Forms(self.st, rows, kc)
+        self.kerbstone = kerbstones.lone_mask(self.kerb_forms, self.pav, self.junctions(), self.pit_rows,
+                                              getattr(self, "pit_side", 0))
+        self.kerb_drop = (self.kerb_forms.form == kerbstones.DROPPED) & self.pav
+        self.kerbstone_cfg = kc
 
     def pw_at(self, i, col):
         """The pavement's width at row(s) i on side col (0 left, 1 right): the film's (T-011) or pavement_width_m."""
@@ -1561,7 +1578,28 @@ class Scenery:
         has = np.where(lr == 0, self.pav[:, :1], self.pav[:, 1:])
         width = np.where(lr == 0, self.pav_w[:, :1], self.pav_w[:, 1:])      # T-011: the film's width per row
         on = has & (beyond >= self.c["kerb_m"] - 1e-6) & (beyond <= width + 1e-6)
-        return np.where(on, self.c["kerb_height_m"], 0.0)
+        raise_ = np.where(on, self.c["kerb_height_m"], 0.0)
+        if getattr(self, "kerbstone", None) is not None:
+            # T-109 (Chris, 19 Dec: "Make the raised kerbs solid at real height"): a pavement whose kerb the survey reads
+            # raised stands at the row's height (0.08-0.17 m), not the rule's 0.12 m
+            import kerbstones
+            hp_ = np.where(self.kerb_forms.form == kerbstones.RAISED, self.kerb_forms.height, float(self.c["kerb_height_m"]))
+            raise_ = np.where(on, np.where(lr == 0, hp_[:, :1], hp_[:, 1:]), 0.0)
+            # T-109: the corridor's first verge column (0.05 m beyond the edge) on each side carries a lone kerbstone's
+            # top at the row's height, and a pavement's kerb lowered to a crossover at a dropped row
+            ncols, ns = off2.shape[1], len(side)
+            for col, ci in ((0, ncols - ns), (1, ns - 1)):
+                first = (beyond[:, ci] > 1e-4) & (beyond[:, ci] < 0.3)
+                ks = self.kerbstone[:, col] & first
+                raise_[ks, ci] = self.kerb_forms.height[ks, col]
+                # a surveyed pavement kerb in a bend tight enough to squeeze that column inside kerb_m (Signpost 58,885 R:
+                # 0.015 m) was a ramp from the edge to the 0.5 m column: its top now stands on that column too
+                kp = self.pav[:, col] & (self.kerb_forms.form[:, col] == kerbstones.RAISED) & first
+                raise_[kp, ci] = self.kerb_forms.height[kp, col]
+                kd = self.kerb_drop[:, col] & first
+                raise_[kd, ci] = float(self.kerbstone_cfg["dropped_m"])
+            self.stats["kerbstone_rows"] = int(self.kerbstone.sum())
+        return raise_
 
     def face_material(self, beyond_a, beyond_b, side_left, rows, default_mat, e, n):
         """Material for corridor faces between offsets beyond_a..beyond_b (distances past the road edge)."""
@@ -1570,6 +1608,8 @@ class Scenery:
         lo, hi = np.minimum(beyond_a, beyond_b), np.maximum(beyond_a, beyond_b)
         kerb = self.c["kerb_m"]
         mats = np.where(has & (hi <= kerb + 1e-6), "kerb", mats)
+        if getattr(self, "kerbstone", None) is not None:          # T-109: a lone kerbstone's face
+            mats = np.where(self.kerbstone[rows, 0 if side_left else 1] & (hi <= kerb + 1e-6), "kerb", mats)
         pw_ = self.pav_w[rows, 0 if side_left else 1]                       # T-011: the film's width per row
         mats = np.where(has & (lo >= kerb - 1e-6) & (hi <= pw_ + 1e-6), "pavement", mats)
         if hasattr(self, "junc"):          # junction mouths: tarmac from the road edge to the end of the bellmouth
@@ -1919,6 +1959,9 @@ class Scenery:
         src["old_log"] = self.lined & ~src["map"] & ~src["film"] & ~src["canopy"]
         self._edge_coverage(src, out)
         self._log_items(lay, surface, P)
+        if getattr(self, "kerbstone", None) is not None:          # T-109: the painted raised kerbs (pipeline/kerbstones.py)
+            import kerbstones
+            self.stats["raised_kerbs"] = kerbstones.draw(self, lay, surface, P, self.kerbstone_cfg)
         self._survey_furniture(lay, surface, P)
         if self.c.get("junction_ends", True):
             self._junction_ends(lay, surface, P)
@@ -7300,6 +7343,13 @@ class Scenery:
                     if col == getattr(self, "pit_side", 0):
                         on &= ~self.pit_rows
                     k = np.flatnonzero(on)
+                    if ft == "kerb_painted" and getattr(self, "kerb_forms", None) is not None:
+                        # T-109: rows the kerb-form survey has read are drawn by pipeline/kerbstones.py; the log row
+                        # keeps only what it has not (unread, or no survey row)
+                        fk_ = self.kerb_forms.form[k, col]
+                        self.stats["log_kerb_rows_to_t109"] = self.stats.get("log_kerb_rows_to_t109", 0) + int(
+                            (~np.isin(fk_, (0, 5))).sum())
+                        k = k[np.isin(fk_, (0, 5))]
                     if len(k) < 2:
                         continue
                     o = self.half[k] + (max(out, 0.15) if ft == "railings" else 0.1)
