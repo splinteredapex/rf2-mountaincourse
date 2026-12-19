@@ -143,7 +143,7 @@ dressing sits at most 0.8 m further back than the footway).
 - Sheets (film frame by `frame_at`, 0.40.4 render, switch-on render): `work/pavements_t011/sheet_36850.jpg`, `_37400`,
   `_23300`, `_23700`, `_31100`, `_32400`, `_4600`, `_6300` (not committed).
 
-## Film coverage of the ground strip (lap)
+## Film coverage of the ground strip (lap, part 1; part 2 below)
 
 - **Each side:** 71.6 % from the film (0-39,600 and 55,080-59,520), 0.9 % unclear (the map rule), 27.5 % no film row (the
   map rule).
@@ -153,18 +153,102 @@ dressing sits at most 0.8 m further back than the footway).
 The lap build should report `ground_strip` in `build_info.yaml` (film metres, film pavement, map-rule metres, and what the
 film adds and removes, per side).
 
+## Part 2: a second film (19 Dec 2026)
+
+**Method.** The map rule (0.40.4) was recomputed per lap metre from the lap centreline (`Scenery.pavements()` on
+`build/lap/centreline.csv`, junction mouths not dropped; within 2-6 % of the part 1 section numbers). Against it, every
+stretch of 10 m or more where the film rows and the map disagree, plus every low-confidence and unclear row, per side:
+
+| Side | Film adds a footway the map lacks | Film removes a map pavement | Unclear | Low confidence | Union to check |
+| --- | --- | --- | --- | --- | --- |
+| L | 46 runs, 6,158 m | 52 runs, 4,326 m | 540 m | 6,421 m | 100 stretches, 15,065 m |
+| R | 24 runs, 1,643 m | 59 runs, 4,833 m | 520 m | 5,603 m | 82 stretches, 10,730 m |
+
+List: `work/pavements_t011/part2/disagreements_before.csv` (not committed). 388 checkpoints were placed in these
+stretches (one per 100 m, at least one per stretch), plus Quarterbridge 1,890-2,010 R and 2,400-2,560 R every 30 m,
+38,205 L, and Douglas 59,530-60,770 every 40 m on both sides. For each, the full frames of the three films were cut at
+the film time where the vehicle is 15 m before the station (`film_survey.Alignment.time_at`, not sheet labels), cropped
+to that side of the frame and stacked (`work/pavements_t011/part2/cp/`). Four reader agents read the 2023 onboard and
+Harrison 2025 panels blind (without the first survey's row), with a `place` call that ties each panel to fixed things the
+films share. Harrison 2025 is a sidecar: its fairing and banking hide the ground strip in 56-62 % of its panels, so
+**the second film is in practice the 2023 onboard**, with Harrison as a third where it sees.
+
+**Spot check of the readers.** I re-read 30 of the 388 (one in ten or more, all four groups) from fresh full-resolution
+2023 frames: 28 right, 2 wrong (**7 %**). Both were the same thing: a flush hard margin of about 1 m outside the edge
+line, called a footway (26,679 L, 33,395 L). The merge therefore counts a 2023 "pavement" of 1.0 m or less without a
+seen raised kerb as not a footway.
+
+**What the first survey had wrong** (car2022, on the contested stretches only, so this is the worst case, not the lap):
+L 3,008 m of 12,643 m checked (**24 %**), R 3,412 m of 8,272 m (**41 %**); also 310 m L and 440 m R it could not read.
+The commonest fault on the right is a footway missed across the road: verge to pavement 1,412 m, none to pavement 956 m
+(R). On the left, a pavement called where 2023 shows verge (582 m) or a wall at the tarmac (140 m), and walls at the
+tarmac where 2023 shows a footway (575 m). Readers note that the 2023 film runs 15-80 m behind car2022 at
+Quarterbridge, Union Mills and 9.1-14.5 km; mid-run checkpoints are robust to this, run ends are not.
+
+**Merge rule** (`data/ground_strip_survey.csv`; every changed row says so in `notes`):
+- A row is split at the midpoints between its checkpoints; each piece takes its checkpoint's verdict.
+- Second film agrees: confidence `high`, note "2nd film agrees (film, time, station)".
+- Second film differs: the later film is preferred; the row takes its strip, width, kerb and behind, film and time;
+  confidence `high` if Harrison agrees with 2023, else `med`; the note keeps the car2022 reading.
+- No second film: `high` capped at `med` (97 rows): one film is `med` at most.
+- Douglas 59,520-60,792: new rows from 2023 (Harrison where 2023 cannot see), `med`, `high` where both agree;
+  race-day wraps that hide the ground are `unclear` (the map rule).
+- By hand: Sulby school 31,105-31,178 R is a kerbed 1.5 m footway to the low wall and railings (car2022 1779.6 s,
+  2023 629.2 and 629.8 s, high), the verge ending at 31,105; Quarterbridge 1,890-1,950 R is a 1.8 m footway to the
+  sandstone wall (2023 53.3 s; the reader's 0.5 m at 51.9 s was 40-80 m behind).
+
+**Result.** 175 row pieces confirmed (L 9,635 m, R 4,860 m), 118 changed (L 3,318 m, R 3,852 m), Douglas added (L 1,192 m,
+R 1,110 m). 939 rows became 1,046. Every `high` row now names its second film (tested).
+
+| Side | Two films agree (high) | One film | Unclear | Row taken from the second film |
+| --- | --- | --- | --- | --- |
+| L | 11.1 km | 33.9 km | 0.31 km | 4.6 km |
+| R | 6.8 km | 38.3 km | 0.24 km | 5.1 km |
+
+Footway at least 0.8 m: L 11.8 km, R 10.5 km (R was 6.7 km). Kerbed strips under 0.8 m: L 1.6 km, R 0.3 km.
+
+**Rule change: `pavements_film.forecourt_paving: true`.** A `forecourt` row at least `min_width_m` wide (an open paved
+apron in front of a shop, pub or house: L 853 m, R 904 m) is now drawn as a paved strip at its width (to `max_width_m`),
+not as grass. `false` = no pavement, as the first slice.
+
+**Proof and cost** (sections p2a Sulby 30.5-32.5 km, p2b Quarterbridge-Braddan 1.2-3.0 km, p2c Ramsey 37.6-39.0 km):
+- Switch off = the map rule: p2a built from the base commit's code and data (7860d53) and from part 2 with
+  `pavements_film.enabled: false`: every OBJ and MTL is byte-identical.
+- Triangles and objects, off to on: p2a 763,822 to 736,598 (-3.6 %), 714 to 713; p2b 758,485 to 774,278 (+2.1 %),
+  653 to 644; p2c 777,055 to 758,841 (-2.3 %), 511 to 515. No new geometry kind, no alpha-tested geometry; the changes
+  are verge planting where a pavement comes or goes, as in part 1.
+- `walls_on_pad`, `pad_on_road`, `feet_on_pad`: the same off and on (p2a 7 and 0, p2b 6 and 2, p2c 18 off, 17 on).
+- Sheets (not committed): `work/pavements_t011/part2/sheet_1930R.jpg` (Quarterbridge: the green strip to the wall
+  is now a grey footway), `_2480R`, `_1465L`, `_31140R` (Sulby school), `_31800L`, `_32100R`, `_38215L` (Parliament Square:
+  the corner sits on the junction layout's pad, which draws its own ground; no visible change), `_38870R`, and for
+  Douglas the film frames only, `_60130R_films_only`, `_60330R_films_only` (no Douglas section was built).
+
+**`remove_min_confidence`.** Metres of map pavement that film rows would remove (lap, both sides), and how many of those
+a second film read:
+
+| Setting | Removes | Second film read |
+| --- | --- | --- |
+| high | 3,114 m (L 1,936, R 1,178) | 3,114 m (all) |
+| med | 6,769 m | 4,131 m |
+| low | 7,584 m | 4,131 m |
+
+Proposal: **keep `high`**. Since part 2, `high` means two films agree, so it now removes 3.1 km of wrong map pavement
+(it removed 0.75 km before), all confirmed. `med` would add 3.7 km, of which 2.6 km rests on the car film alone, the reading
+that was wrong 24-41 % of the time on contested stretches.
+
 ## What is left
 
-1. **Douglas finish, 59,520-60,792, both sides:** read from the 2023 onboard (car film off the course). The map rule
-   stays there meanwhile.
-2. **A second film on the right side**, where it is low confidence (6.1 km). Start with 31,090-31,180 R (Sulby school, a
-   footway logged as verge) and the Union Mills to Ballahutchin right side.
-3. **The 2.3 km of kerbed edge strips under 0.8 m** (Ballaugh approaches, Sulby): drawn as grass to the tarmac. A kerb
-   with a narrow tarmac or earth strip would be closer (ESTIMATED).
-4. **1,330 m where the roadside survey stands the wall more than 1 m behind the film's footway**, with `behind` a
-   boundary: one of the two readings is wrong. Recheck them per place.
-5. **Footway behind a grass strip** (`behind=verge` with the grass first, e.g. 6,300-6,430 L Glen Vine): the footway set
-   back behind the grass is not drawn.
+1. **One film only**: L 33.9 km, R 38.3 km of rows still rest on the car film (mostly where it agrees with the map, so the
+   drawing does not depend on them). The next pass is the same method on the rows that remove or add a pavement at `med`.
+2. **Kerbed edge strips under 0.8 m** (L 1.6 km, R 0.3 km): still grass to the tarmac. Drawing a kerb and a 0.3-0.7 m hard
+   strip needs a corridor column inside 0.7 m (`ground_strip.pavement_columns` clips the pavement column to 0.7 m and up,
+   just outside the 0.5 m column): either let the 0.5 m column carry the strip's edge on those rows or add a sub-switch
+   that raises the 0.05-0.5 m band; not done.
+3. **1,330 m where the roadside survey's wall stands more than 1 m behind the film's footway** (part 1 count): not
+   re-checked per stretch; `survey_edge_fixes` entries not written.
+4. **Footways set back behind a grass strip** (`behind=verge` with grass first, e.g. 6,300-6,430 L): not drawn; it needs
+   a second raised band beyond the 2 m column (the corridor has 2.0 and 5.0 m columns only).
+5. **Run ends**: the 2023 film runs 15-80 m behind car2022 in places (Quarterbridge, Union Mills, 9.1-14.5 km), so a row
+   boundary may be a few tens of metres off; mid-run verdicts stand.
 6. **Look:** the pavement and kerb render paler than the films' footway (materials lane).
-7. **Section c (4.0-6.8 km) was built** from the data before the re-placement. Rows there moved by under 1 m, so its
-   numbers stand.
+7. **Douglas** was read but not built or rendered as a section (59.5-60.8 km needs a section ending at the lap's end).
