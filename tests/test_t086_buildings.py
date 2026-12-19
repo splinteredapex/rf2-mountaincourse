@@ -142,12 +142,12 @@ def test_petrol_station_band():
 
 def test_school_entries():
     lm = [l for l in _landmarks() if l["name"].startswith("Ramsey Grammar School")]
-    assert len(lm) == 2 and all(l.get("switch") == "ramsey_school_r2" for l in lm)
+    assert len(lm) == 3 and all("ramsey_school_r2" in _sw(l) for l in lm)   # T-094 adds the range's round 3
     hall = next(l for l in lm if "old hall" in l["name"])
     front = hall["model_opts"]["blocks"][0]["faces"]["front"]["openings"]
     assert len(front) == 4 and all(o["kind"] == "arched" for o in front)          # four round-headed windows
     assert hall["model_opts"]["blocks"][0]["roof"]["type"] == "hipped"
-    rng = next(l for l in lm if "long range" in l["name"])
+    rng = next(l for l in lm if "long range" in l["name"] and "!ramsey_school_r3" in _sw(l))
     b = rng["model_opts"]["blocks"]
     assert b[1]["z0"] == b[0]["eave"] and b[1]["rect"][2] > b[0]["rect"][2] + 2.0  # upper floor set in over the pent roof
     assert all(x["look"] != "brick_buff" for x in b)                 # not the blank buff box of 0.39.1

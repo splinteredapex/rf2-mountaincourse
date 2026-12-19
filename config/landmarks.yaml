@@ -1208,7 +1208,7 @@ landmarks:
   # ending where the white-capped wall of the next house begins (about 7,705-7,710 m). ESTIMATED: both ends (+-4 m).
   - name: The Crosby, garden palisade from the corner
     type: wall
-    switch: [remodel_crosby, crosby_pub_r2]
+    switch: [remodel_crosby, crosby_pub_r2, "!crosby_corner_r3"]     # 0.40.1 (scenery.crosby_corner_r3 false)
     station_ref: [7668, 7708]
     side: R
     beyond_edge_m: 3.2
@@ -1217,6 +1217,21 @@ landmarks:
     look: cladding_grey
     measured: seen in the 2022 car film (502.1-502.7 s) grey timber palisade about 1.2 m high from the side road's corner along the beer garden to the next house's white wall; the 2023 onboard (165.9-166.1 s) the same behind the banners
     estimated: both ends (+-4 m), set-back 3.2 m; drawn as a solid grey panel
+
+  # T-094 (switch crosby_corner_r3): the same palisade from the far kerb of the side road's mouth, not on its tarmac
+  # (0.40.0: 14 vertices on the side road at about 7,665, tools/walls_on_pad.py). SEEN 2022 car film 502.1-502.7 s: the
+  # boards start at the corner behind the kerb's curve. ESTIMATED: the start (the mouth's far corner, +-2 m).
+  - name: The Crosby, garden palisade from the corner (off the mouth)
+    type: wall
+    switch: [remodel_crosby, crosby_pub_r2, crosby_corner_r3]
+    station_ref: [7676, 7708]
+    side: R
+    beyond_edge_m: 3.2
+    height_m: 1.2
+    width_m: 0.08
+    look: cladding_grey
+    measured: seen in the 2022 car film (502.1-502.7 s) grey timber palisade about 1.2 m high from the side road's far corner along the beer garden to the next house's white wall
+    estimated: the start (7,676, past the mouth's far corner in the build, +-2 m), the end (+-4 m), set-back 3.2 m; drawn as a solid grey panel
 
   - name: The Crosby, red-leaved tree in the garden
     type: tree
@@ -1676,7 +1691,7 @@ landmarks:
     estimated: height
 
   - name: The Black Dub, sheeted building set back before the house (right)
-    switch: black_dub_house
+    switch: [black_dub_house, "!black_dub_sheeted"]      # 0.40.1 (scenery.black_dub_sheeted false)
     station_ref: [14518, 14534]
     side: R
     within_m: 30
@@ -1685,6 +1700,43 @@ landmarks:
     measured: footprint (map e0f05c3a, 221 m2, 13 m from the edge)
     seen: 2022 car film 879.3-881.0 s and 2023 onboard 304.4 s, two storeys wrapped in grey sheeting on scaffolding
     estimated: drawn as a plain grey block; height
+
+  # T-094 (19 Dec 2026, review-v0.40.0 point 12; switch scenery.black_dub_sheeted, false = the plain grey block above and
+  # the tall stand below, 0.40.1). SEEN 2022 car film 879.3-881.0 s (frame at 14,470): set back on the right before the
+  # house, a two-storey building wrapped in grey sheeting on scaffolding, about as tall as the house's ridge, a shallow
+  # sheeted roof, a black board with "theblackdub" in white high on the face the riders approach, right of its middle; before it
+  # a grass verge, a low white wall and a mesh fence. 2023 onboard 304.4 s: the same grey sheeted block over the crowd.
+  # The map outline (e0f05c3a) squares up on a front bearing of 339 deg: a 24.7 x 6.8 m front range and a 11.5 x 5 m back
+  # wing at its far half (u, v below in that frame).
+  - name: The Black Dub, sheeted building set back before the house (right, T-094)
+    switch: [black_dub_house, black_dub_sheeted]
+    station_ref: [14518, 14534]
+    side: R
+    within_m: 30
+    area_m2: [215, 227]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 339
+      frame: frame_white
+      window_style: casement_white
+      plinth: false
+      blocks:
+        - rect: [0.0, 24.7, 0.0, 6.8]
+          eave: 5.8
+          look: cladding_grey
+          roof: {type: gable, ridge: u, pitch: 14, look: metal_grey, over: 0.3}
+          faces:
+            start:
+              signs: [{image: black_dub_name, at: 4.2, z: 4.0, h: 0.6, text: "THEBLACKDUB"}]
+        - rect: [11.6, 23.1, 6.6, 11.8]
+          eave: 5.4
+          look: cladding_grey
+          roof: {type: gable, ridge: v, pitch: 14, look: metal_grey, over: 0.3}
+    style: {kind: detached, wall: cladding_grey, roof: metal_grey, roof_shape: gabled, storeys: 2, windows: false, door: false, chimneys: 0}
+    measured: footprint (map e0f05c3a, 221 m2, 13 m from the edge; squared on 339 deg into a 24.7 x 6.8 m range and a back wing)
+    seen: 2022 car film 879.3-881.0 s (frame at 14,470) a two-storey block wrapped in grey sheeting on scaffolding, about the house's ridge height, a shallow roof, the black "theblackdub" board high on the face towards the approach, right of its middle; 2023 onboard 304.4 s the same block
+    estimated: eaves 5.8 m and 5.4 m (its top about level with the house's ridge in the 14,470 frame), the roof pitch, cladding_grey for the sheeting (no sheet texture), the board's size (the house's panel at 0.6 m high) and place
 
   - name: Black Dub, house and long low building (right)
     switch: "!black_dub_house"     # the three plain grey blocks of 0.39.1
@@ -1696,6 +1748,7 @@ landmarks:
     estimated: the white two-storey house behind the stand (304.2 s) takes the same grey look here; heights
 
   - name: Glen Helen approach spectator stand (right)
+    switch: "!black_dub_sheeted"     # 0.40.1: five rows under a tall black back (scenery.black_dub_sheeted false)
     type: stand
     station_ref: 14505
     side: R
@@ -1709,6 +1762,28 @@ landmarks:
     roof: none
     measured: a race-week scaffold stand full of spectators on the right before the Black Dub buildings, sponsor boards along its front (seen in the 2023 onboard, 302.9-304.2 s; survey row 14,500-14,540 R "barrier fence in front of spectator grandstand")
     estimated: station (+-30 m, the builder moves it clear of buildings), length, depth, rows
+
+  # T-094 (switch black_dub_sheeted): the same race-week stand as the 2023 onboard shows it, a low raised timber terrace
+  # on the bank top behind the boards (data/raceday_survey.csv 14,508-14,540 R "raised timber terrace holding the crowd;
+  # not clearly tiered", setback 2; SEEN 303.6-304.4 s), two shallow steps and a rail, no tall back: the sheeted building
+  # shows over it, as in both films. Kept on race day as the hand-set row was.
+  - name: Glen Helen approach spectator terrace (right, T-094)
+    switch: black_dub_sheeted
+    type: stand
+    station_ref: 14515
+    side: R
+    beyond_edge_m: 2.5
+    length_m: 22          # ends before the house's forecourt (14,527-14,546, its own tarmac)
+    depth_m: 3.2
+    rows: 2
+    row_rise_m: 0.4
+    back_h: 1.0
+    frame: timber_dark
+    seat: timber_dark
+    back: timber_dark
+    roof: none
+    measured: a race-week raised timber terrace holding the crowd on the right before the Black Dub, behind continuous black boards at the pavement edge (data/raceday_survey.csv 14,508-14,540 R, 2023 onboard 303.6-304.4 s); the grey sheeted building stands over it
+    estimated: station (+-30 m, the builder moves it clear of buildings), length (22 m, to end before the forecourt; the survey row runs on to 14,540), depth, two steps, the rail height, timber_dark for the timber
 
   - name: Ballaugh approach, cream house at the road (right)
     station_ref: [27305, 27335]
@@ -2527,12 +2602,26 @@ landmarks:
             end:
               grid: [{at: [7.05], z: [3.3], w: 1.7, h: 0.85, sill: false}]
               bands: [{z: 5.0, h: 0.4, look: sill_stone}]
+      # T-094 (switch ramsey_school_r3): the hall's gate piers at the back of the footway, tall dark brick under a stone
+      # cap and a ball. SEEN 2022 car film 2135.9 s (lap about 37,690): two piers about twice the low wall's height, the
+      # first before the hall's end, the second before its first window; survey row 37,691-37,790 "stone gate piers at
+      # ~37695". ESTIMATED: sizes, the 5 m gap, v (the hall's front stands about 11 m from the
+      # road edge on this bend; the piers about 2.6 m from the edge, at the footway's back); the ball as stepped stones.
+      boxes:
+        - {u: -1.0, v: -8.7, z: -0.4, size: [0.8, 0.8, 3.0], look: brick_school_dark, switch: ramsey_school_r3}
+        - {u: -1.0, v: -8.7, z: 2.6, size: [1.0, 1.0, 0.16], look: sill_stone, switch: ramsey_school_r3}
+        - {u: -1.0, v: -8.7, z: 2.76, size: [0.5, 0.5, 0.14], look: sill_stone, switch: ramsey_school_r3}
+        - {u: -1.0, v: -8.7, z: 2.9, size: [0.38, 0.38, 0.34], look: sill_stone, switch: ramsey_school_r3}
+        - {u: 4.0, v: -8.7, z: -0.4, size: [0.8, 0.8, 3.0], look: brick_school_dark, switch: ramsey_school_r3}
+        - {u: 4.0, v: -8.7, z: 2.6, size: [1.0, 1.0, 0.16], look: sill_stone, switch: ramsey_school_r3}
+        - {u: 4.0, v: -8.7, z: 2.76, size: [0.5, 0.5, 0.14], look: sill_stone, switch: ramsey_school_r3}
+        - {u: 4.0, v: -8.7, z: 2.9, size: [0.38, 0.38, 0.34], look: sill_stone, switch: ramsey_school_r3}
     style: {kind: civic, wall: chimney_brick, roof: slate_grey, roof_shape: hipped, storeys: 1}
     measured: footprint 11.6 x 14.1 m, 155 m2, 20 m from the right road edge (map); seen in the 2022 car film (2135.9-2137.9 s) a tall single-storey school hall in dark brown brick under a big hipped slate roof, four tall round-headed white-barred windows to the road, a stone band at the eaves, a lunette in its far end, gate piers with ball finials before it
     estimated: eaves 5.4 m, the roof's pitch, window sizes; chimney_brick (brown brick) for the hall's mauve-brown brick; the lunette drawn as a square-headed light
 
   - name: Ramsey Grammar School, the long range (right)
-    switch: ramsey_school_r2
+    switch: [ramsey_school_r2, "!ramsey_school_r3"]     # T-086's range (scenery.ramsey_school_r3 false = 0.40.1)
     station_ref: [37740, 37762]
     side: R
     within_m: 60
@@ -2586,6 +2675,63 @@ landmarks:
     style: {kind: civic, wall: chimney_brick, roof: tile_brown, roof_shape: hipped, storeys: 2}
     measured: footprint 2,812 m2, about 77 x 65 m round a courtyard, its front 63 m long about 26 m from the right road edge (map); seen in the 2022 car film (2137.9-2141.7 s) a long two-storey range in brown-buff brick behind the low dark brick wall and lawn, the ground floor under a projecting brown pent roof, the upper floor a band of windows with pale panels under a low hipped brown roof, a flagpole before it
     estimated: heights (3.3 m and 6.8 m), the window rhythm (3.2 m), the pent roof's depth, the wings and back range (drawn from the map outline, not seen), the brick colour (chimney_brick for the film's overcast mauve-brown, 0.53/0.47/0.47 sampled, reads browner in sun)
+
+  # T-094 (19 Dec 2026, review-v0.40.0 point 21; switch scenery.ramsey_school_r3, false = the entry above, 0.40.1): the
+  # range "a bright, even red-brick block more prominent than the film's low brown-buff range". SEEN 2022 car film
+  # 2139.8 s (full-size frame): the front is one tall storey of high windows in white frames over pale panels, between
+  # brick piers, under the projecting pent roof that wraps it; above it the upper floor is set back and low, its wall
+  # barely seen over the pent roof, under a low hipped roof; brick and roofs one muted mauve-brown (end wall 131, 116,
+  # 111; roofs 130, 120, 121; panels 151, 149, 143). No upper windows are seen from the road.
+  - name: Ramsey Grammar School, the long range (right, T-094)
+    switch: [ramsey_school_r2, ramsey_school_r3]
+    station_ref: [37740, 37762]
+    side: R
+    within_m: 60
+    area_m2: [2700, 2900]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 339
+      frame: frame_white
+      window_style: casement_white
+      plinth: false
+      blocks:
+        # the ground floor: high windows over pale panels under the wrapping pent roof
+        - rect: [9.5, 76.5, 0.0, 15.0]
+          eave: 3.6
+          look: brick_school
+          roof: {type: hipped, ridge: u, pitch: 18, look: tile_mauve, over: 1.2}
+          faces:
+            front:
+              grid: [{at: [12.5, 15.7, 18.9, 22.1, 25.3, 28.5, 31.7, 34.9, 38.1, 41.3, 44.5, 47.7, 50.9, 54.1, 57.3, 60.5, 63.7, 66.9, 70.1, 73.3], z: [1.45], w: 2.3, h: 1.55}]
+              panels: [{at: [12.5, 15.7, 18.9, 22.1, 25.3, 28.5, 31.7, 34.9, 38.1, 41.3, 44.5, 47.7, 50.9, 54.1, 57.3, 60.5, 63.7, 66.9, 70.1, 73.3], z: 0.9, w: 2.3, h: 0.9, look: render_pale_cream}]
+            start:
+              grid: [{at: [3.0, 7.0, 11.0], z: [1.45], w: 1.6, h: 1.55}]
+        # the upper floor, set back further and low: its wall barely shows over the pent roof
+        - rect: [11.5, 74.5, 3.8, 13.0]
+          z0: 3.6
+          eave: 5.6
+          look: brick_school
+          roof: {type: hipped, ridge: u, pitch: 20, look: tile_mauve, over: 0.6}
+        # the wings and back range behind (map outline; not seen from the road)
+        - rect: [0.0, 17.7, 15.0, 47.0]
+          eave: 6.0
+          look: brick_school
+          roof: {type: hipped, ridge: v, pitch: 22, look: tile_mauve, over: 0.5}
+          faces:
+            start:
+              grid: [{at: [19.0, 23.0, 27.0, 31.0, 35.0, 39.0, 43.0], z: [0.9, 3.9], w: 1.8, h: 1.4}]
+        - rect: [67.5, 77.4, 15.0, 53.0]
+          eave: 6.0
+          look: brick_school
+          roof: {type: hipped, ridge: v, pitch: 22, look: tile_mauve, over: 0.5}
+        - rect: [17.7, 67.5, 44.0, 52.0]
+          eave: 6.0
+          look: brick_school
+          roof: {type: hipped, ridge: u, pitch: 22, look: tile_mauve, over: 0.5}
+    style: {kind: civic, wall: brick_school, roof: tile_mauve, roof_shape: hipped, storeys: 2}
+    measured: footprint 2,812 m2, about 77 x 65 m round a courtyard, its front 63 m about 26 m from the right road edge (map); seen in the 2022 car film (2139.8 s, full-size frame) one tall storey of high white-framed windows over pale panels between brick piers under a projecting pent roof, the upper floor set back and low under a low hipped roof, brick and roofs a muted mauve-brown (end wall 131, 116, 111; roofs 130, 120, 121; panels 151, 149, 143, overcast)
+    estimated: heights (3.6 m and 5.6 m), the window rhythm (3.2 m) and sizes, the panels' height, the set-back of the upper floor (3.8 m), the albedos brick_school (0.56, 0.48, 0.45) and tile_mauve (0.40, 0.35, 0.35) from the sampled ratios, the wings and back range (map outline, not seen)
 
   - name: The Central, Parliament Square
     building: The Central

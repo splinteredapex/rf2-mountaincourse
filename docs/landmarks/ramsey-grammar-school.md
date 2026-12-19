@@ -51,3 +51,44 @@ Section b086b (37.45-38.45 km, with the filling station), switch off against on,
 376,250 -> 377,626; objects unchanged (331; 256 per view at most). No new texture.
 
 Sheet (private): `work/buildings_r2_t086/school/sheet_school.jpg`.
+
+## Round 3 (T-094, 19 Dec 2026)
+
+From review-v0.40.0 point 21: the long range was "a bright, even red-brick block more prominent than the film's low
+brown-buff range", and the corner had a white rubble wall where the film shows a dark pier and a hedge. Switch:
+`scenery.ramsey_school_r3` (needs `ramsey_school_r2`). False gives 0.40.1.
+
+**What the film shows** (2022 car film 2139.8 s, full-size frame; 2135.9 s for the corner; 2133.3-2134.6 s at lap 37,640):
+
+- SEEN: the front of the range is one tall storey of high windows in white frames over pale panels, between brick piers,
+  under the projecting pent roof; the upper floor is set back and low, barely seen over the pent roof, under a low
+  hipped roof. No upper windows are seen from the road. Brick and roofs are one muted mauve-brown (sampled, overcast:
+  end wall 131, 116, 111; roofs 130, 120, 121; panels 151, 149, 143).
+- SEEN: before the bungalow a low dark rubble garden wall, then a low clipped hedge to the old hall's gate piers: tall,
+  dark brick (73-86, 76-90, 83-100), a stone cap and a ball finial.
+- The 2023 row 37,645-37,665 R "white rendered wall with railings" runs about 40 m late here: its white Edwardian house
+  is the car film's 37,594-37,639.
+
+**What was built.**
+
+- The range (new entry; the T-086 one kept under `!ramsey_school_r3`): ground floor eave 3.6 m in the new look
+  `brick_school`, 20 high windows (sill 1.45 m) over pale `render_pale_cream` panels, the pent roof in the new
+  `tile_mauve`; the upper floor set in 3.8 m, eave 5.6 m, no front windows; wings in the same brick, eave 6.0 m.
+- `brick_school` (0.56, 0.48, 0.45) in the buff-brick family and `tile_mauve` (0.40, 0.35, 0.35) in the tile family,
+  each below its family's brightest look, so no other face changes colour. `brick_school_dark` (0.34, 0.29, 0.28) for
+  the piers.
+- The old hall's gate piers as boxes: two 0.8 m piers 3 m tall, a stone cap and a stepped stone ball, 4-5 m right of
+  the centre line at about 37,677-37,682 (section stations).
+- `survey_edge_fixes` (lap stations): 37,640-37,660 R a low stone wall, 37,660-37,692 R a clipped hedge.
+
+ESTIMATED: heights, window and panel sizes, the albedos (from the sampled ratios), the piers' sizes and the 5 m gap,
+the fixes' ends (+-5 m), the ball finial drawn as stepped stones.
+
+**Cost.** Section b3a (37.4-38.95 km), switch off against on: 812,740 -> 812,276 triangles (-464); the worst 180-degree
+view (37,650 m, full detail) 479,531 -> 478,781 triangles, 319 -> 318 objects. `lone_piers` 0 -> 0 not joined;
+`walls_on_pad` 18 -> 18 objects (all at Parliament Square, none here). No new texture.
+
+**Sheets** (private): `work/buildings_r3_t094/school/sheet_school_corner.jpg` and `sheet_school_range.jpg` (film | 0.40.1
+| round 3).
+
+**Left.** The flagpole; the low dark brick wall with race-week sheeting stays the edge survey's.

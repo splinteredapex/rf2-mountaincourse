@@ -173,6 +173,17 @@ FAMILY_ONLY = {
     # same frame (about 0.6 of white, blue a touch over red); 2023 onboard 776.6 s in sun 192-193, 192-195, 200-204.
     # render_blue_grey read blue offline. ESTIMATED: the albedo, by that ratio.
     "render_cool_grey": (0.55, 0.57, 0.61),
+    # Ramsey Grammar School, the long range on Lezayre Road (T-094, 19 Dec, scenery.ramsey_school_r3): a smooth mauve-brown
+    # brick, not the red of chimney_brick (review-v0.40.0 point 21: "a bright, even red-brick block"). SEEN 2022 car film
+    # 2139.8 s (overcast), the end wall 131, 116, 111 (G/R 0.89, B/R 0.85), the roofs 130, 120, 121. In the buff-brick
+    # family (its texture's courses) and below brick_buff in every channel, so FAMILY_RGB and every other brick_buff face
+    # stay as they were. ESTIMATED: the albedo, from those ratios.
+    "brick_school": (0.56, 0.48, 0.45),
+    # ... its old hall's gate piers, darker: SEEN 2022 car film 2135.9 s, the piers read the darkest masonry in view (73-86,
+    # 76-90, 83-100 in the overcast, against the range's 131, 116, 111). ESTIMATED: the albedo. Below brick_buff in every channel.
+    "brick_school_dark": (0.34, 0.29, 0.28),
+    # ... and its roofs: a mauve-grey-brown concrete tile, below tile_red / tile_grey in every channel (FAMILY_RGB kept).
+    "tile_mauve": (0.40, 0.35, 0.35),
     # Sulby Bridge's parapet (15 Dec, landmark pass G, scenery.sulby_bridge_v2): coursed red-brown sandstone rubble with
     # a flat coping of the same stone, paler. SEEN 2023 onboard 650.2 s (crop z_sb_wall): the road face in shade about
     # 74-80, 71-74, 74-75 (warm purple-brown against the grey road's 153, 150, 149 in sun), the coping's top 108, 101,
@@ -196,12 +207,12 @@ FAMILY = {
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite",
                   "stone_red_rubble", "stone_red_coping"],
     "bld_brick": ["brick_red", "chimney_brick"],
-    "bld_brick_buff": ["brick_buff"],
+    "bld_brick_buff": ["brick_buff", "brick_school", "brick_school_dark"],
     "bld_cladding": ["cladding_grey", "cladding_green", "cladding_cream", "cladding_charcoal"],
     "bld_timber": ["timber_dark"],
     "bld_concrete": ["concrete"],
     "bld_slate": ["slate_grey", "slate_dark", "slate_blue", "lead_grey"],
-    "bld_tile": ["tile_red", "tile_brown", "tile_grey", "tile_dark_brown"],
+    "bld_tile": ["tile_red", "tile_brown", "tile_grey", "tile_dark_brown", "tile_mauve"],
     "bld_metalroof": ["metal_grey", "metal_green", "metal_red"],
     "bld_flatroof": ["felt_dark", "flat_grey"],
     # tree trunks (bark textures, config/materials.yaml)

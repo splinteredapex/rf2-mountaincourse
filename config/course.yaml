@@ -714,6 +714,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # two-storey house facing the approach with its black name board, the long low white building along the road, the
   # sheeted building before them. false = the three plain grey blocks of 0.39.1.
   black_dub_house: true
+  # black_dub_sheeted (T-094, 19 Dec 2026, review-v0.40.0 point 12; needs black_dub_house): the building before the
+  #   Black Dub as both films show it, two storeys wrapped in grey sheeting with its own black "theblackdub" board, and
+  #   the race-week stand in front of it as the 2023 onboard shows it, a low raised timber terrace with a rail (was five
+  #   rows under a tall black back that hid the building). false = 0.40.1 (a plain grey block and the tall dark stand).
+  black_dub_sheeted: true
   remodel_crosby: true
   # crosby_pub_r2 (T-086, 19 Dec 2026, Chris after 0.39.1: "Crosby pub needs building properly"): The Crosby as the 2022
   #   car film (501.5-503.2 s) shows it from the approach: a low main block under a big slate roof (eaves 3.9 m) with
@@ -723,6 +728,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   false = the Crosby of 0.39.1 (the 15 Dec remodel: tall two-storey main block, eaves 5.3 m; the house in red tile).
   #   docs/landmarks/the-crosby.md
   crosby_pub_r2: true
+  # crosby_corner_r3 (T-094, 19 Dec 2026, review-v0.40.0 point 5; needs crosby_pub_r2): the side road's corners by the
+  #   Crosby as the 2022 car film (501.5-502.7 s) shows them: the hedge runs to the near corner and the grey palisade
+  #   starts at the far corner, off the side road's tarmac; no rubble wall returns at the mouth (junction_return_drops).
+  #   false = 0.40.1 (a 1.3 m rubble stub alone on the grass at the near corner, another at the far corner, the
+  #   palisade's first metres on the side road).
+  crosby_corner_r3: true
+  # Junction mouths where no wall return is drawn (scenery._junction_ends; T-094): from_m, to_m in the build's stations,
+  # side L / R / B, switch. Delete an entry = the returns again.
+  junction_return_drops:
+    - {from_m: 7645, to_m: 7685, side: R, switch: crosby_corner_r3,
+       why: "The Crosby's side road: SEEN 2022 car film 501.5-502.7 s, hedge to the near corner, palisade from the far one, no stone returns"}
   # ramsey_fuel_r2 (T-086, 19 Dec 2026, Chris after 0.39.1: "Petrol station after parliament square needs improving"):
   #   the filling station on the right after Parliament Square as the 2023 onboard (778.3-779.3 s) shows it: the white
   #   canopy with the broad red band and Manx Petroleum's emblem, the SPAR fascia under it, the tall white pole sign at
@@ -736,6 +752,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   false = the rule's buildings of 0.39.1 (a white bungalow, one blank flat-roofed buff box).
   #   docs/landmarks/ramsey-grammar-school.md
   ramsey_school_r2: true
+  # ramsey_school_r3 (T-094, 19 Dec 2026, review-v0.40.0 point 21; needs ramsey_school_r2): the long range in a muted
+  #   mauve-brown brick (brick_school) under mauve-grey tile (tile_mauve), its ground floor a tall storey of high windows
+  #   over pale panels under the wrapping pent roof, the upper floor set further in and low, mostly hidden by the pent
+  #   roof (2022 car film 2139.8 s); the old hall's gate piers (tall dark brick, stone cap and ball) at the road; the
+  #   corner before them a low dark stone wall and a clipped hedge (survey_edge_fixes), not the white wall with railings
+  #   the 2023 row drew there. false = 0.40.1 (the bright red-brick range with two rows of windows, the white wall).
+  ramsey_school_r3: true
   remodel_ballacraine: true
   greeba_castle: true
   # Landmark pass E (15 Dec 2026, the open items of passes C and D; docs/landmarks/): each false = as staging-0.33.
@@ -1141,6 +1164,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   marquees: {enabled: true, ids: [5aba0f7c, 87ee44cf], module_m: 5.5, pitch_deg: 32, roof: canvas_white}
   survey_edge_wall_behind: true   # a fix's wall_behind (a wall and boards on its bank's top); false = 0.25.0
   survey_edge_fixes:
+    # Ramsey Grammar School's corner, right (T-094, 19 Dec; switch ramsey_school_r3; lap stations, as the survey). The 2023
+    # row 37,645-37,665 R ("white rendered wall with railings, spectators leaning", 761.6 s) runs about 40 m late here:
+    # its white Edwardian house and wall are the 2022 car film's 37,594-37,639 ("low cream rendered walls with pillars").
+    # SEEN 2022 car film 2133.3-2136.6 s (frames at 37,640 and 37,680): a low dark rubble garden wall before the white
+    # bungalow, then a low clipped hedge to the hall's tall dark gate piers. ESTIMATED: the ends (+-5 m), heights, set-backs.
+    - {from_m: 37640, to_m: 37660, side: R, value: stone_wall, height: low, setback: "2", switch: ramsey_school_r3,
+       why: "Ramsey school corner: a low dark stone garden wall before the bungalow (SEEN 2022 car film 2133.3-2134.6 s; T-094)"}
+    - {from_m: 37660, to_m: 37692, side: R, value: hedge, height: mid, setback: "2", switch: ramsey_school_r3,
+       why: "Ramsey school corner: a clipped hedge to the hall's gate piers, no white wall (SEEN 2022 car film 2134.6-2136.6 s; T-094)"}
     # The Black Dub, the forecourt before the house's door (T-045, 18 Dec night; switch black_dub_house). The Harrison
     # row 14,518-14,681 R ("grass-topped earth bank at road edge", setback 0, 257.6 s) drew a sod bank across the
     # house's front and through the long low building. SEEN 2022 car film 882.1-883.2 s (frames at 14,500 and 14,530):
