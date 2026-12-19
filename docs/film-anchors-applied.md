@@ -261,3 +261,77 @@ repo as the record of the anchors before this change.
   fewer at Ballig 12,880-12,908 R.
 - Sign pads: no new "no sign drawn within 15 m" pad.
 - `merge --dry-run` 0 rows; `film_rekey.py prove --base cc2393e` 0 differ.
+
+## Slice 2 (19 Dec, after lap 0.40.10; branch `film-anchors-2`)
+
+SEEN = read in a full-size film frame (private, `work/film_anchors_2/`); ESTIMATED = a judged row end or a rule.
+
+**Glen Auldyn Road's mouth (36,890 R), the 0.40.10 fault.** The thing across the mouth was **not a survey wall**: it
+is the map bridge's right parapet (`Walls_147_bld_stone` / `bld_wall`, the river bridge at Milntown, map 36,876-36,892
+plus `extra_m` 3 m; `pipeline/landmarks.py` `_map_bridges`) and the banner it carries (`_parapet_ads`, `RaceDay_148_ad_10`).
+"The film decides" whether a side gets its parapet: in 0.40.9 the right side's cells near the bridge read hedge bank
+(2023 rows then 25 m late), so the parapet was off; after the anchors the cells read the bridge's own low wall (2023)
+and the car film's estate wall, so it came on, and a parapet ignores junction mouths. SEEN (2023 747.6-748.1 s, car
+2080.6-2081.7 s, a blind reader): the right parapet is real and ends square at the mouth's near corner (2023 747.9 s,
+about 36,887); the mouth runs to the far corner (2023 748.07 s, car 2081.7 s: 36,897-36,898), where the estate wall,
+the "no through road" sign and the white board stand. Data fixed: a 2023 anchor at the mouth; the car film's estate
+wall row and its board start at the far corner (2081.7 / 2081.9 s, were 2080.2 s, noted as they came into view); the
+2023 hedge bank, bridge wall, barriers and opening read again at the corners. **Left for the objects lane:** the parapet
+must stop at the mapped mouth. Proven in a section build with a scratch patch (`work/film_anchors_2/
+landmarks_parapet_mouth_cut.patch`: `_mouth_pieces` splits a parapet's rows at `sc.junctions()` on its side, switch
+`scenery.bridge_parapet_mouth_cut`, false = as 0.40.10): `walls_on_pad` 2 objects -> 0, `feet_on_pad` 1 -> 0, the
+mouth open with the parapet ending at its near corner; not committed (another lane's generator).
+
+**Anchors added (5, each read twice; the second reading blind):**
+
+| Film | Time | Station | Map feature | First reading | Second reading | Placed before |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2023 | 747.95 | 36,890 | Glen Auldyn Road mouth (R) | 747.88-747.90 (centre; far corner 748.05) | 748.00 (corners 747.92 / 748.07) | +5 m |
+| 2023 | 76.10 | 2,633 | the Jubilee Oak's trunk (R) | 76.1 | 76.10 (low) | +21 m |
+| car 2022 | 1700.12 | 29,568 | Quarry Bends cream houses (R) | audit P105, +72 m | 1700.12 (second reading of the audit) | +51 m |
+| 2023 | 586.13 | 28,581 | the farm track leaving Ballaugh (L) | 586.15 (cluster read) | 586.12 | +16 m |
+| Harrison | 1039.22 | 60,039 | Hillberry Green (R) | 1039.2-1039.3 (mouth read) | 1039.20 | +61 m |
+
+Not applied: 2023 Bernahara Road (P118, 693.70 = 34,137): a fourth reading, blind, put the mouth at 696.20 s, 2.5 s
+later than the tie-break; unsettled, the 34,140 L cluster stays. Johnny Watterson's Lane (1197.67 = 58,365) was
+questioned by the cluster read and confirmed blind (1197.65 s). No anchor retired.
+
+**Keyed entries:** the re-key ledger now has passes (`tools/film_rekey.py --pass N --before <anchors at the slice's
+start>`; `undo` puts the passes back last first, tested on a copy: 1,090 cells back to their first `before`). Pass 2
+(Glen Auldyn, Jubilee Oak, P105; anchors before: `data/film_anchors_before_t108b.csv`): 138 data entries, 7 config
+numbers (`data/film_rekey_t108b_config.csv`). Pass 3 (Ballaugh, Hillberry Green; `data/film_anchors_before_t108c.csv`):
+40 data entries, 9 config numbers (`data/film_rekey_t108c_config.csv`). Pass 4: one mouth_fixes key at 27,550 R the pass-3
+spec missed (`data/film_rekey_t108d_config.csv`). Every `race_day.mouth_fixes` key still finds its row (34 of 34).
+
+**Rows moved over 10 m (against 143bec4):** roadside 2023 66, car 60, Harrison 63; race day 2023 19, Harrison 52; paint
+2023 18, car 29 (92 paint rows over 1 m: Braddan 2.4-2.8 km, Ballaugh 27-28.8 km, Milntown 36.4-37.6 km, car Quarry
+Bends 29-30.4 km; edge and centre lines and `none` give-way rows; no drawn give-way line changed its mouth). Config
+paint: `track.yaml` markings.lanes Peel Road 2,479-2,608 -> 2,474-2,593 (moves with the paint row it was read from).
+
+**The junction-mouth check** (`tools/film_mouth_ends.py`, tested): edge and barrier rows that now end in or span a mapped
+mouth and did not at `cc2393e`. 120 rows at first: 49 at public roads were read in the frames (26 right: the wall or
+barrier does reach the corner or close the mouth; 16 with a wrong end, 15 read again and one, Quarterbridge 1,993 L,
+left to its hand fix; 7 wrong mouth or cannot tell, three of them Harrison rows fixed by the Hillberry Green anchor),
+Glen Auldyn's two as above. The 69 at service, track and unknown mouths were not read: the edge generator cuts every
+survey edge at a mapped mouth; what can go wrong there is what reads the rows (parapets, gates, piers, banners).
+
+**The 0.40.10 film-check clusters** (frames read per cluster): row now right and the build did not follow: 2,950 R (map
+building drawn 5.7 m back where the film's gable is about 2 m), 10,700 (map cottage over the bungalow's hedge), 11,380-11,440
+L and 12,610 L and 57,890 L (race barriers the build lost), 27,850 R (map building at the kerb, film a bank), 60,070-60,080
+(a site hoarding drawn as wall and map building). Row wrong, read again: 4,240-4,262 L the filling station (6 rows),
+29,460 L Quarry Bends house (3), 36,580 L the cottage (4), 58,280-58,390 Cronk-ny-Mona's right hedge bank (1), Hillberry
+Green (4). Anchor: 28,580-28,610 L (Ballaugh, applied). Check misled: 3,040-3,160 R, 5,220 R, 10,810-10,820, 27,520-27,630,
+29,510 and 29,620 L, 38,590-38,740 R (side-road mouths), 60,210 R. Unsettled: 34,140 L (Bernahara anchor).
+
+**Section proofs** (before = 143bec4, after = this branch; film check of each against its own survey files):
+
+| Section | RaceSurface | walls_on_pad | feet_on_pad | Film check edges | buildings |
+| --- | --- | --- | --- | --- | --- |
+| Braddan 2.3-2.9 | identical | 0 -> 0 | 2 -> 2 | 85.1 -> 85.1 % | 66.7 -> 66.7 % |
+| Union Mills 4.0-4.6 | identical | 5 -> 5 | 6 -> 6 | 88.5 -> 86.9 % | 100 -> 100 % |
+| Ballaugh-Quarry Bends 28.3-29.8 | identical | 1 -> 1 | 4 -> 5 (a furniture wall at 28,317 on a pad, -0.30 m) | 92.7 -> 93.0 % | 72.2 -> 88.9 % |
+| Milntown 36.5-37.3 | identical | 2 -> 2 (the parapet; 0 with the objects-lane patch) | 1 -> 1 | 85.2 -> 86.4 % | 95 -> 100 % |
+| Glencrutchery 59.95-60.6 | identical | 4 -> 4 | 2 -> 4 (yellow barriers across the avenues' mouths 60,202-60,356; ads on the 60,598 parapet) | 86.9 -> 87.6 % | 100 -> 96.8 % |
+
+Union Mills falls because the forecourt is now read open where the build draws a fence across it (the edge lane's).
+`merge --dry-run` against the 0.40.10 junction list: 0 rows in all three files.
