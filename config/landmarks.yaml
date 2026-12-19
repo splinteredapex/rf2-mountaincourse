@@ -2632,7 +2632,7 @@ landmarks:
   # read off the board; the bottom print is left off), the board's size 2.4 x 1.1 m, its height (bottom 1.5 m), set-back
   # and turn; the sign drawn as a white T on blue (the real one has a red bar across the T's top); both stations (+-4 m).
   - name: Milntown, estate board (right, Glen Auldyn Road corner)
-    switch: milntown_entrance
+    switch: [milntown_entrance, "!milntown_gate"]
     type: board
     station_ref: 36905
     side: R
@@ -2648,6 +2648,24 @@ landmarks:
     inks: [sign_green, trim_black]
     measured: seen in the 2022 car film (2080.8-2081.6 s) and the 2023 onboard (747.9-748.1 s) a large white board on two dark posts behind the estate wall just past the far corner of the Glen Auldyn Road mouth, a green title line over smaller dark lines; Harrison 2025 (611.4 s) the same white board
     estimated: wording (the map's place name, not read off the board), size 2.4 x 1.1 m, bottom 1.5 m, set-back 4.4 m from the edge, turn 35 degrees, station (+-4 m)
+
+  - name: Milntown, estate board (right, Glen Auldyn Road corner, wording as the gate)
+    switch: [milntown_entrance, milntown_gate]
+    type: board
+    station_ref: 36905
+    side: R
+    beyond_edge_m: 4.4
+    w: 2.4
+    h: 1.1
+    clear_m: 1.5
+    faces: approach
+    turn_deg: 35
+    look: frame_white
+    post: trim_black
+    rows: ["MILNTOWN", "ESTATE & GARDENS"]
+    inks: [sign_green, trim_black]
+    measured: seen in the 2022 car film (2080.8-2081.6 s) and the 2023 onboard (747.9-748.1 s) a large white board on two dark posts behind the estate wall just past the far corner of the Glen Auldyn Road mouth, a green title line over smaller dark lines; Harrison 2025 (611.4 s) the same white board
+    estimated: wording (the entrance boards' title and line, ESTATE & GARDENS as Chris's 2010 Street View shows them; no film reads this board, whose layout - green title, a shorter line, small print - matches the 2022 gate board), size 2.4 x 1.1 m, bottom 1.5 m, set-back 4.4 m from the edge, turn 35 degrees, station (+-4 m)
 
   - name: Milntown, no through road sign (Glen Auldyn Road)
     switch: milntown_entrance
@@ -2669,6 +2687,129 @@ landmarks:
     letter_h: 0.4
     measured: seen in the 2022 car film (2080.8-2081.6 s) and the 2023 onboard (747.9-748.1 s) a blue square "no through road" sign on a grey post at the far corner of the mouth, beside the estate board
     estimated: size 0.6 m, height, station (+-3 m); a white T on blue (no red bar)
+
+  # ---- Milntown, the estate's own entrance (T-047 reopened, 19 Dec 2026). Chris: "Milntown entrance profile and signage.
+  # Note this isn't at Glen Auldyn road, it's an access road to the estate at the location pinned in my map" (pin
+  # 54.321120, -4.401050 = lap 37,179 R, 11 m from the centre line, opposite Faaie Wyllin). Switch scenery.milntown_gate,
+  # false = the build before it. docs/landmarks/milntown.md. Stations as the other landmarks (the build's map stations):
+  # the gate is centred on the mapped drive (service road, 37,180 R), 1-3 m from the pin.
+  # SEEN 2023 onboard 752.85-753.2 s (race week, sun): the near estate wall ends at the road with a post carrying a small
+  # white sign, then curves in to a square white pier with a stepped cap, pointed top and finial; behind that pier a
+  # white board on two posts seen from its back; the far pier at the end of the far wall, which curves back out to the
+  # road; yellow barriers across the drive between them (no gate leaf seen: open); about 20 m on, a white board behind
+  # the wall and a banner on the wall. SEEN 2022 car film 2097.5-2101.1 s (April): the two pointed pier tops over the
+  # near wall, the board behind the west pier from its back (grey, battened), then the board facing the traffic (white,
+  # a thin dark border, a green script title, a shorter green line, small print) and a green picture banner on the wall
+  # under it. Harrison 2025 615.6 s: the white pier at the wall's end, the board beyond. SEEN 2010 (Chris's Street View
+  # screenshots, observation only): rubble walls with upright coping about 1.1 m, piers about 2 m with the finial, a
+  # dark green iron gate, the board on dark green posts with "Milntown" over "ESTATE & GARDENS" (then two panels and small
+  # print, left off), a white sign with a blue cross (Parish of Lezayre) in front of the wall.
+  - name: Milntown, estate gate
+    switch: milntown_gate
+    type: gate
+    station_ref: 37180
+    side: R
+    gap_m: 4.4
+    setback_m: 5.6
+    pier_w_m: 0.6
+    pier_h_m: 1.45
+    pier_look: render_white
+    gate_look: door_green
+    gate_open: true
+    gate_h_m: 1.3
+    wall_edge_m: 1.2
+    splay_m: 6.0
+    wall_h_m: 1.1
+    wall_w_m: 0.45
+    wall_material: stone_wall
+    wall_note: "rubble wall topped with stones on edge, ivy (SEEN 2010 screenshot; 2023 onboard 752.95 s)"
+    measured: seen in the 2023 onboard (752.85-753.2 s) the bellmouth walls curving in from the road to two square white piers with stepped pointed caps and finials, set well back, the drive open between them (yellow barriers, no gate leaf); the 2022 car film (2098.5-2099.3 s) the two pointed tops over the near wall; Harrison 2025 (615.6 s) the white pier at the wall's end; Chris's 2010 Street View (observation only) the dark green iron gate, the coping and the sizes
+    estimated: station (on the mapped drive's mouth, 3 m from Chris's pin), the gap 4.4 m, set-back 5.6 m, pier 0.6 m and about 2.1 m to the finial, wall 1.1 m, the curve; the gate leaves drawn open (the 2023 race-week frames show none across) as plain bars
+
+  - name: Milntown, the drive through the gate
+    switch: milntown_gate
+    type: ground
+    clear: true
+    station_ref: [37178, 37182]
+    side: R
+    from_edge_m: 0.05
+    to_edge_m: 16
+    material: carpark
+    measured: seen in the 2023 onboard (752.85-753.0 s) and Chris's 2010 Street View (observation only) a tarmac drive running straight in between the piers
+    estimated: width 4 m, length 16 m (the map's drive, which runs in at 45 degrees, is dropped, junction_fixes 37,176 R); the tarmac shows only beyond the course's verge strip, about 5 m from the edge, so the bellmouth's apron reads as grass (left over)
+
+  - name: Milntown, estate board at the gate (back to the rider)
+    switch: milntown_gate
+    type: board
+    station_ref: 37175
+    side: R
+    beyond_edge_m: 4.8
+    w: 2.2
+    h: 1.5
+    clear_m: 1.6
+    faces: departure
+    turn_deg: 55
+    look: frame_white
+    post: door_green
+    rows: ["MILNTOWN", "ESTATE & GARDENS"]
+    inks: [sign_green, trim_black]
+    measured: seen in the 2023 onboard (752.85-752.95 s) and the 2022 car film (2097.5-2099.3 s) a board on two posts behind the west pier, seen from its back, facing the road and the traffic from Ramsey; Chris's 2010 Street View (observation only) its face, Milntown over ESTATE & GARDENS, on dark green posts, about 2.2 x 1.5 m, bottom about 1.6 m
+    estimated: the face's wording today (no film shows its face; the title and line as 2010, the panels and small print left off), size, height, set-back, turn
+
+  - name: Milntown, estate board beyond the gate
+    switch: milntown_gate
+    type: board
+    station_ref: 37200
+    side: R
+    beyond_edge_m: 3.0
+    w: 2.4
+    h: 1.1
+    clear_m: 1.5
+    faces: approach
+    turn_deg: 25
+    look: frame_white
+    post: door_green
+    rows: ["MILNTOWN", "ESTATE & GARDENS"]
+    inks: [sign_green, sign_green]
+    measured: seen in the 2022 car film (2099.3-2101.1 s) a white board on two posts behind the wall about 20 m past the gate, facing the traffic coming, a thin dark border, a green script title, a shorter green line and small print; the 2023 onboard (753.0-753.2 s) and Harrison 2025 (615.6 s) the white board there; Chris's 2010 Street View a second board of the gate's design about 25 m east
+    estimated: wording (the title and line as the 2010 board; no film reads them; the small print left off), size, height, set-back, turn, station (+-5 m)
+
+  - name: Milntown, green banner on the wall
+    switch: milntown_gate
+    type: board
+    station_ref: 37199
+    side: R
+    beyond_edge_m: 0.85
+    w: 2.6
+    h: 0.8
+    clear_m: 0.25
+    faces: road
+    look: sign_green
+    post: sign_green
+    rows: [""]
+    measured: seen in the 2022 car film (2099.3-2101.1 s) a green banner with pictures on the wall's face under the board beyond the gate; the 2023 onboard (753.2 s, race week) a yellow banner there instead
+    estimated: size, height; drawn plain green (the pictures and words are not drawn)
+
+  - name: Milntown, parish sign at the gate
+    switch: milntown_gate
+    type: board
+    station_ref: 37171
+    side: R
+    beyond_edge_m: 0.5
+    w: 0.45
+    h: 0.45
+    clear_m: 1.1
+    faces: approach
+    turn_deg: 40
+    single_post: true
+    post: steel_grey
+    frame_w: 0.03
+    look: frame_white
+    ink: sign_blue
+    rows: ["+"]
+    letter_h: 0.32
+    measured: seen in the 2023 onboard (752.85-752.95 s) a small white sign on a post at the road end of the near bellmouth wall; Chris's 2010 Street View (observation only) a white square sign with a blue Celtic cross and the words Parish of Lezayre on a grey post in front of the wall there
+    estimated: size, height, turn, station (+-3 m); the cross drawn as a plain blue cross, the parish's name left off
 
   # ---- Ramsey Grammar School, Lezayre Road, at Schoolhouse Corner (T-086, 19 Dec 2026, Chris after 0.39.1: "Ramsey
   # school is underdeveloped"; switch scenery.ramsey_school_r2, false = the rule's buildings of 0.39.1: the hall as a

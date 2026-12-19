@@ -221,6 +221,7 @@ FONT = {
     "3": ["110", "001", "010", "001", "110"], "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "110", "001", "110"],
     "6": ["011", "100", "110", "101", "010"], "7": ["111", "001", "010", "010", "010"], "8": ["010", "101", "010", "101", "010"],
     "9": ["010", "101", "011", "001", "110"],
+    "+": ["010", "111", "010", "010", "010"],          # a cross (T-047: the Parish of Lezayre's sign, our own drawing)
 }
 
 
@@ -2465,9 +2466,11 @@ def name_board(lm, it, lay, surface, P):
     xy = np.array([sc.pe[k] + sc.le[k] * o, sc.pn[k] + sc.ln[k] * o])
     t = np.array([sc.te[k], sc.tn[k]])
     lft = np.array([sc.le[k], sc.ln[k]])
-    out = -t if it.get("faces", "approach") == "approach" else -side * lft
+    faces_ = it.get("faces", "approach")
+    out = -t if faces_ == "approach" else (t if faces_ == "departure" else -side * lft)
     yaw = math.radians(float(it.get("turn_deg", 25.0))) * side      # turned a little towards the road
-    if it.get("faces", "approach") == "approach":
+    if faces_ in ("approach", "departure"):
+        # departure (T-047, Milntown's gate): faces the traffic going the other way, so the rider sees its back
         out = out * math.cos(yaw) - side * lft * math.sin(abs(yaw))
         out /= np.linalg.norm(out)
     along = np.array([-out[1], out[0]])
@@ -2505,6 +2508,84 @@ def name_board(lm, it, lay, surface, P):
         ink_ = inks[i_] if i_ < len(inks) else it.get("ink", "frame_white")
         letters(lay, c, xy, along, out, zt, hh, r_, ink_, P, off=0.03 + f0)
     lm.rows.append(lm._row(it, Point(*xy), "name board", "film"))
+
+
+def _bezier(p0, p1, p2, n):
+    s = np.linspace(0.0, 1.0, n)[:, None]
+    return (1 - s) ** 2 * p0 + 2 * (1 - s) * s * p1 + s ** 2 * p2
+
+
+def estate_gate(lm, it, lay, surface, P):
+    """An estate entrance set back from the road (T-047, Milntown, Chris 19 Dec 2026): two square white piers with a
+    stepped cap, a pointed top and a finial, a pair of iron gate leaves between them (open: swung back inwards, or
+    closed across), and a rubble wall on each side curving in from the road's wall line to the piers (a bellmouth).
+    `station_ref`: the gate's middle; `gap_m` the clear width between the piers; `setback_m` the piers' road face beyond
+    the edge; `wall_edge_m` where the bellmouth walls meet the road's wall line (centre, beyond the edge); `splay_m` how
+    far along the road from the pier's outer face each wall meets it. All sizes are the entry's (ESTIMATED unless noted)."""
+    sc = lm.sc
+    k, _ = lm._anchor(it)
+    side = 1.0 if it.get("side", "L") == "L" else -1.0
+    t = np.array([sc.te[k], sc.tn[k]])
+    u = side * np.array([sc.le[k], sc.ln[k]])                     # away from the road
+    base = np.array([sc.pe[k], sc.pn[k]]) + t * float(it.get("shift_m", 0.0))
+    half = float(sc.half[k])
+
+    def at(a, e):                                                 # a along the road, e beyond the edge
+        return base + t * a + u * (half + e)
+
+    gap, st_ = float(it.get("gap_m", 3.6)), float(it.get("setback_m", 5.5))
+    pw, ph = float(it.get("pier_w_m", 0.6)), float(it.get("pier_h_m", 1.45))
+    look, gl = it.get("pier_look", "render_white"), it.get("gate_look", "metal_green")
+    hd = math.atan2(t[1], t[0])
+    for s in (-1.0, 1.0):
+        q = at(s * (gap / 2 + pw / 2), st_ + pw / 2)
+        z = float(np.atleast_1d(surface(q[0], q[1]))[0])
+        _abox(lay, "Walls", look, q[0], q[1], z - 0.2, P, pw, pw, ph + 0.2, hd)                  # shaft
+        _abox(lay, "Walls", look, q[0], q[1], z + ph, P, pw + 0.12, pw + 0.12, 0.08, hd)         # cornice
+        _abox(lay, "Walls", look, q[0], q[1], z + ph + 0.08, P, pw - 0.04, pw - 0.04, 0.12, hd)  # step
+        zb, zt = z + ph + 0.20, z + ph + 0.52                                                    # pointed top
+        r_ = (pw - 0.04) / 2
+        cs = [q + (t * a_ + u * b_) * r_ for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        apex = P(q[0], q[1], zt)
+        for j in range(4):
+            a2, b2 = cs[j], cs[(j + 1) % 4]
+            nrm = np.array([*((a2 + b2) / 2 - q), r_ * 0.6])
+            lay.look("Walls", look, q[0], q[1], [P(*a2, zb), P(*b2, zb), apex], nrm, corners=False)
+        _abox(lay, "Walls", look, q[0], q[1], zt - 0.04, P, 0.07, 0.07, 0.08, hd)                # finial neck
+        _abox(lay, "Walls", look, q[0], q[1], zt + 0.04, P, 0.14, 0.14, 0.12, hd)                # finial knob
+        # the bellmouth wall: from the road's wall line round into the pier's outer face
+        a_p = s * (gap / 2 + pw)
+        e0, sp = float(it.get("wall_edge_m", 1.2)), float(it.get("splay_m", 6.0))
+        # curve_k: 1 = a full quarter curve (tangent to the road's wall line), 0 = a straight splay
+        ck = float(it.get("curve_k", 1.0))
+        p0_, p2_ = np.array([a_p + s * sp, e0]), np.array([a_p - s * 0.15, st_ + pw / 2])
+        ctrl = np.array([p0_, ck * np.array([a_p, e0]) + (1 - ck) * (p0_ + p2_) / 2, p2_])
+        ab = _bezier(ctrl[0], ctrl[1], ctrl[2], int(it.get("wall_points", 9)))
+        d = np.array([at(a_, e_) for a_, e_ in ab])
+        wh, ww = float(it.get("wall_h_m", 1.1)), float(it.get("wall_w_m", 0.45))
+        if hasattr(sc, "_wall") and it.get("wall_material", "stone_wall"):
+            note0_ = getattr(sc, "_edge_note", None)
+            sc._edge_note = it.get("wall_note") or None
+            sc._wall(lay, d, wh, ww, it.get("wall_material", "stone_wall"), surface, P, kind="Walls")
+            sc._edge_note = note0_
+        else:
+            from landmarks import awall
+            awall(lay, d, wh, ww, it.get("wall_look", "render_white"), surface, P, "Walls")
+        # a gate leaf, hung on the pier's inner face: open = swung back inwards along the drive, closed = across
+        lw = gap / 2 - 0.03
+        hinge = at(s * gap / 2, st_ + pw / 2)
+        dirn = u if it.get("gate_open", True) else -s * t
+        z = float(np.atleast_1d(surface(hinge[0], hinge[1]))[0])
+        gh = float(it.get("gate_h_m", 1.3))
+        hd_l = math.atan2(dirn[1], dirn[0])
+        for z_rail in (z + 0.12, z + gh - 0.06):                                               # bottom and top rails
+            m_ = hinge + dirn * (lw / 2)
+            _abox(lay, "Furniture", gl, m_[0], m_[1], z_rail, P, lw, 0.05, 0.06, hd_l)
+        nb = max(2, int(lw / 0.14))
+        for j in range(nb + 1):                                                                # the bars
+            m_ = hinge + dirn * (0.03 + (lw - 0.06) * j / nb)
+            _abox(lay, "Furniture", gl, m_[0], m_[1], z + 0.06, P, 0.03, 0.03, gh, hd_l, top=False)
+    lm.rows.append(lm._row(it, Point(*at(0.0, st_)), "estate gate", "film"))
 
 
 def block_run(lm, it, lay, surface, P):
