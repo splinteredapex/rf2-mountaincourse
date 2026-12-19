@@ -437,6 +437,60 @@ seen from Douglas), +24k / +5 at Kate's, none at 34.5-36 km. The 2.0-2.5 km bin 
 Check in the game: from Kate's Cottage and the Creg, Onchan and Douglas on land down to the shore; after Ballagarey, the
 hedge lines on the hills present well before you reach them; fps at 2.0-2.5 km and 54-55 km.
 
+## T-064 (19 Dec 2026): land colour at the Gooseneck, Windy Corner and Kate's; the far coast
+
+From review-v0.40.0 plan 8 and review-v0.38.0 plan 12-13. Film frames, renders and three sheets (film | before | after,
+measured boxes marked): `work/moor_colour_t064/` (private). Offline renders: `render_offline.py --triple --res 1280x720
+--height 0.9`, no game haze, the renderer's grade (saturation 1.5, blue x 0.8). Terrain colours below are the mean of the
+pixels the depth grid calls Terrain or Verge, 30-800 m (or the band given), on the side named; film boxes by hand.
+
+| Place | 2023 film (SEEN) | Render before | Render after |
+| --- | --- | --- | --- |
+| Gooseneck, inside the bend (41,000-41,100, left) | 866.7 s: 156,150,115 and 122,115,85; hue 50, sat 0.27-0.31, R/G 1.04-1.06, B/G 0.73-0.77 | lap 0.40.1: 145,168,92, hue 79, sat 0.45, R/G 0.86. Section: hue 60-83, sat 0.32-0.46, R/G 0.82-1.00 | section: 156,148,106 hue 51 (41,100) and 153,155,112 hue 63 (41,000); sat 0.27-0.32, R/G 0.99-1.05, B/G 0.71-0.73 |
+| Windy Corner, the hill ahead left (52,212) | 1078.6 s: 133-136, 123-129, 97-104; hue 43-49, sat 0.24-0.27, R/G 1.05-1.08 | 160-600 m: 151,147,116, hue 53, sat 0.23, R/G 1.03; 40-160 m hue 60 | not changed |
+| Kate's Cottage, the moor right (54,200) | 1116.7 s: 107,101,88 hue 40 sat 0.18 (heather); 118,116,88 hue 57 sat 0.25 | 40-160 m: 155,145,99 hue 49 sat 0.36; 160-600 m: 149,138,106 hue 45 sat 0.29; R/G 1.07-1.08 | not changed |
+
+Second film: the 2022 car film at the same stations is at dusk under cloud (whole frame sat 0.05), so it was looked at,
+not measured; it shows olive-brown verges and gorse inside the Gooseneck, not green.
+
+**Gooseneck: the cause (SEEN) and the change.** The ground inside the bend and on up towards Guthrie's lies at 160-200 m,
+under `horizon.moor_above_m` (230), and the map calls it grass, so `build_track.ground_mats` drew it as `field`: the
+lowland pasture's green, a park. Sentinel-2 (16 May 2025) measures it as moor: 107-112, 106-119, 85-90 (G/R 0.95-1.10),
+against the moor's reference 105,109,82 (`moor_measured`), while the pasture across the road is 73,99,66 (G/R 1.35).
+`config/materials.yaml` `rough_grazing` (on; `pipeline/moortint.rough_ground`, called at the end of `ground_mats`):
+field and grass_terrain faces whose nearest course station is 40,800-43,100 m, 4.9 m or more past the road edge, with a
+Sentinel-2 G/R at or below 1.15, are drawn as `moor_grass` (the moor's look, which `moor_measured` then patterns from
+the same Sentinel-2 map; the same grass surface in `config/surfaces.yaml`, so nothing drives differently). The pasture
+right of the road stays `field`. Rests on data (a land-cover class from a measured colour): safe. The hue the game shows
+is ESTIMATED until driven. ESTIMATED: the window (kept short, as ploughed land lower down would pass the colour test)
+and max_gr. `false` = as 0.40.3. Seam: the far land past 1.5 km already carries Sentinel-2's colour, and the moor above
+230 m was already `moor_grass`, so the change removes a green step rather than adding one; inside the window the edge
+between kept pasture and moor follows the 20 m Sentinel-2 pixels.
+
+Cost (section 40.3-41.9 km, switch off against on): 71 -> 81 objects in `track.obj` (5 drawn `*_moor_grass` pieces,
+5 collision pieces split by material), 42,807 -> 42,855 faces (+48, the splits); no new texture (moor_grass shares
+scrub's maps), no plants (the moor plants are placed by the scenery's own map classes, not by this material).
+
+**Windy Corner: left.** The hill is within about 5-10 degrees of the film's hue (render 53 against 43-49) and at its
+saturation; the render is about 0.1 lighter throughout, as every offline render is. A warmer moor_grass would push Kate's
+further from the film, so nothing was changed.
+
+**Kate's Cottage: left.** The hue is in the film's range (45-49 against 40-57); the excess is saturation, 0.29-0.36
+against 0.18-0.25, most within 160 m where the mosaic's warm drifts and half the `film_tone` warming sit. The
+renderer's grade raises saturation 1.5 times, and earlier game stills drew the same mosaic olive-brown (above), so the
+offline render cannot say how orange the game draws it: judge it in the game before changing `moor_measured.film_tone`
+or `scrub.moor_patches`.
+
+**The far coast at Creg-ny-Baa: what is white.** The pale strip on the horizon (render 219-248, 233-250, 248-253) is
+`FarCoasts_01` (`horizon.far_marks.coasts`, 0.37.0): the land across the sea, Copernicus heights (SEEN), drawn in the
+atlas cell `pastel_blue` (colour ESTIMATED). Not a defect in our data (no no-data value is drawn): it is the chosen
+colour, paler than the film's sky at the horizon (166,197,229 at the Creg). The sea beside it is 135-139, 192-199,
+250-253 in the render. Left as it is: sea and coast change only on Chris's word. If he finds it white in the game,
+`coasts.enabled: false` takes it away, or a darker look in `pipeline/farmarks.py` (`look`).
+
+Check in the game: inside the Gooseneck and up to Guthrie's, straw-olive grazing under the gorse, not lawn green; the
+pasture to the right still green; no colour step where the moor_grass meets the kept fields or the far land.
+
 ## Not done
 
 - The near terrain (road to 1.5 km, `build_track.py`): done 14 Dec, each field parcel tints its vertex colours
