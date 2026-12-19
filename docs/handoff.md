@@ -31,16 +31,14 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   **a blue board on end still on Governor's island** (T-105). Left on T-011: footways narrowed to 0.85 m before a
   set-back wall, 1.6 km with no room. Left on T-105: mouth closures, padding at objects, the stands, Windy's air fence.
 - **0.40.8** (`docs/changes/CHANGES_v0.40.8.md`): raised kerbs (T-109) and ten cleared mouths (T-106), both checked.
-- **Merged for 0.40.11: hedge skyline** (T-091 third part, `b732c25`, 892 tests; `scenery.hedges_r4` `skyline`,
-  `foot_ground`, `foot_clear`): tops rise and fall as rounded bushes, hedge triangles down 2-6 %, the six raised banks
-  and the panel at 18,500 R fixed. Subtle in the sheets: **the faces still read as faceted masses** (next hedge slice).
-- **Also merged for 0.40.11: Governor's paint** (T-071 third part, `0a20e96`, 897 tests): the white nose and the
-  A18's give-way on the course's tarmac (Chris: "Draw both"; `markings.governors_nose`, `governors_a18_give_way`), and
-  `owns_ring_lines`: the map's ring pieces were buried ribbons under the ring (the `feet_on_pad` +5 m reading). No exit
-  lane or splitter exists in films or map. Weak: the A18 meets the ring 8 m off (our widened hairpin, frozen).
-- **Also merged for 0.40.11: eight mouths** (T-010 slice 2, `ab0ea46`, 900 tests; `scenery.mouths_t010_2`): Laurel Bank
-  lane, Ballacraine's clipped hedge, Ballaugh's wall stub, Kirk Michael 21,934 R, Ramsey 37,655 R, the phone box, the
-  pier at 19,995 L, Signpost's fence and bank. The lap must show what the task log lists (58,860-58,870 L will leave agree).
+- **Merged for 0.40.11** (each behind its switch; what each lap must show is in its task log):
+  **hedge skyline** (T-091 third part, `b732c25`): tops rise and fall as rounded bushes, triangles down 2-6 %, the six
+  raised banks and the panel at 18,500 R fixed; subtle, the faces still read as faceted masses.
+  **Governor's paint** (T-071 third part, `0a20e96`): the white nose and the A18's give-way on the course's tarmac
+  (Chris: "Draw both"), and `owns_ring_lines` (the map's ring pieces were buried ribbons under the ring: the +5 m
+  `feet_on_pad` reading). No exit lane or splitter exists; the A18 meets the ring 8 m off (our widened hairpin, frozen).
+  **Eight mouths** (T-010 slice 2, `ab0ea46`, 900 tests): Laurel Bank lane, Ballacraine's hedge, Ballaugh's wall stub,
+  Kirk Michael 21,934 R, Ramsey 37,655 R, the phone box, the pier at 19,995 L, Signpost's fence and bank.
 - **At work: `corner-planting`** (T-102, objects lane): the lump on Governor's island, the blue board there,
   Cronk-ny-Mona's shrub, a lap audit. **`hedge-face`** (T-091 fourth part, edge lane): a look study against the films,
   then per-bush colour, face relief and a ragged top, alpha measured.
