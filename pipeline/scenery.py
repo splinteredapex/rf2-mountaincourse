@@ -1315,6 +1315,37 @@ class Scenery:
                 return f_
         return None
 
+    def _on_junction_tarmac(self, e, n, pad_margin=0.0):
+        """True for points on a side road's or junction's tarmac (T-098, hedges_r4.mouth_cut): the side road pieces and
+        junction layout pads (on_side_road, no margin: a hedge beside a lane stays) and the pads of roundabout landmarks
+        (landmarks._roundabout) and pad_margin beyond them (a hedge's half-width: its leaves stop at the pad's edge)."""
+        # No side effects: on_side_road would run junctions() and cache its area early, and so change what is drawn
+        # after (trees, pads) even where nothing is cut. Side road pieces count once junctions() has run.
+        e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
+        on = np.zeros(len(e), bool)
+        pcs_ = getattr(self, "_side_pieces", None) or []
+        if self.__dict__.get("_junc_done") and pcs_:
+            if self.__dict__.get("_mc_side_area_n") != len(pcs_):
+                from shapely.geometry import LineString as LS
+                self._mc_side_area = unary_union([LS(d_).buffer(SIDE_ROAD_WIDTH[c_] / 2) for c_, d_, _ in pcs_])
+                shapely.prepare(self._mc_side_area)
+                self._mc_side_area_n = len(pcs_)
+            on |= shapely.contains_xy(self._mc_side_area, e, n)
+        jl_ = getattr(self, "junction_layouts", None)
+        if jl_ is not None:
+            on |= np.asarray(jl_.covers(e, n, 0.0), bool)
+        for x_, y_, r_ in getattr(self, "landmark_pads", []) or []:
+            on |= np.hypot(e - x_, n - y_) < r_ + pad_margin
+        return on
+
+    def _past_edge(self, e, n):
+        """Metres past the course's built edge line per point (negative on the carriageway)."""
+        e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
+        if self.__dict__.get("_pe_tree") is None:
+            self._pe_tree = cKDTree(np.c_[self.pe, self.pn])
+        _, i = self._pe_tree.query(np.c_[e, n])
+        return np.hypot(e - self.pe[i], n - self.pn[i]) - self.half[i]
+
     def on_side_road(self, e, n, margin=1.0):
         """True for points on a modelled side road (plus a margin): nothing may be planted or stood there."""
         self.junctions()
@@ -5222,6 +5253,26 @@ class Scenery:
             self._fence_rec.append(np.array(d, float)[:, :2])   # a film wire fence (T-084, _one_fence_draw)
         if kind == "RaceDay":
             surface = self._on_pads(surface)     # T-082: a race barrier on a junction's tarmac stands on the tarmac
+        if mat == "hedge" and kind in (None, "Hedges") and len(d) > 1 and not self.__dict__.get("_mouth_cut_in"):
+            mc_ = hedges_r4.part(self.c, "mouth_cut")
+            if mc_ is not None:
+                # T-098 (scenery.hedges_r4.mouth_cut): a hedge stops where its line crosses a side road's or junction's
+                # tarmac well back from the course (Governor's Bridge, 59,845 L: a mapped hedge stood on the roundabout's
+                # pad). false = drawn across it, as 0.40.2
+                pcs_ = hedges_r4.cut_pieces(d, lambda e_, n_: self._on_junction_tarmac(e_, n_, 0.5 * float(w)), self._past_edge, mc_)
+                if pcs_ is not None:
+                    d_ = np.asarray(d, float)
+                    self.stats["hedges_r4_mouth_cut_lines"] = self.stats.get("hedges_r4_mouth_cut_lines", 0) + 1
+                    self.stats["hedges_r4_mouth_cut_m"] = round(self.stats.get("hedges_r4_mouth_cut_m", 0.0) + float(
+                        np.linalg.norm(np.diff(d_[:, :2], axis=0), axis=1).sum() - sum(
+                            np.linalg.norm(np.diff(q_, axis=0), axis=1).sum() for q_ in pcs_)), 1)
+                    self._mouth_cut_in = True
+                    try:
+                        for q_ in pcs_:
+                            self._wall(lay, q_, h, w, mat, surface, P, kind=kind, base=base, clumps=clumps)
+                    finally:
+                        self._mouth_cut_in = False
+                    return
         if mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("leaf_cards", True):
             # v16q captures (c006_018, c011_020, c015_024, c018_006; run-v16q-captures): hedges stood as sheer boxes
             # 3 to 6 m tall. A roadside hedge is cut to about 1.5-2.5 m; what stands taller in the films is trees

@@ -486,6 +486,8 @@ class Landmarks:
         # junction pad: polar cells out to pad_m, left out where the course's carriageway (and 0.2 m) covers them
         pad = float(it.get("pad_m", 0.0))
         if pad > R:
+            # T-098: the pad's reach, so a hedge's line stops at its edge (scenery.hedges_r4.mouth_cut)
+            sc.landmark_pads = getattr(sc, "landmark_pads", []) + [(x, y, pad)]
             radii = np.linspace(R - 0.05, pad, max(int((pad - R) / 1.5), 2) + 1)
             m = lay.mesh("SideRoads", it.get("pad_look", "road_mouth"), x, y)
             for j in range(len(radii) - 1):

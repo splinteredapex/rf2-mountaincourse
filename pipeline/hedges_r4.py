@@ -24,6 +24,13 @@ Parts:
                 hangs over the seam every every_m where the materials meet; bare earth at the foot fades into the turf
                 above in vertex colour. Vertex positions and colours, plus cards in the existing Shrubs mesh.
 
+    mouth_cut   (T-098, 19 Dec) a hedge's line is cut where it crosses a side road's or a junction's tarmac (the side
+                road pieces, a junction layout's pad, a roundabout landmark's pad) more than beyond_m past the course's
+                edge: the hedge stops at the tarmac's edge instead of standing on it. Nearer the course the mouth rows
+                (Scenery.junctions, scenery.junction_fixes) already decide where an edge stops, and a film's hedge that
+                runs on into a bellmouth stays. Pieces shorter than min_piece_m are dropped. Only lines that are cut
+                change (resampled every step_m); every other hedge is drawn as before.
+
 SEEN: the review's measurements and renders; the 2023 onboard at 59,580 m (1,231.0 s: the bank under ferns and shrubs,
 no line). ESTIMATED: every size and rate here.
 """
@@ -34,6 +41,7 @@ DEFAULTS = {
     "edge_keep": {"enabled": True, "narrow_road_m": 7.5, "allow_narrow_m": 0.1, "allow_wide_m": 0.0, "knee_m": 0.12,
                   "max_pull_m": 0.6},
     "bank_seam": {"enabled": True, "ragged": 0.12, "every_m": [0.7, 1.6], "size": 0.8, "lift": 0.06},
+    "mouth_cut": {"enabled": True, "beyond_m": 4.0, "step_m": 0.5, "min_piece_m": 1.0},
 }
 
 
@@ -120,3 +128,31 @@ def seam_rows(ring, seed_rng, p, lo=0.12, hi=None):
     r = ring + float(p["ragged"]) * seed_rng.uniform(-1.0, 1.0, len(ring))
     top = (np.asarray(hi, float) - 0.1) if hi is not None else np.full(len(ring), 0.9)
     return np.clip(r, lo, np.maximum(top, lo))
+
+
+def cut_pieces(d, on_tarmac, past_edge, p):
+    """mouth_cut: the hedge line d (n x 2+, east north ...) cut where it stands on side-road or junction tarmac more than
+    beyond_m past the course's edge. on_tarmac(e, n) -> bool per point; past_edge(e, n) -> metres past the course's edge
+    line per point. Returns None when nothing is cut (draw d as it is), else the list of pieces (each n x 2, at least
+    two points and min_piece_m long; possibly empty)."""
+    d = np.asarray(d, float)
+    if len(d) < 2:
+        return None
+    xy = d[:, :2]
+    seg = np.linalg.norm(np.diff(xy, axis=0), axis=1)
+    cum = np.r_[0.0, np.cumsum(seg)]
+    if cum[-1] <= 1e-6:
+        return None
+    n = max(int(np.ceil(cum[-1] / max(float(p["step_m"]), 0.05))), 1) + 1
+    s = np.unique(np.r_[np.linspace(0.0, cum[-1], n), cum])
+    q = np.c_[np.interp(s, cum, xy[:, 0]), np.interp(s, cum, xy[:, 1])]
+    bad = np.asarray(on_tarmac(q[:, 0], q[:, 1]), bool) & (np.asarray(past_edge(q[:, 0], q[:, 1]), float) > float(p["beyond_m"]))
+    if not bad.any():
+        return None
+    out = []
+    keep = np.flatnonzero(~bad)
+    if len(keep):
+        for run in np.split(keep, np.flatnonzero(np.diff(keep) > 1) + 1):
+            if len(run) >= 2 and s[run[-1]] - s[run[0]] >= float(p["min_piece_m"]):
+                out.append(q[run])
+    return out

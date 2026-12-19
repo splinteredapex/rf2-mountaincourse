@@ -345,3 +345,61 @@ course at the Nook); the 2023 onboard does.
 - 9,590 R: the survey row says the clipped hedge stands on a stone-faced bank; no bank is drawn under it. Worth a look
   with the clipped-hedge work, not changed here.
 - The seam growth is the existing card clumps: at 5-10 m they still read as cards. Check on the next drive.
+
+## Round 4: hedge ends at mouths, T-098 (19 Dec 2026)
+
+T-091 listed four hedge objects on `road_mouth` tarmac after `edge_keep`: Greeba 9,380-9,548 R (2), Kerrowmoar
+34,150-34,308 R (1) and Governor's Bridge, 59,851 L (1). Switch: `scenery.hedges_r4.mouth_cut` (code `pipeline/hedges_r4.py`
+`cut_pieces`, hooked at the top of `scenery._wall`; `landmarks._roundabout` records its pad). `false` draws as 0.40.2.
+
+### The cause, place by place
+
+- **Greeba and Kerrowmoar: not real faults on the lap. They come from how the sections are built** (MEASURED). A section that ends on the A1 takes the
+  course beyond its end as a map side road (section 9.2-9.8: "Peel Road", trunk, 1,209 m built) and lays its
+  `road_mouth` tarmac back along the course itself, the full carriageway wide, 9,340-9,640. The hedges at the edge stand
+  on that. On the 0.40.1 lap the same vertices lie only on `RaceSurface` (the edge-line overhang `edge_keep` fixed); the
+  section 33.9-34.5 shows none at Kerrowmoar. Nothing changed for them.
+- **Governor's Bridge, 59,845-59,853 L: real** (lap 0.40.1: 7 vertices, 19.4 m off the line; section 59.4-60.0: 65). A
+  mapped hedge round the roundabout's far side, and a piece on the island's rim, stood on the landmark roundabout's
+  junction pad (`pad_m` 13.5) beyond its `clear_radius_m` (8), which only removes faces near the island. SEEN 2023
+  onboard 1240.5-1242.0 s: open tarmac to the boards and the low wall on the far side, no hedge on the junction.
+
+### The rule (general, not a hand patch)
+
+A hedge's line (and the bank drawn under it) is cut where it crosses a side road piece, a junction layout's pad or a
+roundabout landmark's pad (plus the hedge's half-width there) **more than 4 m past the course's edge**. Nearer the course,
+the mouth rows and `junction_fixes` still decide where an edge stops, so a film's hedge running into a bellmouth stays.
+Pieces under 1 m are dropped. Only lines that are cut change; the tarmac test has no side effects (an early version
+called `on_side_road`, which runs `junctions()` early and changed trees and race pads elsewhere: removed).
+
+### Measurements (section builds; before = switch off = base)
+
+| Section | walls_on_pad Hedges, before -> after | all kinds | pad_on_road | scenery faces |
+| --- | --- | --- | --- | --- |
+| 9.2-9.8 (Greeba) | 2 -> 2 (the section's own artifact) | 7 -> 7 | 0 -> 0 | 106,568 = (scenery.obj byte-identical) |
+| 33.9-34.5 (Kerrowmoar) | 0 -> 0 | 0 -> 0 | 0 -> 0 | 97,463 = (byte-identical) |
+| 59.4-60.0 (Governor's) | 2 -> 1 | 5 -> 2 | 1 -> 1 (59,570, earlier) | 141,665 -> 141,185 |
+
+Switch off on 59.4-60.0: `scenery.obj` and `track.obj` byte-identical to the base. On: 2 lines cut, 23.5 m of hedge
+removed. The one left (59,993 L, 4 vertices, 0.30 m) is at the section's end; on the lap it is below.
+
+Sheets (private): `work/hedge_ends_t098/s_59850_nook.jpg` (film | plan before | plan after), `s_59842_render.jpg` (from
+the course the cut hedge was already behind the race boards: no visible change at eye height), 
+`s_9460_greeba_section_artifact.jpg`, `s_9590_bank.jpg`.
+
+### 9,590 R: the bank under the clipped hedge, not drawn
+
+The survey row (2022 car, 603.9-616.4 s) says "clipped hedge on a stone-faced bank". The frames (2022 car 607.5 and
+608.7 s, 2023 onboard 198.8 s, full resolution) show a darker band of low ivy-like growth, about 0.5-0.8 m, at the
+hedge's foot, a little forward of the clipped face. No stone shows in either film. The film does not confirm a stone face, so
+nothing is drawn. If a bank is wanted, it is an ivy or turf bank, to be checked on a drive or a Street View screenshot.
+
+### What is left
+
+- The 0.40.1 lap has hedges on mouth tarmac **at the course's edge**, 1.5-3.5 m past it, which this rule leaves alone:
+  563-737 R, 1,661 L, 4,921 R, 7,940 L, 12,235-12,243 R, 12,940 L, 13,435 L, 14,298-14,306 L, 24,755, 25,303 R,
+  29,098 L, 38,921-38,931 R, 41,001 L, 56,392 L, 59,985-59,999 L (the last where `junction_fixes` keeps the film's ivy
+  hedge to 60,000 but the Glencrutchery Road piece still runs under it). These need a check on the next lap build (some may already be fixed in 0.40.2), then a fix per
+  mouth: the bellmouth's flare, or the hedge's end.
+- Section builds that end on a main road lay that road back along the course; `walls_on_pad` on such a section
+  lists hedges that the lap does not have. Worth a fix in the section builder (or ignore the last ~300 m).
