@@ -47,10 +47,9 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Edges on side-road tarmac triaged** (`docs/walls-on-pad-triage.md`): 20 places still block a side road in 0.40.5: edge
   T-106 (13), objects T-094 (8, Ballaugh's parapets first), road T-071 (2). NextGIS and Geofabrik: nothing to buy.
 - **Tree "slats" (T-092, blocked on a drive):** shadows of neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
-- **ESTIMATED until driven:** tree flicker (T-038); hedge collision (T-079) and face (T-091); pop-in (T-076, T-078); houses
-  on the sea from Kate's; Signpost's give-way; the Nook bend; fps at 2.0-2.5 km for any 0.40.x; the footways' pale surface.
+- **ESTIMATED until driven:** everything since 0.39.1 (flicker, hedge face and collision, pop-in, the Nook bend, fps at 2.0-2.5 km).
 - **Film rows found misplaced and film anchors off:** listed in T-069, T-089 (58,250-58,520, 50 m late), T-072 (the Nook).
-- **A section build is not the lap:** map stations; the pit strip clears walls; lone piers, pier totals and wall cells only show on the lap.
+- **A section build is not the lap:** map stations; lone piers, pier totals and wall cells only show on the lap.
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
