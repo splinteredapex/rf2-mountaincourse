@@ -543,7 +543,7 @@ where known), the 2025 Mountain film.
 - **Houses on the sea:** in the eight renders none, except 54,500: about 10 grid pixels (depth grid 3) of far houses
   3.2 km off near Cronk-ny-Mona / Signpost (270-490 m from the road at 58,400-58,800) with the sea 6.4 km off under
   them, before and after. Their ground is a Terrain piece the game drops at 3 km, outside `far_view.ground_reach`'s
-  window (50,000-56,200). **Platform lane:** extend that window to the pieces round 56,200-59,000 seen from 53-56 km.
+  window (50,000-56,200). Closed by the follow-up below (the coordinator gave this lane the `far_view` block).
 
 **Changed (each on; `false` = as 0.40.11; both off: `scenery_horizon.obj`, `.mtl`, `horizon_info.yaml`,
 `horizon_fill_nodes.npz` and every far-land PNG byte-identical to the unchanged code's output, checked 19 Dec).**
@@ -574,8 +574,96 @@ land over Onchan and Douglas higher than in 0.40.11; no ground showing through t
 higher now: look at valleys 0.5-3 km away on the Mountain descent, Glen Helen, Sulby, Kirk Michael); the far-coast
 strip still sits on the sea, with no sky under it.
 
-**Left:** haze by distance on the far ridges (each paler and bluer than the one in front; not done this slice); the
-Governor's trees (edge lane); `ground_reach` for Hillberry-Signpost (platform lane).
+**Left:** haze by distance on the far ridges (each paler and bluer than the one in front; see the follow-up below); the
+Governor's trees (edge lane). `ground_reach` beyond the window: done in the follow-up.
+
+## T-064 follow-up (19 Dec 2026): no far house stands on the sea
+
+Chris, 0.39.1: "Buildings look like they're floating on water in distant view from Kate's cottage". T-078 drew the
+ground from 50,000 to 56,200 further; this closes the rest of the lap's far views.
+
+**Audit (MEASURED, private script `work/far_land/scripts/floaters.py`).** Every 250 m from 39,000 to 60,750:
+- The objects the game draws at each camera (`render_offline.game_choice`: near ground dropped 3 km from each piece's
+  centre), the far houses binned 30 m with their lowest vertex.
+- A wall bin floats when its foot is more than 3 m over what is drawn under it (drawn near ground, else the island mesh,
+  else the sea) and in sight within +-71 degrees.
+- Roof bins and bins holding only a gable's apex do not count: they sit above walls that reach the ground.
+
+**Found on 0.40.9 with T-064's first part, before:** 1,435 floating wall-bin sightings, 162 with the sea behind them.
+
+| Piece that should carry them | Sightings (sea behind) | Far houses | Stations | Gap (median / max) |
+| --- | --- | --- | --- | --- |
+| Terrain_004 (Douglas) | 625 (0) | FarBuildings_106, 119, 120 | 56,750-58,250 | 8.9 / 18.7 m |
+| Terrain_060 (Onchan) | 415 (154) | FarBuildings_134, 152, 166, 178 | 55,750-56,750 | 7.9 / 19.0 m |
+| Terrain_002_lawn, Terrain_002, _woodland, _hardstanding | 162 (0) | FarBuildings_132 | 58,500 | 9-12 / 22.6 m |
+| Terrain_061, _woodland, _carpark | 103 (0) | FarBuildings_152 | 56,000-57,000 | 10-16 / 15.5 m |
+| none: the island mesh only | 37 (8) | FarBuildings_104, 121, 124, 131, 148, 178 | 52,500-60,750 | 3.6 / 8.8 m |
+| Terrain_005, _lawn, _field, _woodland | 50 (0) | FarBuildings_105, 106, 120 | 56,750-60,750 | 7-25 / 31.0 m |
+| Terrain_004_woodland, _field, _lawn | 37 (0) | FarBuildings_119 | 58,000-58,250 | 17-19 / 21.1 m |
+| Terrain_001 | 5 (0) | FarBuildings_134 | 56,250-56,750 | 17.9 / 18.3 m |
+| Terrain_059_lawn | 1 (0) | FarBuildings_167 | 54,500 | 12.6 m |
+
+The worst views: 56,250 (Cronk-ny-Mona: 246 sightings, 77 with sea, Onchan's Terrain_060) and 58,250 (Signpost to
+Bedstead: 269, all over Douglas, Terrain_004/005). At 54,500 (Kate's) one was left after T-078, on Terrain_059_lawn.
+
+**Two fixes, each on, each with its own switch.**
+
+| Switch | What it does | Cost |
+| --- | --- | --- |
+| `config/track.yaml` `far_view.ground_reach.pieces` (`avoid_m` [[2000, 2500]], `lod_m` for 18 named pieces, 3,200-4,450 m) | The named Terrain pieces get a LODOut of `lod_m` from their centre: the furthest camera that saw a floating house on the piece, + 150 m. Never lowers what the window gives. Each LODOut is cut so that no station from 2,000 to 2,500 m draws anything it does not draw now. Missing names are reported by `rf2_files.py`. | ESTIMATED, `objects.csv`, front half-plane, as T-078: worst +43,851 triangles / +11 objects at 58,300 (the 55-60 km bin's worst view is 0.84 M / 491, so at most 0.89 M / 502 there, under 1.5 M / 1,200); +10,284 / +2 at 0-200 m (the start: at most 1.04 M / 732, the 0-5 km bin's worst view being 1.03 M / 730 at 2,000 m); nothing from 200 m to 55,500, nothing at 2.0-2.5 km. No texture. NEEDS THE GMT EXPORT |
+| `config/course.yaml` `horizon.building_foot` (`below_m` 0.3, `max_m` 16) | A far house's walls reach down to the lowest node of the drawn island cells under it, `below_m` under it, by at most `max_m`. Where near ground is drawn, the extra wall lies under it. | None: same faces and triangles (506,474 in `scenery_horizon.obj`, 880 objects), only wall heights change; 17,788 of 17,937 houses lowered, median 14.3 m, max 16.0 m (the cap) |
+
+**After (the same audit, both on):** no floating wall left. 44 wall-bin sightings remain flagged, all bins that hold
+only a gable's apex: the vertex 5-15 m over the island, with the walls under it reaching the ground. One roof-only
+sighting on Terrain_059_lawn remains, with its walls on the island.
+
+**Proof.**
+- `building_foot` off: `scenery_horizon.obj`, `.mtl`, `horizon_info.yaml`, `horizon_fill_nodes.npz` and every
+  far-land PNG are byte-identical to the T-064 first part's output (19 Dec).
+- `pieces` off: `ground_reach` returns the same 98 pieces and LODOuts as 0.40.11 on the 0.40.9 objects, so the `.scn`
+  is the same. On: the same 98, plus 18 named pieces.
+- The road, RaceSurface, verges and near ground are not touched: `rf2_files` changes only the 18 Terrain instances'
+  LODOut, and the horizon step only reads the near OBJs. The collision ground and its 150 m band are untouched.
+- Tests: `tests/test_far_houses_ground.py`.
+
+**Renders, before and after** (the 0.40.9 objects with T-064's first part, against the same plus the 18 new LODOuts in
+a hard-linked copy's `.scn`, and the horizon with `building_foot`). They are in `work/far_land/houses/`:
+`before_<station>.png`, `after_<station>.png`.
+
+Two measures, taken on the depth grid (3 px):
+- **On sea:** house pixels standing on the sea (`depthstats`).
+- **Feet over far ground:** house pixels whose next pixel down is ground more than 300 m further away.
+
+| Station | On sea, before -> after | Feet over far ground, before -> after | What shows |
+| --- | --- | --- | --- |
+| 54,500 Kate's | 10 -> 0 | 7 (6 over sea) -> 2 (1 over sea) | Onchan's skyline houses: the one left stands on the crest with the bay behind it |
+| 58,250 Signpost to Bedstead | 0 -> 0 | 16 (over the island) -> 0 | Douglas's houses on the near ground's fields, not hanging over the pale far land (`zoom_58250.png`) |
+| 55,750 and 56,250 Cronk-ny-Mona | 0 -> 0 | 0 -> 0 | The audit's sightings there are hidden behind the near trees and hedges, which the audit does not count. Nothing changes |
+
+The sea is unchanged in every view (54,500: 10,568 -> 10,563 px).
+
+**Seen in `zoom_58250.png`:** the near ground drawn at 3-4.4 km carries no haze, and the island behind it does. Its
+edge shows as a darker band against the pale far land. T-078's pieces at Kate's do the same. Judge it in the game,
+where the sky's haze covers both.
+
+**Check in the game (needs the GMT export: the LODOuts go into the GMTs):**
+- From Cronk-ny-Mona (56,000-56,750), Onchan's houses stand on green ground, with no sea under them.
+- From Signpost to the Nook (57,000-58,500), Douglas's houses stand on the town's ground, not over a lower floor.
+- From Kate's (54,500), as T-078 left it.
+- At 2.0-2.5 km the frame rate is as in 0.40.11: nothing new is drawn there.
+
+**Haze by distance on the far ridges: not done. It needs the game's fog.** Each ridge paler than the one in front
+is a function of the distance from the camera, which changes along the lap. A baked map or vertex colour carries one
+distance per point of ground. The far lane already bakes the best fixed one: `farland` haze, plus `mountain_haze`
+reckoned from the Mountain road. A second baked layer would make the same ridge too pale from Kate's or too clear from
+Windy Corner.
+
+What it would take:
+- The track's fog in the GDB (fog start, density and colour, `pipeline/rf2_files.py` / lighting lane): the game hazes
+  every far object by its distance from the camera.
+- The far land's baked haze (`horizon.far_land` haze, `mountain_haze`) lowered by the same amount, so nothing is hazed
+  twice.
+- A drive to set it against the 2023 film at Windy Corner, Kate's and the Creg. The offline renderer has no fog.
 
 ## Not done
 

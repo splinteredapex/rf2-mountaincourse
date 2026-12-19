@@ -406,7 +406,42 @@ def ground_reach(track: dict, rows, cl_rows) -> dict:
         d = float(np.min(np.hypot(pts[:, 0] - float(r["east"]), pts[:, 1] - float(r["north"]))))
         if d < GMT_DEFAULT_M + ext:
             out[r["name"]] = GMT_DEFAULT_M + ext
+    by_piece(gr, rows, cl_rows, out)
     return out
+
+
+def by_piece(gr: dict, rows, cl_rows, out: dict) -> None:
+    """far_view.ground_reach.pieces (T-064 follow-up, 19 Dec 2026): named Terrain pieces drawn to their own LODOut
+    (lod_m), for the far houses beyond the from_m-to_m window that still stood over the island mesh or the sea (an audit
+    every 250 m from 39,000 to 60,750 of what the game draws: Onchan's Terrain_060 under Cronk-ny-Mona and Signpost, the
+    Douglas pieces Terrain_001/002/004/005 and Terrain_061). Each LODOut is cut to the piece's distance from any station in
+    avoid_m that does not draw it now, so nothing new is drawn there (2.0-2.5 km, the one stretch under the fps floor), and
+    never lowers what the window gave. Updates out in place; enabled: false = only the window, as 0.40.11."""
+    pc = gr.get("pieces") or {}
+    if not pc.get("enabled", False) or not pc.get("lod_m"):
+        return
+    import numpy as np
+    by_name = {r["name"]: r for r in rows if r["kind"] in ("ground", "scenery_ground") and r["name"].startswith("Terrain")}
+    av = [(float(a), float(b)) for a, b in (pc.get("avoid_m") or [])]
+    apts = np.array([(float(r["x_east"]), float(r["y_north"])) for r in cl_rows
+                     if any(a <= float(r["station_m"]) <= b for a, b in av)]).reshape(-1, 2)
+    missing = []
+    for n, lo in pc["lod_m"].items():
+        r = by_name.get(n)
+        if r is None:
+            missing.append(n)
+            continue
+        lo, now = float(lo), max(out.get(n, GMT_DEFAULT_M), GMT_DEFAULT_M)
+        if len(apts):           # stations there that do not draw it now must still not draw it
+            da = np.hypot(apts[:, 0] - float(r["east"]), apts[:, 1] - float(r["north"]))
+            da = da[da >= now]
+            if len(da):
+                lo = min(lo, float(da.min()))
+        if lo > now:
+            out[n] = lo
+    if missing:
+        print(f"far_view.ground_reach.pieces: {len(missing)} named pieces not in this build: {', '.join(missing)} "
+              "(the terrain was split differently: re-run the audit, docs/far-view.md T-064)")
 
 
 def far_view(track: dict) -> tuple[float, float | None]:
