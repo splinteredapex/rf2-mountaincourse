@@ -173,6 +173,8 @@ Not settled by the films (an aerial would settle them):
 1. **Ramsey, Parliament Square (38,130-38,260)**: the rider is on the half of the road with the STOP word and
    arrows of the opposing lanes (film 778 s); the built road has one centre line, and which lanes run where is not
    readable from the onboard.
+   The course's own signal stop line at 38,140 is drawn since T-061 (19 Dec; SEEN 2022 car 2,169.5 s, 2023 774.5 s,
+   2025 360 2,458-2,470 s; switch `markings.parliament_stop_line_t061`): no studs or zig-zags on the course there.
 2. **Cronk-ny-Mona (58,250-58,450)**: the hatched island lies between a left-turn lane and the course lane (film
    1,195 s), not on the centre line, and the road is wider than the built 7.3 m; the right-hand junction (survey
    58,442 m) is 40-75 m from the mapped Johnny Watterson Lane (58,365 m). Needs the road width and the island's place.

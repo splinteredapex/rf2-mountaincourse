@@ -31,7 +31,7 @@ the rails). ESTIMATED = rule or judgement.
 | Lane round the island | 49,639-49,671 R | the lane runs on behind the island | 6.4 m (the map's service way, 3.2 m each side) |
 | Hatched triangle | 49,662-49,690 R | white hatching, solid outline | TSRGD 1040, stripes 2 m apart at 45 degrees |
 | Sulby Glen Road | 49,690-49,700 R | acute mouth, give-way pair, triangle, centre line | 7.3 m, give-way at 5.5 m, triangle; held level 35 m, then the ground at no more than 5 % |
-| Left strip | 49,644-49,720 L | 2-3 m tarmac beyond the solid edge line, grass behind | to 5.3 m from the centre line (2 m), inside the wire fence at 5.5 m |
+| Left strip | 49,644-49,716 L | tarmac beyond the solid edge line, wide by the crossing, narrowing from about 49,700 to a 0.5 m margin by 49,719 (360 3,149-3,152.5 s; 2022 2,746 s); a grass bank about 1 m behind it from about 49,700; one wire fence 8-12 m back | 1.3-1.8 m beyond the course's edge to 49,696, then 1.7 m at 49,700, 1.25 m at 49,704, 0.75 m at 49,708, 0.3 m at 49,712, nothing by 49,716 (T-061, switch `scenery.bungalow_left_strip_t061`; ESTIMATED +-0.5 m, +-5 m along). No mouth on the course; the survey's bank drawn behind it (`edges_behind`); the ground held only under it and 1 m beyond |
 
 **Drivable, not fenced.** Every part is tarmac flush with the course's edge (the pad meets the edge at its height; no
 kerb, `kerbs: none`), because the films show it open and a car leaving the line there runs on tarmac. A 0.3 m skirt
@@ -42,6 +42,14 @@ fencing on the forecourt are the objects lane's (`config/dressing.yaml`, T-105).
 `build_track.py` now lays the layout's level over the bank where the two meet, for layouts with
 `over_ground_shapes: true` only (this one); every other layout is unchanged.
 
+## T-061 (19 Dec, lap 0.40.14 fault): the left strip
+
+Lap 0.40.14 had two wire fences at 49,690-49,718 L (2.2 and 10.6 m back) and no bank there: the strip's mouth rows kept
+the survey's bank out and the old roadside log's fence filled the gap at 2.2 m. Now (switch
+`scenery.bungalow_left_strip_t061`) the strip is shorter and narrower as the films show it, makes no mouth, and the
+survey's bank stands behind it (`edges_behind`); one fence, the mapped one at about 11 m, then the bank's own from 49,716.
+Reasons and numbers: `docs/windows-findings.md` 19 Dec 21:52.
+
 ## Checks (section build 48.9-50.2 km, 19 Dec)
 
 - Switch off: `track.obj` and `scenery.obj` byte-identical with the base. Switch on: the six RaceSurface objects
@@ -51,12 +59,15 @@ fencing on the forecourt are the objects lane's (`config/dressing.yaml`, T-105).
 
 ## Open
 
-- "AHEAD ONLY" lettering and its arrow on the forecourt (layouts paint lines only).
+- "AHEAD ONLY" lettering and its arrow on the forecourt: read (T-061, 360 3,145.0-3,145.5 s, yaw 84-92: AHEAD then ONLY
+  and one straight-ahead arrow with its tip at the yellow box, in the lane between the course's edge line and the
+  forecourt's own line, for traffic heading towards the box), not drawn: one film only, placement not within 2 m. A photo
+  of the lane with the box's near edge would settle it (docs/windows-findings.md 19 Dec 21:52).
 - Outlines of the forecourt and the strip are ESTIMATED from the map and the films' parallax; a car run or survey
   would fix them.
 - Objects lane (T-105 briefs): signals at 49,622 L, 49,655 L and 49,660 R; the blocks, bales and blue fencing on the
   forecourt (their feet sit 0.07-0.14 m into the pad; a `bld_wall` part 0.7 m over it); the railway board at 49,625 R
   stands on the forecourt (the film has it on grass, further out); the `_tramway` ballast and rails under the pad; the
   sign at 49,680 and a furniture wall at 49,668 over the island.
-- Edge lane: the 2022-survey wire fence 49,550-49,580 R conflicts with the film's apron (now cleared by the pad); the
-  left fence at 5.5 m (the film shows grass, then a fence further back).
+- Edge lane: the 2022-survey wire fence 49,550-49,580 R conflicts with the film's apron (now cleared by the pad). The
+  left fence at 2.2 m (lap 0.40.14: the old roadside log's, at the strip's edge) is gone with T-061.

@@ -3348,3 +3348,46 @@ Dressing slice 3 (T-105) and the Bungalow as a junction (T-110). Not exported. F
 - **Not new, first seen now:** the air fence at 59,854 L has holes showing hedge, in laps 0.40.11, 0.40.13 and 0.40.14
   alike, larger since the bush shapes. ESTIMATED cause: bushes proud of the fence's face. To dressing slice 4.
 - Numbers: worst view 1,033,973 triangles / 734 objects; alpha unchanged (59,700 m 17.33 screens); film check 97.23 %.
+
+## 19 Dec, 21:52, T-061 (junctions-road): the Bungalow's left strip, "AHEAD ONLY", Parliament Square's stop line (reason for a road paint change; section builds only, not exported)
+
+**1. The Bungalow's left strip (lap 49,644-49,716 L; fault of lap 0.40.14).** Cause: T-110's strip made mouth rows on the
+course's left (junction_layouts contact_rows), so the film survey's bank (2022 car row 49,659-51,490 L, "low grass/heather
+bank 1-1.5 m") was not drawn there, the cells were neither lined nor surveyed, and `scenery._roadside` filled them from the
+old roadside log (49,600-50,000 L "fence posts") at the Mountain's `edge_to_boundary_m` 2.2 m: the fence at 2.2 m beside
+the mapped fence at 10.6 m. The layout's level also flattened 17 m of hillside behind the 2 m strip (shoulder 3 + fade
+14 m). Films: SEEN 2025 360 lap 3,149.0 s (yaw 20, the strip ahead narrowing into the edge line where the road bends
+left), 3,150.5-3,152.5 s (yaw -40, abeam: wide with its yellow marker at about 49,700, about 1-1.5 m at 49,706, a 0.5 m
+margin at 49,719-49,725, a grass bank about 1 m rising behind it from about 49,700, one post-and-wire fence 8-12 m back);
+2022 car film 2,746 s (the strip narrowing ahead, the bank behind, no fence near it). Change (switch
+`scenery.bungalow_left_strip_t061`, false = lap 0.40.14): the strip's outer edge narrows from 1.8 m at 49,696 to nothing by
+49,716 (was held to 2.2 m to 49,712, ending at 49,720; ESTIMATED +-0.5 m across, +-5 m along); the strip makes no mouth
+(`course_contact: false`); new `edges_behind: true`: the survey's edges stand behind the strip (scenery.island_edge_pull,
+also for cut slopes: one line in scenery.py) and the ground is held only under the strip and 1 m beyond. Result (section
+48.9-50.2 km against the same section at b2a2a57): the 2.2 m fence gone (no doubles on the left), the bank back at
+1.8-2.0 m beyond the course's edge at 49,690-49,700 and 0.5-0.8 m from 49,710, the film check's three lost station-sides
+at 49,690-49,710 L agree again (wrong 5 -> 2 in the section). No course paint, line, height, width, camber or surface
+changed: the six RaceSurface objects identical, vertex for vertex.
+
+**2. "AHEAD ONLY" and its arrow on the Bungalow's forecourt: read, not drawn.** SEEN 2025 360 lap 3,145.0-3,145.5 s
+(yaw 84-92): two words, AHEAD then ONLY, and one straight-ahead arrow, in the forecourt's lane between the course's right
+edge line and the forecourt's own line, read by forecourt traffic heading towards the yellow box (the course's direction
+of travel); the arrow's tip at the box, AHEAD behind the arrow, ONLY behind AHEAD. Not drawn: only the 360 film shows it
+(the Mountain film 2025 has it under race barriers, the 2022 and 2023 films do not look that way), and its ground
+projection is not consistent enough to place it within 2 m: two readings gave the arrow 0.8-1.1 m long (TSRGD 4-6 m) and
+the camera height 1.7-2.2 m. A photo from the forecourt (or Street View down the lane) showing the arrow's and words'
+lengths and their distance from the box's near edge would settle it. The lap has carriageway lettering (markings.text,
+FONT) and layouts have arrows (`marks`), so drawing it later is data, not code; FONT lacks H, D, N and Y.
+
+**3. Parliament Square: the course's signal stop line (new paint).** SEEN 2022 car film 2,169.5 s (a line across our lane
+from the left kerb to the centre line, level with the left signal pole, about 8 m ahead; the survey's row 38,140 high),
+2023 onboard 774.5 s (the same line at the signal, with the same short diagonal from its centre-line end back towards
+the lane line) and 2025 360 lap 2,458 s (ahead) and 2,463-2,470 s (the car stood at it, the line beside its front wheel;
+map point 2,472.2 s = 38,144). The "white rectangle" of 18 Dec is this line and its diagonal, plus a detector-loop
+outline in the lane before it (2025 360 2,458 s: thin pale lines, a rectangle with a diagonal slot: cut and sealed
+tarmac, not paint; not drawn). No studs and no zig-zags on the course in any of the three films. Change (switch
+`markings.parliament_stop_line_t061`, false = the paint of 0.40.14): one 0.2 m stop line (TSRGD 1001, width ESTIMATED)
+across the course's lane at lap 38,140, the row appended to data/road_paint_survey.csv and data/paint_survey_additions.csv
+("[car2022 paint] [T-061 stop line]"). The diagonal is not drawn (its form is not resolved). Section 37.6-38.6 km: +4
+faces in Markings, RaceSurface identical. Black-and-white kerbs (scenery.junction_bw_kerbs): the 2025 360 lap shows them
+on both sides at the signals as drawn; the ends were not re-measured closer than the 18 Dec +-8 m, so not changed.

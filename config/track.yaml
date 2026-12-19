@@ -458,6 +458,12 @@ markings:
   # then broken along the Sulby Glen Road merge to 49,712. The six 2023 rows they replace (20-30 m early here) are tagged
   # "[before Bungalow T-104]". Lap stations. false = the paint of 0.40.12.
   bungalow_paint_t104: true
+  # Parliament Square's signal stop line (T-061, 19 Dec; reason in docs/windows-findings.md, 19 Dec, T-061): the row
+  # tagged "[T-061 stop line]" in data/road_paint_survey.csv, a 0.2 m stop line (TSRGD 1001) across the course's lane
+  # from the left kerb to the centre line at lap 38,140, by the left signal pole, SEEN in the April 2022 car film
+  # (2,169.5 s), the 2023 onboard (774.5 s) and the April 2025 360 lap (2,458 s; the car stood at it 2,463-2,470 s).
+  # Width ESTIMATED (TSRGD). false = the paint of 0.40.14 (no stop line there).
+  parliament_stop_line_t061: true
   # The tramway's rails across the road at the Bungalow (T-104): each running rail of every mapped tramway track crossing
   # the carriageway within window_m (lap stations; the map's Snaefell Mountain Railway, two tracks) drawn as the 360 lap
   # shows it (3,146.25-3,146.75 s): its head between two thin dark lines, the flangeway groove (groove_m) on the gauge
