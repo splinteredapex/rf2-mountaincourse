@@ -275,7 +275,7 @@ lap 0.40.8 (tested; byte-identical section builds). The build reports `ground_st
 (metres per side by reason: agree, added, removed, two_film_overridden, contested_strip, narrow_strip,
 no_room_before_edge, added_drawn_m). Lap-wide without a build: `python tools/ground_strip_report.py --maprule <maprule.csv>`.
 
-**The contested class** (`contested_strip`, on; the coordinator's default, Chris may overrule): the 1.0-1.3 m tarmac strip
+**The contested class** (`contested_strip`, on; Chris, 19 Dec about 14:00: "Keep the narrow kerbed strip as a footway"): the 1.0-1.3 m tarmac strip
 behind a low or painted kerb in the country (SEEN 360 lap 26,750 L, 33,700 L, 11,750 R; also 13,385 R, sheet below). A
 footway the witnesses add at a read width up to `max_width_m` 1.3 m is drawn as a narrow kerbed footway at that width.
 `false` = those rows as 0.40.8 (grass, or a lone painted kerbstone where T-109 raised one); wider additions stay.

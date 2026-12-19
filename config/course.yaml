@@ -674,7 +674,8 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       draw_min_m: 0.7
       fit_new_to_edge: true
       default_width_m: 1.2
-    # contested_strip (coordinator's default, 19 Dec; Chris may overrule): the 1.0-1.3 m tarmac strip behind a low or
+    # contested_strip (Chris, 19 Dec about 14:00: "Keep the narrow kerbed strip as a footway"; docs/decisions.md):
+    #   the 1.0-1.3 m tarmac strip behind a low or
     #   painted kerb in the country (SEEN 360 lap 26,750 L, 33,700 L, 11,750 R), where the witnesses add a footway at a
     #   read width up to max_width_m, is drawn as a narrow kerbed footway at that width, not grass. false = those rows as
     #   0.40.8 (the rest of the witnesses' verdicts stay).

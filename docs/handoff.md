@@ -28,8 +28,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   (edge lane, at work): 1 m rounded road face, tops not raised, the flat panel at 18,500 R.
 - **Pavements part 3 merged 13:10** (T-011 with T-107 item 1, for 0.40.9; `docs/pavements.md`): the 360 lap and the
   map's `sidewalk` tags vote with the survey; lap estimate L 16.7 km, R 20.6 km of pavement (0.40.7: 25.4 in all); the
-  country's 1.0-1.3 m kerbed tarmac strip drawn as a narrow footway (`contested_strip`; **asked of Chris, no answer
-  yet**). Left: footways narrowed to 0.85 m before a set-back wall, no room at 25.5-26.2 km L, the pale pavement look.
+  country's 1.0-1.3 m kerbed tarmac strip drawn as a narrow footway (`contested_strip`; **Chris, 14:00: keep it
+  as a footway**). Left: footways narrowed to 0.85 m before a set-back wall, no room at 25.5-26.2 km L, the pale pavement look.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export 0.40.8 or later.
