@@ -47,8 +47,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
 - **Tree "slats" (T-092, blocked on a drive):** neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
-- **ESTIMATED until driven:** everything since 0.39.1 (flicker, hedge face and collision, pop-in, the Nook bend, fps at
-  2.0-2.5 km, yellow lines, dressing, raised kerbs: clip the Gooseneck's and Governor's on purpose).
+- **ESTIMATED until driven:** everything since 0.39.1 (on the drive, clip the Gooseneck's and Governor's kerbs on purpose).
 - **A section build is not the lap** (map stations; lone piers and wall cells only show on the lap). **An anchor moves a
   row's ends to where the note was taken, not to where the thing is**: after new anchors, read the row ends again.
 
