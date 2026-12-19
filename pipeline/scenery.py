@@ -1544,6 +1544,11 @@ class Scenery:
                     self.stats["buildings_off_pit_strip"] = self.stats.get("buildings_off_pit_strip", 0) + 1
                     continue
                 lm = self.landmarks.for_building(idx)
+                if lm and lm.get("omit"):
+                    # a map outline a landmark entry marks as no building (an open canopy, OSM building=roof, that a
+                    # film shows as garden and trees): not drawn (T-094, behind the Swan, 38,200 R)
+                    self.stats["landmark_outlines_omitted"] = self.stats.get("landmark_outlines_omitted", 0) + 1
+                    continue
                 if not lm and (self.film_style.get(idx) or {}).get("_skip"):
                     continue                        # the map's "roof" over a filling station: drawn as the canopy below
                 far_b = float(edge_dist(ext[:, 0], ext[:, 1]).min()) > self.c.get("building_collide_within_m", 8.0)
@@ -1913,6 +1918,7 @@ class Scenery:
         # garden shrubs behind front-garden walls (hedges round 2, T-058; scenery.hedges_r2.garden_shrubs)
         if self.c.get("use_film_survey", True):
             hedges_r2.garden_shrubs(self, lay, surface, P)
+        pg_mod.prune_lone(self, lay)        # T-094: a held pier whose wall was cut back after it stood comes out again
         self._contact_feet(out)
         if (self.c.get("near_detail") or {}).get("enabled", False):
             self._lod_fill(lay)

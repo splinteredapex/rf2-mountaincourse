@@ -80,3 +80,28 @@ no `pole_wood` gate; the 16 dressing rule gates down to the few where a 2023 or 
 - `sill_stone` is a stand-in colour; a weathered timber look (bark-grey, textured) would need a new family look in
   `styles.py` (objects lane).
 - Pier against a house front: houses are not in `edge_log`, so a pier there is dropped unless a wall is drawn too.
+
+## The last two lone piers (T-094 items 4-5, 19 Dec 2026)
+
+`tools/lone_piers.py` on the 0.40.1 lap listed two: **19,995 L** (`Walls_079_bld_stone`, 1.21 m, nothing within 6 m)
+and **38,859 L** (`Furniture_156_bld_render`, 1.68 m, the white rendered wall's end 1.8 m away). Cause: `resolve()`
+judges a pier against the walls as logged (`edge_log`), and both walls were drawn shorter than logged (cut back at the
+lane's and the drive's mouth), so each pier stood where its wall had been. On section builds (map stations) both piers
+meet their wall, so the fault is a lap-only interplay of the survey's lap stations with the map's mouths.
+
+- SEEN 19,995 L: car2022 1,169.8 s and 2023 415.5 s - the mortared stone wall ends at the lane in one squared end block
+  (the 19,987 L pier, joined); nothing stands alone across the lane.
+- SEEN 38,859 L: 2023 795.0-796.3 s - the villa's low white wall, then the grey semi's low stone wall; no tall pier
+  where they meet.
+- `scenery.piers_gates.final_check` (on; false = 0.40.2): after every wall is drawn and cut, a pier `resolve()` stood
+  is taken out again when no masonry face of the finished Walls, Buildings or BldBack meshes comes within `join_m`
+  (the tool's own test; its pair partner, caps and blocks under 1 m across do not count). Stat `piers_gates.pruned`.
+- `scenery.piers_gates.pier_over_wall_m: 0.3` (null = 0.40.2): a rule's pier stands at most 0.3 m above the masonry
+  wall it ends (ESTIMATED: a gatepost a course or two proud of the coping), never below 0.75 m. Film piers keep theirs.
+- Sections p094a (37.8-39.1 km) and p094b (19.6-20.3 km), off then on: piers 64 / 3 both ways, not joined 0 / 0, pruned 0
+  (the fault needs the lap); heights 38,864 L 1.45 -> 1.14 m, 19,990 L 1.14 -> 1.08 m, 19,998 L 1.46 -> 1.11 m.
+  `walls_on_pad.py` and `feet_on_pad.py` unchanged (17 and 0 objects on tarmac, the 17 are 38,855 R, not piers).
+  Switches off give byte-identical scenery, LOD1 and track OBJs to the build before the change.
+- To check on the next lap: `tools/lone_piers.py build/lap` 0 not joined; `piers_gates.pruned` about 2.
+
+Sheets (private): `work/piers_r2_t094/sheet_19995L.jpg`, `sheet_38859L.jpg`, `sheet_38200R_swan.jpg`.
