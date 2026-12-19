@@ -2631,3 +2631,28 @@ drive must check a car clipping the Gooseneck (0.15 m) or Governor's (0.15-0.17 
   1.2 km of 2023's "warning dashes" on the Mountain are lane dashes in both open-road films (no paint changed yet).
 - **Housekeeping:** `build_lap_v0.40.2` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.3 to 0.40.7 kept); 361 GB free.
 
+
+
+## 19 Dec: T-011 part 3, pavements from three witnesses (no game run; section builds only)
+
+No change to the road paint, surface or line: RaceSurface has the same triangles, UVs and materials before and after on
+eight section builds (4.4-5.8, 13.0-14.2, 14.5-15.4, 16.3-17.1, 19.1-20.4, 22.8-24.0, 26.5-27.0, 33.5-34.0 km). The road's
+built-up test (wear layer, road age) keeps 0.40.8's pavements on purpose: the first try put the patched overlay on 1.1 km
+of 4.4-5.8 km because the new footways made it "built-up".
+
+- **Reason for the ground-strip change (new real-world data):** the April 2025 360-degree lap's ground strip
+  (`data/ground_strip_lap360_2025.csv`, SEEN both sides every 10 m) and the course's own OpenStreetMap sidewalk tags
+  (`data/map_sidewalk_tags.csv`, new, ODbL). Two agreeing sources with at least one film decide; a two-film survey row
+  falls only to both (`scenery.pavements_film.witnesses`, `contested_strip`, `narrow_strips`; rule in
+  `docs/pavements.md` "Part 3").
+- **Lap estimate (COMPUTED, mouths not dropped):** pavement L 14.3 to 18.0 km, R 13.1 to 22.2 km; the lap build should
+  show about L 16.7, R 20.6 km (0.40.7: 13.3, 12.1). Most of the gain is the contested 1.0-1.3 m kerbed tarmac strip in
+  the country (L 3.5, R 8.8 km) and T-107's right-side runs (13,090-14,150, 14,570-15,360, 16,400-17,150, 4,470-5,750,
+  17,200-18,750, 19,190-20,330 R), now kerbed footways where the films show them.
+- **Walls:** a footway the 0.40.8 build did not draw is narrowed to stand in front of the roadside survey's wall, hedge or
+  bank, never pushing it (the 0.40.6 lesson). `accuracy_check` on all eight sections: no station-side lost "agree".
+- **Raised kerbs (T-109):** where a footway is added, the lone painted kerbstone becomes the footway's own painted kerb
+  (e.g. 13.0-14.2 km: lone 649 to 92 m, pavement kerb 36 to 593 m); no stone inside a pavement (renders at 26,750 L and
+  Kirk Michael 23,300 L).
+- **To see in the lap and the game:** the right side from Ballacraine to Barregarrow and the left from Ballaugh to Ramsey
+  should show a narrow grey kerbed strip where 0.40.8 had grass behind a painted kerb; Kirk Michael unchanged.

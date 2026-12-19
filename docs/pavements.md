@@ -236,19 +236,125 @@ Proposal: **keep `high`**. Since part 2, `high` means two films agree, so it now
 (it removed 0.75 km before), all confirmed. `med` would add 3.7 km, of which 2.6 km rests on the car film alone, the reading
 that was wrong 24-41 % of the time on contested stretches.
 
+## Part 3: two more witnesses, the 360 lap and the map's sidewalk tags (19 Dec 2026, T-011 with T-107 item 1)
+
+**Sources.** (1) The survey as part 2 left it (`data/ground_strip_survey.csv`: car2022 and the 2023 onboard merged; `high`
+= both films agree). (2) The April 2025 360-degree lap (`data/ground_strip_lap360_2025.csv`, `docs/film-lap360-2025.md`
+section 3; SEEN, read blind every 10 m on both sides; footway-or-not error 8 % on a blind re-read; stations good to about
+10-20 m between anchors, 40-50 m mid-gap on the Mountain; Ramsey 38,144-38,550 and the last 196 m not filmed). (3) The
+course's own OpenStreetMap `sidewalk` tags per side, `data/map_sidewalk_tags.csv` (209 runs, one per way and side, with
+the way id: L yes 11.9 km, separate 6.6 km, no 24.3 km; R yes 1.4 km, separate 24.2 km, no 20.9 km). Extracted once from
+`work/refpack/osm/iom.osm.pbf` (17 Dec) by a private script (`work/pavements3/extract_sidewalk.py`, osmium, outside
+the venv): every road way with at least 80 % of its length within 4 m of the 0.40.7 lap line; left and right from the way's
+direction against the course (as `work/map_audit_t107/sidewalk.py`); `sidewalk:left/right/both` before `sidewalk`;
+`separate` = a footway drawn as its own line, counted as a footway. Stations are the way's ends on the lap line (to 1 m).
+Data (c) OpenStreetMap contributors, ODbL (credited in docs/data-sources.md). The pipeline reads only the CSV.
+
+**The rule** (`ground_strip.combine`, per corridor row and side; switch `pavements_film.witnesses`):
+1. Each source votes *footway* (a footway at least `min_width_m`; a survey forecourt row paved as before), *no footway*
+   (verge, wall at the tarmac, hard shoulder, a strip under `min_width_m`, map `no`) or nothing (unclear, no row, a
+   forecourt below `forecourt_min_confidence`; every 360 forecourt row: one frame's apron is not a footway, the lap 0.40.6
+   lesson).
+2. Two agreeing sources, at least one of them a film (survey or 360 lap), decide.
+3. A `high` (two-film) survey row stands unless BOTH the 360 lap (at `override_min_confidence` med or better, outside its
+   end window) and the map tag contradict it. Every such run is listed below.
+4. Within `end_margin_m` (20 m) of a 360 row's own footway end the 360 lap does not vote alone: it agrees with the map tag
+   where the map speaks, else says nothing. So a 360 row never moves a run end by more than 20 m; the map's way end or the
+   survey's row end sets it.
+5. One source alone, or a split: the 0.40.8 code (the survey row, or the map rule).
+6. Width: a footway the build already drew from the survey keeps the survey's width. A new one takes the 360 lap's (the
+   nearest 360 footway row's inside its end window; 1.2 m if none), clamped to `min_width_m`..`max_width_m`, widened to
+   the wall or hedge at its back as the survey's rows are (at most `widen_to_edge_max_m`), and then **narrowed to stand in
+   front of the roadside survey's wall, hedge or bank** (setback less 0.15 m; not drawn under `draw_min_m` 0.7 m:
+   `no_room_before_edge`). A new footway never pushes a surveyed edge back, so the film check cannot lose an agreeing
+   row because a wall moved (the 0.40.6 fault). The road's own built-up test (wear layer, `road_age`) keeps 0.40.8's
+   pavements (`Scenery.pav_area_road`): RaceSurface identical vertex for vertex and material for material.
+
+Sub-switches: `contested_strip` (below) and `narrow_strips` (below). `witnesses.enabled: false` with both off = exactly
+lap 0.40.8 (tested; byte-identical section builds). The build reports `ground_strip_witnesses` in `build_info.yaml`
+(metres per side by reason: agree, added, removed, two_film_overridden, contested_strip, narrow_strip,
+no_room_before_edge, added_drawn_m). Lap-wide without a build: `python tools/ground_strip_report.py --maprule <maprule.csv>`.
+
+**The contested class** (`contested_strip`, on; the coordinator's default, Chris may overrule): the 1.0-1.3 m tarmac strip
+behind a low or painted kerb in the country (SEEN 360 lap 26,750 L, 33,700 L, 11,750 R; also 13,385 R, sheet below). A
+footway the witnesses add at a read width up to `max_width_m` 1.3 m is drawn as a narrow kerbed footway at that width.
+`false` = those rows as 0.40.8 (grass, or a lone painted kerbstone where T-109 raised one); wider additions stay.
+It is most of what part 3 adds (lap: L 3.5 km, R 8.8 km of 5.2 / 10.1 km added).
+
+**Narrow strips** (`narrow_strips`, on; "What is left" item 2): a kerbed (raised) tarmac, flags or mixed strip 0.5-0.8 m
+that a film reads, where no film reads verge or a wall at the tarmac, is drawn as a kerb and a hard strip at its width (at
+least 0.6 m: the pavement column may now come 0.1 m clear of the 0.5 m column, not 0.2 m; no new row or triangle), fitted
+in front of a surveyed edge as above. Small: most of the survey's 0.6-0.7 m strips are now footways by rule 3 (the 360
+lap and the map read 1.2-1.3 m there), or have the hedge at the tarmac in the roadside survey. Lap: L 76 m, R 235 m.
+
+**Lap estimate** (`tools/ground_strip_report.py` on a 1 m grid with the part 2 map-rule metres, junction mouths not
+dropped; COMPUTED):
+
+| Side | Drawn 0.40.8 | Part 3 | Added | Removed | By |
+| --- | --- | --- | --- | --- | --- |
+| L | 14.32 km | 18.00 km | 5.21 km | 1.53 km | added: 360 lap + map (contested 3.5 km, wider 0.8 km), two-film overrides 1.15 km; removed: survey + 360 lap both "none" over a map-rule pavement |
+| R | 13.05 km | 22.18 km | 10.14 km | 1.01 km | added: 360 lap + map (contested 8.8 km, wider 1.7 km); removed as L |
+
+The lap build drops the junction mouths (0.40.7: 0.93 of these figures), so it should show about **L 16.7 km, R 20.6 km,
+37.3 km in all (0.40.7: 25.4 km)**. Not drawn for want of room before a surveyed edge: L 1.41 km, R 0.22 km (longest
+25,820-26,230 L, 28,600-28,890 L, 25,476-25,710 L: both films read a 0.6 m kerbed strip with the hedge or bank at it, the
+360 lap 1.2 m, the roadside survey's set-back is `0`).
+
+**Two-film rows overridden** (both the 360 lap and the map tag against them; lap stations, ESTIMATED to the rows):
+- No footway to footway, L: 25,710-25,718; 26,628-26,880; 27,960-27,990; 28,070-28,120; 28,200-28,240; 28,320-28,485;
+  29,190-29,270; 32,760-32,990; 33,265-33,270; 33,480-33,490; 33,930-33,960; 34,030-34,065; 34,919-35,038;
+  36,608-36,690. Nearly all are the survey's "raised kerb with a very narrow strip" (0.6-0.7 m, both films) where the 360
+  lap reads 1.2-1.3 m (the contested class; drawn at the 360 width, fitted to the edge).
+- R: 2,830-2,880; 7,970-8,040; 8,440-8,470; 11,180-11,390 (survey: 0.6 m grass strip, flush; 360: painted kerb, patchy
+  tarmac 1.0 m); 32,270-32,310; 39,070-39,120.
+- Footway to no footway: L 9,200-9,215 (a high forecourt row; the 360 lap and the map: a side-road mouth, no footway);
+  R 27,480-27,500.
+
+**Proof** (eight section builds, base = commit 25dc6f8's code and data, on = part 3, off = part 3 with the three switches
+false; frames under `work/pavements3/sheets/`, not committed):
+
+| Section (map km) | Pavement L / R before | after | Triangles before to after | Objects | Film check (accuracy_check) |
+| --- | --- | --- | --- | --- | --- |
+| p3a 4.4-5.8 | 38 / 124 m | 43 / 1,152 | 413,449 to 414,841 (+0.3 %) | 386 to 400 | 94.3 % both; none lost |
+| p3b 13.0-14.2 | 59 / 76 | 0 / 1,069 | 435,533 to 429,722 (-1.3 %) | 367 to 370 | 94.6 % both; none lost (one far became missing) |
+| p3c 14.5-15.4 | 34 / 35 | 0 / 794 | 336,322 to 334,809 (-0.4 %) | 249 to 252 | 90.1 % both; none lost |
+| p3d 16.3-17.1 | 146 / 109 | 0 / 676 | 188,252 to 187,783 (-0.2 %) | 291 to 288 | 92.0 % both; none lost |
+| p3e 19.1-20.4 | 26 / 56 | 0 / 790 | 371,636 to 369,268 (-0.6 %) | 406 to 416 | 93.9 % both; none lost (one far became missing) |
+| p3f 26.5-27.0 | 162 / 34 | 377 / 0 | 186,964 to 181,695 (-2.8 %) | 155 to 152 | 85.3 % both; none lost |
+| p3g 33.5-34.0 | 53 / 71 | 365 / 0 | 249,633 to 243,765 (-2.4 %) | 151 to 143 | 84.3 % both; none lost |
+| p3h 22.8-24.0 (Kirk Michael) | 977 / 897 | 954 / 923 | 431,676 to 430,984 (-0.2 %) | 380 to 376 | 86.7 % both; none lost |
+
+- **RaceSurface:** the same triangles, UVs and materials before and after on all eight (first try: the wear layer read
+  the new footways as built-up and put the patched overlay on 1.1 km of p3a; fixed with `pav_area_road`).
+- **Switches off = before:** byte-identical (every OBJ, MTL, SCN, GDB, AIW and CSV) on p3a, p3f, p3h with the final code,
+  and on p3a-p3d with the first revision.
+- **Walls, hedges, banks:** `walls_pushed_off_pavement` unchanged (0 on seven, 1 on p3h); no film-check row lost. Where a
+  map-rule pavement (2 m) became a film footway of 0.85-1.2 m, a wall the rule had pushed to 2.15 m stands at its surveyed
+  set-back again (e.g. 22,800-22,890 R).
+- **Raised kerbs (T-109), both switches on:** a lone kerbstone becomes the pavement's own painted kerb where a footway is
+  added (p3a lone 84 to 0 m, pavement kerb 0 to 84; p3b 649 to 92 lone, 36 to 593; p3c 281 to 26, 25 to 280; p3e 264 to
+  134, 0 to 130; p3f 169 to 27, 162 to 304; Kirk Michael 3 to 0, 873 to 876). `kerbstones.lone_mask` excludes every
+  pavement row, so no stone stands inside a pavement and no flat band is left (renders: sheet_p3f_26750L, p3h_23300L).
+- `pad_on_road`, `walls_on_pad`, `feet_on_pad`: the same before and after on all eight (0; 2/4/2/0/4/0/0/7 objects on the
+  tarmac, all pre-existing at section ends or race-day huts; the same feet lines).
+- Sheets (360 lap view, 2023 onboard frame, before and after renders): `sheet_p3a_5200R`, `p3b_13400R` (the green strip
+  to the wall is now the grey footway both films show), `p3c_14900R`, `p3d_16800R`, `p3e_19600R`, `p3f_26750L` (the lone
+  painted kerb with grass behind becomes the kerbed tarmac strip the 360 lap shows), `p3g_33700L`, `p3h_22850R`,
+  `p3h_23300L`.
+
 ## What is left
 
-1. **One film only**: L 33.9 km, R 38.3 km of rows still rest on the car film (mostly where it agrees with the map, so the
-   drawing does not depend on them). The next pass is the same method on the rows that remove or add a pavement at `med`.
-2. **Kerbed edge strips under 0.8 m** (L 1.6 km, R 0.3 km): still grass to the tarmac. Drawing a kerb and a 0.3-0.7 m hard
-   strip needs a corridor column inside 0.7 m (`ground_strip.pavement_columns` clips the pavement column to 0.7 m and up,
-   just outside the 0.5 m column): either let the 0.5 m column carry the strip's edge on those rows or add a sub-switch
-   that raises the 0.05-0.5 m band; not done.
-3. **1,330 m where the roadside survey's wall stands more than 1 m behind the film's footway** (part 1 count): not
-   re-checked per stretch; `survey_edge_fixes` entries not written.
-4. **Footways set back behind a grass strip** (`behind=verge` with grass first, e.g. 6,300-6,430 L): not drawn; it needs
-   a second raised band beyond the 2 m column (the corridor has 2.0 and 5.0 m columns only).
-5. **Run ends**: the 2023 film runs 15-80 m behind car2022 in places (Quarterbridge, Union Mills, 9.1-14.5 km), so a row
-   boundary may be a few tens of metres off; mid-run verdicts stand.
-6. **Look:** the pavement and kerb render paler than the films' footway (materials lane).
-7. **Douglas** was read but not built or rendered as a section (59.5-60.8 km needs a section ending at the lap's end).
+1. **One film only**: rows where the survey alone speaks and the 360 lap and the map split (rule 5) keep the 0.40.8 code;
+   `tools/ground_strip_report.py --runs` lists every run by reason.
+2. **No room before a surveyed edge** (L 1.41 km, R 0.22 km): both films read a 0.6 m kerbed strip and the 360 lap 1.2 m,
+   with the roadside survey's hedge or bank at set-back `0` (25,476-26,230 L, 28,600-28,890 L and shorter). Needs the
+   roadside survey's set-back checked there (`survey_edge_fixes`), then they draw by themselves.
+3. **Narrowed by the fit rule:** new footways drawn at 0.85 m in front of a set-back `1` wall where the films show more
+   (Kirk Michael 22,800-22,890 R: about 1.5 m in both films). The same set-back check would widen them.
+4. **1,330 m where the roadside survey's wall stands more than 1 m behind the film's footway** (part 1 count): not
+   re-checked.
+5. **Footways set back behind a grass strip** (`behind=verge`, e.g. 6,300-6,430 L): not drawn (the map rule's 2 m pavement
+   there is now removed by two films; the real footway behind the grass needs a second raised band).
+6. **Width on the right** is read across the road in both the car film and the 360 lap (+-0.5 m on med rows).
+7. **Look:** the pavement and kerb render paler than the films' footway (materials lane).
+8. **Douglas** was read but not built or rendered as a section.
