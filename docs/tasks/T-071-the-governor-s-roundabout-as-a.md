@@ -4,10 +4,10 @@ title: 'The Governor''s roundabout as a layout: its ring, the A18''s two-lane en
 lane: road
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: junction-pads
+owner: governors-paint (Opus agent)
+branch: governors-paint
 needs_chris:
 validated_by: the renders beside the films, then a build Chris sees
 updated: 2026-12-19
@@ -41,3 +41,4 @@ The course line, heights, width and camber stay frozen (the lane cannot be measu
 - 2026-12-19: ready. 19 Dec card - Chris 'Draw both' - the A18's give-way dashes at the ring (59,855) and the hatched nose with its left-turn arrow between the course's lane and the A18, on the course's own tarmac, behind a switch (false = paint as driven in 0.39.1). Reason written in docs/windows-findings.md '19 Dec, 09:20'. Needs a full-resolution 2023 grab at 1,240.5-1,241.5 s for the pattern. Road lane, after T-101
 - 2026-12-19: ready. 0.40.5 lap (first part) - no new tarmac rows at 59,800-59,900, alpha at 59,700 unchanged (17.52), renders at 59,825 and 59,850 read as a roundabout. Open - feet_on_pad reads Furniture_240_bld_wall (the pillar, 59,845) 4.6 m above the pad under it though it stands on its island in the renders - explain before an export; Walls_239 stone wall 24 vertices on the ring's tarmac at 59,842-59,853 L (as 0.40.4)
 - 2026-12-19: ready. 19 Dec triage - the ring's stone wall still crosses the arm by 4.3 m at 59,852 L (2.35 m deep); a rule mouth at 59,994 L is drawn through a hedge the 2023 film (1250.5 s) shows unbroken
+- 2026-12-19: claimed by governors-paint (Opus agent)
