@@ -906,9 +906,169 @@ landmarks:
   # end a lower range with a tall red-brick stack on its end gable and a white stack on its ridge, a glazed bay under a
   # slate lean-to in front of it; a white stack with a red pot on the main block; picnic tables on the lawn.
   # ESTIMATED: every size and height, the blocks' places in the square outline, the window counts on the ground floor.
+  # T-086 (19 Dec 2026, Chris after driving 0.39.1: "Crosby pub needs building properly"; docs/landmarks/the-crosby.md,
+  # "Round 2"). Switch scenery.crosby_pub_r2 (false = the 15 Dec remodel, the next entry). Same frame as before: u along
+  # the front from the end the riders reach first, v back from the front, in the 21.5 x 21.9 m map square.
+  # SEEN 2022 car film 501.5-503.2 s (full-size frames, lap 7,640-7,668 m; the clearest view of the pub in any film),
+  # corroborated by the 2023 onboard 165.9-166.1 s: from the approach, far to near: the low range under a big HIPPED
+  # slate roof with the red-brick stack standing up its far end wall, a small bay with its own hipped roof, the big
+  # glazed bay (white frames, slate lean roof with a deep fascia); the tall white stack with red pots where the ranges
+  # meet; the main block LOW (its eaves about the porch's apex) under a big slate roof with a gabled dormer; the wide
+  # porch gable to the road with THE CROSBY in black in its apex and the dark door under it; then two front gables,
+  # the farther one with two windows high in the gable and a pale glazed canopy along its foot, black bargeboards on
+  # every gable; a white stack at the near end.
+  # ESTIMATED: every size and height (scaled by eye from the film against the 2.7 m glazed bay), the blocks' places in
+  # the square outline, the depth of the low range, window counts; nothing behind v 12 m is seen in any film.
   - name: The Crosby
     building: The Crosby
-    switch: remodel_crosby
+    switch: [remodel_crosby, crosby_pub_r2]
+    move_to_road: {m: 0.0, along_m: -24.0, switch: crosby_pub_r2}   # the outline moved 24 m back along the road (note below)
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 215
+      frame: frame_white
+      window_style: casement_white
+      plinth: false
+      # move_to_road above: the map square stands about 24 m further on than the films show the pub: SEEN 2022 car film, two frames 10 m apart
+      # (502.11 s at 7,650 m and 502.70 s at 7,660 m; camera calibrated on the post sign and the road's vanishing point,
+      # then checked on the house after the pub, which the map places right): the glazed bay at about 7,683-7,688 m,
+      # the brick stack about 7,691 m, the porch about 7,675 m, the pub's near gable just past the side road; and in the
+      # 503.9 s frame (7,680 m) no part of the pub is left in view. ESTIMATED: the move (+-5 m).
+      benches_n: 6
+      benches_u: [0.5, 17.0]
+      benches_out: 4.5
+      blocks:
+        # the main block: low eaves, a big roof (SEEN: the dormer sits in it, the porch apex at its eaves)
+        - rect: [0.0, 12.0, 2.6, 11.4]
+          eave: 3.9
+          look: render_white
+          roof: {type: gable, ridge: u, pitch: 44, look: slate_dark, over: 0.3, barge: {look: trim_black, w: 0.22}}
+          faces:
+            start:
+              grid: [{at: [4.6, 8.8], z: [0.9], w: 1.0, h: 1.2}, {at: [7.0], z: [4.3], w: 0.8, h: 1.0}]
+          chimneys:
+            - {u: 0.45, v: 7.0, z0: 6.0, top: 9.3, size: [0.8, 1.0], pots: 2, look: chimney_render}
+        # the near front gable (fc 501.5 s, right)
+        - rect: [0.3, 3.4, 1.6, 6.5]
+          eave: 3.5
+          look: render_white
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_dark, over: 0.25, barge: {look: trim_black, w: 0.2}}
+          faces:
+            front:
+              grid: [{at: [1.85], z: [0.9], w: 1.2, h: 1.3}, {at: [1.85], z: [3.75], w: 0.7, h: 0.9, sill: false}]
+        # the farther front gable with two windows high in it (SEEN 502.1 s)
+        - rect: [3.6, 7.6, 1.2, 6.5]
+          eave: 3.9
+          look: render_white
+          roof: {type: gable, ridge: v, pitch: 54, look: slate_dark, over: 0.3, barge: {look: trim_black, w: 0.22}}
+          faces:
+            front:
+              grid: [{at: [4.95, 6.25], z: [4.15], w: 0.75, h: 1.05, sill: false}]
+              openings:
+                - {at: 4.7, z: 0.6, w: 1.3, h: 1.8, kind: shop, frame: frame_white, style: casement_white}
+                - {at: 6.5, z: 0.6, w: 1.3, h: 1.8, kind: shop, frame: frame_white, style: casement_white}
+          canopies: [{face: front, from: 3.7, to: 7.5, depth: 1.1, z: 2.55, rise: 0.25, look: flat_grey, fascia: frame_white}]
+        # the gabled dormer, past the porch (SEEN 501.5 and 502.1 s)
+        - rect: [9.6, 11.4, 3.0, 4.8]
+          z0: 4.1
+          eave: 5.5
+          look: render_white
+          roof: {type: gable, ridge: v, pitch: 42, look: slate_dark, over: 0.2, barge: {look: trim_black, w: 0.16}}
+          faces:
+            front:
+              grid: [{at: [10.5], z: [4.45], w: 0.95, h: 0.85, sill: false}]
+        # the wide porch gable with THE CROSBY in its apex and the dark door (SEEN 502.1 s)
+        - rect: [7.6, 12.0, 0.0, 2.8]
+          eave: 2.6
+          look: render_white
+          roof: {type: gable, ridge: v, pitch: 40, look: slate_dark, over: 0.25, barge: {look: trim_black, w: 0.18}}
+          faces:
+            front:
+              grid: [{at: [8.35, 11.25], z: [0.9], w: 0.75, h: 1.2}]
+              openings: [{at: 9.8, z: 0.0, w: 1.3, h: 2.2, kind: door, look: timber_dark}]
+              signs: [{image: crosby_name, at: 9.8, z: 3.0, h: 0.55, text: "THE CROSBY"}]
+        # the low range under its hipped roof (SEEN 502.1-503.2 s)
+        - rect: [12.0, 21.5, 3.6, 12.2]
+          eave: 2.8
+          look: render_white
+          roof: {type: hipped, ridge: u, pitch: 40, look: slate_dark, over: 0.3}
+          faces:
+            end:
+              grid: [{at: [5.4, 10.4], z: [0.9], w: 0.9, h: 1.1}]
+          chimneys:
+            - {u: 12.2, v: 7.4, z0: 5.0, top: 9.6, size: [1.0, 1.25], pots: 3, look: chimney_render}
+            - {u: 21.95, v: 4.6, z0: 0.0, top: 8.4, size: [0.9, 1.3], pots: 2, look: chimney_brick}
+        # the glazed bay under its slate lean roof (SEEN: white frames, four lights, a deep fascia)
+        - rect: [12.6, 17.0, 0.9, 3.6]
+          eave: 2.7
+          look: render_white
+          roof: {type: lean, high: back, pitch: 16, look: slate_dark, over: 0.3}
+          faces:
+            front:
+              openings:
+                - {at: 13.25, z: 0.55, w: 1.0, h: 1.85, kind: shop, frame: frame_white, style: casement_white}
+                - {at: 14.35, z: 0.55, w: 1.0, h: 1.85, kind: shop, frame: frame_white, style: casement_white}
+                - {at: 15.45, z: 0.55, w: 1.0, h: 1.85, kind: shop, frame: frame_white, style: casement_white}
+                - {at: 16.45, z: 0.55, w: 0.8, h: 1.85, kind: shop, frame: frame_white, style: casement_white}
+            start:
+              openings: [{at: 2.2, z: 0.55, w: 1.6, h: 1.85, kind: shop, frame: frame_white, style: casement_white}]
+            end:
+              openings: [{at: 2.2, z: 0.55, w: 1.6, h: 1.85, kind: shop, frame: frame_white, style: casement_white}]
+        # the small bay with its own hipped roof, before the brick stack (SEEN 502.7 s)
+        - rect: [17.7, 20.1, 2.4, 3.6]
+          eave: 2.5
+          look: render_white
+          roof: {type: hipped, ridge: u, pitch: 30, look: slate_dark, over: 0.25}
+          faces:
+            front:
+              grid: [{at: [18.9], z: [0.9], w: 1.2, h: 1.1}]
+    style: {kind: pub, wall: render_white, roof: slate_dark, roof_shape: gabled, storeys: 2}
+    measured: footprint 21.5 x 21.9 m, 14 m from the right road edge (map); seen in the 2022 car film (501.5-503.2 s, lap 7,640-7,668 m) from the approach, far to near, the low range under a big hipped slate roof with a red-brick stack up its far end wall, a small hipped bay, the big white-framed glazed bay under a slate lean roof, a tall white stack with red pots where the ranges meet, the low main block under a big slate roof with a gabled dormer, the wide porch gable with THE CROSBY in black and a dark door, two front gables with black bargeboards (the farther with two windows high in the gable over a pale glazed canopy), a white stack at the near end, a grey palisade along the road; the 2023 onboard (165.9-166.1 s) the same behind the race-day banners
+    estimated: every size and height (scaled from the 2.7 m glazed bay); the blocks' places in the square outline; window counts; the depth of the low range; nothing behind v 12 m is seen
+
+  # The house after the pub (T-086; switch crosby_pub_r2): SEEN 2022 car film 503.9-505.1 s (lap 7,680-7,700 m) a long
+  # white two-storey house at the road behind a hedge on a white-capped wall, its ridge along the road, dark slate, a
+  # white rendered stack with pots on each gable, the near gable plain but for one window upstairs; the rule had drawn
+  # it in red tile with its tall gable the first thing the riders see past the pub. ESTIMATED: heights, windows, the
+  # rear outshot (map L-shape).
+  - name: Crosby, long white house after the pub (right)
+    switch: [remodel_crosby, crosby_pub_r2]
+    station_ref: [7715, 7735]
+    side: R
+    within_m: 9
+    area_m2: [100, 125]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 216
+      frame: frame_white
+      window_style: casement_white
+      plinth: false
+      blocks:
+        - rect: [0.2, 12.8, 0.3, 6.2]
+          eave: 5.0
+          look: render_white
+          roof: {type: gable, ridge: u, pitch: 36, look: slate_dark, over: 0.25}
+          faces:
+            front:
+              grid: [{at: [2.4, 5.0, 8.0, 10.6], z: [0.9, 3.4], w: 0.95, h: 1.2}]
+            start:
+              grid: [{at: [3.9], z: [3.4], w: 0.8, h: 1.1}]
+          chimneys:
+            - {u: 0.65, v: 3.25, z0: 6.5, top: 8.7, size: [0.7, 1.0], pots: 2, look: chimney_render}
+            - {u: 12.35, v: 3.25, z0: 6.5, top: 8.7, size: [0.7, 1.0], pots: 2, look: chimney_render}
+        - rect: [0.0, 14.5, 6.2, 8.6]
+          eave: 2.9
+          look: render_white
+          roof: {type: lean, high: front, pitch: 20, look: slate_dark, over: 0.2}
+    style: {kind: detached, wall: render_white, roof: slate_dark, roof_shape: gabled, storeys: 2}
+    measured: footprint 14.5 x 8.6 m, an L, 2.4 m from the right road edge (map); seen in the 2022 car film (503.9-505.1 s) a long white two-storey house with its ridge along the road, dark slate, white stacks with pots on both gables, behind a hedge on a white-capped wall
+    estimated: heights, the windows, the rear outshot's roof
+
+  - name: The Crosby
+    building: The Crosby
+    switch: [remodel_crosby, "!crosby_pub_r2"]     # the 15 Dec remodel (scenery.crosby_pub_r2 false)
     model: blocks
     model_only: true
     model_opts:
@@ -1043,9 +1203,44 @@ landmarks:
     measured: seen in the 2023 onboard (166.1 s), a cream pub sign board on a tall post at the roadside before the garden
     estimated: station (+-10 m), size; plain lettering, no picture
 
+  # T-086 (switch crosby_pub_r2): with the pub moved to where the 2022 car film shows it, the palisade runs from the side
+  # road's corner. SEEN 2022 car film 502.1-502.7 s: grey vertical boards from the junction's far kerb along the garden,
+  # ending where the white-capped wall of the next house begins (about 7,705-7,710 m). ESTIMATED: both ends (+-4 m).
+  - name: The Crosby, garden palisade from the corner
+    type: wall
+    switch: [remodel_crosby, crosby_pub_r2]
+    station_ref: [7668, 7708]
+    side: R
+    beyond_edge_m: 3.2
+    height_m: 1.2
+    width_m: 0.08
+    look: cladding_grey
+    measured: seen in the 2022 car film (502.1-502.7 s) grey timber palisade about 1.2 m high from the side road's corner along the beer garden to the next house's white wall; the 2023 onboard (165.9-166.1 s) the same behind the banners
+    estimated: both ends (+-4 m), set-back 3.2 m; drawn as a solid grey panel
+
+  - name: The Crosby, red-leaved tree in the garden
+    type: tree
+    switch: [remodel_crosby, crosby_pub_r2]
+    points: [[232519.8, 479610.4]]
+    species: copper_beech
+    height_m: 8.5
+    reach_m: 60
+    measured: seen in the 2022 car film (502.1-503.9 s) one red-leaved tree in the beer garden behind the palisade, its crown in front of the brick stack and the glazed bay from the approach, about as tall as the pub's ridge; the 2023 onboard (166.3 s) a full green-red crown there in June
+    estimated: the point (lap 7,688 m, 10 m right of the centre line, from the two frames), height 8.5 m, species drawing (copper beech stands in)
+
+  - name: The Crosby, beer garden kept open, from the corner
+    type: clear
+    switch: [remodel_crosby, crosby_pub_r2]
+    station_ref: [7666, 7708]
+    side: R
+    from_edge_m: 1.0
+    to_edge_m: 26
+    measured: seen in the 2022 car film (502.1-502.7 s) the lawn with picnic tables between the palisade and the pub, a red-leaved tree at its far end
+    estimated: extent
+
   - name: The Crosby, garden palisade
     type: wall
-    switch: remodel_crosby
+    switch: [remodel_crosby, "!crosby_pub_r2"]
     station_ref: [7682, 7722]
     side: R
     beyond_edge_m: 3.2
@@ -2285,6 +2480,113 @@ landmarks:
     measured: seen in the 2023 onboard (669.5-670.1 s) no tree before the chapel's first gable or over its roof; the big tree stands beyond its far end (v16u drew a trunk at the first gable and a crown through the roof once it had a pitched roof)
     estimated: depth (the chapel's back wall about 10 m from the edge, map)
 
+  # ---- Ramsey Grammar School, Lezayre Road, at Schoolhouse Corner (T-086, 19 Dec 2026, Chris after 0.39.1: "Ramsey
+  # school is underdeveloped"; switch scenery.ramsey_school_r2, false = the rule's buildings of 0.39.1: the hall as a
+  # white bungalow, the school as one blank two-storey buff box with a flat roof). docs/landmarks/ramsey-grammar-school.md.
+  # SEEN 2022 car film 2135.9-2141.7 s (lap 37,680-37,770 m, full-size frames), corroborated by the 2023 onboard
+  # (762-764 s): on the right behind a low dark brick wall (blue race-week sheeting on it) and lawn, first the old school
+  # hall, a tall single storey in dark brown brick under a big hipped slate roof, four tall round-headed windows with
+  # white glazing bars to the road, a stone band at the eaves, a lunette in its far end, tall brick gate piers with ball
+  # finials before it; then the long later range, two storeys in brown-buff brick, its ground floor under a projecting
+  # brown pent roof that wraps it, the upper floor in a band of windows with pale panels between under a low hipped brown
+  # roof, a flagpole before it; the same range to a second pair of gate piers at about 37,775 m.
+  # ESTIMATED: heights, window counts and spacing, the brick colour (chimney_brick, a brown brick, for both: the film's overcast
+  # mauve-brown), the wings behind the front range (not seen from the road).
+  - name: Ramsey Grammar School, the old hall (right)
+    switch: ramsey_school_r2
+    station_ref: [37675, 37692]
+    side: R
+    within_m: 24
+    area_m2: [145, 165]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 346
+      frame: frame_white
+      window_style: sash_white
+      plinth: false
+      blocks:
+        - rect: [0.0, 11.6, 0.0, 14.1]
+          eave: 5.4
+          look: chimney_brick
+          roof: {type: hipped, ridge: v, pitch: 36, look: slate_grey, over: 0.45}
+          faces:
+            front:
+              openings:
+                - {at: 2.6, z: 1.4, w: 1.15, h: 2.2, kind: arched, hood: sill_stone, hood_w: 0.15}
+                - {at: 4.75, z: 1.4, w: 1.15, h: 2.2, kind: arched, hood: sill_stone, hood_w: 0.15}
+                - {at: 6.9, z: 1.4, w: 1.15, h: 2.2, kind: arched, hood: sill_stone, hood_w: 0.15}
+                - {at: 9.05, z: 1.4, w: 1.15, h: 2.2, kind: arched, hood: sill_stone, hood_w: 0.15}
+              bands: [{z: 5.0, h: 0.4, look: sill_stone}]
+            start:
+              openings:
+                - {at: 3.5, z: 1.4, w: 1.1, h: 2.1, kind: arched, hood: sill_stone, hood_w: 0.15}
+                - {at: 7.0, z: 1.4, w: 1.1, h: 2.1, kind: arched, hood: sill_stone, hood_w: 0.15}
+                - {at: 10.5, z: 1.4, w: 1.1, h: 2.1, kind: arched, hood: sill_stone, hood_w: 0.15}
+              bands: [{z: 5.0, h: 0.4, look: sill_stone}]
+            end:
+              grid: [{at: [7.05], z: [3.3], w: 1.7, h: 0.85, sill: false}]
+              bands: [{z: 5.0, h: 0.4, look: sill_stone}]
+    style: {kind: civic, wall: chimney_brick, roof: slate_grey, roof_shape: hipped, storeys: 1}
+    measured: footprint 11.6 x 14.1 m, 155 m2, 20 m from the right road edge (map); seen in the 2022 car film (2135.9-2137.9 s) a tall single-storey school hall in dark brown brick under a big hipped slate roof, four tall round-headed white-barred windows to the road, a stone band at the eaves, a lunette in its far end, gate piers with ball finials before it
+    estimated: eaves 5.4 m, the roof's pitch, window sizes; chimney_brick (brown brick) for the hall's mauve-brown brick; the lunette drawn as a square-headed light
+
+  - name: Ramsey Grammar School, the long range (right)
+    switch: ramsey_school_r2
+    station_ref: [37740, 37762]
+    side: R
+    within_m: 60
+    area_m2: [2700, 2900]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 339
+      frame: frame_white
+      window_style: casement_white
+      plinth: false
+      blocks:
+        # the ground floor under its wrapping pent roof (SEEN 2137.9-2139.8 s)
+        - rect: [9.5, 76.5, 0.0, 15.0]
+          eave: 3.3
+          look: chimney_brick
+          roof: {type: hipped, ridge: u, pitch: 18, look: tile_brown, over: 1.2}
+          faces:
+            front:
+              grid: [{at: [12.5, 15.7, 18.9, 22.1, 25.3, 28.5, 31.7, 34.9, 38.1, 41.3, 44.5, 47.7, 50.9, 54.1, 57.3, 60.5, 63.7, 66.9, 70.1, 73.3], z: [0.9], w: 1.9, h: 1.5}]
+            start:
+              grid: [{at: [3.0, 7.0, 11.0], z: [0.9], w: 1.6, h: 1.5}]
+        # the upper floor, set in, its band of windows with pale panels, the low hipped roof
+        - rect: [10.5, 75.5, 2.6, 13.4]
+          z0: 3.3
+          eave: 6.8
+          look: chimney_brick
+          roof: {type: hipped, ridge: u, pitch: 22, look: tile_brown, over: 0.7}
+          faces:
+            front:
+              grid: [{at: [12.5, 15.7, 18.9, 22.1, 25.3, 28.5, 31.7, 34.9, 38.1, 41.3, 44.5, 47.7, 50.9, 54.1, 57.3, 60.5, 63.7, 66.9, 70.1, 73.3], z: [4.3], w: 2.0, h: 1.4}]
+              bands: [{z: 3.75, h: 0.45, look: render_white}]
+            start:
+              grid: [{at: [3.5, 7.0, 10.5], z: [4.3], w: 1.6, h: 1.4}]
+        # the wings behind (map outline; not seen from the road)
+        - rect: [0.0, 17.7, 15.0, 47.0]
+          eave: 6.8
+          look: chimney_brick
+          roof: {type: hipped, ridge: v, pitch: 22, look: tile_brown, over: 0.5}
+          faces:
+            start:
+              grid: [{at: [19.0, 23.0, 27.0, 31.0, 35.0, 39.0, 43.0], z: [0.9, 4.3], w: 1.8, h: 1.4}]
+        - rect: [67.5, 77.4, 15.0, 53.0]
+          eave: 6.8
+          look: chimney_brick
+          roof: {type: hipped, ridge: v, pitch: 22, look: tile_brown, over: 0.5}
+        - rect: [17.7, 67.5, 44.0, 52.0]
+          eave: 6.8
+          look: chimney_brick
+          roof: {type: hipped, ridge: u, pitch: 22, look: tile_brown, over: 0.5}
+    style: {kind: civic, wall: chimney_brick, roof: tile_brown, roof_shape: hipped, storeys: 2}
+    measured: footprint 2,812 m2, about 77 x 65 m round a courtyard, its front 63 m long about 26 m from the right road edge (map); seen in the 2022 car film (2137.9-2141.7 s) a long two-storey range in brown-buff brick behind the low dark brick wall and lawn, the ground floor under a projecting brown pent roof, the upper floor a band of windows with pale panels under a low hipped brown roof, a flagpole before it
+    estimated: heights (3.3 m and 6.8 m), the window rhythm (3.2 m), the pent roof's depth, the wings and back range (drawn from the map outline, not seen), the brick colour (chimney_brick for the film's overcast mauve-brown, 0.53/0.47/0.47 sampled, reads browner in sun)
+
   - name: The Central, Parliament Square
     building: The Central
     switch: "!ps_shopfronts"     # T-054: the entry after this one draws the gable's lettering as a panel
@@ -2523,8 +2825,26 @@ landmarks:
 
   # 12 Dec: the old Raymotors showroom site south of the Swan has been a filling station forecourt since April 2020 (iomtoday 16 Apr
   # 2020); the 2023 onboard (778.8 s) shows a low white canopy with a red band on the right. The map still holds the old footprints.
+  # T-086 (19 Dec 2026; switch scenery.ramsey_fuel_r2, false = the next entry): the same canopy with its brand
+  # (scenery.petrol_brands brand ramsey_mp; panels in config/branding.yaml). SEEN 2023 onboard 778.3-779.3 s (full-size
+  # frames): a white canopy on white columns with a broad red band along the fascia and the red three-lobed emblem with
+  # the white swirl at the fascia's ends, SPAR in white on a red panel on the shop's white fascia under the canopy, a
+  # tall white pole sign with the emblem over red price digits at the forecourt's approach corner, spectators along
+  # its front; the 2022 car film (2179.3-2180.0 s) the canopy's white edge and red band at the frame's right edge.
+  # ESTIMATED: the canopy's size and place in the old garage's outline (as before), the band's depth, the sign's size.
   - name: Parliament Square, forecourt south of the Swan (right)
     building: Ramsey Automotive Centre
+    switch: ramsey_fuel_r2
+    model: forecourt
+    model_only: true
+    model_opts: {stripe: sign_red, fill: 0.62, h: 4.6, max_w: 22, max_d: 11, brand: ramsey_mp}
+    style: {kind: forecourt}
+    measured: footprint 653 m2, 15 m from the right road edge (map, the old garage); seen in the 2023 onboard (778.3-779.3 s) a white canopy with a broad red band and the red three-lobed emblem with a white swirl (Manx Petroleum's) at its ends, SPAR on the shop's fascia under it, a tall white pole sign with the emblem and red price digits at the approach corner; the 2022 car film (2179.3 s) the canopy's edge and red band
+    estimated: canopy size and place (62 % of the old footprint each way, 4.6 m high), the band's depth, the pole sign's size and place (the forecourt's approach end by the road), the SPAR panel's lettering
+
+  - name: Parliament Square, forecourt south of the Swan (right)
+    building: Ramsey Automotive Centre
+    switch: "!ramsey_fuel_r2"          # the plain canopy of 0.39.1
     model: forecourt
     model_only: true
     model_opts: {stripe: sign_red, fill: 0.62, h: 4.6, max_w: 22, max_d: 11}
@@ -2532,7 +2852,18 @@ landmarks:
     measured: footprint 653 m2, 15 m from the right road edge (map, the old garage); seen in the 2023 onboard (778.8 s) a low flat white canopy with a red band on the right after the square, spectators along its front; published (iomtoday 16 Apr 2020) the garage closed in October 2017 and the site reopened as a forecourt and shop in April 2020
     estimated: details pass 12 Dec, an open flat canopy on four columns over two pump islands, white with a thin red stripe, covering 62 % of the old footprint each way (it was a closed white block); height 4.6 m; the canopy's exact place on the site. No brand name is drawn
 
+  - name: Parliament Square, forecourt shop, SPAR (right)
+    switch: ramsey_fuel_r2
+    station_ref: [38200, 38216]
+    side: R
+    within_m: 40
+    area_m2: [255, 270]
+    style: {kind: shop, wall: render_white, roof: felt_dark, roof_shape: flat, storeys: 1, chimneys: 0}
+    measured: footprint 262 m2, 30 m back (map); seen in the 2023 onboard (778.8-779.3 s) the shop behind the canopy low and flat-roofed, a white fascia with the red SPAR panel over a dark glazed front
+    estimated: height, the walls white (only the front is seen)
+
   - name: Parliament Square, forecourt shop (right)
+    switch: "!ramsey_fuel_r2"
     station_ref: [38200, 38216]
     side: R
     within_m: 40

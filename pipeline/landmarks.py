@@ -80,7 +80,9 @@ class Landmarks:
         """`move_to_road: {m, switch}` on a building entry: its mapped outline moved m metres straight towards the road
         (15 Dec, landmark pass E: the Cronk-ny-Mona house stands 18 m back on the map where the 2023 onboard shows it
         just above the road wall). ESTIMATED by its entry's notes; the lookups are rebuilt so every later step (edges,
-        trees, dressing) sees the moved outline."""
+        trees, dressing) sees the moved outline.
+        `along_m` (T-086, 19 Dec 2026) moves it along the road as well, + the riders' way: the Crosby's mapped square
+        stands about 24 m further on than the 2022 car film shows the pub (config/landmarks.yaml, docs/landmarks/the-crosby.md)."""
         sc, moved = self.sc, False
         for it in self.items:
             mv = it.get("move_to_road")
@@ -92,7 +94,7 @@ class Landmarks:
                 i, o, _ = self.surface.station_offset(np.array([c.x]), np.array([c.y]))
                 i, o = int(i[0]), float(o[0])
                 nrm = np.array([-self.surface.tn[i], self.surface.te[i]]) * np.sign(o)    # away from the road
-                d = -nrm * float(mv.get("m", 0.0))
+                d = -nrm * float(mv.get("m", 0.0)) + np.array([self.surface.te[i], self.surface.tn[i]]) * float(mv.get("along_m", 0.0))
                 sc.buildings[idx] = (r, shapely.affinity.translate(g, xoff=float(d[0]), yoff=float(d[1])))
                 moved = True
         if moved:

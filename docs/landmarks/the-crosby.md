@@ -94,3 +94,61 @@ Section lmc_cr (7.40-7.95 km). Section builds `lmc_*` (on: switch true; off: swi
   section borrows the 0.30.0 textures). They are not part of this change.
 - The palisade is mostly hidden behind the race-day hoardings, as in the film.
 - The sign's motorcycle is a simple silhouette; the real one is a detailed drawing.
+
+## Round 2 (T-086, 19 Dec 2026)
+
+Chris, after driving 0.39.1 (18 Dec): "Crosby pub needs building properly". Switch: `scenery.crosby_pub_r2` (needs
+`remodel_crosby`). False gives the 15 Dec remodel above; both are kept in `config/landmarks.yaml`.
+
+**What Chris saw** (his stills `c009_005`-`c009_007`, lap 7,665-7,702 m, private): a tall plain two-storey block with
+big grey windows and the porch, set far back on a lawn, and before it the next house's tall white gable in red tile
+filling the centre screen.
+
+**What the films show.** The 2022 car film is the clearest view (full-size frames, 501.5-503.2 s, lap 7,640-7,668 m;
+the 2023 onboard at 165.9-166.1 s agrees, its alignment here is about 40 m out). From the approach, far to near:
+
+- the low range under a big **hipped** slate roof, a red-brick stack standing up its far end wall from the ground, a
+  small bay with its own hipped roof, the big glazed bay (white frames, slate lean roof, deep fascia);
+- a tall white stack with red pots where the ranges meet;
+- the main block **low**, its eaves level with the porch's apex, under a big slate roof with a gabled dormer;
+- the wide porch gable with THE CROSBY in black in its apex over the dark door;
+- two front gables with black bargeboards, the farther with two windows high in the gable over a pale glazed canopy;
+- a white stack at the near end; a red-leaved tree in the garden in front of the stack and the bay.
+
+**What was wrong.**
+
+1. The main block stood a full two storeys (eaves 5.3 m): the pub read as a tall house. SEEN: it is a storey and a
+   half under a big roof.
+2. The low range's roof was a plain gable hidden behind the main block; the brick stack sat in the middle of a gable.
+3. **The pub stood about 24 m too far on.** The map's outline is a plain 21.5 m square. The 2022 film was calibrated
+   on two frames 10 m apart (502.11 s at 7,650 m, 502.70 s at 7,660 m): the post sign (7,676 m) and the road's
+   vanishing point give a lens of about 69 degrees and a camera turned 11 degrees right, and the house after the pub,
+   which the map places right, then falls where the film shows it. With that camera the glazed bay is at about
+   7,683-7,688 m, the brick stack about 7,691 m, the porch about 7,675 m, and in the 7,680 m frame no part of the pub
+   is left in view, where the map's square would still fill the right of the frame. ESTIMATED: the move (+-5 m).
+4. The house after the pub (7,724 m R) was drawn in red tile with its gable the first thing seen. SEEN 2022 film
+   503.9-505.1 s: a long white two-storey house, its ridge along the road, dark slate, white stacks on both gables.
+
+**What was built.**
+
+- `move_to_road: {m: 0, along_m: -24, switch: crosby_pub_r2}`: the outline moved back along the road. New `along_m`
+  in `pipeline/landmarks.py` (`_move_to_road`); every later step (trees, edges, dressing) sees the moved outline.
+- The pub as blocks: the main block (eaves 3.9 m, 44 deg slate roof, black bargeboards), two front gables (the
+  farther with two windows high in the gable and a pale canopy), the gabled dormer, the wide porch gable with the
+  `crosby_name` panel, the low range under a hipped roof, the glazed bay, the small hipped bay, the white stacks and
+  the red-brick stack from the ground. Six benches in the garden.
+- The garden palisade from the side road's corner (7,668-7,708 m R), the garden kept clear to 26 m, a red-leaved tree
+  at 7,688 m R (the tree placer draws it green: its species is swapped for a common broadleaf, an open item).
+- The house after the pub as blocks: white, slate, ridge along the road, a white stack with pots on each gable, a
+  lean-to behind.
+
+**Check in the game.** From the approach (7,600-7,670 m) the pub should sit just past the side road on the right,
+low and white under big dark roofs, the glazed bay and brick stack at its far end; THE CROSBY on the porch gable;
+the house after it long and white with a dark roof.
+
+**Cost.** Section b086a (7.35-8.05 km), switch off against on, `tools/view_budget.py` at 25 m: the build 340,822 ->
+338,354 triangles (-2,468), the worst 180-degree view 284,732 -> 282,370 (-2,362, at 7,550 m), objects unchanged
+(300; 206 per view). No new texture: the looks are existing families.
+
+**Sheet** (private): `work/buildings_r2_t086/crosby/sheet_crosby.jpg` (film | 0.39.1 | round 2, from the film's
+camera at 7,650 and 7,660 m).
