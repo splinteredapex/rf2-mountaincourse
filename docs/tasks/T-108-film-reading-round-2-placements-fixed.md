@@ -4,9 +4,9 @@ title: Film reading round 2 - placements fixed, then villages, junctions and cor
 lane: platform
 sections: [all]
 priority: 1
-status: in-progress
+status: ready
 depends: []
-owner: film-anchors-3 (Opus agent)
+owner:
 branch: film-anchors-3
 needs_chris:
 validated_by: blind spot checks of the new rows against fresh frames, then the lap's film check
@@ -88,3 +88,4 @@ their own data files; the lanes' sessions fold them in.
 - 2026-12-19: released: film-anchors-2 8649522 merged (slice 2) - five twice-read anchors (2023 Glen Auldyn 747.95 = 36,890, Jubilee Oak, Ballaugh farm track; car P105; Harrison Hillberry Green), row ends read again at 15 mouths and in 6 clusters, tools/film_mouth_ends.py (121 rows listed, 49 read), ledger passes 2-4. Milntown mouth - the wall across it is the map bridge's right parapet (landmarks.py), handed to the objects session with the proven patch. Left - Bernahara P118 (third reading), 69 rows at service and track mouths unread, pier pair 28,706 R, fence double 58,290-58,320 L, Kirk Michael kerbs, tree_kinds.csv, Glencrutchery paint holds (Chris's decision), 38,842 R mouth 8 m late (edge), film_rekey prove not pass-aware. Weak - the Harrison anchor moves the Nook's rows about 17 m
 - 2026-12-19: ready. Lap 0.40.13 - slice 2 shown - film check 97.19 to 97.24 %, height misses 24 to 21, lone pair 28,706 R gone, the Nook unchanged to the eye. Faults for the next slice - garden wall lost at 30,460 R with its pier pair lone at 30,477 R; filling-station fence 4,250 L; hedge gone 4,290 R; check against the films the gate at 28,332 R and piers 28,317 R, 28,578 L, 29,520 L (all gone); the 2023 anchor at the Bungalow's rails (1,028.6 s = 49,644)
 - 2026-12-19: claimed by film-anchors-3 (Opus agent)
+- 2026-12-19: released: Slice 3 merged 19 Dec 21:15 (fe123c6, 985 tests) - anchors 2023 1028.60 s = 49,644 (the Bungalow's rails, was 35 m short) and 619.17 s = 30,462 (Ballacaley Road's mouth); ledger pass 5; the Bungalow's 2023 rows 49,500-49,760 locked at their 0.40.13 stations (16 roadside, 21 race-day, 18 paint) and 43 other paint rows locked so the road paint is unchanged. 30,460 R - no wall was lost, the garden wall ends at its last pier (2023 619.05 s), the lone pair came from a drive row that is the lane's mouth 13 m late, rows corrected. Gates and piers gone in 28,100-29,520 all read as right in the films bar a galvanised gate near 28,340 R dropped by gate_dedupe_m (edge lane). 3,860 R and 28,570 L row ends corrected. track.obj differs at Sulby 30.2-30.75 km in the left verge, pavement and mouth meshes (roadside rows moved 1-5 m), RaceSurface identical. Lap 0.40.15 must show - no lone pair at 30,473-30,477 R, gates at 28,319 R and 28,409 L, film check within 0.1 of 97.24, the Bungalow as built. Left - the Bungalow's race-week items stand 20-35 m early under the new anchor (to the objects lane), Bernahara, fence double 58,290-58,320 L, prove pass-aware, houses 0.6-1.2 m from the edge at 30,440-30,450 R, the cream house 3.9 m back at 29,450 L, the filling-station fence 4,250 L (no film row draws it)
