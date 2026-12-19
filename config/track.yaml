@@ -815,9 +815,29 @@ sky_variants: {haze_v032: {HazeBaseScale: 1.2}}   # 14 Dec: the default is now 0
 # Cost (ESTIMATED, objects.csv, front half-plane): +25k triangles and +7 objects at most (2.5 km, Onchan's pieces seen
 # from Douglas), +24k / +5 at Kate's; none at 34.5-36 km. NEEDS THE GMT EXPORT (the ranges go into the GMTs).
 # enabled: false = as 0.39.1.
+# ground_reach.pieces (T-064 follow-up, 19 Dec 2026, same complaint): beyond the window far houses still stood over the
+# island mesh or the sea where their ground piece's centre was over 3 km off. MEASURED (work audit of what the game
+# draws, every 250 m from 39,000 to 60,750, docs/far-view.md T-064): 1,398 floating house-wall bins over these 18
+# pieces, 154 of them with sea behind (Onchan's Terrain_060 from 55,750-56,750, Cronk-ny-Mona to Signpost), the rest over
+# lowered land (Douglas: Terrain_001/002/004/005 from 56,750-58,500 and at 60,750; Terrain_061 from 56,000-57,000). On: each
+# named piece drawn to lod_m from its centre (the furthest camera that saw a house on it + 150 m), cut so that no
+# station in avoid_m (2.0-2.5 km, the one stretch under the fps floor) draws anything it does not draw now. Cost
+# (ESTIMATED, objects.csv, front half-plane): +43.9k triangles / +11 objects at most (58,300; worst view there 0.84 M /
+# 491 before; under 1.5 M / 1,200), +10.3k / +2 at 0-200 m, none from 200 m to 55,500. After (with course.yaml
+# horizon.building_foot): no floating wall left in the audit. Names follow the 0.40.x terrain split: a missing name is
+# reported by rf2_files.py; re-run the audit if the split changes. NEEDS THE GMT EXPORT.
+# pieces.enabled: false = only the window, as 0.40.11.
 far_view: {enabled: true, clip_m: 40000, horizon_draw_m: 41000,
            ground_fill: {enabled: true, margin_m: 6, reach_m: 210, sea_floor_m: 0.3},
-           ground_reach: {enabled: true, radius_k: 0.5, cap_m: 400, from_m: 50000, to_m: 56200}}
+           ground_reach: {enabled: true, radius_k: 0.5, cap_m: 400, from_m: 50000, to_m: 56200,
+                          pieces: {enabled: true, avoid_m: [[2000, 2500]],
+                                   lod_m: {Terrain_005: 4450, Terrain_004: 4350, Terrain_001: 4300, Terrain_061: 4200,
+                                           Terrain_060: 4100, Terrain_061_carpark: 3950, Terrain_061_woodland: 3950,
+                                           Terrain_005_field: 3900, Terrain_005_woodland: 3850,
+                                           Terrain_002_hardstanding: 3600, Terrain_004_field: 3550,
+                                           Terrain_004_woodland: 3500, Terrain_061_lawn: 3450, Terrain_004_lawn: 3450,
+                                           Terrain_002_woodland: 3250, Terrain_002: 3200, Terrain_002_lawn: 3200,
+                                           Terrain_005_lawn: 3200}}}}
 # Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
 # the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
 probe: {station_m: 25800, above_m: 2.0}

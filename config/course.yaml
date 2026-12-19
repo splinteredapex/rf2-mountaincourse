@@ -487,6 +487,17 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   # to -3 m under it, are as before). Colour and texture unchanged. Cost: 288 -> 648 triangles, one object as before.
   # enabled: false = one flat sheet of 12 x 12 cells, as 0.40.11 (re-run horizon.py).
   sea_curve: {enabled: true, cell_m: 5000, from_coast_m: 3000, k: 0.13}
+  # building_foot (T-064 follow-up, 19 Dec 2026, same complaint). A far house (FarBuildings) stood on the elevation model
+  # with its walls from 0.5 m under it. Where the game draws no near ground under it, what lies beneath is the island
+  # mesh (150 m cells sunk sink_m, or the fill lowered under the near ground), 4-25 m lower, so the house hung over the
+  # land and, from Cronk-ny-Mona and Signpost, over the sea behind it (MEASURED, work audit every 250 m from 39,000 to
+  # 60,750: 1,435 floating house-wall bins, 162 with sea behind; 37 where no near ground piece lies at all, the rest on
+  # pieces the game had dropped). On: the walls reach down to the lowest node of the drawn island cells under the house,
+  # below_m under it, by no more than max_m (deeper is the fill under near ground: track.yaml
+  # far_view.ground_reach.pieces draws that ground again). With both: no floating wall left in the audit.
+  # Where near ground is drawn the extra wall is under it. Same faces and triangles. ESTIMATED: below_m, max_m.
+  # enabled: false = as 0.40.11 (re-run horizon.py).
+  building_foot: {enabled: true, below_m: 0.3, max_m: 16}
   moor_above_m: 230            # unmapped ground above this height is drawn as moorland, below as fields (estimate)
   far_woods_m: 2500            # woodland canopy (canopy-height data) from where single trees stop out to here
   woods_cell_m: 18

@@ -2905,3 +2905,40 @@ sunlit hedges (9,200-9,600 R) not lime; the creases on the face at 5-30 m.
   - No fill showing through the near ground in valleys 0.5-3 km away.
   - The far coast still sitting on the sea.
   - The sea's look (dark, hazed) is the game's haze and Chris's call, not geometry.
+
+## 19 Dec 2026, 17:48: T-064 follow-up, no far house on the sea (horizon step and `ground_reach` on the 0.40.9 backup only, no game run)
+
+**Reason** (no road paint, surface or line touched): Chris's 0.39.1 drive, "Buildings look like they're floating on
+water in distant view from Kate's cottage". The full write-up is in `docs/far-view.md`, "T-064 follow-up".
+
+**Measured:** an audit of what the game draws (near ground dropped 3 km from each piece's centre), every 250 m from
+39,000 to 60,750.
+- Before: 1,435 floating house-wall sightings, 162 of them with the sea behind.
+- 1,398 of them are on 18 Terrain pieces the game had dropped: Onchan's Terrain_060 (every sea sighting but 8, from
+  55,750 to 56,750), Douglas's Terrain_001, 002, 004 and 005 (56,750 to 58,500 and at 60,750), and Terrain_061.
+- 37 are on the island mesh alone.
+
+**Changed** (both on; `false` = 0.40.11, and off is byte-identical):
+- `config/track.yaml` `far_view.ground_reach.pieces`:
+  - The 18 named pieces are drawn to 3,200-4,450 m from their centre.
+  - Nothing new is drawn from 2.0 to 2.5 km.
+  - **Needs the GMT export.**
+- `config/course.yaml` `horizon.building_foot`: far house walls reach down to the drawn island cells, by at most 16 m.
+
+**After:** no floating wall in the audit. Renders:
+- 54,500: houses on the sea 10 -> 0 px.
+- 58,250: house feet over the far land 16 -> 0 px.
+
+**Cost:**
+- At most +43.9k triangles / +11 objects (58,300), under 1.5 M / 1,200.
+- +10.3k / +2 at 0-200 m.
+- None at 2.0-2.5 km.
+- No texture.
+
+**Haze by distance on the far ridges: not done.** It needs the game's fog. A baked map holds one distance per point,
+and the far lane already bakes it.
+
+**To check in the game, after the export:**
+- From Cronk-ny-Mona to the Nook, Onchan's and Douglas's houses stand on ground.
+- The near ground's edge at 3-4.4 km against the hazed far land.
+- Frame rate at 2.0-2.5 km as in 0.40.11.

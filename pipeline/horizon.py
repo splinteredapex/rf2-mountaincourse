@@ -517,6 +517,26 @@ def fill_fit(c: dict) -> dict | None:
     return {"pad_m": float(ff.get("pad_m", 30.0)), "keep_within_m": float(ff.get("keep_within_m", 150.0))}
 
 
+def building_foot(c: dict) -> dict | None:
+    """course.yaml horizon.building_foot -> {below_m} or None (off: each far house's walls start 0.5 m under the
+    elevation model at its corners, as 0.40.11)."""
+    bf = c.get("building_foot") or {}
+    if not bf.get("enabled", False):
+        return None
+    return {"below_m": float(bf.get("below_m", 0.3)), "max_m": float(bf.get("max_m", 16.0))}
+
+
+def island_low(xs, ys, GZ, drawn, px, py):
+    """The lowest node of the drawn island cells under the points (px, py): what the game shows beneath a far house when
+    no near ground is drawn there. +inf where no drawn cell lies under any point."""
+    h = xs[1] - xs[0]
+    i = np.clip(np.floor((np.asarray(px) - xs[0]) / h).astype(int), 0, len(xs) - 2)
+    j = np.clip(np.floor((np.asarray(py) - ys[0]) / h).astype(int), 0, len(ys) - 2)
+    z = np.minimum.reduce([GZ[i, j], GZ[i + 1, j], GZ[i + 1, j + 1], GZ[i, j + 1]])
+    z = np.where(drawn[i, j], z, np.inf)
+    return float(z.min())
+
+
 def _quad_top(z00, z10, z11, z01, u, v):
     """Height of a 150 m quad (corners 00, 10, 11, 01 as horizon.py writes them) at (u, v) in [0, 1]: the higher of its
     two possible splits into triangles, since the exporter and the renderer choose the diagonal themselves."""
@@ -1087,6 +1107,16 @@ def main(section="lap", config=None):
     shapely.prepare(inner)
     tiles = {}
     n_b = 0
+    # T-064 (19 Dec 2026, horizon.building_foot): a far house's walls started 0.5 m under the elevation model at its
+    # corners. Where the game draws no near ground under it (a ground piece's centre over 3 km away, or none there), the
+    # surface beneath is the island mesh: 150 m cells sunk sink_m, or the fill lowered under the near ground, up to tens of
+    # metres lower, so the house hung over the land or, from Kate's and the Creg, over the sea behind it (Chris: "Buildings
+    # look like they're floating on water in distant view from Kate's cottage"). Now the walls reach down to the lowest node
+    # of the drawn island cells under the house, below_m under it, but by no more than max_m (deeper is the fill under
+    # drawn near ground, where ground_reach.pieces puts the ground back: a tall plinth there would be worse than the gap).
+    # Same faces and triangles; only wall heights change.
+    bfoot = building_foot(c)
+    n_deep, deep_m = 0, []
     for r, g in sc.load(root / "data/raw/iom_building.parquet", ring, lambda r: not r.get("is_underground")):
         if g.is_empty or g.area < 20 or inner.intersects(g):
             continue
@@ -1107,7 +1137,14 @@ def main(section="lap", config=None):
         big = g.area > 600 or fill < 0.6
         rise = 0.6 if big else min(short * 0.35, 3.5)                # big sheds and odd shapes: nearly flat roofs
         z = float(ground(p[:, 0], p[:, 1]).min())
-        base = np.c_[p, np.full(4, z - 0.5)]
+        zb, wv = z - 0.5, hgt + 0.5
+        if bfoot is not None:      # T-064: walls down to the island as drawn, so no house stands over sea or sky
+            zi = max(island_low(xs, ys, GZ, drawn, p[:, 0], p[:, 1]) - bfoot["below_m"], zb - bfoot["max_m"])
+            if zi < zb:
+                n_deep += 1
+                deep_m.append(zb - zi)
+                zb, wv = zi, z + hgt - zi
+        base = np.c_[p, np.full(4, zb)]
         eave = np.c_[p, np.full(4, z + hgt)]
         r0, r1 = (p[0] + p[3]) / 2, (p[1] + p[2]) / 2                # ridge along the long side
         ridge = np.array([[*r0, z + hgt + rise], [*r1, z + hgt + rise]])
@@ -1132,7 +1169,7 @@ def main(section="lap", config=None):
         for k in range(4):
             a_, b_ = k, (k + 1) % 4
             ln_ = float(np.linalg.norm(p[b_] - p[a_]))
-            face(t["w"], [base[a_], base[b_], eave[b_], eave[a_]], [(0, 0), (ln_, 0), (ln_, hgt + 0.5), (0, hgt + 0.5)], wall_rgb)
+            face(t["w"], [base[a_], base[b_], eave[b_], eave[a_]], [(0, 0), (ln_, 0), (ln_, wv), (0, wv)], wall_rgb)
         face(t["w"], [eave[3], eave[0], ridge[0]], [(0, 0), (short, 0), (short / 2, rise)], wall_rgb)     # gable ends
         face(t["w"], [eave[1], eave[2], ridge[1]], [(0, 0), (short, 0), (short / 2, rise)], wall_rgb)
         sl = float(np.hypot(short / 2, rise))
@@ -1147,6 +1184,11 @@ def main(section="lap", config=None):
             vv = np.array(v) - np.array([e0, n0, z0])
             out.add(f"FarBuildings_{n_t:03d}{tag}", m, vv, np.array(u), np.array(f), np.array(cc))
     stats["far_buildings"] = n_b
+    if bfoot is not None:
+        stats["far_buildings_walls_lowered"] = n_deep
+        if deep_m:
+            stats["far_buildings_walls_lowered_m_median"] = round(float(np.median(deep_m)), 1)
+            stats["far_buildings_walls_lowered_m_max"] = round(float(np.max(deep_m)), 1)
 
     # ------------------------------------------------------------------ landmarks in the far view (T-052, pipeline/farmarks.py)
     # masts on the skyline and the Snaefell Mountain Railway's bed and poles beyond the near tramway. horizon.far_marks:
