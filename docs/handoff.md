@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 14:45 (**0.40.9 building; two element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 14:41 (**0.40.9 building; two element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -42,9 +42,9 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   wall moved; no `walls_on_pad` row at 27,507-27,517, 21,947-21,950 R, 38,229-38,238 L, 60,782-60,789 R, none new; no
   blue board at 59,850; no people, vehicles, tents or flags. Then back up, CHANGES, changelog, findings, delete
   `build_lap_v0.40.4`, version 0.40.10, then lap 0.40.10 with the film anchors alone.
-- **Edges on side-road tarmac** (`docs/walls-on-pad-triage.md`): left after T-106 and T-094 are road T-071 (2), Union
-  Mills 4,227 R, the edge-lane rows in T-094's log. **Governor's (T-071): session `governors-paint`** (road lane, at work):
-  the two markings Chris chose ("Draw both"), the A18's exit lane and splitter, ring paint, the `feet_on_pad` reading.
+- **Edges on side-road tarmac** (`docs/walls-on-pad-triage.md`): left after T-106 and T-094 are Union Mills 4,227 R and
+  the edge-lane rows in T-094's log. **Governor's (T-071): session `governors-paint`** (road lane, at work): the two
+  markings Chris chose ("Draw both"), the A18's exit lane and splitter, ring paint, the `feet_on_pad` reading.
 - **Tree "slats" (T-092, blocked on a drive):** shadows of neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
 - **ESTIMATED until driven:** everything since 0.39.1 (flicker, hedge face and collision, pop-in, the Nook bend, fps at
   2.0-2.5 km, yellow lines, dressing, raised kerbs: clip the Gooseneck's and Governor's on purpose).
