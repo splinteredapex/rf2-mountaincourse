@@ -335,3 +335,82 @@ Green (4). Anchor: 28,580-28,610 L (Ballaugh, applied). Check misled: 3,040-3,16
 
 Union Mills falls because the forecourt is now read open where the build draws a fence across it (the edge lane's).
 `merge --dry-run` against the 0.40.10 junction list: 0 rows in all three files.
+
+## Slice 3 (19 Dec, after lap 0.40.13; branch `film-anchors-3`)
+
+SEEN = read in a full-size frame (private, `work/film_anchors_3/frames/`; 360 lap views `v360` yaw 39 forward, 94
+right-forward, -16 left-forward, -51 left); ESTIMATED = a judged end. Section builds only, no lap, no game run.
+
+**Anchors added (2, 2023 onboard, each read twice):**
+
+| Time | Station | Feature | Reading 1 | Reading 2 | Placed before |
+| --- | --- | --- | --- | --- | --- |
+| 619.17 | 30,462 | Ballacaley Road mouth (R) | gable of the end house abeam 619.10 s, barriers across the lane 619.20 s, far corner 619.24 s | The Rule Lane (L, map 30,468): X barrier 619.22-619.25 s, far-corner boards 619.30 s, centre 619.27 less 0.10 s | 30,467 (+5 m) |
+| 1028.60 | 49,644 | the Bungalow's rails on the centre line | near rail under the rider 1028.60 s, under the camera 1028.65-1028.70 s | Sulby Glen Road's give-way line abeam 1029.95-1030.00 s, which the anchor puts at 49,697-49,699 (map 49,697) | 49,609 (-35 m) |
+
+Ledger pass 5 (`--before data/film_anchors_before_t108e.csv`): 37 data entries (race-dressing audit 6, edge heights 1,
+sign backs 2, the rest left with reasons), config 1 line (`dressing.yaml` poles.film_lines Quarry Bends approach
+30,243-30,724 -> 30,239-30,722, `data/film_rekey_t108e_config.csv`).
+
+**What stays where it was (locked `hand@`, note "T-108 slice 3: kept at its 0.40.13 stations"):**
+- The Bungalow, 49,500-49,760: 16 roadside, 21 race-day and 18 paint rows of the 2023 film. T-103 (`race_day.
+  bungalow_t103`), T-105 (`race_day.slice3`, the air-fence/blocks entry at dressing.yaml 442, the bales at 277 and 903),
+  T-104 (the paint tagged `[Bungalow T-104]`, read on the 360 lap) and T-110 (the forecourt) were fitted to these rows
+  as 0.40.13 placed them; the rows keep those stations, the audit rows matched with them too (`film_rekey.py` HAND,
+  race_dressing_audit lines 389-391). Under the anchor the 2023 rows would stand 20-35 m later: the blue air fence
+  49,631-49,681 R (now 49,596-49,661), the marshal at the crossing gate on the rails (49,644, now 49,609), the double
+  white 49,635-49,672 (the 2025 films' 49,610-49,671 is drawn). **Left for the coordinator:** whether T-103/T-105's
+  race-week items at the Bungalow move 20-35 m with the anchor (see the frames 1027.4-1028.8 s: the blue blocks stand
+  in front of the station building, beyond the rails on the right).
+- Every other 2023 paint row the two anchors moved (43: 1-9 m at 29.5-30.95 km and two surface marks at 48,896 and
+  49,069), so the road paint and track.obj's paint are as the base; the five kerb runs copied from them (kerb_form lines
+  93-97, HAND).
+
+**Rows read again (data/roadside_survey.csv, in place):**
+
+| Row (2023) | Before | After | SEEN |
+| --- | --- | --- | --- |
+| rendered garden wall R, 618.5 s | to 619.15 s (30,466, inside the mouth) | to 619.05 s (30,455) | the wall's last pier 619.0 s; the end house then stands at the pavement to its gable (619.10 s); 360 lap 1,993.5-1,994.5 s |
+| opening R, 619.3 s, "drive, gap with yellow barriers" | drive at 30,475 (its pier pair was the lone pair at 30,477 R of 0.40.13) | junction_road at 619.17 s (30,462): it is Ballacaley Road's mouth | 2023 619.10-619.24 s; 360 lap 1,994.5 s (the lane, bollard, barriers at the gable); no piers there in any film |
+| stone wall R, 619.3 s | from 30,475 | from 619.24 s (30,466), the lane's far corner | 2023 619.25 s |
+| building front L, 585.6 s (flagged gable) | to 586.4 s (28,596, across the track's mouth) | to 585.85 s (28,568) | 2023 585.75-586.05 s; 360 lap 1,906.6-1,907.3 s: gable, then a low rendered wall with a hedge to the track |
+| hedge R, 102.4 s (Cronk Genall) | from 3,866 (mid-mouth) | from 102.55 s (3,873), the far corner | 2023 102.25-102.55 s |
+| field gate R, 581.6 s | kept a field gate (note only) | | the track at 28,314 R: timber gate between white rendered piers set ~5 m back (360 lap 1,895.2-1,895.8 s, car 1,636.8-1,637.6 s) |
+
+**Lap 0.40.13's list, item by item:**
+- 30,460 R (the fault): no wall was lost. 0.40.12's "wall at 30,460" was the rendered row running past the Ballacaley
+  Road mouth to 30,475; the films show the garden wall ending before the mouth, the lane, then a rubble wall with a
+  small iron gate (360 lap 1,996.0 s). The lone render pier pair at 30,473/30,477 R came from the misread "drive",
+  now the mouth: the lap must show it gone. What is still wrong there is not a row: the map's houses stand 0.6-1.2 m
+  from the edge at 30,440-30,450 R where the films show a low wall at the pavement and the houses about 1.5-2 m behind
+  it (objects/edge lane).
+- 28,330-28,334 R gate and piers, 28,317 R pier: the 360 lap and the car film show the track at map 28,314 R with a timber
+  gate between white piers set back, then a short low stone wall with a white pier, hedge, and a galvanised field gate
+  about 25 m on (360 lap 1,896.4 s, car 1,638.3 s). The section draws the 2023 timber gate at 28,319 R (section
+  station); the galvanised gate is dropped by the 25 m gate de-duplication (`scenery._gateposts`, `gate_dedupe_m`), which
+  keeps one of two different gates: brief for the edge lane.
+- 28,124/28,130 L piers (were 28,137/28,141): a wide gravel yard 28,114-28,141 L with a single brick pier at its near
+  side and a low stone wall at its far side (360 lap 1,885.9-1,886.6 s; car rows agree): moved rightly; the pair is the
+  rule's.
+- 28,409 L gate (was 28,423): a metal field gate at about 28,410-28,415 (360 lap 1,899.6 s): right.
+- 28,578 L pier: the low rendered wall ends square at the track's mouth, no pier (360 lap 1,907.3 s): rightly gone.
+- 29,520 L pier: the cream rendered walls with piers end before the lay-by (car rows after P105); at 29,505-29,520 the
+  lay-by with bales and a sign, no pier (360 lap 1,947.3-1,947.9 s): rightly gone.
+- 3,860 R: hedge start read again (above). 4,290 R: the hedge on its low wall ends at a pier at Maitland Terrace Lane's
+  near corner, 113.65-113.7 s, as the row says; the station is the mouth (check noise). 4,250 L: the forecourt is
+  open in all three films; the fence the check sees there (fence@2.1, in 0.40.12 too) is drawn by no film row: brief
+  for the edge lane. 28,570 L: gable end read again (above). 29,450 L: the cream house stands at the pavement (360 lap
+  1,945.3 s, a low rendered wall with a gate in front); the build draws it 3.9 m back (objects lane).
+
+**Section proofs** (a = 895139d, b = this branch; film check of each against its own survey files):
+
+| Section | track.obj | lone piers | gates | Film check edges | buildings |
+| --- | --- | --- | --- | --- | --- |
+| Union Mills 3.65-4.45 | vertex colours only (68 lines) | 0 -> 0 | 0 -> 0 | 90.1 -> 90.1 % | 100 -> 100 % |
+| Ballaugh-Quarry Bends 27.85-29.70 | vertex colours only (156) | 0 -> 0 | 3 -> 3 (28,319 R timber, 28,409 L, 29,438 L) | 94.1 -> 94.4 % | 83.3 -> 83.3 % |
+| Sulby 30.20-30.75 | colours, and the left verge's field, pavement and mouth meshes at 30.2-30.75 km (rows 1-5 m earlier); RaceSurface identical | 0 -> 0 | 0 -> 0 | 85.7 -> 85.7 % | 87.5 -> 100 % |
+| Bungalow 49.30-50.05 | vertex colours only (84) | 0 -> 0 | 0 -> 0 | 86.2 -> 86.2 % | 33.3 -> 33.3 % |
+
+The section builds show no lone pier at 30,47x R in either build: the lap must confirm the pair is gone.
+`merge --dry-run` against the 0.40.13 junction list: 0 rows in all three files. The alignment check still flags
+"junction 49625 R -72 m": that row is the station forecourt's access, locked with the Bungalow, not Sulby Glen Road.

@@ -1532,8 +1532,8 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 25330,25375,edge,L,solid,white,med,line inside painted kerb,video_2023,524.6,525.3,25200,25240,,
 25330,25407,edge,R,solid,white,med,,video_2023,524.6,525.8,25200,25270,,
 25330,25712,race,L,painted_kerb,white,high,black/white kerb,video_2023,524.6,531.1,25200,25590,,
-25330,30280,yellow,L,none,,med,"no yellow lines seen, incl. Ballaugh village",video_2023,524.6,616.1,25200,30240,,
-25330,30280,yellow,R,none,,med,"no yellow lines seen, incl. Ballaugh village",video_2023,524.6,616.1,25200,30240,,
+25330,30284,yellow,L,none,,med,"no yellow lines seen, incl. Ballaugh village | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 25330-30280",video_2023,524.6,616.1,25200,30240,,hand@25330
+25330,30284,yellow,R,none,,med,"no yellow lines seen, incl. Ballaugh village | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 25330-30280",video_2023,524.6,616.1,25200,30240,,hand@25330
 25338,25392,edge,L,broken,white,high,car2022 stretch 2; edge dashes past a gateway on the left,video_car2022,1470.4,1472.8,25345,25395,,
 25375,25712,edge,L,none,,med,"kerb painted black/white, no line",video_2023,525.3,531.1,25240,25590,,
 25392,25575,edge,L,solid,white,med,car2022 stretch 2; ,video_car2022,1472.8,1483.0,25395,25560,,
@@ -1653,7 +1653,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 27583,27685,centre,C,lane_dashes,white,high,car2022 stretch 2; Ballaugh Main Road,video_car2022,1594.0,1601.0,27595,27720,,
 27596,27766,centre,C,lane_dashes,white,high,,video_2023,567.6,571.7,27605,27770,,
 27607,27653,edge,L,solid,white,med,line 1.5 m off the wall,video_2023,567.9,569.0,27615,27660,,
-27607,29744,edge,R,none,,med,,video_2023,567.9,605.9,27615,29700,,
+27607,29745,edge,R,none,,med,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 27607-29744",video_2023,567.9,605.9,27615,29700,,hand@27607
 27653,28511,edge,L,none,,med,painted kerb,video_2023,569.0,584.9,27660,28490,,
 27653,28014,race,L,painted_kerb,white,med,,video_2023,569.0,576.5,27660,28010,,
 27685,27883,centre,C,lane_dashes,white,high,car2022 stretch 2; ,video_car2022,1601.0,1614.5,27720,27960,,
@@ -1726,75 +1726,75 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 29450,29584,edge,L,solid,white,high,car2022 stretch 2; continuous left edge line through Quarry Bends to the Wildlife Park (1694.6-1699.9 s),video_car2022,1694.4,1700.9,29495,29640,,
 29453,29492,edge,L,none,,low,,video_2023,600.5,601.2,29400,29440,,
 29473,29566,race,R,painted_kerb,white,high,Quarry Bends,video_2023,600.9,602.6,29420,29520,,
-29492,29940,centre,C,lane_dashes,white,med,Quarry Bends,video_2023,601.2,609.7,29440,29900,,
+29492,29942,centre,C,lane_dashes,white,med,"Quarry Bends | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29492-29940",video_2023,601.2,609.7,29440,29900,,hand@29492
 29492,29520,edge,L,solid,white,low,,video_2023,601.2,601.7,29440,29470,,
-29511,29744,race,L,painted_kerb,white,med,,video_2023,601.5,605.9,29460,29700,,
+29511,29745,race,L,painted_kerb,white,med,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29511-29744",video_2023,601.5,605.9,29460,29700,,hand@29511
 29515,29515,give_way,L,none,,low,mouth with marshals,video_2023,601.4,601.4,29450,29450,service,
-29520,29802,edge,L,none,,med,painted kerb,video_2023,601.7,607.0,29470,29760,,
+29520,29803,edge,L,none,,med,"painted kerb | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29520-29802",video_2023,601.7,607.0,29470,29760,,hand@29520
 29584,29836,centre,C,lane_dashes,white,high,car2022 stretch 2; ,video_car2022,1700.9,1713.8,29640,29880,,
 29584,29637,edge,L,solid,white,med,car2022 stretch 2; left edge line continues past the Wildlife Park entrance,video_car2022,1700.9,1703.6,29640,29690,,
 29584,29836,edge,R,none,white,med,car2022 stretch 2; ,video_car2022,1700.9,1713.8,29640,29880,,
 29594,29594,give_way,R,none,,med,yard with parked car,video_2023,603.1,603.1,29550,29550,,
 29637,29825,edge,L,none,white,med,"car2022 stretch 2; kerb, grass verge",video_car2022,1703.6,1713.2,29690,29870,,
-29744,29802,edge,R,solid,white,med,lay-by outside the line,video_2023,605.9,607.0,29700,29760,,
-29802,29871,edge,L,solid,white,high,"line with painted kerb outside, Quarry Bends",video_2023,607.0,608.3,29760,29830,,
-29802,30280,edge,R,none,,med,painted kerb,video_2023,607.0,616.1,29760,30240,,
-29802,30280,race,L,painted_kerb,white,high,,video_2023,607.0,616.1,29760,30240,,
-29821,30280,race,R,painted_kerb,white,high,,video_2023,607.3,616.1,29780,30240,,
+29745,29803,edge,R,solid,white,med,"lay-by outside the line | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29744-29802",video_2023,605.9,607.0,29700,29760,,hand@29744
+29803,29872,edge,L,solid,white,high,"line with painted kerb outside, Quarry Bends | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29802-29871",video_2023,607.0,608.3,29760,29830,,hand@29802
+29803,30284,edge,R,none,,med,"painted kerb | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29802-30280",video_2023,607.0,616.1,29760,30240,,hand@29802
+29803,30284,race,L,painted_kerb,white,high,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29802-30280",video_2023,607.0,616.1,29760,30240,,hand@29802
+29823,30284,race,R,painted_kerb,white,high,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29821-30280",video_2023,607.3,616.1,29780,30240,,hand@29821
 29825,29962,edge,L,solid,white,med,car2022 stretch 2; solid edge line along the left kerb on the left-hander (1713.8-1719.2 s),video_car2022,1713.2,1720.2,29870,30000,,
 29836,29962,centre,C,lane_dashes,white,high,car2022 stretch 2; ,video_car2022,1713.8,1720.2,29880,30000,,
 29836,29962,edge,R,none,white,med,car2022 stretch 2; ,video_car2022,1713.8,1720.2,29880,30000,,
-29871,30040,edge,L,none,,med,painted kerb,video_2023,608.3,611.7,29830,30000,,
+29872,30043,edge,L,none,,med,"painted kerb | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29871-30040",video_2023,608.3,611.7,29830,30000,,hand@29871
 29922,29968,centre,C,lane_dashes,white,high,"[car2022 paint] P1 centre lane dashes: short dashes, long gaps (lane_dashes) where 2023 logged warning_dashes",video_car2022,1716.0,1718.5,29880,30000,,
-29940,29984,centre,C,warning_dashes,white,low,,video_2023,609.7,610.6,29900,29945,,
+29942,29987,centre,C,warning_dashes,white,low,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29940-29984",video_2023,609.7,610.6,29900,29945,,hand@29940
 29962,30276,centre,C,lane_dashes,white,high,clear short dashes long gaps,video_car2022,1720.2,1736.3,30000,30300,,
 29962,30161,edge,L,none,white,med,"plain kerb; no line seen; kerb not painted (2023 race film: black-white painted kerb, pre-TT 2022)",video_car2022,1720.2,1730.4,30000,30190,,
 29962,30276,edge,R,none,white,med,"grass verge, no line",video_car2022,1720.2,1736.3,30000,30300,,
 29962,30878,yellow,L,none,yellow,med,no yellow lines seen,video_car2022,1720.2,1767.3,30000,30880,,
 29962,31658,yellow,R,none,yellow,med,no yellow lines seen,video_car2022,1720.2,1809.2,30000,31630,,
-29984,30150,centre,C,lane_dashes,white,med,start of Sulby Straight,video_2023,610.6,613.7,29945,30110,,
-30040,30100,edge,L,solid,white,med,,video_2023,611.7,612.8,30000,30060,,
-30100,30280,edge,L,none,,med,painted kerb,video_2023,612.8,616.1,30060,30240,,
-30150,30200,centre,C,warning_dashes,white,low,,video_2023,613.7,614.7,30110,30160,,
+29987,30153,centre,C,lane_dashes,white,med,"start of Sulby Straight | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 29984-30150",video_2023,610.6,613.7,29945,30110,,hand@29984
+30043,30103,edge,L,solid,white,med,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30040-30100",video_2023,611.7,612.8,30000,30060,,hand@30040
+30103,30284,edge,L,none,,med,"painted kerb | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30100-30280",video_2023,612.8,616.1,30060,30240,,hand@30100
+30153,30204,centre,C,warning_dashes,white,low,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30150-30200",video_2023,613.7,614.7,30110,30160,,hand@30150
 30161,30276,edge,L,broken,white,med,short white edge dashes along the kerb past the white house,video_car2022,1730.4,1736.3,30190,30300,,
-30175,30175,give_way,R,none,,low,yard,video_2023,614.2,614.2,30135,30135,,
-30200,30280,centre,C,lane_dashes,white,med,,video_2023,614.7,616.1,30160,30240,,
+30178,30178,give_way,R,none,,low,"yard | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30175-30175",video_2023,614.2,614.2,30135,30135,,hand@30175
+30204,30284,centre,C,lane_dashes,white,med,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30200-30280",video_2023,614.7,616.1,30160,30240,,hand@30200
 30276,30692,centre,C,lane_dashes,white,high,,video_car2022,1736.3,1757.7,30300,30700,,
 30276,30589,edge,L,none,white,low,kerb only seen,video_car2022,1736.3,1752.4,30300,30600,,
 30276,30630,edge,R,none,white,med,"grass verge, no line",video_car2022,1736.3,1754.5,30300,30640,,
-30280,30441,centre,C,lane_dashes,white,med,rural; some dashes look longer near 30240,video_2023,616.1,618.8,30240,30400,,
-30280,30411,edge,L,solid,white,med,faint; regular dark marks along it (see studs),video_2023,616.1,618.3,30240,30370,,
-30280,30466,edge,R,solid,white,med,faint,video_2023,616.1,619.2,30240,30425,,
-30280,30863,yellow,L,none,yellow,high,,video_2023,616.1,625.3,30240,30815,,
-30280,31674,yellow,R,none,yellow,high,,video_2023,616.1,636.7,30240,31585,,
-30290,30411,studs,L,cats_eyes,,low,regular dark marks along the left edge line; possibly stud housings,video_2023,616.3,618.3,30250,30370,,
-30411,30471,edge,L,solid,white,med,,video_2023,618.3,619.3,30370,30430,,
-30441,30502,centre,C,warning_dashes,white,med,approach to side roads both sides (~30440-30460),video_2023,618.8,619.8,30400,30460,,
+30284,30446,centre,C,lane_dashes,white,med,"rural; some dashes look longer near 30240 | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30280-30441",video_2023,616.1,618.8,30240,30400,,hand@30280
+30284,30416,edge,L,solid,white,med,"faint; regular dark marks along it (see studs) | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30280-30411",video_2023,616.1,618.3,30240,30370,,hand@30280
+30284,30471,edge,R,solid,white,med,"faint | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30280-30466",video_2023,616.1,619.2,30240,30425,,hand@30280
+30284,30864,yellow,L,none,yellow,high,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30280-30863",video_2023,616.1,625.3,30240,30815,,hand@30280
+30284,31674,yellow,R,none,yellow,high,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30280-31674",video_2023,616.1,636.7,30240,31585,,hand@30280
+30295,30416,studs,L,cats_eyes,,low,"regular dark marks along the left edge line; possibly stud housings | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30290-30411",video_2023,616.3,618.3,30250,30370,,hand@30290
+30416,30476,edge,L,solid,white,med,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30411-30471",video_2023,618.3,619.3,30370,30430,,hand@30411
+30446,30506,centre,C,warning_dashes,white,med,"approach to side roads both sides (~30440-30460) | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30441-30502",video_2023,618.8,619.8,30400,30460,,hand@30441
 30462,30462,give_way,R,none,white,low,"side road right ~30440-30460; no line seen from the course, barriers",video_2023,619.5,619.5,30445,30445,unclassified Ballacaley Road,
-30466,30512,edge,R,broken,white,high,across side-road mouth with barriers,video_2023,619.2,619.9,30425,30470,,
 30468,30468,give_way,L,none,white,low,side road left; dark drain grating at mouth; no line seen,video_2023,619.6,619.6,30450,30450,unclassified The Rule Lane,
-30471,30502,edge,L,none,white,med,side-road mouth on the left,video_2023,619.3,619.8,30430,30460,,
-30502,30635,centre,C,lane_dashes,white,med,under tree shade,video_2023,619.8,621.8,30460,30590,,
-30502,30665,edge,L,solid,white,med,faint under shade,video_2023,619.8,622.3,30460,30620,,
-30512,30645,edge,R,solid,white,low,faint under shade,video_2023,619.9,622.0,30470,30600,,
+30471,30516,edge,R,broken,white,high,"across side-road mouth with barriers | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30466-30512",video_2023,619.2,619.9,30425,30470,,hand@30466
+30476,30506,edge,L,none,white,med,"side-road mouth on the left | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30471-30502",video_2023,619.3,619.8,30430,30460,,hand@30471
+30506,30638,centre,C,lane_dashes,white,med,"under tree shade | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30502-30635",video_2023,619.8,621.8,30460,30590,,hand@30502
+30506,30668,edge,L,solid,white,med,"faint under shade | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30502-30665",video_2023,619.8,622.3,30460,30620,,hand@30502
+30516,30648,edge,R,solid,white,low,"faint under shade | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30512-30645",video_2023,619.9,622.0,30470,30600,,hand@30512
 30589,30641,edge,L,broken,white,med,short dashes by the kerb,video_car2022,1752.4,1755.0,30600,30650,,
 30630,30692,edge,R,none,white,low,,video_car2022,1754.5,1757.7,30640,30700,,
-30635,30727,centre,C,warning_dashes,white,med,long dashes on the bend by the stone wall,video_2023,621.8,623.2,30590,30680,,
+30638,30729,centre,C,warning_dashes,white,med,"long dashes on the bend by the stone wall | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30635-30727",video_2023,621.8,623.2,30590,30680,,hand@30635
 30641,30692,edge,L,solid,white,high,solid line swinging out into a layby/mouth on the left by the dark fence (19th Milestone caption),video_car2022,1755.0,1757.7,30650,30700,,
-30645,30747,edge,R,solid,white,med,,video_2023,622.0,623.5,30600,30700,,
-30665,30863,edge,L,none,white,low,not seen; verge and wall,video_2023,622.3,625.3,30620,30815,,
+30648,30749,edge,R,solid,white,med,"T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30645-30747",video_2023,622.0,623.5,30600,30700,,hand@30645
+30668,30864,edge,L,none,white,low,"not seen; verge and wall | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30665-30863",video_2023,622.3,625.3,30620,30815,,hand@30665
 30692,30930,centre,C,lane_dashes,white,high,town-size dashes into Sulby,video_car2022,1757.7,1770.0,30700,30930,,
 30692,30878,edge,L,none,white,med,kerb and footway,video_car2022,1757.7,1767.3,30700,30880,,
 30692,30899,edge,R,none,white,med,grass verge,video_car2022,1757.7,1768.4,30700,30900,,
-30727,30929,centre,C,lane_dashes,white,high,into Sulby village,video_2023,623.2,626.3,30680,30880,,
-30747,30899,edge,R,none,white,low,not seen,video_2023,623.5,625.9,30700,30850,,
-30863,30934,edge,L,none,white,high,double yellow only along the pub frontage,video_2023,625.3,626.4,30815,30885,,
-30863,30934,yellow,L,double,yellow,high,along the pub frontage,video_2023,625.3,626.4,30815,30885,,
+30729,30930,centre,C,lane_dashes,white,high,"into Sulby village | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30727-30929",video_2023,623.2,626.3,30680,30880,,hand@30727
+30749,30900,edge,R,none,white,low,"not seen | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30747-30899",video_2023,623.5,625.9,30700,30850,,hand@30747
+30864,30934,edge,L,none,white,high,"double yellow only along the pub frontage | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30863-30934",video_2023,625.3,626.4,30815,30885,,hand@30863
+30864,30934,yellow,L,double,yellow,high,"along the pub frontage | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30863-30934",video_2023,625.3,626.4,30815,30885,,hand@30863
 30878,30940,edge,L,unclear,white,low,not read,video_car2022,1767.3,1770.6,30880,30940,,
 30878,30935,yellow,L,double,yellow,high,"along the pub frontage, turning into the left arm of the crossroads",video_car2022,1767.3,1770.3,30880,30935,,
 30899,30935,edge,R,solid,white,high,edge line swings into the right arm,video_car2022,1768.4,1770.3,30900,30935,,
-30899,30934,edge,R,solid,white,high,approach to crossroads,video_2023,625.9,626.4,30850,30885,,
-30929,30954,centre,C,lane_dashes,white,high,dashes carried through the crossroads,video_2023,626.3,626.7,30880,30905,,
+30900,30934,edge,R,solid,white,high,"approach to crossroads | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30899-30934",video_2023,625.9,626.4,30850,30885,,hand@30899
+30930,30954,centre,C,lane_dashes,white,high,"dashes carried through the crossroads | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 30929-30954",video_2023,626.3,626.7,30880,30905,,hand@30929
 30930,30951,centre,C,lane_dashes,white,high,carried through the crossroads,video_car2022,1770.0,1771.1,30930,30950,,
 30934,30954,edge,L,broken,white,med,across the crossroads mouth,video_2023,626.4,626.7,30885,30905,,
 30934,30954,edge,R,broken,white,med,across the crossroads mouth,video_2023,626.4,626.7,30885,30905,,
@@ -2448,38 +2448,38 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 48214,48214,give_way,R,none,,low,track behind the stone wall joins on the right; no line seen,video_2023,999.4,999.4,48185,48185,,
 48773,49600,centre,C,warning_dashes,white,med,"long dashes through the run of right-handers and on to the tram crossing approach | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 48773-49635",video_2023,1009.2,1028.3,48740,49590,,hand@48773
 48775,49000,centre,C,warning_dashes,white,med,car2022 stretch 4; into the left-hander; confirms 2023 48773,video_car2022,2700.0,2710.9,48775,49000,,
-48896,48896,other,C,faint_mark,white,low,"faint curved white mark in the left lane, purpose unknown",video_2023,1012.0,1012.0,48860,48860,,
+48894,48894,other,C,faint_mark,white,low,"faint curved white mark in the left lane, purpose unknown | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 48896-48896",video_2023,1012.0,1012.0,48860,48860,,hand@48896
 49000,49630,centre,C,lane_dashes,white,low,car2022 stretch 4; 2023 warning_dashes 48773-49600; dash/gap not resolved in fog,video_car2022,2710.9,2742.5,49000,49630,,
-49069,49069,other,L,small_cross,white,low,small painted crosses on the surface (also ~49320); survey or marshal marks,video_2023,1015.9,1015.9,49020,49020,,
-49520,49640,edge,L,solid,white,high,car2022 stretch 4; b/w painted kerb beside (race row),video_car2022,2737.0,2743.0,49520,49640,,
-49520,49640,race,L,painted_kerb,black/white,high,car2022 stretch 4; Bungalow; 2023 49515-49606,video_car2022,2737.0,2743.0,49520,49640,,
+49060,49060,other,L,small_cross,white,low,"small painted crosses on the surface (also ~49320); survey or marshal marks | T-108 slice 3: kept at its 0.40.13 stations, the road paint unchanged (track.obj as the base); the slice-3 anchors put it at 49069-49069",video_2023,1015.9,1015.9,49020,49020,,hand@49069
 49515,49619,edge,L,solid,white,med,"inside striped kerb on the left-hander into the tram crossing | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49544-49650",video_2023,1025.6,1028.8,49505,49605,,hand@49544
 49515,49606,race,L,painted_kerb,black,high,"black-and-white striped kerb on the left-hander before the tram crossing | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49544-49641",video_2023,1025.6,1028.5,49505,49595,,hand@49544
+49520,49640,edge,L,solid,white,high,car2022 stretch 4; b/w painted kerb beside (race row),video_car2022,2737.0,2743.0,49520,49640,,
+49520,49640,race,L,painted_kerb,black/white,high,car2022 stretch 4; Bungalow; 2023 49515-49606,video_car2022,2737.0,2743.0,49520,49640,,
+49550,49600,edge,R,broken,white,med,"[before Bungalow T-104] dashes along the wide apron/entry on the right before the tram crossing | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49581-49635",video_2023,1026.6,1028.3,49540,49590,,hand@49581
 49550,49664,edge,R,solid,white,high,"[Bungalow T-104] right edge solid past the station forecourt and over the crossing (the forecourt, its yellow box and lettering lie beyond it)",video_lap360_2025,3141.77,3147.81,49550,49664,,
 49580,49640,edge,R,solid,white,low,car2022 stretch 4; wide apron at the Bungalow,video_car2022,2740.0,2743.0,49580,49640,,
-49550,49600,edge,R,broken,white,med,"[before Bungalow T-104] dashes along the wide apron/entry on the right before the tram crossing | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49581-49635",video_2023,1026.6,1028.3,49540,49590,,hand@49581
-49600,49610,centre,C,warning_dashes,white,high,[Bungalow T-104] warning dashes run on to the start of the double white,video_lap360_2025,3144.18,3144.66,49600,49610,,
-49610,49671,centre,C,double_solid,white,high,"[Bungalow T-104] double white over the tram crossing, from before the stop line to the opposing stop line",video_lap360_2025,3144.66,3148.34,49610,49671,,
-49619,49650,edge,L,broken,white,high,"[Bungalow T-104] left edge broken where the tramway leaves the road, from the end of the black-and-white kerb",video_lap360_2025,3145.1,3146.75,49619,49650,,
-49622,49622,crossing,C,signal_stop_line,white,high,"[Bungalow T-104] stop line across the course's lane before the tram crossing signals, about 20 m before the rails",video_lap360_2025,3145.24,3145.24,49622,49622,,
-49630,49690,centre,C,double_solid,white,high,car2022 stretch 4; Bungalow crossing; 2023 49600-49649 (~30 m alignment gap),video_car2022,2742.5,2745.5,49630,49690,,
 49600,49649,centre,C,double_solid,white,high,"[before Bungalow T-104] double solid centre lines over the tram level crossing | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49635-49672",video_2023,1028.3,1029.5,49590,49625,,hand@49635
+49600,49610,centre,C,warning_dashes,white,high,[Bungalow T-104] warning dashes run on to the start of the double white,video_lap360_2025,3144.18,3144.66,49600,49610,,
 49600,49657,edge,R,solid,white,low,"[before Bungalow T-104] beside the yellow box on the right-side entry | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49635-49678",video_2023,1028.3,1029.6,49590,49630,,hand@49635
-49638,49638,crossing,C,signal_stop_line,white,high,car2022 stretch 4; single solid line across the course lane only at the tram crossing signals (STOP when lights show); 2023 49606 (~30 m alignment gap),video_car2022,2742.9,2742.9,49638,49638,,
-49640,49660,edge,L,none,,med,car2022 stretch 4; side road mouth at the Bungalow,video_car2022,2743.0,2744.0,49640,49660,,
-49640,49700,edge,R,broken,white,med,car2022 stretch 4; Bungalow apron / side road,video_car2022,2743.0,2746.0,49640,49700,,
 49606,49606,crossing,C,signal_stop_line,white,med,"[before Bungalow T-104] stop line before the tram level crossing; signal posts on the left; line angled with the rails | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49641-49641",video_2023,1028.5,1028.5,49595,49595,,hand@49641
+49610,49671,centre,C,double_solid,white,high,"[Bungalow T-104] double white over the tram crossing, from before the stop line to the opposing stop line",video_lap360_2025,3144.66,3148.34,49610,49671,,
 49612,49628,box,C,yellow_box,yellow,med,"yellow criss-cross box on the right-side entry beside the tram rails, not across the course lane | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49646-49657",video_2023,1028.7,1029.1,49600,49612,,hand@49646
 49612,49612,other,R,text_arrow,white,low,"white text and arrow on the right-side entry road beyond the yellow box; unreadable | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49646-49646",video_2023,1028.7,1028.7,49600,49600,,hand@49646
 49619,49672,edge,L,none,white,med,"[before Bungalow T-104] mouth of the wide side road on the left after the tram rails | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49650-49689",video_2023,1028.8,1029.9,49605,49640,,hand@49650
-49650,49672,edge,L,solid,white,high,[Bungalow T-104] left edge solid again after the tram crossing (a tarmac strip beyond it),video_lap360_2025,3146.75,3148.41,49650,49672,,
-49660,51490,edge,L,solid,white,med,car2022 stretch 4; fog: far roadside beyond ~40 m not visible,video_car2022,2744.0,2824.3,49660,51490,,
+49619,49650,edge,L,broken,white,high,"[Bungalow T-104] left edge broken where the tramway leaves the road, from the end of the black-and-white kerb",video_lap360_2025,3145.1,3146.75,49619,49650,,
+49622,49622,crossing,C,signal_stop_line,white,high,"[Bungalow T-104] stop line across the course's lane before the tram crossing signals, about 20 m before the rails",video_lap360_2025,3145.24,3145.24,49622,49622,,
+49630,49690,centre,C,double_solid,white,high,car2022 stretch 4; Bungalow crossing; 2023 49600-49649 (~30 m alignment gap),video_car2022,2742.5,2745.5,49630,49690,,
 49633,49633,give_way,L,none,,low,"wide side road on the left; its own centre dashes seen, no give-way line clear from the course | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49661-49661",video_2023,1029.2,1029.2,49615,49615,,hand@49661
-49664,49712,edge,R,broken,white,high,[Bungalow T-104] right edge broken along the hatched merge with Sulby Glen Road (hatching and the side road's give-way beyond the edge),video_lap360_2025,3147.81,3151.49,49664,49712,,
+49638,49638,crossing,C,signal_stop_line,white,high,car2022 stretch 4; single solid line across the course lane only at the tram crossing signals (STOP when lights show); 2023 49606 (~30 m alignment gap),video_car2022,2742.9,2742.9,49638,49638,,
+49640,49660,edge,L,none,,med,car2022 stretch 4; side road mouth at the Bungalow,video_car2022,2743.0,2744.0,49640,49660,,
+49640,49700,edge,R,broken,white,med,car2022 stretch 4; Bungalow apron / side road,video_car2022,2743.0,2746.0,49640,49700,,
 49641,49688,hatch,R,chevron,white,low,"diagonal parallel lines along the right before the side road mouth | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49666-49701",video_2023,1029.3,1030.2,49620,49650,,hand@49666
-49667,49667,crossing,C,signal_stop_line,white,high,"[Bungalow T-104] stop line across the opposing lane, for traffic coming down to the tram crossing, at the end of the double white",video_lap360_2025,3148.04,3148.04,49667,49667,,
 49649,49757,centre,C,lane_dashes,white,med,"short dashes through the junction and under the footbridge | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49672-49757",video_2023,1029.5,1031.5,49625,49700,,hand@49672
+49650,49672,edge,L,solid,white,high,[Bungalow T-104] left edge solid again after the tram crossing (a tarmac strip beyond it),video_lap360_2025,3146.75,3148.41,49650,49672,,
 49657,49703,edge,R,none,white,med,"[before Bungalow T-104] side road mouth on the right after the crossing | T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49678-49713",video_2023,1029.6,1030.5,49630,49660,,hand@49678
+49660,51490,edge,L,solid,white,med,car2022 stretch 4; fog: far roadside beyond ~40 m not visible,video_car2022,2744.0,2824.3,49660,51490,,
+49664,49712,edge,R,broken,white,high,[Bungalow T-104] right edge broken along the hatched merge with Sulby Glen Road (hatching and the side road's give-way beyond the edge),video_lap360_2025,3147.81,3151.49,49664,49712,,
+49667,49667,crossing,C,signal_stop_line,white,high,"[Bungalow T-104] stop line across the opposing lane, for traffic coming down to the tram crossing, at the end of the double white",video_lap360_2025,3148.04,3148.04,49667,49667,,
 49672,50387,edge,L,solid,white,high,"T-108 slice 3: kept at its 0.40.13 stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it; the 1028.6 s anchor puts it at 49689-50387",video_2023,1029.9,1043.7,49640,50400,,hand@49689
 49690,52181,centre,C,lane_dashes,white,med,car2022 stretch 4; fog: far roadside beyond ~40 m not visible; 2023 warning runs 50469-50757 and 51506-51649 not resolved,video_car2022,2745.5,2855.9,49690,52090,,
 49697,49697,give_way,R,give_way_line,white,med,double broken line across the side road mouth on the right; triangle not seen,video_2023,1030.2,1030.2,49650,49650,primary Sulby Glen Road,

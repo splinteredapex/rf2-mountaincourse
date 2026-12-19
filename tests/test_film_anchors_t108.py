@@ -79,15 +79,17 @@ def test_locked_rows_survive():
     centre row, 76.0 s, kept at 2,623 where the car film and the mapped ring agree), race day 17 (12 + five film pads
     round sign posts kept on their drawn posts: tests/test_sign_reverse.py, and Garey Road 705.7 s by the 34,938
     roundels the section build dropped it from)."""
-    # T-108 slice 3: the 2023 race-day and paint rows at the Bungalow (49,500-49,760) are locked at their 0.40.13
+    # T-108 slice 3: the 2023 roadside, race-day and paint rows at the Bungalow (49,500-49,760) are locked at their 0.40.13
     # stations, the Bungalow as T-103, T-104, T-105 and T-110 fitted it, when the tram-crossing anchor (1028.6 s) came in
+    # and every other 2023 paint row the slice-3 anchors moved (43, 1-9 m at 29.5-30.95 km and on the Bungalow's
+    # approach): the road paint and track.obj stay as the base
     bung = "T-108 slice 3: kept at its 0.40.13 stations"
     n = {p.name: sum(1 for r in fs.read_csv(p) if fs.locked(r) and bung not in r["notes"])
          for p in (fs.SURVEY, fs.PAINT, fs.RACEDAY)}
     assert n == {"roadside_survey.csv": 37, "road_paint_survey.csv": 48, "raceday_survey.csv": 17}
     b = {p.name: sum(1 for r in fs.read_csv(p) if fs.locked(r) == "hand" and bung in r["notes"]
                      and r["film"] == "video_2023") for p in (fs.SURVEY, fs.PAINT, fs.RACEDAY)}
-    assert b == {"roadside_survey.csv": 0, "road_paint_survey.csv": 18, "raceday_survey.csv": 21}
+    assert b == {"roadside_survey.csv": 16, "road_paint_survey.csv": 61, "raceday_survey.csv": 21}
     paint = fs.read_csv(fs.PAINT)
     for t, side, value, st in (("97.7", "R", "give_way_line", "3619"), ("112.0", "R", "give_way_line", "4182"),
                                ("795.1", "L", "stop_line", "38833"), ("76.0", "C", "give_way_line", "2623")):

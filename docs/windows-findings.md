@@ -3235,3 +3235,18 @@ blocks moved or went (Sulby 152, Bungalow 35). Switches off: both files byte-ide
 - What the next lap build must show: the spire above the trees from 30,860 on and the church at 1,769.2 s as the car
   film; no rubble stubs at the near right corner; at the Bungalow an open crossing, the stacked signal at the stop line,
   the blue blocks set back across the station front.
+
+## 19 Dec, 20:57: film anchors slice 3 (T-108), section builds only, no game run
+
+Branch `film-anchors-3`. Full record: `docs/film-anchors-applied.md` "Slice 3". No lap build, no export, no game run.
+- Two twice-read 2023 anchors: Ballacaley Road's mouth 619.17 s = 30,462 (was +5 m) and the Bungalow's rails
+  1028.60 s = 49,644 (was -35 m). Rows re-placed; keyed entries as ledger pass 5 (`film_rekey.py undo` restores).
+- **Road paint: unchanged.** Every 2023 paint row the anchors would move (61) is kept at its 0.40.13 station
+  (`hand@`), so the Bungalow's T-104 paint and all other paint stand as the base. The road surface and line are
+  unchanged (RaceSurface identical in four section builds).
+- The Bungalow's 2023 roadside and race-day rows (49,500-49,760) are kept where T-103/T-104/T-105/T-110 fitted them.
+- Lap 0.40.13's "lost wall at 30,460 R" was no loss: the films end the garden wall before Ballacaley Road; the lone
+  pier pair at 30,477 R came from the lane's mouth misread as a drive (fixed).
+- What the next lap build must show: no lone pier pair at 30,473-30,477 R; gates 28,319 R and 28,409 L as on the
+  sections; film check within 0.1 point of 0.40.13 (97.24 %); the Bungalow's objects, paint and film-check verdicts
+  as 0.40.13; `merge --dry-run` 0 rows.

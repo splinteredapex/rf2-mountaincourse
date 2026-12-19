@@ -131,6 +131,9 @@ HAND.update({("data/building_fronts.csv", n): _GLEN for n in (37, 38, 39)})
 _BUNG = ("the Bungalow 49,500-49,760 kept as T-103, T-104, T-105 and T-110 fitted it (T-108 slice 3): the 2023 race-day and "
          "paint rows there are locked at their 0.40.13 stations, so the audit rows they were matched with stay too")
 HAND.update({("data/race_dressing_audit.csv", n): _BUNG for n in (389, 390, 391)})
+_PAINT3 = ("copied from 2023 paint rows that T-108 slice 3 kept at their 0.40.13 stations (the road paint and track.obj "
+           "unchanged by the slice's anchors), so the kerb runs stay with them")
+HAND.update({("data/kerb_form_survey.csv", n): _PAINT3 for n in (93, 94, 95, 96, 97)})
 
 
 def num(x):
