@@ -2027,6 +2027,53 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     w1317692951: {as: none, why: "May Hill park fence: the film's green railings and the rubble wall stand on this line (2023 787.7-789.5 s)"}
     w1317692950: {as: none, why: "May Hill park fence by the gate: the film's green railings (2023 787.7 s)"}
   fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out
+  # The Mountain's edge (T-084, 19 Dec 2026; docs/mountain-edge.md). Chris, drive of 0.39.1: "the right hand edge of the
+  # mountain road has more regularly space white posts with black and red tops; review their placement" and "two
+  # layers of wired fencing in some places along the mountain, and there see some gaps too".
+  # mountain_marker_posts: the Mountain's marker posts (white, black band, red top; dressing.marker_posts draws them)
+  # come from these rows only. Inside from_m-to_m, config/dressing.yaml's marker_posts rows give way and the roadside
+  # log's intermittent "milestone" rows (25 m apart, both sides at 49.45-50.0 and 51.05-51.15 km, right at 50.5-50.9 km,
+  # drawn over the 40 m row as a second, red-topped post) are not drawn. SEEN, 2023 onboard (sequential frames every
+  # 10 m, posts counted as they pass, spacing = run length / count; work/mountain_edge_t084, not committed): posts on
+  # the RIGHT only, on the grass 0.5-1 m beyond the edge line, on straights and bends alike, wherever the verge is open
+  # moor: 43.1-43.5 km (about 45 m), 44.7-45.1 (8 posts, about 50 m), 45.5-45.9 (about 45 m), 46.3-46.65 (6, about
+  # 60 m; none at the Mountain Box lay-by 46.17-46.24), 50.0-50.4 (10, about 38 m), 52.4-52.8 (10-11, about 38 m). None
+  # at 40.3-40.7, 41.7-42.1, 47.4-47.8 (the Black Hut cutting wall), 48.5-48.9 (the Verandah gorse bank), 54.5-54.9
+  # and 55.7-56.1 (walls and hedge banks). LEFT: none in a row at 43.1-43.5, 44.7-45.1, 45.5-45.9, 50.0-50.4,
+  # 52.4-52.8, 53.4-53.8 (a single white post at 45.68 and 45.78 only), so the Mountain Mile's left row (every 80 m,
+  # staggered) goes; the left red-band rows by Windy Corner stay (SEEN, dressing.yaml). 2025 onboard: posts on the right
+  # at 45.5-45.9 at about 50 m where the fairing does not hide them. 2022 road-car film (April 2022, before the 2023
+  # change): posts about 9 m apart at 44.65-45.07 and 46.2-46.3 km R, a close fence elsewhere; not the modern look.
+  # Spacing ESTIMATED to +-10 m, ends to +-40 m. enabled: false = the rows of config/dressing.yaml and the log's
+  # markers, as 0.39.1.
+  mountain_marker_posts:
+    enabled: true
+    from_m: 40000
+    to_m: 56500
+    rows:
+      - {from_m: 43066, to_m: 46160, side: R, every_m: 50, beyond_m: 1.0, height_m: 1.0, source: "film 2023 906-955 s (T-084: about 50 m, right only)"}
+      - {from_m: 46245, to_m: 46650, side: R, every_m: 60, beyond_m: 1.0, height_m: 1.0, source: "film 2023 962-969 s (T-084: about 60 m)"}
+      - {from_m: 49734, to_m: 54265, side: R, every_m: 40, beyond_m: 1.0, height_m: 1.0, source: "film 2023 1031-1118 s (survey and T-084: about 40 m)"}
+      - {from_m: 51450, to_m: 51700, side: L, every_m: 40, beyond_m: 1.2, height_m: 1.0, band: red, source: "film 2023 1065-1068 s"}
+      - {from_m: 52110, to_m: 52260, side: L, every_m: 40, beyond_m: 1.2, height_m: 1.0, band: red, source: "film 2023 1077-1078 s"}
+      - {from_m: 54122, to_m: 54368, side: L, every_m: 40, beyond_m: 1.2, height_m: 1.0, band: red, source: "film 2023 1115-1122 s (survey)"}
+  # mountain_one_fence: one wire fence where the films show one. In 0.39.1 (tools/fence_runs.py, 40-56.5 km) the right
+  # had 4.5 km of two fences one behind the other (49.85-54.24 km: the film's fence at 4 m, from the 2023 rows' note
+  # "wire fence 5+ m down", and the map's line at 11-14 m; 43.3-43.5 and 46.0-46.15 km: 4 m and 11 m) and the left
+  # 0.4 km (49.7-49.9, 50.6-50.8 km). SEEN in the 2023 onboard at 43.1-43.5, 46.1-46.3, 49.7-50.4 and 52.4-52.8 km: one
+  # fence, down the slope. Inside from_m-to_m: (1) where an open row's note names a fence further back ("wire fence
+  # 5+ m down", "far fence at 5+", "fence posts far back") and the map has a wire fence 3 m to double_m + 3 m back
+  # along at least half the row, the note adds no fence of its own: one fence, on the map's line (the note gives only
+  # a class read from a moving bike; the map has the line); (2) a mapped wire fence is drawn after the film's edges
+  # and not where the film drew a fence of its own (a fence row, or a note with no mapped fence) on the same side
+  # within double_m sideways: the film's is kept; (3) a note's "5+ m" or "far" fence with no mapped fence stands at
+  # the 5+ class (6 m), not 3-5; (4) a break of under close_gap_m between two fences within gap_setback_m of the same
+  # set-back is closed unless a junction mouth, the pit or a film opening is in it. The 2023 film's fence on the
+  # right at 44.6-45.6 km (row 44,588-45,591: "far fence at 5+"; SEEN 937-947 s, 0.39.1 drew none there) comes
+  # from (3). The breaks the 2023 film shows
+  # (the Mountain Box lay-by 46.20-46.24 R, the Black Hut lay-bys 47.06-47.15 L and 47.47-47.50 R, the Bungalow
+  # 49.52-49.56 R, the lay-by at 43.23-43.26 R) stay. enabled: false = as 0.39.1.
+  mountain_one_fence: {enabled: true, from_m: 40000, to_m: 56500, double_m: 15, close_gap_m: 20, gap_setback_m: 2.5}
   # Film edge heights by survey class (review-v16v 4, 13 Dec). The survey logs a class per row (docs/film-survey.md: low
   # under 0.8 m, mid 0.8-1.5 m, high over 1.5 m); the old table in pipeline/scenery.py SURVEY_EDGE drew hedges at or above
   # the top of their class (low hedge 1.0, hedge bank 1.2, sod bank 0.9; mid 1.6) and the leafy fringe added about 0.3 m,

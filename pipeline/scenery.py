@@ -1692,6 +1692,9 @@ class Scenery:
                         keep &= ~((s_pt >= a_) & (s_pt <= b_) & near)
                 for run in _runs(keep):
                     if len(run) >= 2:
+                        if mat == "fence_wire" and self._one_fence_defer(d[run], h, w, surface):
+                            nbar += 1
+                            continue                   # drawn after the film's edges (_one_fence_draw, T-084)
                         self._wall(lay, d[run], h, w, mat, surface, P)
                         nbar += 1
         self.stats["barrier_pieces"] = nbar
@@ -1707,12 +1710,15 @@ class Scenery:
         if mww_.get("enabled", False):
             import mountain_walls
             self.stats["mountain_white_walls"] = mountain_walls.draw(self, lay, surface, P, mww_)
+        if self._one_fence_cfg():
+            self._fence_rec = []                # the film's wire fences, as drawn (_wall records them; T-084)
         if self.c.get("use_film_survey", True):
             self._survey_edges(lay, surface, P)
             self._front_garden_walls(lay, surface, P)
             self._wall_steps(lay, surface, P)
             self._survey_trees(lay, surface, P)
         self._map_hedges_after_survey(lay, surface, P)
+        self._one_fence_draw(lay, surface, P)
         src["film"] = self.lined & ~src["map"]
 
         # ---- trees and roadside hedges from canopy-height data, where it has been fetched
@@ -5063,7 +5069,154 @@ class Scenery:
             return surface
         return OnPads(surface, jl_)
 
+    # ---- one wire fence on the Mountain (T-084, docs/mountain-edge.md)
+    def _one_fence_cfg(self):
+        """scenery.mountain_one_fence when it is on, else None."""
+        c = self.c.get("mountain_one_fence") or {}
+        return c if c.get("enabled", False) else None
+
+    def _one_fence_place(self, d, surface):
+        """(station index, side 0 = L / 1 = R, set-back from the road's edge in m) of the points d (n x 2)."""
+        i, o, _ = surface.station_offset(d[:, 0], d[:, 1])
+        o = self.map_offset(i, o)
+        return i, np.where(o > 0, 0, 1), np.abs(o) - self.half[i]
+
+    def _one_fence_in(self, r):
+        """True when a survey row starts inside the switch's stretch (survey stations)."""
+        c = self._one_fence_cfg()
+        try:
+            return bool(c) and float(c.get("from_m", 0)) <= float(r["station_from_m"]) <= float(c.get("to_m", 1e9))
+        except (TypeError, ValueError, KeyError):
+            return False
+
+    def _one_fence_mapped(self, r, surface):
+        """True when the held-back mapped wire fences stand 3 m to double_m + 3 m back on the row's side along at least
+        half of the row's stretch."""
+        if "_one_fence_mask" not in self.__dict__:
+            c = self._one_fence_cfg() or {}
+            far = float(c.get("double_m", 15.0)) + 3.0
+            m = np.zeros((len(self.st), 2), bool)
+            for d, _h, _w in self.__dict__.get("_fence_jobs", []):
+                i, col, sb = self._one_fence_place(d, surface)
+                ok = (sb >= 3.0) & (sb <= far)
+                for k in (-2, -1, 0, 1, 2):           # points every 2 m: fill the cells between them
+                    m[np.clip(i[ok] + k, 0, len(self.st) - 1), col[ok]] = True
+            self._one_fence_mask = m
+        st = np.asarray(self.st)
+        a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+        k = np.flatnonzero((st >= a) & (st <= b))
+        if not len(k):
+            return False
+        cols = (0, 1) if r["side"] == "B" else ((0,) if r["side"] == "L" else (1,))
+        return all(self._one_fence_mask[k, c_].mean() >= 0.5 for c_ in cols)
+
+    def _one_fence_defer(self, d, h, w, surface):
+        """Holds back a mapped wire-fence piece inside the switch's stretch, to be drawn after the film's edges
+        (_one_fence_draw). True when held."""
+        c = self._one_fence_cfg()
+        if not c or len(d) < 2:
+            return False
+        i, _, _ = surface.station_offset(d[:, 0], d[:, 1])
+        s = np.asarray(self.st)[i]
+        if not ((s >= float(c.get("from_m", 0))) & (s <= float(c.get("to_m", 1e9)))).any():
+            return False
+        self.__dict__.setdefault("_fence_jobs", []).append((np.asarray(d, float), h, w))
+        return True
+
+    def _one_fence_draw(self, lay, surface, P):
+        """scenery.mountain_one_fence (T-084, Chris, drive of 0.39.1: "two layers of wired fencing in some places along
+        the mountain, and there see some gaps too"). Two sources drew the same fence: the map's line (OSM, 8-15 m back,
+        which does not stop the film's edge) and the film survey's (a fence_post_wire row, or the fence an open row's
+        note names, at its set-back class). Where the film drew a wire fence, a mapped wire fence on the same side within
+        double_m of it sideways is not drawn: one fence, the film's. Then a break of under close_gap_m between two fences
+        at about the same set-back is closed, unless a junction mouth, the pit or an opening the film logs is in it."""
+        c = self._one_fence_cfg()
+        rec = self.__dict__.pop("_fence_rec", None)
+        jobs = self.__dict__.pop("_fence_jobs", [])
+        if not c:
+            return
+        st = np.asarray(self.st)
+        lo, hi = float(c.get("from_m", 0)), float(c.get("to_m", 1e9))
+        dbl = float(c.get("double_m", 15.0))
+        film = {}
+        for d in rec or []:
+            i, col, sb = self._one_fence_place(d, surface)
+            for i_, c_, b_ in zip(i, col, sb):
+                film.setdefault((int(c_), int(st[i_] // 2.0)), []).append(float(b_))
+        drawn = [d for d in (rec or [])]
+        dropped = 0
+        for d, h, w in jobs:
+            i, col, sb = self._one_fence_place(d, surface)
+            s = st[i]
+            near = np.array([lo <= s_ <= hi and any(abs(b_ - f_) <= dbl for k in (-1, 0, 1)
+                                                     for f_ in film.get((int(c_), int(s_ // 2.0) + k), ()))
+                             for c_, s_, b_ in zip(col, s, sb)], bool)
+            dropped += int(near.sum())
+            for run in _runs(~near):
+                if len(run) >= 2:
+                    self._wall(lay, d[run], h, w, "fence_wire", surface, P)
+                    drawn.append(d[run])
+        self.stats["one_fence_map_dropped_pts"] = dropped
+        gmax = float(c.get("close_gap_m", 0.0))
+        if gmax > 0:
+            self._one_fence_gaps(lay, surface, P, drawn, lo, hi, gmax, float(c.get("gap_setback_m", 1.5)))
+
+    def _one_fence_gaps(self, lay, surface, P, drawn, lo, hi, gmax, dsb):
+        """Closes breaks of under gmax m between the end of one wire fence and the start of the next on the same side,
+        their set-backs within dsb m, where no fence stands in the break and it holds no junction mouth, pit or film
+        opening (self.survey_gap). The closing piece is straight, end to end."""
+        st = np.asarray(self.st)
+        n = len(st)
+        free = np.ones((n, 2), bool)
+        for m_ in ("mouth", "survey_gap"):
+            if m_ in self.__dict__:
+                free &= ~self.__dict__[m_]
+        free &= ~self.junctions()
+        free &= ~np.asarray(self.pit_rows, bool)[:, None]
+        ends = []
+        cover = np.zeros((n, 2), bool)
+        for d in drawn:
+            if len(d) < 2:
+                continue
+            i, col, sb = self._one_fence_place(d, surface)
+            if sb.min() > 15.0:
+                continue
+            cs = int(np.bincount(col, minlength=2).argmax())
+            cover[i[col == cs], cs] = True
+            if st[i[-1]] < st[i[0]]:
+                d, i, sb = d[::-1], i[::-1], sb[::-1]
+            ends.append((cs, int(i[0]), int(i[-1]), float(sb[0]), float(sb[-1]), d[0], d[-1]))
+        closed, metres = 0, 0.0
+        for cs in (0, 1):
+            mine = sorted((e for e in ends if e[0] == cs), key=lambda e: st[e[1]])
+            for a in mine:
+                if not lo <= st[a[2]] <= hi:
+                    continue
+                best = None
+                for b in mine:
+                    g = st[b[1]] - st[a[2]]
+                    if 2.0 < g < gmax and abs(b[3] - a[4]) <= dsb and (best is None or g < st[best[1]] - st[a[2]]):
+                        best = b
+                if best is None:
+                    continue
+                k0, k1 = a[2] + 1, best[1]
+                if k1 <= k0 or cover[k0:k1, cs].any() or not free[k0:k1, cs].all():
+                    continue
+                L = float(np.linalg.norm(best[5] - a[6]))
+                if L > gmax * 1.5:
+                    continue
+                m = max(2, int(np.ceil(L / 2.0)) + 1)
+                seg = a[6][None, :] + np.linspace(0.0, 1.0, m)[:, None] * (best[5] - a[6])[None, :]
+                self._wall(lay, seg, 1.1, 0.06, "fence_wire", surface, P)
+                cover[k0:k1, cs] = True
+                closed += 1
+                metres += L
+        self.stats["one_fence_gaps_closed"] = closed
+        self.stats["one_fence_gaps_closed_m"] = round(metres, 1)
+
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
+        if mat == "fence_wire" and kind is None and self.__dict__.get("_fence_rec") is not None:
+            self._fence_rec.append(np.array(d, float)[:, :2])   # a film wire fence (T-084, _one_fence_draw)
         if kind == "RaceDay":
             surface = self._on_pads(surface)     # T-082: a race barrier on a junction's tarmac stands on the tarmac
         if mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("leaf_cards", True):
@@ -6767,6 +6920,11 @@ class Scenery:
                 continue                           # one log row the 2023 film contradicts (scenery.log_skip_rows)
             if not switch_on(self.c, r.get("switch")):
                 continue                           # a row behind a scenery switch (15 Dec, 2022 road-car film pass)
+            mmp_ = self.c.get("mountain_marker_posts") or {}
+            if ft == "milestone" and r["continuity"] == "intermittent" and mmp_.get("enabled", False) and \
+                    float(mmp_.get("from_m", 0)) <= float(r["station_from_m"]) <= float(mmp_.get("to_m", 0)):
+                self.stats["log_marker_rows_skipped"] = self.stats.get("log_marker_rows_skipped", 0) + 1
+                continue                           # T-084: the Mountain's marker posts come from the films' rows only
             race = r["race_only"] == "1"
             if race and not self.c["race_day"]:
                 continue
@@ -7325,10 +7483,25 @@ class Scenery:
                 continue
             if mww_on and "mountain_white_walls.csv" in r.get("notes", ""):
                 continue        # a white culvert wall the walls file draws to its own stations (pipeline/mountain_walls.py)
-            if SURVEY_EDGE[r["value"]] is None and r["value"] in ("open_grass", "open_moor", "open_verge") and \
-                    re.search(r"(wire|post)[- ]?(and[- ]wire )?fenc|fence (behind|beyond)|fenced", r.get("notes", ""), re.I) and \
-                    not re.search(r"\bno fenc", r.get("notes", ""), re.I):
+            one_ = self._one_fence_cfg() if self._one_fence_in(r) else None
+            note_fence = SURVEY_EDGE[r["value"]] is None and r["value"] in ("open_grass", "open_moor", "open_verge") and \
+                not re.search(r"\bno fenc", r.get("notes", ""), re.I)
+            far_ = note_fence and bool(one_) and bool(re.search(
+                r"far fence|fence\w*( posts)? far|fence posts (far|behind)", r.get("notes", ""), re.I))
+            if note_fence and (far_ or re.search(r"(wire|post)[- ]?(and[- ]wire )?fenc|fence (behind|beyond)|fenced",
+                                                 r.get("notes", ""), re.I)) and one_ and self._one_fence_mapped(r, surface):
+                # scenery.mountain_one_fence (T-084): an open row's note names a fence further back and the map has a
+                # wire fence there (3 m to double_m + 3 m back along at least half the row): one fence, the map's line
+                self.stats["one_fence_note_on_map"] = self.stats.get("one_fence_note_on_map", 0) + 1
+                note_fence = False
+            if note_fence and (far_ or re.search(r"(wire|post)[- ]?(and[- ]wire )?fenc|fence (behind|beyond)|fenced",
+                                                 r.get("notes", ""), re.I)):
                 sb_f = r["setback"] if r["setback"] in ("2", "3-5", "5+") else "3-5"
+                if one_ and (far_ or re.search(r"fenc\w*[^,;]{0,12}\b5\+ ?m|5\+ ?m[^,;]{0,12}fenc", r.get("notes", ""), re.I)):
+                    # scenery.mountain_one_fence (T-084): "wire fence 5+ m down", "far fence at 5+", "fence posts far
+                    # back" are read as the 5+ class (6 m), not the 3-5 default of an open row
+                    sb_f = "5+"
+                    self.stats["survey_fence_5plus"] = self.stats.get("survey_fence_5plus", 0) + 1
                 if sb_f == "2" and self.c.get("survey_fence_behind_verge", False) and \
                         re.search(r"fenc\w* (behind|beyond)", r.get("notes", ""), re.I):
                     # scenery.survey_fence_behind_verge (0.35.1, review-v0.35.0 Nook 59,560-59,570 L): "grass and fern
@@ -7754,6 +7927,9 @@ class Scenery:
             gap = np.zeros(len(st0), bool)
             for a_, b_, *_ in gaps.get(side, []):
                 gap |= (st0 >= a_) & (st0 <= b_)
+            if "survey_gap" not in self.__dict__:
+                self.survey_gap = np.zeros((len(st0), 2), bool)   # the films' openings (T-084: no fence closes them)
+            self.survey_gap[:, col] = gap
             solid_near = np.array([SURVEY_EDGE.get(v) is not None and SURVEY_EDGE[v][0] in ("stone_wall", "wall_house", "wall_brick", "bank", "hedge", "rock")
                                    for v in val]) & np.array([setback_m(b_, 9.0) <= 2.5 for b_ in sbk])
             through = self.lined_soft[:, col] & solid_near if self.c.get("film_edge_before_mapped_fence", True) else np.zeros(len(st0), bool)
