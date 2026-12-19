@@ -33,7 +33,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **In 0.40.12: hedge faces** (T-091 fourth part, `143bec4`, 920 tests; `docs/hedges.md`): the game's hedge
   face was 0.27-0.30 of the road's brightness against 0.44-0.85 in the films; now brighter (`hedge_face_v4`), toned bush
   by bush (`bush_light`), rows wandering (`row_wander`); no triangles or alpha added. Still a faceted mass: next is
-  bushes with their own shape (+15-33 % hedge triangles, behind a switch), when a slot frees.
+  bushes with their own shape (+15-33 % hedge triangles, behind a switch): **Chris, 19 Dec: "Go ahead"**; it takes
+  the next free session slot (edge lane).
   **Far land** (T-064, `a75454e`, 925 tests; `docs/far-view.md`): the sea truly is in view at Kate's, the Creg and
   Governor's; the model showed 21 % too much (`horizon.fill_fit`, `sea_curve`: excess cut about 40 %, +360 triangles).
   The films' far sea is dark and hazed, ours bright with a hard edge: the colour is Chris's (he likes it), not changed.
