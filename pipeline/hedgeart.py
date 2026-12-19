@@ -38,13 +38,13 @@ CELLS = ["hawthorn_a", "hawthorn_b", "shoot_a", "bramble_a",
          "foxglove_a", "campion_a", "cowparsley_a", "grass_a",
          "grass_b", "ivy_hang", "ivy_patch", "nettle_a"]
 LOOKS = {"hawthorn": ["hawthorn_a", "hawthorn_b"], "blossom": ["hawthorn_b"], "shoot": ["shoot_a"], "bramble": ["bramble_a"],
-         "gorse": ["gorse_a", "gorse_b"], "fern": ["fern_a", "fern_b"], "hartstongue": ["fern_b"], "foxglove": ["foxglove_a"],
+         "gorse": ["gorse_a", "gorse_b"], "fern": ["fern_a", "fern_b"], "hartstongue": ["fern_b"], "fern_male": ["fern_a"], "foxglove": ["foxglove_a"],
          "campion": ["campion_a"], "cowparsley": ["cowparsley_a"], "grass": ["grass_a", "grass_b"], "ivy": ["ivy_patch"],
          "ivy_hang": ["ivy_hang"], "nettle": ["nettle_a"]}
 # metres the card's square spans (leaf sizes are stamped to it); the plant fills FILL of its height
-CARD_M = {"hawthorn": 0.9, "blossom": 0.9, "shoot": 1.4, "bramble": 1.3, "gorse": 0.9, "fern": 0.9, "hartstongue": 0.6,
+CARD_M = {"fern_male": 0.9, "hawthorn": 0.9, "blossom": 0.9, "shoot": 1.4, "bramble": 1.3, "gorse": 0.9, "fern": 0.9, "hartstongue": 0.6,
           "foxglove": 1.5, "campion": 0.8, "cowparsley": 1.2, "grass": 0.9, "ivy": 1.0, "ivy_hang": 1.0, "nettle": 0.9}
-FILL = {"hawthorn": 0.9, "blossom": 0.9, "shoot": 0.95, "bramble": 0.8, "gorse": 0.85, "fern": 0.8, "hartstongue": 0.7,
+FILL = {"fern_male": 0.8, "hawthorn": 0.9, "blossom": 0.9, "shoot": 0.95, "bramble": 0.8, "gorse": 0.85, "fern": 0.8, "hartstongue": 0.7,
         "foxglove": 0.95, "campion": 0.85, "cowparsley": 0.92, "grass": 0.9, "ivy": 0.95, "ivy_hang": 0.95, "nettle": 0.85}
 
 

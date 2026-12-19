@@ -228,6 +228,7 @@ SIZE = {   # look -> (height m), (half-width m) ESTIMATED from the films at ridi
     "hartstongue": ((0.2, 0.35), (0.15, 0.25)), "foxglove": ((0.8, 1.4), (0.2, 0.35)), "campion": ((0.35, 0.65), (0.2, 0.35)),
     "cowparsley": ((0.6, 1.1), (0.25, 0.45)), "grass": ((0.3, 0.7), (0.2, 0.4)), "nettle": ((0.4, 0.8), (0.2, 0.35)),
     "ivy": ((0.4, 0.8), (0.3, 0.5)), "ivy_hang": ((0.5, 1.0), (0.35, 0.6)),
+    "fern_male": ((0.5, 0.9), (0.25, 0.45)),   # T-012 (verge_foot fern banks); not chosen by the hedgerow tufts
 }
 
 

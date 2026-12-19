@@ -3307,7 +3307,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
            # mouths; the spaced clumps thinned (m2 x clump_m2_scale) to hold the cut-out fill. SEEN: the sward and its
            # height. ESTIMATED: rows, heights, gaps. enabled: false = 0.32.0.
            sward: {enabled: true, rows_m: [0.4, 1.4, 2.6], height_m: [0.9, 1.4], step_m: 1.5, wander_m: 0.25,
-                   gaps: 0.05, foot: 0.7, piece_m: 30, clump_m2_scale: 2.0}}}
+                   gaps: 0.05, foot: 0.7, piece_m: 30, clump_m2_scale: 2.0,
+                   # ragged (T-012): no more upright boards (lap 0.40.12 at 57,000): heights x height_scale (SEEN:
+                   # data/verge_survey.csv, 2023 onboard 55.5-59.5 km every 250 m, long grass 0.5 m, 0.8 m in places),
+                   # vary over vary_m, run ends taper over end_taper_m to end_floor, rows wander wander_m (ESTIMATED).
+                   # enabled: false = as lap 0.40.12.
+                   ragged: {enabled: true, height_scale: 0.6, vary: 0.35, vary_m: [2.0, 6.0], end_taper_m: 1.6, end_floor: 0.15,
+                            wander_m: 0.6}}}}
   survey_heights:
     enabled: true
     vary: 0.10
@@ -3597,6 +3603,44 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     sub: 4                # each 2 m segment of a scar cut in 4 along, so its edges break at 0.5 m
     fine: 0.30            # how far those 0.5 m breaks move the edges, x the scar's half-height
   # Earth on lowland sod banks (15 Dec, landmark pass G; docs/scenery.md "Earth on lowland sod banks"): the film survey's
+  # The verge strip at the feet of hedges, banks and walls (T-012, 19 Dec 2026; pipeline/verge_foot.py, docs/verges.md).
+  # Within 5 m the foot of every hedge, bank and wall met flat ground on a hard line (Chris, 19 Dec: hedges "too blocky
+  # and underdeveloped, especially vs road"; review-v0.40.4 finding 5; the 2018 game video's lesson 3). SEEN
+  # (data/verge_survey.csv: 2023 onboard every 250 m, Harrison 2025 every 500 m, both sides, lowland lap): long grass
+  # 0.3-1 m with fern and bracken in it along the rural hedges and banks; nothing in the villages; NO umbellifers in race
+  # fortnight (cow parsley only where a row flags it). Drawn: a back row of long-grass cards (and fern tufts) along the
+  # foot, overlapping, and a shorter front row, in the strip the row's width gives (width_m clamp), kind NearTufts,
+  # material veg_hedge (no new texture or object kind), LOD0 to NearTufts' switch, LOD1 every lod1_every-th back card to
+  # its 160 m draw. Never on tarmac, pavement, junction or mouth rows, side roads, near a sign (sign_clear_m), within
+  # clear_m of the road edge, above moor_bank_above_m, or in skip_m (2.0-2.5 km: under the fps floor; the Mountain).
+  # ESTIMATED: the rule where no row holds (long at an uncut hedge or bank, short at a clipped hedge or wall), every size,
+  # spacing and share. fern_banks: fern tufts over the bank faces in rows, each entry SEEN in the frames its why names.
+  # enabled: false = the ground as lap 0.40.12 (and 0.40.13).
+  verge_foot:
+    enabled: true
+    data: data/verge_survey.csv
+    films: [video_2023, video_harrison]
+    near_m: 80
+    hold_m: 130
+    skip_m: [[2000, 2500], [40900, 55400]]
+    clear_m: 0.3
+    face_clear_m: 0.1
+    sign_clear_m: 4.0
+    width_m: [0.5, 1.5]
+    lod1_every: 3
+    foot: 0.55
+    back: {every_m: 0.45, card_w: [0.75, 1.05], turn: [0.25, 0.6]}
+    front: {every_m: 0.9, card_w: [0.6, 0.9], scale: 0.6}
+    heights: {short: [0.15, 0.3], long: [0.45, 0.9], fern: [0.5, 0.85]}
+    shares: {fern_in_long: 0.22, fern_in_fern: 0.55, nettle: 0.15, umbel: 0.15}
+    walls: true
+    fern_banks:
+      - {from: 15230, to: 15440, side: L, every_m: 0.35, rows_m: [0.1, 0.45, 0.8, 1.15, 1.5, 1.85, 2.2], batter_m: 0.2,
+         height_m: [0.6, 1.0], card_w: [0.8, 1.1], shade: 0.8,
+         why: "Glen Helen: 2023 onboard 321.0-324.9 s fern and green growth over the whole bank to the white line"}
+      - {from: 59590, to: 59720, side: L, every_m: 0.35, rows_m: [0.1, 0.45, 0.8, 1.15, 1.5, 1.85, 2.2], batter_m: 0.2,
+         height_m: [0.6, 1.0], card_w: [0.8, 1.1], shade: 0.8,
+         why: "the Nook lane: 2023 onboard 1231.8-1234.4 s bracken and fern bank to the kerb"}
   # red-earth notes on sod banks below the Mountain (32,703-33,781 R, 41,343-41,581 L, 57,910-57,948 R) were not drawn;
   # mountain_scars covers only the Mountain's cut banks. Rows in data/lowland_scars.csv, each checked against the frames
   # (basis and source per row). The Harrison film's grade turns brown to red, so kind `red` is the Mountain's red tint

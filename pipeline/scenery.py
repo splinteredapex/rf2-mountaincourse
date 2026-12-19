@@ -2079,7 +2079,10 @@ class Scenery:
                 wr.writerow([k, f"{s_:.1f}", f"{o_:.2f}"])
 
         # ---- road signs and the course's boards (pipeline/signs.py, config/signs.yaml)
-        self.stats["signs"] = road_signs.Signs(self, self._on_pads(surface), P, out).run(lay)   # T-082: a post on a pad
+        signs_ = road_signs.Signs(self, self._on_pads(surface), P, out)
+        self.stats["signs"] = signs_.run(lay)   # T-082: a post on a pad
+        # the signs' station rows and sides, for the verge strip (T-012, pipeline/verge_foot.py: nothing in front of a face)
+        self._sign_rows = [(int(r_["i"]), "L" if r_["side"] > 0 else "R") for r_ in getattr(signs_, "recs", []) or []]
 
         # ---- road paint (pipeline/markings.py)
         mcfg = getattr(self, "markings_cfg", None) or {}
@@ -2117,6 +2120,11 @@ class Scenery:
         if (self.c.get("near_tufts") or {}).get("enabled", False):
             import hedgerow
             hedgerow.place(self, lay, surface, P)
+        # the verge strip at the feet of hedges, banks and walls (T-012; pipeline/verge_foot.py, scenery.verge_foot).
+        # enabled: false = the ground as lap 0.40.12.
+        if (self.c.get("verge_foot") or {}).get("enabled", False):
+            import verge_foot
+            verge_foot.place(self, lay, surface, P)
         # garden shrubs behind front-garden walls (hedges round 2, T-058; scenery.hedges_r2.garden_shrubs)
         if self.c.get("use_film_survey", True):
             hedges_r2.garden_shrubs(self, lay, surface, P)
@@ -3348,12 +3356,22 @@ class Scenery:
         k_all = rows[::every]
         if len(k_all) < 2:
             return
+        # ragged (T-012, 19 Dec; coordinator's read of lap 0.40.12 at 57,000 m): the rows ended in upright rectangles, each
+        # piece a flat sheet with a straight vertical end and a level top in rows parallel to the road, so the verge read
+        # as a line of boards. On: heights x height_scale (data/verge_survey.csv, 2023 onboard every 250 m of 55.5-59.5 km:
+        # long grass 0.5 m, 0.8 m in places, where the rows stood 0.9-1.4 m), vary along the row (smooth noise, vary of the height, over vary_m), fall to
+        # end_floor of it over end_taper_m at every run end, and the rows wander wander_m in and out. ESTIMATED: every
+        # number. enabled: false (or absent) = as lap 0.40.12.
+        rg_ = sw.get("ragged") or {}
+        rg_on = bool(rg_.get("enabled", False))
+        rng_r = rng_for(("rough_sward_ragged", int(p_["from_m"]), str(p_.get("side", "B")))) if rg_on else None
         for col, sg in ((0, 1.0), (1, -1.0)):
             if p_.get("side", "B") not in ("B", "LR"[col]):
                 continue
             for ri, u_ in enumerate(rows_m):
                 k = k_all
-                uo = u_ + float(sw.get("wander_m", 0.25)) * np.sin(self.st[k] / rng.uniform(6, 13) + rng.uniform(0, 6.3))
+                wm_ = float(rg_.get("wander_m", 0.6)) if rg_on else float(sw.get("wander_m", 0.25))
+                uo = u_ + wm_ * np.sin(self.st[k] / rng.uniform(6, 13) + rng.uniform(0, 6.3))
                 uo = np.clip(uo, e0 + 0.1, e1)
                 o = self.half[k] + uo
                 x = self.pe[k] + sg * self.le[k] * o
@@ -3382,6 +3400,19 @@ class Scenery:
                         z[q] = max(z[q], min(z[q], zc) + base_ + 0.9 * h_ * float(np.interp(rho, ra_, rb_)))
                 toward = -sg * np.c_[self.le[k], self.ln[k]]
                 hh = rng.uniform(float(h0), float(h1), len(k)) * (0.8 if ri == 0 else 1.0)
+                if rg_on and len(k) > 2:
+                    import verdure
+                    vm0, vm1 = rg_.get("vary_m", [2.0, 6.0])
+                    hh = hh * float(rg_.get("height_scale", 1.0)) * (1.0 + float(rg_.get("vary", 0.35)) * verdure.wander(self.st[k], rng_r, float(rng_r.uniform(vm0, vm1))))
+                    taper_ = float(rg_.get("end_taper_m", 1.6))
+                    floor_ = float(rg_.get("end_floor", 0.15))
+                    sk_ = self.st[k]
+                    for run in _runs(good):
+                        if len(run) < 2:
+                            continue
+                        d_end = np.minimum(sk_[run] - sk_[run[0]], sk_[run[-1]] - sk_[run])
+                        f_ = np.clip(d_end / max(taper_, 1e-3), 0.0, 1.0)
+                        hh[run] = hh[run] * (floor_ + (1 - floor_) * f_ * f_ * (3 - 2 * f_))
                 strip = "fringe_green" if (ri or rng.random() < 0.7) else "fringe_straw"
                 tf = [tuple(t_ * foot for t_ in tint)] * len(k)
                 tt = [tint] * len(k)
