@@ -1108,6 +1108,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     timber_look: sill_stone
     post_look: sill_stone
     rule_gates_need_film: true
+    # T-094 (review-v0.40.0; docs/piers-and-gates.md): after every wall is drawn and cut, a pier with no masonry face
+    # within join_m (the tools/lone_piers.py test) is taken out again: 19,995 L and 38,859 L stood alone on the 0.40.1
+    # lap because their wall was cut back after they stood. false = as 0.40.2.
+    final_check: true
+    # a rule's pier stands at most this far above the masonry wall it ends (ESTIMATED; 38,859 L stood 1.68 m beside a
+    # low rendered wall). null = the pier's own height, as 0.40.2.
+    pier_over_wall_m: 0.3
+  # Behind the Swan, Parliament Square (38,200 R; T-094): the map's 96 m2 outline there is an open roof (OSM
+  # building=roof) that stood as a solid cream range with a gabled roof bent over its five-sided plan - the "pale grey
+  # curved roof" of review-v0.40.0. The 2023 onboard (777.5 s) shows a tree and garden there behind the low cream wall,
+  # with the low slate-roofed range beyond. false = drawn as in 0.40.2 (config/landmarks.yaml).
+  swan_canopy_omit: true
   # Shading (12 Dec, Chris: "the polygonal nature of the rendering"): curved surfaces carry smooth normals in the OBJs
   # (pipeline/normals.py: banks, cut slopes, hedges, trunks, dome crowns; leaf and shrub cards lit as a volume; the
   # ground via corridor.smooth_crease_deg). false = no normals written, every scenery face faceted as before.

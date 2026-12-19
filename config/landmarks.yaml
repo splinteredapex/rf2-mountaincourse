@@ -3041,6 +3041,17 @@ landmarks:
     measured: footprint 262 m2, 30 m back (map); published as a brick shop block behind the forecourt (iomtoday 16 Apr 2020)
     estimated: height, flat roof (the film survey drew it as a second Swan with a pub sign)
 
+  - name: Parliament Square, open roof behind the Swan (right; not drawn)
+    switch: swan_canopy_omit     # false = drawn as one of the ranges below, as 0.40.2 (T-094)
+    station_ref: [38196, 38204]
+    side: R
+    within_m: 30
+    area_m2: [90, 100]
+    omit: true
+    measured: footprint 96 m2, five-sided, 14 m from the road edge, mapped as an open roof (OSM building=roof, subtype outbuilding)
+    seen: 2023 onboard 777.5 s - behind the low cream wall a tree, planting and the crowd, the low slate-roofed range beyond; no building with a curved or bent roof
+    estimated: that the open roof is a light canopy hidden by the tree and wall from the road (not modelled)
+
   - name: Parliament Square, ranges behind the Swan (right)
     station_ref: [38186, 38204]
     side: R

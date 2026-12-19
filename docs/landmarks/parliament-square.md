@@ -123,3 +123,15 @@ atlas, which stays 2048 x 2048 (5.6 MB DXT5 with mips, as before; 56 panels): th
 (`pipeline/branding.py atlas`) now falls back to first-fit shelves when that keeps the atlas a power of two lower.
 `tools/sign_lettering_check.py`: 52 of 56 panels compared, 0 differ; 28 brand triangles, 0 faults.
 Sheets (private): `work/swan_front_t068/final_sheet.jpg` (films beside the model), `before_after.jpg`.
+
+## The open roof behind the Swan (T-094, 19 Dec 2026)
+
+review-v0.40.0 found "a pale grey curved roof-like shape behind the houses at about 38,200 R". It was the map's 96 m2
+five-sided outline 14 m behind the Swan's corner (Overture id ec54de77, mapped as an open roof: OSM building=roof,
+subtype outbuilding), claimed by "ranges behind the Swan" and drawn as a solid one-storey cream range with a gabled roof;
+on a five-sided plan the ridge runs off-centre, so from the road the roof reads as a bent grey hull. SEEN 2023 onboard
+777.5 s (38,190): behind the low cream wall a tree, planting and the crowd, with the low slate-roofed range beyond; no
+building with that roof. Now not drawn: the entry "Parliament Square, open roof behind the Swan (right; not drawn)"
+(`omit: true`) claims the outline first, behind `scenery.swan_canopy_omit` (false = drawn as 0.40.2). The 63 m2 range
+stays. ESTIMATED: that the open roof is a light canopy hidden from the road by the tree and wall (not modelled).
+Section p094a (37.8-39.1 km): scenery triangles 634,403 -> 634,332. Sheet (private): `work/piers_r2_t094/sheet_38200R_swan.jpg`.
