@@ -4,9 +4,9 @@ title: Race-week circuit dressing wherever the films confirm it - marshals' huts
 lane: objects
 sections: [all]
 priority: 1
-status: in-progress
+status: ready
 depends: []
-owner: race-dressing-4 (Opus agent)
+owner:
 branch: race-dressing-4
 needs_chris:
 validated_by: reviewer against the race films, then Chris's drive
@@ -67,3 +67,4 @@ huts, tyre walls or bales standing alone away from an edge: a film pass for thos
 - 2026-12-19: claimed by race-dressing-3 (Opus agent)
 - 2026-12-19: released: Slice 3 merged 19 Dec 19:13 (d9c1e60, 959 tests) - scenery.bridge_parapet_mouth_cut (four cuts - Milntown 36,886-36,897 R, Greeba 10,576 R, Quarterbridge 1,950-1,957 L, Union Mills 4,174-4,177 R), Governor's rubble pillar, printed padded block and stub (config/landmarks.yaml), race_day.slice3 (sentry box 59,806 L, Bungalow bales 49,627 R, Sulby yard panels, St Ninian's air fence, Barregarrow blocks, five mouth closures, seven object pads, five scaffold stands). Lap 0.40.14 must show - no walls_on_pad or feet_on_pad row at 36,870-36,900 R, every new pad row a mouth closure, film check holding, the start's stands against the pit rows. Left - block against the pillar needs road lane's road.islands clear_margin_m, Kirk Michael's second stand, closures 225 R and 3,750 L, primitive sentry box, bales and St Ninian's fence, a 37-face turf to rock patch at 15,799 L when slice 3 is on (unexplained)
 - 2026-12-19: claimed by race-dressing-4 (Opus agent)
+- 2026-12-19: released: Slice 4 merged 19 Dec (ce5d6b7, 1,003 tests) - Governor's block against the pillar, the trunk cleared, the island's air fence removed (2023 shows none), sentry box with roof and window, closure on pad height; bales banded with flat ends lap-wide (+256 triangles a bale, slice4.bales); the Bungalow's blocks 49,604-49,639 in front of the hut and clear of the rails, bales re-read; St Ninian's air fence as a 0.7 m cushion; Milntown's yellow barriers at 36,890 R; shrubs kept out of race barrier footprints and padding 0.35 m further from a hedge. Holed air fence traced - island shrubs up to 1.0 m inside the fence. Foliage inside barriers at 57 places on lap 0.40.14, most of the rest hedges (edge lane). No marshals' huts added - no clear hut in single frames at the four survey rows; 74 corners listed in work/race_dressing_4/hut_candidates.csv. LEFT - hedges through barriers (edge lane; worst 36,615-36,656 L, 59,873-59,961 L, 6,025-6,087, 9,334-9,666 R, 14,633-14,692 R, 39,303-39,934 R), Governor's NE wall and footway (edge), mirrored board backs behind Governor's block, the Bungalow's locked survey rows about 35 m early (platform), closures at 225 R and 3,750 L need mapped side roads, marshals' huts. Waits for lap 0.40.16
