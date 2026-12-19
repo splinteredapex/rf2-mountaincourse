@@ -1030,7 +1030,10 @@ def petrol_station(lay, x, y, z, t, f, P, w=12.0, d=8.0, kind="Buildings", strip
             L = w if abs(np.dot(s, t)) < 0.5 else d
             D = d if abs(np.dot(s, t)) < 0.5 else w
             q = c + s * (D / 2)
-            rect(lay, stripe, c, q - v * L / 2, q + v * L / 2, z + h + 0.12, z + h + 0.42, s, P, 0.02, kind)
+            # band_m (T-086): the stripe's bottom and top above the fascia's foot (Ramsey's broad red band, 2023 onboard
+            # 778.8 s); default the thin stripe of 0.27.0
+            b0, b1 = (float(v_) for v_ in (brand or {}).get("band_m", [0.12, 0.42]))
+            rect(lay, stripe, c, q - v * L / 2, q + v * L / 2, z + h + b0, z + h + b1, s, P, 0.02, kind)
     if brand:
         _petrol_brand(lay, c, z, t, f, P, w, d, h, kind, brand)
     if not pumps:
@@ -1102,7 +1105,10 @@ def _petrol_brand(lay, c, z, t, f, P, w, d, h, kind, b):
         tw, th = (float(v_) for v_ in b.get("totem_size", [1.1, 3.6]))
         td = 0.35
         across = float(np.dot(rs, road)) * max(float(b.get("road_m", d / 2 + 2.0)) - 1.6, d / 2)
-        xy = c + t * (w / 2 + 2.5) + rs * across
+        # totem_at: start (T-086, 19 Dec 2026, Ramsey after Parliament Square: the pole sign stands at the forecourt's
+        # approach corner, 2023 onboard 778.3 s); default end, the far end as before
+        end_ = -1.0 if b.get("totem_at", "end") == "start" else 1.0
+        xy = c + t * end_ * (w / 2 + 2.5) + rs * across
         yaw = math.radians(25.0)
         out = -t * math.cos(yaw) + rs * math.sin(yaw)
         out = out / np.linalg.norm(out)

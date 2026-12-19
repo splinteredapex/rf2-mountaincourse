@@ -2765,8 +2765,24 @@ def forecourt(lm, it, poly, st, lay, surface, P):
     cen = rc.mean(0) + t * L * float(o.get("shift_along", 0.0)) + f * D * float(o.get("shift_across", 0.0))
     w, d = min(L * float(o.get("fill", 0.75)), float(o.get("max_w", 24.0))), min(D * float(o.get("fill", 0.75)), float(o.get("max_d", 12.0)))
     z = float(surface(cen[0], cen[1])[0])
+    # brand (T-086, 19 Dec 2026): a brand of config/course.yaml scenery.petrol_brands drawn on this canopy (fascia panel,
+    # band, kiosk fascia, price totem), as the sites by station do for the rule's canopies; None while petrol_brands is
+    # off or the entry names none (as 0.40.0: plain canopy, thin stripe). t runs the riders' way.
+    br = None
+    pb = (lm.sc.c.get("petrol_brands") or {}) if hasattr(lm.sc, "c") else {}
+    if o.get("brand") and pb.get("enabled", False) and (pb.get("brands") or {}).get(o["brand"]):
+        br = dict(pb["brands"][o["brand"]])
+        br.update(o.get("brand_opts") or {})
+        k, off, _ = surface.station_offset(np.array([cen[0]]), np.array([cen[1]]))
+        k, off = int(k[0]), float(off[0])
+        tr = np.array([lm.sc.te[k], lm.sc.tn[k]])
+        if float(np.dot(t, tr)) < 0:
+            t, f = -t, -f
+        lft = np.array([lm.sc.le[k], lm.sc.ln[k]])
+        br["road"] = -lft if off > 0 else lft
+        br["road_m"] = abs(off) - float(lm.sc.half[k])
     sf.petrol_station(lay, cen[0], cen[1], z, t, f, P, w=w, d=d, kind=KIND, stripe=o.get("stripe", "sign_red"),
-                      h=float(o.get("h", 4.6)))
+                      h=float(o.get("h", 4.6)), brand=br)
     return 1
 
 

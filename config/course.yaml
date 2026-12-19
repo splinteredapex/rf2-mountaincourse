@@ -715,6 +715,27 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # sheeted building before them. false = the three plain grey blocks of 0.39.1.
   black_dub_house: true
   remodel_crosby: true
+  # crosby_pub_r2 (T-086, 19 Dec 2026, Chris after 0.39.1: "Crosby pub needs building properly"): The Crosby as the 2022
+  #   car film (501.5-503.2 s) shows it from the approach: a low main block under a big slate roof (eaves 3.9 m) with
+  #   two front gables, a gabled dormer and the wide porch gable lettered THE CROSBY, the tall white stack between the
+  #   ranges, the low range under a hipped roof with the glazed bay, a small hipped bay and the red-brick end stack; and
+  #   the long white house after it (slate, ridge along the road, white end stacks; was red tile). Needs remodel_crosby.
+  #   false = the Crosby of 0.39.1 (the 15 Dec remodel: tall two-storey main block, eaves 5.3 m; the house in red tile).
+  #   docs/landmarks/the-crosby.md
+  crosby_pub_r2: true
+  # ramsey_fuel_r2 (T-086, 19 Dec 2026, Chris after 0.39.1: "Petrol station after parliament square needs improving"):
+  #   the filling station on the right after Parliament Square as the 2023 onboard (778.3-779.3 s) shows it: the white
+  #   canopy with the broad red band and Manx Petroleum's emblem, the SPAR fascia under it, the tall white pole sign at
+  #   the approach corner, the shop behind as a low white flat-roofed block (was red brick). false = the plain canopy with
+  #   the thin stripe and the brick shop of 0.39.1. docs/landmarks/ramsey-filling-station.md
+  ramsey_fuel_r2: true
+  # ramsey_school_r2 (T-086, 19 Dec 2026, Chris after 0.39.1: "Ramsey school is underdeveloped"): Ramsey Grammar School
+  #   on Lezayre Road at Schoolhouse Corner as the 2022 car film (2135.9-2141.7 s) shows it: the old hall (tall single
+  #   storey in dark brick, big hipped slate roof, four tall windows, stone eaves band) and the long two-storey range
+  #   (brown-buff brick, a wrapping pent roof over the ground floor, a band of upper windows, low hipped brown roofs).
+  #   false = the rule's buildings of 0.39.1 (a white bungalow, one blank flat-roofed buff box).
+  #   docs/landmarks/ramsey-grammar-school.md
+  ramsey_school_r2: true
   remodel_ballacraine: true
   greeba_castle: true
   # Landmark pass E (15 Dec 2026, the open items of passes C and D; docs/landmarks/): each false = as staging-0.33.
@@ -920,6 +941,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # kiosk_panel out = as 0.29.0.
       kaneens: {fascia: stripe, look: sign_red, fascia_panel: kaneens_emblem, totem: kaneens_totem, totem_size: [1.1, 3.6],
                 kiosk_panel: kaneens_kiosk}
+      # ramsey_mp (T-086, 19 Dec 2026): the filling station on the right after Parliament Square, drawn by its landmark
+      # (config/landmarks.yaml "Parliament Square, forecourt south of the Swan", model_opts.brand, switch ramsey_fuel_r2),
+      # not by a site below. SEEN 2023 onboard 778.3-779.3 s: broad red band on the white fascia, Manx Petroleum's
+      # emblem at its ends, SPAR on the shop under the canopy, the pole sign at the approach corner (config/branding.yaml).
+      ramsey_mp: {fascia: stripe, look: sign_red, band_m: [0.3, 0.64], fascia_panel: ramsey_mp_emblem, totem: ramsey_mp_totem,
+                  totem_size: [1.2, 4.4], totem_at: start, kiosk_panel: ramsey_spar_kiosk, kiosk_at: 0.5}
     sites:
       - {at: [270, 600], side: R, brand: evf}
       - {at: [4090, 4410], side: L, brand: kaneens}
