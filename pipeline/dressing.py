@@ -1165,7 +1165,14 @@ class Dressing:
         and a red reflector band (or, with band: red, a red top band), set back from the road edge. Seen on the Mountain Mile in the 2025 onboard
         (docs/film-2025-harrison.md 2e), where they replaced the fences in 2023."""
         sc = self.sc
-        for r in self.c.get("marker_posts") or []:
+        rows = list(self.c.get("marker_posts") or [])
+        mmp = sc.c.get("mountain_marker_posts") or {}
+        if mmp.get("enabled", False):
+            # T-084 (config/course.yaml scenery.mountain_marker_posts): the Mountain's rows are the switch's, SEEN per run;
+            # dressing.yaml's rows inside its stretch give way. false = dressing.yaml's rows, as 0.39.1
+            a_, b_ = float(mmp.get("from_m", 0)), float(mmp.get("to_m", 0))
+            rows = [r for r in rows if not (a_ <= float(r["from_m"]) and float(r["to_m"]) <= b_)] + list(mmp.get("rows") or [])
+        for r in rows:
             every = max(1, int(round(float(r.get("every_m", 60)) / self.step)))
             sides = (0, 1) if r.get("side", "B") == "B" else ((0,) if r["side"] == "L" else (1,))
             on = np.nonzero((sc.st >= float(r["from_m"])) & (sc.st <= float(r["to_m"])))[0]
