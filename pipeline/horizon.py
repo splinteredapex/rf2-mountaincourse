@@ -508,6 +508,159 @@ def fill_heights(GX, GY, GZ, nodes, pts, origin, gf):
     return out, low
 
 
+def fill_fit(c: dict) -> dict | None:
+    """course.yaml horizon.fill_fit -> {pad_m, keep_within_m} or None (off: every fill node under the lowest near
+    ground within reach_m, as 0.40.11)."""
+    ff = c.get("fill_fit") or {}
+    if not ff.get("enabled", False):
+        return None
+    return {"pad_m": float(ff.get("pad_m", 30.0)), "keep_within_m": float(ff.get("keep_within_m", 150.0))}
+
+
+def _quad_top(z00, z10, z11, z01, u, v):
+    """Height of a 150 m quad (corners 00, 10, 11, 01 as horizon.py writes them) at (u, v) in [0, 1]: the higher of its
+    two possible splits into triangles, since the exporter and the renderer choose the diagonal themselves."""
+    a = np.where(u >= v, z00 + u * (z10 - z00) + v * (z11 - z10), z00 + v * (z01 - z00) + u * (z11 - z01))
+    b = np.where(u + v <= 1, z00 + u * (z10 - z00) + v * (z01 - z00), z11 + (1 - u) * (z01 - z11) + (1 - v) * (z10 - z11))
+    return np.maximum(a, b)
+
+
+def _cell_points(GX, GY, cells, pts, origin, pad_m):
+    """Near-ground points (absolute) against the cells they lie in or within pad_m of: (cell i, cell j, u, v, z), u and v
+    clamped to the cell. Only cells marked in `cells`."""
+    e0, n0, z0 = origin
+    h = float(GX[1, 0] - GX[0, 0])
+    x0, y0 = float(GX[0, 0]), float(GY[0, 0])
+    fx, fy = (pts[:, 0] + e0 - x0) / h, (pts[:, 1] + n0 - y0) / h
+    ci, cj = np.floor(fx).astype(int), np.floor(fy).astype(int)
+    p = pad_m / h
+    out = []
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            i, j = ci + di, cj + dj
+            u, v = fx - i, fy - j
+            ok = (u >= -p) & (u <= 1 + p) & (v >= -p) & (v <= 1 + p) & (i >= 0) & (j >= 0) & \
+                (i < cells.shape[0]) & (j < cells.shape[1])
+            ok[ok] = cells[i[ok], j[ok]]
+            out.append((i[ok], j[ok], np.clip(u[ok], 0, 1), np.clip(v[ok], 0, 1), pts[ok, 2] + z0))
+    return [np.concatenate(k) for k in zip(*out)]
+
+
+def fill_fit_heights(GX, GY, GZ, fill, pts, origin, gf, ff, D):
+    """T-064 (19 Dec 2026, horizon.fill_fit): the fill's nodes lowered only as far as each cell needs to lie under the near
+    ground inside it (and pad_m round it) by margin_m, instead of under the lowest near ground within reach_m (210 m).
+    Start from the island mesh's own height (the elevation model at the node, sunk sink_m); for each fill cell the most
+    any near-ground vertex in it pokes above (vertex - margin_m), with the quad drawn on either diagonal, is that cell's
+    drop; a node goes down by the largest drop of the fill cells round it. Lowering all four corners of a cell by L lowers
+    every point of it by at least L, so each cell ends under every near-ground vertex in it by the margin. Then as
+    fill_heights: no node under min(its height, sea_floor_m), none above the lowest near ground round it (beaches). Fill
+    nodes nearer the centre line than keep_within_m keep fill_heights' height (the collision ground's band is untouched
+    in the far mesh too), eased to the fitted height over the next keep_within_m.
+    Why: from the Mountain the fill, a median 27 m under the land (95 % 89 m), let the sight line run on over Douglas,
+    Onchan and the valleys to the sea (review-v0.40.4 finding 7; docs/far-view.md T-064). Returns (new GZ, fill_heights'
+    lowest-ground map, per-cell violation (metres the fill stands over vertex - margin; <= 0 is under), the cells held at
+    the sea floor, stats)."""
+    nodes = _nodes_of(fill)
+    old, low_r = fill_heights(GX, GY, GZ, nodes, pts, origin, gf)
+    i, j, u, v, z = _cell_points(GX, GY, fill, pts, origin, ff["pad_m"])
+    floor_m = gf.get("sea_floor_m", 0.3)
+    corners = ((0, 0), (1, 0), (1, 1), (0, 1))
+
+    def cells_to_nodes(vals, empty, op):
+        out = np.full(GX.shape, empty)
+        for a, b in corners:
+            sl = (slice(a, a + fill.shape[0]), slice(b, b + fill.shape[1]))
+            out[sl] = op(out[sl], np.where(fill, vals, empty))
+        return out
+
+    def violation(Zn):
+        top = _quad_top(Zn[i, j], Zn[i + 1, j], Zn[i + 1, j + 1], Zn[i, j + 1], u, v)
+        out = np.full(fill.shape, -np.inf)
+        np.maximum.at(out, (i, j), top - (z - gf["margin_m"]))
+        return out
+    need = np.clip(violation(GZ), 0, None)
+    need[~np.isfinite(need)] = 0.0
+    drop = cells_to_nodes(need, 0.0, np.maximum)
+    lowc = np.full(fill.shape, np.inf)
+    np.minimum.at(lowc, (i, j), z)
+    lown = cells_to_nodes(lowc, np.inf, np.minimum)
+    fit = GZ - drop
+    # the sea floor, as fill_heights: no node under min(its height, sea_floor_m), but a node the floor raises goes no
+    # higher than the lowest near ground round it (beaches under 0.3 m)
+    fit = np.maximum(fit, np.minimum(np.minimum(GZ, floor_m), lown))
+    held = nodes & (fit > GZ - drop + 1e-6)                                # nodes the floor or a beach held up
+    w = smoothstep((D - ff["keep_within_m"]) / ff["keep_within_m"]) if ff["keep_within_m"] > 0 else np.ones(GX.shape)
+    new = np.where(nodes, old + (fit - old) * w, GZ)
+    floor_c = np.zeros(fill.shape, bool)
+    for a, b in corners:
+        floor_c |= held[a:a + fill.shape[0], b:b + fill.shape[1]]
+    # a cell whose corners blend old and fitted heights may poke up: those corners go back to fill_heights' (which lie
+    # under every near-ground vertex within reach), until no cell but the sea-floor ones does
+    for _ in range(20):
+        bad = (violation(new) > 1e-6) & fill & ~floor_c
+        if not bad.any():
+            break
+        back = _nodes_of(bad)
+        new[back] = np.minimum(new[back], old[back])
+    viol = violation(new)
+    raised = nodes & (new > old + 1e-6)
+    chk = np.isfinite(viol) & ~floor_c
+    stats = {"fit_nodes_raised": int(raised.sum()),
+             "fit_raise_m_median": round(float(np.median((new - old)[raised])), 1) if raised.any() else 0.0,
+             "fit_raise_m_p95": round(float(np.percentile((new - old)[raised], 95)), 1) if raised.any() else 0.0,
+             "fit_drop_m_median": round(float(np.median((GZ - new)[nodes])), 1),
+             "fit_drop_m_p95": round(float(np.percentile((GZ - new)[nodes], 95)), 1),
+             "fit_nodes_kept_near_road": int((nodes & (w <= 0)).sum()),
+             "fit_cells_checked": int(np.isfinite(viol).sum()),
+             "fit_cell_violation_max_m": round(float(viol[chk].max()), 3) if chk.any() else 0.0,
+             "fit_cells_at_sea_floor": int((np.isfinite(viol) & floor_c).sum())}
+    return new, low_r, viol, floor_c, stats
+
+
+R_EARTH_M = 6371000.0
+
+
+def sea_curve(c: dict) -> dict | None:
+    """course.yaml horizon.sea_curve -> {cell_m, from_coast_m, k} or None (off: one flat sheet of 12 x 12 cells at
+    -0.5 m, as 0.40.11)."""
+    sc_ = c.get("sea_curve") or {}
+    if not sc_.get("enabled", False):
+        return None
+    return {"cell_m": float(sc_.get("cell_m", 5000.0)), "from_coast_m": float(sc_.get("from_coast_m", 3000.0)),
+            "k": float(sc_.get("k", 0.13))}
+
+
+def curve_drop(s, k=0.13):
+    """Metres the sea surface lies below a tangent plane s metres away, refraction k (0.13, the coefficient far_coasts
+    used for the skyline across the sea)."""
+    return np.asarray(s, float) ** 2 / (2 * R_EARTH_M) * (1 - k)
+
+
+def sea_drop(SX, SY, xs, ys, land, scurve):
+    """T-064 (horizon.sea_curve): how far each sea-sheet node lies under -0.5 m: the earth's curve over its distance
+    offshore (from the island's land on the 150 m grid) beyond from_coast_m. The game's world is flat, so a flat sheet
+    drawn to the 40 km clip put the sea's far edge 0.1-0.16 degrees above the true horizon everywhere but on the
+    Mountain's top (from 240 m at the Creg: edge -0.34, horizon -0.46; from 85 m at Governor's: -0.12 / -0.28), a band
+    of sea too tall over the land. Reckoned from the coast, not from the rider (a fixed mesh cannot follow the camera):
+    from the Creg 4-5 km inland the far edge comes to -0.46, from Kate's -0.59 against -0.54 (ESTIMATED). Nil within
+    from_coast_m, so the shore, the island's own cells (which dip to -3 m under the sheet) and the T-059 sea floor are as
+    before."""
+    from scipy.ndimage import distance_transform_edt
+    h = float(xs[1] - xs[0])
+    off = distance_transform_edt(~land) * h
+    i = np.clip(np.round((SX - xs[0]) / h).astype(int), 0, len(xs) - 1)
+    j = np.clip(np.round((SY - ys[0]) / h).astype(int), 0, len(ys) - 1)
+    return curve_drop(np.clip(off[i, j] - scurve["from_coast_m"], 0, None), scurve["k"])
+
+
+def _nodes_of(cells):
+    """Nodes (corners) of the marked cells of a grid one larger each way."""
+    n = np.zeros((cells.shape[0] + 1, cells.shape[1] + 1), bool)
+    for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)):
+        n[a:a + cells.shape[0], b:b + cells.shape[1]] |= cells
+    return n
+
+
 def main(section="lap", config=None):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from project import read
@@ -633,9 +786,19 @@ def main(section="lap", config=None):
                      fill_drop_m_max=round(float(drop.max()), 1),
                      fill_nodes_at_sea_floor=int((fnodes & (GZ_new > low - gfill["margin_m"] + 1e-6)).sum()),
                      fill_nodes_above_near_ground=int((fnodes & (GZ_new > low)).sum()))
-        np.savez_compressed(out_dir / "horizon_fill_nodes.npz", e=GX[fnodes], n=GY[fnodes], z=GZ_new[fnodes],
-                            low=low[fnodes], margin=gfill["margin_m"], sea_floor=gfill["sea_floor_m"])
-        # tests/checks: z <= low - margin, except at the sea floor
+        ffit = fill_fit(c)          # T-064: each fill cell lowered only as far as it needs (None = as 0.40.11)
+        if ffit is None:
+            np.savez_compressed(out_dir / "horizon_fill_nodes.npz", e=GX[fnodes], n=GY[fnodes], z=GZ_new[fnodes],
+                                low=low[fnodes], margin=gfill["margin_m"], sea_floor=gfill["sea_floor_m"])
+            # tests/checks: z <= low - margin, except at the sea floor
+        else:
+            GZ_new, _, viol, floor_c, fst = fill_fit_heights(GX, GY, GZ, fill, pts, origin, gfill, ffit, D)
+            stats.update(fst)
+            ok = np.isfinite(viol)
+            np.savez_compressed(out_dir / "horizon_fill_nodes.npz", e=GX[fnodes], n=GY[fnodes], z=GZ_new[fnodes],
+                                low=low[fnodes], margin=gfill["margin_m"], sea_floor=gfill["sea_floor_m"], mode="fit",
+                                cell_violation=viol[ok], cell_at_sea_floor=floor_c[ok])
+            # tests/checks: every checked cell's violation <= 0, except the sea-floor cells
         GZ = GZ_new
     else:
         (out_dir / "horizon_fill_nodes.npz").unlink(missing_ok=True)
@@ -675,17 +838,26 @@ def main(section="lap", config=None):
                 out.add(f"Horizon_{n_h:03d}", str(m), V, UV, quads[here & (mat == m)])
     stats["horizon_cells"] = int(keep.sum())
     stats["horizon_objects"] = n_h
-    sx = np.linspace(cx - half, cx + half, 13)
-    sy = np.linspace(cy - half, cy + half, 13)
+    scurve = sea_curve(c)      # T-064: the sea falls away with the earth's curve offshore (None = flat, as 0.40.11)
+    ns = 13 if scurve is None else int(np.ceil(2 * half / scurve["cell_m"])) + 1
+    sx = np.linspace(cx - half, cx + half, ns)
+    sy = np.linspace(cy - half, cy + half, ns)
     SX, SY = np.meshgrid(sx, sy, indexing="ij")
-    si, sj = np.meshgrid(np.arange(12), np.arange(12), indexing="ij")
-    sq = np.stack([si * 13 + sj, (si + 1) * 13 + sj, (si + 1) * 13 + sj + 1, si * 13 + sj + 1], -1).reshape(-1, 4)
+    si, sj = np.meshgrid(np.arange(ns - 1), np.arange(ns - 1), indexing="ij")
+    sq = np.stack([si * ns + sj, (si + 1) * ns + sj, (si + 1) * ns + sj + 1, si * ns + sj + 1], -1).reshape(-1, 4)
+    SZ = np.full(SX.size, -0.5 - z0)
+    if scurve is not None:
+        drop_s = sea_drop(SX, SY, xs, ys, land, scurve)
+        SZ = SZ - drop_s.ravel()
+        stats.update(sea_curve_nodes=int(ns * ns), sea_curve_triangles=int(2 * (ns - 1) ** 2),
+                     sea_curve_drop_m_max=round(float(drop_s.max()), 1),
+                     sea_curve_drop_m_at_40km_offshore=round(float(curve_drop(40000.0 - scurve["from_coast_m"], scurve["k"])), 1))
     if n_h and fl["enabled"]:       # the sea's own colour map (farland.Land.sea): blue, lighter shallows, haze towards the horizon
         spx = int(fl["sea_px"])
         suv = (0.5 + (np.c_[SX.ravel(), SY.ravel()] - [cx - half, cy - half]) / (2 * half) * (spx - 1)) / spx * (2 * half)
-        out.add("Sea", "far_land_sea", np.c_[SX.ravel() - e0, SY.ravel() - n0, np.full(SX.size, -0.5 - z0)], suv, sq, shift=False)
+        out.add("Sea", "far_land_sea", np.c_[SX.ravel() - e0, SY.ravel() - n0, SZ], suv, sq, shift=False)
     else:
-        out.add("Sea", "water", np.c_[SX.ravel() - e0, SY.ravel() - n0, np.full(SX.size, -0.5 - z0)], np.c_[SX.ravel(), SY.ravel()], sq)
+        out.add("Sea", "water", np.c_[SX.ravel() - e0, SY.ravel() - n0, SZ], np.c_[SX.ravel(), SY.ravel()], sq)
 
     # ------------------------------------------------------------------ woodland and field boundaries (canopy height)
     canopy = root / "data/raw/canopy_height.tif"

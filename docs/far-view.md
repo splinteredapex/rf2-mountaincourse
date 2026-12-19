@@ -491,6 +491,92 @@ colour, paler than the film's sky at the horizon (166,197,229 at the Creg). The 
 Check in the game: inside the Gooseneck and up to Guthrie's, straw-olive grazing under the gorse, not lawn green; the
 pasture to the right still green; no colour step where the moor_grass meets the kept fields or the far land.
 
+## T-064 (19 Dec 2026): the sea where the films show land
+
+Review-v0.40.4 finding 7 and Chris on 0.39.1 ("buildings look like they're floating on water in distant view from
+Kate's Cottage"): from Kate's (53,720-53,780) a sea band across the horizon where the 2023 onboard shows hazy hills,
+from 54,900 and the Creg a band far wider than the film's line, and at Governor's (59,825) a band beyond the roundabout.
+Sea colour, far coast and sky not touched (Chris: "Sea colour and horizon looks brilliant on drive into Kirk Michael").
+Frames, renders, sheets and scripts: `work/far_land/` (private).
+
+**How it was measured.** (1) Line of sight, every 250 m from 39,000 to 60,750 (`work/far_land/scripts/los.py`):
+rays over the forward 142 degrees (the test PC's three screens), eye 0.9 m. *Truth* = the 30 m Copernicus DSM, raw,
+with the earth's curve and refraction k 0.13, the near 1.5 km from the build's own ground. *Model* = what the game
+draws at that camera (`render_offline.game_choice`: near ground pieces within 3,000 m of their centre or their own
+LODOut), the island mesh from `scenery_horizon.obj`, the sea sheet to the 40 km clip, a flat world. Both are bare
+ground: neither counts trees, houses, walls or boards. The measure is the solid angle of sea under the skyline
+(degrees squared), and where the model shows more sea than the truth, what blocks the truth's sight line and how much
+lower the model is there. (2) Offline renders with a depth grid at every 250 m (0.40.9 backup, 960 x 540) and before /
+after pairs at eight places (1280 x 720, `--horizon`). (3) Film frames at the same stations: 2023 onboard (fisheye),
+the April 2025 360 lap cut as the three screens (yaw 39 +- 48, 46.8 x 27.6 degrees each; yaw offset by a landmark
+where known), the 2025 Mountain film.
+
+**What it found (MEASURED unless marked).**
+
+- **The sea is really there at every named place.** By the height model the sea is in sight from Kate's (24 deg2
+  at 53,750, a band 0.4-0.8 degrees over the right half), from 54,500 to 55,750 (110-158 deg2, 1-2 degrees ahead and
+  right over Douglas Bay) and down to Signpost (59,250: 71 deg2). SEEN: the 2023 onboard at 1,133.4 s and the 360 lap
+  at 3,414 s show a broad dark sea band from the Creg; at Governor's the 2023 frame (1,238.8 s) shows a thin sea strip
+  between the trees beyond the roundabout. At Kate's the films' "hazy hills" band at the horizon is where the height
+  model puts the sea 20-30 km out: on a hazy day it reads as haze (ESTIMATED; the 360 frame is not clear enough to say).
+- **The model's far land matches the height model.** Skyline right of the Creg (54,900, 40-100 degrees right): model
+  within 0.0-0.1 degrees of the DSM at every bearing. Before this change the model showed 1,887 deg2 of sea against
+  the DSM's 1,565 over 41,000-60,000 (+21 %), at most +17 deg2 in one view (54,750).
+- **Where the excess came from** (sight lines where the model shows more sea than the DSM):
+  1. *The flat sea* (about 40 % of the excess, most of it below 300 m eye height): the sheet's far edge at 40 km
+     stood 0.1-0.16 degrees above the true horizon (from the Creg at 240 m: -0.34 against -0.46; from Governor's at
+     85 m: -0.12 against -0.28). Where the far-coast strip (`FarCoasts`, 27-33 km) lies across the view, its foot is
+     the sea's top edge and is already near the true horizon (the Creg looking south-east).
+  2. *Land 5-15 m low at 3-5 km* (about 60 %): the island mesh where the near ground has been dropped (3 km rule),
+     the T-059 fill (a median 27 m, 95 % 89 m under the land) and the 6 m sink. Part of the gap is the DSM's own
+     trees and roofs, which the bare model draws as separate objects.
+- **Ranked: model sea minus DSM sea, before -> after (deg2 of the forward view)**: 54,750 16.9 -> 8.0; 54,500 16.0 ->
+  8.2; 55,000 15.2 -> 7.2; 55,250 14.8 -> 7.3; 57,000 14.3 -> 7.3; 55,500 14.2 -> 8.9; 55,750 13.9 -> 8.7; 59,250
+  13.1 -> 5.6; 58,750 12.3 -> 6.2; 56,500 12.2 -> 7.7; 56,000 11.9 -> 7.0; 56,250 11.8 -> 6.9; 56,750 10.7 -> 6.6;
+  46,000 8.1 -> 6.4; 59,500 7.8 -> 3.3; 57,250 7.7 -> 3.7; 42,500 7.5 -> 5.6 (Ramsey Bay, real: the right-hand
+  plantation ridge stands 13-17 m higher in the DSM at the 3 km hand-over, trees); Kate's 53,750 6.0 -> 4.5 (all
+  flat-sea edge). Lap total 41-60 km: 322 -> 193 deg2 (the fill alone: 322 -> 315; the sea curve does most).
+- **Governor's (59,825): not far land.** The bare height model has no land over the sight line 0-32 degrees left of
+  ahead: Douglas Bay is open beyond the roundabout (ground-only render, `pairs/ground_59825.png`). The film's thin
+  strip is the sea framed by near trees on the far side of the roundabout; the render has a 1.5-degree band where
+  those crowns stand lower or are missing. **Edge lane** (trees at 40-250 m beyond the roundabout), not changed here.
+- **Houses on the sea:** in the eight renders none, except 54,500: about 10 grid pixels (depth grid 3) of far houses
+  3.2 km off near Cronk-ny-Mona / Signpost (270-490 m from the road at 58,400-58,800) with the sea 6.4 km off under
+  them, before and after. Their ground is a Terrain piece the game drops at 3 km, outside `far_view.ground_reach`'s
+  window (50,000-56,200). **Platform lane:** extend that window to the pieces round 56,200-59,000 seen from 53-56 km.
+
+**Changed (each on; `false` = as 0.40.11; both off: `scenery_horizon.obj`, `.mtl`, `horizon_info.yaml`,
+`horizon_fill_nodes.npz` and every far-land PNG byte-identical to the unchanged code's output, checked 19 Dec).**
+
+| Switch (`config/course.yaml` `horizon`) | What it does | Cost |
+| --- | --- | --- |
+| `fill_fit` (`pad_m` 45, `keep_within_m` 150) | Each T-059 fill cell lowered only as far as it must be to lie under every near-ground vertex in it and 45 m round it by `ground_fill.margin_m` (6 m), on either diagonal of the quad; sea floor and beaches as before. Fill nodes within 150 m of the centre line keep the old height (eased over the next 150 m). Fill drop under the island's height: median 26.6 -> 8.3 m, 95 % 88.8 -> 39.2 m; 5,173 of 6,572 nodes higher (median +20.8 m), 336 lower (65 by more than 5 m), 1,063 unchanged (811 within 150 m: max change 0.0 m). Checked: no near-ground vertex in any of the 6,118 fill cells is less than 6 m above the fill (max violation 0.000 m; 350 cells held at the sea floor excepted, as before) | none: same cells, same 12,236 triangles |
+| `sea_curve` (`cell_m` 5,000, `from_coast_m` 3,000, k 0.13) | The sea sheet in 5 km cells, each node lowered by the earth's curve over its distance offshore beyond 3 km (93.5 m at 40 km offshore; 0 within 3 km of the shore, so the coast and the island cells that dip under the sheet are as before). Same map, same UVs, same colour | Sea 288 -> 648 triangles, 1 object as before |
+
+**Not changed:** the near ground, road, verges and their OBJs (`track_s*`, `scenery_s*`: the horizon step only reads
+them); `RaceSurface` and the collision ground's 150 m band; sea colour, far coast, sky, far-land maps (MD5 identical).
+**Budget:** +360 triangles in every view (the sea sheet), no object, no texture. 880 horizon objects, 506,114 ->
+506,474 triangles in `scenery_horizon.obj`. The lap's worst view (draw_budget 1.0 M / 710 at 2,000 m) +360.
+
+**Renders, before -> after** (sea pixels on the depth grid; `work/far_land/pairs/`): Kate's 53,780 2,274 -> 2,019;
+54,500 11,293 -> 10,568; 54,750 12,267 -> 11,338; 54,900 11,084 -> 10,786; Creg 55,390 5,179 -> 5,051; 57,000 1,637 ->
+1,482; Governor's 59,825 1,456 -> 1,269; 42,500 1,180 -> 1,180. Poke-through (the depth grids, before against after, 12 views: these eight and Glen Helen 15,522, Kirk Michael 23,900, Ramsey 38,750, the Verandah 48,347): no pixel changes kind nearer than 3 km, and the island mesh nowhere replaces anything but sea or sky. The whole-range render sweep (0.40.9, every 250 m, 960 x 540) is in `work/far_land/sweep_before/`. Sheets (2023 | 360 as the three screens | before |
+after): `work/far_land/sheets/sheet_<station>.jpg`. Offline renders have no haze: the game's haze will soften the far
+sea and the far land alike, which is most of what the films show differently (dark, hazy sea, no hard line).
+
+**Reading.** The sea band in our view is the right height to within about 10 % now; what still separates it from
+the films is tone, not geometry: the films' sea 20-40 km out is dark and hazed into the sky, ours is a clean bright
+blue with a sharp edge (offline; the game's haze is not in the render). That is Chris's call (sea colour stays as he
+likes it at Kirk Michael), and the haze-by-distance item below.
+
+**Check in the game:** from Kate's, 54,500-55,750 and the descent to Signpost, the sea's top edge a hair lower and the
+land over Onchan and Douglas higher than in 0.40.11; no ground showing through the near ground anywhere (the fill is
+higher now: look at valleys 0.5-3 km away on the Mountain descent, Glen Helen, Sulby, Kirk Michael); the far-coast
+strip still sits on the sea, with no sky under it.
+
+**Left:** haze by distance on the far ridges (each paler and bluer than the one in front; not done this slice); the
+Governor's trees (edge lane); `ground_reach` for Hillberry-Signpost (platform lane).
+
 ## Not done
 
 - The near terrain (road to 1.5 km, `build_track.py`): done 14 Dec, each field parcel tints its vertex colours

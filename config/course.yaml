@@ -467,6 +467,26 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   # west, the north) there was no ground and the sea sheet showed. true: the island mesh fills it (150 m cells, from
   # the elevation model); false = as 0.19.2.
   fill_terrain_gap: true
+  # fill_fit (T-064, 19 Dec 2026; review-v0.40.4 finding 7, Chris on 0.39.1: "buildings look like they're floating on
+  # water in distant view from Kate's Cottage"). The T-059 fill (track.yaml far_view.ground_fill: the island cells under
+  # the course's corridor, drawn where the game has dropped the near ground 3 km from each piece's centre) put every node
+  # under the lowest near ground within 210 m less 6 m: a median 27 m (95 % 89 m) under the land on the slopes over
+  # Douglas, Onchan and the valleys, so from the Mountain the sight line ran on over them to the sea (MEASURED: line of
+  # sight over the 30 m height model, docs/far-view.md T-064). On: each fill cell is lowered only as far as it must be to
+  # lie under every near-ground vertex in it (and pad_m round it: the near terrain is a 30 m grid beyond 500 m, so its
+  # triangles reach 42 m) by ground_fill.margin_m, on either diagonal of the quad;
+  # the sea floor and beaches as before; nodes nearer the centre line than keep_within_m keep the old height (eased over
+  # the next keep_within_m), so nothing changes in the collision ground's 150 m band. Same cells, same triangles.
+  # enabled: false = as 0.40.11 (re-run horizon.py).
+  fill_fit: {enabled: true, pad_m: 45, keep_within_m: 150}
+  # sea_curve (T-064, 19 Dec 2026, same finding). The game's world is flat: the sea sheet (-0.5 m) drawn to the 40 km
+  # clip put the sea's far edge 0.1-0.16 degrees above the true horizon from everywhere but the Mountain's top (MEASURED,
+  # line of sight with refraction k 0.13: from the Creg at 240 m the edge at -0.34 against -0.46), so the band of sea
+  # over the land stood 10-25 % taller than the real one. On: the sheet in cell_m cells, each node lowered by the earth's
+  # curve over its distance offshore beyond from_coast_m (nil at the shore, so the coast and the island cells, which dip
+  # to -3 m under it, are as before). Colour and texture unchanged. Cost: 288 -> 648 triangles, one object as before.
+  # enabled: false = one flat sheet of 12 x 12 cells, as 0.40.11 (re-run horizon.py).
+  sea_curve: {enabled: true, cell_m: 5000, from_coast_m: 3000, k: 0.13}
   moor_above_m: 230            # unmapped ground above this height is drawn as moorland, below as fields (estimate)
   far_woods_m: 2500            # woodland canopy (canopy-height data) from where single trees stop out to here
   woods_cell_m: 18
