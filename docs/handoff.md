@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 22:44 (**0.40.16 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 23:13 (**0.40.16 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -12,10 +12,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   morning"**: no usage stop line (`python tools/usage_proxy.py --since 2026-12-19T17:50` for the morning note).
   **No export without his word.** Standing: overnight defaults kept, judged on the drive.
 - **Film anchors** (T-108): 55 in; `tools/film_rekey.py` pins **data rows by line: append, never insert** (also `race_day`).
-- **0.40.12 and 0.40.13** (`docs/changes/`): hedge faces and bush shapes (T-091), far land and far houses (T-064; the
-  far ground **needs the export**), anchors slice 2, the Bungalow's paint. **Look for lime first at 9,590 R (sunlit hedge).**
-- **0.40.14** (`docs/changes/CHANGES_v0.40.14.md`): dressing slice 3 (Milntown's mouth open) and the Bungalow as a
-  junction (T-110). Its faults (double fence at 49,690-49,718 L, Milntown's barriers) are cured in 0.40.16's content.
+- **0.40.12 to 0.40.14** (`docs/changes/`): hedge faces and bush shapes (T-091), far land and houses (T-064; the far
+  ground **needs the export**), the Bungalow as a junction (T-110), dressing slice 3. **Look for lime first at 9,590 R.**
 - **0.40.15 built, read and backed up** (`docs/changes/CHANGES_v0.40.15.md`; 21:22-22:40): Sulby crossroads and the
   Bungalow's objects (T-103), verges part 1 (T-012), Governor's part 4 (T-071), film anchors slice 3 (T-108). Worst
   view 1,034,353 / 734; film check 97.22 % (four Bungalow station-sides: the check wants the blocks at the edge, the
@@ -36,11 +34,15 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Chris, 19 Dec, 22:35, going to bed: "Work autonomously through the night; I think the photographic textures work is
   going to be critical to improve the quality of our product."** He drove Pearson's course in the normal game to
   compare (never unpacked; `docs/decisions.md`): its textures read better (photographic), our 3D elements better.
+- **Merged since 0.40.16 started (for lap 0.40.17; 1,017 tests at `ae27f7b`):** the hedge's lower face (T-091 sixth
+  part, `hedges_r4.lower_face`: the upright panels gone offline; near hedge triangles +9 %, about 634,600) and **the K
+  tree** (T-111: read in two films at 35,778 L; our own painted K, the avenue and great trunks, the painted kerbs
+  35,685-35,920 L; `docs/landmarks/k-tree.md`). Lap 0.40.17 renders: 33,300, 18,450, 9,050, 35,720, 35,752, 35,960.
 - **At work (three):** `photo-textures` (T-113, platform, **the night's first priority**: CC0 photo textures off the
   road; audit, one stretch, then lap-wide if clearly better; road surface and paint untouched; show him the sheets).
-  `conker-fields` (T-111, road/objects: the K tree and the Conker Fields 35,650-36,100, from his comparison drive).
-  `hedge-face-2` (T-091 sixth part, edge: the hedge's lower face). **Next free objects slot: Bishopscourt (T-112),
-  the "famous house" he named at 22:30** (lap 0.40.14 at 25,300-25,400 shows nothing that reads as the house).
+  `bishopscourt` (T-112, objects: the "famous house" he named at 22:30; lap 0.40.14 at 25,300-25,400 shows nothing
+  that reads as it). `hedges-barriers` (T-049, edge: hedges and their sprays drawn in behind the race barriers at the
+  20 places slice 4 listed, the holed fence at 59,860 L first; then the Conker Fields' edges from T-111's brief).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -93,4 +95,4 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.11` to `v0.40.15`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `hedge-face-2`, `conker-fields`, `photo-textures`. Merged, to remove when `work/` is quiet: 26.
+`staging-0.39`, `trees-r4`; at work `photo-textures`, `bishopscourt`, `hedges-barriers`. Merged, to remove when `work/` is quiet: 28.
