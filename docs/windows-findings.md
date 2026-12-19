@@ -3067,3 +3067,22 @@ false) and `bng_on`, 48.9-50.2 km (map stations, about 6 m after lap stations he
 - `tools/film_survey.py merge --dry-run` against the 0.40.11 junction list: moved at all 0 in all three survey files.
 - Renders beside the films: `work/bungalow/sheets/` (private). At 1920 px the rails read as faint dark lines at 2-15 m;
   further off they are under a pixel, as in the films' frames.
+
+## 19 Dec, 18:55: build 0.40.12 (hedge faces, the far land's first part), not exported
+
+Patch build, so this section stands for a review. Built 17:31 to 18:35 at `1612db9`, checks and renders to 18:46;
+backed up to `out/backup/build_lap_v0.40.12`. Full record: `docs/changes/CHANGES_v0.40.12.md`. No game run.
+
+- **Counts (MEASURED, `out/logs/build_v0.40.12/compare.log`):** no marked line. Worst view 1,030,439 to 1,030,799
+  triangles (+360, the sea's curve), 734 objects; hedge triangles 476,372 near and 128,188 far, as 0.40.11; leaf
+  overdraw, collision, AI lap, piers, signs, edges on tarmac all unchanged; film check 97.19 % over all 12,150
+  station-sides, none fixed, none lost; height misses 24, runs 22.
+- **The far fill** (`horizon.log`): 5,173 fill nodes raised to their ground (median 20.8 m), none above the near
+  ground, no cell over its limit; the sea's curve drops 93.5 m at 40 km offshore.
+- **Renders (SEEN, offline, not the game's light):** the hedges at 9,590 R, 23,900 L and 33,300 are a little brighter
+  and greener than in 0.40.11 (mean colour of the 9,590 view 82/99/80 to 86/104/82). The sunlit hedge at 9,590 R is a
+  strong yellow-green in both builds: the first place to look for lime in the game. From Kate's (54,500) 0.3 % of the
+  view changed, all in the sea's band; the far coast sits on the sea.
+- **Found, not new:** at 57,000 the long-grass cards on both verges end in hard upright rectangles (to T-012).
+- **No change to the road's paint, surface or line** in this build.
+
