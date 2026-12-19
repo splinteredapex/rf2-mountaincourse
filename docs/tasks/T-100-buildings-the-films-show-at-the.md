@@ -4,9 +4,9 @@ title: Buildings the films show at the pavement that the model draws back or lac
 lane: objects
 sections: [1A,1B,2C,3A,3B]
 priority: 2
-status: in-progress
+status: merged
 depends: []
-owner: fronts-at-pavement (Opus agent)
+owner:
 branch: fronts-at-pavement
 needs_chris:
 validated_by: measurement
@@ -36,3 +36,4 @@ made to match, or the film row shown to be wrong.
 
 - 2026-12-19: opened by the coordinator, split from T-090
 - 2026-12-19: claimed by fronts-at-pavement (Opus agent)
+- 2026-12-19: merged. Merged 19 Dec 06:29 (d0a0b91, 727 tests; in no build yet - 0.40.4). Switch scenery.fronts_at_pavement_t100 - three hand rows in data/building_fronts.csv - Glen Vine's grey terrace 6,578-6,596 L and Parliament Square's cream building 38,217-38,238 L squared to the pavement at 2.0 m. The other four cells (2,940 R, 24,610 R, 24,880 R, 31,660 L) - the model matches the films, the 2023 rows run 3-10 m past what they describe (rows to correct - T-069). To check on the lap - the six cells' film-check verdicts, the fronts clear of the Glen Vine passage and the 38,243 L side road, the race barrier line at the Parliament Square building's foot. Glen Vine's blue shop is drawn grey stone (older).

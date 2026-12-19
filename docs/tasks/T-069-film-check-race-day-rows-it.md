@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris:
 validated_by: the film check's lists read against the frames
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -37,3 +37,4 @@ The film check's accuracy lists still hold rows that are not faults of the model
 
 - 2026-12-18: opened by the coordinator when T-004's wall measure was done
 - 2026-12-19: review-v0.40.0 plan 13 - add the Nook rows 59,580-59,610 R once T-072 re-anchors; the Creg's rows 55,400-55,420 L run 20-40 m late
+- 2026-12-19: ready. 19 Dec - film rows found misplaced by the T-090 and T-100 sessions, to correct with placed hand - 2023 row 20,900 R parapet (about 15 m late), 23,290 R (20-25 m early), 2,927-2,945 R (should end 2,938), 24,584-24,613 R (end 24,605), 24,856-24,884 R (end 24,878), 2023 and Harrison rows 31,665 L (start 31,673). Each moves what the model draws there - do it as its own change with renders.
