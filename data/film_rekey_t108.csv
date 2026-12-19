@@ -1669,3 +1669,42 @@ config/course.yaml,1475,scenery.survey_edge_fixes Ballacrye,"from_m: 28637, to_m
 config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28144, to_m: 28166",28144,28134,2 film,video_2023,pass 3: window over the 2023 race-day row of five seated (578.7 s) (pass 3)
 config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28144, to_m: 28166",28166,28156,2 film,video_2023,pass 3: window over the 2023 race-day row of five seated (578.7 s) (pass 3)
 config/dressing.yaml,435,race_day.mouth_fixes key (T-105),"from_m: 27524, to_m: 27550",27550,27549,1 row (both ends),video_2023,pass 4: key = the race-day row's stations (pass 4: the row end moved 1 m with the Ballaugh anchor of pass 3)
+config/dressing.yaml,68,poles.film_lines Quarry Bends approach,"from_m: 30243, to_m: 30724",30243,30239,2 film,video_2023,pass 5: 2023 film 615-623 s (pass 5: T-108 slice 3 anchors)
+config/dressing.yaml,68,poles.film_lines Quarry Bends approach,"from_m: 30243, to_m: 30724",30724,30722,2 film,video_2023,pass 5: 2023 film 615-623 s (pass 5: T-108 slice 3 anchors)
+data/kerb_form_survey.csv,95,R 29823-30165,,,,left,video_2023,"pass 5: copied from 2023 paint rows that T-108 slice 3 kept at their 0.40.13 stations (the road paint and track.obj unchanged by the slice's anchors), so the kerb runs stay with them"
+data/kerb_form_survey.csv,96,R 30165-30199,,,,left,video_2023,"pass 5: copied from 2023 paint rows that T-108 slice 3 kept at their 0.40.13 stations (the road paint and track.obj unchanged by the slice's anchors), so the kerb runs stay with them"
+data/kerb_form_survey.csv,97,R 30199-30284,,,,left,video_2023,"pass 5: copied from 2023 paint rows that T-108 slice 3 kept at their 0.40.13 stations (the road paint and track.obj unchanged by the slice's anchors), so the kerb runs stay with them"
+data/kerb_form_survey.csv,122,L 49606-49640,,,,left,lap360,"pass 5: survey rows at 49640 moved [0, 26]"
+data/race_dressing_audit.csv,243,R video_2023 606.2,station_from_m,29779,29778,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,243,R video_2023 606.2,station_to_m,29793,29792,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,244,R video_2023 608.5,station_from_m,29852,29850,2 film/1 row,video_2023,pass 5
+data/race_dressing_audit.csv,244,R video_2023 608.5,station_to_m,29925,29923,2 film/1 row,video_2023,pass 5
+data/race_dressing_audit.csv,245,L video_2023 617.9,station_from_m,30395,30390,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,245,L video_2023 617.9,station_to_m,30395,30390,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,387,L video_2023 1020.4,station_from_m,49283,49303,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,387,L video_2023 1020.4,station_to_m,49288,49308,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,388,L video_2023 1020.4,station_from_m,49285,49305,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,388,L video_2023 1020.4,station_to_m,49292,49312,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,392,B video_2023 1030.8,station_from_m,49720,49726,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,392,B video_2023 1030.8,station_to_m,49730,49734,2 film/2 film,video_2023,pass 5
+data/race_dressing_audit.csv,389,R 49590-49615,,,,left,video_2023,"pass 5: the Bungalow 49,500-49,760 kept as T-103, T-104, T-105 and T-110 fitted it (T-108 slice 3): the 2023 race-day and paint rows there are locked at their 0.40.13 stations, so the audit rows they were matched with stay too"
+data/race_dressing_audit.csv,390,R 49605-49612,,,,left,video_2023,"pass 5: the Bungalow 49,500-49,760 kept as T-103, T-104, T-105 and T-110 fitted it (T-108 slice 3): the 2023 race-day and paint rows there are locked at their 0.40.13 stations, so the audit rows they were matched with stay too"
+data/race_dressing_audit.csv,391,L 49625-49632,,,,left,video_2023,"pass 5: the Bungalow 49,500-49,760 kept as T-103, T-104, T-105 and T-110 fitted it (T-108 slice 3): the 2023 race-day and paint rows there are locked at their 0.40.13 stations, so the audit rows they were matched with stay too"
+data/wall_tops.csv,103,R 30506-30596,,,,left,video_2023,"pass 5: survey rows at 30506 moved [-5, 0]"
+data/edge_heights_film.csv,20,R video_2023 609.4,from_m,29925,29923,1 row (both ends),video_2023,pass 5
+data/edge_heights_film.csv,20,R video_2023 609.4,to_m,30122,30118,1 row (both ends),video_2023,pass 5
+data/sign_audit.csv,278,L 30282-30282,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,280,L 30708-30708,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,281,R 30708-30708,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,387,L 49378-49378,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,388,L 49517-49517,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,389,R 49618-49618,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,390,L 49669-49669,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,454,L 30825-30825,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,455,R 30830-30830,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,109,L 30683-30683,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,158,R 49685-49685,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,159,R 49709-49709,,,,left,video_2023,pass 5: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit_reverse.csv,54,L video_2023 624.5,station_m,30806,30805,1 row,video_2023,pass 5
+data/sign_audit_reverse.csv,55,R video_2023 624.6,station_m,30813,30812,1 row,video_2023,pass 5
+data/sign_audit_reverse.csv,135,L 49553-49553,,,,left,video_2023,"pass 5: survey rows at 49553 moved [0, 31]"

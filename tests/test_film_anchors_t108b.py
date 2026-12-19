@@ -61,10 +61,10 @@ def test_check_lists_only_new_relations(monkeypatch, tmp_path):
 def test_ledger_passes_undo_last_first():
     led = fs.read_csv(fr.LEDGER)
     passes = [fr.pass_of(r) for r in led]
-    assert set(passes) == {1, 2, 3, 4}
+    assert set(passes) == {1, 2, 3, 4, 5}         # pass 5: T-108 slice 3 (Ballacaley Road, the Bungalow)
     # every later-pass entry names the pass in its note, and the slices' anchors are on file
     assert all((r["note"] or "").startswith(f"pass {fr.pass_of(r)}") for r in led if fr.pass_of(r) > 1)
-    for f in ("data/film_anchors_before_t108b.csv", "data/film_anchors_before_t108c.csv"):
+    for f in ("data/film_anchors_before_t108b.csv", "data/film_anchors_before_t108c.csv", "data/film_anchors_before_t108e.csv"):
         assert (ROOT / f).exists()
     # a cell moved in two passes: the later pass's `before` is the earlier pass's `after`
     first = {}
