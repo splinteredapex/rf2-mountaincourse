@@ -811,6 +811,33 @@ class Landmarks:
             self._parapet_ads(lay, rows, side, o, w, h, surface, P, it)
         self.rows.append(self._row(it, Point(sc.pe[k], sc.pn[k]), "parapets", "landmark"))
 
+    def _mouth_pieces(self, rows_s, side, name=""):
+        """The runs of a parapet's rows outside the junction mouths on its side (scenery.junctions(): the side road's width
+        and bellmouth by class); a run under 2 rows is dropped. Each cut is logged in sc.stats (bridge_parapet_mouth_cuts)
+        and sc.parapet_cuts (name, side, first and last station cut)."""
+        sc = self.sc
+        jm = sc.junctions()
+        col = 0 if side > 0 else 1
+        rows_s = np.asarray(rows_s)
+        ok = ~jm[rows_s % len(sc.st), col]
+        if ok.all():
+            return [rows_s]
+        out, cur = [], []
+        for r_, o_ in zip(rows_s, ok):
+            if o_:
+                cur.append(r_)
+            elif cur:
+                out.append(np.array(cur))
+                cur = []
+        if cur:
+            out.append(np.array(cur))
+        sc.stats["bridge_parapet_mouth_cuts"] = sc.stats.get("bridge_parapet_mouth_cuts", 0) + 1
+        cut = rows_s[~ok]
+        sc.__dict__.setdefault("parapet_cuts", []).append((name, "L" if side > 0 else "R", float(sc.st[cut[0]]), float(sc.st[cut[-1]])))
+        print(f"bridge parapet cut at a junction mouth: {name} {'L' if side > 0 else 'R'} {float(sc.st[cut[0]]):.0f}-"
+              f"{float(sc.st[cut[-1]]):.0f} (rows {float(sc.st[rows_s[0]]):.0f}-{float(sc.st[rows_s[-1]]):.0f})")
+        return [x for x in out if len(x) >= 2]
+
     def _parapet_ads(self, lay, rows, side, o, w, h, surface, P, it):
         """Sponsor banners tied to the road side of a bridge parapet (adverts.py, carrier 'bridge')."""
         if it.get("adverts", True) is False or len(rows) < 3:
@@ -981,35 +1008,44 @@ class Landmarks:
                         else:
                             a_, b_ = sorted(self._station_index(x_) for x_ in run)
                         rows_s = np.arange(a_, b_ + 1) % (len(sc.st) - 1)
-                    o = sc.half[rows_s] + float(bp.get("gap_m", 0.4)) + w / 2
-                    d = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * o, sc.pn[rows_s] + side * sc.ln[rows_s] * o]
-                    fl = (bp.get("flare") or {}).get(sd_)
-                    if fl:
-                        d = bridge_flare(d, side, fl)
-                    awall(lay, d, h, w, bp.get("look", "bridge_stone"), surface, P, "Walls")
-                    cp_ = bp.get("coping")
-                    if cp_:                         # a flat slab coping proud of both faces (Sulby Bridge, pass G)
-                        ch_ = float(cp_.get("h_m", 0.15))
-                        awall(lay, d, ch_, w + 2 * float(cp_.get("over_m", 0.06)), cp_.get("look", bp.get("look", "bridge_stone")),
-                              surface, P, "Walls", base=h, skirt=0.0)
-                    if bp.get("piers", True):
-                        from landmark_models import bridge_piers
-                        bridge_piers(lay, d, h, w, bp.get("look", "bridge_stone"), surface, P, "Walls")
-                    if bp.get("railings"):
-                        import street_furniture as sf
-                        dr = d[::2] if not fl else d
-                        sf.railings(lay, dr, surface(dr[:, 0], dr[:, 1]) + h, P, look=bp["railings"],
-                                    h=float(bp.get("railings_h_m", 0.7)), bars=float(bp.get("bars_m", 0.0)),
-                                    post_every=float(bp.get("post_every_m", 2.0)), hoops=float(bp.get("hoops_m", 0.0)))
-                    kp_ = bp.get("kerb_paint")
-                    if kp_ is True or (isinstance(kp_, (list, tuple)) and sd_ in kp_):
-                        # black-and-white kerb blocks along the wall's road face (true: both sides, or a list of sides)
-                        import street_furniture as sf  # noqa: F811
-                        dk = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * (o - w / 2 - 0.08),
-                                   sc.pn[rows_s] + side * sc.ln[rows_s] * (o - w / 2 - 0.08)]
-                        if len(dk) >= 2:
-                            sf.painted_kerb(lay, dk, surface(dk[:, 0], dk[:, 1]), P)
-                    self._parapet_ads(lay, rows_s, side, o, w, h, surface, P, bp)
+                    # scenery.bridge_parapet_mouth_cut (T-108 follow-up, 19 Dec): a map bridge's parapet stops at a junction mouth
+                    # on its side (Milntown, 36,881-36,897 R: the right parapet ran across Glen Auldyn Road's mouth once the
+                    # corrected film rows read a wall within 20 m; SEEN 2023 onboard 747.9 s, 2022 car film 2081.7 s: it ends
+                    # square at the mouth's near corner). Never a side drawn from explicit `runs`, a side with a `flare`
+                    # (Ballaugh's railing turns into Glen Road by design, Kirk Michael 21,939-21,945 R, Sulby Bridge), nor a
+                    # bridge with `mouth_cut: false`: those stay exactly as drawn. false = drawn across, as 0.40.12
+                    cut_ = bool(sc.c.get("bridge_parapet_mouth_cut", False)) and not run and bp.get("mouth_cut", True) \
+                        and not (bp.get("flare") or {}).get(sd_)
+                    for rows_s in (self._mouth_pieces(rows_s, side, nm) if cut_ else [rows_s]):
+                        o = sc.half[rows_s] + float(bp.get("gap_m", 0.4)) + w / 2
+                        d = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * o, sc.pn[rows_s] + side * sc.ln[rows_s] * o]
+                        fl = (bp.get("flare") or {}).get(sd_)
+                        if fl:
+                            d = bridge_flare(d, side, fl)
+                        awall(lay, d, h, w, bp.get("look", "bridge_stone"), surface, P, "Walls")
+                        cp_ = bp.get("coping")
+                        if cp_:                         # a flat slab coping proud of both faces (Sulby Bridge, pass G)
+                            ch_ = float(cp_.get("h_m", 0.15))
+                            awall(lay, d, ch_, w + 2 * float(cp_.get("over_m", 0.06)), cp_.get("look", bp.get("look", "bridge_stone")),
+                                  surface, P, "Walls", base=h, skirt=0.0)
+                        if bp.get("piers", True):
+                            from landmark_models import bridge_piers
+                            bridge_piers(lay, d, h, w, bp.get("look", "bridge_stone"), surface, P, "Walls")
+                        if bp.get("railings"):
+                            import street_furniture as sf
+                            dr = d[::2] if not fl else d
+                            sf.railings(lay, dr, surface(dr[:, 0], dr[:, 1]) + h, P, look=bp["railings"],
+                                        h=float(bp.get("railings_h_m", 0.7)), bars=float(bp.get("bars_m", 0.0)),
+                                        post_every=float(bp.get("post_every_m", 2.0)), hoops=float(bp.get("hoops_m", 0.0)))
+                        kp_ = bp.get("kerb_paint")
+                        if kp_ is True or (isinstance(kp_, (list, tuple)) and sd_ in kp_):
+                            # black-and-white kerb blocks along the wall's road face (true: both sides, or a list of sides)
+                            import street_furniture as sf  # noqa: F811
+                            dk = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * (o - w / 2 - 0.08),
+                                       sc.pn[rows_s] + side * sc.ln[rows_s] * (o - w / 2 - 0.08)]
+                            if len(dk) >= 2:
+                                sf.painted_kerb(lay, dk, surface(dk[:, 0], dk[:, 1]), P)
+                        self._parapet_ads(lay, rows_s, side, o, w, h, surface, P, bp)
             self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
                                   offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
                                   estimated=("bridge length, " if point else "") + "parapet height and stone",
@@ -1696,3 +1732,4 @@ def awall(lay, d, h, w, look, surface, P, kind="Walls", base=0.0, skirt=0.2):
     for k, s in ((0, -1), (len(d) - 1, 1)):
         tt = np.array([*t[k], 0.0]) * s
         lay.look(kind, look, *mid, [P(*L[k], z[k] - skirt), P(*R[k], z[k] - skirt), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)
+
