@@ -1063,6 +1063,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   Andrews" a one-storey flat-roofed cream hall (was a two-storey rubble church with a spire), St Ninian's tower
   #   large and dark grey (was 22 m, 5.5 m, warm stone). docs/landmarks/bray-hill.md
   bray_churches: true
+  # bungalow_signals_t103: the Bungalow tram crossing's road signals where four films put them (data/roadside_reference.csv,
+  #   last rows): the riders' signal at the stop line 49,622 L, its two heads one above the other with the St Andrew's
+  #   cross between; two signals for the other way, backs to the riders, 49,655 L and 49,660 R on the kerbed wedge.
+  #   false = 0.40.13: one riders' signal at 49,640 L (heads side by side), one other-way signal at 49,667 L.
+  bungalow_signals_t103: true
   # signpost_bungalows: Signpost Corner's houses (58,800-58,960) as the bungalows and chalet the 2023 onboard shows
   #   (1208.7-1210.2 s); was two-storey houses on the left. docs/landmarks/signpost-to-governors.md
   signpost_bungalows: true

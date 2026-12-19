@@ -233,6 +233,83 @@ def lx_signal_back(lay, x, y, z, t, f, P):
     _lx_assembly(lay, x, y, z, t, f, P, np.asarray(t, float), opposite=True)
 
 
+def _lx_head(lay, q, o, n, zh, P):
+    """One tram-crossing signal head at q (plan), facing o, its backboard's foot at zh: a black three-lens housing on a
+    black backboard with a red-and-white chequered border, the lenses dark (race day), as _lx_assembly draws each head."""
+    _abox(lay, KIND, "trim_black", q[0], q[1], zh + 0.08, P, 0.22, 0.34, 1.0, _hd(o))
+    face = q + o * 0.11
+    bb = q - o * 0.10
+    _panel(lay, "trim_black", bb, n, o, [(-0.30, zh), (0.30, zh), (0.30, zh + 1.16), (-0.30, zh + 1.16)], P)
+    _panel(lay, "trim_black", bb, n, -o, [(-0.30, zh), (0.30, zh), (0.30, zh + 1.16), (-0.30, zh + 1.16)], P)
+    _chequer_border(lay, bb, n, o, -0.30, 0.30, zh, zh + 1.16, P, off=0.004)
+    for k, col in enumerate(("red", "amber", "red")):
+        zc = zh + 0.90 - k * 0.32
+        _disc(lay, f"lens_{col}_off", face + o * 0.004, o, n, zc, 0.10, P)
+        _visor(lay, face, o, n, zc, 0.115, 0.18, P)
+
+
+def _lx_cross(lay, cc, o, n, zc, P):
+    """The St Andrew's cross (white arms, red border), its back grey, centred at cc, zc, facing o."""
+    L, Wd = 0.36, 0.12
+    for ang in (math.radians(32), math.radians(-32)):
+        ca, sa = math.cos(ang), math.sin(ang)
+        for look, wd, ln, off in (("sign_red", Wd, L, 0.0), ("steel_white", Wd - 0.05, L - 0.04, 0.003)):
+            hw = wd / 2
+            quad = [(-ln * ca + hw * sa, zc - ln * sa - hw * ca), (ln * ca + hw * sa, zc + ln * sa - hw * ca),
+                    (ln * ca - hw * sa, zc + ln * sa + hw * ca), (-ln * ca - hw * sa, zc - ln * sa + hw * ca)]
+            _panel(lay, look, cc, n, o, quad, P, off + (0.006 if ang < 0 else 0.0))
+            if look == "sign_red":
+                _panel(lay, "steel_grey", cc, n, -o, quad, P, 0.004)
+
+
+def _lx_keep_clear(lay, c, z, o, n, P):
+    """KEEP CROSSING CLEAR: a white plate 0.6 x 0.5 m from z up, black lettering as strokes, its back grey."""
+    pc = c + o * 0.07
+    quad = [(-0.30, z), (0.30, z), (0.30, z + 0.5), (-0.30, z + 0.5)]
+    _panel(lay, "steel_white", pc, n, o, quad, P)
+    _panel(lay, "steel_grey", pc, n, -o, quad, P, 0.004)
+    for zs in (z + 0.08, z + 0.22, z + 0.36):
+        _strokes(lay, "trim_black", c, pc + o * 0.004, n, o, zs, 0.46, 0.07, P, n=3)
+
+
+def _lx_stacked(lay, x, y, z, t, f, P, o, opposite=False):
+    """The Bungalow tram-crossing signals as the films of 2022 and 2025 show them (T-103, data/roadside_reference.csv rows
+    lx_signal_stacked / lx_signal_back_one, switch scenery.bungalow_signals_t103).
+    Riders' signal (facing -t): SEEN 2022 car film 2,742.5 s, June 2025 Mountain film 315.0 s, April 2025 360 lap
+    3,145.0 s: one straight grey post, two heads ONE ABOVE THE OTHER (not side by side), each a black three-lens housing
+    on a chequer-bordered backboard, the St Andrew's cross between them (2022) and a white KEEP CROSSING CLEAR plate
+    below (2022). Other way (riders see its back): SEEN 2022 car film 2,743.5 s, 360 lap 3,146.0 s: a straight post, one
+    head, the cross on top, a plate below. ESTIMATED: the heights (the riders' post about 5.3 m, read off the June 2025
+    frame against a 1.16 m backboard), every size; lenses dark (no tram crosses on race day). About 330 triangles
+    (riders') and 190 (other way)."""
+    c = np.array([x, y])
+    n = np.array([-o[1], o[0]])
+    if opposite:
+        _octo(lay, "steel_grey", x, y, z - 0.2, z + 4.15, 0.057, P=P, sides=8)
+        q = c + o * 0.12
+        _lx_head(lay, q, o, n, z + 2.95, P)
+        _lx_cross(lay, c + o * 0.07, o, n, z + 4.45, P)
+        _abox(lay, KIND, "steel_grey", x, y, z + 4.15, P, 0.06, 0.06, 0.15, _hd(o))
+        _lx_keep_clear(lay, c, z + 2.3, o, n, P)
+        return
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + 5.35, 0.057, P=P, sides=8)
+    q = c + o * 0.12
+    for zh in (z + 2.50, z + 4.15):
+        _lx_head(lay, q, o, n, zh, P)
+    _lx_cross(lay, c + o * 0.07, o, n, z + 3.90, P)
+    _lx_keep_clear(lay, c, z + 1.85, o, n, P)
+
+
+def lx_signal_stacked(lay, x, y, z, t, f, P):
+    """T-103: the riders' tram-crossing signal, heads one above the other (_lx_stacked)."""
+    _lx_stacked(lay, x, y, z, t, f, P, -np.asarray(t, float))
+
+
+def lx_signal_back_one(lay, x, y, z, t, f, P):
+    """T-103: a tram-crossing signal for the other way, one head, the cross on top (_lx_stacked); the riders see its back."""
+    _lx_stacked(lay, x, y, z, t, f, P, np.asarray(t, float), opposite=True)
+
+
 def bus_shelter(lay, x, y, z, t, f, P, h=2.5, w=3.0, d=1.3, look="metal_green"):
     """Bus shelter, open to the road: four posts, glass back and ends, sloping roof, perch seat.
     Green frame (Snugborough and Glen Vine, road-car film)."""
@@ -565,13 +642,13 @@ def painted_kerb(lay, d, z, P, block=1.0, kind="Walls", top=0.15):
 
 
 POINT = {"milestone": milestone, "traffic_signals": traffic_signals, "lx_signal": lx_signal,
-         "lx_signal_back": lx_signal_back, "bus_shelter": bus_shelter, "masonry_shelter": masonry_shelter,
+         "lx_signal_back": lx_signal_back, "lx_signal_stacked": lx_signal_stacked, "lx_signal_back_one": lx_signal_back_one, "bus_shelter": bus_shelter, "masonry_shelter": masonry_shelter,
          "windsock": windsock, "phone_box": phone_box, "post_box": post_box, "lamp_post": lamp_post,
          "telegraph_pole": telegraph_pole, "memorial": memorial, "marshal_hut": marshal_hut,
          "marshal_post": marshal_post_board, "posts": marker_post, "posts_yellow": yellow_post}
 # spacing of the items along an intermittent row, metres
 EVERY_M = {"milestone": 25.0, "telegraph_pole": 55.0, "lamp_post": 35.0, "posts": 10.0, "posts_yellow": 6.0}
-OFFSET_M = {"milestone": 1.0, "traffic_signals": 0.8, "lx_signal": 1.6, "lx_signal_back": 1.6, "bus_shelter": 2.2, "windsock": 4.0, "phone_box": 2.0,
+OFFSET_M = {"milestone": 1.0, "traffic_signals": 0.8, "lx_signal": 1.6, "lx_signal_back": 1.6, "lx_signal_stacked": 1.6, "lx_signal_back_one": 1.6, "bus_shelter": 2.2, "windsock": 4.0, "phone_box": 2.0,
             "post_box": 1.0, "lamp_post": 0.8, "telegraph_pole": 2.5, "memorial": 3.0, "marshal_hut": 3.0,
             "marshal_post": 2.5, "posts": 0.8, "posts_yellow": 0.8}
 LINEAR = ("railings", "kerb_painted")
