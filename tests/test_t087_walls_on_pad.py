@@ -16,11 +16,15 @@ def test_braddan_bridge_right_parapet_starts_where_the_film_has_it():
     assert cfg["braddan_bridge_right_run"] is True
     lm = yaml.safe_load((ROOT / "config/landmarks.yaml").read_text(encoding="utf-8"))["landmarks"]
     styles = [s for it in lm if it.get("type") == "map_bridges" for s in it.get("styles") or []]
-    mine = [s for s in styles if s.get("switch") == "braddan_bridge_right_run"]
-    assert len(mine) == 1 and set(mine[0]["runs"]) == {"R"}, "the left parapet stays as the map's"
-    a, b = mine[0]["runs"]["R"]
-    assert a >= 2668, "the junction's mouth is open to about 2,671 (2023 onboard 74.6-75.2 s)"
-    assert b > a + 20
+    # the switch alone (T-087) or with others (T-097's left railing, listed first): every such style keeps the right run
+    sw = lambda s: s.get("switch") if isinstance(s.get("switch"), list) else [s.get("switch")]   # noqa: E731
+    mine = [s for s in styles if "braddan_bridge_right_run" in sw(s)]
+    assert [s for s in mine if s.get("switch") == "braddan_bridge_right_run" and set(s["runs"]) == {"R"}], \
+        "with T-097's switch off the left parapet stays as the map's"
+    for s in mine:
+        a, b = s["runs"]["R"]
+        assert a >= 2668, "the junction's mouth is open to about 2,671 (2023 onboard 74.6-75.2 s)"
+        assert b > a + 20
     first = next(s for s in styles if abs(float(s["station_ref"]) - 2670) <= float(s.get("within_m", 40)))
     assert first is mine[0], "the first style in reach of the bridge wins"
 

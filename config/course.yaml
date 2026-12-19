@@ -837,6 +837,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   parapet's end pier, no road at the course's level. Both mouths dropped (junction_fixes, entries with this switch).
   #   false = the two mouths and ribbons as 0.40.1.
   braddan_access_road_under: true
+  # braddan_left_railing (T-097, 19 Dec): Braddan Bridge's LEFT side as the 2023 onboard shows it. SEEN 77.2-78.6 s: the
+  #   Metzeler hoarding on the left ends at about 2,643, then an unbroken run of white steel railing panels (close upright
+  #   bars with hooped tops) on a low parapet over the wooded gully to about 2,663, then a low dark rubble wall (survey
+  #   rows 2,643-2,663 L railings, 2,663-2,702 L low stone wall). The map bridge drew a 1 m stone parapet with piers and
+  #   boards along all of 2,638-2,702 L, which hid the survey's railing. Now: 2,643-2,663 a low stone parapet with the
+  #   white hooped railing on it (config/landmarks.yaml), 2,663-2,702 the stone parapet as before. ESTIMATED: the ends
+  #   (+-3 m), parapet 0.35 m, railing 0.8 m, bars 0.13 m, hoops 0.45 m. false = as 0.40.2 (stone parapet 2,638-2,702 L).
+  braddan_left_railing: true
   # ballaugh_terrace_wall: the white terrace after the bridge (27,540-27,598 L) behind a low white wall with capped
   #   piers and black iron railings, its path gates (566.5 s); was a 1.2 m buff rendered wall (front_garden_walls run)
   ballaugh_terrace_wall: true

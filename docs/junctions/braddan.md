@@ -154,3 +154,48 @@ renders off and on at 2,650), `sheet_pier_before_after.jpg`, `sheet_leftwall_bef
 
 Open: the white railing on the left parapet (SEEN 2023 77.3-78.7 s) is not visible in the renders at 2,650 (a stone
 parapet with a grey coping is drawn); Chris's drive.
+
+## The approach wall at 2,329-2,529 L and the white railing on the bridge's left (T-097, 19 Dec 2026)
+
+**1. The wall at 2,329-2,529 L is built; the gap was the section build's pit strip (MEASURED).** A section build puts a
+pit strip on the left (`pit.side` defaults to left) and `Scenery.in_pit_strip` keeps every wall off it. T-093's section
+bw093 (2.35-2.95 km, pit at 40-260 m) had its pit along 2,390-2,610 L: the T-093 render at 2,470 shows the pale pit
+strip where the wall should be, and its render log lists `PitLane` objects from 2 m. The lap has no pit there:
+
+- 0.39.1 lap film check (`out/film_check/v0.39.1/heights.csv`): wall 0.78-0.85 m at every 10 m of 2,320-2,520 L,
+  all `within`, except 2,390 L (0.24 m, a lap station near the 2,370 gateway; the section reads 0.83 m there).
+- 0.40.1 lap render at 2,470 (`lap0401_2470.png`): the ivy-topped rubble wall is there.
+- Section ba097 (2.0-3.0 km, pit moved to 2,860-2,980 R), film check `--heights-only`, built height / offset, L:
+  2,330 0.81 / 1.0; 2,350 0.78 / 1.0; 2,370 0.79 / 1.0; 2,390 0.83 / 2.1; 2,410 0.81; 2,430 0.81; 2,450 0.80;
+  2,470 0.79; 2,490 0.82; 2,510 0.81; 2,530 0.76 (all 2.1 m). Film: 0.8-1.1 m (SEEN 2023 68.4-72.5 s, 2022 183.8-192.9 s).
+
+No change to the model. For section checks here, put the pit off the stretch:
+`pit: {side: right, start_m: 860, length_m: 120, width_m: 5.0, taper_m: 30}` on a 2.0-3.0 km section.
+
+**2. The white railing on the left of the bridge (scenery.braddan_left_railing, on).** Cause: the map bridge's
+default 1 m stone parapet (with piers and boards) ran the whole left side, 2,638-2,702, and nothing drew the railing
+there (`near_objs`: no railing geometry in 2,630-2,710 L). SEEN 2023 onboard 76.4 s: the Metzeler hoarding on the left
+over the gully; 77.2 s: it ends and an unbroken white railing starts, panels of upright bars with hooped tops on a low
+parapet; 78.0 s: it runs to a low dark rubble wall; 78.6 s: that wall (survey rows 2,643-2,663 L railings,
+2,663-2,702 L low stone wall). Change: a style in `config/landmarks.yaml` listed before T-087's, whose left run is
+two pieces (new in `pipeline/landmarks.py`: `bridge_run_pieces`, a run may be a list of `{from_m, to_m, ...}` with
+its own style keys): 2,643-2,663 a low stone parapet with the white hooped railing on it, no piers or boards;
+2,663-2,702 the stone parapet as before. The right run is T-087's. ESTIMATED: the ends (+-3 m), parapet 0.35 x 0.4 m,
+railing 0.8 m, bars 0.13 m, hoops 0.45 m, posts 2.5 m. false = as 0.40.2.
+
+| Section ba097 (2.0-3.0 km) | Off (= 0.40.2) | On |
+| --- | --- | --- |
+| Worst 180-degree view, full detail (2,250) | 351,312 tris, 186 objects | 353,518 (+2,206, +0.6 %), 186 |
+| Section triangles / objects (objects.csv) | 440,238 / 341 | 442,444 / 341 |
+| `walls_on_pad.py` | 1: `Walls_003_stone_wall_2`, 2,592-2,608 R | the same (not this change) |
+| `pad_on_road.py`, `lone_piers.py` | none; 0 lone piers | the same |
+
+Off is identical to the build before the change (scenery.obj and track.obj byte for byte, also against the old
+`landmarks.py`). Only `Walls_003_bld_stone` and `_bld_wall` change.
+
+Evidence (private, `work/braddan_approach_t097/`): `sheet_t097.jpg` (2023 frames 69.9, 71.3, 78.0 s beside the
+renders at 2,400, 2,470 and 2,652 off and on, and the 0.40.1 lap at 2,470), `on_2640.png`, `base_2640.png`.
+
+Open: the low wall after the railing (2,663-2,702 L) is still the 1 m default parapet; the film has it lower. The
+wall on the tarmac at 2,592-2,608 R in the 2.0-3.0 km section (1,010 vertices, up to 2.3 m) is not from this change
+and was not seen by T-093's section; to check on the next lap with `walls_on_pad.py`. Chris's drive.
