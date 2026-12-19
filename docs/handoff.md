@@ -9,8 +9,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; Chris drove it 18 Dec 20:56: 33 points, `docs/windows-findings.md`
   "18 Dec, evening"). fps on that drive: lap 238, 1 % low 144; **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002).
-- **0.40.0** answers those 33 points (built 19 Dec 02:11-03:05 at `51176c5`; `docs/changes/CHANGES_v0.40.0.md`). Its
-  review (`docs/reviews/review-v0.40.0.md`): fit to export once the filling station is fixed; of the 33 points 14 answered,
+- **0.40.0** answers those 33 points (19 Dec 02:11-03:05, `51176c5`). Its review (`docs/reviews/review-v0.40.0.md`): 14 answered,
   7 partly, 1 not (the famous house: waits on Chris), 7 only tellable in the game, 3 praise. Its plan is tasks T-091 to T-096.
 - **Three patch laps since, each backed up in `out/backup/build_lap_vX.Y.Z` with `docs/changes/CHANGES_vX.Y.Z.md` and a
   findings section; none exported, none seen in the game:**
@@ -40,14 +39,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Tree "slats" (T-092, blocked on a drive):** the straight-edged panels in crowns at 2.2-2.3 km are the SHADOWS of
   neighbouring trees' shade sheets (T-038) cutting the leaf cards; shadows Low or Off removes them offline. A fix was tried
   and not merged (branch and worktree `trees-r4`, WIP `d476713`). Chris: one pass through Braddan with Shadows on Low.
-- **ESTIMATED until driven:** that the shade sheets cure the tree flicker (T-038); the hedge collision's feel (T-079); pop-in
-  (T-076, T-078); the Gooseneck's inside (T-077); houses on the sea from Kate's (`far_view.ground_reach` takes effect only
-  with the export); the oncoming give-way line at Signpost; the Nook bend's feel; whether the growth over the banks' seam
-  reads as flat cards (it does at 59,610 offline; switch `hedges_r4.bank_seam`); fps at 2.0-2.5 km for any 0.40.x.
+- **ESTIMATED until driven:** the tree flicker cure (T-038); the hedge collision's feel (T-079); pop-in (T-076, T-078); the
+  Gooseneck's inside (T-077); houses on the sea from Kate's; Signpost's give-way line; the Nook bend's feel; the growth over
+  the banks' seam (flat clumps at 59,610 offline; switch `hedges_r4.bank_seam`); fps at 2.0-2.5 km for any 0.40.x.
 - **Film anchors are off:** 2023 onboard 50 m late at 58,250-58,520 (T-089), 23 m early at the Nook (T-072).
-- **A section build is not the lap:** prove layouts on a lap. Section builds run in map stations; render stations are
-  absolute. A section's pit strip clears walls on its side; a section that ends on a main road lays that road back along
-  the course (false hedges on tarmac in `walls_on_pad`); lone piers and the leaf cost of a wider view only show on the lap.
+- **A section build is not the lap:** it runs in map stations (renders absolute); its pit strip clears walls on its side; one
+  ending on a main road lays that road back along the course; lone piers and a wide view's leaf cost only show on the lap.
   Run `tools/alpha_cost.py` on any change at 2.0-2.5 km.
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as the review of 0.40.0 leaves it
