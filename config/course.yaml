@@ -837,6 +837,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   parapet's end pier, no road at the course's level. Both mouths dropped (junction_fixes, entries with this switch).
   #   false = the two mouths and ribbons as 0.40.1.
   braddan_access_road_under: true
+  # dropped_road_keep_clear (0.40.3, 19 Dec; the check of the 0.40.2 lap): with the access road's ribbon gone the woods
+  #   were planted over its line, and the leaf cost in the lap's slowest stretch rose (tools/alpha_cost.py: 2,000 m
+  #   10.25 -> 11.30, 2,250 m 9.96 -> 12.12; Trees and TreesNear +14,400 triangles at 2,000). The road is real, only
+  #   lower than the course, so no tree stands on it: a junction_fixes entry with drop and keep_clear keeps the
+  #   dropped road's line (its class's width and 1 m) clear of everything planted or stood, as while the ribbon was
+  #   drawn. MEASURED: the counts above. ESTIMATED: the width. false = trees on its line, as 0.40.2.
+  dropped_road_keep_clear: true
   # braddan_left_railing (T-097, 19 Dec): Braddan Bridge's LEFT side as the 2023 onboard shows it. SEEN 77.2-78.6 s: the
   #   Metzeler hoarding on the left ends at about 2,643, then an unbroken run of white steel railing panels (close upright
   #   bars with hooped tops) on a low parapet over the wooded gully to about 2,663, then a low dark rubble wall (survey
@@ -2732,9 +2739,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # (MAP layer 0 under the course's layer 1, 3.35 m height limit), so no mouth either side. SEEN 2023 onboard 77.3-78.7 s
       # (left: the white railing on the parapet unbroken) and 79.2 s, 2022 car film 199.6-202.0 s (right: hoarding and
       # barriers on to the parapet's end pier). Lap 2,656 L and 2,662 R (a section build meets them at 2,655 and 2,660).
-      - {at_m: 2656, side: L, near_tol_m: 5, drop: true, enabled: true, switch: braddan_access_road_under,
+      - {at_m: 2656, side: L, near_tol_m: 5, drop: true, keep_clear: true, enabled: true, switch: braddan_access_road_under,
          why: "Braddan Bridge: the TT Access Road passes under the course (MAP layer 0); the railing runs on (2023 77.3-78.7 s)"}
-      - {at_m: 2662, side: R, near_tol_m: 5, drop: true, enabled: true, switch: braddan_access_road_under,
+      - {at_m: 2662, side: R, near_tol_m: 5, drop: true, keep_clear: true, enabled: true, switch: braddan_access_road_under,
          why: "Braddan Bridge: the TT Access Road passes under the course (MAP layer 0); hoarding on to the parapet (2023 77.2-79.2 s)"}
       # Governor's Bridge, left (fix pass 0.33; the review-v0.31.0 height miss at 59,990 L): the map's two mouths, Glencrutchery
       # Road (59,994, trunk, 21 m) and Victoria Road (60,000, 19 m), open the left side from about 59,983, so the film's

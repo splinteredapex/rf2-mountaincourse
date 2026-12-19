@@ -101,3 +101,28 @@ def test_pad_on_road_measures_against_the_drawn_road(tmp_path):
     assert "SideRoads_002_pavement" in now and "SideRoads_001_pavement" not in now and "objects: 1" in now
     old = run("--centreline-width")
     assert "SideRoads_001_pavement" in old and "objects: 2" in old
+
+
+def test_the_dropped_access_road_keeps_its_line_clear_of_planting():
+    """0.40.3 (the check of the 0.40.2 lap): with the ribbon gone the woods were planted over the access road's line and
+    the leaf cost at 2.0-2.5 km rose (alpha_cost 9.96 -> 12.12 at 2,250). scenery.dropped_road_keep_clear keeps the line
+    clear, as while the ribbon was drawn; false = trees on it, as 0.40.2."""
+    import numpy as np
+    from scenery import Scenery
+    c = _scenery_cfg()
+    assert c["dropped_road_keep_clear"] is True
+    mine = [e for e in c["junction_fixes"]["entries"] if e.get("switch") == "braddan_access_road_under"]
+    assert len(mine) == 2 and all(e.get("keep_clear") is True for e in mine)
+
+    class Fake:
+        junctions = lambda self: None            # noqa: E731
+        on_side_road = Scenery.on_side_road
+
+    f = Fake()
+    f._side_pieces = []
+    f._clear_pieces = [("tertiary", np.array([[0.0, 0.0], [100.0, 0.0]]))]
+    on = f.on_side_road(np.array([50.0, 50.0]), np.array([0.5, 30.0]))
+    assert on.tolist() == [True, False]
+    g = Fake()
+    g._side_pieces, g._clear_pieces = [], []
+    assert not g.on_side_road(np.array([50.0]), np.array([0.5])).any()

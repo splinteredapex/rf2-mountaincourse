@@ -4,7 +4,7 @@ title: Braddan Bridge - the wall remainder on the junction tarmac and the pier a
 lane: road
 sections: [1A]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: braddan-wall
@@ -38,3 +38,4 @@ car film and Chris's aerial of Braddan Bridge (observation only).
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 3)
 - 2026-12-19: claimed by braddan-wall (Opus agent)
 - 2026-12-19: merged. merged (braddan-wall 6a1bca3, 679 tests). The wall on tarmac was the bridge's LEFT parapet standing in a 7 m mouth the side-road rule opened for the map's TT Access Road, which passes UNDER the course (map layer 0 under the bridge's layer 1); both mouths dropped behind scenery.braddan_access_road_under (false = 0.40.1). Section 2.35-2.95 km - walls_on_pad 2 objects to 0, triangles 316,676 to 285,308, worst view 282,224 to 251,262; course vertices identical. pad_on_road now measures against the drawn road (the 2,644 R footway is on the junction's tarmac, not the carriageway); both tools print the side and read section builds. To prove on a lap
+- 2026-12-19: checked. 0.40.2 lap (19 Dec 05:32) - no wall on tarmac between 2,300 and 3,000 m (0.40.1 had 98 vertices at 2,654-2,657); renders at 2,650 clean both sides. Found on the same lap - trees planted over the dropped road's line raised the leaf cost at 2,000 / 2,250 m from 10.25 / 9.96 to 11.30 / 12.12; fixed for 0.40.3 by scenery.dropped_road_keep_clear (section 10.13 / 9.93). To prove on the 0.40.3 lap, then Chris's drive.

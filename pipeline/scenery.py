@@ -1200,6 +1200,7 @@ class Scenery:
         tree = cKDTree(np.c_[self.pe, self.pn])
         self.junc = np.zeros((nst, 2), bool)
         self.junction_list, self._side_pieces, self._mouths = [], [], []
+        self._clear_pieces = []      # dropped roads whose line is still kept clear (junction_fixes keep_clear)
         reaches = self.side_reach()
         reach = max(reaches.values())
         on_route = self.line.buffer(2.5)
@@ -1253,6 +1254,7 @@ class Scenery:
                     o = self.map_offset(i, (d[:, 0] - self.pe[i]) * self.le[i] + (d[:, 1] - self.pn[i]) * self.ln[i])
                     ed = np.abs(o) - self.half[i]
                     met = False
+                    clear_ = False
                     for col in (0, 1):                     # 0 = left of travel, 1 = right
                         on_side = ((o > 0) == (col == 0)) & (ed > -0.5)
                         if not on_side.any() or ed[on_side].min() > 3.0:
@@ -1267,6 +1269,10 @@ class Scenery:
                             # scenery.junction_fixes drop (review-v0.29.0 finding 4): a mapped road the films show no
                             # opening for; the film's edge runs on unbroken and no side road is built
                             self.stats["junction_fixes_dropped"] = self.stats.get("junction_fixes_dropped", 0) + 1
+                            # keep_clear (0.40.3, scenery.dropped_road_keep_clear): the road is real but not at the
+                            # course's level (Braddan's TT Access Road, under the bridge): no ribbon and no mouth, but
+                            # nothing is planted or stood on its line, as while the ribbon was drawn
+                            clear_ = clear_ or (bool(fx_.get("keep_clear")) and self.c.get("dropped_road_keep_clear", False))
                             continue
                         if fx_ is not None and ("mouth_from_m" in fx_ or "mouth_to_m" in fx_):
                             # the mouth where the film sees it open (a wall or hedge runs on into a wide bellmouth)
@@ -1291,6 +1297,10 @@ class Scenery:
                             "basis": "map (OpenStreetMap); width and bellmouth by class, estimated"})
                     if met and not was_used:
                         self._side_pieces.append((cls, d, ed))
+                    elif clear_ and not met and not was_used:
+                        self._clear_pieces.append((cls, d))
+                        self.stats["dropped_roads_kept_clear_m"] = round(self.stats.get("dropped_roads_kept_clear_m", 0.0) + float(
+                            np.linalg.norm(np.diff(d, axis=0), axis=1).sum()), 1)
         jl_ = getattr(self, "junction_layouts", None)
         if jl_ is not None:                        # T-009: a junction layout's own mouth (data/junction_layouts.yaml)
             # T-036: rows that only a `mouth_rows: layout` pad opens; face_material paves them only where the pad lies
@@ -1351,8 +1361,9 @@ class Scenery:
         self.junctions()
         if not hasattr(self, "_side_area"):
             from shapely.geometry import LineString as LS
-            self._side_area = unary_union([LS(d).buffer(SIDE_ROAD_WIDTH[c_] / 2 + margin) for c_, d, _ in self._side_pieces]) \
-                if self._side_pieces else None
+            lines_ = [(c_, d) for c_, d, _ in self._side_pieces] + list(getattr(self, "_clear_pieces", []) or [])
+            self._side_area = unary_union([LS(d).buffer(SIDE_ROAD_WIDTH[c_] / 2 + margin) for c_, d in lines_]) \
+                if lines_ else None
             if self._side_area is not None:
                 shapely.prepare(self._side_area)
         jl_ = getattr(self, "junction_layouts", None)

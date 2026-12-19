@@ -2356,3 +2356,28 @@ Built 03:32-04:28 at `f3515f4`; backup `out/backup/build_lap_v0.40.1`; `docs/cha
   in a mouth the side-road rule opened for a road that passes under the bridge (T-093, merged for the next build); the
   straight-edged panels in tree crowns at 2.2-2.3 km are the shadows of neighbouring trees' shade sheets (T-092, cause
   found, no fix merged: to test in the game with Shadows on Low).
+
+## 19 Dec, 05:50: build 0.40.2 (patch; not exported, not seen in the game; 0.40.3 replaces it)
+
+Built 04:34-05:32 at `08593a5`; backup `out/backup/build_lap_v0.40.2`; `docs/changes/CHANGES_v0.40.2.md`.
+
+- **What it holds:** 0.40.1 plus Braddan Bridge without the two mouths of the TT Access Road, which passes under the
+  bridge (T-093), and hedges round 4's first part (T-091: leaves kept off the edge line, the banks' seam made ragged).
+- **MEASURED on the lap:** no wall on tarmac between 2,300 and 3,000 m (0.40.1: 98 vertices at 2,654-2,657); edges on
+  tarmac 126 -> 116 objects; hedge objects on tarmac 23 -> 15; worst view 1,033,079 -> 1,031,127 triangles; film check
+  97.22 % both, 0 fixed, 0 lost; hedge height misses 16 -> 13 (Kerrowmoar's hedge now reads 2.7 m, the foot rule);
+  collision solids 220,569 triangles; AI lap 18:46.8; textures unchanged. Feet on pads, sign levels, piers, marker
+  posts identical to 0.40.1.
+- **MEASURED, and wrong:** `tools/alpha_cost.py` (leaf cover in view) rose at 2,000 m from 10.25 to 11.30 and at 2,250 m
+  from 9.96 to 12.12: with the access road's ribbon gone, the woods were planted over its 840 m line (Trees and
+  TreesNear +14,400 triangles in view at 2,000 m). That stretch was the only one under the frame-rate floor on the
+  0.39.1 drive (99 against 110). The section builds of T-093 showed fewer triangles and did not run the leaf check.
+  **Fix (for 0.40.3):** `scenery.dropped_road_keep_clear`: a dropped road marked `keep_clear` keeps its line clear of
+  planting, as while the ribbon was drawn. On a section build 1.6-3.0 km: 10.13 / 9.93 with it, 11.27 / 11.94 without.
+  The road is real and only lower than the course, so no tree stands on it. **Lesson: run `alpha_cost.py` on any
+  section change at 2.0-2.5 km.**
+- **SEEN (offline lap renders, `work/review_v0.40.0/p2/`):** Braddan Bridge clean on both sides; hedges at 9,594, 33,300
+  and 34,106 clear of the edge line but still hard faceted masses with dark triangular patches (T-091 part 1); the
+  growth over the bank seam looks natural at 14,900 and like dark flat clumps on the Nook lane's bank at 59,610.
+  ESTIMATED until driven; switch `scenery.hedges_r4.bank_seam`.
+- **The road, its paint and the collision settings are unchanged.**
