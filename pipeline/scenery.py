@@ -1627,8 +1627,10 @@ class Scenery:
         mb_skip = [(float(a_), float(b_)) for a_, b_ in mb_.get("skip_m", [])]
         self.lined_hedge = np.zeros((len(self.st), 2), bool)   # lined by a mapped hedge whose drawing waits for the film edges
         # Mapped barriers the films show as something else (scenery.mapped_barriers_as: {osm way: class or none}): e.g.
-        # Windy Corner, where two mapped moor walls are post-and-wire on film and drew a dark band across the sea view
-        recast = {str(k): v for k, v in (self.c.get("mapped_barriers_as") or {}).items()}
+        # Windy Corner, where two mapped moor walls are post-and-wire on film and drew a dark band across the sea view.
+        # An entry with `switch: <scenery key>` (T-085) recasts only while that key is on.
+        recast = {str(k): v for k, v in (self.c.get("mapped_barriers_as") or {}).items()
+                  if not isinstance(v, dict) or switch_on(self.c, v.get("switch"))}
         for r, g in self.infra:
             cls_ = r["class"]
             if recast and r["subtype"] == "barrier":

@@ -88,3 +88,33 @@ Measured 15 Dec with section builds of the same code with the remodel on and off
 The remodel costs 54 triangles and no objects.
 
 No new texture or panel. Renders (not committed, Windows scratch folder `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksA`): before `before/r_55300.png, r_55380.png, r_55430.png`, after `final/creg_55383.png, creg_55433.png`, film crops `film/`.
+
+## T-085: the pub's front, the Back Road and the buildings before it (19 Dec 2026)
+
+Chris, drive of 0.39.1 (18 Dec): "Reviews stone walls in front of Creg My Baa, the creg ny baa backroad junction and the
+other building showing in the left hand side just before the creg". Three parts, one switch each in `config/course.yaml`
+`scenery` (default on; false restores 0.39.1 exactly: the section's `scenery.obj` and `track.obj` with all three off are
+byte-identical to the build without them). The Back Road junction, the films' stations here and the checks:
+`docs/junctions/creg-ny-baa-back-road.md`.
+
+1. **`creg_pub_front`: the forecourt open.** OSM walls 908204540 and 908204541 lie on the planter line 12-17 m in front
+   of the pub and were drawn as dark rubble walls. SEEN 2022 car film 3,003.9-3,006.5 s: timber planters with "The Creg"
+   boards and black benches on open tarmac, no wall. Now: the two walls not drawn (`mapped_barriers_as`, whose entries
+   now take a `switch`; `pipeline/scenery.py`), the survey's bank off the forecourt (`survey_edge_fixes` 55,428-55,453 L),
+   and the forecourt as ground tarmac (`config/landmarks.yaml` "Creg-ny-Baa, forecourt", lap 55,429-55,461, 0-14 m).
+   ESTIMATED: the forecourt's extent. Not modelled: the planters, boards and benches.
+2. **`creg_back_road_layout`: the B12 as a junction layout** (`data/junction_layouts.yaml`): the wide mouth, the
+   apron, the low curved rubble wall on the north corner, the stop line and the centre line.
+3. **`creg_race_box_stand`: the buildings on the left before the Creg.** What Chris saw as "the other building" was a
+   white rule house on the stepped stand's footprint (`7b847b3f`, 104 m2) and the race box drawn as a pale cabin 7 m from
+   the edge. SEEN 2022 car film 3,001.5-3,004.4 s: the race box is a two-storey building on the B12's corner (footprint
+   `83273117`), brown-grey render with wide upper windows, a teal-green fascia and green rails round a roof deck; before
+   it a long low stepped stand with a rail along the top; the pub's back range under grey slate. Now: "Creg-ny-Baa race
+   box" (blocks: body 5.2 m to the eaves, upper shop windows, green fascia and slatted parapet, a lower gabled back),
+   "Creg-ny-Baa stepped stand" (five steps 0.6-2.4 m and a steel rail), "Creg-ny-Baa back range" (white render, slate);
+   the old cabin "Race box, Creg-ny-Baa" carries `switch: "!creg_race_box_stand"`. ESTIMATED: heights, step depth,
+   colours (from the film's sunlit samples against the pub's wall).
+
+Cost (section `cnb085`, 54.9-55.8 km, `tools/view_budget.py --step 25`): the worst 180-degree view goes from 168 objects
+and 160,861 triangles to 165 and 159,761; the section from 230 objects and 223,736 triangles to 226 and 221,180. No new
+texture. Sheets (film | before | after): `work/creg_ny_baa_t085/` (private).

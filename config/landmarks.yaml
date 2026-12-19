@@ -4088,6 +4088,7 @@ landmarks:
 
   - name: Race box, Creg-ny-Baa
     type: cabin
+    switch: "!creg_race_box_stand"     # T-085: replaced by "Creg-ny-Baa race box" (on its mapped footprint) below
     # review-v0.32.0 finding 1.5 (scenery.creg_cream): tan-brown pebble-dash (pipeline/styles.py pebbledash_tan)
     looks_when: {switch: creg_cream, swap: {pebbledash_buff: pebbledash_tan}}
     # 13 Dec placing check: 55,405 -> 55,420. 2023 onboard (film time to station from the merged survey, Back Road mouth
@@ -4106,6 +4107,108 @@ landmarks:
     roof_h: 0.45
     measured: photos (Chris's landmark photo set, 2026-12-08), two-storey box on the outside of the bend just before the pub, cream base (brown pebble-dash with a green fascia and green railings in photographs, Geograph 5770943, 5770968; now buff pebble-dash), glazed all round upstairs, green roof with a deep overhang
     estimated: size and exact station (+-20 m)
+
+  # Creg-ny-Baa, the buildings north of the Back Road (T-085, 19 Dec 2026; Chris, drive of 0.39.1: "the other building
+  # showing in the left hand side just before the creg", his stills c038_013-020 at the stop before the pub). Switch
+  # scenery.creg_race_box_stand; false = 0.39.1 (the cabin above, a white rule house on the stand's footprint, a cream
+  # rule cottage on the race box's footprint, a red-tiled back range). docs/landmarks/creg-ny-baa.md "T-085".
+  # SEEN 2022 car film (April 2022, open roads; frames at lap 55,300-55,390, 2,998.6-3,003.4 s): left of the pub, across
+  # the Back Road, a two-storey greyish-brown box (sampled 95, 85, 81 beside the pub's 166, 162, 156 in the same frame,
+  # 3,002.5 s), a wide many-paned window round the upper floor, a deep teal-green fascia overhanging all round and green
+  # rail panels on the flat roof deck; behind it a lower building with a dark grey roof; before it, along the road, long
+  # rows of dark grey stepped seating with rails, rising away from the road, the timber frame of the stand's high end on
+  # the bank at lap 55,300-55,330. The 2023 onboard (1143.0-1144.7 s, race day) the same order: stand, race box, pub.
+  # MAP: Overture/OSM footprints 83273117 (77 m2, 18-30 m from the line at the B12's corner) and 7b847b3f (104 m2, a
+  # 25.6 x 4.0 m strip 13-17 m from the line at map 55,408-55,431). ESTIMATED: every height, the window and fascia sizes,
+  # the number of rows.
+  - name: Creg-ny-Baa race box
+    switch: creg_race_box_stand
+    station_ref: [55419, 55431]
+    side: L
+    within_m: 26
+    area_m2: [72, 82]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 220
+      frame: trim_black
+      window_style: casement_white
+      plinth: false
+      blocks:
+        # the box: u 1.9-8.7 along the front (the map's 6.8 m front edge), 6.6 m deep
+        - rect: [1.9, 8.7, 0.0, 6.6]
+          eave: 5.2
+          look: pebbledash_tan
+          roof: {type: none}
+          faces:
+            start:
+              openings: [{at: 3.3, z: 3.0, w: 4.6, h: 1.5, kind: shop}]
+            front:
+              openings: [{at: 5.3, z: 3.0, w: 4.8, h: 1.5, kind: shop}]
+            end:
+              openings: [{at: 3.3, z: 3.0, w: 4.0, h: 1.5, kind: shop}]
+        # the green fascia overhanging all round, the rails on the roof deck
+        - rect: [1.6, 9.0, -0.3, 6.9]
+          z0: 5.2
+          eave: 5.85
+          look: cladding_green
+          roof: {type: flat, look: felt_dark, parapet: {h: 1.0, look: cladding_green, coping: cladding_green, slats: {n: 4, gap: 0.2, t: 0.05}}}
+        # the lower building behind (the rest of the footprint)
+        - rect: [0.5, 11.0, 6.6, 10.8]
+          eave: 2.9
+          look: pebbledash_tan
+          roof: {type: gable, ridge: u, pitch: 25, look: slate_grey, over: 0.2}
+    style: {kind: detached, wall: pebbledash_tan, roof: flat_grey, roof_shape: flat, storeys: 2}
+    measured: footprint (map 83273117, 77 m2, at the Back Road's north corner)
+    seen: 2022 car film 3,001.0-3,003.4 s (frames at lap 55,340-55,390), 2023 onboard 1143.0-1144.7 s
+    estimated: heights (eaves 5.2 m, fascia 0.65 m, rails 1.0 m), the windows, the back building's height and roof
+
+  - name: Creg-ny-Baa stepped stand
+    switch: creg_race_box_stand
+    station_ref: [55403, 55426]
+    side: L
+    within_m: 20
+    area_m2: [98, 108]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 215
+      plinth: false
+      blocks:
+        # five rows of seating 0.8 m deep, each 0.45 m above the one in front, rising away from the road
+        - {rect: [0.0, 25.6, 0.0, 0.8], eave: 0.6, look: trim_black, roof: {type: flat, look: felt_dark}}
+        - {rect: [0.0, 25.6, 0.8, 1.6], eave: 1.05, look: trim_black, roof: {type: flat, look: felt_dark}}
+        - {rect: [0.0, 25.6, 1.6, 2.4], eave: 1.5, look: trim_black, roof: {type: flat, look: felt_dark}}
+        - {rect: [0.0, 25.6, 2.4, 3.2], eave: 1.95, look: trim_black, roof: {type: flat, look: felt_dark}}
+        - {rect: [0.0, 25.6, 3.2, 3.85], eave: 2.4, look: trim_black, roof: {type: flat, look: felt_dark}}
+        # the rail along the back of the top row
+        - {rect: [0.0, 25.6, 3.85, 4.0], eave: 3.4, look: steel_grey, roof: {type: none}}
+    style: {kind: detached, wall: concrete, roof: flat_grey, roof_shape: flat, storeys: 1}
+    measured: footprint (map 7b847b3f, 104 m2, a 25.6 x 4.0 m strip along the road)
+    seen: 2022 car film 3,001.0-3,003.4 s (frames at lap 55,340-55,390), the stepped seating before the race box
+    estimated: the rows, their height and depth; the rails as one plain rail along the back
+
+  - name: Creg-ny-Baa, forecourt
+    switch: creg_pub_front
+    type: ground
+    station_ref: [55429, 55461]
+    side: L
+    from_edge_m: 0.0
+    to_edge_m: 14
+    material: carpark
+    measured: seen in the 2022 car film (3,003.9-3,006.5 s, frames at lap 55,400-55,450) open tarmac from the course to the pub's front, timber planters with "The Creg" boards and black benches on it, the car park's open mouth past the downhill wing up to the dry-stone wall; no wall across it
+    estimated: extent (+-3 m; the pub's front lies 14-15 m from the edge); the planters and boards are not modelled
+
+  - name: Creg-ny-Baa back range
+    switch: creg_race_box_stand
+    station_ref: [55435, 55445]
+    side: L
+    within_m: 45
+    area_m2: [106, 114]
+    style: {kind: detached, wall: render_white, roof: slate_grey, roof_shape: gabled, storeys: 1.5}
+    measured: footprint (map bc61bc9f, 110 m2, behind the pub's uphill wing along the Back Road)
+    seen: 2022 car film 3,002.5-3,003.4 s, a dark grey roof behind the uphill wing, lower than its eaves (the rule drew red tiles)
+    estimated: height, wall colour
 
   - name: Creg-ny-Baa scaffold stand
     type: stand

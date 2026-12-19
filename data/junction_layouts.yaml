@@ -497,6 +497,58 @@ junctions:
       centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 200}
 
   # ---------------------------------------------------------------------------------------------------------------
+  # Creg-ny-Baa: the Creg-ny-Baa Back Road (B12) (T-085, 19 Dec 2026; Chris, drive of 0.39.1 on 18 Dec: "the creg ny baa
+  # backroad junction"). The course comes south-east down the Mountain Road (A18, "in") and turns right at the pub
+  # ("out"); the B12 goes straight on, east, between the race box (north) and the pub (south). Plan:
+  # docs/junctions/creg-ny-baa-back-road.md. SEEN: 2022 car film (April 2022, open roads) frames at lap 55,330-55,420
+  # (3,000.5-3,004.9 s): a wide mouth, a low dark rubble wall curving from the course's edge into the B12's north side, an
+  # open tarmac apron in front of it, a solid stop line with STOP across the B12's approach half in front of the
+  # restaurant wing, the B12's centre line from it, the back of a round sign on a post at the pub's corner, the pub's
+  # forecourt open tarmac from the course to the pub (planters with "The Creg" boards and benches on it, no wall). 2023
+  # onboard (race day) 1144.6-1145.5 s: the same stop line, the mouth behind blue and Monster boards. MAP: OSM extract of
+  # 17 Dec (way 25986947 B12, junction node 283518483, stop node 10900107228, walls 908204543 north side and 908204539
+  # after the pub, pub cab9be55). Map stations (lap = map - 5.3 m here).
+  - name: Creg-ny-Baa Back Road
+    enabled: true
+    switch: creg_back_road_layout   # config/course.yaml scenery; false = the 0.39.1 junction (the map's ribbon, rule bellmouth and rule boundaries)
+    station_m: 55430          # MAP: node 283518483 on our line at map 55,430 (lap 55,425)
+    centre: [54.2074303, -4.466471]
+    type: t_junction
+    level:
+      hold_m: 20              # ESTIMATED: SEEN 2022 car film 3,003.4-3,004.9 s, the mouth level with the course to past the stop line, then the B12 climbs east
+      max_grade: 0.08
+    arms:
+      - name: Creg-ny-Baa Back Road (B12)
+        id: b12
+        width_m: 5.6          # ESTIMATED: SEEN 2022 car film 3,004.4 s two lanes with a centre line; MAP the north wall 908204543 lies 3.9 m from the line and the pub's corner 2.7 m on the other side
+        run_m: 250            # as the 0.39.1 rule side road (248 m)
+        kerb_m: 0             # SEEN no kerb at the mouth: the apron, the forecourt and the B12 are one tarmac
+        stop_m: 10.5          # MAP stop node 10900107228 at 10.9 m; SEEN 2022 car film 3,004.4-3,004.9 s a solid line across the approach half in front of the restaurant wing, 2023 1144.6 s the same
+        path: [[54.2074303, -4.466471], [54.2074458, -4.4663055], [54.2074604, -4.4661788], [54.2074976, -4.4656901], [54.2075095, -4.4655355], [54.2075149, -4.4654655], [54.2075247, -4.4654094], [54.2075568, -4.465227], [54.207633, -4.4648372], [54.207716, -4.4644524], [54.207786, -4.4641458], [54.2078606, -4.4638834], [54.2082704, -4.4627411], [54.2083961, -4.4624146]]
+        notes: "MAP line (OSM way 25986947 reversed, to node 1783512067). The stop line SEEN 2022 car film 3,004.4-3,004.9 s; the STOP word behind it SEEN but not drawn (layouts paint lines only)."
+    corners:
+      - {arms: [in, b12], radius_m: 6.0, why: "SEEN 2022 car film 3,002.9-3,003.9 s: the course's edge runs on into the B12's north side, the corner wall curving away 8-10 m back (the apron below fills the rest); radius ESTIMATED"}
+      - {arms: [b12, out], radius_m: 4.0, why: "SEEN 2022 car film 3,003.9-3,004.9 s: no kerb, the pub's forecourt (below) is the corner; radius ESTIMATED"}
+    areas:
+      - name: apron in front of the corner wall
+        why: "SEEN 2022 car film 3,002.9-3,004.4 s (frames labelled lap 55,380-55,400): reddish old tarmac from the course's edge line back to the low wall, widening into the mouth; extent ESTIMATED, stopped 1.3 m short of the wall's line (its rubble faces stand 0.55 m either side)"
+        polygon: [[54.2075821, -4.4667255], [54.2075601, -4.4666757], [54.2075375, -4.4666267], [54.2075141, -4.4665786], [54.20749, -4.4665314], [54.2074644, -4.4664852], [54.2074367, -4.4664409], [54.207436, -4.4664105], [54.2074445, -4.4663196], [54.2074511, -4.4662594], [54.2075324, -4.4663955], [54.2075475, -4.4664874], [54.2075616, -4.4665729], [54.2075765, -4.4666543], [54.2075954, -4.4667282]]
+      # The pub's forecourt is not part of the pad: the pad takes the B12's held level away from the course's edge, and the
+      # course falls 2.7 m along the pub's front (map 55,430-55,465), so a forecourt pad climbed above the road. It is a
+      # landmark ground entry on the terrain instead ("Creg-ny-Baa, forecourt", config/landmarks.yaml, creg_pub_front).
+    walls:
+      - line: [[54.2076049, -4.4667164], [54.2075858, -4.4666421], [54.2075707, -4.4665603], [54.2075563, -4.4664743], [54.2075408, -4.4663816], [54.2074955, -4.4662436]]
+        height_m: 0.95
+        width_m: 0.5
+        look: stone_wall
+        why: "SEEN 2022 car film 3,002.5-3,003.9 s (frames labelled lap 55,370-55,390, which sit 10-20 m further on here): a low dark-grey rubble wall with a rounded top starting 2 m behind the course's edge just past the track's gravel mouth (map 55,406), curving away into the B12's north side in front of the stand and the race box, the grass bank rising behind it; it meets the mapped wall 908204543 (MAP), which runs on along the B12. Line and height ESTIMATED"
+    own_radius_m: 35
+    side_boundaries: none     # SEEN 2022 car film 3,003.4-3,004.9 s: the corner wall and the mapped wall 908204543 on the north side, the pub on the south; the rule's wall returns at both corners stood across the forecourt
+    mouth_rows: layout        # the course's mouth from the pad only (0.39.1's 17 m rule bellmouth is not also marked)
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 200}
+
+  # ---------------------------------------------------------------------------------------------------------------
   # Parliament Square, Ramsey (T-035, 18 Dec 2026; Chris 17 Dec after 0.36.0: flat fronts, the square does not read as a
   # square). A signalled four-arm junction opening onto a town square: the course comes east along Lezayre Road (A3,
   # "in") and turns right into Parliament Square (A18, "out"); Bowring Road (A9) leaves north-west; Parliament Street
