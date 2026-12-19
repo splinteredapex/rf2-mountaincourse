@@ -11,7 +11,8 @@ objects of scenery_s*.obj: vertical quads at least 0.3 m square near the sign's 
 - foot_over_centre_m: that above the road's centre line at the station (centreline.csv z_up).
 Signs of the same limit text on opposite sides within --pair-m (default 15 m) are a pair; for a pair it gives the
 difference of foot_z (level across the road) and of foot_over_ground_m (one height). A sign with no partner is listed
-as single. Read-only; prints a table and writes it to --out (default <build>/sign_levels.csv).
+as single; a single whose signs.csv row has single_seen (T-095: data/sign_audit_t095.csv, the film frames that show it
+alone) is listed as "single (film)" and is not a fault; any other single is. Read-only; prints a table and writes it to --out (default <build>/sign_levels.csv).
 OBJ axes: x = east, y = up, z = -north (pipeline/objexport)."""
 from __future__ import annotations
 
@@ -109,12 +110,14 @@ def main():
                 if dist < bd - 0.3 or (abs(dist - bd) <= 0.3 and best is not None and p[2] < plates[best][2]):
                     best, bd = k, dist
         if best is None:
-            rows.append(dict(station_m=r["station_m"], side=r["side"], sign=r["sign"], text=r["text"][:20], found="no"))
+            rows.append(dict(station_m=r["station_m"], side=r["side"], sign=r["sign"], text=r["text"][:20], found="no",
+                             single_seen=(r.get("single_seen") or "").strip()))
             continue
         p = plates[best]
         rows.append(dict(station_m=r["station_m"], side=r["side"], sign=r["sign"], text=r["text"][:20], found="yes",
                          foot_z=round(float(p[2]), 3), foot_over_ground_m=round(float(p[2] - (p[5] + 0.3)), 3),
-                         foot_over_centre_m=round(float(p[2] - Z[i]), 3), plate_w_m=round(float(p[4]), 2)))
+                         foot_over_centre_m=round(float(p[2] - Z[i]), 3), plate_w_m=round(float(p[4]), 2),
+                         single_seen=(r.get("single_seen") or "").strip()))
     # pairs: same limit text, opposite sides, within pair_m
     lim = lambda x: x["text"].split("|")[0].split(" ")[0]          # noqa: E731
     used = set()
@@ -133,16 +136,18 @@ def main():
                 u["level_diff_m"] = round(abs(u["foot_z"] - v["foot_z"]), 3)
                 u["height_diff_m"] = round(abs(u["foot_over_ground_m"] - v["foot_over_ground_m"]), 3)
     for x in rows:
-        x.setdefault("pair_with", "single")
+        x.setdefault("pair_with", "single (film)" if x.get("single_seen") else "single")
     out = Path(a.out) if a.out else build / "sign_levels.csv"
     keys = ["station_m", "side", "sign", "text", "found", "foot_z", "foot_over_ground_m", "foot_over_centre_m",
-            "plate_w_m", "pair_with", "level_diff_m", "height_diff_m"]
+            "plate_w_m", "pair_with", "level_diff_m", "height_diff_m", "single_seen"]
     with out.open("w", newline="") as f:
         wr = csv.DictWriter(f, keys)
         wr.writeheader()
         wr.writerows(rows)
     pairs = [x for x in rows if x.get("level_diff_m") is not None]
-    print(f"{len(rows)} speed signs; {len(pairs) // 2} pairs; {sum(x['pair_with'] == 'single' for x in rows)} single")
+    n_film = sum(x["pair_with"] == "single (film)" for x in rows)
+    print(f"{len(rows)} speed signs; {len(pairs) // 2} pairs; {sum(x['pair_with'] == 'single' for x in rows)} single"
+          f" (faults); {n_film} single (film)")
     if pairs:
         print(f"pairs: level difference max {max(x['level_diff_m'] for x in pairs):.2f} m, "
               f"over 0.05 m: {sum(x['level_diff_m'] > 0.05 for x in pairs) // 2}; height difference max "

@@ -572,6 +572,7 @@ class Signs:
         path = getattr(self.sc, "work", self.sc.root) / cfg.get("csv", "data/sign_audit.csv")
         rows = list(csv.DictReader(path.open(encoding="utf-8"))) if path.exists() else []
         rows = self.audit_overlay(rows, cfg)
+        rows = self.audit_overlay(rows, cfg, "overlay_t095")     # T-095: the eight singles against the films
         reach = float(cfg.get("match_m", 12.0))
         span = float(self.s_map.max() - self.s_map.min())
         lap = span + self.step if span > 50000 else float("inf")      # the closed lap wraps; a section build does not
@@ -629,12 +630,14 @@ class Signs:
             if st and t != "belisha":
                 self.stats[st] = self.stats.get(st, 0) + k
 
-    def audit_overlay(self, rows, cfg):
+    def audit_overlay(self, rows, cfg, name="overlay"):
         """T-075 rows over data/sign_audit.csv (config signs.yaml sign_audit.overlay): each overlay row whose `replaces`
         names a row of the audit ("sign@map_station_m@side") takes that row's place (a board, a station or a face
         corrected against the films); one with an empty `replaces` is a sign added (the other half of a pair the films
-        show). overlay.enabled: false = data/sign_audit.csv alone, as 0.39.1."""
-        ov = cfg.get("overlay") or {}
+        show). overlay.enabled: false = data/sign_audit.csv alone, as 0.39.1. name: the config key; overlay_t095
+        (T-095, data/sign_audit_t095.csv) is laid over the result of the first, and its column `single` names the film
+        frames that show a speed sign standing alone (written to signs.csv, read by tools/sign_level_check.py)."""
+        ov = cfg.get(name) or {}
         if not ov.get("enabled", False):
             return rows
         path = getattr(self.sc, "work", self.sc.root) / ov.get("csv", "data/sign_audit_t075.csv")
@@ -647,7 +650,7 @@ class Signs:
         if missing:
             raise RuntimeError(f"signs: data/sign_audit_t075.csv replaces rows not in the audit: {sorted(missing)}")
         out = [r for r in rows if key(r) not in gone] + [{k: v for k, v in r.items() if k != "replaces"} for r in extra]
-        self.stats["sign_audit_overlay_rows"] = len(extra)
+        self.stats["sign_audit_overlay_rows" if name == "overlay" else f"sign_audit_{name}_rows"] = len(extra)
         return out
 
     def race_period(self):
@@ -791,7 +794,10 @@ class Signs:
             num = lambda s_: 0 if s_.strip().upper() in ("", "NSL") else int(s_)
             fn, fo = self.roundel(num(new), i), (self.roundel(num(old), i) if old else None)
             fn, fo = self.back_to_back(fn, fo, board, plate)
+            n0 = len(self.recs)
             self.add(i, side, d_ or 1, [fn, up], rear=[fo] if fo else None, h0=h0, **kw)
+            if len(self.recs) > n0 and (r.get("single") or "").strip():
+                self.recs[-1]["single"] = r["single"].strip()     # T-095: a film shows it alone (no partner wanted)
         elif kind == "speed_repeater":
             self.add(i, side, d_ or 1, [self.repeater(int(text))], h0=h0, **kw)
         elif kind == "chevron":
@@ -1310,6 +1316,8 @@ class Signs:
         self.stats["speed_pair_max_raise_cm"] = int(round(raised * 100))
         singles = [r for r in cand if id(r) not in used]
         self.stats["speed_signs_single"] = len(singles)
+        # T-095: of those, the ones a film shows standing alone (data/sign_audit_t095.csv column single)
+        self.stats["speed_signs_single_seen"] = sum(1 for r in singles if r.get("single"))
 
     @property
     def by_kind(self):
@@ -1626,7 +1634,8 @@ class Signs:
         F = self.faces
         with (self.out / "signs.csv").open("w", newline="") as f:
             wr = csv.writer(f)
-            wr.writerow(["station_m", "map_station_m", "side", "facing", "sign", "tsrgd_diagram", "faces", "size_m", "text", "basis", "moved_off_road_m", "lower_edge_m"])
+            wr.writerow(["station_m", "map_station_m", "side", "facing", "sign", "tsrgd_diagram", "faces", "size_m", "text", "basis", "moved_off_road_m", "lower_edge_m",
+                         "single_seen"])
             for r in self.recs:
                 kinds = [F.items[k]["kind"] for k in r["front"]]
                 sizes = ["x".join(f"{v:.2f}" for v in F.size_m(k)) for k in r["front"]]
@@ -1635,7 +1644,7 @@ class Signs:
                              {1: "with course", -1: "against course", 0: "side road"}[r["d"]], r["what"], diag,
                              "+".join(kinds) + (" | rear " + "+".join(F.items[k]["kind"] for k in r["rear"]) if r["rear"] else ""),
                              " ".join(sizes), r["text"], r["basis"], f"{r.get('moved', 0.0):.2f}" if r.get("moved", 0) > 0.02 else "",
-                             f"{r['h0_used']:.2f}" if r.get("h0_used") is not None else ""])
+                             f"{r['h0_used']:.2f}" if r.get("h0_used") is not None else "", r.get("single", "")])
             for what, i, side, d_, basis, text, _ in self.log_extra:
                 wr.writerow([f"{self.sc.st[i]:.0f}", f"{self.s_map[i]:.0f}", "L" if side > 0 else "R", "", what, "", "", "", text, basis])
         juncs = getattr(self, "junction_list", [])

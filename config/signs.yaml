@@ -265,6 +265,12 @@ sign_audit:
   # turn-left disc, not a one-way rectangle). A row's `replaces` names the audit row it corrects. Table:
   # docs/road-signs-t075.md. enabled: false = data/sign_audit.csv alone (as 0.39.1).
   overlay: {enabled: true, csv: data/sign_audit_t075.csv}
+  # T-095 (19 Dec): the eight speed signs still single after T-075, each checked on both sides in video_car2022 and
+  # video_2023. Ballaugh 30: one pair split 50 m, the right moved to the left one's place (27,190); 15,190 L read
+  # as 50 (was 40); the other six are single in the films, the frame named in the row's column `single`
+  # (tools/sign_level_check.py lists them as "single (film)", not as faults). docs/road-signs-t075.md, "T-095".
+  # enabled: false = 0.40.2's signs.
+  overlay_t095: {enabled: true, csv: data/sign_audit_t095.csv}
   match_m: 12
   modes:
     speed_terminals: film      # roundels where the mapped limit changes, both sides (Ballacraine "60": NOT_SEEN)

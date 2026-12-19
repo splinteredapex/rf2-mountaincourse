@@ -124,3 +124,27 @@ double bend) and 49,798 R (its back is seen).
 
 - `tools/sign_level_check.py <build>`: the lower edge of every speed-limit plate in the mesh and the level
   difference of each pair; writes `<build>/sign_levels.csv`.
+  From T-095 it also names the singles a film shows alone ("single (film)", from `signs.csv` column `single_seen`)
+  apart from the singles still to check ("single", a fault).
+
+## T-095: the eight singles, both sides against the films (19 Dec 2026)
+
+After 0.40.0, eight speed signs were still single (0.40.1 lap, `chk_sign_level.log`). Each was checked on both sides
+in video_car2022 (April 2022) and video_2023. Rows: `data/sign_audit_t095.csv` (each replaces its audit row; column
+`single` names the frames that show the sign alone). Switch: `sign_audit.overlay_t095` in `config/signs.yaml`
+(`enabled: false` = 0.40.2's signs). Station = map station (lap station about the same here).
+
+| Station | Side | Limit | car2022 | 2023 | Done | Now |
+| --- | --- | --- | --- | --- | --- | --- |
+| 27,187 / 27,237 | L / R | 30 Ballaugh | SEEN 1569.1-1569.6 s: a 30 on a yellow board on each side, both before the TT board (27,198 L) | SEEN 556.6 s: both about opposite, passed by 557.0 s | one pair split by 50 m: the right moved back to the left one's place | 27,190 L and R, a level pair |
+| 13,118 | R | 50 | 805.6-806.6 s: no 50 on either side | SEEN 269.1-269.2 s: right only (left: cottage, side-road mouth) | single (a repeater in the 50 zone, 12,312 to 16,557) | unchanged |
+| 14,061 | L | 50 | 855.1-856.5 s: no roundel on either side | SEEN 292.6 s: a small 50 under the chevron; right (low wall) none | single (repeater) | unchanged |
+| 15,190 | L | **50** (was 40) | not checked (alignment off here) | SEEN 318.75 s at full resolution: a small 50 on a leaning post; right (hedge) none | single (repeater); face corrected 40 to 50 | 15,190 L, 50 |
+| 22,830 | L | 20 school zone | SEEN 1319.2-1320.6 s: left only; right hedge, then the school's wall and railings | 476.1 s left (as audited) | single (part-time school-zone board) | unchanged |
+| 37,915 | R | 30 | SEEN 2149.8-2150.5 s: right only, at a side-road corner; left hedge | SEEN 767.7 s, right only | single (inside the Ramsey 30 zone) | unchanged |
+| 38,990 | L | 30 | SEEN 2232.5-2233.5 s: left only; right hedge and verge | 801.2 s left (as audited) | single (repeater, Ramsey 30 zone) | unchanged |
+
+Section builds (s095a-e): Ballaugh 2 pairs, level difference 0.00 m; the other six "single (film)"; 0 singles left as
+faults. ESTIMATED: the Ballaugh station (+-10 m; car2022 puts the left about 5-10 m before the right, drawn opposite).
+Not done: the repeaters keep the terminal face size (their real size, smaller, is not measured); the plates under
+22,830 L, 37,915 R and 38,990 L are not drawn.

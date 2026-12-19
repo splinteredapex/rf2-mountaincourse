@@ -39,7 +39,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `road-paint.md` | Road markings: sources, rules, switches |
 | `road-age.md` | Road wear, patches, covers, rubber |
 | `signs.md` | Road signs and the course's boards |
-| `road-signs-t075.md` | Speed-limit pairs level and paired (table of every speed sign), UK bend glyphs, the Mountain's race-period signs covered (T-075) |
+| `road-signs-t075.md` | Speed-limit pairs level and paired (table of every speed sign), UK bend glyphs, the Mountain's race-period signs covered (T-075); the last eight singles checked against the films (T-095) |
 | `corner-boards.md` | The orange TT corner-name boards |
 | `dressing.md` | Poles, lamps, gates, marshal posts and other furniture |
 | `crowds.md` | Race-day crowds and life. **Off by default since 15 Dec 2026**; kept for when it returns |
