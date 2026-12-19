@@ -1,0 +1,40 @@
+---
+id: T-099
+title: Hedges on mouth tarmac at the course's edge - 15 places the mouth-cut rule leaves alone
+lane: edge
+sections: [1A,1B,2A,2C,3B,4C,4D]
+priority: 3
+status: ready
+depends: []
+owner:
+branch:
+needs_chris:
+validated_by: measurement
+updated: 2026-12-19
+---
+
+## Objective
+
+Found by the T-098 session (19 Dec) on the 0.40.1 lap: hedges standing on a side road's or drive's `road_mouth` tarmac
+1.5-3.5 m past the course's edge, where `scenery.hedges_r4.mouth_cut` (which acts over 4 m back) leaves the mouth rows
+and `junction_fixes` to decide: 563-737 R, 1,661 L, 4,921 R, 7,940 L (3.7 m up), 12,235-12,243 R, 12,940 L, 13,435 L,
+14,298-14,306 L, 24,755, 25,303 R, 29,098 L, 38,921-38,931 R, 41,001 L, 56,392 L, 59,985-59,999 L (`junction_fixes`
+keeps the film's ivy hedge to 60,000 but the Glencrutchery Road piece runs under it). At each, against the film: either
+the bellmouth's flare is too wide or the hedge's end is too late. Also: a section that ends on a main road lays that
+road back along the course as a "side road", so `walls_on_pad.py` on a section lists hedges the lap does not have; fix
+it in the section builder or have the check ignore a section's last 300 m.
+
+## Start from
+
+`docs/hedges.md` "Round 4: hedge ends at mouths, T-098"; `tools/walls_on_pad.py build/lap --kinds Hedges` on the newest
+lap; `config/course.yaml` `scenery.junction_fixes`; `data/roadside_survey.csv`.
+
+## Acceptance
+
+- `tools/walls_on_pad.py --kinds Hedges` on a lap: none of the places above, no new one
+- A sheet for each place changed: film frame beside render
+- Validated by: measurement
+
+## Log
+
+- 2026-12-19: opened by the coordinator from the T-098 hand-back

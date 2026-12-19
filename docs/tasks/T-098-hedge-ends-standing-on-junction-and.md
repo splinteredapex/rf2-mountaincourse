@@ -4,9 +4,9 @@ title: Hedge ends standing on junction and drive mouth tarmac (9,380-9,548 R, 34
 lane: edge
 sections: [1C,3B,4D]
 priority: 3
-status: in-progress
+status: merged
 depends: []
-owner: hedge-ends (Opus agent)
+owner:
 branch: hedge-ends
 needs_chris:
 validated_by: measurement
@@ -36,3 +36,4 @@ bank; no bank is drawn under it (2022 car film 608.7 s, 2023 onboard 198.8 s).
 
 - 2026-12-19: opened by the coordinator from the T-091 hand-back
 - 2026-12-19: claimed by hedge-ends (Opus agent)
+- 2026-12-19: merged. Merged 19 Dec 05:26 (710ae46). Switch scenery.hedges_r4.mouth_cut. Only Governor's Bridge 59,845 L was a lap fault (a mapped hedge on the roundabout's pad) - fixed by a general cut rule over 4 m past the edge. Greeba and Kerrowmoar were section artefacts (a section ending on a main road lays it back along the course). The bank at 9,590 R not drawn - neither film shows stone, only low ivy at the hedge's foot. To prove on the 0.40.3 lap - hedges_r4_mouth_cut_lines and _m small, Governor's clear.
