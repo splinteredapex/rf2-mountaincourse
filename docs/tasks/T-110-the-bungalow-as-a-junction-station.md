@@ -4,10 +4,10 @@ title: The Bungalow as a junction - station forecourt, Sulby Glen Road's wide ar
 lane: road
 sections: [4B]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: bungalow-layout (Opus agent)
+branch: bungalow-layout
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
 updated: 2026-12-19
@@ -43,3 +43,4 @@ course's line, heights, width or camber:
 ## Log
 
 - 2026-12-19: opened from T-104's hand-back (the paint now matches, the junction still does not feel like the films)
+- 2026-12-19: claimed by bungalow-layout (Opus agent)

@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 18:20 (**0.40.12 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 19:00 (**0.40.13 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -18,31 +18,28 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **0.40.10** (`docs/changes/CHANGES_v0.40.10.md`): the film anchors alone, plus the sign limit. All 24 speed-sign
   pairs level; film check level (97.16 to 97.15 % over all station-sides). **Fault: Glen Auldyn Road's mouth at
   Milntown is walled across** (36,870-36,892 R); 55 station-sides left "agree" (16 clusters, in the CHANGES).
-- **0.40.11 built, read and backed up** (`docs/changes/CHANGES_v0.40.11.md`): hedge skyline, Governor's paint, eight
-  mouths, corner planting; every proof shown bar two unchanged cells. Worst view 1,030,439 / 734; film check 97.19 %,
-  none lost; edges on side-road tarmac 65. Open: two gem-cut shrubs on Governor's left island; the pillar drawn square.
-- **0.40.12 is building** (started 17:31, `bash tools/lap_build.sh 0.40.12 0.40.11 ...` in `staging-0.40`; logs
-  `out/logs/build_v0.40.12/`; renders `work/review_builds/v0.40.12/`): hedge faces and the far land's first part.
-  Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.7`, version 0.40.13.
-- **0.40.9**: pavements part 3 (T-011: 38.05 km of side; **Chris: "Keep the narrow kerbed strip as a footway"**),
-  dressing slice 2 (T-105), objects off side roads (T-094). **Read `chk_sign_level.log` after every pavement change.**
-- **In 0.40.12: hedge faces** (T-091 fourth part, `143bec4`, 920 tests; `docs/hedges.md`): the game's hedge
-  face was 0.27-0.30 of the road's brightness against 0.44-0.85 in the films; now brighter (`hedge_face_v4`), toned bush
-  by bush (`bush_light`), rows wandering (`row_wander`); no triangles or alpha added. Still a faceted mass: next is
-  bushes with their own shape (+15-33 % hedge triangles, behind a switch): **Chris, 19 Dec: "Go ahead"**; at work
-  as `hedge-shapes` (edge lane). **Three element sessions from 19 Dec** (his card; back to two if a lap fails or slows).
-  **Far land** (T-064, `docs/far-view.md`): the sea truly is in view at Kate's, the Creg and Governor's; the model
-  showed 21 % too much (`horizon.fill_fit`, `sea_curve`). Its colour is Chris's: kept (card), judged on the drive.
-- **Merged for 0.40.13: far houses** (T-064 follow-up, `126a17c`, 930 tests): 18 ground pieces drawn to 3.2-4.45 km
-  (`far_view.ground_reach.pieces`, +43.9k triangles / +11 objects at 58,300, none at 2.0-2.5 km; **needs the export**)
-  and far walls reach the drawn ground (`horizon.building_foot`). To judge in the game: the darker unhazed band at 58,250.
-  **Film anchors, slice 2** (T-108, `454c5b4`, 935 tests): five more twice-read anchors, row ends re-read at 15 mouths
-  and 6 clusters, `tools/film_mouth_ends.py`. **Milntown's mouth is still walled**: the wall is the map bridge's right
-  parapet (`landmarks.py`), handed to `race-dressing-3` with a proven patch. The Nook is unchanged to 0.40.11 (renders
-  `work/review_builds/nook/`): compare 59,480 and 59,530 again on 0.40.13 (the Harrison anchor moves its rows 17 m).
-- **At work (three):** `hedge-shapes` (T-091 fifth part, edge). `race-dressing-3` (T-105 slice 3, objects): the
-  parapet cut first, then Governor's round pillar and padding, mouth closures, stands, a quality pass. `bungalow`
-  (T-104, road lane, paint only): double white lines, the tram crossing's rails, briefs for signals and bales.
+- **0.40.11**: hedge skyline, Governor's paint, eight mouths, corner planting. Open: two gem-cut shrubs on Governor's
+  left island; the pillar drawn square.
+- **0.40.12 built, read and backed up** (`docs/changes/CHANGES_v0.40.12.md`; 17:31-18:46): hedge faces (T-091 fourth
+  part: brighter, toned bush by bush) and the far land's first part (T-064: `horizon.fill_fit`, `sea_curve`; the sea's
+  colour is Chris's: kept, judged on the drive). No marked line: worst view 1,030,799 / 734, every other count as
+  0.40.11, film check 97.19 %. **The sunlit hedge at 9,590 R is a strong yellow-green offline (as in 0.40.11): look
+  there first for lime.** **The best export candidate so far**, though it still has Milntown's walled mouth.
+- **0.40.13 is building** (started 18:56 at `6f48f56`, `bash tools/lap_build.sh 0.40.13 0.40.12 ...` in `staging-0.40`;
+  logs `out/logs/build_v0.40.13/`; renders `work/review_builds/v0.40.13/`). It holds four merges:
+  **far houses** (T-064 follow-up: `far_view.ground_reach.pieces`, +43.9k triangles at 58,300, **needs the export**;
+  `horizon.building_foot`; judge the darker unhazed band at 58,250); **film anchors, slice 2** (T-108: five anchors,
+  row ends re-read at 15 mouths; compare the Nook at 59,480 and 59,530 with `work/review_builds/nook/`);
+  **hedge bush shapes** (T-091 fifth part, `scenery.hedges_r4.bush_shapes`: a row of bushes from 10-40 m, still panels
+  within 5 m; near hedge triangles about 476k to 581k, worst view about 1.034 M); **the Bungalow's paint** (T-104:
+  double white 49,610-49,671, stop lines 49,622 and 49,667, rails as flush dark lines). Must show: those counts, height
+  misses not up, `signal_stop_line` rows in `road_paint_items.csv`, no "named pieces not in this build" warning.
+  **Milntown's mouth stays walled** until the parapet cut (`landmarks.py`, with `race-dressing-3`) is merged.
+  Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.8`, version 0.40.14.
+- **At work (three; Chris's card, 19 Dec; back to two if a lap fails or slows):** `race-dressing-3` (T-105 slice 3,
+  objects: the parapet cut first, then Governor's pillar and padding, mouth closures, stands). `verges` (T-012, edge:
+  a foot strip of long grass, cow parsley and fern where the films show it; told of the board-like grass cards at
+  57,000). `bungalow-layout` (T-110, road: forecourt, Sulby Glen Road's arm, hatching; the course's mesh untouched).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -53,7 +50,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
 0. Raised today: the anchors' follow-up (T-108, the Milntown fault first), dressing (T-105), pavements (T-011). 1. Junctions:
-Governor's rest (T-071: ring markings, the pillar island), kerbs and stop line (T-061), the Bungalow's paint (T-104),
+Governor's rest (T-071: ring markings, the pillar island), kerbs and stop line (T-061), the Bungalow as a junction (T-110),
 mouths (T-010), T-090's three walls. 2. Foliage: the verge strip that hides every foot (T-012), the hedge face (T-091),
 the Mountain's posts (T-084), crowns (T-092, blocked). 3. Mountain views: the sea band and far ridges (T-064), Kate's
 outcrops (T-013). 4. Buildings: brick (T-044), lamps (T-043), Signpost blocks (T-062), Sulby's church (T-103).
@@ -89,11 +86,12 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 - **Worktrees:** `data/raw`, `data/drives`, `private`, `work` are junctions. Remove only with `tools/worktree.py`, and only
   when no session is writing to `work/`: its private-folder count tripped on 19 Dec while sessions wrote scratch frames
   (checked, nothing lost; findings "09:20"). `agent-a9357f9292412dd45` is approved for removal and waits for that.
+- **Pavements** (T-011; Chris: "Keep the narrow kerbed strip as a footway"): read `chk_sign_level.log` after every change.
 - **Display:** do not toggle Windows HDR or start rFactor 2 unattended. The HDR stills test needs the screens awake.
 
 ## Housekeeping
 
 19 Dec, 17:35: 365 GB free (Chris's card: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
-closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.7` to `v0.40.11`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `hedge-shapes`, `race-dressing-3`, `bungalow` (at work), `trees-r4`.
-Merged, to remove when no session writes to `work/`: today's fourteen merges, `pavements-2`, one `agent-*`.
+closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.8` to `v0.40.12`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `race-dressing-3`, `verges`, `bungalow-layout` (at work), `trees-r4`.
+Merged, to remove when no session writes to `work/`: today's sixteen merges, `pavements-2`, one `agent-*`.
