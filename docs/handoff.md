@@ -30,8 +30,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   Hill's garden walls stopping at the mouths (T-099 part 2, `garden_walls_stop_at_mouths`), the board at the Glen Auldyn
   Road corner (T-047 first part, `milntown_entrance`). **Prove on the lap:** the marked lines of `compare.log`; hedge
   triangles and leaf cost equal to 0.40.4; no new tarmac rows at 59,800-59,900 and the verge at 59,846-59,850 L (raised
-  up to 4.6 m under the ring's edge); garden-wall piers at 563-737 m (pier total).
-- **Next lap (0.40.6):** the Milntown gate and the pavements slice when merged, and whatever else is in by then.
+  up to 4.6 m under the ring's edge); garden-wall piers at 563-737 m (pier total). Then 0.40.6: Milntown's gate, pavements.
 - **New tools:** `tools/lap_build.sh` (chain, checks, comparison, renders), `tools/build_compare.py` (every total against
   the previous build; read its marked lines first), `tools/switches.py --since <commit>` (the switches Chris can reverse:
   70 since 0.39.1's `3e68b63`). `docs/build.md`.
