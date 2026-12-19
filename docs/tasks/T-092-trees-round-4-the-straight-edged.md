@@ -4,10 +4,10 @@ title: Trees round 4 - the straight-edged crown panels left at 2.2-2.3 km
 lane: edge
 sections: [1A]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: trees-r4 (Opus agent)
+branch: trees-r4
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-19
@@ -36,3 +36,4 @@ build's tree list.
 ## Log
 
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 5)
+- 2026-12-19: claimed by trees-r4 (Opus agent)
