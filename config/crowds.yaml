@@ -278,7 +278,7 @@ film:
              rows: [{from_m: 2787, to_m: 2845, side: L},
                     # Ballaugh, the bench behind the low slate wall (fix pass 0.33; SEEN 2023 onboard 578.7-578.8 s "about
                     # 5 seated on bench behind low stone wall", 2 cars parked beside them). enabled: false = standing
-                    {from_m: 28144, to_m: 28166, side: L, enabled: true}]}
+                    {from_m: 28134, to_m: 28156, side: L, enabled: true}]}
     # The start/finish crowd follows the films (Chris, 14 Dec 2026). SEEN: Glencrutchery Road 60,640-60,679 L (film 2025
     # 1047.6-1048.0 s: a line of people behind the low white wall and grey railings across the pit lane from the road,
     # the pit wall in front; film 2023 1264.8 s: the same white wall and marquees behind the pit-lane entry) and the

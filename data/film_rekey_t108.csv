@@ -1533,6 +1533,46 @@ data/direction_sign_audit.csv,133,R 36885-36885,,,,left,video_2023,pass 2: place
 data/direction_sign_audit.csv,134,R 36902-36902,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
 data/direction_sign_audit.csv,135,L 36980-36980,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
 data/direction_sign_audit.csv,136,L 37144-37144,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/kerb_form_survey.csv,86,R lap360,station_from_m,27535,27534,1 row (both ends),lap360,pass 3
+data/kerb_form_survey.csv,86,R lap360,station_to_m,27556,27555,1 row (both ends),lap360,pass 3
+data/kerb_form_survey.csv,87,L video_2023,station_from_m,27572,27571,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,87,L video_2023,station_to_m,27614,27612,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,88,L video_2023,station_from_m,27656,27653,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,88,L video_2023,station_to_m,28022,28014,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,89,L video_2023,station_from_m,28411,28397,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,89,L video_2023,station_to_m,28707,28699,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,90,L video_2023,station_from_m,28728,28721,1 row (both ends),video_2023,pass 3
+data/race_dressing_audit.csv,231,L video_2023 564.5,station_to_m,27521,27520,1 row/1 row,video_2023,pass 3
+data/race_dressing_audit.csv,234,R video_2023 565.4,station_to_m,27563,27562,-/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,235,R video_2023 566.7,station_from_m,27558,27557,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,235,R video_2023 566.7,station_to_m,27605,27603,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,236,R video_2023 566.7,station_from_m,27563,27562,2 film/1 row,video_2023,pass 3
+data/race_dressing_audit.csv,237,L video_2023 567.3,station_from_m,27568,27567,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,237,L video_2023 567.3,station_to_m,27626,27624,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,238,L video_2023 588.2,station_from_m,28720,28713,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,238,L video_2023 588.2,station_to_m,28730,28723,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,239,R video_2023 588.2,station_from_m,28730,28723,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,239,R video_2023 588.2,station_to_m,28740,28734,2 film/2 film,video_2023,pass 3
+data/wall_tops.csv,99,L video_2023 568.9,station_from_m,27634,27631,1 row (both ends),video_2023,pass 3
+data/wall_tops.csv,99,L video_2023 568.9,station_to_m,27696,27692,1 row (both ends),video_2023,pass 3
+data/wall_tops.csv,100,L video_2023 578.6,station_from_m,28145,28135,1 row (both ends),video_2023,pass 3
+data/wall_tops.csv,100,L video_2023 578.6,station_to_m,28193,28183,1 row (both ends),video_2023,pass 3
+data/flags.csv,43,L video_2023 565.9,station_from_m,27537,27536,1 row (both ends),video_2023,pass 3
+data/flags.csv,43,L video_2023 565.9,station_to_m,27537,27536,1 row (both ends),video_2023,pass 3
+data/flags.csv,44,R video_2023 570.0,station_from_m,27691,27688,1 row (both ends),video_2023,pass 3
+data/flags.csv,44,R video_2023 570.0,station_to_m,27691,27688,1 row (both ends),video_2023,pass 3
+data/flags.csv,45,R video_2023 570.2,station_from_m,27700,27696,1 row (both ends),video_2023,pass 3
+data/flags.csv,45,R video_2023 570.2,station_to_m,27700,27696,1 row (both ends),video_2023,pass 3
+data/flags.csv,47,R video_2023 576.5,station_from_m,28021,28012,1 row (both ends),video_2023,pass 3
+data/flags.csv,47,R video_2023 576.5,station_to_m,28021,28012,1 row (both ends),video_2023,pass 3
+data/flags.csv,49,L video_2023 585.9,station_from_m,28586,28570,1 row (both ends),video_2023,pass 3
+data/flags.csv,49,L video_2023 585.9,station_to_m,28586,28570,1 row (both ends),video_2023,pass 3
+data/edge_heights_film.csv,10,R video_2023 585.9,from_m,28559,28544,2 film/2 film,video_2023,pass 3
+data/edge_heights_film.csv,10,R video_2023 585.9,to_m,28694,28685,2 film/2 film,video_2023,pass 3
+data/building_fronts.csv,52,R 59405-59480,,,,left,video_harrison,pass 3: matched to a map footprint by map_id (stations not used to place it)
+data/sign_audit.csv,273,L 28000-28000,,,,left,video_2023,pass 3: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,274,R 28000-28000,,,,left,video_2023,pass 3: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,108,R 28025-28025,,,,left,video_2023,pass 3: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
 config/dressing.yaml,55,poles.film_lines Ballagarey-Glen Vine,"from_m: 5590, to_m: 5930",5590,5631,2 film,video_2023,stations read from 2023 frames by station (135-140 s)
 config/dressing.yaml,55,poles.film_lines Ballagarey-Glen Vine,"from_m: 5590, to_m: 5930",5930,5940,2 film,video_2023,stations read from 2023 frames by station (135-140 s)
 config/dressing.yaml,59,poles.film_lines Ballacraine approach,"from_m: 10160, to_m: 10680",10680,10665,2 film,video_2023,2023 film 209-221 s
@@ -1619,3 +1659,13 @@ config/dressing.yaml,733,race_day.setback_fixes Milntown,"from_m: 36655, to_m: 3
 config/track.yaml,589,markings.lanes Peel Road,"from_m: 2479, to_m: 2608",2479,2474,1 row (both ends),video_2023,pass 2: copy of the 2023 paint row 2420-2566 (pass 2: T-108 slice 2 anchors)
 config/track.yaml,589,markings.lanes Peel Road,"from_m: 2479, to_m: 2608",2608,2593,1 row (both ends),video_2023,pass 2: copy of the 2023 paint row 2420-2566 (pass 2: T-108 slice 2 anchors)
 config/course.yaml,2851,scenery.survey_opening_drops Milntown gate,at_m: 37188,37188,37186,1 row,video_2023,pass 2: key = the opening row's station (matched within 3 m) (pass 2: T-108 slice 2 anchors)
+config/dressing.yaml,67,poles.film_lines Ballaugh,"from_m: 27380, to_m: 28766",28766,28762,2 film,video_2023,pass 3: 2023 film 559-589 s (pass 3)
+config/dressing.yaml,417,race_day.mouth_fixes key,"from_m: 59522, to_m: 59554",59522,59505,1 row (both ends),video_harrison,pass 3: key = the race-day row's stations (pass 3)
+config/dressing.yaml,417,race_day.mouth_fixes key,"from_m: 59522, to_m: 59554",59554,59536,1 row (both ends),video_harrison,pass 3: key = the race-day row's stations (pass 3)
+config/dressing.yaml,679,race_day.survey_barriers.clip Nook (refit),"from_m: 59501, to_m: 59559",59501,59485,2 film,video_harrison,pass 3: window over the 2025 race-day row 59553-59585 and its neighbours (pass 3)
+config/dressing.yaml,679,race_day.survey_barriers.clip Nook (refit),"from_m: 59501, to_m: 59559",59559,59541,2 film,video_harrison,pass 3: window over the 2025 race-day row 59553-59585 and its neighbours (pass 3)
+config/course.yaml,1475,scenery.survey_edge_fixes Ballacrye,"from_m: 28637, to_m: 28706",28637,28624,2 film,video_2023,pass 3: replaces the 2023 rows of these stations (587.0 s) (pass 3)
+config/course.yaml,1475,scenery.survey_edge_fixes Ballacrye,"from_m: 28637, to_m: 28706",28706,28698,2 film,video_2023,pass 3: replaces the 2023 rows of these stations (587.0 s) (pass 3)
+config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28144, to_m: 28166",28144,28134,2 film,video_2023,pass 3: window over the 2023 race-day row of five seated (578.7 s) (pass 3)
+config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28144, to_m: 28166",28166,28156,2 film,video_2023,pass 3: window over the 2023 race-day row of five seated (578.7 s) (pass 3)
+config/dressing.yaml,435,race_day.mouth_fixes key (T-105),"from_m: 27524, to_m: 27550",27550,27549,1 row (both ends),video_2023,pass 4: key = the race-day row's stations (pass 4: the row end moved 1 m with the Ballaugh anchor of pass 3)
