@@ -4,10 +4,10 @@ title: Walls the films show at the pavement that the model draws 5-7 m back (sho
 lane: edge
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: walls-at-pavement (Opus agent)
+branch: walls-at-pavement
 needs_chris:
 validated_by: measurement
 updated: 2026-12-19
@@ -42,3 +42,4 @@ films) and T-008 (film walls the model lacks) are neighbours: check they do not 
 
 - 2026-12-19: opened by the coordinator from the film check of the 0.40.0 lap builds
 - 2026-12-19: review-v0.40.0 plan 7 - take building fronts with the walls (6,570 L and 24,880 R want a building at the pavement where the model has a wall 6-8 m back); 16 of the 31 lost cells are this pattern
+- 2026-12-19: claimed by walls-at-pavement (Opus agent)
