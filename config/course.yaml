@@ -2344,11 +2344,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   5 % over 10 m), and growth from the face's plants hung over it every every_m (size, lift x the height) where the face
   #   below is rock, stone or bare earth and turf above; bare earth fades into the turf in vertex colour. Vertex positions
   #   and colours, plus cards in the existing Shrubs mesh.
+  # - mouth_cut (T-098, 19 Dec): a hedge's line is cut where it crosses a side road's or junction's tarmac (side road
+  #   pieces, junction layout pads, a roundabout landmark's pad) more than beyond_m past the course's edge; pieces under
+  #   min_piece_m dropped. Nearer the course the mouth rows and junction_fixes decide, as before. MEASURED cause: at
+  #   Governor's Bridge (59,845 L) a mapped hedge stood on the roundabout's pad (pad_m 13.5; its clear_radius_m is 8);
+  #   SEEN 2023 onboard 1240.5-1242.0 s: open tarmac to the boards and the low wall on the far side. false = as 0.40.2.
   # ESTIMATED: every number here.
   hedges_r4:
     enabled: true
     edge_keep: {enabled: true, narrow_road_m: 7.5, allow_narrow_m: 0.1, allow_wide_m: 0.0, knee_m: 0.12, max_pull_m: 0.6}
     bank_seam: {enabled: true, ragged: 0.12, every_m: [0.7, 1.6], size: 0.8, lift: 0.06}
+    mouth_cut: {enabled: true, beyond_m: 4.0, step_m: 0.5, min_piece_m: 1.0}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over
