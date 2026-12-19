@@ -1,18 +1,23 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 09:45 (**0.40.6 building; sessions `yellow-lines` and `race-dressing` at work; nothing exported**).
+Last updated: 19 Dec 2026, 10:10 (**0.40.6 building; two element and two research sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
 
 ## State
 
-- **Chris, 19 Dec 06:45 (cards):** no export today: "keep adding development all today and through tonight". Overnight
-  defaults: keep all, he judges on the drive. The famous house: deferred.
+- **Chris, 19 Dec:** 06:45, no export today. 10:05: "Keep working autonomously for the rest of the day and through the
+  night." Overnight defaults: keep all, he judges on the drive. The famous house: deferred, none of the map's named houses.
 - **Chris, 19 Dec about 09:20** (`docs/decisions.md`, `CLAUDE.md` Priority 5, findings "09:20" and "09:30"):
   - **Race-week circuit dressing everywhere the films confirm it** (barriers, marshals' huts, tyre walls, bales, not an
-    exhaustive list); crowds, campsites, cars stay off. T-105: session `race-dressing` at work (objects lane); a research
-    session is logging huts, tyre walls and bales from the race films (`data/race_dressing_audit.csv`, to commit).
+    exhaustive list); crowds, campsites, cars, marshal figures, flags, bunting stay off. T-105: session `race-dressing` at
+    work; the film audit is in (`docs/race-dressing-audit.md`: 471 pieces, 189 not drawn; bales, tyre stacks, air fence
+    and pole pads read as primitives, to be remodelled first).
+  - **Film reading round 2** (T-108, his go-ahead 10:05): placements first (research session at work,
+    `docs/film-placement-audit.md` to come), more witnesses (research session, `docs/film-witnesses.md`), then villages,
+    junctions and corners at 5 m from full-size frames with two witnesses. **Map audit** (T-107): the course's own
+    `sidewalk` tags are not read; 14.6 km of the right side disagrees with one-film rows.
   - Cards: Governor's two markings on the course's tarmac, "draw both" (T-071); the four race-week mouths "done
     properly" (T-056, now inside T-105); the four old `agent-*` worktrees removed (one left, see Hazards).
 - **Chris, 19 Dec, 07:30-08:15** (findings "08:20", "08:30"; the 2018 game video: `docs/game-video-2018-technique.md`):
@@ -29,9 +34,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
     mouths, inset, Union Mills bus bay) and a frame-by-frame recheck of the "none seen" villages.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002).
-- **Review of 0.40.4** (`docs/reviews/review-v0.40.4.md`; its plan is in T-102 to T-104 and task notes). **2.0-2.5 km is
-  probably limited by objects and shadow casters (819 drawn, 105 casting at 2,250), not leaf overdraw:** the first test on
-  the next drive is Shadows at Chris's setting against Low there. Verdict: export 0.40.5 or later.
+- **Review of 0.40.4** (`docs/reviews/review-v0.40.4.md`): 2.0-2.5 km is probably limited by objects and shadow casters, not
+  leaf overdraw: first test on the next drive is Shadows at Chris's setting against Low there. Export 0.40.5 or later.
 - **0.40.5** (`docs/changes/CHANGES_v0.40.5.md`): Governor's ring and entries, the hedge road face, Bray Hill's garden
   walls stopping at the mouths, the Glen Auldyn corner board. Worst view 1,025,877 / 726; tarmac rows 107 to 102, 0 new.
   Open: six hedge banks rose 0.04-0.25 m (T-091); `feet_on_pad` reads Governor's pillar 4.6 m over its pad (T-071).
@@ -41,14 +45,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   at 37,160-37,200, 59,800-59,900, 59,950-60,050; no green strip at 1,930 R, 2,400-2,560 R, 31,105-31,178 R; `ground_strip`
   in `build_info.yaml` (film removes about 3.1 km); cost per view. Then back up, CHANGES, changelog, findings, delete v0.40.1.
 - **Edges on side-road tarmac triaged** (`docs/walls-on-pad-triage.md`): 20 places still block a side road in 0.40.5: edge
-  T-106 (13), objects T-094 (8, Ballaugh's parapets first), road T-071 (2). Chris's two map sites: nothing to buy
-  (`docs/data-sources.md`: NextGIS and Geofabrik resell open data we already read).
+  T-106 (13), objects T-094 (8, Ballaugh's parapets first), road T-071 (2). NextGIS and Geofabrik: nothing to buy.
 - **Tree "slats" (T-092, blocked on a drive):** shadows of neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
 - **ESTIMATED until driven:** tree flicker (T-038); hedge collision (T-079) and face (T-091); pop-in (T-076, T-078); houses
   on the sea from Kate's; Signpost's give-way; the Nook bend; fps at 2.0-2.5 km for any 0.40.x; the footways' pale surface.
 - **Film rows found misplaced and film anchors off:** listed in T-069, T-089 (58,250-58,520, 50 m late), T-072 (the Nook).
-- **A section build is not the lap:** map stations; its pit strip clears walls on its side; one ending on a main road lays
-  that road back along the course; lone piers, pier totals, wall cells and a wide view's leaf cost only show on the lap.
+- **A section build is not the lap:** map stations; the pit strip clears walls; lone piers, pier totals and wall cells only show on the lap.
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
@@ -95,4 +97,4 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 
 19 Dec, 09:45: 368 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.1` to `v0.40.5`
 (`v0.40.0` deleted). Worktrees: `staging-0.40` (the build), `staging-0.39`, `yellow-lines`, `race-dressing` (at work),
-`pavements-2` (merged, to remove when no session writes to `work/`), `trees-r4` (unmerged WIP), one old `agent-*`. Research: dressing audit.
+`pavements-2` (merged, to remove when no session writes to `work/`), `trees-r4` (unmerged WIP), one old `agent-*`.
