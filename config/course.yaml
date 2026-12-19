@@ -758,6 +758,23 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # at 1144.2-1145.05 s) and the race box pebbledash_tan (tan-brown, 1144.2 s), not the cool grey-white and pale grey
   # they render with scenery IBL. false = render_warm_white and pebbledash_buff, as 0.32.0.
   creg_cream: true
+  # Creg-ny-Baa (T-085, 19 Dec 2026; Chris, drive of 0.39.1 on 18 Dec: "stone walls in front of Creg My Baa, the creg ny
+  # baa backroad junction and the other building showing in the left hand side just before the creg";
+  # docs/landmarks/creg-ny-baa.md "T-085", docs/junctions/creg-ny-baa-back-road.md). One switch per part:
+  # creg_pub_front: the pub's forecourt open, as the 2022 car film shows it: the map's two short walls across it not drawn
+  # (mapped_barriers_as w908204540, w908204541), the survey's bank off it (survey_edge_fixes) and its ground tarmac
+  # (config/landmarks.yaml "Creg-ny-Baa, forecourt"). false = 0.39.1: the dark rubble walls across the forecourt.
+  creg_pub_front: true
+  # creg_back_road_layout: the Creg-ny-Baa Back Road (B12) as a junction layout (data/junction_layouts.yaml): the wide
+  # mouth, the apron, the low corner wall, the stop line, the B12's centre line (and the survey's bank off the apron,
+  # survey_edge_fixes). false = 0.39.1: the map's ribbon, the 17 m rule bellmouth and the rule boundaries.
+  creg_back_road_layout: true
+  # creg_race_box_stand: the buildings north of the B12 as the 2022 car film shows them (config/landmarks.yaml
+  # "Creg-ny-Baa race box", "Creg-ny-Baa stepped stand"): the brown-brick race box with its green-railed roof deck on its
+  # mapped footprint at the B12's corner, the stepped stand on the long footprint before it, the pub's back range under
+  # slate. false = 0.39.1: the white rule house on the stand's footprint, the pale race box cabin 7 m from the edge, a
+  # cream cottage on the race box's footprint, a red-tiled roof on the back range.
+  creg_race_box_stand: true
   # kates_buff_pots: Kate's Cottage road-gable chimney pots buff (film) instead of terracotta.
   kates_buff_pots: true
   # ps_swan_wall: Parliament Square, the Swan's white-painted corner wall with its LEZAYRE ROAD plate (2023 film 775 s),
@@ -1130,6 +1147,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
        why: "Cronk-ny-Mona: a low dark stone wall behind a grass verge under the conifer clump (SEEN 2022 car film 3,156.4-3,157.0 s; T-081)"}
     - {from_m: 58396, to_m: 58470, side: R, value: hedge, height: mid, setback: "2", switch: cronk_ny_mona_layout,
        why: "Cronk-ny-Mona: a clipped hedge behind the footway, bungalows behind (SEEN 2022 car film 3,157.6-3,158.9 s, 2023 onboard at its '58,470'; T-081)"}
+    # Creg-ny-Baa, left (T-085, 19 Dec; lap stations, as the survey). The survey's rows here are placed from film labels
+    # that run late: the 2022 car film's frames sit 10-20 m beyond their labels (the race box's parallax against the pub's
+    # gables, the stop line's place), the 2023 onboard's about 40 m beyond the 2022 film's (the right-hand lamp column at
+    # "55,395" against "55,355"). So the 2023 low bank 55,397-55,433 L (really in front of the stand) ran across the
+    # track's gravel mouth (OSM 526171754, lap about 55,390-55,396, the yellow barrier and the bin), the Back Road's apron
+    # and the pub's forecourt. SEEN 2022 car film 3,002.5-3,006.5 s: the gravel mouth, the low corner wall from about lap
+    # 55,400 (the layout's, data/junction_layouts.yaml) with the open tarmac apron in front of it, the Back Road, then the
+    # pub's forecourt open to its front; the dry-stone wall (survey row 55,454 L, mapped wall 908204539) starts past the
+    # car park's mouth. Placements from the map's geometry, not the film labels. ESTIMATED: ends +-5 m.
+    - {from_m: 55379, to_m: 55428, side: L, value: open_grass, switch: creg_back_road_layout,
+       why: "Creg-ny-Baa: the Back Road's apron behind the course's edge, the low corner wall drawn by the layout (SEEN 2022 car film 3,002.9-3,004.9 s; T-085)"}
+    - {from_m: 55428, to_m: 55453, side: L, value: open_grass, switch: creg_pub_front,
+       why: "Creg-ny-Baa: the pub's forecourt open from the course to the pub, planters and benches, no bank or wall (SEEN 2022 car film 3,004.4-3,006.5 s; T-085)"}
     # Kirk Michael, the former bank (15 Dec, landmark pass G; switch km_bank_edge). The Harrison row 23,113-23,193 L
     # ("low dry-stone wall at bottom-left", setback 1, 395.8 s) drew a stone wall across the bank's front. SEEN 2023
     # onboard 483.2-484.0 s (crop z_bank2): the bank stands at the back of the pavement behind the blue race barrier,
@@ -2053,6 +2083,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # render showed a wire fence and open lawn. SEEN 2023 onboard 787.7-789.5 s. Delete the two lines = as 0.27.0.
     w1317692951: {as: none, why: "May Hill park fence: the film's green railings and the rubble wall stand on this line (2023 787.7-789.5 s)"}
     w1317692950: {as: none, why: "May Hill park fence by the gate: the film's green railings (2023 787.7 s)"}
+    # Creg-ny-Baa, in front of the pub (T-085; switch creg_pub_front). The map's two short walls 12-17 m left of the line
+    # at map 55,441-55,458 (lap 55,436-55,453) drew dark rubble walls across the pub's forecourt (Chris, drive of
+    # 0.39.1: "stone walls in front of Creg My Baa"). SEEN 2022 car film 3,003.9-3,006.5 s (frames at lap 55,400-55,450):
+    # on that line stand timber planters with "The Creg" boards between them and black benches, on open tarmac; no wall.
+    w908204540: {as: none, switch: creg_pub_front, why: "Creg-ny-Baa forecourt, downhill half: planters and boards, no wall (2022 car film 3,004.4-3,006.5 s)"}
+    w908204541: {as: none, switch: creg_pub_front, why: "Creg-ny-Baa forecourt, uphill half: planters and boards, no wall (2022 car film 3,003.9-3,005.4 s)"}
   fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out
   # The Mountain's edge (T-084, 19 Dec 2026; docs/mountain-edge.md). Chris, drive of 0.39.1: "the right hand edge of the
   # mountain road has more regularly space white posts with black and red tops; review their placement" and "two
