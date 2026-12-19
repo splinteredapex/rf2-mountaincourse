@@ -1454,25 +1454,25 @@ config/dressing.yaml,733,race_day.setback_fixes Milntown,"from_m: 36690, to_m: 3
 config/dressing.yaml,733,race_day.setback_fixes Milntown,"from_m: 36690, to_m: 36770",36770,36739,2 film,video_2023,window over the roadside rows 36692-36756 (wins over a row it covers by more than half)
 config/track.yaml,562,markings.lanes Peel Road,"from_m: 2420, to_m: 2566",2420,2479,1 row (both ends),video_2023,copy of the 2023 paint row 2420-2566
 config/track.yaml,562,markings.lanes Peel Road,"from_m: 2420, to_m: 2566",2566,2608,1 row (both ends),video_2023,copy of the 2023 paint row 2420-2566
-config/course.yaml,1418,scenery.survey_edge_fixes Ballacrye,"from_m: 28595, to_m: 28662",28595,28637,2 film,video_2023,replaces the 2023 rows of these stations (587.0 s)
-config/course.yaml,1418,scenery.survey_edge_fixes Ballacrye,"from_m: 28595, to_m: 28662",28662,28706,2 film,video_2023,replaces the 2023 rows of these stations (587.0 s)
-config/course.yaml,1510,scenery.survey_edge_fixes Brandish bank,"from_m: 56245, to_m: 56599",56599,56590,2 film,video_2023,replaces the 2023 row of these stations
-config/course.yaml,1758,scenery.verge_strips Brandish,"from: 56750, to: 57090",56750,56736,2 film,video_2023,2023 1168.8 s
-config/course.yaml,1758,scenery.verge_strips Brandish,"from: 56750, to: 57090",57090,57080,2 film,video_2023,2023 1168.8 s
-config/course.yaml,1766,scenery.verge_strips Brandish approach,"from: 56430, to: 56750",56430,56426,2 film,video_2023,2023 1165.46-1165.75 s
-config/course.yaml,1766,scenery.verge_strips Brandish approach,"from: 56430, to: 56750",56750,56736,2 film,video_2023,2023 1165.46-1165.75 s
-config/course.yaml,1767,scenery.verge_strips Brandish approach,"from: 56599, to: 56790",56599,56590,2 film,video_2023,2023 1165.75-1168.4 s
-config/course.yaml,1767,scenery.verge_strips Brandish approach,"from: 56599, to: 56790",56790,56775,2 film,video_2023,2023 1165.75-1168.4 s
-config/course.yaml,1860,scenery.moor_cover Brandish,"from_m: 56750, to_m: 57090",56750,56736,2 film,video_2023,as the verge strips of the same stations
-config/course.yaml,1860,scenery.moor_cover Brandish,"from_m: 56750, to_m: 57090",57090,57080,2 film,video_2023,as the verge strips of the same stations
-config/course.yaml,1864,scenery.moor_cover Brandish,"from_m: 56790, to_m: 57030",56790,56775,2 film,video_2023,as the verge strips of the same stations
-config/course.yaml,1864,scenery.moor_cover Brandish,"from_m: 56790, to_m: 57030",57030,57017,2 film,video_2023,as the verge strips of the same stations
-config/course.yaml,1871,scenery.moor_cover Brandish approach,"from_m: 56430, to_m: 56750",56430,56426,2 film,video_2023,as the verge strips of the same stations
-config/course.yaml,1871,scenery.moor_cover Brandish approach,"from_m: 56430, to_m: 56750",56750,56736,2 film,video_2023,as the verge strips of the same stations
-config/course.yaml,1875,scenery.moor_cover Brandish approach,"from_m: 56599, to_m: 56790",56599,56590,2 film,video_2023,as the verge strips of the same stations
-config/course.yaml,1875,scenery.moor_cover Brandish approach,"from_m: 56599, to_m: 56790",56790,56775,2 film,video_2023,as the verge strips of the same stations
-config/course.yaml,2740,scenery.survey_opening_drops Milntown gate,at_m: 37203,37203,37188,1 row,video_2023,key = the opening row's station (matched within 3 m)
-config/course.yaml,2748,scenery.survey_opening_drops Cronk-ny-Mona,at_m: 58442,58442,58387,2 film,video_2023,key = the opening row's station (matched within 3 m)
+config/course.yaml,1428,scenery.survey_edge_fixes Ballacrye,"from_m: 28595, to_m: 28662",28595,28637,2 film,video_2023,replaces the 2023 rows of these stations (587.0 s)
+config/course.yaml,1428,scenery.survey_edge_fixes Ballacrye,"from_m: 28595, to_m: 28662",28662,28706,2 film,video_2023,replaces the 2023 rows of these stations (587.0 s)
+config/course.yaml,1520,scenery.survey_edge_fixes Brandish bank,"from_m: 56245, to_m: 56599",56599,56590,2 film,video_2023,replaces the 2023 row of these stations
+config/course.yaml,1768,scenery.verge_strips Brandish,"from: 56750, to: 57090",56750,56736,2 film,video_2023,2023 1168.8 s
+config/course.yaml,1768,scenery.verge_strips Brandish,"from: 56750, to: 57090",57090,57080,2 film,video_2023,2023 1168.8 s
+config/course.yaml,1776,scenery.verge_strips Brandish approach,"from: 56430, to: 56750",56430,56426,2 film,video_2023,2023 1165.46-1165.75 s
+config/course.yaml,1776,scenery.verge_strips Brandish approach,"from: 56430, to: 56750",56750,56736,2 film,video_2023,2023 1165.46-1165.75 s
+config/course.yaml,1777,scenery.verge_strips Brandish approach,"from: 56599, to: 56790",56599,56590,2 film,video_2023,2023 1165.75-1168.4 s
+config/course.yaml,1777,scenery.verge_strips Brandish approach,"from: 56599, to: 56790",56790,56775,2 film,video_2023,2023 1165.75-1168.4 s
+config/course.yaml,1870,scenery.moor_cover Brandish,"from_m: 56750, to_m: 57090",56750,56736,2 film,video_2023,as the verge strips of the same stations
+config/course.yaml,1870,scenery.moor_cover Brandish,"from_m: 56750, to_m: 57090",57090,57080,2 film,video_2023,as the verge strips of the same stations
+config/course.yaml,1874,scenery.moor_cover Brandish,"from_m: 56790, to_m: 57030",56790,56775,2 film,video_2023,as the verge strips of the same stations
+config/course.yaml,1874,scenery.moor_cover Brandish,"from_m: 56790, to_m: 57030",57030,57017,2 film,video_2023,as the verge strips of the same stations
+config/course.yaml,1881,scenery.moor_cover Brandish approach,"from_m: 56430, to_m: 56750",56430,56426,2 film,video_2023,as the verge strips of the same stations
+config/course.yaml,1881,scenery.moor_cover Brandish approach,"from_m: 56430, to_m: 56750",56750,56736,2 film,video_2023,as the verge strips of the same stations
+config/course.yaml,1885,scenery.moor_cover Brandish approach,"from_m: 56599, to_m: 56790",56599,56590,2 film,video_2023,as the verge strips of the same stations
+config/course.yaml,1885,scenery.moor_cover Brandish approach,"from_m: 56599, to_m: 56790",56790,56775,2 film,video_2023,as the verge strips of the same stations
+config/course.yaml,2750,scenery.survey_opening_drops Milntown gate,at_m: 37203,37203,37188,1 row,video_2023,key = the opening row's station (matched within 3 m)
+config/course.yaml,2758,scenery.survey_opening_drops Cronk-ny-Mona,at_m: 58442,58442,58387,2 film,video_2023,key = the opening row's station (matched within 3 m)
 config/signs.yaml,149,mile_boards_film mile 19,station_m: 30575,30575,30563,2 film,video_car2022,station from the car film's alignment at 1751.0 s
 config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28118, to_m: 28140",28118,28144,2 film,video_2023,window over the 2023 race-day row of five seated (578.7 s)
 config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28118, to_m: 28140",28140,28166,2 film,video_2023,window over the 2023 race-day row of five seated (578.7 s)
