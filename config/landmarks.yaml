@@ -2209,10 +2209,142 @@ landmarks:
     estimated: the order of the openings (window, window, door, window, window; the 2023 frame shows window, door, window, window and the 2025 frame window, window, door), heights and pitch, the window size; the gables (not seen; the approach gable is hidden by the white house, the far one is passed); the chapel's name (not found)
 
   - name: Bishopscourt
+    switch: "!bishopscourt_t112"   # T-112: the generic block below stands only while the remodel is off
     building: Bishopscourt
     style: {kind: church, wall: stone_warm, roof: slate_dark, chimneys: 2, tower: {height: 14, size: 5.0, at: road}}
     measured: footprint (map)
     estimated: castellated tower, stone
+
+  # T-112 (19 Dec 2026; scenery.bishopscourt_t112, docs/landmarks/bishopscourt.md; false = the entry above, the generic
+  # warm-stone block of lap 0.40.16). Chris, drive of 0.39.1: "famous house missing on way to Ramsey"; 19 Dec: "the
+  # famous house/estate i was referring to was at Bishopscourt Glen". Bishopscourt, the bishops' palace from about
+  # 1230 to 1979, stands on the LEFT 35 m back from the road across its lawn (map footprint 591 m2 at 25,238-25,282 L,
+  # its front 39-46 m from the centre line), the glen and Bishopscourt Farm opposite. SEEN April 2025 360 lap
+  # 1,722-1,728 s (yaw -45 and -10: abeam and ahead-left): a big pale house in scaffolding and white sheeting over the
+  # low wall and the lawn with a box knot garden; its tallest block next to the chapel; the chapel at the far end in
+  # dark grey rubble with pale dressings, a steep slate roof, a gable to the road with a tall two-light pointed window,
+  # pointed windows and buttresses along its side. SEEN 2016 Higgins onboard 573.9-574.2 s (before the scaffolding):
+  # pale grey rendered walls with white-framed sash windows in rows over two-three floors. SEEN 2023 onboard 522.3-523.5 s
+  # and Harrison 2025 427.5-427.7 s: the same scaffolded house beyond the lawn. Published (gatehouse-gazetteer, Wikipedia,
+  # Historic Houses): the medieval tower (King Orry's Tower, 11.0 x 9.3 m, three storeys) the core, the house rebuilt in a
+  # castellated style from 1698 and its battlements restored about 1814, the Victorian Gothic chapel of St Nicholas (1858)
+  # east of the tower. ESTIMATED: every height (front range 10.5 m and tower 14.5 m to the parapet's foot, chapel eaves
+  # 5.5 m), which part of the outline is the tower (the 10 x 10.8 m square next to the chapel, as the gazetteer's size and
+  # the films' tallest block), the crenellations (published, hidden by the scaffold in every film from 2023 on), the
+  # window counts and sizes, the chapel's plan (a nave along the house with a gabled transept to the road, a short
+  # transept behind and a canted east end at the outline's rounded north-east corner), the buttresses.
+  # Frame: u along the front from the south-west corner, v back from the front (front_bearing 153.5 deg, the outline's
+  # walls run 63.5 / 153.5 deg). Outline corners (u, v): SW wing 0-5.7 x 1.9-17.2; front range 5-13.7 x 0-15; tower
+  # 13.7-23.7 x 3.5-14.3; back range 11.8-18.7 x 15-24.5 and 18.7-23.7 x 14.3-21.9; chapel 23.7-39.7 x 10.7-26.3.
+  - name: Bishopscourt, T-112
+    switch: bishopscourt_t112
+    building: Bishopscourt
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 153.5
+      wall: render_grey_beige
+      frame: frame_white
+      window_style: sash_white
+      plinth: false
+      blocks:
+        # the south-west wing, two storeys under battlements, its end to the riders coming
+        - rect: [0.2, 5.0, 1.9, 17.0]
+          eave: 7.6
+          look: render_grey_beige
+          roof: {type: flat, look: lead_grey, parapet: {h: 0.8, look: render_grey_beige, coping: sill_stone, crenel: {w: 0.6, gap: 0.5, h: 0.5}}}
+          faces:
+            front:
+              grid: [{at: [2.6], z: [1.0, 4.3], w: 1.0, h: 1.7}]
+            start:
+              grid: [{at: [5.0, 9.5, 14.0], z: [1.0, 4.3], w: 1.0, h: 1.7}]
+        # the front range nearest the road, three storeys under battlements
+        - rect: [5.0, 13.7, 0.0, 15.0]
+          eave: 10.5
+          look: render_grey_beige
+          roof: {type: flat, look: lead_grey, parapet: {h: 0.8, look: render_grey_beige, coping: sill_stone, crenel: {w: 0.6, gap: 0.5, h: 0.5}}}
+          faces:
+            front:
+              grid: [{at: [7.1, 9.35, 11.6], z: [0.9, 4.2, 7.4], w: 1.1, h: 1.8}]
+              bands: [{z: 10.3, h: 0.2, proj: 0.08, look: sill_stone}]
+          chimneys:
+            - {u: 9.3, v: 12.5, z0: 10.5, top: 12.8, size: [0.9, 1.8], pots: 2, look: render_grey_beige}
+        # the tower (King Orry's Tower), the tallest block, beside the chapel
+        - rect: [13.7, 23.7, 3.5, 14.3]
+          eave: 14.5
+          look: render_grey_beige
+          roof: {type: flat, look: lead_grey, parapet: {h: 0.9, look: render_grey_beige, coping: sill_stone, crenel: {w: 0.65, gap: 0.55, h: 0.55}}}
+          faces:
+            front:
+              grid: [{at: [16.2, 18.7, 21.2], z: [1.0, 4.6, 8.2], w: 1.0, h: 1.8}, {at: [17.45, 19.95], z: [11.6], w: 0.8, h: 1.2}]
+              bands: [{z: 14.3, h: 0.2, proj: 0.08, look: sill_stone}]
+            start:
+              grid: [{at: [7.0, 11.0], z: [11.6], w: 0.8, h: 1.2}]
+            end:
+              grid: [{at: [6.0, 9.5], z: [7.4, 11.6], w: 0.8, h: 1.2}]
+        # the ranges behind (glimpsed over the front range): slate, hipped
+        - rect: [11.8, 23.7, 14.3, 24.5]
+          eave: 9.0
+          look: render_grey_beige
+          roof: {type: hipped, pitch: 32, look: slate_dark, over: 0.3}
+          chimneys:
+            - {u: 17.0, v: 19.5, z0: 9.0, top: 13.6, size: [0.9, 1.8], pots: 3, look: render_grey_beige}
+        # the chapel of St Nicholas (1858): the nave along the house, dark rubble with pale dressings, steep slate roof
+        - rect: [23.7, 37.2, 14.4, 22.5]
+          eave: 5.5
+          look: stone_manx
+          roof: {type: gable, ridge: u, pitch: 50, look: slate_dark, over: 0.3, kneelers: {look: sill_stone, w: 0.45, h: 0.3}}
+          faces:
+            front:
+              openings: [{kind: lancet, at: 25.1, z: 1.6, w: 1.2, h: 2.8, head: 0.6, bars: {look: sill_stone, mullions: 1, y: true, w: 0.08}},
+                         {kind: lancet, at: 35.4, z: 1.6, w: 1.4, h: 2.9, head: 0.7, bars: {look: sill_stone, mullions: 1, y: true, w: 0.08}}]
+        # its gabled transept to the road, the tall two-light pointed window in the gable
+        - rect: [26.5, 33.6, 10.7, 17.0]
+          eave: 5.5
+          look: stone_manx
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_dark, over: 0.3, kneelers: {look: sill_stone, w: 0.45, h: 0.3}}
+          faces:
+            front:
+              openings: [{kind: lancet, at: 30.05, z: 1.4, w: 2.2, h: 4.0, head: 0.9, bars: {look: sill_stone, mullions: 1, transoms: 1, y: true, w: 0.09}}]
+            end:
+              openings: [{kind: lancet, at: 13.0, z: 1.6, w: 0.9, h: 2.6, head: 0.45}]
+        # the short transept behind
+        - rect: [27.1, 33.4, 21.9, 26.2]
+          eave: 5.5
+          look: stone_manx
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_dark, over: 0.3}
+        # the canted east end at the outline's rounded north-east corner
+        - rect: [37.2, 39.6, 15.0, 21.9]
+          cant: {corner: end_front, m: 1.4}
+          eave: 5.0
+          look: stone_manx
+          roof: {type: hipped, pitch: 50, look: slate_dark, over: 0.3}
+          faces:
+            end:
+              openings: [{kind: lancet, at: 18.45, z: 1.8, w: 1.1, h: 2.6, head: 0.55, bars: {look: sill_stone, mullions: 1, y: true, w: 0.08}}]
+      # buttresses along the chapel's road side and at the transept's corners
+      boxes:
+        - {u: 23.95, v: 14.15, z: 0.0, size: [0.55, 0.6, 4.3], look: stone_manx}
+        - {u: 26.75, v: 10.45, z: 0.0, size: [0.55, 0.6, 4.3], look: stone_manx}
+        - {u: 33.35, v: 10.45, z: 0.0, size: [0.55, 0.6, 4.3], look: stone_manx}
+        - {u: 34.2, v: 14.15, z: 0.0, size: [0.5, 0.6, 4.1], look: stone_manx}
+        - {u: 36.6, v: 14.15, z: 0.0, size: [0.5, 0.6, 4.1], look: stone_manx}
+    style: {kind: church, wall: render_grey_beige, roof: slate_dark, chimneys: 0}
+    measured: footprint 591 m2 at 25,238-25,282 L, its front 35 m beyond the left edge (map, Overture 49d4e8a0); seen in the April 2025 360 lap (1,722-1,728 s) a big pale castellated house in scaffolding and sheeting beyond the lawn and the low wall, its tallest block beside the chapel, and the chapel in dark grey rubble with pale dressings, a steep slate roof, a gable to the road with a tall pointed two-light window, pointed windows and buttresses on its side; seen in the 2016 Higgins onboard (573.9-574.2 s) pale grey render and white sash windows in rows; seen in the 2023 onboard (522.3-523.5 s) and Harrison 2025 (427.5-427.7 s) the same scaffolded house
+    estimated: heights, which part of the outline is the tower, the crenellations (published; hidden by scaffold in 2023-2025), window counts and sizes, the chapel's plan, the buttresses; the scaffolding of 2023-2025 is not drawn (temporary)
+
+  # T-112: the west range behind the house (map 565 m2, 60-94 m from the centre line at 25,219-25,249 L), drawn by the
+  # house rules as a cream semi with a brown tile roof. Glimpsed only, behind the house (2025 360 lap 1,723.5-1,724.5 s):
+  # restyled in the house's pale grey render under slate. ESTIMATED: storeys, roof shape, colour (as the house).
+  - name: Bishopscourt, west range (T-112)
+    switch: bishopscourt_t112
+    station_ref: [25219, 25249]
+    side: L
+    within_m: 100
+    area_m2: [550, 580]
+    style: {kind: detached, wall: render_grey_beige, roof: slate_dark, roof_shape: hipped, pitch_deg: 30, storeys: 2, chimneys: 2}
+    measured: footprint 565 m2 behind the house (map, Overture 2c1de129); glimpsed behind the house in the 2025 360 lap (1,723.5-1,724.5 s)
+    estimated: storeys, roof shape and colour (as the house)
 
   # ---- Ballaugh, Sulby, Ginger Hall
   # 12 Dec, from photographs and the 2023 onboard (564.6-566.4 s; docs/model-makeovers.md "Ballaugh Bridge"): the Raven
@@ -5290,3 +5422,53 @@ landmarks:
     to_edge_m: 12.0
     measured: seen in the 2022 car film (2,033.2-2,038.1 s) only the row of great trunks within 12 m of the left edge
     estimated: extent
+
+  # T-112 (19 Dec 2026; docs/landmarks/bishopscourt.md). Bishopscourt's grounds, 25,200-25,300 L: the lawn in front of the
+  # house is open (SEEN April 2025 360 lap 1,724-1,727 s: lawn, the box knot garden, a few great trees; 2023 onboard
+  # 522.6-523.5 s the house in view over the wall from 25,180 to 25,260) and three specimen trees stand at the wall:
+  # a huge gnarled, low-branched tree just behind the wall (2022 car film 1,464.3-1,465.0 s, 25,215-25,230 L; 360 lap
+  # 1,724.5-1,725.5 s), a copper beech over the warning sign (2023 onboard 523.2 s, 25,240 L) and a great spreading
+  # tree beyond the sign (360 lap 1,726.0 s). ESTIMATED: species (oak for the gnarled tree: the published arboretum has
+  # ancient sweet chestnuts, which the scenery has no model for), heights, set-backs, stations +-6 m.
+  # Switch scenery.bishopscourt_grounds_t112: false = the generic trees of lap 0.40.16.
+  - name: Bishopscourt, specimen trees at the wall (T-112)
+    type: tree
+    switch: bishopscourt_grounds_t112
+    own_kind: true
+    stations: [[25222, L, 4.5], [25244, L, 4.0], [25262, L, 6.0]]
+    species: [oak, copper_beech, beech]
+    height_m: [17, 16, 20]
+    measured: seen in the 2022 car film (1,464.3-1,465.0 s) a huge gnarled low-branched trunk behind the wall at 25,215-25,230 L; in the 2023 onboard (523.2 s) a copper beech over the warning sign at 25,240 L; in the 2025 360 lap (1,726.0 s) a great spreading tree beyond the sign
+    estimated: stations (+-6 m), set-backs, heights, species
+
+  - name: Bishopscourt, lawn before the house kept open (T-112)
+    type: clear
+    switch: bishopscourt_grounds_t112
+    station_ref: [25228, 25300]
+    side: L
+    from_edge_m: 2.0
+    to_edge_m: 34.0
+    measured: seen in the 2025 360 lap (1,724-1,727 s) open lawn and a box knot garden between the wall and the house, the house in plain view; the 2023 onboard (522.6-523.5 s) the same
+    estimated: extent
+
+  # T-112: the Bishopscourt Glen entrance opposite the house, 25,367 R. SEEN 2022 car film 1,470.8-1,471.8 s (25,347-25,364
+  # when passed): two square cream rendered piers with pyramid caps, a dark plaque on each road face, standing in the
+  # line of the low roadside wall close together (a footpath gate), a sign on a post behind them. ESTIMATED: the gap 1.4 m,
+  # piers 0.6 m square and 1.6 m to the cap's foot, the set-back 1.6 m, the plaque's size; no gate leaf drawn.
+  # Switch scenery.bishopscourt_glen_gate_t112: false = no piers, as lap 0.40.16.
+  - name: Bishopscourt Glen, gate piers (T-112)
+    switch: bishopscourt_glen_gate_t112
+    type: gate
+    station_ref: 25367
+    side: R
+    gap_m: 1.4
+    setback_m: 1.6
+    pier_w_m: 0.6
+    pier_h_m: 1.6
+    pier_look: render_cream
+    bellmouth: false
+    gate: false
+    finial: false
+    plaque: {look: trim_black, w: 0.34, h: 0.42, z: 1.15}
+    measured: seen in the 2022 car film (1,470.8-1,471.8 s) two square cream piers with pyramid caps and dark plaques at the right of the road at the glen, in the line of the low wall, close together; the 2023 survey row 25,368 R (car2022 stretch 2) "stone gate piers with pyramid caps and plaques"
+    estimated: gap, set-back, sizes, plaque; no gate leaf

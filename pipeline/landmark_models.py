@@ -2551,8 +2551,20 @@ def estate_gate(lm, it, lay, surface, P):
             a2, b2 = cs[j], cs[(j + 1) % 4]
             nrm = np.array([*((a2 + b2) / 2 - q), r_ * 0.6])
             lay.look("Walls", look, q[0], q[1], [P(*a2, zb), P(*b2, zb), apex], nrm, corners=False)
-        _abox(lay, "Walls", look, q[0], q[1], zt - 0.04, P, 0.07, 0.07, 0.08, hd)                # finial neck
-        _abox(lay, "Walls", look, q[0], q[1], zt + 0.04, P, 0.14, 0.14, 0.12, hd)                # finial knob
+        if it.get("finial", True):
+            _abox(lay, "Walls", look, q[0], q[1], zt - 0.04, P, 0.07, 0.07, 0.08, hd)            # finial neck
+            _abox(lay, "Walls", look, q[0], q[1], zt + 0.04, P, 0.14, 0.14, 0.12, hd)            # finial knob
+        pq = it.get("plaque")
+        if pq:                                                                                   # a dark plaque on the road face
+            pw_, phh = float(pq.get("w", 0.36)), float(pq.get("h", 0.45))
+            zc = z + float(pq.get("z", ph * 0.62))
+            f_ = q - u * (pw / 2 + 0.012)
+            lay.look("Walls", pq.get("look", "trim_black"), q[0], q[1],
+                     [P(*(f_ + t * pw_ / 2), zc - phh / 2), P(*(f_ - t * pw_ / 2), zc - phh / 2),
+                      P(*(f_ - t * pw_ / 2), zc + phh / 2), P(*(f_ + t * pw_ / 2), zc + phh / 2)][::int(side)],
+                     np.array([*(-u), 0.0]), corners=False)
+        if not it.get("bellmouth", True):                    # piers standing in the road's own wall line: no walls of
+            continue                                         # their own and no gate leaves (Bishopscourt Glen, T-112)
         # the bellmouth wall: from the road's wall line round into the pier's outer face
         a_p = s * (gap / 2 + pw)
         e0, sp = float(it.get("wall_edge_m", 1.2)), float(it.get("splay_m", 6.0))
@@ -2572,6 +2584,8 @@ def estate_gate(lm, it, lay, surface, P):
             from landmarks import awall
             awall(lay, d, wh, ww, it.get("wall_look", "render_white"), surface, P, "Walls")
         # a gate leaf, hung on the pier's inner face: open = swung back inwards along the drive, closed = across
+        if not it.get("gate", True):
+            continue
         lw = gap / 2 - 0.03
         hinge = at(s * gap / 2, st_ + pw / 2)
         dirn = u if it.get("gate_open", True) else -s * t
