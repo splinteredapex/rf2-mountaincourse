@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 17:15 (**0.40.11 building; two element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 17:35 (**0.40.12 building; two element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -14,26 +14,23 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Film anchors applied** (T-108, `1f58081`; `docs/film-anchors-applied.md`): 50 twice-read anchors in, 10 retired;
   every film row re-placed with its keyed data and config numbers (`tools/film_rekey.py`, `undo` restores; its ledger
   pins **data rows by line: append to `data/*.csv`, never insert**).
-- **0.40.10 built, read and backed up** (`docs/changes/CHANGES_v0.40.10.md`): the film anchors alone, plus the sign
-  limit. All 24 speed-sign pairs level; film check 97.31 % (like for like 97.36 to 97.31 %); worst view 1,029,531 / 734.
-  **Fault: Glen Auldyn Road's mouth at Milntown is walled across** (36,870-36,892 R): the car film's estate-wall row
-  was noted a second early and now starts before the mouth. With 55 station-sides that left "agree" (16 clusters in
-  the CHANGES) it is the first job of T-108's second slice, now at work.
-- **0.40.11 is building** (started 16:14 at `4da1e10`, `bash tools/lap_build.sh 0.40.11 0.40.10 ...` in `staging-0.40`;
-  logs `out/logs/build_v0.40.11/`; renders `work/review_builds/v0.40.11/`): hedge skyline, Governor's paint, eight
-  mouths, corner planting. Each task log says what the lap must show. Then back up, CHANGES, changelog, findings,
-  delete `build_lap_v0.40.6`, version 0.40.12.
+- **0.40.10** (`docs/changes/CHANGES_v0.40.10.md`): the film anchors alone, plus the sign limit. All 24 speed-sign
+  pairs level; film check level (97.16 to 97.15 % over all station-sides; the "97.31" first reported was the
+  like-for-like figure: `build_compare.py` now reads the right line). **Fault: Glen Auldyn Road's mouth at Milntown is
+  walled across** (36,870-36,892 R; the car film's estate-wall row was noted a second early). With 55 station-sides
+  that left "agree" (16 clusters in the CHANGES) it is the first job of T-108's second slice, now at work.
+- **0.40.11 built, read and backed up** (`docs/changes/CHANGES_v0.40.11.md`): hedge skyline, Governor's paint, eight
+  mouths, corner planting; every proof shown bar two unchanged cells. Worst view 1,030,439 / 734; film check 97.19 %,
+  none lost; edges on side-road tarmac 65. Open: two gem-cut shrubs on Governor's left island; the pillar drawn square.
+- **0.40.12 is building** (started 17:35, `bash tools/lap_build.sh 0.40.12 0.40.11 ...` in `staging-0.40`; logs
+  `out/logs/build_v0.40.12/`; renders `work/review_builds/v0.40.12/`): hedge faces and the far land's first part.
+  Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.7`, version 0.40.13.
 - **0.40.9** (`docs/changes/CHANGES_v0.40.9.md`): pavements part 3 (T-011: 38.05 km of side; **Chris, 14:00: "Keep
   the narrow kerbed strip as a footway"**), dressing slice 2 (T-105), objects off side roads (T-094, checked).
   **Read `chk_sign_level.log` after every pavement change** (a new footway under one sign put a pair out of level).
   Left on T-011: footways narrowed to 0.85 m, 1.6 km with no room. T-105: the task log.
-- **In 0.40.11** (each behind its switch; what each lap must show is in its task log): **hedge skyline** (T-091 third
-  part): tops rise and fall as rounded bushes. **Governor's paint** (T-071 third part): the white nose, the A18's
-  give-way, `owns_ring_lines`; no exit lane or splitter exists; the A18 meets the ring 8 m off (our hairpin, frozen).
-  **Eight mouths** (T-010 slice 2): Laurel Bank lane, Ballacraine, Ballaugh, Kirk Michael 21,934 R, Ramsey 37,655 R,
-  the pier at 19,995 L, Signpost. **Corner planting** (T-102): Governor's lump and "blue board" (a padding sleeve, now
-  a padded block past the pillar), Cronk-ny-Mona's conifers, 2,895 garden shrubs rounded (+64,000 triangles).
-- **Merged for 0.40.12: hedge faces** (T-091 fourth part, `143bec4`, 920 tests; `docs/hedges.md`): the game's hedge
+- **Governor's** (T-071): no exit lane or splitter exists; the A18 meets the ring 8 m off (our hairpin, frozen).
+- **In 0.40.12: hedge faces** (T-091 fourth part, `143bec4`, 920 tests; `docs/hedges.md`): the game's hedge
   face was 0.27-0.30 of the road's brightness against 0.44-0.85 in the films; now brighter (`hedge_face_v4`), toned bush
   by bush (`bush_light`), rows wandering (`row_wander`); no triangles or alpha added. Still a faceted mass: next is
   bushes with their own shape (+15-33 % hedge triangles, behind a switch), when a slot frees.
@@ -94,6 +91,6 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 
 ## Housekeeping
 
-19 Dec, 16:20: 341 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.6` to `v0.40.10`.
+19 Dec, 17:30: 341 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.7` to `v0.40.11`.
 Worktrees: `staging-0.40` (the build), `staging-0.39`, `far-land`, `film-anchors-2` (at work), `trees-r4` (WIP).
 Merged, to remove when no session writes to `work/`: today's twelve merges, `pavements-2`, one `agent-*`.

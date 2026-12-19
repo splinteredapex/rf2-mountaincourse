@@ -4,7 +4,7 @@ title: Corner planting drawn as a faceted lump - Cronk-ny-Mona's lawn shrub and 
 lane: objects
 sections: [4D]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: corner-planting
@@ -39,3 +39,4 @@ for the same primitive.
 - 2026-12-19: claimed by corner-planting (Opus agent)
 - 2026-12-19: released: merged (corner-planting f39144a, eae04ba, tests running; for lap 0.40.11) - switch scenery.corner_planting_t102 (false = lap 0.40.10). Governor's nose - the lump was the lone end of the survey's right hedge bank at 59,835 R, cleared by map point (landmark type corner_nose); the 'blue board on end' was RaceDay_240_race_pad, film_padding's pole sleeve for the 2023 row 'blue sheeted pad at wall end beside white pillar' standing alone on the lawn - replaced by a 2.0 x 0.8 x 1.2 m blue padded block 4.2 m past the pillar (the film has it against the pillar; road.islands clears race-day objects within 2.5 m). The pink shrub bed of the review is the Nook island opposite, already drawn. Cronk-ny-Mona - five clipped conifers 2.5-3.4 m behind the wall at 58,341-58,361 L (SEEN 2023 1,196.9 s, car 3,153.2 s; count and sizes ESTIMATED). Lap audit - 2,895 garden-shrub domes (six sides, pointed, flat-lit) all drawn now as an eight-sided rounded smooth-lit shrub (40 triangles for 18, opaque; about +64,000 triangles lap-wide, worst forward view +7,900 at 38,340); one guarded line in pipeline/hedges_r2.py (edge lane) hands the drawing over. ONLY THE LAP CAN PROVE the hedge clear and the pad at Governor's. Lap must show - no lump or blue upright at 59,825-59,860, the block beyond the pillar, conifers at 58,330-58,365 L, round shrubs at Bray Hill and Kirk Michael, leaf cost at 59,700 not over 17.51. LEFT - the block has no print and the white wall stub is missing; the wall gap at 58,320-58,340 L (edge); shrubs are still low-poly up close
 - 2026-12-19: merged. Merged as eae04ba - 907 passed, 4 skipped - lap 0.40.11 must show the Governor's nose clear, the padded block beyond the pillar, the conifers at 58,330-58,365 L and leaf cost at 59,700 no higher than 17.51
+- 2026-12-19: checked. Lap 0.40.11 - Governor's island clear of the lump and the blue upright, blue block beyond the pillar (renders 59,815, 59,840), conifers at 58,325, leaf cost at 59,700 17.38. Left - two large shrubs on Governor's left island still cut like gems; the pillar drawn square

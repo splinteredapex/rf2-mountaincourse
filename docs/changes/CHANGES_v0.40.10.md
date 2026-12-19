@@ -30,7 +30,7 @@ paint, the eight mouths or the corner planting: those are built together as 0.40
 | Edges standing on side-road tarmac, objects | 69 | 69 (5 new, 5 gone) |
 | Piers / film piers / not joined to a wall | 284 / 23 / 1 | 287 / 24 / 2 |
 | Speed-sign pairs not level (over 0.05 m) | 2 | **0** (24 pairs, largest difference 0.00 m) |
-| Film check, agreement | 97.16 % | 97.31 % |
+| Film check, all station-sides (corrected 19 Dec 17:30: 97.31 was the like-for-like figure) | 97.16 % | 97.15 % |
 | Film check, like for like (same film row in both, 11,006 cells) | 97.36 % | 97.31 % (10 fixed, 15 regressed) |
 | Film check, height misses / runs of 30 m not agreeing | 21 / 20 | 22 / 22 |
 | Fence doubles, left / right (m) | 148 / 114 | 178 / 114 |
@@ -46,7 +46,7 @@ paint, the eight mouths or the corner planting: those are built together as 0.40
   slice: a 2023 anchor at the mouth, and the car row split at the mouth's two corners (the landmark note from the 2025
   film: the near wall ends square at the mouth, the estate wall curves round the far corner).
 - **Film check: 55 station-sides left "agree" in all, 40 of them where the film row itself moved.** Overall agreement
-  rose 0.15 point; like for like it fell 0.05 point, inside the half point the session forecast. The clusters, all for
+  is level (97.16 to 97.15 %); like for like it fell 0.05 point, inside the half point the session forecast. The clusters, all for
   the next T-108 slice to read against the frames: 2,950-3,160 R, 4,260-4,270 L (the filling station), 5,220-5,230 R,
   10,700-10,820, 11,380-11,760 L, 12,610-12,940 L, 27,520-27,850, 28,580-28,610 L (a stone outbuilding's gable lost),
   29,460-29,620 L, 34,140 L, 36,580 L, 36,900 R (the fault above), 38,590-38,740 R, 57,890 L, 58,280-58,390 (Cronk-ny-

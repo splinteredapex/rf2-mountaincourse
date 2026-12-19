@@ -118,6 +118,11 @@ def like_for_like(out, prev_out, prev_tag):
     line = (f"like for like with {prev_tag} (same film, class and set-back in both): n={n}  agree {100 * ag0 / n:.2f} % -> "
             f"{100 * ag1 / n:.2f} %  fixed {fixed}  regressed {lost}")
     print(line)
+    # every station-side of this build, to two places: the like-for-like figures above are of a subset whenever film rows
+    # moved (0.40.10: 11,006 of 12,150), so a build comparison must not read them as the lap's agreement
+    rows_ = list(csv.DictReader(open(a_now, encoding="utf-8")))
+    if rows_:
+        print(f"all station-sides: n={len(rows_)}  agree {100 * sum(r['verdict'] == 'agree' for r in rows_) / len(rows_):.2f} %")
     (out / "like_for_like.txt").write_text(line + "\n", encoding="utf-8")
     return n, round(100 * ag0 / n, 2), round(100 * ag1 / n, 2), fixed, lost
 

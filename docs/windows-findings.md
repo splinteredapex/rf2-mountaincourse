@@ -2905,3 +2905,22 @@ sunlit hedges (9,200-9,600 R) not lime; the creases on the face at 5-30 m.
   - No fill showing through the near ground in valleys 0.5-3 km away.
   - The far coast still sitting on the sea.
   - The sea's look (dark, hazed) is the game's haze and Chris's call, not geometry.
+
+## 19 Dec, 17:30: build 0.40.11 (hedge skyline, Governor's paint, eight mouths, corner planting), not exported
+
+Patch build, so this section stands in for a review. Full table: `docs/changes/CHANGES_v0.40.11.md`.
+
+- **MEASURED on the lap:** worst view 1,030,439 triangles / 734 objects; hedge triangles 490,736 to 476,372; edges on
+  side-road tarmac 69 to 65 with none new; lone piers 2 to 1; film check over all 12,150 station-sides 97.15 to
+  97.19 %, 4 fixed and none lost; AI lap 18:46.8, so the road is as it was. Every proof the four task logs asked of
+  the lap is shown except cells 12,240 R and 58,920 R, which did not change.
+- **SEEN in renders:** Governor's nose painted white on the tarmac, the island clear of the lump and the blue upright,
+  a blue block beyond the pillar (59,815, 59,840); conifers behind the wall at Cronk-ny-Mona (58,325); hedge tops
+  rising and falling (33,300); Laurel Bank's lane open (13,425).
+- **A correction to the 16:15 section above:** "film check 97.16 to 97.31 % overall" is wrong. 97.31 % was the
+  like-for-like figure (the 11,006 station-sides whose film row did not move). Over all 12,150 station-sides lap
+  0.40.10 was 97.15 %, level with 0.40.9's 97.16 %. `tools/build_compare.py` took the like-for-like line for the lap's
+  agreement; `tools/film_check.py` now prints the figure for all station-sides and the comparison reads that one.
+  **Lesson:** when film rows move, the like-for-like set shrinks and its percentage is not the lap's.
+- **Open, SEEN:** two large shrubs on Governor's left island still cut like gems (59,815); the island's pillar drawn
+  square; hedge faces still faceted masses.

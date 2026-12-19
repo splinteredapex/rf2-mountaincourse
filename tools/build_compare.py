@@ -52,7 +52,12 @@ METRICS = [
     ("fence doubles, right (m)", "chk_fence_runs.log", r"^R summary:.*doubles_m (\d+)", "up", 0),
     ("fence open gaps, left (m)", "chk_fence_runs.log", r"^L summary:.*open_gaps_m (\d+)", "up", 0),
     ("fence open gaps, right (m)", "chk_fence_runs.log", r"^R summary:.*open_gaps_m (\d+)", "up", 0),
-    ("film check, agreement (%)", "chk_film_check.log", r"agree [\d.]+ % -> ([\d.]+) %", "down", 0.0),
+    # all station-sides (printed from 0.40.12 on); the like-for-like figure is of the station-sides scored by the same
+    # film row in both builds, a subset when rows moved: 0.40.10's "97.31" was 11,006 of 12,150, the lap was 97.15
+    ("film check, agreement, all station-sides (%)", "chk_film_check.log", r"all station-sides: n=\d+\s+agree ([\d.]+) %", "down", 0.0),
+    ("film check, like for like, before (%)", "chk_film_check.log", r"agree ([\d.]+) % -> [\d.]+ %", "info", 0),
+    ("film check, like for like, now (%)", "chk_film_check.log", r"agree [\d.]+ % -> ([\d.]+) %", "info", 0),
+    ("film check, like for like, station-sides", "chk_film_check.log", r"in both\): n=(\d+)", "info", 0),
     ("film check, station-sides that left 'agree'", "chk_film_check.log", r"fixed \d+\s+regressed (\d+)", "zero", 0),
     ("film check, station-sides fixed", "chk_film_check.log", r"fixed (\d+)\s+regressed", "info", 0),
     ("film check, height misses", "chk_film_check.log", r"^Height misses[^:]*: (\d+) station-sides", "up", 0),
