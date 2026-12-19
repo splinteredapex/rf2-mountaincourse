@@ -2675,3 +2675,13 @@ Side-road tarmac under these objects on the lap's geometry, before -> after: 3.8
 12.6 -> 0 and 2.3 -> 0 m2. pad_on_road and feet_on_pad unchanged. The lap must show no walls_on_pad row at
 27,507-27,517 L or R, 21,947-21,950 R, 38,229-38,238 L or 60,782-60,789 R, and no new row. Still to check in the game:
 Ballaugh's right railing turning into Glen Road (the map's mouth may be 2-3 m early), and the tower beside the big screen.
+## 19 Dec, ~16:00: T-091 part 3, hedge skyline and foot fixes (section builds only, no game run)
+
+No change to the road paint, the road surface or the driving line: RaceSurface (`track.obj`) byte-identical on ten
+section builds. Three switches under `scenery.hedges_r4`, all on, each `false` = exactly lap 0.40.8 (byte-identical
+`scenery.obj`, `track.obj`, `lod1.obj` on seven sections): `skyline` (rounded tops on uncut hedges, a ridge point every
+metre, the far side merged into one slope; Hedges triangles down 2-6 %, alpha unchanged), `foot_ground` (bush_form's foot
+no longer sinks on slopes, the cause of 0.40.5's "raised" banks at 1,820, 2,920, 2,980, 3,900 L, 36,660 and 59,990 R)
+and `foot_clear` (the hedge foot no longer buried in its bank: the grey-green panel at 18,500 R). Details, measurements
+and the two heights to fix in the data (Signpost 58,870 L, Ballacraine 12,235 R, 2022 car film times): `docs/hedges.md`
+"Round 4, third part". To see in the game: the tops of banked hedges at 15-60 m should rise and fall like separate bushes.
