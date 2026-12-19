@@ -500,3 +500,95 @@ to the base section. Sheets (private): `work/bray_hill_mouths_t099/sheet_*.jpg`.
 
 Left over: corner returns round the kerb radius into the side road (SEEN at High View Road and Hildesley Road) are not
 built, only a pier at the cut end; the survey's own rows were not touched (none stood on these mouths).
+
+## Round 4, second part: the bush form, T-091 part 1 (19 Dec 2026)
+
+Chris, driving 0.39.1: "Hedges generally look too blocky and underdeveloped, especially Vs road". Switch:
+`scenery.hedges_r4.bush_form` (code `pipeline/hedge_bushes.py`, one call from `scenery._wall`). `false` = the road face as
+0.40.4.
+
+### What the films show (SEEN; 2022 car film and 2023 onboard frames in `work/hedges_r4_t091/films`, `work/hedges_r3_t063/films`)
+
+- 18,470 R (Handley's): a hedge on its bank with a soft, billowing outline, masses about 1-3 m, dark gaps, ferns and
+  long grass hiding the foot, hawthorn in blossom (2023).
+- 33,300 R: a tall grass and stone bank with growth on top (2023); L a tall, dark, deep hedge and conifers (2022 car).
+- 9,590 R: a long, tall, clipped hedge; flat face but darker at the foot (a low band of ivy-like growth), an uneven top.
+- 59,580 L: a sod bank under ferns and shrubs, no hedge (the bush form does not touch it; render unchanged).
+
+### What makes the model read as blocky (section renders at driver's eye height, 0.9 m; offline renderer)
+
+1. **18,500 R:** the road face is four level rows (foot, bulge 0.45, shoulder 0.78, top edge) and a crown, 2 m apart;
+   each quad is a flat plane, so the rows read as level creases and the shoulder-to-top quads, tilted up, as pale flat
+   bevels on every mass. Shape and normals: the smoothed normals (normals.py, crease 100) follow the 2 m wedges of
+   rounds 2-3 (masses 0.35 m out, hollows up to 0.5 m in), so each mass is lit facet by facet. The grey-green
+   triangles at the foot are **not** shading: they are the turfed bank of `manx_banks` in the gaps between hedge
+   pieces (and under the hanging foot), in its shaded tint.
+2. **33,300:** the same facets and pale bevels on the right; on the left the dark V and zig-zag patches on the face are
+   the offline renderer's shadows of tree crown cards and the top fringe (they are in every render, before and after).
+3. **9,590 R:** a smooth slab (correct for a clipped hedge) whose leaves are drawn large with bright yellow mottles and
+   one brightness from foot to top; the film is darker at the foot. Texture scale and vertex colour, not shape.
+4. **59,580 L:** a sod bank, not a hedge (round 4 first part); nothing here.
+
+So the dark triangles at the foot are geometry (the bank), not a shading fault; the "blocky" read is mostly the
+facets being lit one by one plus the large, flat-lit leaf scale.
+
+### What changed (form `rows`, the default)
+
+Vertex normals, colours, UVs and the foot's height only, on the road face and road-side crown of film-styled hedges
+(uncut and clipped): the same faces, the same plan positions, no alpha.
+
+- **Smooth, up-biased shading normals:** one per point and row, shared by the quads that meet there, blended from the
+  surface's own normal (geo 0.35), the face's outward direction (face 0.45) and up (up 0.25, more toward the top). The
+  facets and level creases no longer show in the light; the mass reads as one leafy volume lit from above.
+- **Darker foot:** vertex colour x0.72 at the foot and x0.9 at the low bulge (a foot-to-top gradient over the existing
+  hedge_depth shading).
+- **Smaller leaves:** the face's UVs x1.4 (the leaf texture itself unchanged; `textures.py` not touched).
+- **Foot filled:** on a hedge hanging over its bank every point of the foot hangs as low as its lowest neighbour (same
+  plan). It did not remove the grey triangles at 18,500 (they are the bank's gaps, cause 1).
+
+Of the coordinator's four points from another title's hedges: (1) finer leaf scale, used (UV, not contrast); (2) leaf
+cards breaking the silhouette, not used (it costs alpha; the existing top fringe `hedge_edge` stays as it is); (3) the
+vertical gradient, used (dark foot); smoothed, up-biased normals, used; (4) a foot hidden by verge growth, not done here:
+the foot at 18,500 needs it (the bank-gap triangles), which is verge planting (T-012) or the `manx_banks` gap form.
+
+**Tried first and not used** (`form: lattice`, kept behind the key): a staggered lattice of bush centres about 1 m apart
+(lower ones at the midpoints, upper ones at the survey points on the old outline, gaps at the top edge), each triangle
+lit from its nearest bush's centre 0.55 m inside the hedge; the same 8 triangles a segment. Offline it read worse
+(`work/hedge_bushes_t091/r/on1_33300.png`): a sawtooth top and every triangle visible as a lit or dark facet, because
+the normals change at each bush's edge. A rounded bush needs more than one vertex per metre, which the 2 % limit does not
+allow on the 2 m hedge rows.
+
+### Measurements (section builds h091a 32.6-34.0, h091b 18.2-19.0, h091c 9.2-10.0, h091d 59.3-59.95 km; off then on)
+
+| | Off (= 0.40.4) | On |
+| --- | --- | --- |
+| `Hedges` triangles, draw budget (rf2_files) | 25,870 / 10,080 / 12,046 / 19,256 | the same |
+| `alpha_cost` 32,850 (worst view): Hedges tris, alpha % | 20,738, 14.892 | the same |
+| 33,300 | 12,648, 5.629 | the same |
+| 18,500 | 7,692, 2.834 | the same |
+| 9,590 | 9,862, 3.543 | the same |
+| 59,580 / 59,700 | 19,256, 13.978 / 11,116, 16.004 | the same |
+| Hedge vertices more than 0.10 m inside the edge line, roads under 7.5 m | 0 (worst 0.05 m) | 0 (worst 0.05 m) |
+| Hedge plan footprint (the outline collision.py builds from; `collision.footprint` of every Hedges object) | 4,791.1 / 2,509.7 / 1,965.1 / 3,919.1 m2 | the same; difference 0.00 m2, Hausdorff 0.000 m |
+
+Hedges have one level today (`near_detail.hedges` off; `performance.lod` Hedges has no LOD1 faces), so the form is in
+that one level at no cost. Switch off: `scenery.obj`, `track.obj` and `lod1.obj` byte-identical to the base build in all
+four sections. `collision.py` does not run on a section; the plan footprint above is what it reads, and it is unchanged.
+A first try that also moved the foot out to its neighbours grew it by 1-2 cm slivers (1.5-3.5 m2 a section), so the foot
+now only drops.
+
+Sheets (private; films | off | on, three screens; 18,500 also a close view): `work/hedge_bushes_t091/sheet_9590.jpg`,
+`sheet_18500.jpg`, `sheet_33300.jpg`, `sheet_59580.jpg`; renders in `work/hedge_bushes_t091/r/`.
+
+### What is left (ESTIMATED until driven)
+
+- The change is modest offline: the faces at 18,500 and 33,300 read smoother and finer, the pale bevels and creases
+  weaker, but the outline of each 2-6 m mass (round 3's wedges) still shows as straight lines on the skyline, and 9,590 is
+  still a slab with finer leaves. The offline renderer shades harder than rFactor 2 and draws the trees' card shadows;
+  the normals and vertex colour must be judged in the game.
+- A rounded silhouette needs either a 1 m road face (about +7 % hedge triangles at Governor's, measured in round 3) or a
+  fringe of small leaf cards on the top edge (alpha). Both are over the 2 % limit as drawn here: Chris's choice.
+- The grey-green triangles at the foot of banked hedges (18,500 R) are the bank's gaps between hedge pieces: hide them
+  with verge growth (T-012) or soften the gaps in `manx_banks`.
+- The lap build must show: `Hedges` triangles and alpha at the five standard places as 0.40.4; `walls_on_pad --kinds
+  Hedges` unchanged; the collision report's hedge triangles unchanged; and on the drive, faces at 5-40 m.

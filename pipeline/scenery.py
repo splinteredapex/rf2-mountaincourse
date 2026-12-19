@@ -50,6 +50,7 @@ import surface_check
 import hedges_r2
 import hedges_r3
 import hedges_r4
+import hedge_bushes
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -5933,6 +5934,19 @@ class Scenery:
                     crown_xy = rows_["crown"]
                 self.stats["hedges_r4_edge_keep_runs"] = self.stats.get("hedges_r4_edge_keep_runs", 0) + 1
                 self.stats["hedges_r4_edge_keep_max_m"] = round(max(self.stats.get("hedges_r4_edge_keep_max_m", 0.0), moved_), 3)
+        bush4_ = hedge_bushes.part(self.c) if (shaggy and veg and mat == "hedge" and Ls is not None and crown_h is not None
+                                               and crown_xy is not None and len(d) > 2 and w > 0.1) else None
+        if bush4_ is not None:
+            # hedges round 4 bush_form (T-091 part 1; pipeline/hedge_bushes.py): the road face and road-side crown as a
+            # staggered lattice of rounded bushes, the same triangles as the four quads a segment it replaces
+            sgp_ = sg_f > 0
+            cols_ = np.array([[_hc(k_i, r_) for r_ in range(5)] for k_i in range(len(d))]) if lumps_ is not None else \
+                np.repeat((tint_k if tint_k is not None else np.ones((len(d), 3)))[:, None, :], 5, axis=1)
+            hedge_bushes.draw(m, P, d, z, hk, {"foot": L if sgp_ else R, "bulge": Lm if sgp_ else Rm, "shoulder": Ls if sgp_ else Rs,
+                                               "top": Lt if sgp_ else Rt, "crown": crown_xy},
+                              z + hk + crown_h, z - 0.2 + (foot_dz if foot_dz is not None else 0.0),
+                              nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9) * sg_f, s_all,
+                              0.0 if sgp_ else 37.3, cols_, seed_, bush4_, bool(clipped or said_clipped), self.stats)
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
             zt0, zt1 = z[k] + hk[k], z[k + 1] + hk[k + 1]
@@ -5962,6 +5976,8 @@ class Scenery:
                         m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
                                [(ua, 0.0), (ub, 0.0), (ub, pb), (ua, pa)], tint=tn_)
                         continue
+                    if bush4_ is not None:
+                        continue                  # the road face: drawn by hedge_bushes above
                     dt_ = (lambda r0, r1: [_hc(k, r0), _hc(k + 1, r0), _hc(k + 1, r1), _hc(k, r1)]) \
                         if lumps_ is not None else (lambda r0, r1: tn_)
                     fz0, fz1 = (foot_dz[k], foot_dz[k + 1]) if (foot_dz is not None and sg_ == sg_f) else (0.0, 0.0)
@@ -6020,6 +6036,8 @@ class Scenery:
                 tn_ = None if tint_k is None else tuple(float(v_) for v_ in (tint_k[k] + tint_k[k + 1]) / 2)
                 ua, ub = s_all[k], s_all[k + 1]
                 for Et, sg_, u_ in ((Lt, 1.0, 0.0), (Rt, -1.0, 37.3)):
+                    if bush4_ is not None and sg_ == sg_f:
+                        continue                          # the road-side crown: drawn by hedge_bushes
                     if hv_ is not None:                   # hedge_face_uv: the crown's own width, not 0.4 m
                         _a, _b, vT_, vC_, _p = hv_[sg_]
                         cuv = [(ua + u_, vT_[k]), (ub + u_, vT_[k + 1]), (ub + u_, vC_[k + 1]), (ua + u_, vC_[k])]
