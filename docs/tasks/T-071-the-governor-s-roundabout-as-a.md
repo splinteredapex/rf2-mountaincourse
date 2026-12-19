@@ -4,10 +4,10 @@ title: 'The Governor''s roundabout as a layout: its ring, the A18''s two-lane en
 lane: road
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: governors-paint
+owner: governors-4 (Opus agent)
+branch: governors-4
 needs_chris:
 validated_by: the renders beside the films, then a build Chris sees
 updated: 2026-12-19
@@ -45,3 +45,4 @@ The course line, heights, width and camber stay frozen (the lane cannot be measu
 - 2026-12-19: ready. third part merged (governors-paint 9007e49, 0a20e96, tests running) - markings.governors_nose (a flush solid worn white wedge 24 m long, 3.4 m wide at the ring, SEEN 2023 1,238.8-1,241.2 s and car 3,245.5-3,247.0 s; no hatch readable in three films, so solid) and markings.governors_a18_give_way (six dashes on the ring's edge), false = paint as driven in 0.39.1; owns_ring_lines in the layout - the map's two trunk ways at 59,849 and 59,858 L are the ring itself and were laid as ribbons 3-7 m under its pad with a rule wall on one, which is what feet_on_pad (pillar, bales +5 m) and walls_on_pad (Walls_239) were reading - both rows gone in the section. FOUND - no A18 exit lane or kerbed splitter exists in the films or the map; no paint on the ring. WEAK - the course's widened hairpin covers the real A18 lane, so the A18 meets the ring about 8 m from where the films show it and the give-way is hard to see; nose sizes ESTIMATED. LEFT - survey row 59,845 give_way stop_line is probably the nose's long edge misread (T-061); the film's left-turn arrow beside the nose; Poles_002/003 read +8.4 m by feet_on_pad at 59,580-59,836. Lap must show - nose at 59,820-59,845, no ribbon or wall under the ring, no Furniture or bale rows in feet_on_pad at 59,851-59,855
 - 2026-12-19: ready. third part - full tests 897 passed, 4 skipped at 0a20e96; for lap 0.40.11
 - 2026-12-19: ready. Lap 0.40.11 - third part shown - the nose painted on the tarmac, no ring wall on tarmac (Walls_239 gone), no pillar or bale rows over the pad in feet_on_pad. Left - ring markings, the pillar island, the A18 meeting the ring 8 m off
+- 2026-12-19: claimed by governors-4 (Opus agent)
