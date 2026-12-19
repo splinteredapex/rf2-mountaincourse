@@ -4,9 +4,9 @@ title: Hedges round 4 - bushes with their own form on the narrow roads, the foot
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: ready
 depends: []
-owner: hedge-bushes (Opus agent)
+owner:
 branch: hedge-bushes
 needs_chris:
 validated_by: Chris's drive
@@ -51,3 +51,4 @@ has driven by then; (2) to (4) do not depend on it.
 - 2026-12-19: ready. first part merged (hedges-r4 4287865, 686 tests) - parts 2 to 4 done behind scenery.hedges_r4 (edge_keep, bank_seam; false = 0.40.1) and film_check HEDGE_FOOT_FACE_M. Sections - worst overhang 0.24 m to 0.05 m, hedge objects over 0.10 m inside the line 8 to 0; the Nook 'seam' was a sod bank's level ring, now ragged with growth over it; 9,590 R is a clipped hedge in both films, left; Kerrowmoar's hedge is 2.6-2.7 m, the check misread its foot (32,900 R reads 2.67 m, was 1.44). Hedges triangles unchanged, alpha up 1.4 % at most. LEFT - part 1, the bush form (the renders still read as faceted masses), after Chris's drive of the next build. To prove on a lap
 - 2026-12-19: ready. First part on the 0.40.2 lap (19 Dec) - hedge objects on tarmac 23 to 15, hedge height misses 16 to 13, film check 0 lost. Renders - hedges clear of the edge line at 9,594, 33,300, 34,106 but still faceted masses with dark triangular patches; the seam growth looks natural at 14,900 and like dark flat clumps at 59,610 (switch hedges_r4.bank_seam, Chris to judge). Part 1 (the bush form) waits for his drive.
 - 2026-12-19: claimed by hedge-bushes (Opus agent)
+- 2026-12-19: ready. Second part merged (hedge-bushes 6c503f8, 764 tests). Switch scenery.hedges_r4.bush_form (form rows) - the road face and road-side crown with one shared up-biased normal per point, a darker foot (x0.72), leaves drawn 1.4 times smaller, the foot dropped to its lowest neighbour over a bank; pipeline/hedge_bushes.py. Cost nil - same triangles, same alpha, same collision footprint in four sections. Honest result - modest offline - the face is smoother and leafier, but the outline against the sky still shows the straight 2-6 m masses and 9,590 R is still a slab. Causes written in docs/hedges.md. LEFT - (a) a rounded skyline - a 1 m road face is about +7 per cent hedge triangles (about 1,000 triangles in a 1.0 M view, no alpha - the coordinator judges that affordable, the 2 per cent limit was on hedge triangles alone) or top-edge leaf cards (alpha, to be measured); (b) the grey bank triangles in the gaps at the foot of banked hedges (18,500 R) - verge growth (T-012) or the manx_banks gap form; (c) an along-the-face view. Lap must show hedge triangles and alpha at the five places equal to 0.40.4. Then Chris's drive
