@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 14:40 (**0.40.9 building; one element session at work; nothing exported**).
+Last updated: 19 Dec 2026, 14:45 (**0.40.9 building; two element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -43,7 +43,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   blue board at 59,850; no people, vehicles, tents or flags. Then back up, CHANGES, changelog, findings, delete
   `build_lap_v0.40.4`, version 0.40.10, then lap 0.40.10 with the film anchors alone.
 - **Edges on side-road tarmac** (`docs/walls-on-pad-triage.md`): left after T-106 and T-094 are road T-071 (2), Union
-  Mills 4,227 R, the edge-lane rows in T-094's log. Governor's (T-071): `feet_on_pad` reads the island's bales 4 m over a pad.
+  Mills 4,227 R, the edge-lane rows in T-094's log. **Governor's (T-071): session `governors-paint`** (road lane, at work):
+  the two markings Chris chose ("Draw both"), the A18's exit lane and splitter, ring paint, the `feet_on_pad` reading.
 - **Tree "slats" (T-092, blocked on a drive):** shadows of neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
 - **ESTIMATED until driven:** everything since 0.39.1 (flicker, hedge face and collision, pop-in, the Nook bend, fps at
   2.0-2.5 km, yellow lines, dressing, raised kerbs: clip the Gooseneck's and Governor's on purpose).
@@ -95,5 +96,5 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 ## Housekeeping
 
 19 Dec, 13:45: 356 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.4` to `v0.40.8`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `hedge-skyline` (at work), `trees-r4` (WIP).
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `hedge-skyline`, `governors-paint` (at work), `trees-r4` (WIP).
 Merged, to remove when no session writes to `work/`: today's seven merges, `pavements-2`, one `agent-*`.
