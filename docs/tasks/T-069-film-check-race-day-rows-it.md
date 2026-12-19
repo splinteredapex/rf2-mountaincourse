@@ -36,3 +36,4 @@ The film check's accuracy lists still hold rows that are not faults of the model
 ## Log
 
 - 2026-12-18: opened by the coordinator when T-004's wall measure was done
+- 2026-12-19: review-v0.40.0 plan 13 - add the Nook rows 59,580-59,610 R once T-072 re-anchors; the Creg's rows 55,400-55,420 L run 20-40 m late

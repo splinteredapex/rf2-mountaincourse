@@ -36,3 +36,4 @@ rows) moves to its place as well, and the hand fixes can be checked against it.
 ## Log
 
 - 2026-12-19: opened by the coordinator from the T-081 hand-back (Cronk-ny-Mona)
+- 2026-12-19: review-v0.40.0 plan 6 - after the re-anchor, the left side at Cronk-ny-Mona (lay-by, drives, the pier at 58,415 L); the six film-check cells lost at 58,320-58,380 must agree again

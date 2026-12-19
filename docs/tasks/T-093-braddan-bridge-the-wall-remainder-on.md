@@ -1,0 +1,38 @@
+---
+id: T-093
+title: Braddan Bridge - the wall remainder on the junction tarmac and the pier at 2,650 R
+lane: road
+sections: [1A]
+priority: 2
+status: ready
+depends: []
+owner:
+branch:
+needs_chris:
+validated_by: Chris's drive
+updated: 2026-12-19
+---
+
+## Objective
+
+Chris, driving 0.39.1: "Wall sticking out at jubilee oak". T-087 (in 0.40.0) cut the wall on the junction tarmac from
+296 vertices (2,641-2,663 m) to 98 (2,654-2,657 m R, up to 1.2 m high: `walls_on_pad.py`), and a stone pier stands
+alone at 2,650 R (`work/review_v0.40.0/reviewer/v_2650.png`). The wall is in the junction layout's `walls`, beside the
+course. Trim it off the Braddan Road tarmac and put the pier on a wall end or take it away. Also there: 10 cm of
+footway 0.34 m inside the edge at 2,644 R (`pad_on_road.py`, in 0.39.1 too).
+
+## Start from
+
+`data/junction_layouts.yaml` "Braddan Bridge (Jubilee Oak)"; `docs/junctions/` Braddan page; T-087's log; the 2022
+car film and Chris's aerial of Braddan Bridge (observation only).
+
+## Acceptance
+
+- `tools/walls_on_pad.py`: nothing at 2,640-2,665; `tools/pad_on_road.py`: nothing at 2,644
+- Render at 2,650 beside the film frame
+- The road's line, heights and paint unchanged (AI lap time identical)
+- Validated by: Chris's drive
+
+## Log
+
+- 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 3)

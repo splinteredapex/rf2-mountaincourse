@@ -41,3 +41,4 @@ films) and T-008 (film walls the model lacks) are neighbours: check they do not 
 ## Log
 
 - 2026-12-19: opened by the coordinator from the film check of the 0.40.0 lap builds
+- 2026-12-19: review-v0.40.0 plan 7 - take building fronts with the walls (6,570 L and 24,880 R want a building at the pavement where the model has a wall 6-8 m back); 16 of the 31 lost cells are this pattern
