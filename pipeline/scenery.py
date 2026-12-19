@@ -43,6 +43,7 @@ import landmark_models as lm_
 import piers_gates as pg_mod
 import house_types
 import stone_walls
+import cuttings
 import street_furniture as sf
 import signs as road_signs
 import surface_check
@@ -6771,6 +6772,12 @@ class Scenery:
         # higher and nearer, so the lowest band is a steeper rock face (SEEN: grey rock under heather at 53.64 km,
         # mesh-covered rock at 45.0 km; ESTIMATED: the share and its shape)
         fr_ = np.where(rock_a, 0.48 + 0.12 * np.sin(2 * np.pi * s_ / 9.0 + ph[1]), 0.12)
+        co_ = cuttings.settings(self.c)
+        if co_ is not None and rock_a.any():
+            # T-013 cutting_outcrops: rock in outcrops with a broken top, the heather and grass down to the verge
+            # between them (Kate's Cottage, 2023 onboard 1105.8-1107.4 s), not one sheer band (pipeline/cuttings.py)
+            fr_, rock_a = cuttings.outcrops(co_, s_, sg, rock_a)
+            self.stats["cutting_outcrop_stations"] = self.stats.get("cutting_outcrop_stations", 0) + int(rock_a.sum())
         ur_ = np.where(rock_a, fr_ * 0.55, 0.24)
         ax, ay = fx + ex * rc * ur_, fy + ey * rc * ur_
         za = np.maximum(zf + (zc - zf) * fr_, over(ax, ay, lift_))

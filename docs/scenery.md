@@ -1896,3 +1896,44 @@ Checked in five section builds (6.3-7.8, 13.4-15.6, 21.5-23.4, 39.9-44.8, 58.3-5
 the 2022 and 2023 frames at each station (sheets in `out/car2022_roadside/`, not committed). Budgets per 180-degree
 view, switches on: at most 356 objects and 696 k triangles. The Bedstead bridge at 59,150 m matches both films' frames at
 59,100 m (the bridge still 40-60 m ahead); at 59,127 m it stood almost over the camera there.
+
+## Cuttings T-013: Kate's Cottage and Laurel Bank (19 Dec 2026)
+
+Two faces the build reviews found wrong beside the films (review-v0.40.0 plan 9, review-v0.39.0 plan 10). Section builds
+only (53.2-54.2 km and 13.3-14.3 km); not yet seen in a lap build.
+
+**Kate's Cottage cutting, 53,640-53,790 L.** SEEN 2023 onboard 1105.8-1107.4 s and 2022 car film 2919.5-2921.5 s: a
+heather-and-grass slope rising to a dry-stone wall and fence, with grey rock breaking through in outcrops about
+0.5-1.5 m high near the foot over part of the length; between them the heather and grass run down to the verge.
+ESTIMATED from the frames (the rider, about 1.5 m on the bike, for scale): the cut face 3.0 m +-1.0 m before it eases back
+toward the wall, slope about 45 degrees +-10. Cause: `_cut_slope` drew every station of a `rock_cutting` run with
+its whole foot band in `rock`, to 0.36-0.60 of the height (a 9 m sine), so the render showed one sheer grey band about
+1.5-2 m high under the heather with a straight top. The cut's height was not the fault: the survey's class gives 3.2 m
+(capped), within the film's reading. **Change** (`scenery.cutting_outcrops`, `pipeline/cuttings.py`): rock over about
+`share` 0.35 of the run, in outcrops about 5 m long, its top wandering between 0.12 and 0.42 of the height with a 2 m
+jitter; the grown moor face down to the verge between them. Same rows, same triangles (-23 faces in the section, from
+material splits), no alpha. The measurement is recorded in `data/edge_heights_film.csv` as a row with `enabled` false
+(53,672-53,784 L, 3.0 m): it is the reading, not a change, since the slope already takes 3.2 m.
+
+**Laurel Bank, 13,700-13,760 L.** SEEN 2022 car film 837.5-839.3 s and 2023 onboard 282.3-283.6 s: a steep face of moss,
+ivy and ferns over rock under the trees, pale rock bare here and there, white-painted rocks at its foot. ESTIMATED:
+4.0 m +-1.0 m (2023 283.1 s: the face goes past the top of the frame, more than twice the rider), about 65 degrees +-10.
+Cause: the survey's `sod_bank high` drew 1.8 m, and its note's "stones" made a coursed stone lower face; the render read as
+a hedge on a low wall. **Change**: one `data/edge_heights_film.csv` row (13,700-13,760 L, sod_bank, 4.0 m, setback 1 as the
+2023 row that won the cells, look from its basis: mossy rock face `k`, under canopy), switch `scenery.laurel_bank_face`.
+The tall-bank rule (width 1.25 x height) gives the steep lower and battered upper face; the foot stays at the same
+offset (the bank's centre moves back by half the extra width). Section: -238 faces; leaf cover at 13,723 11.21 -> 11.00
+(`tools/alpha_cost.py`; fewer tufts and shrubs on the taller face).
+
+**Switches** (config/course.yaml scenery): `cutting_outcrops` (false = as 0.40.3), `laurel_bank_face` (false = as 0.40.3,
+the row is skipped). Switch off rebuilt both sections byte for byte (scenery.obj, lod1.obj, objects.csv, placements.csv).
+Checks: `tools/walls_on_pad.py` and `tools/pad_on_road.py` unchanged by the change (13,440-13,462 L verge on the tarmac is
+there before and after). `pipeline/collision.py` on a section build finds no collision objects (it reads the exported
+build), so the collision was not checked there: the bank's foot and the verge are unchanged by construction.
+
+**Left over.** Kate's outcrops still read as flat-faced slabs with near-level tops at 10-30 m (the rock band is one row
+across; a two-row rock face, lichen tint and heather hanging over its top would help). Laurel Bank lacks the pale rock
+patches and the denser ferns of the 2023 film, and the face beyond 13,760 L is the survey's 1.8 m bank again (the film
+shows the steep face to about 13,790). **To check on a lap:** both places from the driver's eye, the Laurel face at speed
+(no hard step at its tapered ends, 13,700 and 13,760), and that nothing at Kate's moved toward the road.
+Evidence (private): `work/cuttings_t013/sheet_kates_cottage.jpg`, `work/cuttings_t013/sheet_laurel_bank.jpg`.

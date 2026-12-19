@@ -2246,6 +2246,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # rock, linY 0.5-0.7 of the shaded road's, bare below, ferns above. ESTIMATED: one tint for every cutting, the growth.
   # enabled: false = as 0.33.0.
   rock_cutting_face: {enabled: true, tint: [0.78, 0.75, 0.66], growth: {looks: [bracken, bramble, grass], p: [0.5, 0.25, 0.25], spacing_k: 2.2, from: 0.5}}
+  # cutting_outcrops (T-013, review-v0.40.0 plan 9; docs/scenery.md "Cuttings T-013"; pipeline/cuttings.py): a Mountain
+  # cut slope the film calls a rock cutting drew rock along its whole foot to 0.36-0.60 of its height, a sheer grey band
+  # with a straight top under the heather (Kate's Cottage 53,640-53,790 L). SEEN 2023 onboard 1105.8-1107.4 s, 2022 car
+  # film 2919.5-2921.5 s: a heather-and-grass slope with grey rock breaking through in outcrops 0.5-1.5 m high. Now rock
+  # over about `share` of the run in outcrops about scale_m long, its top wandering between top_lo and top_hi of the
+  # height over top_scale_m with a per-station (2 m) jitter,
+  # the grown face down to the verge between. ESTIMATED: share, heights, lengths (scale_m). Same triangles, no alpha.
+  # enabled: false = as 0.40.3.
+  cutting_outcrops: {enabled: true, share: 0.35, top_lo: 0.12, top_hi: 0.42, scale_m: 5.0, top_scale_m: 2.5, jitter: 0.10}
+  # laurel_bank_face (T-013, review-v0.39.0 plan 10): the data/edge_heights_film.csv rows with this switch, Laurel Bank
+  # 13,700-13,760 L drawn as the steep 4 m moss, fern and rock face the films show (2022 car film 838.5 s, 2023 onboard
+  # 283.1 s), not the 1.8 m sod bank. false = as 0.40.3 (the rows are skipped).
+  laurel_bank_face: true
   # Rock-bank face (0.36, review-v0.35.0 delta 4 / plan 8; docs/scenery.md "Bank faces 0.36"): the banks the film notes call
   # rock or moss were drawn as smooth turf (Laurel Bank 13,563-14,280 L, the 2022 car film's "moss- and ivy-covered rock
   # bank under trees", 837.4 s; Glen Helen 15,139-15,340 L "steep earth and rock bank", "moss-covered rock face"). Now
