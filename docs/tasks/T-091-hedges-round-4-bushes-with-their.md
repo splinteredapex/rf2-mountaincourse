@@ -4,9 +4,9 @@ title: Hedges round 4 - bushes with their own form on the narrow roads, the foot
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: ready
 depends: []
-owner: hedges-r4 (Opus agent)
+owner:
 branch: hedges-r4
 needs_chris:
 validated_by: Chris's drive
@@ -48,3 +48,4 @@ has driven by then; (2) to (4) do not depend on it.
 
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 2 and 4)
 - 2026-12-19: claimed by hedges-r4 (Opus agent)
+- 2026-12-19: ready. first part merged (hedges-r4 4287865, 686 tests) - parts 2 to 4 done behind scenery.hedges_r4 (edge_keep, bank_seam; false = 0.40.1) and film_check HEDGE_FOOT_FACE_M. Sections - worst overhang 0.24 m to 0.05 m, hedge objects over 0.10 m inside the line 8 to 0; the Nook 'seam' was a sod bank's level ring, now ragged with growth over it; 9,590 R is a clipped hedge in both films, left; Kerrowmoar's hedge is 2.6-2.7 m, the check misread its foot (32,900 R reads 2.67 m, was 1.44). Hedges triangles unchanged, alpha up 1.4 % at most. LEFT - part 1, the bush form (the renders still read as faceted masses), after Chris's drive of the next build. To prove on a lap
