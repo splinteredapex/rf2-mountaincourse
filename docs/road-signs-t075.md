@@ -24,7 +24,7 @@ SEEN means read on a film frame. ESTIMATED means set by a rule or a guess.
 | `sign_audit.overlay.enabled` | Reads `data/sign_audit_t075.csv`: rows with `replaces` swap an audit row, others are added | `false`: `data/sign_audit.csv` only |
 | `race_period_signs.mode` | `covered`: the listed signs are bagged (white) or sheeted (black, white label) as in video_car2022 | `shown`: uncovered, as in race week (0.39.1); `off`: removed |
 
-`pair_level.max_raise_m` (0.8 m) bounds the lift: past it each side keeps its own height and the build counts it
+`pair_level.max_raise_m` (1.0 m from 0.40.10; 0.8 m before, which left Crosby's and Ballacraine's pairs unlevel) bounds the lift: past it each side keeps its own height and the build counts it
 (`speed_pairs_not_level_steep`; none on the sections built).
 
 ## The level rule

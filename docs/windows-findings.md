@@ -2723,3 +2723,23 @@ RaceSurface is identical before and after in all seven section builds.
   1261.8 s: no mouth visible at the bike (chase camera); the direct count decides.
 - **To check in the game:** Glencrutchery Road give-way lines (Second Avenue gains one, First Avenue loses one; the held
   line at 60,266 R stands where no mouth is mapped, as before), Seamount Road and Garey Road paint.
+
+## 19 Dec, 14:55: build 0.40.9 (patch; not exported); a speed-sign pair out of level
+
+- **0.40.9** (13:43 to 14:41, checks to 14:50, at `5b8c462`): pavements part 3, dressing slice 2 and the objects off side
+  roads on a lap. Table and traces: `docs/changes/CHANGES_v0.40.9.md`.
+- **Pavements, MEASURED on the lap:** 38.05 km of side (left 16.9, right 21.1; 0.40.8: 25.4); contested narrow strip
+  3.5 km left, 8.8 km right; 1.6 km with no room before the edge, not drawn. No agreeing film row lost because a wall
+  moved. Chris, 14:00: "Keep the narrow kerbed strip as a footway" (`docs/decisions.md`).
+- **Fault found and fixed for 0.40.10:** the 50 pair leaving Crosby (8,796 L / 8,799 R) 0.20 m out of level. A footway
+  under the right sign took the pair's common height to 2.1 m; levelling then needed a 0.83 m lift of the left plate,
+  past `pair_level.max_raise_m` 0.8, so the rule left each on its own edge. Limit now 1.0 m (also levels Ballacraine's
+  pair, unlevel since T-075). **Lesson: a new footway changes sign heights (1.5 to 2.1 m at eight pairs here); read
+  `chk_sign_level.log` after every pavement change.**
+- **Objects off side roads:** rows gone at Ballaugh (both railings), Kirk Michael, Parliament Square and the start
+  tower; left at Ballaugh the rubble wall 27,507-27,508 L (edge lane). One film row left "agree", 27,510 L: the left
+  railing's new end at 27,505 against a film cell that reads railings (the end is good to 3-4 m).
+- **Dressing:** 661 race-week objects, by material no people, vehicles, tents, toilets, flags or bunting. **Still wrong:
+  a blue board on end on Governor's island** (`RaceDay_240_board_blue`); slice 2's section build did not show it.
+- **Seen in renders only:** the narrow grey strip behind the painted kerb at 26,750 L; the Bungalow's blue block run.
+- **Housekeeping:** `build_lap_v0.40.4` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.5 to 0.40.9 kept); 350 GB free.

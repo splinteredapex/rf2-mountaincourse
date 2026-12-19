@@ -78,7 +78,10 @@ mount_by_kind:
 # Union Mills 0.69 m apart, Cronk-y-Voddy 0.71 m, Ballacraine 0.86 m. SEEN: the films show each pair at one height
 # (video_2023 117.8 s, 353.9 s). ESTIMATED: the carriageway edge as the reference. enabled: false = as 0.39.1 (each
 # sign on its own ground and verge/pavement height).
-pair_level: {enabled: true, kinds: [speed_terminal, speed], max_gap_m: 15, max_raise_m: 0.8}
+# max_raise_m 1.0 (coordinator, 19 Dec, after lap 0.40.9; 0.8 = as 0.40.9): the 50 pair leaving Crosby (8,796 L / 8,799 R)
+# went 0.20 m out of level when T-011 part 3 gave the right side a footway: levelling lifts the left plate 0.83 m over
+# its verge height, just past 0.8. At 1.0 it levels, and so does Ballacraine's pair (12,199 / 12,209, 0.85 m).
+pair_level: {enabled: true, kinds: [speed_terminal, speed], max_gap_m: 15, max_raise_m: 1.0}
 # T-075: the bend symbols as the UK designs draw them (TSRGD diagrams 512 and 513; the Highway Code): no arrowhead, one
 # band of constant width cut square, 513 a stepped double bend (Chris: "Windy road sign before Greeba doesn't accurately
 # match the highway code variant"; SEEN video_car2022 569.9-570.2 s at 8,930 L). uk = sign_faces.UK_GLYPHS;
