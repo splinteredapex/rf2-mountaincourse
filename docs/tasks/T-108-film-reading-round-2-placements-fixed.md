@@ -71,3 +71,8 @@ their own data files; the lanes' sessions fold them in.
   race-day and paint surveys by over 10 m, and the files keyed to them must move with them (data/kerb_form_survey.csv,
   data/race_dressing_audit.csv, data/ground_strip_survey.csv, junction_fixes and config rows keyed by film station).
   It waits until T-105 slice 2 and T-109 step 2 are merged, so no session is placing things from rows that then move.
+- 2026-12-19 11:50: the April 2025 360-degree lap aligned and read (docs/film-lap360-2025.md). 197 anchors from map
+  points only, error between anchors about 10-20 m (40-50 m mid-gap on the Mountain); Signpost is 3,632.5 s (the
+  3,594 s anchor is Cronk-ny-Mona); the tram crossing is at 49,644. Not filmed - Ramsey 38,144-38,550 and the last
+  196 m. Ground strip of both sides every 10 m (556 rows, blind re-read - footway or not differs at 8 %). Mountain
+  centre line, posts and edges 43,400-54,800 (281 rows). Findings passed to T-107, T-011, T-084.

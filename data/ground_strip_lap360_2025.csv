@@ -1,0 +1,557 @@
+station_from_m,station_to_m,side,strip,width_m,kerb,surface,behind,film,t_from_s,t_to_s,confidence,status,notes
+0,60,L,hard_shoulder,1.8,flush,tarmac,wall,video_lap360_2025,134.9,143.7,med,SEEN,start straight: flush tarmac margin to the pit wall (boards on it)
+60,110,L,unclear,,none,tarmac,open,video_lap360_2025,143.7,151.1,low,SEEN,pit lane exit mouth 60-110: wide paved merge area
+110,385,L,pavement,2.6,raised,tarmac,wall,video_lap360_2025,151.1,247.0,high,SEEN,stone wall to the park; gate 205-210; drive mouth 315-330
+385,500,L,pavement,1.8,raised,tarmac,wall,video_lap360_2025,247.0,257.9,med,SEEN,painted kerb from 400; crossroads mouth 385-400; wall and railings behind
+500,665,L,pavement,2.0,raised,tarmac,wall,video_lap360_2025,257.9,271.1,high,SEEN,railings on a low wall then garden walls; path mouth 520-530
+665,690,L,none,0.0,none,tarmac,open,video_lap360_2025,271.1,273.3,med,SEEN,side road mouth 665-690
+690,945,L,pavement,2.0,raised,tarmac,wall,video_lap360_2025,273.3,289.9,high,SEEN,garden walls; lane mouths 730-740 and 795-805; painted kerb 800-855
+945,990,L,none,0.0,none,tarmac,open,video_lap360_2025,289.9,292.9,med,SEEN,side road mouth 945-990
+990,1075,L,pavement,0.4,raised,tarmac,hedge,video_lap360_2025,292.9,298.5,med,SEEN,kerbed edge strip under a hedge bank
+1075,1105,L,none,0.0,none,tarmac,open,video_lap360_2025,298.5,300.5,med,SEEN,side road mouth 1075-1105
+1105,1265,L,pavement,1.5,raised,tarmac,wall,video_lap360_2025,300.5,310.7,med,SEEN,garden walls
+1265,1290,L,none,0.0,none,tarmac,open,video_lap360_2025,310.7,312.3,med,SEEN,side road mouth 1265-1290
+1290,1500,L,pavement,1.5,raised,tarmac,wall,video_lap360_2025,312.3,325.6,med,SEEN,garden walls; steps 1360-1370; lane mouths 1400-1420 and 1462-1470
+1500,1665,L,none,0.0,none,tarmac,hedge,video_lap360_2025,325.6,336.1,high,SEEN,tall hedge at the kerb line; path gap 1535-1545
+1665,1780,L,none,0.0,none,tarmac,open,video_lap360_2025,336.1,344.2,med,SEEN,side road mouths 1665-1730 (with island) and 1750-1780; hedge between
+1780,1865,L,none,0.0,none,tarmac,bank,video_lap360_2025,344.2,352.2,med,SEEN,grass and hedge bank at the kerb line
+1865,1935,L,forecourt,6.0,raised,tarmac,building,video_lap360_2025,352.2,358.9,high,SEEN,forecourt of The Nook with parked vans; painted kerb 1915-1935
+1935,2000,L,none,0.0,none,tarmac,open,video_lap360_2025,358.9,368.1,low,SEEN,Quarterbridge roundabout: side road mouth on the left
+2000,2050,L,verge,2.0,raised,grass,bank,video_lap360_2025,368.1,371.5,low,SEEN,painted kerb; grass bank behind red-white padding (race kit)
+2050,2105,L,pavement,2.0,raised,tarmac,wall,video_lap360_2025,371.5,375.2,low,SEEN,painted kerb; strip smeared
+2105,2250,L,pavement,2.0,raised,tarmac,wall,video_lap360_2025,375.2,385.0,high,SEEN,tarmac footway to a low stone wall with woods behind
+2250,2395,L,pavement,2.0,raised,tarmac,wall,video_lap360_2025,385.0,394.9,med,SEEN,footway to a low wall under trees; gate post 2390
+2395,2470,L,verge,1.5,raised,grass,open,video_lap360_2025,394.9,400.8,low,SEEN,kerb bulges out; grass strip and trees
+2470,2500,L,none,0.0,none,tarmac,open,video_lap360_2025,400.8,403.2,low,SEEN,side road mouth 2470-2500
+2500,2585,L,pavement,0.5,raised,tarmac,bank,video_lap360_2025,403.2,410.0,high,SEEN,kerbed edge strip under a hedge bank
+2585,2670,L,pavement,0.6,raised,tarmac,fence,video_lap360_2025,410.0,416.8,med,SEEN,kerbed edge strip to a white-railed fence
+2670,2790,L,none,0.0,none,tarmac,open,video_lap360_2025,416.8,429.4,med,SEEN,Braddan Bridge: side road mouths and road junction 2670-2790
+2790,2840,L,verge,1.5,raised,grass,bank,video_lap360_2025,429.4,432.8,low,SEEN,grass bank behind red-white padding (race kit); painted kerb
+2840,2895,L,pavement,1.0,raised,tarmac,wall,video_lap360_2025,432.8,436.4,low,SEEN,short wall and lane mouth 2850-2870
+2895,3000,L,pavement,0.5,raised,tarmac,bank,video_lap360_2025,436.4,443.5,med,SEEN,kerbed edge strip to a grass and hedge bank
+3000,3250,L,verge,1.5,raised,grass,bank,video_lap360_2025,443.5,459.3,high,SEEN,low kerb then grass rising to a wooded bank
+3250,3735,L,verge,1.5,raised,grass,bank,video_lap360_2025,459.3,487.3,med,SEEN,low kerb then grass rising to a wooded bank; gate about 3690
+3735,3760,L,none,0.0,none,tarmac,open,video_lap360_2025,487.3,488.9,med,SEEN,side road mouth 3735-3760
+3760,4000,L,none,0.0,none,tarmac,hedge,video_lap360_2025,488.9,505.1,high,SEEN,stone wall under a tall hedge at the edge line; lane mouth 3855-3862
+4000,4050,L,none,0.0,none,tarmac,hedge,video_lap360_2025,505.1,508.3,med,SEEN,hedge on a wall at the edge line
+4050,4080,L,none,0.0,none,tarmac,open,video_lap360_2025,508.3,510.6,med,SEEN,side road mouth 4050-4080
+4080,4135,L,hard_shoulder,0.5,flush,tarmac,bank,video_lap360_2025,510.6,515.5,low,SEEN,red-white padding (race kit) on a narrow tarmac strip; grass slope and trees behind
+4135,4170,L,pavement,1.0,raised,tarmac,wall,video_lap360_2025,515.5,518.5,low,SEEN,railings and wall
+4170,4190,L,pavement,1.0,raised,tarmac,wall,video_lap360_2025,518.5,520.1,low,SEEN,side road mouth 4170-4190
+4190,4500,L,pavement,1.2,raised,mixed,wall,video_lap360_2025,520.1,541.1,med,SEEN,red block paving 4185-4215 then tarmac; garden walls; drives 4300-4355 and 4475-4485; lane mouth 4425-4440
+4500,4750,L,hard_shoulder,1.0,flush,tarmac,hedge,video_lap360_2025,541.1,556.1,med,SEEN,flush tarmac strip outside the edge line to a hedge on a wall; possible low kerb at the hedge foot; drive mouths 4535-4545 and 4580-4595
+4750,4905,L,hard_shoulder,1.0,flush,tarmac,bank,video_lap360_2025,556.1,565.3,med,SEEN,flush tarmac strip to a stone-faced bank with field behind
+4905,5250,L,hard_shoulder,0.6,flush,tarmac,bank,video_lap360_2025,565.3,583.4,med,SEEN,narrow flush tarmac strip outside the edge line then a grass sod bank rising to a hedge; lane mouth 5030-5050; edge line ends about 5155
+5250,5750,L,none,0.0,none,tarmac,bank,video_lap360_2025,583.4,612.9,high,SEEN,no edge line; grass sod bank with hedge and trees at the tarmac edge; lane mouth 5455-5470; gate 5700-5705
+5750,5900,L,pavement,0.5,raised,tarmac,wall,video_lap360_2025,612.9,622.7,med,SEEN,kerbed edge strip at low garden walls; many drives; side road mouth 5875-5895
+5900,6000,L,hard_shoulder,0.6,flush,tarmac,hedge,video_lap360_2025,622.7,629.5,med,SEEN,edge line returns; narrow flush tarmac to a hedge
+6000,6295,L,pavement,0.5,raised,tarmac,wall,video_lap360_2025,629.5,649.7,med,SEEN,kerbed edge strip at garden walls and hedges; many drives; blue sheeting on a fence 6050-6090
+6295,6340,L,none,0.0,none,tarmac,hedge,video_lap360_2025,649.7,652.6,med,SEEN,hedge at the kerb line
+6340,6420,L,verge,1.5,raised,grass,bank,video_lap360_2025,652.6,657.6,high,SEEN,grass to a stone-faced bank with a fence; bus shelter on a paved patch about 6400; bales (race kit) at 6395
+6420,6450,L,none,0.0,none,tarmac,open,video_lap360_2025,657.6,659.5,med,SEEN,side road mouth 6420-6450
+6450,6500,L,pavement,0.5,raised,tarmac,hedge,video_lap360_2025,659.5,662.7,low,SEEN,kerbed edge strip at hedges and houses
+6500,6640,L,forecourt,4.0,flush,tarmac,building,video_lap360_2025,662.7,671.6,high,SEEN,open tarmac apron in front of a blue shop and houses; mouths 6570-6600 and 6620-6640
+6640,6750,L,none,0.0,none,tarmac,hedge,video_lap360_2025,671.6,678.6,med,SEEN,hedge at the tarmac edge
+6750,6790,L,forecourt,4.0,flush,tarmac,wall,video_lap360_2025,678.6,681.1,low,SEEN,open paved area by the churchyard; side road or car park mouth
+6790,7015,L,pavement,0.5,raised,tarmac,wall,video_lap360_2025,681.1,695.3,med,SEEN,kerbed edge strip at the churchyard wall then hedges and drives; drive 6850-6870
+7015,7040,L,none,0.0,none,tarmac,open,video_lap360_2025,695.3,696.8,med,SEEN,lane mouth 7015-7030
+7040,7185,L,none,0.0,none,tarmac,wall,video_lap360_2025,696.8,705.9,high,SEEN,rendered concrete wall with a white coping at the edge; small gutter only
+7185,7250,L,pavement,0.8,raised,tarmac,wall,video_lap360_2025,705.9,709.7,low,SEEN,houses and drives
+7250,7395,L,none,0.0,none,tarmac,hedge,video_lap360_2025,709.7,718.2,med,SEEN,ivy hedge at the tarmac edge
+7395,7500,L,pavement,1.5,raised,tarmac,wall,video_lap360_2025,718.2,724.3,high,SEEN,footway to a stone wall; yard mouth 7395-7420; parked cars on the footway
+7500,7525,L,none,0.0,none,tarmac,open,video_lap360_2025,724.3,726.0,med,SEEN,Crosby: side road mouth 7500-7525
+7525,7590,L,pavement,1.5,raised,tarmac,verge,video_lap360_2025,726.0,730.9,med,SEEN,footway by a bus lay-by (7545-7590) with grass behind
+7590,7625,L,none,0.0,none,tarmac,open,video_lap360_2025,730.9,732.8,med,SEEN,Crosby crossroads side road mouth 7590-7625
+7625,7975,L,verge,1.0,flush,grass,bank,video_lap360_2025,732.8,755.8,med,SEEN,grass from the tarmac edge (low kerb or none) to a gorse and hedge sod bank
+7975,8000,L,none,0.0,none,tarmac,open,video_lap360_2025,755.8,757.4,med,SEEN,lane mouth 7975-8000 with field gate
+8000,8275,L,verge,3.0,flush,grass,fence,video_lap360_2025,757.4,773.6,med,SEEN,rough grass slope from the tarmac edge to a post fence; field behind
+8275,8295,L,none,0.0,none,tarmac,open,video_lap360_2025,773.6,774.7,med,SEEN,lane mouth 8275-8295
+8295,8500,L,none,0.0,none,tarmac,bank,video_lap360_2025,774.7,786.3,med,SEEN,stone-faced bank then hedge bank at the tarmac edge; no edge line
+8500,8555,L,verge,0.8,flush,grass,bank,video_lap360_2025,786.3,789.5,low,SEEN,grass strip to a hedge bank
+8555,8610,L,none,0.0,none,tarmac,wall,video_lap360_2025,789.5,792.6,high,SEEN,house gable and parapet wall at the edge; lane mouth 8555-8565
+8610,8750,L,verge,0.8,flush,grass,bank,video_lap360_2025,792.6,800.6,low,SEEN,grass strip to a bank; drive apron 8610-8650; paths 8690-8735
+8750,9000,L,verge,0.8,flush,grass,bank,video_lap360_2025,800.6,815.6,med,SEEN,grass strip to a hedge bank; drives 8785-8790 8810-8820 8870-8880
+9000,9070,L,hard_shoulder,0.5,flush,tarmac,hedge,video_lap360_2025,815.6,819.9,med,SEEN,narrow tarmac outside the edge line to a hedge
+9070,9195,L,none,0.0,none,tarmac,wall,video_lap360_2025,819.9,827.4,high,SEEN,low capped wall at the edge with a small gutter; house drive aprons behind; drive mouth about 9085-9095
+9195,9215,L,none,0.0,none,tarmac,open,video_lap360_2025,827.4,828.4,med,SEEN,side road mouth 9195-9215
+9215,9300,L,hard_shoulder,1.2,flush,tarmac,hedge,video_lap360_2025,828.4,832.5,low,SEEN,tarmac widening on the bend to a hedge
+9300,9520,L,hard_shoulder,1.0,flush,tarmac,wall,video_lap360_2025,832.5,843.0,med,SEEN,tarmac strip to a low stone wall with a field behind; red-white padding (race kit) on the strip 9350-9520
+9520,9640,L,hard_shoulder,0.5,flush,tarmac,wall,video_lap360_2025,843.0,848.8,high,SEEN,narrow tarmac outside the edge line to a low stone wall; field behind
+9640,9890,L,pavement,1.0,raised,mixed,hedge,video_lap360_2025,848.8,863.8,low,SEEN,low kerb about 0.5 m outside the edge line then a leaf-covered strip to a hedge bank; lane mouth 9680-9690; marker posts
+9890,9920,L,none,0.0,none,tarmac,open,video_lap360_2025,863.8,865.7,med,SEEN,side road mouth 9890-9920 (parked van)
+9920,10000,L,hard_shoulder,0.8,flush,tarmac,fence,video_lap360_2025,865.7,870.8,low,SEEN,tarmac to a grey board fence
+10000,10050,L,verge,0.8,none,mixed,fence,video_lap360_2025,870.8,874.0,low,SEEN,gate and fence at ~2.4 m on ruler; flush grey margin
+10050,10200,L,verge,0.5,none,grass,hedge,video_lap360_2025,874.0,883.4,med,SEEN,drive mouths 10140-10150 and 10185-10200
+10200,10290,L,verge,1.0,none,grass,wall,video_lap360_2025,883.4,888.9,low,SEEN,house garden wall; lane/drive mouth 10240-10285 (edge line dashed)
+10290,10410,L,verge,0.5,none,grass,hedge,video_lap360_2025,888.9,895.3,med,SEEN,
+10410,10450,L,forecourt,2.0,flush,tarmac,building,video_lap360_2025,895.3,897.5,low,SEEN,white house with drive and railings
+10450,10500,L,verge,0.8,none,grass,wall,video_lap360_2025,897.5,900.2,low,SEEN,"low wall, field behind"
+10500,10600,L,none,0.0,none,tarmac,wall,video_lap360_2025,900.2,905.8,med,SEEN,"stone-faced wall/bank at tarmac edge, no edge line"
+10600,10700,L,verge,0.5,none,grass,hedge,video_lap360_2025,905.8,911.9,high,SEEN,hedge bank; checked in F view
+10700,10750,L,verge,0.5,none,grass,hedge,video_lap360_2025,911.9,915.0,low,SEEN,side road/lane mouth about 10710-10740
+10750,10830,L,verge,1.0,none,mixed,wall,video_lap360_2025,915.0,919.9,low,SEEN,houses; low garden walls; drive mouth 10790-10805
+10830,10900,L,forecourt,6.0,flush,tarmac,building,video_lap360_2025,919.9,924.1,high,SEEN,pub forecourt/car park open to the road (L view)
+10900,11000,L,verge,0.5,none,grass,hedge,video_lap360_2025,924.1,930.2,low,SEEN,lane mouths 10900-10915 and 10950-10965
+11000,11140,L,verge,0.5,none,grass,hedge,video_lap360_2025,930.2,938.8,med,SEEN,lane mouth 11085-11095
+11140,11250,L,verge,0.8,none,mixed,wall,video_lap360_2025,938.8,945.0,low,SEEN,buildings and lane mouths 11180-11190 and 11215-11225
+11250,11330,L,verge,0.5,none,grass,bank,video_lap360_2025,945.0,949.2,med,SEEN,"earth bank, field behind"
+11330,11430,L,verge,0.5,none,grass,hedge,video_lap360_2025,949.2,954.4,med,SEEN,
+11430,11500,L,verge,0.8,none,grass,fence,video_lap360_2025,954.4,958.0,med,SEEN,pale fence panels
+11500,11700,L,verge,0.5,none,grass,hedge,video_lap360_2025,958.0,968.9,med,SEEN,blue object at 11510 (not ground); lane mouth 11695-11705
+11700,11760,L,verge,0.8,none,mixed,wall,video_lap360_2025,968.9,972.5,low,SEEN,house at 11730-11760
+11760,12000,L,verge,0.5,none,grass,bank,video_lap360_2025,972.5,986.7,med,SEEN,"hedge bank, field behind"
+12000,12140,L,verge,0.5,none,grass,bank,video_lap360_2025,986.7,995.1,med,SEEN,stone gate pillar 12050
+12140,12210,L,verge,0.5,none,grass,wall,video_lap360_2025,995.1,999.2,med,SEEN,track mouth with gate 12145-12165; red-white post 12190
+12210,12260,L,unclear,0.0,none,tarmac,open,video_lap360_2025,999.2,1002.2,med,SEEN,"junction mouth at Ballacraine (road straight on), wider than 20 m"
+12260,12290,L,pavement,1.5,raised,tarmac,building,video_lap360_2025,1002.2,1004.0,med,SEEN,corner footway at the house by the lights (F view)
+12290,12380,L,verge,0.6,none,mixed,wall,video_lap360_2025,1004.0,1009.4,low,SEEN,stone walls; lane mouth 12350-12375
+12380,12750,L,verge,0.5,none,grass,bank,video_lap360_2025,1009.4,1031.6,med,SEEN,hedge bank; blue object 12590 (not ground)
+12750,13040,L,verge,0.5,none,grass,hedge,video_lap360_2025,1031.6,1048.3,med,SEEN,drive 12870-12890 with wall; lane mouth 12940-12960; low wall 12960-13000
+13040,13100,L,unclear,0.0,none,tarmac,open,video_lap360_2025,1048.3,1051.6,med,SEEN,"side road mouth 13040-13100 (give-way markings), wider than 20 m"
+13100,13250,L,verge,0.8,none,mixed,hedge,video_lap360_2025,1051.6,1059.3,low,SEEN,parked cars along side road; drives 13150-13160 and 13190-13205
+13250,13750,L,verge,0.5,none,grass,bank,video_lap360_2025,1059.3,1084.5,med,SEEN,hedge bank; lane mouth 13420-13430
+13750,14000,L,verge,0.5,none,grass,bank,video_lap360_2025,1084.5,1099.1,med,SEEN,gate/drive 13900-13915
+14000,14100,L,verge,0.8,none,mixed,hedge,video_lap360_2025,1099.1,1105.1,low,SEEN,lane/drive mouths 14020-14040 and 14060-14090
+14100,14500,L,verge,0.5,none,grass,bank,video_lap360_2025,1105.1,1130.4,med,SEEN,lane mouths 14180-14190 and 14280-14290
+14500,15110,L,verge,0.5,none,grass,bank,video_lap360_2025,1130.4,1163.9,med,SEEN,dense hedge bank
+15110,15170,L,forecourt,1.5,flush,tarmac,fence,video_lap360_2025,1163.9,1167.2,low,SEEN,lay-by or lane mouth 15110-15170
+15170,15440,L,verge,0.6,none,grass,bank,video_lap360_2025,1167.2,1182.8,med,SEEN,
+15440,15500,L,forecourt,2.0,flush,tarmac,building,video_lap360_2025,1182.8,1186.7,low,SEEN,building with paved apron (Glen Helen)
+15500,15610,L,verge,0.5,none,grass,hedge,video_lap360_2025,1186.7,1193.9,med,SEEN,
+15610,15730,L,none,0.0,none,tarmac,wall,video_lap360_2025,1193.9,1201.8,med,SEEN,stone wall about 0.4 m beyond the edge line
+15730,15770,L,verge,0.5,none,mixed,wall,video_lap360_2025,1201.8,1204.2,low,SEEN,lane mouth and house
+15770,15850,L,verge,0.8,none,grass,hedge,video_lap360_2025,1204.2,1208.6,low,SEEN,red-white blocks 15785-15840 hide the strip
+15850,16190,L,verge,0.6,none,grass,bank,video_lap360_2025,1208.6,1227.2,med,SEEN,
+16190,16250,L,pavement,1.2,raised,tarmac,wall,video_lap360_2025,1227.2,1230.5,high,SEEN,low kerb; footway in front of the chapel wall (L view)
+16250,16390,L,verge,0.8,none,grass,bank,video_lap360_2025,1230.5,1237.9,med,SEEN,
+16390,16460,L,verge,0.8,none,grass,wall,video_lap360_2025,1237.9,1241.6,med,SEEN,stone wall; gate 16385-16395
+16460,16520,L,verge,0.8,none,grass,bank,video_lap360_2025,1241.6,1244.7,med,SEEN,
+16520,16640,L,verge,0.6,none,mixed,wall,video_lap360_2025,1244.7,1251.0,low,SEEN,buildings; lane mouths 16550-16575 and 16620-16640
+16640,17000,L,verge,0.8,none,grass,bank,video_lap360_2025,1251.0,1268.6,med,SEEN,
+17000,17500,L,verge,0.8,none,grass,bank,video_lap360_2025,1268.6,1292.2,med,SEEN,lane mouths 17125-17140 and 17400-17415; checked in F view 17470
+17500,17750,L,verge,0.8,none,grass,bank,video_lap360_2025,1292.2,1303.3,med,SEEN,lane mouths 17550-17575 and 17640-17650
+17750,17800,L,verge,0.6,none,mixed,wall,video_lap360_2025,1303.3,1305.8,low,SEEN,house; lane mouth 17785-17795
+17800,18250,L,verge,0.8,none,grass,bank,video_lap360_2025,1305.8,1329.3,med,SEEN,lane mouth 18085-18095
+18250,18500,L,verge,0.8,none,grass,bank,video_lap360_2025,1329.3,1342.3,high,SEEN,lane mouth 18380-18410; checked in F view 18400
+18500,18750,L,verge,0.6,none,grass,bank,video_lap360_2025,1342.3,1354.4,med,SEEN,lane mouth 18715-18730
+18750,19000,L,verge,0.6,none,grass,bank,video_lap360_2025,1354.4,1367.7,med,SEEN,lane mouths 18810-18820 and 18930-18945
+19000,19060,L,verge,0.5,none,mixed,wall,video_lap360_2025,1367.7,1371.7,low,SEEN,building 19020-19040
+19060,19120,L,unclear,0.0,none,tarmac,open,video_lap360_2025,1371.7,1375.7,med,SEEN,"side road mouth 19060-19120 with give-way markings, wider than 20 m"
+19120,19250,L,verge,0.6,none,grass,wall,video_lap360_2025,1375.7,1384.3,low,SEEN,wall/hedge; drive 19210-19220
+19250,19500,L,verge,0.6,none,grass,bank,video_lap360_2025,1384.3,1399.0,med,SEEN,lane mouths 19280-19290 and 19340-19350
+19500,19790,L,verge,0.6,none,grass,bank,video_lap360_2025,1399.0,1415.6,med,SEEN,track 19640-19650
+19790,19900,L,verge,0.5,none,mixed,wall,video_lap360_2025,1415.6,1419.8,low,SEEN,lane mouths 19800-19815 and 19860-19895 between stone walls
+19900,20000,L,verge,0.6,none,grass,hedge,video_lap360_2025,1419.8,1423.2,med,SEEN,
+20000,20060,L,pavement,1.5,raised,tarmac,building,video_lap360_2025,1423.2,1425.3,high,SEEN,kerbed tarmac footway to cottage wall
+20060,20225,L,verge,0.4,none,mixed,hedge,video_lap360_2025,1425.3,1431.0,low,SEEN,narrow earth/grass margin to hedge; footway from cottage may run on narrow
+20225,20300,L,verge,0.3,none,mixed,wall,video_lap360_2025,1431.0,1433.6,low,SEEN,drive mouth 20225-20265; stone gatepost and wall
+20300,20380,L,none,0.0,none,tarmac,wall,video_lap360_2025,1433.6,1436.9,low,SEEN,side road mouth 20305-20340; corner wall/building 20345-20380
+20380,20830,L,verge,0.5,none,mixed,hedge,video_lap360_2025,1436.9,1458.8,med,SEEN,earth/grass margin to hedge bank; lane mouth 20655-20690
+20830,20900,L,none,0.0,none,tarmac,wall,video_lap360_2025,1458.8,1462.4,high,SEEN,white-painted stone wall (bridge parapet) at tarmac edge
+20900,21000,L,verge,0.5,none,mixed,hedge,video_lap360_2025,1462.4,1467.5,low,SEEN,lane/drive mouth 20900-20915; building 20905-20930
+21000,21610,L,verge,0.5,none,mixed,hedge,video_lap360_2025,1467.5,1498.7,med,SEEN,"earth/leaf margin to hedge bank; drives 21070-21085, 21205-21215; gap 21550-21600"
+21610,21750,L,verge,0.4,raised,mixed,bank,video_lap360_2025,1498.7,1505.9,med,SEEN,painted kerb; earth to bank
+21750,22340,L,verge,0.5,none,mixed,hedge,video_lap360_2025,1505.9,1540.8,med,SEEN,"drives 22050-22065, 22090-22105"
+22340,22500,L,verge,0.4,none,mixed,hedge,video_lap360_2025,1540.8,1550.9,low,SEEN,lane mouth 22340-22370; house walls near edge 22400-22500; drive 22440-22460
+22500,22790,L,verge,0.6,none,grass,hedge,video_lap360_2025,1550.9,1566.5,med,SEEN,"grass bank to hedge; lane/drive mouths 22500-22515, 22555-22570, 22600-22615, 22700-22740"
+22790,22880,L,none,0.0,none,tarmac,open,video_lap360_2025,1566.5,1571.2,med,SEEN,side road junction mouth 22790-22880 with give-way lines
+22880,23500,L,pavement,1.3,raised,tarmac,building,video_lap360_2025,1571.2,1616.4,med,SEEN,"painted kerb; double yellow lines; footway to walls and house fronts; side road mouths 23080-23110, 23300-23330, 23440-23460; car dealer forecourt behind 23150-23215"
+23500,23545,L,none,0.0,none,tarmac,open,video_lap360_2025,1616.4,1619.8,med,SEEN,side road mouth 23500-23545 with zigzag crossing markings
+23545,23900,L,pavement,1.3,raised,tarmac,building,video_lap360_2025,1619.8,1644.2,med,SEEN,"painted kerb in parts; lanes 23575-23590, 23630-23650, 23830-23850"
+23900,24000,L,pavement,1.2,raised,tarmac,hedge,video_lap360_2025,1644.2,1650.8,med,SEEN,painted kerb
+24000,24060,L,forecourt,6.0,flush,tarmac,building,video_lap360_2025,1650.8,1654.7,low,SEEN,petrol station forecourt; width to pumps rough
+24060,24230,L,pavement,1.3,raised,tarmac,verge,video_lap360_2025,1654.7,1665.9,high,SEEN,painted kerb; grass verge about 2 m behind to fence
+24230,24340,L,pavement,1.0,raised,tarmac,wall,video_lap360_2025,1665.9,1673.1,med,SEEN,painted kerb; lane mouth 24230-24245
+24340,24420,L,none,0.0,raised,tarmac,open,video_lap360_2025,1673.1,1678.3,low,SEEN,side road mouth with curved painted kerb splay 24340-24420
+24420,24810,L,pavement,1.0,raised,tarmac,fence,video_lap360_2025,1678.3,1702.7,med,SEEN,"painted kerb; walls/fence/hedge behind; lane mouths 24590-24610, 24790-24810"
+24810,25000,L,verge,0.8,raised,mixed,hedge,video_lap360_2025,1702.7,1713.5,med,SEEN,painted kerb; narrow hard strip then grass to trees/hedge
+25000,25700,L,pavement,1.3,raised,tarmac,hedge,video_lap360_2025,1713.5,1748.2,med,SEEN,"painted kerb; walls/hedge; lanes 25300-25320, 25410-25425; open apron behind 25190-25250"
+25700,27000,L,pavement,1.2,raised,tarmac,hedge,video_lap360_2025,1748.2,1812.3,high,SEEN,"painted kerb; lane mouths 25705-25725, 25890-25900, 26860-26870; red-white fence behind 26460-26540; drive 26700-26720"
+27000,27250,L,pavement,1.1,raised,tarmac,verge,video_lap360_2025,1812.3,1828.8,med,SEEN,worn painted kerb; grass verge about 1.5 m behind to hedge
+27250,27420,L,pavement,1.5,raised,tarmac,hedge,video_lap360_2025,1828.8,1840.1,low,SEEN,parked cars at kerb hide strip; walls/houses and car lot behind 27370-27420
+27420,27500,L,pavement,0.8,raised,tarmac,fence,video_lap360_2025,1840.1,1845.6,med,SEEN,painted kerb; kerbed edge strip to bridge railings (Ballaugh Bridge)
+27500,27600,L,none,0.0,none,tarmac,open,video_lap360_2025,1845.6,1854.2,low,SEEN,side road mouths 27500-27600 (give-way 27510-27540)
+27600,28500,L,pavement,1.3,raised,tarmac,wall,video_lap360_2025,1854.2,1903.8,med,SEEN,"painted kerb in parts; walls/hedge; drives 27855-27870, 28115-28125, 28185-28195"
+28500,29500,L,pavement,1.2,raised,tarmac,hedge,video_lap360_2025,1903.8,1947.0,med,SEEN,"walls 28500-28600; side road mouths 28500-28520, 28980-29020; lane 28575-28590; gate 29400-29420; curved kerb into side road 29440-29500"
+29500,29750,L,pavement,1.5,raised,tarmac,fence,video_lap360_2025,1947.0,1959.2,med,SEEN,side road mouth 29500-29525; road mouth 29610-29625; fence to car park 29525-29610; grass bank behind after 29625
+29750,30000,L,pavement,1.8,raised,tarmac,verge,video_lap360_2025,1959.2,1971.5,high,SEEN,grey kerb; footway then grass verge over 2 m to trees
+30000,30190,L,pavement,1.5,raised,tarmac,verge,video_lap360_2025,1971.5,1980.9,high,SEEN,light kerb; grass ~1.5 m behind footway then hedge
+30190,30260,L,pavement,1.3,raised,tarmac,wall,video_lap360_2025,1980.9,1984.3,med,SEEN,stone wall and white house; gate/drive ~30215-30235
+30260,30590,L,pavement,1.3,raised,tarmac,hedge,video_lap360_2025,1984.3,2002.1,med,SEEN,footway to hedge bank; gate posts ~30370 and ~30435
+30590,30730,L,pavement,1.5,raised,tarmac,wall,video_lap360_2025,2002.1,2010.2,high,SEEN,side-road mouth 30590-30620; low stone walls and planter beyond
+30730,30835,L,pavement,1.5,raised,tarmac,verge,video_lap360_2025,2010.2,2016.3,med,SEEN,grass bank behind footway (~1 m) then field
+30835,30920,L,pavement,2.0,raised,flags,building,video_lap360_2025,2016.3,2021.2,high,SEEN,Sulby village frontage (hotel and houses); double yellow lines
+30920,30950,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2021.2,2023.0,med,SEEN,side-road mouth 30920-30950 (no roadside strip)
+30950,31550,L,pavement,1.4,raised,tarmac,hedge,video_lap360_2025,2023.0,2064.0,med,SEEN,footway to hedge bank; drive mouth 31085-31100; track mouth ~31300; field fence behind hedge from ~31200
+31550,31590,L,pavement,1.2,raised,tarmac,wall,video_lap360_2025,2064.0,2066.8,med,SEEN,stone wall behind footway
+31590,31630,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2066.8,2069.6,med,SEEN,side-road mouth 31590-31630 (no roadside strip)
+31630,31790,L,pavement,1.2,raised,flags,building,video_lap360_2025,2069.6,2081.6,low,SEEN,narrow footway to terrace fronts; parked cars on the road hide the kerb
+31790,31840,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2081.6,2085.1,med,SEEN,side-road mouth 31790-31840 (no roadside strip)
+31840,32190,L,pavement,1.3,raised,tarmac,hedge,video_lap360_2025,2085.1,2106.6,med,SEEN,painted kerb; grass bank and hedge behind
+32190,32280,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2106.6,2113.9,low,SEEN,Ginger Hall junction mouth 32190-32280; red-white blocks across it
+32280,32370,L,none,0.0,none,tarmac,wall,video_lap360_2025,2113.9,2121.1,high,SEEN,"low stone wall with coping at tarmac edge; ~1.3 m of tarmac beyond the lane edge, no edge line"
+32370,32420,L,none,0.0,none,tarmac,fence,video_lap360_2025,2121.1,2124.4,med,SEEN,field gate ~32370-32395; lane mouth 32400-32420
+32420,32500,L,verge,0.8,none,grass,hedge,video_lap360_2025,2124.4,2130.2,med,SEEN,
+32500,32540,L,verge,1.0,none,mixed,fence,video_lap360_2025,2130.2,2132.8,low,SEEN,white railing (bridge or culvert?)
+32540,32700,L,verge,1.2,none,grass,hedge,video_lap360_2025,2132.8,2141.8,high,SEEN,path mouth ~32540-32560; 50 sign on verge
+32700,33000,L,pavement,1.3,raised,tarmac,hedge,video_lap360_2025,2141.8,2158.6,med,SEEN,painted kerb; stone wall 32760-32820; building at ~32970
+33000,33195,L,pavement,1.2,raised,tarmac,hedge,video_lap360_2025,2158.6,2169.6,med,SEEN,painted kerb; lane mouth ~33020-33045; houses 33090-33120
+33195,33245,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2169.6,2172.4,med,SEEN,side-road mouth 33195-33245 (no roadside strip)
+33245,33500,L,pavement,1.3,raised,tarmac,hedge,video_lap360_2025,2172.4,2186.8,med,SEEN,painted kerb; drive mouths 33340-33360 and 33430-33460; stone wall 33460-33500
+33500,34085,L,pavement,1.0,raised,tarmac,verge,video_lap360_2025,2186.8,2219.7,high,SEEN,plain kerb; grass ~0.5-1 m behind footway then hedge
+34085,34135,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2219.7,2222.5,low,SEEN,mouth 34085-34135 (side road or gateway with pillars)
+34135,34500,L,pavement,1.1,raised,tarmac,hedge,video_lap360_2025,2222.5,2242.4,med,SEEN,painted kerb to ~34240; drive mouth ~34250-34290
+34500,34750,L,pavement,1.4,raised,tarmac,fence,video_lap360_2025,2242.4,2256.0,med,SEEN,"house fronts, fences and hedges; drive mouth 34590-34610"
+34750,34920,L,pavement,1.3,raised,tarmac,wall,video_lap360_2025,2256.0,2265.2,med,SEEN,drive mouth 34770-34800; lane mouth 34900-34920
+34920,35540,L,pavement,1.4,raised,tarmac,hedge,video_lap360_2025,2265.2,2298.0,med,SEEN,painted kerb in places; gateway with stone pillars ~35110-35160; drives 35330-35360 and ~35470
+35540,35750,L,pavement,1.5,raised,tarmac,fence,video_lap360_2025,2298.0,2307.8,high,SEEN,railing fence to parkland; lane mouths 35540-35560 and 35640-35660
+35750,36080,L,pavement,1.5,raised,tarmac,fence,video_lap360_2025,2307.8,2324.6,med,SEEN,painted kerb; post-and-wire fence to field; drive ~35780-35800
+36080,36340,L,pavement,1.3,raised,tarmac,hedge,video_lap360_2025,2324.6,2337.8,med,SEEN,painted kerb; gate 36080-36100
+36340,36750,L,pavement,1.2,raised,tarmac,hedge,video_lap360_2025,2337.8,2360.0,high,SEEN,"kerb unpainted 36340-36500, painted after; lane mouth 36540-36560"
+36750,36895,L,pavement,1.3,raised,tarmac,wall,video_lap360_2025,2360.0,2367.9,high,SEEN,painted kerb
+36895,36925,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2367.9,2369.9,med,SEEN,lane mouth 36895-36925 (no roadside strip)
+36925,36965,L,pavement,1.3,raised,tarmac,wall,video_lap360_2025,2369.9,2372.6,med,SEEN,painted kerb
+36965,37000,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2372.6,2374.9,med,SEEN,side-road mouth 36965-37000 (no roadside strip)
+37000,37140,L,pavement,1.4,raised,tarmac,hedge,video_lap360_2025,2374.9,2384.6,med,SEEN,painted kerb; drive mouth 37045-37075; gardens and fences
+37140,37165,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2384.6,2386.4,med,SEEN,side-road mouth 37140-37165 (no roadside strip)
+37165,37290,L,pavement,1.8,raised,flags,wall,video_lap360_2025,2386.4,2395.1,med,SEEN,painted kerb; green-surfaced strip in the carriageway 37220-37300; drives
+37290,37380,L,pavement,1.5,raised,tarmac,fence,video_lap360_2025,2395.1,2401.4,med,SEEN,school railings
+37380,37410,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2401.4,2403.4,med,SEEN,side-road mouth 37380-37410 (no roadside strip)
+37410,37590,L,pavement,1.6,raised,tarmac,fence,video_lap360_2025,2403.4,2416.4,med,SEEN,painted kerb from ~37500; railings
+37590,37890,L,pavement,1.7,raised,tarmac,hedge,video_lap360_2025,2416.4,2438.2,med,SEEN,"painted kerb; hedges and walls; drive mouths 37700-37720, 37790-37810, 37840-37850"
+37890,37915,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2438.2,2440.0,med,SEEN,side-road mouth 37890-37915 (no roadside strip)
+37915,38000,L,pavement,1.8,raised,tarmac,building,video_lap360_2025,2440.0,2451.4,med,SEEN,painted kerb; terrace
+38000,38040,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2451.4,2457.2,med,SEEN,side-road mouth 38000-38040 (no roadside strip)
+38040,38140,L,pavement,2.5,raised,flags,building,video_lap360_2025,2457.2,2471.6,med,SEEN,The Central pub; wide paved footway; low stone wall end ~38050
+38140,38550,L,unclear,0.0,none,tarmac,unclear,video_lap360_2025,,,low,SEEN,car off the course
+38550,38700,L,pavement,1.5,raised,tarmac,wall,video_lap360_2025,2543.0,2559.2,low,SEEN,painted kerb; side-road mouth ~38600-38625; red-white blocks and padding against the walls
+38700,38730,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2559.2,2562.3,low,SEEN,side-road mouth 38700-38730 (no roadside strip)
+38730,38800,L,pavement,1.5,raised,tarmac,building,video_lap360_2025,2562.3,2569.8,med,SEEN,painted kerb; houses
+38800,38830,L,unclear,0.0,none,tarmac,open,video_lap360_2025,2569.8,2572.8,med,SEEN,side-road mouth 38800-38830 (no roadside strip)
+38830,39080,L,pavement,1.3,raised,tarmac,hedge,video_lap360_2025,2572.8,2594.7,high,SEEN,painted kerb ~0.5 m outside the edge line; lane mouth 39050-39070
+39080,39250,L,none,0.0,none,tarmac,bank,video_lap360_2025,2594.7,2609.9,high,SEEN,stone-faced hedge bank; ~0.5 m tarmac outside edge line; blue padding 39080-39150
+39250,39340,L,verge,1.5,none,grass,bank,video_lap360_2025,2609.9,2618.0,med,SEEN,"Ramsey Hairpin inside: grass bank, rough stone edging at the apex"
+39340,40000,L,pavement,1.1,raised,tarmac,hedge,video_lap360_2025,2618.0,2664.4,high,SEEN,painted kerb; narrow (~0.8 m) 39340-39390; lane mouth 39390-39410; blue padding 39860-39900 at a gap
+40000,40040,L,verge,0.5,raised,grass,hedge,video_lap360_2025,2664.4,2667.0,low,SEEN,painted kerb (black-white blocks) at the edge; sign; scrub behind
+40040,40090,L,verge,0.5,none,grass,hedge,video_lap360_2025,2667.0,2670.3,low,SEEN,red-white pre-TT padding hides the strip; read as the run either side
+40090,40330,L,verge,0.5,none,grass,hedge,video_lap360_2025,2670.3,2686.0,high,SEEN,tarmac margin ~0.3 m then grass to low earth bank with hedge and trees
+40330,40500,L,verge,1.5,none,grass,hedge,video_lap360_2025,2686.0,2696.1,med,SEEN,lane mouth ~40330-40370 (acute; dashed edge line 40370-40440); trees with picnic area and lane behind
+40500,40810,L,verge,0.6,none,mixed,hedge,video_lap360_2025,2696.1,2714.5,med,SEEN,tarmac/earth margin then low bank with scrub; stone gateway ~40690-40740
+40810,40880,L,hard_shoulder,0.8,none,tarmac,wall,video_lap360_2025,2714.5,2718.7,high,SEEN,flush tarmac margin to a low stone kerb-wall (~0.3 m); grass 1.5 m then wire fence and gorse behind (Gooseneck)
+40880,41000,L,verge,0.5,none,grass,bank,video_lap360_2025,2718.7,2725.8,med,SEEN,lane mouth 40885-40915; grass bank
+41000,41890,L,verge,0.6,none,mixed,wall,video_lap360_2025,2725.8,2770.3,high,SEEN,tarmac then earth margin to dry-stone wall foot; open moor behind; gaps/gates ~41320-41350 and 41550-41600
+41890,42500,L,verge,0.5,none,grass,bank,video_lap360_2025,2770.3,2800.7,med,SEEN,track mouths 41900-41935 and 42045-42075 and 42355-42370; blue pre-TT padding 42000-42040; grass/heather bank with stone wall on top from ~42250
+42500,42960,L,verge,0.5,none,mixed,bank,video_lap360_2025,2800.7,2824.1,high,SEEN,tarmac/gravel margin then heather bank (cutting); lay-by or track 42840-42870; pre-TT pad 42900-42960
+42960,43060,L,none,0.0,none,tarmac,wall,video_lap360_2025,2824.1,2830.8,med,SEEN,bridge parapet whitewashed with yellow band at the edge; tarmac gap ~43000-43030 (gateway or track)
+43060,43550,L,verge,0.5,none,mixed,bank,video_lap360_2025,2830.8,2857.7,med,SEEN,gravel margin then heather bank; lay-by 43510-43540
+43550,43650,L,none,0.0,none,tarmac,wall,video_lap360_2025,2857.7,2863.1,med,SEEN,culvert parapets white with yellow band 43550-43590 and 43620-43645; short verge between
+43650,45500,L,verge,0.5,none,mixed,bank,video_lap360_2025,2863.1,2944.6,high,SEEN,tarmac/gravel margin ~0.3 m then peat/heather bank with wire fence on top; red-white pre-TT blocks 43650-43700; lay-by 43760-43790; stone structure above bank 44640-44700
+45500,45540,L,verge,0.3,none,mixed,wall,video_lap360_2025,2944.6,2946.3,low,SEEN,stone wall/structure close to the edge
+45540,47090,L,verge,0.6,none,mixed,bank,video_lap360_2025,2946.3,3023.0,high,SEEN,tarmac/concrete margin ~0.5 m then low peat bank with wire fence on top; culvert parapets 45580-45590 and 45910-45930; blue pre-TT item 45800; stone feature 45730-45760; track mouth 47045-47085
+47090,47185,L,verge,2.0,raised,gravel,bank,video_lap360_2025,3023.0,3027.6,high,SEEN,painted kerb; stone-lined ditch ~2 m then peat bank
+47185,47960,L,verge,0.6,none,mixed,bank,video_lap360_2025,3027.6,3065.1,high,SEEN,tarmac margin then heather bank; gate/track ~47450-47470; blue item 47740
+47960,48060,L,forecourt,3.0,raised,tarmac,open,video_lap360_2025,3065.1,3070.0,high,SEEN,lay-by ~3 m wide behind a concrete kerb; grass then open slope to the valley
+48060,49440,L,verge,2.0,raised,grass,open,video_lap360_2025,3070.0,3136.5,med,SEEN,concrete kerb ~0.3 m outside the edge line then mown grass ~2 m then slope to the valley (Verandah); kerb faint 48640-48860; sheepfold wall 48720-48750 set back ~5 m
+49440,49600,L,verge,1.5,raised,grass,open,video_lap360_2025,3136.5,3144.2,high,SEEN,painted kerb; grass then open moor
+49600,49720,L,hard_shoulder,1.5,none,tarmac,fence,video_lap360_2025,3144.2,3152.1,low,SEEN,tarmac widening at the tramway level crossing (Bungalow) with crossing signal; timber gates and fence behind
+49720,50000,L,verge,0.6,none,mixed,bank,video_lap360_2025,3152.1,3168.0,high,SEEN,dark earth/peat ditch then low grass bank; open moor with wire fence ~5 m back
+50000,50730,L,verge,0.4,none,grass,bank,video_lap360_2025,3168.0,3207.9,med,SEEN,tarmac margin then low peat/grass cut bank; open moor and fence above; track mouth 50620-50640
+50730,50900,L,verge,6.0,raised,mixed,fence,video_lap360_2025,3207.9,3216.8,high,SEEN,painted kerb; stony strip ~0.5 m then rough grass rising to post-and-wire fence
+50900,51540,L,verge,0.7,none,gravel,bank,video_lap360_2025,3216.8,3249.4,high,SEEN,tarmac margin 0.3 + loose stone strip 0.4 at foot of peat cut bank; fence on top; track mouth 51455-51475
+51540,51750,L,verge,0.8,none,gravel,bank,video_lap360_2025,3249.4,3260.4,low,SEEN,bends; patchy gravel strip widening to ~1.5 m at 51550-51600; strip blurred
+51750,52000,L,verge,0.6,none,mixed,bank,video_lap360_2025,3260.4,3273.7,med,SEEN,dark earth/gravel margin then grass bank
+52000,52130,L,verge,8.0,none,grass,fence,video_lap360_2025,3273.7,3280.6,med,SEEN,rough grass with marker posts to post-and-wire fence; open moor
+52130,52260,L,forecourt,6.0,none,mixed,wall,video_lap360_2025,3280.6,3287.2,high,SEEN,tarmac/gravel lay-by in front of field gate; blue padding on wall behind (pre-TT kit)
+52260,52350,L,verge,1.0,none,grass,bank,video_lap360_2025,3287.2,3291.3,med,SEEN,grass bank rising to stone wall
+52350,52620,L,verge,0.6,none,gravel,bank,video_lap360_2025,3291.3,3303.7,med,SEEN,dark earth/gravel strip at bank foot; track mouth 52410-52430
+52620,52720,L,forecourt,2.0,none,tarmac,bank,video_lap360_2025,3303.7,3308.3,low,SEEN,paved splay at track mouth ~52650-52690
+52720,52900,L,verge,0.6,none,gravel,bank,video_lap360_2025,3308.3,3316.6,med,SEEN,dark earth/gravel strip at bank foot
+52900,53480,L,verge,1.0,none,mixed,bank,video_lap360_2025,3316.6,3343.3,high,SEEN,tarmac margin 0.4 + earth/gravel 0.6 at foot of grass bank; dry stone wall 4-6 m back on top; gate mouths 53060-53080 and 53300-53320
+53480,53660,L,verge,0.5,none,gravel,bank,video_lap360_2025,3343.3,3351.6,med,SEEN,narrow margin at foot of rocky heather cutting
+53660,53760,L,forecourt,2.8,none,tarmac,bank,video_lap360_2025,3351.6,3356.2,high,SEEN,tarmac lay-by at foot of heather bank; covered sign
+53760,54040,L,verge,0.5,none,gravel,bank,video_lap360_2025,3356.2,3369.0,med,SEEN,tarmac/gravel margin at bank foot
+54040,54140,L,forecourt,1.5,none,tarmac,bank,video_lap360_2025,3369.0,3373.6,low,SEEN,paved widening at bank foot
+54140,54250,L,verge,0.5,none,gravel,bank,video_lap360_2025,3373.6,3378.7,med,SEEN,track mouth 54170-54200
+54250,54500,L,verge,0.8,none,gravel,bank,video_lap360_2025,3378.7,3393.3,med,SEEN,dark gravel strip at foot of grass/heather bank
+54500,54750,L,verge,0.8,none,mixed,bank,video_lap360_2025,3393.3,3406.8,low,SEEN,grey strip to ~1 m at 54500-54580; mouth 54580-54600
+54750,55250,L,verge,0.5,none,gravel,bank,video_lap360_2025,3406.8,3432.3,med,SEEN,margin at foot of gorse bank
+55250,55360,L,verge,0.4,none,grass,bank,video_lap360_2025,3432.3,3438.0,med,SEEN,hedge bank; lane mouth 55340-55360
+55360,55400,L,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3438.0,3440.0,med,SEEN,side road mouth (Creg-ny-Baa back road) 55360-55400
+55400,55510,L,forecourt,7.0,none,tarmac,building,video_lap360_2025,3440.0,3445.9,high,SEEN,Creg-ny-Baa pub forecourt with planter barriers; fenced car park to ~55510
+55510,56250,L,verge,0.4,none,grass,bank,video_lap360_2025,3445.9,3486.2,med,SEEN,hedge/sod bank; fields behind
+56250,56750,L,verge,0.4,none,grass,bank,video_lap360_2025,3486.2,3506.7,med,SEEN,hedge bank; lane mouths 56280-56300 and 56320-56345; gate 56705-56720
+56750,57000,L,verge,0.7,none,mixed,bank,video_lap360_2025,3506.7,3516.5,med,SEEN,tarmac margin ~0.6 to low grass bank; open field
+57000,57640,L,verge,0.5,none,grass,bank,video_lap360_2025,3516.5,3547.7,med,SEEN,hedge bank; gate 57045-57055; lane mouth 57325-57345
+57640,57750,L,verge,0.6,none,gravel,wall,video_lap360_2025,3547.7,3554.3,high,SEEN,earth/gravel strip to low concrete parapet (bridge)
+57750,57870,L,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3554.3,3562.6,low,SEEN,two side road mouths 57750-57790 and 57810-57870 with fence/wall pier between
+57870,58240,L,verge,0.4,none,grass,bank,video_lap360_2025,3562.6,3586.4,med,SEEN,hedge bank
+58240,58420,L,none,0.0,none,tarmac,wall,video_lap360_2025,3586.4,3598.4,high,SEEN,stone retaining wall at tarmac edge (tarmac runs 0.5 m past edge line); drive 58295-58310; lane mouth 58395-58415
+58420,58790,L,verge,0.5,none,grass,bank,video_lap360_2025,3598.4,3624.9,med,SEEN,hedge bank; lane mouth 58520-58535
+58790,58920,L,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3624.9,3634.3,med,SEEN,crossroads mouth (straight-on and left arms) with traffic island
+58920,59500,L,verge,0.5,none,grass,bank,video_lap360_2025,3634.3,3677.7,med,SEEN,hedge bank; small mouth ~59020-59040
+59500,59560,L,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3677.7,3686.5,med,SEEN,junction mouth (Signpost Corner left arm)
+59560,59630,L,verge,0.6,raised,grass,bank,video_lap360_2025,3686.5,3696.7,high,SEEN,painted kerb (Bedstead) then grass to hedge bank
+59630,59700,L,verge,0.5,none,grass,bank,video_lap360_2025,3696.7,3707.0,med,SEEN,hedge bank
+59700,59850,L,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3707.0,3729.3,low,SEEN,Nook and Governor's Bridge: painted kerbs; lane mouths and roundabout arms; car slow so strip smeared
+59850,59950,L,verge,0.3,none,grass,hedge,video_lap360_2025,3729.3,3752.8,med,SEEN,ivy/hedge bank at tarmac edge (Governor's dip)
+59950,60000,L,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3752.8,3761.3,med,SEEN,junction mouth at Governor's exit onto Glencrutchery Road
+60000,60060,L,pavement,2.0,raised,tarmac,wall,video_lap360_2025,3761.3,3768.2,med,SEEN,painted kerb; blue padding 60010-60030 (pre-TT)
+60060,60250,L,pavement,2.0,raised,tarmac,wall,video_lap360_2025,3768.2,3784.3,high,SEEN,tarmac footway to stone wall; drive 60170-60190
+60250,60510,L,pavement,2.5,raised,tarmac,verge,video_lap360_2025,3784.3,3805.0,high,SEEN,grass 0.5 m then mesh fence (playing field); bus shelter ~60390
+60510,60600,L,pavement,3.0,raised,tarmac,wall,video_lap360_2025,3805.0,3816.0,low,SEEN,road mouth 60510-60540; wide paved area to white wall
+60600,60796,L,unclear,0.0,none,tarmac,unclear,video_lap360_2025,,,low,SEEN,car off the course
+0,55,R,pavement,2.0,raised,tarmac,wall,video_lap360_2025,134.9,143.0,low,SEEN,start straight: boards stand on the kerb and hide the footway; low wall with railings behind
+55,250,R,pavement,2.2,raised,tarmac,wall,video_lap360_2025,143.0,163.1,high,SEEN,side road mouth 120-140 (lights); bus shelter 140-150; lane mouth 215-228; garden walls and hedges
+250,385,R,pavement,0.5,raised,tarmac,wall,video_lap360_2025,163.1,247.0,med,SEEN,kerbed edge strip at a tall stone wall; gap 290-305
+385,410,R,none,0.0,none,tarmac,open,video_lap360_2025,247.0,250.1,med,SEEN,crossroads side road mouth 385-410
+410,500,R,pavement,2.0,raised,tarmac,wall,video_lap360_2025,250.1,257.9,high,SEEN,painted kerb from about 455; low garden walls and drives
+500,950,R,pavement,2.0,raised,tarmac,wall,video_lap360_2025,257.9,290.2,high,SEEN,garden walls; painted kerb 540-560; mouths 560-570 675-690 800-808 885-895
+950,985,R,none,0.0,none,tarmac,open,video_lap360_2025,290.2,292.6,med,SEEN,side road mouth 950-985
+985,1500,R,pavement,2.0,raised,tarmac,wall,video_lap360_2025,292.6,325.6,high,SEEN,low garden walls with hedges; mouth 1385-1395
+1500,1900,R,pavement,2.0,raised,tarmac,wall,video_lap360_2025,325.6,355.5,med,SEEN,garden walls; painted kerb 1515-1560 and 1860-1900; mouth 1640-1650
+1900,1990,R,none,0.0,none,tarmac,open,video_lap360_2025,355.5,367.1,low,SEEN,Quarterbridge roundabout: side road mouths
+1990,2100,R,pavement,1.5,raised,tarmac,hedge,video_lap360_2025,367.1,374.9,low,SEEN,painted kerb 1990-2100
+2100,2250,R,pavement,1.5,raised,tarmac,hedge,video_lap360_2025,374.9,385.0,high,SEEN,footway to a low hedge with a field behind
+2250,2500,R,pavement,1.8,raised,tarmac,hedge,video_lap360_2025,385.0,403.2,med,SEEN,hedge then stone wall from 2405; path mouth 2395-2405; road widens for a right-turn lane from 2440
+2500,2590,R,pavement,2.0,raised,tarmac,wall,video_lap360_2025,403.2,410.4,med,SEEN,footway to a stone wall
+2590,2640,R,none,0.0,none,tarmac,open,video_lap360_2025,410.4,414.9,med,SEEN,side road mouth with island 2590-2640
+2640,2750,R,pavement,1.0,raised,tarmac,unclear,video_lap360_2025,414.9,425.6,low,SEEN,painted kerb; red-white padding (race kit) on it 2640-2700; railings 2700-2750
+2750,2800,R,none,0.0,none,tarmac,open,video_lap360_2025,425.6,430.1,med,SEEN,side road mouth with island 2750-2800
+2800,3000,R,pavement,1.5,raised,tarmac,hedge,video_lap360_2025,430.1,443.5,low,SEEN,painted kerb 2800-2850; mouths 2890-2910 and 2930-2965; houses from 2965
+3000,3250,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,443.5,459.3,high,SEEN,tarmac footway then grass about 2 m to a hedge; drive 3030-3045; lane 3145-3160
+3250,3375,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,459.3,466.6,med,SEEN,tarmac footway then grass about 2 m to a hedge
+3375,3395,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,466.6,467.8,med,SEEN,side road mouth 3375-3395
+3395,3590,R,pavement,0.7,raised,tarmac,verge,video_lap360_2025,467.8,479.1,high,SEEN,painted kerb; kerbed edge strip then grass about 1.5 m to trees
+3590,3640,R,none,0.0,none,tarmac,open,video_lap360_2025,479.1,482.0,med,SEEN,side road mouth 3590-3640
+3640,3850,R,pavement,1.2,raised,tarmac,hedge,video_lap360_2025,482.0,495.3,low,SEEN,painted kerb to about 3700; then plain kerb and footway to houses and walls
+3850,3870,R,pavement,1.2,raised,tarmac,hedge,video_lap360_2025,495.3,496.7,low,SEEN,side road mouth 3850-3870
+3870,4000,R,hard_shoulder,1.2,flush,tarmac,bank,video_lap360_2025,496.7,505.1,med,SEEN,flush tarmac strip outside the edge line to a hedge bank; painted kerb piece about 3985
+4000,4170,R,pavement,1.0,raised,tarmac,wall,video_lap360_2025,505.1,518.5,high,SEEN,painted kerb; footway to a low stone wall under trees
+4170,4200,R,none,0.0,none,tarmac,open,video_lap360_2025,518.5,520.9,med,SEEN,side road mouth 4170-4200
+4200,4500,R,pavement,1.8,raised,tarmac,wall,video_lap360_2025,520.9,541.1,med,SEEN,painted kerb in parts; garden walls and hedges; mouths 4455-4465 and 4490-4500
+4500,4750,R,pavement,0.6,raised,tarmac,verge,video_lap360_2025,541.1,556.1,high,SEEN,"kerbed edge strip then grass about 2 m to a low hedge, field behind; lane mouth 4715-4735"
+4750,5250,R,pavement,0.8,raised,tarmac,verge,video_lap360_2025,556.1,583.4,med,SEEN,kerbed edge strip then grass 2-3 m to a hedge and trees; drive 4910-4920; painted kerb from 5235
+5250,5750,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,583.4,612.9,med,SEEN,painted kerb 5250-5300 (side road mouth about 5245-5260); tarmac footway then grass to a hedge; stone wall at the back of the footway 5630-5730; gates 5465 and 5725
+5750,6500,R,pavement,1.2,raised,tarmac,wall,video_lap360_2025,612.9,662.7,med,SEEN,village footway to low stone walls and hedges; mouths 5815-5830 5955-5975 6140-6160 6210-6225 6305-6320 6390-6400; painted kerb 5920-5955
+6500,7500,R,pavement,1.5,raised,tarmac,wall,video_lap360_2025,662.7,724.3,med,SEEN,village footway to walls and hedges; side road mouth 6635-6650 with painted kerb 6620-6665; lane 6935-6945; painted kerb 7080-7305; many drives
+7500,7750,R,pavement,1.5,raised,tarmac,wall,video_lap360_2025,724.3,741.4,med,SEEN,Crosby: footway to walls; mouths 7505-7530 and 7650-7670 (side road); painted kerb 7670-7700
+7750,8500,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,741.4,786.3,med,SEEN,tarmac footway then grass about 1.5 m to a hedge; side road mouth 7830-7845; lanes 8170-8190 and 8430-8440
+8500,8750,R,pavement,1.5,raised,tarmac,wall,video_lap360_2025,786.3,800.6,high,SEEN,footway to a stone wall with a field behind; mouth 8710-8730
+8750,9200,R,pavement,1.5,raised,tarmac,hedge,video_lap360_2025,800.6,827.7,med,SEEN,footway to hedges and house walls; faded painted kerb 8750-8850; parked vans 8840-8860; drive 9050-9070
+9200,9290,R,hard_shoulder,1.5,flush,tarmac,hedge,video_lap360_2025,827.7,832.0,med,SEEN,parking strip outside the edge line (vans; blue fencing) then a low kerb and hedge
+9290,9480,R,pavement,0.5,raised,tarmac,bank,video_lap360_2025,832.0,841.1,high,SEEN,painted kerb; kerbed edge strip to a low stone-faced grass bank; lane 9350-9360
+9480,9750,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,841.1,855.0,med,SEEN,lane mouth 9480-9500; tarmac strip then grass to a hedge; lane 9685-9695
+9750,10000,R,pavement,1.5,raised,tarmac,hedge,video_lap360_2025,855.0,870.8,med,SEEN,footway to hedges and houses; lane 9840-9850; painted kerb 9880-9990
+10000,10250,R,verge,1.0,none,grass,hedge,video_lap360_2025,870.8,886.6,med,SEEN,drive mouth 10125-10145
+10250,10500,R,verge,0.8,none,grass,hedge,video_lap360_2025,886.6,900.2,med,SEEN,lane mouth 10250-10265
+10500,10555,R,pavement,1.0,raised,tarmac,hedge,video_lap360_2025,900.2,903.2,low,SEEN,kerb and grey strip seen in the strip only
+10555,10600,R,unclear,0.0,none,tarmac,open,video_lap360_2025,903.2,905.8,med,SEEN,"side road mouth 10555-10600 (bins, parked barriers), wider than 20 m"
+10600,10750,R,pavement,0.6,raised,tarmac,verge,video_lap360_2025,905.8,915.0,high,SEEN,"painted kerb; kerbed edge strip, then grass ~1 m to hedge; drive 10720-10740"
+10750,11000,R,verge,1.0,none,mixed,hedge,video_lap360_2025,915.0,930.2,high,SEEN,~0.5 m tarmac margin then leaf litter to hedge/trees; drives 10760-10775 and 10930-10950
+11000,11080,R,pavement,1.0,raised,tarmac,hedge,video_lap360_2025,930.2,935.1,low,SEEN,lane mouth 11000-11020
+11080,11140,R,pavement,1.0,raised,tarmac,wall,video_lap360_2025,935.1,938.8,high,SEEN,painted kerb; footway to house wall and gate
+11140,11250,R,pavement,1.0,raised,tarmac,hedge,video_lap360_2025,938.8,945.0,med,SEEN,
+11250,11500,R,pavement,1.0,raised,tarmac,hedge,video_lap360_2025,945.0,958.0,high,SEEN,painted kerb; patchy tarmac strip to hedge bank
+11500,12000,R,verge,1.8,none,mixed,hedge,video_lap360_2025,958.0,986.7,med,SEEN,~0.8 m tarmac margin then grass to hedge; track 11640-11660
+12000,12230,R,pavement,1.5,raised,tarmac,hedge,video_lap360_2025,986.7,1000.4,high,SEEN,plain kerb; track mouth 12140-12160
+12230,12260,R,forecourt,4.0,flush,tarmac,building,video_lap360_2025,1000.4,1002.2,med,SEEN,paved apron in front of the house at Ballacraine (F view)
+12260,12500,R,verge,0.5,none,grass,hedge,video_lap360_2025,1002.2,1016.6,low,SEEN,
+12500,12750,R,verge,0.8,none,grass,hedge,video_lap360_2025,1016.6,1031.6,med,SEEN,red-white blocks 12600-12645 (pre-TT)
+12750,13000,R,verge,0.7,none,grass,hedge,video_lap360_2025,1031.6,1046.2,med,SEEN,drive 12960-12970
+13000,13080,R,verge,0.8,none,grass,hedge,video_lap360_2025,1046.2,1050.5,med,SEEN,
+13080,13180,R,pavement,1.0,raised,tarmac,wall,video_lap360_2025,1050.5,1055.7,high,SEEN,footway to a white-painted low wall
+13180,13250,R,pavement,1.0,raised,tarmac,hedge,video_lap360_2025,1055.7,1059.3,low,SEEN,
+13250,13500,R,pavement,1.2,raised,tarmac,wall,video_lap360_2025,1059.3,1071.7,high,SEEN,painted kerb; hedge to 13380 then low wall; drive 13440
+13500,13750,R,pavement,1.3,raised,tarmac,wall,video_lap360_2025,1071.7,1084.5,high,SEEN,low stone wall
+13750,14000,R,pavement,1.2,raised,tarmac,verge,video_lap360_2025,1084.5,1099.1,high,SEEN,open grass behind the footway (allotments)
+14000,14090,R,pavement,1.2,raised,tarmac,hedge,video_lap360_2025,1099.1,1104.4,med,SEEN,
+14090,14160,R,pavement,1.2,raised,tarmac,wall,video_lap360_2025,1104.4,1108.9,med,SEEN,stone wall
+14160,14250,R,pavement,1.2,raised,tarmac,fence,video_lap360_2025,1108.9,1114.6,med,SEEN,houses with drives and gates
+14250,14500,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,1114.6,1130.4,high,SEEN,grass ~0.5 m behind the footway to bank/trees; lane mouth 14480-14500
+14500,14580,R,forecourt,3.0,flush,tarmac,building,video_lap360_2025,1130.4,1134.8,low,SEEN,buildings set back
+14580,14750,R,pavement,1.2,raised,tarmac,hedge,video_lap360_2025,1134.8,1144.1,low,SEEN,blue barrier 14640-14690 and sandbags 14690-14720 (pre-TT) hide the strip
+14750,15000,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,1144.1,1157.8,med,SEEN,low kerb; grass ~1 m to trees; wall from 14880
+15000,15280,R,pavement,1.2,raised,tarmac,wall,video_lap360_2025,1157.8,1173.2,high,SEEN,low wall/hedge; painted kerb in places
+15280,15370,R,pavement,1.2,raised,tarmac,unclear,video_lap360_2025,1173.2,1178.2,low,SEEN,red-white blocks 15280-15360 stand on the footway; painted kerb
+15370,15450,R,none,0.0,none,tarmac,wall,video_lap360_2025,1178.2,1183.5,high,SEEN,stone wall at the road edge (bridge)
+15450,15520,R,forecourt,10.0,flush,tarmac,building,video_lap360_2025,1183.5,1188.0,med,SEEN,Glen Helen car park mouth and apron; blue barrier 15500
+15520,15600,R,verge,0.3,raised,grass,bank,video_lap360_2025,1188.0,1193.3,high,SEEN,"white-painted kerb, bank immediately behind"
+15600,16000,R,verge,0.4,none,grass,bank,video_lap360_2025,1193.3,1216.8,med,SEEN,bank close to the edge; side road mouth 15965-15995
+16000,16140,R,verge,0.5,none,grass,bank,video_lap360_2025,1216.8,1224.5,med,SEEN,
+16140,16500,R,pavement,0.7,raised,tarmac,verge,video_lap360_2025,1224.5,1243.7,high,SEEN,"painted kerb; kerbed edge strip, grass ~1 m to bank/hedge; houses 16290-16380 with drives"
+16500,16790,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,1243.7,1258.6,med,SEEN,painted kerb; drives 16580-16590 and 16650-16660
+16790,17150,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,1258.6,1275.8,med,SEEN,painted kerb
+17150,17250,R,pavement,1.0,raised,tarmac,wall,video_lap360_2025,1275.8,1280.4,med,SEEN,"houses, drives 17150-17240"
+17250,17460,R,pavement,1.2,raised,mixed,verge,video_lap360_2025,1280.4,1290.4,high,SEEN,"painted kerb; dirt-covered tarmac footway, grass ~1.5 m to hedge; lane mouth 17405-17420"
+17460,17500,R,pavement,1.5,raised,tarmac,building,video_lap360_2025,1290.4,1292.2,med,SEEN,house with drive (F view)
+17500,18000,R,pavement,1.2,raised,mixed,bank,video_lap360_2025,1292.2,1316.2,high,SEEN,plain/painted kerb; overgrown dirt-covered footway to hedge bank
+18000,18300,R,pavement,1.0,raised,mixed,bank,video_lap360_2025,1316.2,1331.9,high,SEEN,painted kerb 18000-18040 and 18170-18230; dirt-covered strip
+18300,18450,R,pavement,1.2,raised,mixed,unclear,video_lap360_2025,1331.9,1339.8,med,SEEN,sandbags 18310-18330 and red-white blocks 18345-18440 stand on the strip (F view)
+18450,18750,R,verge,0.8,none,grass,bank,video_lap360_2025,1339.8,1354.4,med,SEEN,earth/grass to bank; track 18700-18720
+18750,19050,R,pavement,1.0,raised,mixed,bank,video_lap360_2025,1354.4,1371.0,low,SEEN,kerb line seen in the strip only; house at 18750
+19050,19140,R,none,0.0,none,tarmac,wall,video_lap360_2025,1371.0,1377.0,high,SEEN,stone wall at the road edge
+19140,19250,R,verge,0.8,none,grass,hedge,video_lap360_2025,1377.0,1384.3,low,SEEN,drive 19210-19220
+19250,19500,R,pavement,1.0,raised,mixed,hedge,video_lap360_2025,1384.3,1399.0,low,SEEN,kerb seen in the strip only; lane 19340-19350
+19500,20000,R,pavement,0.8,raised,mixed,bank,video_lap360_2025,1399.0,1423.2,med,SEEN,kerb then overgrown dirt-covered strip to bank; track 19570-19590
+20000,20095,R,verge,1.0,none,grass,hedge,video_lap360_2025,1423.2,1426.5,med,SEEN,
+20095,20250,R,verge,1.0,raised,grass,hedge,video_lap360_2025,1426.5,1431.9,med,SEEN,painted kerb; lane mouth 20140-20155
+20250,20345,R,verge,0.5,none,mixed,wall,video_lap360_2025,1431.9,1435.2,low,SEEN,house wall/garden; side road mouth 20310-20340
+20345,20500,R,verge,1.5,none,grass,hedge,video_lap360_2025,1435.2,1442.6,med,SEEN,earth then grass bank to hedge
+20500,20690,R,verge,2.5,none,grass,hedge,video_lap360_2025,1442.6,1451.8,high,SEEN,earth strip about 0.8 m then grass bank to hedge; gate 20555-20570
+20690,20870,R,verge,1.2,none,mixed,fence,video_lap360_2025,1451.8,1460.8,high,SEEN,earth/grass to rail fence
+20870,20900,R,none,0.0,none,tarmac,wall,video_lap360_2025,1460.8,1462.4,med,SEEN,white-painted wall end at tarmac edge
+20900,20930,R,none,0.0,none,tarmac,open,video_lap360_2025,1462.4,1463.9,med,SEEN,side road mouth 20900-20930
+20930,21205,R,verge,0.8,raised,mixed,hedge,video_lap360_2025,1463.9,1477.9,high,SEEN,painted kerb then earth/grass to hedge; drive 20950
+21205,21750,R,verge,0.7,raised,mixed,hedge,video_lap360_2025,1477.9,1505.9,high,SEEN,"painted kerb; earth strip to hedge bank; drive 21205-21220; lanes 21355-21365, 21455-21470, 21655-21665; wall/building 21700-21750"
+21750,21920,R,verge,0.8,raised,mixed,hedge,video_lap360_2025,1505.9,1514.6,med,SEEN,painted kerb
+21920,22000,R,none,0.0,none,tarmac,wall,video_lap360_2025,1514.6,1519.4,high,SEEN,white-painted wall at tarmac edge; side road mouth 21900-21925
+22000,22070,R,verge,0.5,raised,mixed,hedge,video_lap360_2025,1519.4,1523.8,med,SEEN,painted kerb
+22070,22500,R,pavement,1.1,raised,tarmac,hedge,video_lap360_2025,1523.8,1550.9,high,SEEN,"kerbed tarmac footway; yellow wall 22350-22420; drives 22300-22345, 22420-22440"
+22500,22790,R,pavement,1.5,raised,tarmac,hedge,video_lap360_2025,1550.9,1566.5,high,SEEN,worn painted kerb; footway to front hedges/garden banks; side road mouth 22590-22620
+22790,22890,R,pavement,1.5,raised,tarmac,wall,video_lap360_2025,1566.5,1571.9,high,SEEN,stone wall with railings
+22890,22960,R,none,0.0,raised,tarmac,open,video_lap360_2025,1571.9,1576.6,med,SEEN,junction mouth with traffic island 22890-22960
+22960,23270,R,pavement,1.3,raised,tarmac,building,video_lap360_2025,1576.6,1599.1,med,SEEN,painted kerb then plain kerb; double yellow lines; walls and house fronts; lane 23080-23100
+23270,23850,R,pavement,1.3,raised,tarmac,building,video_lap360_2025,1599.1,1640.9,low,SEEN,parked cars hide kerb in parts; house fronts/low walls; side road mouth 23460-23490; crossing 23545; lane 23570-23590; wall 23700-23800
+23850,24000,R,none,0.0,none,tarmac,wall,video_lap360_2025,1640.9,1650.8,low,SEEN,low front walls at tarmac edge; parked cars
+24000,24335,R,verge,0.5,none,grass,hedge,video_lap360_2025,1650.8,1672.7,med,SEEN,drive 24060-24075
+24335,24400,R,none,0.0,none,tarmac,building,video_lap360_2025,1672.7,1677.0,low,SEEN,lane mouth 24335-24350; houses at edge
+24400,24450,R,verge,1.0,none,grass,wall,video_lap360_2025,1677.0,1680.2,low,SEEN,grass to low wall
+24450,24565,R,verge,0.5,none,grass,hedge,video_lap360_2025,1680.2,1687.6,med,SEEN,
+24565,24750,R,none,0.0,none,tarmac,wall,video_lap360_2025,1687.6,1699.0,high,SEEN,lane 24565-24580; houses with low stone front walls at tarmac edge
+24750,24850,R,verge,0.5,none,grass,hedge,video_lap360_2025,1699.0,1705.2,med,SEEN,
+24850,24890,R,none,0.0,none,tarmac,building,video_lap360_2025,1705.2,1707.6,low,SEEN,building; lane 24880-24890
+24890,25310,R,verge,0.5,none,mixed,hedge,video_lap360_2025,1707.6,1730.1,med,SEEN,gap 25145
+25310,25390,R,none,0.0,none,tarmac,wall,video_lap360_2025,1730.1,1734.2,low,SEEN,lane 25310-25320; wall/building 25330-25370; lane mouth 25370-25390
+25390,26000,R,verge,0.5,none,mixed,hedge,video_lap360_2025,1734.2,1763.0,med,SEEN,track 25890
+26000,26955,R,verge,0.5,none,mixed,hedge,video_lap360_2025,1763.0,1809.8,high,SEEN,earth margin to hedge bank
+26955,27060,R,verge,1.5,raised,grass,hedge,video_lap360_2025,1809.8,1816.3,low,SEEN,lane mouth 26955-26975; faint painted kerb 27000-27060
+27060,27250,R,verge,2.0,none,grass,hedge,video_lap360_2025,1816.3,1828.8,med,SEEN,gate 27060
+27250,27330,R,verge,0.5,none,grass,hedge,video_lap360_2025,1828.8,1834.1,low,SEEN,gate 27310-27330
+27330,27370,R,none,0.0,none,tarmac,building,video_lap360_2025,1834.1,1836.8,low,SEEN,lane 27330-27345; building
+27370,27500,R,verge,0.8,none,grass,hedge,video_lap360_2025,1836.8,1845.6,med,SEEN,grass to hedge; bridge parapet ahead ~27480
+27500,27560,R,none,0.0,none,tarmac,open,video_lap360_2025,1845.6,1851.3,low,SEEN,side road mouth 27500-27530; building corner
+27560,27800,R,none,0.0,none,tarmac,building,video_lap360_2025,1851.3,1868.3,med,SEEN,house fronts/low walls at tarmac edge; open drive ~27650; parked cars
+27800,27870,R,none,0.0,none,tarmac,wall,video_lap360_2025,1868.3,1873.3,low,SEEN,walls; lane mouth 27855-27870
+27870,27970,R,verge,0.5,none,grass,hedge,video_lap360_2025,1873.3,1878.4,med,SEEN,
+27970,28000,R,none,0.0,none,tarmac,building,video_lap360_2025,1878.4,1879.9,low,SEEN,
+28000,29470,R,verge,0.5,none,mixed,hedge,video_lap360_2025,1879.9,1945.7,med,SEEN,"drives 28205-28215, 28690-28700, 28800-28810, 29130; lane mouth 28400-28420"
+29470,29720,R,verge,0.5,raised,mixed,wall,video_lap360_2025,1945.7,1957.7,med,SEEN,"painted kerb; earth strip to wall/hedge bank; building 29560-29580; lanes 29580-29590, 29640-29660"
+29720,29790,R,forecourt,4.0,flush,tarmac,open,video_lap360_2025,1957.7,1961.2,low,SEEN,open apron/side road mouth 29720-29790; tyre stacks
+29790,30000,R,verge,0.5,raised,mixed,bank,video_lap360_2025,1961.2,1971.5,high,SEEN,"concrete kerb, narrow hard strip then grass bank; pre-TT red-white blocks 29840-29880"
+30000,30250,R,verge,2.0,raised,grass,hedge,video_lap360_2025,1971.5,1983.8,med,SEEN,painted kerb; path mouth 30100-30115
+30250,30430,R,verge,0.5,none,grass,hedge,video_lap360_2025,1983.8,1992.7,high,SEEN,hedge bank close to tarmac edge
+30430,30510,R,pavement,1.3,raised,flags,building,video_lap360_2025,1992.7,1997.4,high,SEEN,footway to white house fronts
+30510,30750,R,verge,0.5,none,grass,hedge,video_lap360_2025,1997.4,2011.3,med,SEEN,
+30750,30915,R,verge,0.8,none,grass,hedge,video_lap360_2025,2011.3,2020.9,high,SEEN,"low earth bank and hedge, field beyond"
+30915,30955,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2020.9,2023.3,med,SEEN,side-road mouth 30915-30955 (no roadside strip)
+30955,31250,R,verge,1.5,none,grass,fence,video_lap360_2025,2023.3,2043.3,med,SEEN,grass to wire fence and lawn; lane/drive mouths 31045-31060 and 31130-31160; house wall ~30955-31000
+31250,31560,R,verge,0.8,none,grass,hedge,video_lap360_2025,2043.3,2064.7,high,SEEN,low earth bank and hedge; mouth ~31250-31270
+31560,31640,R,none,0.0,none,tarmac,wall,video_lap360_2025,2064.7,2070.3,low,SEEN,drive 31560-31580; house walls
+31640,31680,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2070.3,2073.4,med,SEEN,side-road mouth 31640-31680 with grass island
+31680,31850,R,forecourt,1.8,raised,mixed,building,video_lap360_2025,2073.4,2085.7,high,SEEN,cobbled/pebble front strips to house fronts behind a low kerb; double yellow lines
+31850,32020,R,none,0.0,none,tarmac,hedge,video_lap360_2025,2085.7,2095.6,high,SEEN,hedge bank at tarmac edge; drive 31850-31870; house wall 31960-32000; lane mouth 32000-32020
+32020,32190,R,forecourt,3.0,raised,flags,building,video_lap360_2025,2095.6,2106.6,high,SEEN,block-paved house fronts and drives behind a low kerb
+32190,32250,R,verge,1.5,raised,grass,wall,video_lap360_2025,2106.6,2110.9,low,SEEN,painted kerb; Ginger Hall junction corner
+32250,32350,R,pavement,1.2,raised,tarmac,wall,video_lap360_2025,2110.9,2119.5,med,SEEN,painted kerb; stone wall
+32350,32380,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2119.5,2121.9,med,SEEN,side-road mouth 32350-32380 (no roadside strip)
+32380,32500,R,pavement,1.2,raised,tarmac,building,video_lap360_2025,2121.9,2130.2,low,SEEN,painted kerb; houses; forecourt with vans 32450-32500
+32500,32530,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2130.2,2132.2,med,SEEN,side-road mouth 32500-32530 (no roadside strip)
+32530,32750,R,verge,0.9,raised,mixed,hedge,video_lap360_2025,2132.2,2144.6,med,SEEN,"painted kerb (faded); earth and leaf strip to hedge, perhaps an old footway"
+32750,33000,R,verge,0.5,none,grass,hedge,video_lap360_2025,2144.6,2158.6,med,SEEN,edge line; lane/gate 32800-32820
+33000,33045,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2158.6,2161.2,med,SEEN,side-road mouth 33000-33045 (no roadside strip)
+33045,33130,R,verge,1.0,none,grass,hedge,video_lap360_2025,2161.2,2166.0,low,SEEN,red-white blocks 33060-33090 across a gap
+33130,33250,R,none,0.0,none,tarmac,wall,video_lap360_2025,2166.0,2172.7,low,SEEN,drive 33130-33160; house wall and gate; hedge
+33250,33280,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2172.7,2174.4,med,SEEN,side-road mouth 33250-33280 (no roadside strip)
+33280,33380,R,verge,1.0,none,grass,hedge,video_lap360_2025,2174.4,2180.0,med,SEEN,
+33380,33500,R,none,0.0,none,tarmac,wall,video_lap360_2025,2180.0,2186.8,med,SEEN,white rendered wall; drive 33450-33470
+33500,34040,R,verge,0.5,none,grass,hedge,video_lap360_2025,2186.8,2217.1,med,SEEN,hedge bank
+34040,34200,R,verge,0.5,none,mixed,hedge,video_lap360_2025,2217.1,2226.1,low,SEEN,house gate pillars; drives 34070-34090; lane 34140-34150; grass 34150-34190
+34200,34270,R,verge,1.0,none,gravel,open,video_lap360_2025,2226.1,2230.0,low,SEEN,gravel lay-by/drive 34200-34250; lane mouth 34250-34270
+34270,34460,R,none,0.0,none,tarmac,hedge,video_lap360_2025,2230.0,2240.3,high,SEEN,hedge bank at tarmac edge
+34460,34700,R,none,0.0,none,tarmac,hedge,video_lap360_2025,2240.3,2253.3,med,SEEN,"white wall 34460-34500, then hedge; lane mouth 34660-34690"
+34700,34880,R,none,0.0,none,tarmac,hedge,video_lap360_2025,2253.3,2263.1,high,SEEN,low shrub bank at edge; post fence and lawn behind
+34880,35150,R,verge,1.5,none,grass,open,video_lap360_2025,2263.1,2277.1,high,SEEN,lane 34880-34910; white fence 34910-34950; red-white blocks on the verge 35050-35110
+35150,35190,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2277.1,2279.2,med,SEEN,side-road mouth 35150-35190 (no roadside strip)
+35190,35640,R,verge,0.5,none,grass,hedge,video_lap360_2025,2279.2,2303.1,med,SEEN,
+35640,35690,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2303.1,2304.8,med,SEEN,side-road mouth 35640-35690 (no roadside strip)
+35690,36250,R,verge,0.5,none,grass,hedge,video_lap360_2025,2304.8,2333.3,high,SEEN,"hedge at tarmac edge, field fence behind"
+36250,36400,R,none,0.0,none,tarmac,bank,video_lap360_2025,2333.3,2340.9,high,SEEN,vegetated bank at tarmac edge; path ~36380-36400
+36400,36610,R,verge,1.0,none,grass,hedge,video_lap360_2025,2340.9,2352.4,med,SEEN,edge line; mouth 36590-36610
+36610,36750,R,none,0.0,none,tarmac,wall,video_lap360_2025,2352.4,2360.0,high,SEEN,low white front walls under blue padding; drive mouths
+36750,36855,R,verge,0.8,none,grass,hedge,video_lap360_2025,2360.0,2365.7,med,SEEN,lane 36750-36780
+36855,36885,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2365.7,2367.3,med,SEEN,side-road mouth 36855-36885 (no roadside strip)
+36885,37250,R,none,0.0,none,tarmac,wall,video_lap360_2025,2367.3,2392.3,high,SEEN,stone-faced bank/wall at edge behind edge line; lane 37175-37190
+37250,37590,R,verge,0.5,none,mixed,wall,video_lap360_2025,2392.3,2416.4,med,SEEN,"house front walls and drives, small grass strips"
+37590,37760,R,none,0.0,none,tarmac,hedge,video_lap360_2025,2416.4,2429.2,med,SEEN,shrubs/hedge at edge; drives; blue padding 37700-37750
+37760,37800,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2429.2,2432.0,med,SEEN,side-road mouth 37760-37800 (no roadside strip)
+37800,38140,R,pavement,1.5,raised,tarmac,building,video_lap360_2025,2432.0,2471.6,high,SEEN,double yellow; painted kerb from ~37920; hedge/walls then terrace; blue padding 37800-37820; mouth 37900-37920
+38140,38550,R,unclear,0.0,none,tarmac,unclear,video_lap360_2025,,,low,SEEN,car off the course
+38550,38580,R,none,0.0,none,tarmac,wall,video_lap360_2025,2543.0,2546.1,low,SEEN,
+38580,38620,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2546.1,2550.7,low,SEEN,side-road mouth 38580-38620 (no roadside strip)
+38620,38870,R,pavement,1.5,raised,tarmac,wall,video_lap360_2025,2550.7,2576.2,high,SEEN,painted kerb (faded); front walls; parked cars; mouth 38850-38870
+38870,38930,R,pavement,1.5,raised,tarmac,fence,video_lap360_2025,2576.2,2581.3,low,SEEN,painted kerb; blue padding
+38930,38990,R,unclear,0.0,none,tarmac,open,video_lap360_2025,2581.3,2586.7,med,SEEN,side-road mouth 38930-38990 (no roadside strip)
+38990,39050,R,verge,0.5,none,grass,hedge,video_lap360_2025,2586.7,2592.0,med,SEEN,
+39050,39250,R,pavement,1.4,raised,tarmac,hedge,video_lap360_2025,2592.0,2609.9,high,SEEN,painted kerb
+39250,39350,R,hard_shoulder,1.2,flush,tarmac,fence,video_lap360_2025,2609.9,2619.0,med,SEEN,"flush tarmac strip behind edge line to wooden fence, may be a walkable footway; painted kerb and tyre wall 39310-39350"
+39350,39830,R,verge,0.5,none,grass,hedge,video_lap360_2025,2619.0,2653.3,med,SEEN,hedge bank
+39830,39870,R,none,0.0,none,tarmac,wall,video_lap360_2025,2653.3,2655.9,med,SEEN,stone-faced wall at edge
+39870,40000,R,verge,0.7,none,grass,hedge,video_lap360_2025,2655.9,2664.4,med,SEEN,
+40000,40250,R,verge,0.5,none,grass,bank,video_lap360_2025,2664.4,2680.8,high,SEEN,bracken and gorse bank
+40250,40500,R,verge,0.5,none,grass,bank,video_lap360_2025,2680.8,2696.1,med,SEEN,stone-faced hedge bank with trees; track mouth ~40295-40305
+40500,40750,R,none,0.0,none,tarmac,wall,video_lap360_2025,2696.1,2711.0,med,SEEN,stone-faced bank at the edge
+40750,40850,R,verge,0.5,none,grass,bank,video_lap360_2025,2711.0,2716.9,med,SEEN,grass then bracken bank
+40850,40945,R,verge,2.0,raised,grass,bank,video_lap360_2025,2716.9,2722.6,high,SEEN,painted kerb (Gooseneck); grass ~2 m to gorse bank
+40945,41960,R,verge,1.5,none,grass,wall,video_lap360_2025,2722.6,2773.7,med,SEEN,grass to a low tumbled stone wall with gorse; fields beyond
+41960,42030,R,forecourt,3.0,none,tarmac,fence,video_lap360_2025,2773.7,2777.2,low,SEEN,lay-by with parked car; race-week toilets behind; timber fence
+42030,42960,R,verge,1.0,none,grass,fence,video_lap360_2025,2777.2,2824.1,med,SEEN,post-and-rail/wire fence; open moor beyond
+42960,43060,R,none,0.0,none,tarmac,wall,video_lap360_2025,2824.1,2830.8,high,SEEN,bridge parapet whitewashed with yellow band; black pre-TT pad at its start
+43060,43560,R,verge,1.5,none,grass,fence,video_lap360_2025,2830.8,2858.2,med,SEEN,heather verge to fence posts; track mouth 43200-43215
+43560,43650,R,none,0.0,none,tarmac,wall,video_lap360_2025,2858.2,2863.1,med,SEEN,culvert parapets 43565-43590 and 43620-43645; short verge between
+43650,44000,R,verge,1.5,none,grass,open,video_lap360_2025,2863.1,2878.5,med,SEEN,heather verge; open moor
+44000,45500,R,verge,3.0,none,grass,open,video_lap360_2025,2878.5,2944.6,med,SEEN,grass verge falling to the valley; gateway with timber fence ~44160; track mouths 44590-44600 and 45400-45410; marker posts
+45500,46110,R,verge,2.0,none,grass,open,video_lap360_2025,2944.6,2975.2,med,SEEN,heather verge with marker posts; culvert parapets 45585-45605 and 45910-45935
+46110,46190,R,forecourt,5.0,none,tarmac,open,video_lap360_2025,2975.2,2979.6,med,SEEN,tarmac apron at the stone marshals' hut with track mouth; blue pre-TT padding
+46190,47520,R,verge,3.0,none,grass,fence,video_lap360_2025,2979.6,3043.9,med,SEEN,grass/heather with marker posts; wire fence further back; track/lane mouth with sign 47460-47500
+47520,48190,R,none,0.0,none,tarmac,wall,video_lap360_2025,3043.9,3076.2,high,SEEN,low stone wall ~0.4 m high at the edge; grass ~2 m then wire fence behind
+48190,48720,R,verge,2.0,raised,grass,bank,video_lap360_2025,3076.2,3101.8,high,SEEN,concrete kerb with gullies; mown grass then heather bank; blue item 48690-48720
+48720,48860,R,verge,0.5,none,grass,bank,video_lap360_2025,3101.8,3108.5,med,SEEN,no kerb; heather bank
+48860,49500,R,verge,1.0,raised,gravel,bank,video_lap360_2025,3108.5,3139.4,med,SEEN,concrete kerb with gullies; stony margin then heather bank
+49500,49590,R,forecourt,3.0,none,tarmac,open,video_lap360_2025,3139.4,3143.7,med,SEEN,tarmac apron before the Bungalow junction; pre-TT tyres and blue barriers
+49590,49745,R,none,0.0,none,tarmac,open,video_lap360_2025,3143.7,3154.0,med,SEEN,junction mouth 49590-49745 (two arms around a grass island; give-way markings); no strip
+49745,50000,R,verge,1.5,none,grass,open,video_lap360_2025,3154.0,3168.0,med,SEEN,heather with marker posts; open moor
+50000,50760,R,verge,8.0,none,grass,open,video_lap360_2025,3168.0,3209.5,med,SEEN,open moor; marker posts ~1 m off edge
+50760,50800,R,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3209.5,3211.7,med,SEEN,side road mouth 50760-50800 with stone pillar
+50800,53590,R,verge,8.0,none,grass,open,video_lap360_2025,3211.7,3348.3,med,SEEN,open moor with marker posts; marshal hut and covered bale on grass ~53400-53430
+53590,53690,R,hard_shoulder,2.5,none,tarmac,verge,video_lap360_2025,3348.3,3352.9,med,SEEN,paved strip beyond edge line then grass falling to open moor
+53690,54190,R,verge,8.0,none,grass,open,video_lap360_2025,3352.9,3375.9,med,SEEN,open moor with marker posts
+54190,54250,R,verge,2.5,none,grass,bank,video_lap360_2025,3375.9,3378.7,high,SEEN,stone marshal shelter ~54200-54230 on grass; scrub bank behind
+54250,54310,R,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3378.7,3382.4,low,SEEN,gate/track mouth with red-white barriers (pre-TT)
+54310,54440,R,verge,3.0,none,grass,bank,video_lap360_2025,3382.4,3389.8,med,SEEN,rough grass and scrub bank
+54440,54600,R,verge,0.4,none,grass,wall,video_lap360_2025,3389.8,3399.0,high,SEEN,dry stone wall behind narrow grass strip
+54600,54640,R,none,0.0,none,tarmac,building,video_lap360_2025,3399.0,3401.1,low,SEEN,white gable building at edge 54600-54615; lane mouth 54615-54640
+54640,55380,R,verge,2.0,none,grass,bank,video_lap360_2025,3401.1,3439.0,low,SEEN,rough grass and gorse bank; fields beyond; drive mouth 55310-55330
+55380,55510,R,verge,10.0,raised,grass,bank,video_lap360_2025,3439.0,3445.9,high,SEEN,painted kerb; wide grass run-off to gorse bank (Creg-ny-Baa)
+55510,56760,R,verge,0.4,none,grass,bank,video_lap360_2025,3445.9,3507.1,med,SEEN,hedge/sod bank; gate ~56030
+56760,57000,R,verge,6.0,none,grass,open,video_lap360_2025,3507.1,3516.5,med,SEEN,wide grass with drive mouths 56830-56840 and 56880-56895
+57000,57640,R,verge,0.5,none,grass,bank,video_lap360_2025,3516.5,3547.7,med,SEEN,hedge bank; white post 57030
+57640,57750,R,verge,1.2,none,gravel,wall,video_lap360_2025,3547.7,3554.3,high,SEEN,earth strip to low concrete parapet (bridge)
+57750,58000,R,verge,2.0,raised,grass,hedge,video_lap360_2025,3554.3,3571.0,med,SEEN,painted kerb; grass to hedge; drive 57805-57815; mouth 57975-58000
+58000,58160,R,pavement,1.5,raised,tarmac,verge,video_lap360_2025,3571.0,3581.3,high,SEEN,painted kerb; grass bank ~2 m to scrub behind footway
+58160,58330,R,verge,3.0,raised,grass,hedge,video_lap360_2025,3581.3,3592.2,med,SEEN,painted kerb; grass to hedge
+58330,58400,R,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3592.2,3597.0,med,SEEN,side road mouth 58330-58400
+58400,58540,R,pavement,1.0,raised,tarmac,verge,video_lap360_2025,3597.0,3607.0,high,SEEN,painted kerb; grass bank ~2 m behind; houses beyond
+58540,58800,R,pavement,1.2,raised,tarmac,wall,video_lap360_2025,3607.0,3625.6,high,SEEN,plain kerb; stone wall
+58800,58960,R,pavement,1.2,raised,tarmac,verge,video_lap360_2025,3625.6,3637.5,low,SEEN,painted kerb round the crossroads corner; grass behind; road mouth ~58840-58900
+58960,59130,R,pavement,1.2,raised,tarmac,bank,video_lap360_2025,3637.5,3650.9,high,SEEN,kerb painted from ~59060; grass bank to hedge behind footway
+59130,59160,R,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3650.9,3653.3,med,SEEN,side road mouth
+59160,59250,R,pavement,1.0,raised,tarmac,hedge,video_lap360_2025,3653.3,3659.5,med,SEEN,painted kerb; blue padding 59155-59170 (pre-TT)
+59250,59500,R,hard_shoulder,0.8,none,tarmac,verge,video_lap360_2025,3659.5,3677.7,high,SEEN,flush tarmac margin; grass bank ~2 m to hedge; houses beyond; drives 59430-59440 and 59465-59480
+59500,59580,R,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3677.7,3689.4,low,SEEN,Signpost Corner: wide tarmac
+59580,59740,R,verge,0.5,none,grass,bank,video_lap360_2025,3689.4,3712.8,med,SEEN,flush margin to stone-faced hedge bank
+59740,59790,R,hard_shoulder,1.0,none,tarmac,unclear,video_lap360_2025,3712.8,3720.2,low,SEEN,blue padding (pre-TT) along it hides what stands behind
+59790,59850,R,unclear,0.0,raised,mixed,open,video_lap360_2025,3720.2,3729.3,med,SEEN,Governor's Bridge roundabout island: kerbed setts apron and brick centre
+59850,59960,R,verge,0.6,none,mixed,wall,video_lap360_2025,3729.3,3754.5,med,SEEN,tarmac margin to stone wall foot with grass bank above; fence 59880-59900
+59960,60000,R,unclear,0.0,none,tarmac,unclear,video_lap360_2025,3754.5,3761.3,med,SEEN,junction mouth at Governor's exit
+60000,60600,R,pavement,1.8,raised,tarmac,wall,video_lap360_2025,3761.3,3816.0,high,SEEN,garden walls and hedges; side road mouths 60090-60110 60180-60200 60340-60370 60450-60470; drives
+60600,60796,R,unclear,0.0,none,tarmac,unclear,video_lap360_2025,,,low,SEEN,car off the course
