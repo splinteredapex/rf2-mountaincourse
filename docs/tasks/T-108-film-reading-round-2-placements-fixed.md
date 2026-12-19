@@ -4,10 +4,10 @@ title: Film reading round 2 - placements fixed, then villages, junctions and cor
 lane: platform
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: film-anchors
+owner: film-anchors-2 (Opus agent)
+branch: film-anchors-2
 needs_chris:
 validated_by: blind spot checks of the new rows against fresh frames, then the lap's film check
 updated: 2026-12-19
@@ -84,3 +84,4 @@ their own data files; the lanes' sessions fold them in.
 - 2026-12-19: claimed by film-anchors (Opus agent)
 - 2026-12-19: released: film-anchors b783c48 merged (1f58081, 859 tests) - 50 anchors applied (2023 26 + 6 Glencrutchery, car 22, Harrison 2), 10 retired, survey rows re-placed (roadside 2,011, race day 630, paint 635 rows over 10 m), 638 keyed data entries and 79 config numbers moved with them (tools/film_rekey.py, ledger data/film_rekey_t108.csv, undo restores). Locks - roadside 31 to 37, paint 7 to 48, race day 12 to 17. merge --dry-run 0 rows against the 0.40.7 junction list (2 paint rows against the main checkout's stale build/lap of 15 Dec - run it only against a current junction list). To prove on its own lap (0.40.10) - film check within 0.5 point, give-way lines on their junctions, RaceSurface and AI lap unchanged, new walls_on_pad rows at 38,846 R and 58,546-58,587 L expected. NEXT SLICE - apply car P105 (1700.12 s = 29,568, Quarry Bends still +51 m), the 2023 film at the Jubilee Oak now +17 m, Glencrutchery paint holds of 14 Dec (release after the lap is read), the 15,450 give-way, Kirk Michael kerbs partly re-keyed, tree_kinds.csv, then the 5 m re-read of villages, junctions and corners
 - 2026-12-19: ready. Lap 0.40.10 read (CHANGES_v0.40.10) - sign pairs level, film check 97.31 pct, 55 station-sides left agree. FAULT for the next slice, first - Glen Auldyn Road mouth walled across at 36,870-36,892 R (car row 2080.2 s starts a second early, now 36,866; 2023 has no anchor 36,396-37,600 and reads the mouth 18 m late). Then the 16 clusters in the CHANGES, the pier pair 28,706 R, the fence double 58,290-58,320 L, wall 38,842 R, Glencrutchery avenue give-way lines, car P105, Jubilee Oak, Kirk Michael kerbs, the 5 m re-read
+- 2026-12-19: claimed by film-anchors-2 (Opus agent)
