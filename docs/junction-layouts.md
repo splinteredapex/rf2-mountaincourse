@@ -75,6 +75,9 @@ Curragh Road 2.8 m within 20 m.
   grass comes up to the corners' kerbs. Default `map` (both, as before).
 - **Boundaries** (T-036): `side_boundaries: none` drops the rule's wall, hedge or bank each side of the map line of an
   arm the layout replaces (scenery._side_roads); the layout's `walls` say what stands there. Default `rule`.
+- **Ring pieces** (T-071, 19 Dec 2026): `owns_ring_lines: true` makes a layout with a landmark ring own the map lines
+  that lie on the ring as well as on its pad (the ring is cut out of the pad), so the map's roundabout ways are not laid
+  as ribbons under the landmark's ring. Default false (only lines on the pad, as before).
 - **A private drive's apron** (Milntown, 19 Dec 2026): a layout with no arms, only `areas`, `kerbs: none` (no kerb
   anywhere) and `level: {sink_m: 0}` (the ground 3 cm under the pad, so no kerb skirt is needed to hide a step): a flush
   tarmac bellmouth from the course's edge to a gate, its verge paved with `mouth_rows: layout`. No paint.

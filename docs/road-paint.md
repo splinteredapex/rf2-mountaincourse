@@ -88,6 +88,14 @@ audit); how they were drawn was not. Four switches in `markings`, each `false` =
 
 The white paint is otherwise unchanged (centre lines, edge lines, give-ways: face for face, MEASURED on section builds).
 
+## Governor's Bridge: the A18 give-way and the nose (T-071, 19 Dec 2026)
+
+Two items drawn round the landmark ring rather than along the course (`markings.ring_paint`, polar points from the
+ring's centre and the course's away bearing; the part on the course goes through the course's paint, the part beyond it
+lies on the landmark's level pad): `governors_nose` (`kind: solid_area`, a flush white wedge, 35.2 m2) and
+`governors_a18_give_way` (`kind: broken_arc`, six dashes). Each has its own switch; false = the paint as driven in
+0.39.1. SEEN and ESTIMATED: `docs/windows-findings.md`, 19 Dec evening.
+
 ## Quarterbridge (13 Dec 2026)
 
 Chris, 13 Dec: "check the line painting at the Quarterbridge for accuracy. Some of the dashed white lines are being drawn

@@ -793,6 +793,8 @@ junctions:
     reach_m: 200             # T-071 second part: the course is cut out of the pad as far as the mini roundabout (map 60,005: the course runs about 150 m round the Dip from the ring)
     own_radius_m: 65          # Governor's Road's map pieces from the ring and from where its carriageways meet (63 m out)
     side_boundaries: none     # the layout says what lines Governor's Road: kerbs, footways, grass (no rule walls)
+    owns_ring_lines: true     # T-071 third part: the map's ring pieces (unnamed trunk ways from the course at map 59,849 and 59,858 L) are the
+                              # ring the landmark draws: not also laid as ribbons on the ground 3-7 m under it. false = as 0.40.8
     arms:
       - name: Governor's Road (A2), exit carriageway, then the north half of the two-way road
         id: gov_exit
