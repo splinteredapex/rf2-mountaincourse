@@ -950,6 +950,20 @@ race_day:
     - {from_m: 2730, to_m: 2786, side: L, beyond_m: 3.0, rows: 4, rise_m: 0.35, why: "Old Braddan churchyard: tiered seating behind the boards (2023 81.0 s; Harrison 2,735-2,786 L)"}
     - {from_m: 24148, to_m: 24174, side: L, beyond_m: 4.0, rows: 5, banner: sign_red, why: "Kirk Michael to Rhencullen: scaffold stand, red banner (2023 501.9 s, high)"}
     - {from_m: 24226, to_m: 24256, side: L, beyond_m: 15.0, rows: 5, banner: sign_red, why: "Kirk Michael to Rhencullen: second scaffold stand, red banner, well back across the field behind the parked cars (2023 503.0 s, high); set-back ESTIMATED"}
+  # T-103 (19 Dec, the Bungalow's forecourt with T-110's layout): `switch` (config/course.yaml scenery key; false = as
+  # 0.40.13) gates run_setback and piece_moves; `on_pads` names its own scenery switch (false = as 0.40.13: race runs
+  # and pieces stand on the ground under a pad, 0.07-0.14 m into it at the Bungalow). SEEN 2023 onboard 1,027.4-1,028.4 s:
+  # the blue water-filled blocks stand across the station's front at the back of the forecourt, open tarmac between
+  # them and the course, the black wrapped bales in front of them; the layout's forecourt runs 17-18 m out from the
+  # centre line here (docs/junctions/bungalow.md). ESTIMATED: the set-backs (blocks 13 m past the edge, bales 11.8 m).
+  bungalow_t103:
+    switch: bungalow_pads_t103
+    on_pads: race_runs_on_pads_t103
+    run_setback:
+      - {from_m: 49596, to_m: 49625, side: R, beyond_m: 13.0, why: "the blue blocks across the station's front, open tarmac before them (2023 1,027.4-1,028.4 s)"}
+    piece_moves:
+      - {from_m: 49592, side: R, beyond_m: 11.8, why: "the near bales in front of the blocks (2023 1,027.4 s)"}
+      - {from_m: 49627, side: R, beyond_m: 11.8, why: "the far bales in front of the blocks (2023 1,027.9 s)"}
 
 woodland:
   # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards

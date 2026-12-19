@@ -135,6 +135,23 @@ class Dressing:
             return None
         return int(np.argmin(np.abs(self.s_map - m)))
 
+    def t103(self):
+        """config/dressing.yaml race_day.bungalow_t103 while its scenery switch (config/course.yaml scenery.<switch>,
+        default bungalow_pads_t103) is on, else {} (T-103, the Bungalow's forecourt): `run_setback` (a
+        survey run's set-back over a stretch: [{from_m, to_m, side, beyond_m}]) and `piece_moves` (a `pieces` entry's
+        beyond_m: [{from_m, side, beyond_m}]). Off = as 0.40.13."""
+        e = (self.c.get("race_day") or {}).get("bungalow_t103") or {}
+        return e if e and bool((getattr(self.sc, "c", None) or {}).get(e.get("switch", "bungalow_pads_t103"), True)) else {}
+
+    def zs(self):
+        """The heights race runs and pieces stand on: the junction pads' own where they are, lap-wide, while the scenery
+        switch race_day.bungalow_t103.on_pads names is on (T-103; the Bungalow's blue blocks and bales stood 0.07-0.14 m
+        into the forecourt pad, as barrier panels did before T-082), else the build's ground as before."""
+        key = ((self.c.get("race_day") or {}).get("bungalow_t103") or {}).get("on_pads")
+        if key and bool((getattr(self.sc, "c", None) or {}).get(str(key), True)) and hasattr(self.sc, "_on_pads"):
+            return self.sc._on_pads(self.surface)
+        return self.surface
+
     def at(self, i, col, beyond):
         sc = self.sc
         side = 1.0 if col == 0 else -1.0
@@ -1666,12 +1683,16 @@ class Dressing:
             col = 0 if e.get("side", "L") == "L" else 1
             ks = np.arange(min(ia, ib), max(ia, ib) + 1)
             beyond = float(e.get("beyond_m", 1.0))
+            for mv_ in self.t103().get("piece_moves") or []:        # T-103: a piece where the films put it
+                if float(mv_["from_m"]) == a and mv_.get("side", e.get("side", "L")) == e.get("side", "L"):
+                    beyond = float(mv_["beyond_m"])
+            zs_ = self.zs()
             pts = np.array([self.at(int(k), col, beyond)[:2] for k in ks])
             if e.get("across_m"):                       # standing across, facing the riders: from beyond_m out to across_m
                 k_ = int(ks[0])
                 pts = np.array([self.at(k_, col, o_)[:2] for o_ in np.linspace(beyond, float(e["across_m"]), 5)])
             if e["kind"] == "air_fence" and len(pts) >= 2:
-                zz = self.surface(pts[:, 0], pts[:, 1])
+                zz = zs_(pts[:, 0], pts[:, 1])
                 sf.air_fence(self.lay, pts, zz, self.P, float(e.get("h_m", 1.2)), float(e.get("w_m", 0.7)),
                              str(e.get("mat", "air_fence_blue")), "RaceDay")
                 sc.__dict__.setdefault("edge_log", []).append((pts, float(e.get("h_m", 1.2)), float(e.get("w_m", 0.7)),
@@ -1690,7 +1711,7 @@ class Dressing:
                 for k in range(n_):
                     o_ = (1.3 if e["kind"] == "bales" else 0.64) * (k - (n_ - 1) / 2)
                     x2, y2 = x + t[0] * o_, y + t[1] * o_
-                    z2 = float(self.surface(x2, y2)[0])
+                    z2 = float(zs_(x2, y2)[0])
                     if e["kind"] == "bales":
                         sf.round_bale(self.lay, x2, y2, z2, t, self.P, look=str(e.get("mat", "bale_black_wrap")),
                                       upright=bool(e.get("upright", False)))
@@ -2605,6 +2626,11 @@ class Dressing:
                     o_ = np.maximum(np.minimum(back + depth_r / 2, near - 0.08 - depth_r / 2), 0.15 + depth_r / 2)
                     if pitwall[k].all() and near.min() < 3.0:
                         o_ = near - 0.08 - depth_r / 2                              # on the pit wall, not out on the verge
+                    for rs_ in self.t103().get("run_setback") or []:           # T-103: where the films put it
+                        if rs_.get("side", sd) == sd and (not rs_.get("kinds") or kind in rs_["kinds"]):
+                            in_ = (st0[k] >= float(rs_["from_m"])) & (st0[k] <= float(rs_["to_m"]))
+                            o_ = np.where(in_, float(rs_["beyond_m"]) + depth_r / 2, o_)
+                            stats["t103_run_setback_m"] = stats.get("t103_run_setback_m", 0) + int(in_.sum() * every * self.step)
                     far_ = c.get("far_setback") or {}
                     keep_ = np.ones(len(k), bool)
                     # own_setback (0.35.0, review-v0.34.0 section 2, 37,690-37,700 R): the rule reads the film row's own
@@ -2637,10 +2663,10 @@ class Dressing:
                             sc._wall(self.lay, d2, 1.1, 0.06, "fence_wire", self.surface, self.P)   # posts and wire (logs its edge)
                             stats["tape_as_fence_wire"] = stats.get("tape_as_fence_wire", 0) + int(len(sub) * every * self.step)
                         elif kind == "water":
-                            sf.water_block_run(self.lay, d2, self.surface(d2[:, 0], d2[:, 1]), self.P, look=mat or "air_fence_blue")
+                            sf.water_block_run(self.lay, d2, self.zs()(d2[:, 0], d2[:, 1]), self.P, look=mat or "air_fence_blue")
                             sc.__dict__.setdefault("edge_log", []).append((d2, 0.8, 0.55, mat or "air_fence_blue", "RaceDay", 0.0))
                         elif kind == "tape":
-                            sf.tape_fence(self.lay, d2, self.surface(d2[:, 0], d2[:, 1]), self.P)
+                            sf.tape_fence(self.lay, d2, self.zs()(d2[:, 0], d2[:, 1]), self.P)
                             sc.__dict__.setdefault("edge_log", []).append((d2, 1.0, 0.05, "tape", "RaceDay", 0.0))
                         elif kind == "boards":
                             n_ = max(2, int(round(12.0 / (self.step * every))) + 1)
@@ -2648,7 +2674,7 @@ class Dressing:
                                 m_ = adverts.PRINT_MAT if print_boards else \
                                     adverts.ad_slot(float(st0[k[sub[min(p0, len(sub) - 1)]]]), "banner",
                                                     house_only=(a, b, side_) in house_) or "banner"
-                                sc._wall(self.lay, d2[p0:p0 + n_], h, depth_r, m_, self.surface, self.P, kind="RaceDay")
+                                sc._wall(self.lay, d2[p0:p0 + n_], h, depth_r, m_, self.zs(), self.P, kind="RaceDay")
                         elif kind == "bales" and wb_set.get("enabled", False) and (re.search(wb_set.get("match", "white-wrapped blocks"), notes, re.I)
                                                                                    or self._wb_row(wb_set, a, b, sd) is not None):
                             # by_row (T-056): a run whose things a frame shows one by one gets its own sequence
@@ -2659,7 +2685,7 @@ class Dressing:
                             else:
                                 stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2, wb_use)
                         else:
-                            sc._wall(self.lay, d2, h, depth, mat, self.surface, self.P, kind="RaceDay")
+                            sc._wall(self.lay, d2, h, depth, mat, self.zs(), self.P, kind="RaceDay")
                         kk_ = kind + ("_padded" if padded else "")
                         stats[kk_] = stats.get(kk_, 0) + int(len(sub) * every * self.step)
                         self.log("race_barrier_" + kind, int(k[sub[len(sub) // 2]]), col, src, notes[:80])

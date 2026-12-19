@@ -1245,6 +1245,18 @@ class Landmarks:
         road = sc.line.buffer(float(sc.half.max()) + 0.3)
         n_cross = 0
         poles = 0
+        # clear_pads (T-103, the Bungalow): where a junction layout draws the crossing's tarmac (data/junction_layouts.yaml,
+        # with its own rails set in it), no ballast, rails, Fell rail, fence or gate of the map's line stands on it: the films
+        # show an open level crossing across the forecourt (360 lap 3,142-3,151 s; Mountain film 313-320 s; car film
+        # 2,741-2,746 s). `clear_pads: {switch: key, margin_m}`; the switch off = as 0.40.13 (drawn across the pad).
+        cp_ = it.get("clear_pads") or {}
+        jl_ = getattr(sc, "junction_layouts", None) if cp_ and switched_on(sc, cp_) else None
+        cp_m = float(cp_.get("margin_m", 0.5))
+
+        def on_pad_(e_, n_, m_=cp_m):
+            if jl_ is None:
+                return np.zeros(len(np.atleast_1d(e_)), bool)
+            return jl_.on_pad(np.atleast_1d(e_), np.atleast_1d(n_), m_)
         for r, g in segs:
             for part in getattr(g, "geoms", [g]):
                 if part.geom_type != "LineString" or part.length < 2:
@@ -1252,6 +1264,7 @@ class Landmarks:
                 d = np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2]
                 k, o, _ = self.surface.station_offset(d[:, 0], d[:, 1])
                 on_road = np.abs(o) < sc.half[k] + 0.3
+                pad_ = on_pad_(d[:, 0], d[:, 1])
                 tt = np.gradient(d, axis=0)
                 tt /= np.maximum(np.linalg.norm(tt, axis=1, keepdims=True), 1e-9)
                 nrm = np.c_[-tt[:, 1], tt[:, 0]]
@@ -1259,6 +1272,8 @@ class Landmarks:
                 # the Fell rail, poles and wire only where a rider sees them: within detail_m of the course
                 near_ = shapely.distance(shapely.points(d), sc.line) < float(it.get("detail_m", 90.0))
                 for j in range(len(d) - 1):
+                    if pad_[j] or pad_[j + 1]:                       # the layout's own rails in its tarmac (clear_pads)
+                        continue
                     lift = 0.012 if (on_road[j] or on_road[j + 1]) else 0.06
                     if not (on_road[j] or on_road[j + 1]):          # ballast bed off the road
                         a0, a1 = d[j] + nrm[j] * 1.3, d[j + 1] + nrm[j + 1] * 1.3
@@ -1313,7 +1328,12 @@ class Landmarks:
                             nm_ = np.c_[-tg_[:, 1], tg_[:, 0]]
                             for s_ in (-1, 1):
                                 fd = cl_ + nm_ * s_ * float(it.get("fence_off_m", 2.1))
-                                sf.railings(lay, fd, surface(fd[:, 0], fd[:, 1]), P, look="steel_white", h=1.1, post_every=2.5, kind="Rail")
+                                keep_ = ~on_pad_(fd[:, 0], fd[:, 1], cp_m + 0.3)
+                                for run_ in np.split(np.flatnonzero(keep_), np.where(np.diff(np.flatnonzero(keep_)) > 1)[0] + 1):
+                                    if len(run_) < 2:
+                                        continue
+                                    sf.railings(lay, fd[run_], surface(fd[run_, 0], fd[run_, 1]), P, look="steel_white", h=1.1,
+                                                post_every=2.5, kind="Rail")
                     # white tram gates with red discs closed across the track at the road end of the fences, on the
                     # sides of the road the films show them (gates.sides: L and/or R; see street_furniture.tram_gate)
                     gt = it.get("gates") or {}
@@ -1321,6 +1341,8 @@ class Landmarks:
                         if not gt or not (0.0 <= gd <= part.length):
                             continue
                         gp = part.interpolate(gd)
+                        if on_pad_(gp.x, gp.y, cp_m + 0.3)[0]:
+                            continue
                         _, go, _ = self.surface.station_offset(np.array([gp.x]), np.array([gp.y]))
                         if ("L" if go[0] > 0 else "R") not in gt.get("sides", ["L"]):
                             continue

@@ -1086,6 +1086,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   cross between; two signals for the other way, backs to the riders, 49,655 L and 49,660 R on the kerbed wedge.
   #   false = 0.40.13: one riders' signal at 49,640 L (heads side by side), one other-way signal at 49,667 L.
   bungalow_signals_t103: true
+  # bungalow_pads_t103: the Bungalow's objects where the films put them now T-110's forecourt is tarmac (T-103): no tram
+  #   ballast, rails, fence or gate on the layout's pad (config/landmarks.yaml Snaefell Mountain Railway clear_pads), the
+  #   railway board on the grass 16 m past the edge, the blue blocks across the station's front with open tarmac before
+  #   them and the bales in front of them (config/dressing.yaml race_day.bungalow_t103). SEEN 360 lap 3,142-3,151 s,
+  #   Mountain film 313-320 s, 2022 car film 2,741-2,746 s, 2023 onboard 1,027.4-1,028.4 s. false = as 0.40.13.
+  bungalow_pads_t103: true
+  # race_runs_on_pads_t103: race runs (blocks, air fence, boards, tape) and race_day.pieces stand on a junction layout's
+  #   tarmac at the pad's own height, lap-wide, as barrier panels have since T-082 (the Bungalow's blocks and bales stood
+  #   0.07-0.14 m into the forecourt). false = on the ground under the pad, as 0.40.13.
+  race_runs_on_pads_t103: true
   # signpost_bungalows: Signpost Corner's houses (58,800-58,960) as the bungalows and chalet the 2023 onboard shows
   #   (1208.7-1210.2 s); was two-storey houses on the left. docs/landmarks/signpost-to-governors.md
   signpost_bungalows: true

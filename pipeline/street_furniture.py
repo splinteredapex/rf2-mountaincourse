@@ -641,6 +641,10 @@ def painted_kerb(lay, d, z, P, block=1.0, kind="Walls", top=0.15):
               P, block - 0.02, 0.15, float(np.interp(m, s, top)) + 0.1, hd)
 
 
+# point kinds placed on a junction layout's tarmac at the pad's own height (scenery._log_items, T-103): the Bungalow's
+# tram-crossing signals, added with scenery.bungalow_signals_t103 (every other kind stands on the ground, as before)
+ON_PADS = {"lx_signal_stacked", "lx_signal_back_one"}
+
 POINT = {"milestone": milestone, "traffic_signals": traffic_signals, "lx_signal": lx_signal,
          "lx_signal_back": lx_signal_back, "lx_signal_stacked": lx_signal_stacked, "lx_signal_back_one": lx_signal_back_one, "bus_shelter": bus_shelter, "masonry_shelter": masonry_shelter,
          "windsock": windsock, "phone_box": phone_box, "post_box": post_box, "lamp_post": lamp_post,

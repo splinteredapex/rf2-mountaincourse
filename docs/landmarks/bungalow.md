@@ -104,3 +104,45 @@ Section builds `lmb_bung` (49.10-50.05 km, switch on) and `lmb0_bung` (switch of
 - Whole section: 357 objects and 311,761 triangles, against 352 and 312,033 switched off.
 - Worst 180-degree view (49,350 m): 176 objects (+5) and 240,319 triangles (-276).
 - The lap's worst view in v0.30.0 was 1,244,715 triangles and 891 objects (budgets 1.5 M and 1,200), so the change leaves the worst view inside the budget with room to spare. There are no new textures: the new branding panels go into the existing `bld_brand` atlas, which stays 2048 x 2048.
+
+## T-103 (19 Dec 2026): the crossing's signals, and the objects on T-110's forecourt
+
+Sources: SEEN = 2022 car film 2,741.5-2,744.0 s, June 2025 Mountain film 314.0-315.8 s, April 2025 360 lap
+3,144.0-3,147.0 s, 2023 onboard 1,027.4-1,028.4 s (frames private, `work/sulby_church/film/`).
+
+**Signals** (switch `scenery.bungalow_signals_t103`; rows at the end of `data/roadside_reference.csv`; models
+`street_furniture.lx_signal_stacked` and `lx_signal_back_one`):
+
+- The riders' signal stands at the stop line, 49,622 L (was 49,640 L). SEEN 2022 2,742.5 s, Mountain 315.0 s, 360 lap
+  3,145.0 s: a straight grey post with two signal heads **one above the other**, the St Andrew's cross between them and
+  a KEEP CROSSING CLEAR plate below. The 0.40.13 model drew the heads side by side.
+- Two signals for the other way, backs to the riders, each with one head, the cross on top and a plate: 49,655 L
+  beyond the rails and 49,660 R on the kerbed island (SEEN car 2,743.5 s, 360 lap 3,146.0 s). The 0.40.13 build had
+  one, at 49,667 L.
+- Both stand on the layout's tarmac at its own height (`street_furniture.ON_PADS`); the posts go 0.2 m into the
+  ground by design.
+- Not drawn: the blue padded cylinder at the post's foot (April 2025 only; the June 2025 race-week film shows a bare
+  post). ESTIMATED: heights (heads at 2.5 m and 4.15 m), plate size.
+- Seen, not drawn: the yellow box's "AHEAD ONLY" markings at the forecourt (360 lap 3,145 s; the layout's open item).
+
+**Objects on the forecourt** (switch `scenery.bungalow_pads_t103`, plus `race_runs_on_pads_t103`):
+
+- The tramway landmark draws no ballast, rails, Fell rail, fence or gate on the layout's pad (`clear_pads`); T-110
+  draws the rails in its tarmac. The grey post-and-rail fence no longer stands across the forecourt and the yellow box
+  (SEEN: an open level crossing in every film).
+- The railway board moves from 9 m to 16 m past the edge, onto the grass beyond the forecourt.
+- The blue water-filled blocks (49,596-49,625 R) stand across the station's front, 13 m past the edge, with open tarmac
+  between them and the course; the two pairs of bales stand in front of them at 11.8 m (SEEN 2023 1,027.4-1,028.4 s).
+  `config/dressing.yaml` race_day.bungalow_t103.
+- Race runs and pieces stand on a pad's own height, lap-wide (`race_runs_on_pads_t103`); at the Bungalow they stood
+  0.07-0.14 m into it.
+
+Checks (section builds 48.9-50.2 km, 19 Dec, with T-110 merged): switches off, `track.obj` and `scenery.obj`
+byte-identical with a base build of `grip-and-events`; switches on, `track.obj` same vertices and faces (35 vertex
+colours of contact darkening on the right verge and the pad where the fence, board and blocks moved). `walls_on_pad`
+0 objects on the tarmac (was 2, the board). `feet_on_pad`: the signals at -0.2 m (their buried foot), the blocks -0.19
+to +0.0 at the foot (their 4 cm skirt on a sloping pad) and their dark filler caps at +0.72-0.83 (the block tops), the
+far bales -0.03 to +0.42 (round), the 49,680 R warning sign's post -0.30 m (its buried foot) and its plate +1.60 m (over
+another cell). Cost per view: 49,606 126 objects (+0), 108,003 to 106,821 triangles (the fence went). Sheet:
+`work/sulby_church/sheets/bungalow_signals.png` (private).
+
