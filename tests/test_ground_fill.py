@@ -72,6 +72,8 @@ def test_built_fill_nodes_under_the_near_ground():
     if not f.exists():
         pytest.skip("no lap build with the fill")
     d = np.load(f)
+    if "mode" in d.files and str(d["mode"]) == "fit":      # T-064 horizon.fill_fit: tests/test_far_sea_land.py checks it
+        pytest.skip("fill fitted per cell (horizon.fill_fit)")
     z, low = d["z"], d["low"]
     ok = np.isfinite(low) & (z > float(d["sea_floor"]) + 1e-3)        # nodes held at the sea floor are the exception
     assert (z[ok] <= low[ok] - float(d["margin"]) + 1e-3).all()

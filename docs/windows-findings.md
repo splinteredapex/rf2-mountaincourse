@@ -2842,3 +2842,31 @@ Switch `scenery.corner_planting_t102` (on). With it false, both sections are byt
   - 59,825-59,860: no lump behind the boards, no blue upright on the lawn, the blue block beyond the pillar.
   - 58,330-58,365 L: the conifers behind the wall.
   - Any garden at Bray Hill or Kirk Michael: the shrubs round, not cut gems.
+
+## 19 Dec 2026, 16:51: T-064 the sea where the films show land (horizon step on the 0.40.9 backup only, no game run)
+
+- **Reason for the change** (no road paint, surface or line touched): review-v0.40.4 finding 7 and Chris's 0.39.1 drive
+  ("buildings look like they're floating on water in distant view from Kate's Cottage"). Full write-up:
+  `docs/far-view.md` "T-064 (19 Dec 2026): the sea where the films show land".
+- **Measured:** line of sight over the 30 m DSM (curved earth, k 0.13) against what the game draws, every 250 m from
+  39,000 to 60,750; renders with depth grids; the 2023 onboard and the 2025 360 lap at the same stations.
+  - The sea is really in sight at Kate's, 54,500-55,750, the descent and Governor's. SEEN: 2023 1,133.4 s and 1,238.8 s,
+    360 lap 3,414 s.
+  - The model's far skyline is within 0.1 degrees of the DSM. It showed 21 % more sea than the DSM over 41-60 km.
+  - Causes of the excess: the flat sea sheet's far edge 0.1-0.16 degrees above the true horizon, and land 5-15 m low
+    at 3-5 km (the T-059 fill, a median 27 m under the land).
+- **Changed** (`config/course.yaml` `horizon`, both on, `false` = 0.40.11; both off is byte-identical):
+  - `fill_fit`: fill cells lowered only as far as each needs. Median drop 26.6 -> 8.3 m. Nodes within 150 m of the
+    road unchanged. No near-ground vertex less than 6 m above the fill.
+  - `sea_curve`: the sea sheet falls away with the earth's curve offshore, nil within 3 km of the shore.
+  - Model-minus-DSM sea over 41-60 km: 322 -> 193 deg2. Worst view 54,750: 16.9 -> 8.0.
+- **Cost:** +360 triangles (sea sheet), no object, no texture.
+- **Not this lane, reported:**
+  - Governor's band is open sea framed by missing or low near trees beyond the roundabout (edge lane).
+  - At 54,500 a few far houses near Cronk-ny-Mona stand on the sea: their Terrain piece lies outside
+    `far_view.ground_reach`'s 50,000-56,200 window (platform lane).
+- **To check on the lap build and in the game:**
+  - The sea from Kate's to Signpost a hair narrower, the land over Onchan and Douglas higher.
+  - No fill showing through the near ground in valleys 0.5-3 km away.
+  - The far coast still sitting on the sea.
+  - The sea's look (dark, hazed) is the game's haze and Chris's call, not geometry.
