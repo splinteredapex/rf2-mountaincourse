@@ -4,9 +4,9 @@ title: Grass banks and cuttings
 lane: edge
 sections: [all]
 priority: 2
-status: in-progress
+status: ready
 depends: [T-007]
-owner: cuttings (Opus agent)
+owner:
 branch: cuttings
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
@@ -37,3 +37,4 @@ updated: 2026-12-19
 - 2026-12-18: review-v0.39.0 plan 10. Laurel Bank 13,700-13,760 L now reads as a 1 m hedge (T-007 made it a sod bank). The films show a steep 3-4 m earth-and-rock face with grass and ferns (2022 car film 838.5 s, 2023 onboard 283.1 s). Render 13,720 beside them.
 - 2026-12-19: review-v0.40.0 plan 9 - Kate's Cottage cutting 53,600-53,800 L is a sheer smooth grey rock face about 3 m high with a hard top line (v_53700.png); check against the 2023 onboard, grass and heather over the rock if the film shows it
 - 2026-12-19: claimed by cuttings (Opus agent)
+- 2026-12-19: ready. Two places merged 19 Dec 06:22 (46e59cb, 723 tests; in no build yet - 0.40.4). Switches scenery.cutting_outcrops (rock in outcrops over about 35 % of a rock_cutting run, heather between - applies to every Mountain rock cutting, proven at Kate's 53,640-53,790 L only) and scenery.laurel_bank_face (13,700-13,760 L a 4.0 m mossy rock face, was 1.8 m; one row in data/edge_heights_film.csv). Feet unchanged. Collision NOT checked (collision.py does not run on sections) - check on the lap at both places, and the step at 13,700 and 13,760. LEFT - Kate's outcrops are flat slabs with level tops (two-row face, lichen, heather over the top); Laurel lacks pale rock patches and ferns and should run on to 13,790; the rest of the task's 22 km of banks.

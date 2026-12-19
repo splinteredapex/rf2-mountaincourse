@@ -4,10 +4,10 @@ title: Hedges on mouth tarmac at the course's edge - 15 places the mouth-cut rul
 lane: edge
 sections: [1A,1B,2A,2C,3B,4C,4D]
 priority: 3
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: hedge-mouths (Opus agent)
+branch: hedge-mouths
 needs_chris:
 validated_by: measurement
 updated: 2026-12-19
@@ -38,3 +38,4 @@ lap; `config/course.yaml` `scenery.junction_fixes`; `data/roadside_survey.csv`.
 ## Log
 
 - 2026-12-19: opened by the coordinator from the T-098 hand-back
+- 2026-12-19: claimed by hedge-mouths (Opus agent)
