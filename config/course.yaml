@@ -647,6 +647,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     #   survey is one film, read across the road on the right (31,005-31,178 R says verge where the film shows the
     #   school's kerbed footway). low = every such row removes, as the session handed it over.
     remove_min_confidence: high
+    # forecourt_paving (T-011 part 2): a film row `forecourt` (an open paved apron in front of a shop, pub or house, at
+    #   least min_width_m) is drawn as a paved strip at its width (to max_width_m), like a footway; Parliament Square
+    #   38,190-38,240 L had a green strip where the films show paving. false = a forecourt has no pavement (first slice).
+    forecourt_paving: true
     widen_to_edge_max_m: 1.0
   # A data/building_fronts.csv row's wall_ground: the ground floor in another colour, the upper storey and gables in its
   # wall (review-v0.27.0 finding 2: the Glencrutchery Road house, navy cladding over a white ground floor, 2023 onboard

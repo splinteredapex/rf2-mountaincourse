@@ -112,3 +112,35 @@ def test_only_a_sure_row_takes_a_map_pavement_away(tmp_path):
     assert (code[st >= 60, 1] == 1).all() and np.allclose(width[st >= 60, 1], 1.2), "a low pavement row is still added"
     cfg = yaml.safe_load((ROOT / "config" / "course.yaml").read_text(encoding="utf-8"))
     assert cfg["scenery"]["pavements_film"]["remove_min_confidence"] == "high"
+
+
+def test_forecourt_paving_switch(tmp_path):
+    """Part 2: a forecourt row is a paved strip at its width (Parliament Square); false = no pavement, as the first slice."""
+    _write(tmp_path, [dict(station_from_m=0, station_to_m=20, side="L", strip="forecourt", width_m=6.0, confidence="low"),
+                      dict(station_from_m=20, station_to_m=40, side="L", strip="forecourt", width_m=0.5, confidence="high")])
+    st = np.arange(0.0, 40.0, 2.0)
+    code, width = ground_strip.film_strip(_cfg(forecourt_paving=True, max_width_m=4.0), tmp_path, st)
+    assert (code[st < 20, 0] == 1).all() and np.allclose(width[st < 20, 0], 4.0)
+    assert (code[st >= 20, 0] == 2).all()                           # too narrow to be paving: as before
+    code, _ = ground_strip.film_strip(_cfg(forecourt_paving=False, remove_min_confidence="low"), tmp_path, st)
+    assert (code[:, 0] == 2).all()
+    cfg = yaml.safe_load((ROOT / "config" / "course.yaml").read_text(encoding="utf-8"))
+    assert cfg["scenery"]["pavements_film"]["forecourt_paving"] is True
+
+
+def _row_at(rows, side, s):
+    return [r for r in rows if r["side"] == side and float(r["station_from_m"]) <= s < float(r["station_to_m"])]
+
+
+def test_part2_second_film_rows():
+    """Part 2: high means two films agree; the places the first survey had wrong or did not read are read."""
+    rows = list(csv.DictReader((ROOT / "data/ground_strip_survey.csv").open(encoding="utf-8")))
+    for r in rows:
+        if r["confidence"] == "high":
+            assert "agree" in r["notes"], f"high row without a second film: {r['station_from_m']} {r['side']}"
+    (school,) = _row_at(rows, "R", 31140)                           # Sulby school frontage (logged verge in part 1)
+    assert school["strip"] == "pavement" and float(school["width_m"]) >= 0.8
+    (qb,) = _row_at(rows, "R", 1930)                                # Quarterbridge exit: footway to the wall
+    assert qb["strip"] == "pavement" and float(qb["width_m"]) >= 0.8
+    for sd in ("L", "R"):                                           # Douglas, past the car film's end
+        assert _row_at(rows, sd, 60000) and _row_at(rows, sd, 60700)

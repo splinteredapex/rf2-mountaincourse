@@ -53,6 +53,10 @@ def film_strip(cfg, root: Path, st, edge_cells=None):
     # 19 Dec: the first survey is one film read from sheets, the right side across the road; 31,005-31,178 R says verge
     # where the film has the school's kerbed footway). Below it the map rule decides, as where no row speaks.
     rm_conf = CONF_RANK.get(str(gc.get("remove_min_confidence", "low")), 0)
+    # forecourt_paving (part 2): a forecourt row (an open paved apron in front of a shop, pub or house) is drawn as a
+    # paved strip at the film's width, as a footway, not as grass (Parliament Square 38,190-38,240 L, Sulby, Kirk Michael).
+    # false = a forecourt has no pavement, as the first slice.
+    fore = bool(gc.get("forecourt_paving", False))
     widen = float(gc.get("widen_to_edge_max_m", 1.0))
     gap = float(gc.get("edge_gap_m", 0.15))           # the walls stand pavement + 0.15 m out (walls_behind_pavement)
     setb = None
@@ -61,6 +65,8 @@ def film_strip(cfg, root: Path, st, edge_cells=None):
         setb = (setback_m, SURVEY_EDGE)
     for r in rows:
         strip = (r.get("strip") or "").strip()
+        if fore and strip == "forecourt" and float(r.get("width_m") or 0.0) >= min_w:
+            strip = "pavement"
         if strip not in NOT_PAVEMENT and strip != "pavement":
             continue                                   # unclear: the map rule decides
         if CONF_RANK.get((r.get("confidence") or "").strip(), 0) < min_conf:
