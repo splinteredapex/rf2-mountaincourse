@@ -62,6 +62,23 @@ landmarks:
       # starts behind the race banners and its end sweeps round to the right off the road at the crest (564.4-564.7 s);
       # a red triangle sign on the right railing (not drawn). ESTIMATED: the runs' ends (+-3 m), wall 0.55 m, bars
       # 0.8 m at 0.13 m, hoops 0.6 m, the flare's length and turn.
+      # T-094 (19 Dec 2026; scenery.objects_off_roads_t094, listed first so it wins while on; false = the entry below,
+      # lap 0.40.8). On lap 0.40.7 the left run (to 27,517) stood 7.6 m across Station Road, 0.4 m from the course, and
+      # the right run's 8 m sweep (from 27,509) crossed 6 m of Glen Road's mouth (tools/walls_on_pad.py; plans in
+      # work/objects_off_roads_t094/). SEEN 2023 onboard 564.65 s (lap 27,503): the left railing ends at a white post a
+      # few metres ahead, Station Road opening behind it, the dark rubble wall with white stones running from the
+      # railing up the side road (564.24 s); car film 1587.9 s: no railing left of the car, 1588.5 s give-way dashes at
+      # Station Road's mouth. SEEN 2023 564.65 s and car film 1587.9 s: the right wall's broad white plinth and its
+      # railing curve round to the right into Glen Road at the crest and run on along it; 2023 565.0 s the STOP line
+      # of Glen Road beyond. So: the left run ends at 27,505 with no turn (the rubble wall is the corner), the right
+      # run ends at 27,505 and turns 100 deg over 6 m, round the corner and along Glen Road's near side 1.9 m off its
+      # tarmac. ESTIMATED: the ends (+-3 m; the films' alignment), the turn. Glen Road's mapped mouth may sit 2-3 m
+      # early against the films (the curve reads 27,505-27,509 in them); if Chris finds the corner early, move the
+      # mouth (scenery.junction_fixes shift_m, edge lane) and give the right run back its length.
+      - {station_ref: 27496, within_m: 40, switch: [ballaugh_bridge_v2, objects_off_roads_t094], look: render_white,
+         height_m: 0.55, width_m: 0.5, piers: false, railings: steel_white, railings_h_m: 0.8, bars_m: 0.13, hoops_m: 0.45,
+         post_every_m: 2.5, kerb_paint: [L], adverts: false, runs: {L: [27476, 27505], R: [27495, 27505]},
+         flare: {R: {at: end, len_m: 6.0, deg: 100}}}
       - {station_ref: 27496, within_m: 40, switch: ballaugh_bridge_v2, look: render_white, height_m: 0.55, width_m: 0.5,
          piers: false, railings: steel_white, railings_h_m: 0.8, bars_m: 0.13, hoops_m: 0.45, post_every_m: 2.5,
          kerb_paint: [L], adverts: false, runs: {L: [27476, 27517], R: [27495, 27509]},
@@ -85,6 +102,15 @@ landmarks:
       # Douglas Road bridge before Kirk Michael (15 Dec, 2022 road-car film pass; scenery.car2022_edges, false = the default
       # stone parapet). SEEN 2022 road-car film 1269.6 s: a white-painted parapet on the right over the stream, as at
       # Barregarrow Bottom. ESTIMATED: the left side (not clear in that film; drawn white as the right), height.
+      # T-094 (19 Dec 2026; scenery.objects_off_roads_t094, listed first so it wins while on; false = the entry below,
+      # lap 0.40.8): the right run is 21,939-21,945. On lap 0.40.7 it was the map's 9 m plus 3 m each end (21,935-21,951)
+      # and stood 3 m into the mouth of the track the map has at 21,949 R, 0.2 m from the course, and on the corner of
+      # the service way the map has at 21,934 R. SEEN car film 1271.5-1272.4 s and 2023 onboard 458.2-458.6 s (lap
+      # 21,925-21,942): the white parapet runs unbroken on the right to about 21,939 and ends; past it grass, then blue
+      # sheeting across the track's mouth (21,947 on). ESTIMATED: the ends (+-4 m, the films' alignment; 21,945 is where
+      # the survey's white wall row ends, so the two end together). The left side stays as before.
+      - {station_ref: 21943, within_m: 30, switch: [car2022_edges, objects_off_roads_t094], look: render_white, adverts: false,
+         runs: {R: [21939, 21945]}}
       - {station_ref: 21943, within_m: 30, switch: car2022_edges, look: render_white, adverts: false}
     # footbridges whose shape a film shows (details pass, 12 Dec). 59,155 m, between Signpost Corner and Bedstead: the
     # permanent green bridge, 2023 onboard 1219.0-1219.4 s: a deck rising in a shallow camber between open lattice sides on
@@ -291,7 +317,28 @@ landmarks:
     measured: seen in the 2023 onboard (1265.3-1265.9 s) a two-storey slate blue-grey clad box on the right after the line, flat roof with a dark fascia, white-framed windows, a cage of white tubular rails, a chequered board on its top corner, RST and Monster boards at its foot; the 2025 onboard (0:14.5) shows a dark clad cabin there; seen in a photograph of 6 Oct 2025 (Geograph 8397402) slate blue-grey weatherboard, white corner boards and window frames, a white panelled door on the end facing away from the riders, a flat roof with a dark fascia
     estimated: sizes, rails, colour, station (+-20 m); windows on the faces the films do not show
 
+  # T-094 (19 Dec 2026; scenery.objects_off_roads_t094; false = the entry below, lap 0.40.8): at map 60,782 the tower
+  # stood on the service road that leaves the right at the end of the lap (lap 60,786-0, tools/walls_on_pad.py
+  # Buildings_001, 7.5 m high, 6 m behind the edge). SEEN Harrison 2025 15.5-17.5 s: on the right past the start, the
+  # big screen on its stand, then the tall dark structure with the Arai front, passed at 17.5 s (station about +30 by
+  # that film's alignment, which is loose here); 2023 onboard 11.3-11.6 s: nothing tall in the service road's mouth.
+  # Moved to just past the mouth, 10 m on. ESTIMATED: the station (+-20 m, as before), everything else as before.
   - name: Start straight tower (sponsor front)
+    switch: objects_off_roads_t094
+    type: cabin
+    station_ref: 10
+    side: R
+    beyond_edge_m: 6.0
+    w: 7.0
+    d: 3.0
+    floors: 3
+    look: sign_blue
+    roof_look: trim_black
+    measured: a second tall structure on the right after the start, dark blue with a large sponsor front, about 8 m high, the back of another screen or a tower (seen, docs/film-2025-harrison.md 2a, 0:17.5, medium confidence; T-094 Harrison 15.5-17.5 s, after the big screen)
+    estimated: station (+-20 m; moved from 60,782 off the service road's mouth, T-094), size, plain blue face (no sponsor art)
+
+  - name: Start straight tower (sponsor front)
+    switch: "!objects_off_roads_t094"
     type: cabin
     station_ref: 60782
     side: R

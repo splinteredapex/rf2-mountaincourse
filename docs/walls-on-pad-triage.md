@@ -142,3 +142,54 @@ mouth, fading over `blend_m`, default 20 m). Film times are SEEN; the class widt
 
 feet_on_pad and pad_on_road were identical before and after in every section. To check on the lap: no walls_on_pad
 row at the ten fixed places, no new row anywhere, and the film check losing agreeing rows only inside these openings.
+
+## What T-094 did, group C and the objects lane's rows (19 Dec 2026, branch `objects-off-roads`)
+
+Switch `scenery.objects_off_roads_t094` (on; `false` restores lap 0.40.8: proved byte-identical, `build_info.yaml`'s
+`git_dirty` apart, on nine section builds). Every place was looked at in the films first (frames and sheets private,
+`work/objects_off_roads_t094/`); film times are SEEN, ends and turns ESTIMATED (+-3 to 4 m, the films' alignment).
+Verdicts: **(a)** the object is right, the side road's mapped line or width is wrong (another lane); **(b)** the
+object ends, moves or shrinks (done here); **(c)** the check misreads.
+
+| Place | Film (SEEN) | Verdict and fix |
+| --- | --- | --- |
+| 27,510 L Ballaugh, Station Road | 2023 563.5-565.0 s, car 1586.4-1588.5 s, Harrison 460.4-461.2 s: the left railing ends before Station Road, the rubble wall turns up it | (b) left run 27,476-27,517 -> 27,476-27,505, no turn (`config/landmarks.yaml`) |
+| 27,513 R Ballaugh, Glen Road | as above: the right wall curves round into Glen Road and runs along it; its STOP line beyond | (b) right run ends 27,505 and turns 100 deg over 6 m, 1.9 m off Glen Road's tarmac. The mapped mouth may be 2-3 m early (a, edge lane) if Chris finds the corner early |
+| 21,949 R Kirk Michael bridge | car 1271.5-1272.7 s, 2023 458.2-458.7 s: white parapet unbroken to about 21,939, then grass, blue sheeting over the track's mouth | (b) right run 21,935-21,951 -> 21,939-21,945. Also (a): the map's service way at 21,934 R sits under a wall the films show unbroken (edge lane) |
+| 38,236 L Parliament Square exit | car 2177.0-2179.1 s, 2023 778.7-779.7 s: no-entry signs at the corner house, the one-way street open beyond | (b) T-100's `square` row for ea51f461 ran 38,226-38,238 across the street: now 38,226-38,230 (`data/building_fronts.csv`, a switched copy of the row) |
+| 0 R start tower | Harrison 13.5-18.2 s: the big screen, then the dark Arai-fronted structure on the right; 2023 9.5-11.6 s: nothing in the service road's mouth | (b) the cabin from map 60,782 (on the service road) to 10, size and look as before |
+| 58,324 L Cronk-ny-Mona | (T-106: car 3152.3-3152.7 s, a drive apron) | done by T-106 (`road_m: 5`): section t94cnm 0 rows before and after; nothing left |
+| 37,663 R Ramsey, Lezayre Road | car 2133.3-2134.8 s: the white bungalow's drive, then an unbroken hedge (2022); 2023 761.4-762.1 s: low white garden walls and drives (2023); no second arm in either | (a) the building stands where the map has it, 12 m back; the map's service arm running SE through its corner is not in the films: edge lane (`junction_fixes` drop or `road_m`) |
+| 400 R / 407 R St Ninian's | car 39.5-40.9 s: the EVF filling station beyond the crossroads, its price pole and kiosk on the forecourt | (c) the forecourt is mapped as a service loop; the kiosk's walls and the brand panel stand on it as in the film |
+| 24,016 L | 2023 499.0-499.5 s (T-106 sheet): the filling station on the left, canopy, shop and forecourt | (c) the same: shop walls and fascia on the forecourt loop |
+| 32,722 R before Kerrowmoar | car 1871.7-1874.1 s, 2023 662.5-663.5 s: the lane's kerbed mouth, a black-and-white sign at its far corner; no red box | (b), not this lane: the 2.2 m round object is a red phone box from the old roadside log (`data/roadside_reference.csv` 32,700-32,750 R "red box on the right", low), drawn by `scenery._log_items` in the mouth. Edge lane: drop the row, or keep log items' footprints off side roads |
+| Group D (Ballacraine 12,275 L; Ramsey 38,702 R; Sulby 31,672-31,783 R, 32,418 R; Bray Hill 963 L) | plans only | (a)/clips as the triage: map buildings' corners in class-rule bellmouths, drawn by `scenery.py`; Ballacraine is the layout pad under the hotel front (road lane). No landmark entry draws them |
+| 19,995 L lone pier | (review-v0.40.4) | the wall maker's (edge lane); no landmarks or config change in the objects lane removes it. Left listed |
+
+**Proof.** RaceSurface identical vertex for vertex (positions and colours) on every section. `pad_on_road` and
+`feet_on_pad` unchanged everywhere. On the lap's own geometry (0.40.7 centre line and side-road tarmac, the landmark
+code's offsets; `work/objects_off_roads_t094/lapcheck.py`, `rectcheck.py`): side-road tarmac under the objects before ->
+after: Ballaugh left 3.8 -> 0 m2, right 3.1 -> 0; Kirk Michael 1.7 -> 0 (1.8 m clear of the track); Parliament Square
+12.6 -> 0 (2.0 m clear); start tower 2.3 -> 0 (1.3-4.3 m clear). Sections (walls_on_pad places, 3 m clusters):
+
+| Section (map km) | walls_on_pad rows before -> after | Places (3 m clusters) before -> after | Worst-view triangles | Objects |
+| --- | --- | --- | --- | --- |
+| t94bal 27.20-27.85 | 3 -> 1 | 3 -> 1 (left: the survey's rubble wall at 27,510 L, edge lane) | -3,368 | 0 |
+| t94km 21.70-22.25 | 2 -> 2 | 2 -> 1 (left: 21,939, a section-station artefact, clear on the lap) | -128 | 0 |
+| t94ram 37.40-38.95 | 12 -> 12 | 15 -> 13 (the 38,237-38,238 L cluster gone) | -207 | 0 |
+| t94bray 0.0-1.2 | 6 -> 6 | 4 -> 4 (the tower now at 10 R, no row) | +72 | 0 |
+| t94end 60.30-60.79 | 2 -> 2 | 1 -> 1 | -72 | 0 |
+| t94sul 31.45-32.85 | unchanged | 6 -> 6 | 0 | 0 |
+| t94kmb 23.80-24.25 | unchanged | 3 -> 3 | 0 | 0 |
+| t94cnm 58.05-58.60 | unchanged | 0 -> 0 | 0 | 0 |
+| t94bc 12.00-12.45 | unchanged | 2 -> 2 | 0 | 0 |
+
+**Sections run in map stations** (here 3.2-5.1 m on from the lap's; 8.8 m at the lap's end), and the bridge runs and
+building rows are lap stations, so a section shows each change a few metres early: Kirk Michael's section keeps the
+run's first metre on the service way's corner (as before the change); the lap does not. The lap build must show: no
+row at 27,507-27,517 L/R, 21,947-21,950 R, 38,229-38,238 L or "0-60789 R"; no new row anywhere.
+
+**For the check (platform lane, proposal only):** (1) report a junction mapped as a filling-station forecourt (the
+service loops at 400 R and 24,016 L) apart, or skip `Walls`/`Buildings` standing on a forecourt loop whose mouth is a
+petrol site of `scenery` (they are the kiosk and its fascia); (2) print the map station beside the lap station in a
+section build, so a lap-station fix is not read 3-9 m early.
