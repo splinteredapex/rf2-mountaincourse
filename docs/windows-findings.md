@@ -2696,3 +2696,30 @@ Ballaugh's right railing turning into Glen Road (the map's mouth may be 2-3 m ea
   dip and the Gooseneck; the side roads open at 13,415 L, 38,825 R and 32,520 R. Not seen in the game.
 - **Merged for 0.40.9:** objects off side-road tarmac (T-094; section above), with dressing slice 2 and pavements part 3.
 - **Housekeeping:** `build_lap_v0.40.3` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.4 to 0.40.8 kept).
+
+## 19 Dec, afternoon: film anchors applied (T-108; branch film-anchors, not built as a lap)
+
+**Reason for the road paint moves:** new real-world data, the 51 film anchors that two blind readings support
+(`docs/film-anchor-second-reading.md`), applied as `docs/film-anchors-applied.md` records. The paint rows are placed
+from the films' times, so they move with the anchors; nothing else about the paint, the surface or the line changed.
+RaceSurface is identical before and after in all seven section builds.
+
+- **Paint rows moved more than 10 m:** 635 (2023 film 365, car film 270). At the start of the row, by section:
+  1A 52 (largest +67 m, 2,315 C), 1B 108 (+69, 5,394 C car), 1C 44 (-70, 10,812 L), 2A 31 (+68, 12,820 L), 2B 27
+  (+17), 2C 28 (-46, 23,160 C car), 3A 93 (+82, 29,013 L), 3B 90 (-107, 35,032 L, Garey Road), 4A 21 (-101,
+  38,737 L, Seamount Road), 4B 4 (-47), 4C 0, 4D 25 (-155, 60,349 R, Glencrutchery Road).
+- **Kept where they were (locked `hand`):** 37 rows governed by `data/paint_survey_holds.csv` (the hold and the new
+  anchors would shift them twice), the Strang Road give-way (4,182 R), the Lheaney Road stop line (38,833 L) and the
+  Jubilee Oak give-way with its centre row (2,623 C).
+- **Give-way lines on a different mouth:** Glencrutchery Road 1259.0 s R, First Avenue -> Second Avenue (60,194; the
+  anchors put the bike level with Second Avenue at 1258.6 s). First Avenue (60,349) has no survey line now; the 1261.8 s
+  line snaps to the service mouth at 60,404 (was 60,462). The Cronk-ny-Mona 2023 line (off with the layout on) now
+  snaps to Johnny Watterson's Lane (58,365). Lines lost: none drawn (34,655 L is a `none` row).
+- **Peel Road lane line** (`config/track.yaml` markings.lanes) 2,420-2,566 -> 2,479-2,608, with the survey row it was
+  read from.
+- **Frames looked at (SEEN):** May Hill 791.9 s, a side road on the left with yellow barriers and a white mouth marking
+  alongside, 1.2 s after Vernon Road: Seamount Road, as the new anchor says. Garey Road 708.3 s: a broken left edge
+  line and a sign ahead on the left, consistent with Garey Road's mouth (34,914). Glencrutchery Road 1259.0 and
+  1261.8 s: no mouth visible at the bike (chase camera); the direct count decides.
+- **To check in the game:** Glencrutchery Road give-way lines (Second Avenue gains one, First Avenue loses one; the held
+  line at 60,266 R stands where no mouth is mapped, as before), Seamount Road and Garey Road paint.

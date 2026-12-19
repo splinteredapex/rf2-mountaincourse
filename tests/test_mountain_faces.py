@@ -51,11 +51,11 @@ def test_film_hedge_heights_rows():
     rows = list(csv.DictReader((ROOT / "data/edge_heights_film.csv").open(encoding="utf-8")))
     # regressions 0.33.0: Park Avenue from 210 (the garden wall holds the 200-210 cell), Union Mills drawn as its low
     # stone base with the hedge on it to 2.5 m (top h), so the base is not lost to the ivy face
-    want = {("210", "R"): 2.4, ("4381", "R"): 0.5, ("29905", "R"): 3.0}
+    want = {("210", "R"): 2.4, ("4406", "R"): 0.5, ("29925", "R"): 3.0}   # T-108: 4,381 and 29,905 before the anchors
     got = {(r["from_m"], r["side"]): r for r in rows if (r["from_m"], r["side"]) in want}
     assert set(got) == set(want)
-    assert got[("4381", "R")]["value"] == "stone_wall" and got[("4381", "R")]["top"] == "h" and \
-        float(got[("4381", "R")]["hedge_total_m"]) == 2.5
+    assert got[("4406", "R")]["value"] == "stone_wall" and got[("4406", "R")]["top"] == "h" and \
+        float(got[("4406", "R")]["hedge_total_m"]) == 2.5
     assert got[("210", "R")]["look"] == "basis"
     for k, h in want.items():
         assert float(got[k]["height_m"]) == h and got[k]["enabled"] == "true"

@@ -1,0 +1,50 @@
+file,line,path,film,mode,side,anchor_text,stations,why
+config/dressing.yaml,55,poles.film_lines Ballagarey-Glen Vine,video_2023,place,R,"from_m: 5590, to_m: 5930",5590;5930,stations read from 2023 frames by station (135-140 s)
+config/dressing.yaml,59,poles.film_lines Ballacraine approach,video_2023,place,L,"from_m: 10160, to_m: 10680",10160;10680,2023 film 209-221 s
+config/dressing.yaml,60,poles.film_lines Greeba,video_2023,place,L,"from_m: 10990, to_m: 11820",10990;11820,2023 film 226-240 s
+config/dressing.yaml,67,poles.film_lines Ballaugh,video_2023,place,R,"from_m: 27380, to_m: 28720",27380;28720,2023 film 559-589 s
+config/dressing.yaml,68,poles.film_lines Quarry Bends approach,video_2023,place,L,"from_m: 30230, to_m: 30720",30230;30720,2023 film 615-623 s
+config/dressing.yaml,69,poles.film_lines Sulby,video_2023,place,L,"from_m: 32400, to_m: 33620",32400;33620,2023 film 654-682 s
+config/dressing.yaml,70,poles.film_lines Ginger Hall-Kerrowmoar,video_2023,place,L,"from_m: 34250, to_m: 35560",34250;35560,2023 film 693-721 s
+config/dressing.yaml,77,poles.crossings,video_2023,place,,at_m: 10720,10720,2023 film 220.9 s
+config/dressing.yaml,115,lamps.film_runs Quarterbridge-Braddan,video_2023,place,R,"from_m: 2040, to_m: 2380",2040;2380,2023 film 62.0-68.2 s
+config/dressing.yaml,117,lamps.film_runs Braddan,video_2023,place,R,"from_m: 2440, to_m: 2850",2440;2850,2023 film 70.7-82.6 s
+config/dressing.yaml,119,lamps.film_runs Union Mills approach,video_2023,place,R,"from_m: 3380, to_m: 3740",3380;3740,2023 film 95.0-100.3 s
+config/dressing.yaml,121,lamps.film_runs Union Mills,video_2023,place,R,"from_m: 3760, to_m: 4460",3760;4460,2023 film 100.8-116.6 s
+config/dressing.yaml,123,lamps.film_runs Ballagarey-Glen Vine,video_2023,place,R,"from_m: 5760, to_m: 5930",5760;5930,2023 film 137.7-150.0 s
+config/dressing.yaml,286,race_day.audit.skip Mountain Box,video_2023,place,R,"from_m: 46215, to_m: 46285",46215;46285,window over data/race_dressing_audit.csv rows (re-stationed by the same film)
+config/dressing.yaml,351,race_day.mouth_fixes key,video_2023,rows,L,"from_m: 1904, to_m: 1988",1904;1988,key = the race-day row's stations
+config/dressing.yaml,355,race_day.mouth_fixes key,video_2023,rows,L,"from_m: 1988, to_m: 2016",1988;2016,key = the race-day row's stations
+config/dressing.yaml,357,race_day.mouth_fixes key,video_2023,rows,R,"from_m: 1969, to_m: 1984",1969;1984,key = the race-day row's stations
+config/dressing.yaml,361,race_day.mouth_fixes key,video_2023,rows,R,"from_m: 1984, to_m: 2329",1984;2329,key = the race-day row's stations
+config/dressing.yaml,364,race_day.mouth_fixes key (edge),video_2023,rows,L,"from_m: 1924, to_m: 1982",1924;1982,key = the roadside row's stations
+config/dressing.yaml,366,race_day.mouth_fixes key (edge),video_2023,rows,R,"from_m: 1959, to_m: 1984",1959;1984,key = the roadside row's stations
+config/dressing.yaml,376,race_day.mouth_fixes key,video_2023,rows,L,"from_m: 12231, to_m: 12240",12231;12240,key = the race-day row's stations
+config/dressing.yaml,378,race_day.mouth_fixes key,video_2023,rows,L,"from_m: 12266, to_m: 12299",12266;12299,key = the race-day row's stations
+config/dressing.yaml,380,race_day.mouth_fixes key,video_2023,rows,L,"from_m: 12299, to_m: 12306",12299;12306,key = the race-day row's stations
+config/dressing.yaml,382,race_day.mouth_fixes key,video_2023,rows,L,"from_m: 12306, to_m: 12316",12306;12316,key = the race-day row's stations
+config/dressing.yaml,384,race_day.mouth_fixes key,video_2023,rows,L,"from_m: 12316, to_m: 12342",12316;12342,key = the race-day row's stations
+config/dressing.yaml,417,race_day.mouth_fixes key,video_harrison,rows,L,"from_m: 59553, to_m: 59585",59553;59585,key = the race-day row's stations
+config/dressing.yaml,435,race_day.mouth_fixes key (T-105),video_2023,rows,R,"from_m: 27523, to_m: 27548",27523;27548,key = the race-day row's stations
+config/dressing.yaml,446,race_day.mouth_fixes key (T-105),video_2023,rows,L,"from_m: 12299, to_m: 12306",12299;12306,key = the race-day row's stations
+config/dressing.yaml,448,race_day.mouth_fixes key (T-105),video_harrison,rows,R,"from_m: 27532, to_m: 27551",27532;27551,key = the race-day row's stations
+config/dressing.yaml,679,race_day.survey_barriers.clip Nook (refit),video_harrison,place,L,"from_m: 59532, to_m: 59590",59532;59590,window over the 2025 race-day row 59553-59585 and its neighbours
+config/dressing.yaml,733,race_day.setback_fixes Milntown,video_2023,place,R,"from_m: 36690, to_m: 36770",36690;36770,window over the roadside rows 36692-36756 (wins over a row it covers by more than half)
+config/track.yaml,559,markings.lanes Quarterbridge exit,video_2023,rows,C,"from_m: 2004, to_m: 2110",2004;2110,lane count read with the 2023 paint rows
+config/track.yaml,562,markings.lanes Peel Road,video_2023,rows,C,"from_m: 2420, to_m: 2566",2420;2566,copy of the 2023 paint row 2420-2566
+config/track.yaml,563,markings.lanes Braddan Bridge,video_2023,rows,C,"from_m: 2650, to_m: 2780",2650;2780,lane count read with the 2023 paint rows
+config/course.yaml,1428,scenery.survey_edge_fixes Ballacrye,video_2023,place,L,"from_m: 28595, to_m: 28662",28595;28662,replaces the 2023 rows of these stations (587.0 s)
+config/course.yaml,1520,scenery.survey_edge_fixes Brandish bank,video_2023,place,R,"from_m: 56245, to_m: 56599",56245;56599,replaces the 2023 row of these stations
+config/course.yaml,1768,scenery.verge_strips Brandish,video_2023,place,L,"from: 56750, to: 57090",56750;57090,2023 1168.8 s
+config/course.yaml,1776,scenery.verge_strips Brandish approach,video_2023,place,L,"from: 56430, to: 56750",56430;56750,2023 1165.46-1165.75 s
+config/course.yaml,1777,scenery.verge_strips Brandish approach,video_2023,place,R,"from: 56599, to: 56790",56599;56790,2023 1165.75-1168.4 s
+config/course.yaml,1870,scenery.moor_cover Brandish,video_2023,place,L,"from_m: 56750, to_m: 57090",56750;57090,as the verge strips of the same stations
+config/course.yaml,1874,scenery.moor_cover Brandish,video_2023,place,R,"from_m: 56790, to_m: 57030",56790;57030,as the verge strips of the same stations
+config/course.yaml,1881,scenery.moor_cover Brandish approach,video_2023,place,L,"from_m: 56430, to_m: 56750",56430;56750,as the verge strips of the same stations
+config/course.yaml,1885,scenery.moor_cover Brandish approach,video_2023,place,R,"from_m: 56599, to_m: 56790",56599;56790,as the verge strips of the same stations
+config/course.yaml,2329,scenery.mountain_marker_posts,video_2023,left,R,"from_m: 46245, to_m: 46650",46245;46650,"film 2023 962-969 s; left: its start is held clear of the Mountain Box lay-by at 46,230 (T-084, tests/test_t084_mountain_edge.py), which the anchors do not move"
+config/course.yaml,2750,scenery.survey_opening_drops Milntown gate,video_2023,rows,R,at_m: 37203,37203,key = the opening row's station (matched within 3 m)
+config/course.yaml,2758,scenery.survey_opening_drops Cronk-ny-Mona,video_2023,place,R,at_m: 58442,58442,key = the opening row's station (matched within 3 m)
+config/signs.yaml,149,mile_boards_film mile 19,video_car2022,place,L,station_m: 30575,30575,station from the car film's alignment at 1751.0 s
+config/crowds.yaml,281,seated rows Ballaugh,video_2023,place,L,"from_m: 28118, to_m: 28140",28118;28140,window over the 2023 race-day row of five seated (578.7 s)
+config/crowds.yaml,566,tabards Quarterbridge,video_2023,place,,"from_m: 1850, to_m: 2060",1850;2060,2023 film 54.8-58.2 s

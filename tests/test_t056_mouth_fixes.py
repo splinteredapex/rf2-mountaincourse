@@ -56,7 +56,7 @@ def test_off_restores_survey_rows():
     def qb_right(rd):
         return [(r["a"], r["b"]) for r in rd.rows if r["kind"] == "barrier" and r["value"] == "air_fence"
                 and r["side"] == "R" and r["film"] == "video_2023" and 1900 < r["a"] < 2000]
-    assert qb_right(rd_off) == [(1969.0, 1984.0)]
+    assert qb_right(rd_off) == [(1978.0, 1998.0)]      # T-108: the 2023 rows moved with the film anchors (was 1,969-1,984)
     assert qb_right(rd_on) == [(1948.0, 1960.0)]
 
 
