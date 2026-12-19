@@ -14,6 +14,7 @@ face the road (or the square) carry the designed front, bay by bay:
     floors: [{z, h, w, kind: window | arched | shop | arcade | door, style, frame, recess: {look, pad},
               balcony: {look, floor, depth, h}, every: n (every n-th bay), skip_first, skip_last}]
     bands: [{z, h, look, proj}]               panels: [{z, size, look, every}] (a frieze of square panels)
+    strips: [{look, w, z0, z1, every, out_m}] upright strips between the bays (downpipes; T-044, St Ninian's)
     roof: {type: mansard | flat, inset, rise, look, top} the mansard's steep slope runs in `inset` m and up `rise`
     dormers: {every, w, h, style, cheek, z: up the slope (share), top}
     centre: {near: [e, n], w, depth, top, pitch, look, pediment, coping, clock: {z, r}, arch: {w, h, z}, door: {w, h}}
@@ -192,6 +193,15 @@ def outline(lm, it, poly, st, lay, surface, P):
                     for e_, s_ in ((e0, -1), (e1, 1)):
                         M._balustrade(lay, c, e_, e_ - out * (dep - 0.03), t * s_, zf, P, h=float(bc.get("h", 0.9)),
                                       look=bc.get("look", "trim_black"), pitch=float(bc.get("pitch", 0.22)))
+        for sp in o.get("strips") or []:                          # downpipes between the bays (T-044, St Ninian's)
+            sw, ev = float(sp.get("w", 0.14)), int(sp.get("every", 1))
+            z0, z1 = zg + float(sp.get("z0", 0.0)), zg + float(sp.get("z1", float(o.get("eave", 7.0))))
+            for i in range(len(cs) - 1):
+                if i % ev:
+                    continue
+                mid = a + t * ((cs[i] + cs[i + 1]) / 2)
+                M.rect(lay, sp.get("look", "sign_blue"), c, mid - t * sw / 2, mid + t * sw / 2, z0, z1, out, P,
+                       float(sp.get("out_m", 0.06)))
     # ---- roof
     rf = o.get("roof") or {"type": "flat"}
     zt = ze

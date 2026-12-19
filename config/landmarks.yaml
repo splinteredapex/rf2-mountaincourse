@@ -141,6 +141,7 @@ landmarks:
   # shows a stand there (2023 onboard 21.7-22.0 s: a spectator area and barrels at the crossroads; the scaffold stands the films
   # do show stand behind the wall at 36-116 m left, by the Grandstand, and come from the survey).
   - name: St Ninian's High School (left, St Ninian's crossroads)
+    switch: "!st_ninians_r2"     # T-044: the entry after the next one draws the school as the films show it (false = 0.40.3)
     station_ref: [465, 485]
     side: L
     within_m: 60
@@ -153,6 +154,53 @@ landmarks:
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: brick_buff, roof: slate_dark, roof_shape: flat, storeys: 3, storey_h: 3.4}
     measured: footprint 6,142 m2, front 61 m along the left of the road from 457 to 518 m, 4 m behind the road edge (map, "St Ninians High School" point on it); seen in the 2023 onboard (21.2-23.6 s) a long brick school on the left straight after the crossroads lights, a gabled centrepiece with the name on the range facing the junction, then a three-storey grey-tan brick block with big blue-framed windows in regular bays behind blue railings on stone piers, then a cream flat-roofed two-storey block; seen in the 2025 onboard (25.4-26.3 s) the same three-storey brick front with long window bands
     estimated: one block of three storeys over the whole mapped footprint (the cream two-storey end block and the gabled range are not split off); storey height 3.4 m; white frames (the film's are blue); bay count
+
+  # ---- T-044 (19 Dec 2026, Chris after 0.36.0: "St Ninian's school building needs making more realistic"; switch
+  # scenery.st_ninians_r2, false = the entry above, 0.40.3). docs/landmarks/st-ninians-school.md.
+  # SEEN 2022 car film 39.8-49.1 s (lap 390-510 m, pre-TT, overcast) and 2023 onboard 21.8-23.2 s (sun), corroborated by
+  # Harrison 2025 (24.9-26.2 s): TWO tall storeys, not three: big white multi-pane windows in regular bays (ground floor
+  # sill about 1.2 m, upper floor over a deep spandrel), brown brick with paler quoin strips, blue downpipes between the
+  # bays and a blue fascia under a hipped slate roof (car2022 42.7 s from the crossroads); on the face to the junction a
+  # curved (segmental) gable rises over the entrance, a door in a stone surround and a three-light window over it
+  # (2023 21.8 s); the boundary a dark slate wall with stone piers and blue railings (the edge survey's own, kept).
+  # Past the brick range (about 505 m) a cream flat-roofed two-storey block with a glazed stair bay (car2022 49.1 s,
+  # 2023 23.2 s): not in the map outline, NOT built (left over). 2012 photo (Geograph, work/refpack): red brick, tall
+  # white windows behind railings; the films win where they differ (brown-tan brick, blue trim).
+  # ESTIMATED: eave 8.0 m, window sizes and the 4.0 m bay, the roof's hip drawn as a 3.5 m mansard slope rising 2.4 m,
+  # the gable as a low pediment (pitch 18), its 9 m width; brick_school for the films' brown (overcast 2022) and tan (sun 2023).
+  - name: St Ninian's High School (left, T-044)
+    switch: st_ninians_r2
+    station_ref: [465, 485]
+    side: L
+    within_m: 60
+    area_m2: [6000, 6300]
+    model: outline
+    model_only: true
+    model_opts:
+      eave: 8.0
+      wall: brick_school
+      plinth: {look: brick_school_dark, h: 0.5}
+      # the two faces a driver sees: the road front (lap 458-519 m) and the face to the crossroads (424-444 m)
+      front_near: [[237864.9, 477159.2], [237916.6, 477183.6]]
+      near_m: 4.0
+      bay_m: 4.0
+      corner_m: 1.6
+      frame: frame_white
+      window_style: casement_white
+      floors:
+        - {z: 1.2, w: 2.3, h: 2.5}
+        - {z: 4.75, w: 2.3, h: 2.35}
+      bands: [{z: 7.75, h: 0.3, look: sign_blue, out_m: 0.08}]
+      strips: [{look: sign_blue, w: 0.14, z0: 0.3, z1: 7.8}]
+      roof: {type: mansard, inset: 3.5, rise: 2.4, look: slate_grey, top: slate_grey}
+      centre: {near: [237916.6, 477183.6], w: 9.0, depth: 0.8, top: 8.4, pitch: 18, look: brick_school,
+               pediment: brick_school, coping: sill_stone, bands: [{z: 3.9, h: 0.3, look: sill_stone}],
+               arch: {w: 3.0, h: 2.2, z: 4.6, surround: sill_stone, frame: frame_white, style: casement_white},
+               door: {w: 2.2, h: 2.7, frame: sill_stone, style: shopfront}}
+    style: {windows: false, door: false, chimneys: 0, kind: civic, wall: brick_school, roof: slate_grey, roof_shape: hipped, storeys: 2, storey_h: 3.6}
+    measured: footprint 6,142 m2 (map), its road front 61 m from 458 to 519 m about 3.4 m behind the road edge, its face to the crossroads 43 m from 444 to 424 m
+    seen: car2022 39.8-49.1 s, 2023 onboard 21.8-23.2 s, Harrison 2025 24.9-26.2 s (see the notes above)
+    estimated: heights, window sizes and rhythm, the hipped roof as a mansard slope, the gable as a low pediment, the brick colour; the cream end block not built
 
   - name: Bray Hill footbridge
     type: footbridge
