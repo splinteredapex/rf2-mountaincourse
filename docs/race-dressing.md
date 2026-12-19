@@ -284,7 +284,7 @@ Kirk Michael) are byte-identical to the base in scenery, track and rf2 files.
   side roads mapped (road lane) before a closure can stand across them.
 - The audit's 494.5 s run (white piers) and 743.7 s run (the film has it on the other side): not drawn.
 - The 2025 Bungalow's yellow barriers with blue sheeting (the 2023 blocks are drawn). Guthrie's coping band (edge lane).
-- Hedges and their fringes inside air fences and bales (edge lane: `scenery.py` draws them before the dressing).
+- Hedges and their fringes inside air fences and bales: done in T-049 (`scenery.hedges_behind_barriers`, `docs/hedges.md`).
 - Marshals' huts at named corners: listed above, none confirmed in two films this slice.
 - Rule kinds stay off with `life` (ESTIMATED, no film row): `marshal_posts_at_corners`, the `tv_towers` list,
   `enclosures`.

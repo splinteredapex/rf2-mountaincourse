@@ -1653,6 +1653,9 @@ class Scenery:
         import life3d                   # crowds.yaml life3d: the Crowds objects in grid_m cells while the 3D people are on
         lay.grid = life3d.grid(self.c.get("chunk_grid") or {})
         BARE_STRAW[0] = bool(self.c.get("bare_straw", False))
+        # T-049: hedges and shrubs kept out of the race barriers' footprints (hedges_behind_barriers, run with T-042's guard)
+        hb_ = self.c.get("hedges_behind_barriers") or {}
+        FOOTPRINT[0] = dict(hb_) if hb_.get("enabled", False) else None
         import trees as _trees
         _trees.GRASS_MAX_M[0] = self.c.get("grass_card_max_m")
         # scenery.leaf_card_trim (0.35.0, review-v0.34.0 finding 4): crown and cluster cards cut to their drawing's opaque
@@ -8148,7 +8151,7 @@ class Scenery:
                 self.c.get("film_verdure", True) else ""
             a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
             if r["film"] == NEWER_FILM and r["confidence"] in ("med", "high") and r["value"] in CHANGES:
-                newer.append((r, a, b))
+                newer.append((r, a, b, topf, rail))
             for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                 for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
                     if q > best.get((side, c10), (0,))[0]:
@@ -8159,7 +8162,13 @@ class Scenery:
         # the newer film wins for what changes year to year (fences, rails, barriers, an open verge), but only over
         # a cell whose edge is itself one of those: walls, banks and hedges do not come and go (review-v16j plan 2)
         n_new = 0
-        for r, a, b in newer if self.c.get("newer_film_wins", True) else []:
+        # scenery.newer_film_keeps_look (T-049, Bishopscourt 25,176-25,199 L): the newer row took the cell with no look of
+        # its own ("" for its top flags and rail), so Harrison's "timber post-and-rail fence on grass verge" (426.8 s) was
+        # drawn as a solid 1.15 m close-board panel (a brown slab) where the 2022 car film (1,461.9-1,463.3 s), the 2023
+        # onboard (522.0 s) and the 360 lap (1,720-1,722 s) show open posts and rails. On: the row's own fence look (open
+        # post-and-rail or pickets, white, hedge behind) and its railing look come with it. false = as lap 0.40.16.
+        keep_look_ = bool(self.c.get("newer_film_keeps_look", False))
+        for r, a, b, topf_n, rail_n in newer if self.c.get("newer_film_wins", True) else []:
             for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                 for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
                     cur = best.get((side, c10))
@@ -8167,7 +8176,13 @@ class Scenery:
                                                                    re.search(r"no fenc|fenc\w* (gone|removed)", r.get("notes", ""), re.I)):
                         continue        # an open row takes a fence away only when it is sure (2025's right side is often hidden)
                     if cur is not None and cur[1] in CHANGES and cur[1] != r["value"]:
-                        best[(side, c10)] = (cur[0], r["value"], r["height"], r["setback"], "")
+                        if keep_look_:
+                            look_ = "".join(ch for ch in topf_n if ch in "rpqwH")
+                            best[(side, c10)] = (cur[0], r["value"], r["height"], r["setback"], look_, rail_n, "")
+                            if look_ or rail_n:
+                                self.stats["newer_film_look_cells"] = self.stats.get("newer_film_look_cells", 0) + 1
+                        else:
+                            best[(side, c10)] = (cur[0], r["value"], r["height"], r["setback"], "")
                         n_new += 1
         self.stats["survey_newer_film_cells"] = n_new
         # scenery.film.car2022_wall_under_growth (car2022 merge, 15 Dec 2026): the April 2022 road-car film, leafless,
@@ -10958,7 +10973,152 @@ def clear_barrier_faces(lay: Layer, surface: Surface, half, st, origin, out: Pat
     by = {}
     for r in rows:
         by[r[0].split("_")[0]] = by.get(r[0].split("_")[0], 0) + r[2]
+    if FOOTPRINT[0]:
+        fp_ = hedges_behind_barriers(lay, surface, st, origin, out, FOOTPRINT[0])
+        if fp_:
+            by["footprint_vertices_moved"] = fp_
     return by
+
+
+# T-049 (scenery.hedges_behind_barriers; set by Scenery.build): the config dict, or None (off: as lap 0.40.16)
+FOOTPRINT = [None]
+# the race barriers whose footprint plants must keep out of: tools/hedge_barrier_check.py BARRIER (T-105 slice 4's test)
+FOOTPRINT_MATS = re.compile(r"air_fence|af_|bale|water|print|ad_")
+FOOTPRINT_KINDS = ("Hedges", "Shrubs")
+
+
+def _cell_key(gx, gy):
+    return (np.asarray(gx, np.int64) + 1_000_000) * 4_000_003 + (np.asarray(gy, np.int64) + 1_000_000)
+
+
+def hedges_behind_barriers(lay: Layer, surface: Surface, st, origin, out: Path, cfg):
+    """T-049 (Chris, 19 Dec: race-week dressing on wherever the films confirm it). The hedges, their leafy fringes
+    (hedge_edge) and the hedge and verge shrubs are drawn by this module before the dressing draws the race barriers, and
+    T-042's guard (clear_barrier_faces) bends a hedge's mass only to setback_m behind a barrier's road face: so the
+    hedge stood inside the air fences, bales and printed boards, up to 1.0 m (T-105 slice 4's footprint test on lap
+    0.40.14: 33 Hedges_hedge and 20 Shrubs_hedge_edge clusters, tools/hedge_barrier_check.py), and a hedge face whose
+    top corners stood above the barrier, in front of it, cut through its face (the "holed" air fence).
+
+    The 2023 onboard shows the barrier in front of the hedge, the hedge's face behind it and its top growth over it
+    (Governor's Dip 1,241.0 s, the boards before Ramsey's hairpin 815.8 s and 829.1 s). So every Hedges and Shrubs
+    corner that stands inside a barrier's plan footprint (its up and down faces, as the test reads it), or road-side of
+    it by up to front_m, and no higher than full_m above the barrier's top there, is moved back along the road's normal
+    (away from the road, never toward it) to gap_m beyond the footprint's back edge; corners from full_m to full_m +
+    taper_m above the top are moved by a share that falls to none, so the hedge leans over the barrier without a step
+    in its skyline. A corner whose way out is longer than max_push_m (a barrier across the road's line) stays and is
+    counted. Corners are moved, faces never cut: no hole, no cut face. Collision: Hedges collide, so their outline
+    moves back with the drawn faces (away from the road only); the barrier itself carries the collision in front.
+    build/<section>/barrier_footprint.csv lists what moved. Returns the number of corners moved."""
+    gap = float(cfg.get("gap_m", 0.05))
+    front = float(cfg.get("front_m", 0.6))
+    maxp = float(cfg.get("max_push_m", 1.5))
+    full = float(cfg.get("full_m", 0.3))
+    taper = max(float(cfg.get("taper_m", 0.6)), 1e-6)
+    step = 0.05
+    e0, n0, _ = origin
+    tris = []
+    for (name, mat), m in lay.parts.items():
+        if name.split("_")[0] != "RaceDay" or not m.f or not FOOTPRINT_MATS.search(mat.split("#")[0]):
+            continue
+        V = np.asarray(m.v, float)
+        for f in m.f:
+            q = V[f]
+            for k in range(1, len(f) - 1):
+                a, b, c = q[0], q[k], q[k + 1]
+                n_ = np.cross(b - a, c - a)
+                l_ = float(np.linalg.norm(n_))
+                if l_ > 1e-9 and abs(n_[2]) / l_ >= 0.6:
+                    tris.append((a, b, c))
+    rows, n_moved, n_stuck = [], 0, 0
+    if tris:
+        T = np.asarray(tris, float)                 # (n, 3 corners, 3)
+        grid = {}
+        reach = front + maxp + 1.0
+        near_cells = set()
+        for i, t in enumerate(T):
+            lo, hi = np.floor(t[:, :2].min(axis=0)), np.floor(t[:, :2].max(axis=0))
+            for gx in range(int(lo[0]), int(hi[0]) + 1):
+                for gy in range(int(lo[1]), int(hi[1]) + 1):
+                    grid.setdefault((gx, gy), []).append(i)
+            r_ = int(math.ceil(reach))
+            for gx in range(int(lo[0]) - r_, int(hi[0]) + r_ + 1):
+                for gy in range(int(lo[1]) - r_, int(hi[1]) + r_ + 1):
+                    near_cells.add((gx, gy))
+        near_keys = _cell_key(*np.array(sorted(near_cells)).T)
+        s_ = np.arange(0.0, front + maxp + step / 2, step)          # samples along the ray, outward from the corner
+
+        def cover(pts):
+            """Per point: (inside any footprint triangle, the highest and lowest footprint height there)."""
+            ins = np.zeros(len(pts), bool)
+            top = np.full(len(pts), -np.inf)
+            low = np.full(len(pts), np.inf)
+            ids = set()
+            for gx, gy in set(map(tuple, np.floor(pts[:, :2]).astype(int))):
+                ids.update(grid.get((gx, gy), ()))
+            for i in ids:
+                a, b, c = T[i]
+                d0 = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+                if abs(d0) < 1e-12:
+                    continue
+                l1 = ((b[1] - c[1]) * (pts[:, 0] - c[0]) + (c[0] - b[0]) * (pts[:, 1] - c[1])) / d0
+                l2 = ((c[1] - a[1]) * (pts[:, 0] - c[0]) + (a[0] - c[0]) * (pts[:, 1] - c[1])) / d0
+                l3 = 1 - l1 - l2
+                hit = (l1 >= -1e-6) & (l2 >= -1e-6) & (l3 >= -1e-6)
+                if hit.any():
+                    z_ = l1 * a[2] + l2 * b[2] + l3 * c[2]
+                    ins |= hit
+                    top = np.where(hit, np.maximum(top, z_), top)
+                    low = np.where(hit, np.minimum(low, z_), low)
+            return ins, top, low
+
+        for (name, mat), m in lay.parts.items():
+            if name.split("_")[0] not in FOOTPRINT_KINDS or not m.f or not len(m.v):
+                continue
+            v = np.asarray(m.v, float)
+            cand = np.where(np.isin(_cell_key(np.floor(v[:, 0]), np.floor(v[:, 1])), near_keys))[0]
+            if not len(cand):
+                continue
+            i_, o_, _al = surface.station_offset(v[cand, 0] + e0, v[cand, 1] + n0)
+            out_ = np.where(o_ < 0, -1.0, 1.0)[:, None] * np.c_[-surface.tn[i_], surface.te[i_]]   # away from the road
+            mv, moved, smin, smax, dmax = None, 0, np.inf, -np.inf, 0.0
+            for k, vi in enumerate(cand):
+                p = v[vi]
+                pts = p[:2] + s_[:, None] * out_[k]
+                ins, top, low = cover(pts)
+                if not ins.any():
+                    continue
+                first = int(np.argmax(ins))
+                if s_[first] > front + 1e-9:
+                    continue                        # the barrier is further out than front_m: not this corner's
+                if not (p[2] < top[first] + full + taper and p[2] > low[first] - 1.5):
+                    continue                        # well above the barrier (growth over it), or far below
+                rest = ~ins[first:]
+                if not rest.any():
+                    n_stuck += 1
+                    continue                        # no way out within max_push_m (a barrier across the line)
+                t_out = s_[first + int(np.argmax(rest))] + gap
+                if t_out > front + maxp:
+                    n_stuck += 1
+                    continue
+                w = 1.0 if p[2] <= top[first] + full else max(0.0, 1.0 - (p[2] - top[first] - full) / taper)
+                if w <= 0.0:
+                    continue
+                if mv is None:
+                    mv = v.copy()
+                mv[vi, :2] = p[:2] + w * t_out * out_[k]
+                moved += 1
+                dmax = max(dmax, w * t_out)
+                smin, smax = min(smin, float(st[i_[k]])), max(smax, float(st[i_[k]]))
+            if mv is not None:
+                m.v = [tuple(r_) for r_ in mv] if isinstance(m.v, list) else mv.astype(np.asarray(m.v).dtype)
+                n_moved += moved
+                rows.append((name, mat, moved, round(dmax, 2), int(smin), int(smax)))
+    with (out / "barrier_footprint.csv").open("w") as f:
+        f.write("object,material,vertices_moved,max_move_m,from_station_m,to_station_m\n")
+        f.writelines(",".join(map(str, r_)) + "\n" for r_ in sorted(rows, key=lambda r: r[4]))
+        if n_stuck:
+            f.write(f"# corners left inside (no way out within max_push_m): {n_stuck}\n")
+    return n_moved
 
 
 def clear_islands(lay: Layer, islands, origin):
