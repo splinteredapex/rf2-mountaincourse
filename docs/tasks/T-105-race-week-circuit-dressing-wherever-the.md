@@ -4,10 +4,10 @@ title: Race-week circuit dressing wherever the films confirm it - marshals' huts
 lane: objects
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: race-dressing
+owner: race-dressing-3 (Opus agent)
+branch: race-dressing-3
 needs_chris:
 validated_by: reviewer against the race films, then Chris's drive
 updated: 2026-12-19
@@ -64,3 +64,4 @@ huts, tyre walls or bales standing alone away from an edge: a film pass for thos
   first, then the audit's mouth closures and padding rows, sentry box 59,805 L, bales 49,605 R.
 - 2026-12-19: released: slice 2 merged (67b83d6; 822 passed, 3 skipped) - matte bales on end, Governor's sacks, water-filled block model (Bungalow, Keppel, Mountain Mile, Kirk Michael), METZELER lettering at the Raven, the Gooseneck's row as bales, the 2025 Mountain film as second witness (139 rows), Crosby's two mouths, the Governor's board. bale_wrap_gloss in config/materials.yaml made matte (not switchable). Left - the audit's mouth closures and padding-at-object rows, sentry box 59,805 L, bales 49,605 R, the stands, Sulby 31,647-31,660 L gap (survey barrier cell sharing), Windy air fence start, Bedstead footbridge, the roadside_reference leak (edge lane). Lap 0.40.9 must show them
 - 2026-12-19: ready. 0.40.9 lap (slice 2) - race-week objects 614 to 661, by material no people, vehicles, tents, toilets, flags or bunting; the Bungalow's blue block run seen in a render. FAULT LEFT - a blue board on end still stands on Governor's island on the lap (RaceDay_240_board_blue, render at 59,840) though the section build showed it gone. Rest as listed above
+- 2026-12-19: claimed by race-dressing-3 (Opus agent)

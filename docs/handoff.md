@@ -1,13 +1,13 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 17:55 (**0.40.12 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 18:10 (**0.40.12 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
 
 ## State
 
-- **Chris, 19 Dec, 17:50 and 18:00: "Keep working autonomously through the night ... I'll get an opportunity to test
+- **Chris, 19 Dec, 17:50 and 17:55: "Keep working autonomously through the night ... I'll get an opportunity to test
   tomorrow night"** (20 Dec), then **"Don't worry, we won't hit the limit overnight. Keep working, I'll review in the
   morning"**: no usage stop line. `python tools/usage_proxy.py --since 2026-12-19T17:50` gives the night's cost for the
   morning note. **No export without his word**; name the best export candidate here for him.
@@ -24,7 +24,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **0.40.11 built, read and backed up** (`docs/changes/CHANGES_v0.40.11.md`): hedge skyline, Governor's paint, eight
   mouths, corner planting; every proof shown bar two unchanged cells. Worst view 1,030,439 / 734; film check 97.19 %,
   none lost; edges on side-road tarmac 65. Open: two gem-cut shrubs on Governor's left island; the pillar drawn square.
-- **0.40.12 is building** (started 17:35, `bash tools/lap_build.sh 0.40.12 0.40.11 ...` in `staging-0.40`; logs
+- **0.40.12 is building** (started 17:31, `bash tools/lap_build.sh 0.40.12 0.40.11 ...` in `staging-0.40`; logs
   `out/logs/build_v0.40.12/`; renders `work/review_builds/v0.40.12/`): hedge faces and the far land's first part.
   Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.7`, version 0.40.13.
 - **0.40.9**: pavements part 3 (T-011: 38.05 km of side; **Chris: "Keep the narrow kerbed strip as a footway"**),
@@ -37,9 +37,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   **Far land** (T-064, `a75454e`, 925 tests; `docs/far-view.md`): the sea truly is in view at Kate's, the Creg and
   Governor's; the model showed 21 % too much (`horizon.fill_fit`, `sea_curve`: excess cut about 40 %, +360 triangles).
   The films' far sea is dark and hazed, ours bright with a hard edge: the colour is Chris's (he likes it), not changed.
-- **At work: `far-land`** again (T-064): land under the Hillberry-Signpost houses seen from 54,500 (`ground_reach`
-  in `track.yaml`'s `far_view` block only), then haze by distance. **`film-anchors-2`** (T-108, platform): the Milntown
-  mouth, a lap-wide check of row ends moved into mouths, the 16 clusters, then the first slice's weak spots.
+- **Merged for 0.40.13: far houses** (T-064 follow-up, `126a17c`, 930 tests): 18 ground pieces drawn to 3.2-4.45 km
+  (`far_view.ground_reach.pieces`, +43.9k triangles / +11 objects at 58,300, none at 2.0-2.5 km; **needs the export**)
+  and far walls reach the drawn ground (`horizon.building_foot`). To judge in the game: the darker unhazed band at 58,250.
+- **At work (three):** `film-anchors-2` (T-108, platform): the Milntown mouth, row ends moved into mouths, the 16
+  clusters. `hedge-shapes` (T-091 fifth part, edge). `race-dressing-3` (T-105 slice 3, objects): Governor's round
+  pillar and padding, mouth closures, stands, a quality pass. Next free slot: a road-lane junction task (T-061, T-071).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -94,5 +97,5 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 19 Dec, 17:35: 365 GB free (Chris's card: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests closed,
 #8 kept; `main` stays until 1.0). Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.7` to
 `v0.40.11`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `far-land`, `film-anchors-2`, `hedge-shapes` (at work), `trees-r4` (WIP).
-Merged, to remove when no session writes to `work/`: today's twelve merges, `pavements-2`, one `agent-*`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `film-anchors-2`, `hedge-shapes`, `race-dressing-3` (at work), `trees-r4`.
+Merged, to remove when no session writes to `work/`: today's thirteen merges (`far-land` too), `pavements-2`, one `agent-*`.
