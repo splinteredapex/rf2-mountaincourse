@@ -71,6 +71,7 @@ Checked 7 December 2026. Goal: real crests and dips on the parts of the lap Chri
 | Mapillary capture tracks | API (blocked from the cloud) | Phone GNSS only: too noisy | Tracks said to be unrestricted | No: height too poor to help |
 | Wikipedia "named corners" GPX | Yes | No heights, corner points only | CC BY-SA | Yes, for corner names and stations |
 | Assetto Corsa / other game versions | n/a | Heights from Google | Someone else's work, Google-derived | No |
+| Published videos of other games of the course | Video only | None | Copyright | Technique only (how a roadside is drawn: `game-video-2018-technique.md`); never for where things are, and nothing copied or traced |
 | Isle of Man Government contours and 20 m DTM | Paid product | Better than 30 m in places | Commercial licence | Only if bought or granted with the LiDAR |
 
 **What we do instead:**

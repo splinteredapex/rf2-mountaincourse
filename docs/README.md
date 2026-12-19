@@ -89,6 +89,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | --- | --- |
 | `fps-run.md` | **Living.** Chris's fps run: two laps, the report, how the verdict is made |
 | `lighting-test.md` | The scenery IBL test plan (not yet run by Chris) |
+| `game-video-2018-technique.md` | What the 2018 official game's lap video shows about drawing a roadside (technique only, nothing copied) and which task each lesson goes to |
 | `offline-render.md` | The offline renderer: what it predicts of the game |
 | `release.md` | Public releases: keeping private textures out |
 | `windows-toolchain.md` | Record with corrections in the findings: the export stage as first designed |
