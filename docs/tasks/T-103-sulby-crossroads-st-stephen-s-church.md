@@ -4,10 +4,10 @@ title: Sulby crossroads - St Stephen's church with its spire, the corner shop, t
 lane: objects
 sections: [3A]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: sulby-church (Opus agent)
+branch: sulby-church
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
 updated: 2026-12-19
@@ -34,3 +34,4 @@ against the films.
 ## Log
 
 - 2026-12-19: opened by the coordinator from review-v0.40.4 (plan item 6)
+- 2026-12-19: claimed by sulby-church (Opus agent)
