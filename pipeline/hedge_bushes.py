@@ -131,6 +131,25 @@ def shapes_part(c):
     return p if p.get("enabled", False) else None
 
 
+LOWER_DEFAULTS = {"enabled": False, "relief_m": 0.22, "relief_span_m": [0.8, 1.8], "join_share": 0.3, "lift_h": 0.05,
+                  "low_up": [0.0, 0.25], "face": 1.0, "geo": 0.45, "bend": [0.15, 0.3], "join_dark": [0.06, 0.12],
+                  "gain": [1.6, 1.45], "ao": 0.3, "blot": 0.12, "blot_span_m": [0.6, 1.4], "hole_share": 0.22,
+                  "hole_span_m": [0.9, 2.2], "hole_dark": 0.4, "hole_in_m": 0.08,
+                  "spray": "split", "spray_mid": 0.4, "spray_v": [0.92, 0.15], "spray_jit": 0.07, "spray_back": False}
+
+
+def lower_part(c):
+    """scenery.hedges_r4.lower_face over LOWER_DEFAULTS, or None when it (or hedges_r4) is off. Needs bush_shapes."""
+    v = (c or {}).get("hedges_r4")
+    if v is None or v is False or (isinstance(v, dict) and not v.get("enabled", True)):
+        return None
+    p = (v if isinstance(v, dict) else {}).get("lower_face")
+    if p is None or p is False:
+        return None
+    p = {**LOWER_DEFAULTS, **(p if isinstance(p, dict) else {"enabled": bool(p)})}
+    return p if p.get("enabled", False) else None
+
+
 def bush_joins(b, p):
     """bush_shapes: where one bush meets the next, as indices into the skyline's fine points (b: the skyline's rise and
     fall there). The joins are the skyline's dips (local minima), so a notch in the face runs up into a notch in the
@@ -329,7 +348,7 @@ ROW_N = {"F": 0, "B": 1, "S": 2, "T": 3, "C": 4}
 
 
 def draw(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, seed, p, clipped, stats=None, ground=None,
-         floor=None, sky=None, far=None, light=None, wander=None, shapes=None):
+         floor=None, sky=None, far=None, light=None, wander=None, shapes=None, lower=None):
     """Draw the road face and road-side crown of one hedge into mesh m (in place of the four quads a segment).
     cols: n x 5 x 3 vertex colours at the points for the rows foot, bulge, shoulder, top edge, crown (None = white).
     ground (hedges_r4.foot_ground): n heights the foot is sunk from (z - 0.2): foot_fill then takes the neighbours'
@@ -340,6 +359,8 @@ def draw(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, seed, p,
     wander (hedges_r4.row_wander, rows only, not clipped): the bulge and shoulder rows' heights wander bush by bush.
     shapes (hedges_r4.bush_shapes, with sky): the face's bulge, shoulder and top rows at the skyline's fine points, each
     bush its own rounded volume in plan (_draw_shaped).
+    lower (hedges_r4.lower_face, with shapes): the face below the shoulder without seams, relief or sky sheen
+    (_lower_rows).
     Returns the number of triangles drawn."""
     d = np.asarray(d, float)
     n = len(d)
@@ -349,7 +370,7 @@ def draw(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, seed, p,
     if str(p.get("form", "rows")) == "rows":
         return draw_rows(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, p, clipped, stats,
                          ground=ground, floor=floor, sky=sky, far=far, seed=seed, light=light, wander=wander,
-                         shapes=shapes if sky is not None else None)
+                         shapes=shapes if sky is not None else None, lower=lower)
     L = lattice(d, z, hk, rows, np.asarray(crown_z, float), np.asarray(foot_z, float), out_u, seed, p, clipped)
     k_ = float(p["clipped_k"]) if clipped else 1.0
     s_all = np.asarray(s_all, float)
@@ -450,7 +471,7 @@ def row_normals(R3, out3, p):
 
 
 def draw_rows(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, p, clipped, stats=None, ground=None,
-              floor=None, sky=None, far=None, seed=(0, 0), light=None, wander=None, shapes=None):
+              floor=None, sky=None, far=None, seed=(0, 0), light=None, wander=None, shapes=None, lower=None):
     """form rows: the road face's geometry as before (foot, bulge 0.45, shoulder 0.78, top edge, crown; four quads a
     segment), with the foot filled, smooth up-biased normals, the foot-to-top gradient and finer leaves. With sky
     (hedges_r4.skyline) the top edge and crown at step_m with the bushes' rise and fall, and the far side merged."""
@@ -501,7 +522,7 @@ def draw_rows(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, p, 
     drawn = 0
     if sky is not None:
         drawn = _draw_sky(m, P, d, z, hk, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sky, far, seed, stats,
-                          shapes=shapes)
+                          shapes=shapes, lower=lower)
     for k in range(n - 1):
         for j in range(0 if shapes is not None else 2 if sky is not None else 4):
             a, b = (k, j), (k + 1, j)
@@ -552,7 +573,7 @@ def _strip(lo, hi):
     return tris
 
 
-def _draw_sky(m, P, d, z, hk, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sky, far, seed, stats, shapes=None):
+def _draw_sky(m, P, d, z, hk, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sky, far, seed, stats, shapes=None, lower=None):
     """hedges_r4.skyline: the top edge, the crown and the far side of one hedge, and its two end caps (module docstring).
     R3: the five road-face rows (n x 3) foot .. crown after every earlier round; N their normals. Returns triangles."""
     n = len(d)
@@ -573,7 +594,7 @@ def _draw_sky(m, P, d, z, hk, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, s
     C = lin(R3[4]) + np.c_[-ou * (0.5 * din * dip)[:, None], b]
     if shapes is not None:
         return _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sky, far, stats, shapes,
-                            (fk, ff, fs, mk, at_pt, lin, b, dip, ou, ou3, C), seed)
+                            (fk, ff, fs, mk, at_pt, lin, b, dip, ou, ou3, C), seed, lower=lower)
     fine_top = bool(sky.get("top_fine", False))
     if fine_top:
         T = lin(R3[3]) + np.c_[-ou * (din * dip)[:, None], float(sky["top_k"]) * b]
@@ -657,7 +678,7 @@ def _draw_sky(m, P, d, z, hk, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, s
     return drawn
 
 
-def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sky, far, stats, sh, fine, seed):
+def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sky, far, stats, sh, fine, seed, lower=None):
     """hedges_r4.bush_shapes (T-091 fifth part): the road face of an uncut hedge as a row of bushes, each its own rounded
     volume, with the skyline's top, crown, far slope and ends (as _draw_sky). The shoulder and top-edge rows (and the
     bulge with fine_bulge) are drawn at the skyline's fine points (step_m, the crown's), not every 2 m; the joins between
@@ -730,6 +751,9 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
         zB_ = np.maximum(B0[:, 2], lin(R3[1])[:, 2])
         S[:, 2] = np.maximum(S[:, 2] - arc_s * hS * sh_, zB_ + 0.1 * hS)
         T[:, 2] = np.maximum(T[:, 2] - arc_t * hS * sh_, S[:, 2] + 0.08 * hS)
+    if lower is not None:
+        B, rB, low_ = _lower_rows(B0, S, Flin, oB, oC, rec, fs, s_all, at_pt, J, bush_of, q_of, ou, ou3, R3, N, cols, grad,
+                                  lin, sh, lower, seed, clear, end_m)
     # smooth base normals from the face before the bushes were drawn in (the bend below gives each bush its form)
     geo, fac, upk = float(sky["geo"]), float(p["face"]), float(p["up"])
 
@@ -765,7 +789,7 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
         tG = np.clip(ft, 0, 1)
         tCf = np.clip(lin(ft) * shade[:, None], 0, 1)
     fine_rows = {"B": (B, NB, colB, vB, 1), "S": (S, NS, colS, vS, 2), "T": (T, NT, colT, vT, 3), "C": (C, NC, colC, vC, 4)}
-    fine_b = bool(sh.get("fine_bulge", False))
+    fine_b = bool(sh.get("fine_bulge", False)) or lower is not None
 
     def corner(rk, kb, far_side=False):
         r, i = rk
@@ -774,6 +798,10 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
         if r == "C" and far_side:
             j = min(fk[i] + (1 if ff[i] > 0.5 else 0), n - 1)
             return P(*C[i]), (fs[i] + fu0, float(np.linalg.norm(C[i] - G[j]))), tCf[i], nCf[i]
+        if lower is not None and r in "FB":             # hedges_r4.lower_face: one normal and colour per point, no seam
+            if r == "F":
+                return P(*R3[0][i]), ((s_all[i] + u0) * uvk, (0.2 + vv[0][i]) * uvk), low_["colF"][i], low_["nF"][i]
+            return P(*B[i]), ((fs[i] + u0) * uvk, (0.2 + low_["vB"][i]) * uvk), low_["colB"][i], low_["nB"][i]
         if r in "Fb":                                   # the foot, and the bulge at its 2 m points (fine_bulge false)
             jb = 0 if r == "F" else 1
             qq = float(q_of(s_all[i], kb))
@@ -823,4 +851,71 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
         stats["hedges_r4_bush_shapes_bushes"] = stats.get("hedges_r4_bush_shapes_bushes", 0) + nb
         stats["hedges_r4_bush_shapes_max_in_m"] = round(max(stats.get("hedges_r4_bush_shapes_max_in_m", 0.0),
                                                             float(max(rB.max(), rS.max(), rT.max()))), 3)
+        if lower is not None:
+            stats["hedges_r4_lower_face_m"] = stats.get("hedges_r4_lower_face_m", 0) + int(s_all[-1])
+            stats["hedges_r4_lower_face_max_in_m"] = round(max(stats.get("hedges_r4_lower_face_max_in_m", 0.0), float(rB.max())), 3)
     return drawn
+
+
+def _lower_rows(B0, S, Flin, oB, oC, rec, fs, s_all, at_pt, J, bush_of, q_of, ou, ou3, R3, N, cols, grad, lin, sh, lo,
+                seed, clear, end_m):
+    """hedges_r4.lower_face (T-091 sixth part): the face below the shoulder (foot and bulge rows) of a shaped hedge.
+    MEASURED (docs/hedges.md "Round 4, sixth part"): within 5-15 m it read as flat upright panels because (1) the foot
+    to bulge quad was one flat plane 2 m wide and 1-1.6 m tall; (2) its corners took the bend and darkening of the
+    bush the polygon lay in, so two quads meeting at a 2 m point carried different normals and tones (a hard vertical
+    seam); (3) its shading normals leaned to the sky (bush_light up 0.65), so at the grazing angle the driver sees it
+    each plane mirrored the bright sky as one even grey sheen over a vertex colour darkened at the foot.
+    Now: the bulge at the skyline's 1 m points, each drawn IN by a smooth relief (0 to relief_m; joins folded in by
+    join_share of the notch's depth; dark hollows hole_in_m deeper) and its height wandering by lift_h of the face;
+    normals per point from the real surface, the outward face and low_up (the foot turned down, out of the sky), bent
+    smoothly across each bush (sin, zero at the joins: no seam); vertex colour per point: the bush's tone x the
+    join darkening of the point's own bush x gain, darker in the hollows (ao x relief share, hole_dark) with blots
+    blot_span_m apart. Never outward: every bulge point is the old point at that station drawn in.
+    Returns the bulge row (nf x 3), its draw-in (nf) and the foot's and bulge's normals, colours and v."""
+    nf = len(fs)
+    n = len(s_all)
+    up = np.array([0.0, 0.0, 1.0])
+    rl = rng_for(("hedge_lower", *seed))
+    rmax = float(lo["relief_m"])
+    u1 = np.clip(0.5 + 0.5 * _smooth_noise(rl, fs, lo["relief_span_m"]), 0.0, 1.0)
+    hs_ = float(lo["hole_share"])
+    hn = 0.5 + 0.5 * _smooth_noise(rl, fs, lo["hole_span_m"])
+    hole = np.clip((hn - (1.0 - hs_)) / max(hs_, 1e-6), 0.0, 1.0)
+    fade = np.clip(np.minimum(fs, s_all[-1] - fs) / max(end_m, 1e-6), 0.0, 1.0)
+    r_ = np.maximum(rmax * u1 ** 1.5, float(lo["join_share"]) * rec) + float(lo["hole_in_m"]) * hole
+    r_ = np.minimum(r_ * fade, np.maximum(oB - oC - clear, 0.0))
+    B = B0 - np.c_[ou * r_[:, None], np.zeros(nf)]
+    hS = np.maximum(S[:, 2] - Flin[:, 2], 0.3)
+    B[:, 2] = B[:, 2] + float(lo["lift_h"]) * hS * _smooth_noise(rl, fs, lo["relief_span_m"]) * fade
+    B[:, 2] = np.clip(B[:, 2], Flin[:, 2] + 0.15 * hS, np.maximum(S[:, 2] - 0.12 * hS, Flin[:, 2] + 0.15 * hS))
+    # normals: the real surface (geo) with the outward face and low_up, bent smoothly across each bush
+    geo, fac = float(lo["geo"]), float(lo["face"])
+    lu0, lu1 = (float(v) for v in lo["low_up"])
+    bF, bB = (float(v) for v in lo["bend"])
+    jF, jB = (float(v) for v in lo["join_dark"])
+    tB = np.gradient(B, axis=0)
+    gB = _unit(np.cross(tB, S - Flin))
+    gB = np.where((np.einsum("ij,ij->i", gB, ou3) < 0)[:, None], -gB, gB)
+    tng = _unit(np.c_[tB[:, :2], np.zeros(nf)])
+    qB = q_of(fs, bush_of)
+    nB = _unit(geo * gB + fac * ou3 + lu1 * up + bB * np.sin(np.pi * qB)[:, None] * tng)
+    F = R3[0]
+    Bp = B[at_pt]
+    tF = np.gradient(F, axis=0)
+    out3 = ou3[at_pt]
+    gF = _unit(np.cross(tF, Bp - F))
+    gF = np.where((np.einsum("ij,ij->i", gF, out3) < 0)[:, None], -gF, gF)
+    kbF = bush_of[at_pt]
+    qF = np.array([float(q_of(s_all[i], kbF[i])) for i in range(n)])
+    tngF = _unit(np.c_[tF[:, :2], np.zeros(n)])
+    nF = _unit(geo * gF + fac * out3 + lu0 * up + bF * np.sin(np.pi * qF)[:, None] * tngF)
+    # colours: the bush's tone, the point's own bush's join darkening (continuous at the joins), the hollows darker
+    gn0, gn1 = (float(v) for v in lo["gain"])
+    blot = float(lo["blot"]) * _smooth_noise(rl, fs, lo["blot_span_m"])
+    dkB = 1.0 - jB * (1.0 - np.sqrt(np.clip(1.0 - qB ** 2, 0.0, 1.0)))
+    shadeB = (1.0 - float(lo["ao"]) * np.clip(r_ / max(rmax, 1e-6), 0.0, 1.0)) * (1.0 - float(lo["hole_dark"]) * hole)
+    colB = np.clip(lin(cols[:, 1, :]) * grad[1] * (gn1 * dkB * shadeB * (1.0 + blot))[:, None], 0.0, 1.0)
+    dkF = 1.0 - jF * (1.0 - np.sqrt(np.clip(1.0 - qF ** 2, 0.0, 1.0)))
+    colF = np.clip(cols[:, 0, :] * grad[0] * (gn0 * dkF * (1.0 + blot[at_pt]) * (1.0 - 0.5 * float(lo["hole_dark"]) * hole[at_pt]))[:, None], 0.0, 1.0)
+    vB = np.linalg.norm(B - Flin, axis=1)                  # the leaves' v up the face from the foot (as vv[1])
+    return B, r_, {"nB": nB, "colB": colB, "nF": nF, "colF": colF, "vB": vB}

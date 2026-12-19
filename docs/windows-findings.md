@@ -3429,3 +3429,15 @@ slice 3 (T-108). Not exported. Full record: `docs/changes/CHANGES_v0.40.15.md`.
 - **The holed air fence at Governor's is still there** (about 59,860-59,875 L): hedge through its face. The fence
   slice 4 removed is a different one (the island's, 59,796-59,824 L). Read again on 0.40.16.
 
+## 19 Dec, 22:49: T-091 sixth part, the hedge's lower face without panels (section builds only, no game run)
+
+No road paint, surface or line changed (`track.obj` byte-identical on seven sections). One switch, on
+(`scenery.hedges_r4.lower_face`; false = this part's base, 9cc5e48). MEASURED causes of the panels within 5-15 m: the
+foot-to-bulge quad one upright plane 2 m wide; normals and tones split at every 2 m point by the fifth part's bush choice;
+normals leaning to the sky, so each plane showed one grey sky sheen at the driver's grazing angle; and the sprays' solid
+lower edge drawn as a straight shelf. Now the bulge at 1 m points drawn in by a 0-0.22 m relief, one normal and colour per
+point turned out of the sky, the sprays split with their tips hanging at the lower edge (back faces dropped, so their
+triangles stay). Straight vertical edges in the close views 5-15 -> 0, saturation 0.33-0.38 -> 0.44-0.50. Hedge triangles
++6-11 % a section (lap about +52,000, +9 %); alpha within +0.074 (32,850), 0.000 at 2,000-2,500, 13,500-13,850 and the
+Nook. To check on the drive: 33,300 R, 18,450 R, 9,050-9,600 R at speed and for lime; the sod bank's dark triangles at the
+foot at Kerrowmoar are left. Detail: `docs/hedges.md`, "Round 4, sixth part".

@@ -6177,6 +6177,7 @@ class Scenery:
         bush4_ = hedge_bushes.part(self.c) if (shaggy and veg and mat == "hedge" and Ls is not None and crown_h is not None
                                                and crown_xy is not None and len(d) > 2 and w > 0.1) else None
         sky4_ = None                                  # hedges_r4.skyline: this hedge's top drawn by hedge_bushes
+        low4_ = None                                  # hedges_r4.lower_face: this hedge's lower face and sprays (shaped hedges)
         light4_ = None                                # hedges_r4.bush_light: this hedge's face lit bush by bush
         if bush4_ is not None:
             # hedges round 4 bush_form (T-091 part 1; pipeline/hedge_bushes.py): the road face and road-side crown as a
@@ -6210,7 +6211,10 @@ class Scenery:
                               0.0 if sgp_ else 37.3, cols_, seed_, bush4_, bool(clipped or said_clipped), self.stats,
                               ground=fg4_, floor=floor4_, sky=sky4_, far=far4_, light=light4_,
                               wander=hedge_bushes.wander_part(self.c) if str(bush4_.get("form", "rows")) == "rows" else None,
-                              shapes=hedge_bushes.shapes_part(self.c) if (sky4_ is not None and sky4_.get("far_merge", True)) else None)
+                              shapes=hedge_bushes.shapes_part(self.c) if (sky4_ is not None and sky4_.get("far_merge", True)) else None,
+                              lower=hedge_bushes.lower_part(self.c))
+            if sky4_ is not None and sky4_.get("far_merge", True) and hedge_bushes.shapes_part(self.c) is not None:
+                low4_ = hedge_bushes.lower_part(self.c)
             if sky4_ is not None and not sky4_.get("far_merge", True):
                 sky4_ = None                              # (the far side and ends drawn below as before)
         for k in range(len(d) - 1):
@@ -6373,6 +6377,13 @@ class Scenery:
                 tv_, th_ = hedge_bushes.tone_field(s_all, seed_, light4_)
                 frl_ = hedge_bushes.tone(np.tile(np.asarray(fr_t if fr_t is not None else (1.0, 1.0, 1.0), float), (len(d), 1)),
                                          tv_, th_, 4, light4_, bool(clipped or said_clipped))
+            spl_ = None
+            if low4_ is not None and str(low4_.get("spray", "split")) == "split":
+                # hedges_r4.lower_face: each spray's lower edge wanders up and down (shared by the two sprays at a point,
+                # so the edge is unbroken) and its tips hang a little more or less, so the tips do not run as one line
+                rr_sp = rng_for(("hedge_spray_low", *seed_))
+                spl_ = (float(low4_.get("spray_jit", 0.07)) * rr_sp.uniform(-1.0, 1.0, len(d)),
+                        np.clip(float(low4_.get("spray_v", (0.92, 0.15))[0]) + rr_sp.uniform(-0.07, 0.05, len(d)), 0.6, 0.99))
             for k in range(len(d) - 1):
                 # the strip is 1.0 m tall (textures.HEDGE_EDGE_M), its solid lowest 0.38 m sunk into the hedge
                 z0, z1 = z[k] + hk[k] - sink + skb_[k], z[k + 1] + hk[k + 1] - sink + skb_[k + 1]
@@ -6398,10 +6409,31 @@ class Scenery:
                         if veg and sg_ != sg_f:
                             continue                  # none on the face away from the road
                         zlo0, zlo1 = z[k] + 0.25 * hk[k], z[k + 1] + 0.25 * hk[k + 1]
+                        if spl_ is not None:
+                            zlo0, zlo1 = zlo0 + spl_[0][k] * hk[k], zlo1 + spl_[0][k + 1] * hk[k + 1]
                         a0_, a1_ = M_[k] - sg_ * un * 0.05, M_[k + 1] - sg_ * un * 0.05
                         t0_, t1_ = Et[k] + sg_ * un * 0.35, Et[k + 1] + sg_ * un * 0.35
                         sp = [P(*a0_, zlo0), P(*a1_, zlo1), P(*t1_, z[k + 1] + hk[k + 1] - 0.05), P(*t0_, z[k] + hk[k] - 0.05)]
                         so = np.array([*(un * sg_), 0.6])
+                        if low4_ is not None and str(low4_.get("spray", "split")) == "split":
+                            # hedges_r4.lower_face (T-091 sixth part): the spray in two parts, the lower one with the
+                            # fringe upside down, so its lower edge is the strip's ragged tips hanging over the face, not
+                            # the strip's solid foot drawn as a straight line across each 2 m (MEASURED, renders at
+                            # 33,300 R: the shelf at a quarter of the height over the lower face)
+                            fm_ = float(low4_.get("spray_mid", 0.4))
+                            vm_ = float(low4_.get("spray_v", (0.92, 0.15))[1])
+                            vb0_, vb1_ = float(spl_[1][k]), float(spl_[1][k + 1])
+                            mid_p = [P(*(a0_ + fm_ * (t0_ - a0_)), zlo0 + fm_ * (z[k] + hk[k] - 0.05 - zlo0)),
+                                     P(*(a1_ + fm_ * (t1_ - a1_)), zlo1 + fm_ * (z[k + 1] + hk[k + 1] - 0.05 - zlo1))]
+                            for sq_, uq_ in (([sp[0], sp[1], mid_p[1], mid_p[0]], [(uv[0][0], vb0_), (uv[1][0], vb1_), (uv[1][0], vm_), (uv[0][0], vm_)]),
+                                             ([mid_p[0], mid_p[1], sp[2], sp[3]], [(uv[0][0], vm_), (uv[1][0], vm_), uv[2], uv[3]])):
+                                fr.face(sq_, so, uq_, tint=fr_t)
+                                if bool(low4_.get("spray_back", False)):
+                                    # (the back faces look into the hedge: never seen from the course, which runs one
+                                    # way and only past the road side of a field hedge; off pays for the second part)
+                                    fr.face(sq_, -so, uq_, tint=fr_t)
+                            self.stats["hedges_r4_lower_face_sprays"] = self.stats.get("hedges_r4_lower_face_sprays", 0) + 1
+                            continue
                         fr.face(sp, so, uv, tint=fr_t)
                         fr.face(sp, -so, uv, tint=fr_t)
             if veg and not clipped and s_all[-1] > 6 and base < 0.5:
