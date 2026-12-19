@@ -770,12 +770,22 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   outline, blue downpipes and fascia, a hipped slate roof, the entrance gable on the face to the crossroads.
   #   false = 0.40.3 (one three-storey buff box of small windows with a flat roof). docs/landmarks/st-ninians-school.md
   st_ninians_r2: true
-  # milntown_entrance (T-047, 19 Dec 2026, Chris after 0.36.0: "Milntown estate entrance and signage missing"): at the
+  # milntown_entrance (T-047, 19 Dec 2026, Chris after 0.36.0: "Milntown estate entrance and signage missing"): the estate's corner, NOT its entrance (that is milntown_gate below), at the
   #   Glen Auldyn Road mouth on the right (lap about 36,890-36,905), the estate's large white board behind the wall at
   #   the far corner (MILNTOWN / ESTATE AND GARDENS, wording ESTIMATED) and the blue "no through road" sign, as the 2022
   #   car film (2080.8-2081.6 s) and the 2023 onboard (747.9-748.1 s) show them. config/landmarks.yaml "Milntown".
   #   false = 0.40.4 (nothing at the corner but the walls). docs/landmarks/milntown.md
   milntown_entrance: true
+  # milntown_gate (T-047 reopened, 19 Dec 2026, Chris: "it's an access road to the estate at the location pinned in my map",
+  #   pin 54.321120, -4.401050 = lap 37,179 R, opposite Faaie Wyllin): the estate's own entrance on the mapped drive at
+  #   37,180 R (config/landmarks.yaml "Milntown, estate gate"): the rubble bellmouth walls, two white piers with stepped
+  #   pointed caps and finials, the green gate leaves open, the estate board by the west pier (its back to the rider),
+  #   the second board and the green banner on the wall about 20 m on, the parish sign at the bellmouth's near end; the
+  #   estate wall opened for the bellmouth (survey_edge_fixes) and the late film drive rows at 37,203 and 37,207 R
+  #   dropped (survey_opening_drops), all entries with this switch; and the Glen Auldyn corner board given the same
+  #   wording as the entrance's (same design in the 2022 car film). SEEN 2022 car film 2097.5-2101.1 s, 2023 onboard
+  #   752.85-753.2 s, Harrison 2025 615.6 s. false = the build before it (0.40.4 with milntown_entrance). docs/landmarks/milntown.md
+  milntown_gate: true
   remodel_ballacraine: true
   greeba_castle: true
   # Landmark pass E (15 Dec 2026, the open items of passes C and D; docs/landmarks/): each false = as staging-0.33.
@@ -1228,6 +1238,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   marquees: {enabled: true, ids: [5aba0f7c, 87ee44cf], module_m: 5.5, pitch_deg: 32, roof: canvas_white}
   survey_edge_wall_behind: true   # a fix's wall_behind (a wall and boards on its bank's top); false = 0.25.0
   survey_edge_fixes:
+    # Milntown's gate (T-047, switch milntown_gate): the estate wall stops where the bellmouth's curved walls meet it; the
+    # landmark "Milntown, estate gate" draws those walls round to the piers. SEEN 2023 onboard 752.85-753.0 s (the near wall
+    # ends at the road with a post, then the curve to the pier) and 2022 car film 2098.5-2099.3 s. ESTIMATED: the ends (+-2 m).
+    - {from_m: 37172, to_m: 37189, side: R, value: open_grass, switch: milntown_gate,
+       why: "Milntown gate's bellmouth: the landmark's curved walls replace the straight estate wall (T-047)"}
     # Ramsey Grammar School's corner, right (T-094, 19 Dec; switch ramsey_school_r3; lap stations, as the survey). The 2023
     # row 37,645-37,665 R ("white rendered wall with railings, spectators leaning", 761.6 s) runs about 40 m late here:
     # its white Edwardian house and wall are the 2022 car film's 37,594-37,639 ("low cream rendered walls with pillars").
@@ -2636,6 +2651,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # b190d153); it cut a 12 m gap in the clipped hedge in front of the glazed block (SEEN 2023 onboard 1225.8 s and 2025
   # 1014.4 s: the hedge runs unbroken along the block's front). [] = as 0.32.0.
   survey_opening_drops:
+    # T-047 (switch milntown_gate): Milntown's gate is the mapped drive at 37,180 R (Chris's pin, lap 37,179); the 2023 and
+    # Harrison rows place the same white piers 23-27 m late (the films' timing runs 25-40 m late here, as at 36,900), where
+    # they cut a second opening with two rule posts in the estate wall. The landmark draws the gate at the drive.
+    - {at_m: 37203, side: R, film: video_2023, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (2023 753.0-753.1 s runs late)"}
+    - {at_m: 37207, side: R, film: video_harrison, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (Harrison 615.5 s runs late)"}
     # 0.34: superseded by the Nook re-fit (data/film_anchors.csv 1227.6 s = 59,487): the row now stands at 59,477 R, on the
     # map's mouth, so nothing is left at 59,422 to drop: off, kept for the record (true would match nothing).
     - {at_m: 59422, side: R, film: video_2023, enabled: false, why: "the map's estate road at 59,487; the hedge runs on in front of the glazed block"}
@@ -2789,6 +2809,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   junction_fixes:
     enabled: true
     entries:
+      # Milntown's drive (T-047, switch milntown_gate): the map's service road at 37,176 R (lap; map 37,180) runs in at
+      # about 45 degrees, so its 7 m mouth swept under the gate's west pier and wall. SEEN 2023 onboard 752.85-753.0 s and
+      # Chris's 2010 Street View: the drive runs straight in between the piers. The landmark "Milntown, estate gate" and its
+      # ground entries draw the bellmouth, the drive and the apron instead. ESTIMATED: the drive square to the road.
+      - {at_m: 37176, side: R, drop: true, enabled: true, switch: milntown_gate,
+         why: "Milntown: the estate drive drawn square through its gate by the landmark (T-047)"}
       # Glencrutchery Road, right: the map's Park Avenue meets at 224 m with a 13 m mouth, cutting the privet hedge. SEEN
       # 2023 onboard 18.1 s (205 m) and 18.6 s (215 m): one dense clipped hedge about 2-2.5 m at the pavement edge from
       # 205 to the white gate piers at 258 m, no road through it (the 2023 rows 205-258 R hedge, high; 258 R drive); the

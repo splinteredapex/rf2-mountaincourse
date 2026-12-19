@@ -298,6 +298,9 @@ class Landmarks:
                 elif kind == "board":
                     from landmark_models import name_board
                     name_board(self, it, lay, surface, P)
+                elif kind == "gate":
+                    from landmark_models import estate_gate
+                    estate_gate(self, it, lay, surface, P)
                 elif kind == "block_run":
                     from landmark_models import block_run
                     block_run(self, it, lay, surface, P)
