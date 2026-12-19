@@ -156,10 +156,10 @@ road:
     # Part 3 (13 Dec): full-resolution frames 1241.8-1242.3 s show the pillar's face about 0.6-0.8 m behind the kerb
     # on a paved nose (no grass): point moved 0.5 m towards the road (4.65 m right of the 0.19.2 centre line), island
     # 1.5 m radius, all paved. Was point [238998.35, 477933.6], radius 2.0.
-    # enabled: false (here and on the landmark) = as 0.19.2.
+    # enabled: false (here and on the landmark) = as 0.19.2. keep_looks (T-071 fourth part, 19 Dec 2026; docs/windows-findings.md 19 Dec 20:12): faces in these looks' materials are kept by the clearing: the blue padded block (board_blue) and its ARAI print (score_white) against the pillar (SEEN 2023 onboard 1,241.0-1,241.8 s: the block's end 0.4-0.6 m past the drum, ESTIMATED); the 2.5 m clearing cut 22 faces of the print and kept the block 3 m off. Nothing else race-day lies within 2.5 m (section, lap 0.40.12). keep_looks enabled: false = the clearing as lap 0.40.14.
     - {name: Governor's Bridge pillar island, point: [238998.44, 477933.11], side: R, radius_m: 1.5, apron_m: 1.5,
        kerb_h_m: 0.12, dome_m: 0.12, clear_m: 0.3, ramp_m: 10, min_width_m: 4.0, enabled: true,
-       clear_kinds: [RaceDay, Crowds], clear_margin_m: 1.0}   # no boards or people on it (the boards stop at a stone block)
+       clear_kinds: [RaceDay, Crowds], clear_margin_m: 1.0, keep_looks: {enabled: true, looks: [board_blue, score_white]}}   # no boards or people on it (the boards stop at a stone block)
   # Road widened on one side, the other edge kept (pipeline/build_track.py road_widen). MAP stations. enabled: false = as
   # 0.19.2.
   widen:
@@ -3061,6 +3061,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # the island, the tarmac strip beyond the left edge line). docs/junctions/bungalow.md. The course itself is not touched.
   # false = the Bungalow of 0.40.13: grass from the right edge line, the map's 49,575 R service mouth and Sulby ribbon.
   bungalow_layout_t110: true
+  # governors_entry_seen (T-071 fourth part, 19 Dec; docs/windows-findings.md 19 Dec 20:12): Governor's Road's entry to
+  # the ring as the 2022 car film shows it (3,250.5-3,252.0 s): one row of long broken dashes at the ring's edge (0.9 m
+  # marks, 0.6 m gaps, as the A18's) instead of diagram 1003's double line, and the splitter island paved (pale; 2023
+  # onboard 1,241.4-1,241.8 s the same pale patch), not grass. Sizes ESTIMATED. false = as lap 0.40.14 (double line,
+  # grass island). Needs governors_roundabout_layout.
+  governors_entry_seen: true
+  # governors_a18_mouth (T-071 fourth part): the A18 meets the ring where the films show it (2022 car film 3,245.5-3,247.0
+  # s, 2023 onboard 1,240.5-1,241.2 s: its east kerb reaches the ring where the give-way dashes end, 104 degrees from the
+  # course-to-island bearing; on the map's line it reached 145 degrees, about 9.7 m round). The Nook layout's A18 gets
+  # the ring (cut at the landmark's outline) and a wedge of tarmac on its east side, a straight kerb and its footway from
+  # its mapped node at 59,820 to the ring. The course is not touched. ESTIMATED: the kerb's line. false = as lap 0.40.14.
+  # Needs nook_lane.
+  governors_a18_mouth: true
   # Mapped junctions the films read otherwise (15 Dec, review-v0.29.0 finding 4). drop: the films show no opening (the
   # film's edge runs on, no side road built); mouth_from_m / mouth_to_m: the mouth only there (the film's wall runs on
   # into the map's bellmouth). at_m: the junction's station in build/lap/junctions.csv (within near_tol_m, 8).

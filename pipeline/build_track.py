@@ -567,6 +567,18 @@ def ease_shift(pe, pn, le, ln, s_all, e_all, n_all, road, closed, s0, s1, revers
     return np.where(np.abs(sh) < 0.05, 0.0, sh)
 
 
+def island_keep_materials(looks):
+    """The materials faces of these looks are written in (a look with a textured family: that family's material; an
+    atlas look: its atlas; else the look's own name, e.g. board_blue), for a road island's `keep_looks` (T-071 fourth
+    part): scenery.clear_islands compares a face's material, not its look."""
+    from scenery import CELLS, family_of
+    out = set()
+    for lk in looks:
+        fam = family_of(lk)
+        out.add(fam[0] if fam is not None else (CELLS[lk][0] if lk in CELLS else str(lk)))
+    return out
+
+
 def island_centre(isl, root: Path, pe, pn):
     """Map point (EPSG:27700) of a road island (road.islands): `map_tree` names a tree point of the map's land
     layer (the Jubilee Oak at Braddan Bridge), plus shift_e_m / shift_n_m. None if it is not near this section."""
@@ -2203,7 +2215,14 @@ def build(section_name: str, config=None, profile_only=False):
             if isl_.get("enabled", True) and isl_.get("clear_kinds"):
                 c_ = island_centre(isl_, root, pe, pn)
                 if c_ is not None:
-                    isl_clear.append((c_[0], c_[1], float(isl_["radius_m"]) + float(isl_.get("clear_margin_m", 0.5)), list(isl_["clear_kinds"])))
+                    r_ = float(isl_["radius_m"]) + float(isl_.get("clear_margin_m", 0.5))
+                    kl_ = isl_.get("keep_looks") or {}
+                    if kl_.get("enabled", False) and kl_.get("looks"):
+                        # T-071 fourth part (Governor's pillar island): these looks' materials are kept by the
+                        # clearing (the padded block and its print against the pillar), as a roundabout keeps its own
+                        isl_clear.append((c_[0], c_[1], r_, list(isl_["clear_kinds"]), island_keep_materials(kl_["looks"])))
+                    else:
+                        isl_clear.append((c_[0], c_[1], r_, list(isl_["clear_kinds"])))
         # islands drawn by a landmark beside the course (config/landmarks.yaml type: roundabout; Governor's Bridge, 14 Dec)
         isl_clear += list(getattr(scn, "extra_island_clear", []) or [])
         if isl_clear:

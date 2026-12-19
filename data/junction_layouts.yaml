@@ -767,6 +767,26 @@ junctions:
     mouth_rows: layout        # the course's mouths (at the Nook and at the split nose) from the pad only
     markings:
       centre_line: {warning: [4.0, 2.0], warning_m: 20, lane: [2.0, 4.0], width_m: 0.1, to_m: 300}
+    # T-071 fourth part (switch governors_a18_mouth; docs/windows-findings.md 19 Dec 20:12; false = as lap 0.40.14): the A18
+    # meets the ring where the films show it. SEEN 2022 car film 3,245.5-3,247.0 s and 2023 onboard 1,240.5-1,241.2 s: its
+    # two lanes run straight into the ring between the white nose (137 degrees from the course-to-island bearing) and its
+    # east kerb, which meets the ring's edge where the give-way dashes end (104 degrees). The mapped line bends into the
+    # course from its node at 59,820, so the kerb reached the ring at 145 degrees (about 9.7 m round) with grass between.
+    # Drawn: the landmark ring (`ring`: the pad cut at its outline, as Governor's layout) and a wedge of tarmac from the
+    # A18's centre line at that node to its east kerb there, straight towards the ring at 104 degrees, into the ring and
+    # the course (both cut out), less 1.9 m round the stone wall the build already stands at the ring's north-east
+    # (Walls, 239,015-239,024 E, 477,935-477,943 N, from about 91 degrees): its kerb and footway (the A18's own, kerb_m,
+    # footway L) end at that wall's face, so the kerb meets the ring at about 125 degrees, not the film's 104 (the
+    # wall stands where the film has the A18's footway: a brief to the lane that draws it). ESTIMATED: the kerb's line.
+    when_on:
+      - switch: governors_a18_mouth
+        set:
+          ring: {landmark: "Governor's Bridge roundabout"}
+          areas:
+            - name: the A18's east side to the ring
+              course_contact: false   # no mouth rows of its own: the course's mouth rows and rule give-way line stay as 0.40.14 (the verge is paved where this tarmac meets the edge, 59,836-59,847 L)
+              why: "SEEN 2022 car film 3,245.5-3,247.0 s, 2023 onboard 1,240.5-1,241.2 s (the A18's east kerb at the ring where the give-way ends); line ESTIMATED"
+              polygon: [[54.1721573, -4.4680888], [54.1719680, -4.4677683], [54.1719602, -4.4677848], [54.1719420, -4.4677863], [54.1718982, -4.4677442], [54.1718909, -4.4677300], [54.1718805, -4.4676875], [54.1717872, -4.4677514], [54.1720022, -4.4680170], [54.1721450, -4.4681404]]
 
   # ---------------------------------------------------------------------------------------------------------------
   # Governor's Bridge roundabout (T-071, 19 Dec 2026; Chris 17 Dec: "real-life junctions that feel like junctions";
@@ -813,6 +833,9 @@ junctions:
         oneway: in
         give_way_m: 13.8      # at the ring's edge (13.5 m from its centre). TSRGD 1003; SEEN: not resolved in any film (ESTIMATED as every roundabout entry)
         triangle: true        # TSRGD 1023, ESTIMATED
+        # T-071 fourth part (switch governors_entry_seen; false = as lap 0.40.14): SEEN 2022 car film 3,250.5-3,252.0 s, one
+        # row of long broken dashes at the ring's edge, as the A18's; sizes ESTIMATED (the A18's 0.9 m marks, 0.6 m gaps)
+        when_on: [{switch: governors_entry_seen, set: {give_way: {rows: 1, mark_m: 0.9, gap_m: 0.6}}}]
         kerb_m: 400
         footway: {L: 0.0, R: 1.8}   # MAP sidewalk:left=separate of the westbound way (south side); width ESTIMATED
         run_m: 300
@@ -841,6 +864,9 @@ junctions:
       - {kind: kerbed, name: Governor's Road splitter island, top: grass, kerb_h_m: 0.12,
          polygon: [[54.1717895, -4.4675525], [54.171821, -4.4675545], [54.1718224, -4.4675492], [54.1718185, -4.4674261], [54.1718224, -4.4673499], [54.1718185, -4.4673434], [54.1718144, -4.4673486], [54.1717862, -4.467546]],
          bollards: [{at: [54.171792, -4.4675427], kind: keep_left}],
+         # T-071 fourth part (switch governors_entry_seen): SEEN 2022 car film 3,250.5-3,252.0 s and 2023 onboard 1,241.4-
+         # 1,241.8 s, a pale paved island, not grass. false = grass, as lap 0.40.14
+         when_on: [{switch: governors_entry_seen, set: {top: paving}}],
          why: "MAP: the ground between ways 25987659 and 165339594 (the divided entry), less the two carriageways, cut where under 0.9 m wide; top, kerb and bollard ESTIMATED (SEEN photo 2012 'Approaching the A2 junction with the A18': keep-left bollards on the roundabout's splitter noses)"}
     edge_lines:
       # the two-way road's centre line from 12 m past the meeting point: TSRGD 1008 lane modules (2 m marks, 4 m gaps);

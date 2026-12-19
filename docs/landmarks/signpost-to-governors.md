@@ -135,6 +135,28 @@ The white nose between the course's lane and the A18 (`markings.governors_nose`)
 (`markings.governors_a18_give_way`) are drawn, each switchable (false = the paint as driven in 0.39.1); the map's ring
 pieces are no longer laid under the ring (`owns_ring_lines`). Details: `docs/junctions/governors-roundabout.md`.
 
+## T-071 fourth part (19 Dec)
+
+Reason first: `docs/windows-findings.md` 19 Dec 20:12. Three switches, all on; course line, heights, width, camber,
+surface and course paint unchanged (every RaceSurface object hashes the same; `road_paint_items.csv` identical).
+
+- **The pillar's clearing keeps the blue block** (`road.islands` pillar island `keep_looks`, false = lap 0.40.14): the
+  2.5 m clearing of RaceDay faces had cut the 22 faces of the block's ARAI print. SEEN 2023 onboard 1,241.0-1,241.8 s,
+  1,242.8 s: the block's end 0.4-0.6 m past the drum. The block itself still stands about 2.5 m from the pillar's centre
+  (config/landmarks.yaml `pad3`, objects lane); its move against the drum is that lane's (numbers in T-071's log).
+- **The ring has no paint of its own**: no disc, arrows or ring lines in the 2022 car film (3,247.0-3,251.5 s) or the
+  2023 onboard (1,241.0-1,241.8 s): the centre is raised setts, a black-and-white kerb and red brick. Nothing drawn.
+- **Governor's Road entry** (`scenery.governors_entry_seen`, false = lap 0.40.14): one row of long dashes at the ring
+  (SEEN 2022 car film 3,250.5-3,252.0 s; sizes ESTIMATED as the A18's 0.9 m / 0.6 m); the splitter island paved, not
+  grass (SEEN same film and 2023 1,241.4-1,241.8 s). The triangle stays ESTIMATED.
+- **The A18 meets the ring** (`scenery.governors_a18_mouth`, false = lap 0.40.14): the Nook layout takes the landmark
+  ring and a quiet area (`course_contact: false`) of tarmac on the A18's east side, from its node at 59,820 to the
+  ring. The mapped east kerb reached the ring at 145 degrees from the course-to-island bearing with grass between; the
+  films put it at about 104. A stone wall the build stands at the ring's north-east (from about 91 degrees, running
+  north-west 11 m) is where the film's footway would be, so the area stops 1.9 m short of it and the kerb meets the ring
+  at about 125 degrees. ESTIMATED: the kerb's line. The course's verge is paved where this tarmac meets it
+  (59,836-59,847 L); the ground under the new tarmac is levelled (trees there stand up to 2.4 m higher).
+
 ## Open
 
 - The whitewashed wall end and pillar at the hairpin nose (film 1242.7 s) are faint in the render.

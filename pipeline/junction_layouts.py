@@ -326,10 +326,14 @@ class Junction:
         polys = {"in": self.course_in, "out": self.course_out, **{k: a.poly for k, a in self.arms.items()}}
         parts = [a.poly for a in self.arms.values()]
         self.areas = []
+        self.quiet_areas = []     # T-071 fourth part: areas with `course_contact: false` make no mouth on the course
         for ar in spec.get("areas") or []:
             g = Polygon(to_grid(ar["polygon"])).buffer(0)
             self.areas.append((ar["name"], g))
             parts.append(g)
+            if ar.get("course_contact", True) is False:
+                self.quiet_areas.append(g)
+                parts.pop()
         self.fillets = []
         for cn in spec.get("corners") or []:
             a, b = cn["arms"]
@@ -341,22 +345,30 @@ class Junction:
             fill = fill.intersection(sector(self.c, self.dir[a], self.dir[b], 4 * r + 20.0))
             self.fillets.append((a, b, r, fill))
             parts.append(fill)
-        pad = unary_union(parts + [self.course_poly]).difference(self.course_poly)
-        if self.ring is not None:                            # T-071: the ring's own pad is the landmark's
-            pad = pad.difference(self.ring["poly"])
-        pad = close_slivers(pad)                             # no slivers along the course's edge
-        if pad.geom_type == "MultiPolygon":                  # drop crumbs left between strips
-            pad = unary_union([g for g in pad.geoms if g.area > 2.0])
-        # fill pinholes left where strips, triangle and forecourt nearly meet (under 30 m2: no real island that small)
-        pad = unary_union([Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area >= 30.0])
-                           for g in (pad.geoms if hasattr(pad, "geoms") else [pad])])
         # islands: kerbed ones that stand (and those road.islands draws) are cut out of the pad
         self.islands = [self._island(isl) for isl in spec.get("islands") or []]
         cut = [i_["poly"] for i_ in self.islands if i_["kind"] == "kerbed" and i_["stands"]]
-        if cut:
-            pad = pad.difference(unary_union(cut))
-            if pad.geom_type == "GeometryCollection":        # T-066: an island that only touches the pad leaves a line
-                pad = unary_union([g for g in pad.geoms if g.geom_type in ("Polygon", "MultiPolygon")])
+
+        def pad_of(parts_):
+            pad = unary_union(parts_ + [self.course_poly]).difference(self.course_poly)
+            if self.ring is not None:                        # T-071: the ring's own pad is the landmark's
+                pad = pad.difference(self.ring["poly"])
+            pad = close_slivers(pad)                         # no slivers along the course's edge
+            if pad.geom_type == "MultiPolygon":              # drop crumbs left between strips
+                pad = unary_union([g for g in pad.geoms if g.area > 2.0])
+            # fill pinholes left where strips, triangle and forecourt nearly meet (under 30 m2: no real island that small)
+            pad = unary_union([Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area >= 30.0])
+                               for g in (pad.geoms if hasattr(pad, "geoms") else [pad])])
+            if cut:
+                pad = pad.difference(unary_union(cut))
+                if pad.geom_type == "GeometryCollection":    # T-066: an island that only touches the pad leaves a line
+                    pad = unary_union([g for g in pad.geoms if g.geom_type in ("Polygon", "MultiPolygon")])
+            return pad
+
+        # T-071 fourth part: `course_contact: false` areas add tarmac, but the course's mouth rows, rule give-way line and
+        # the map lines the layout owns are read from the pad as it would be without them (contact_pad)
+        contact_pad = pad_of(parts) if self.quiet_areas else None
+        pad = pad_of(parts + self.quiet_areas) if self.quiet_areas else pad_of(parts)
         if pad.is_empty or not np.all(np.isfinite(pad.bounds)):
             # the build used to die later in _pad with "arange: cannot compute length" and no name (0.39.0, 18 Dec 2026)
             r0, r1 = max(self.ic - nr, 0), min(self.ic + nr, len(course.pe) - 1)
@@ -371,6 +383,7 @@ class Junction:
                 + "; " + ", ".join(f"{n_} {g.area:.0f}" for n_, g in self.areas))
         self.pad = pad
         shapely.prepare(self.pad)
+        self.contact_pad = contact_pad if contact_pad is not None else pad
         # what the scenery keeps off (trees, walls, hedges): the pad, and a landmark ring this layout's arms leave (T-071:
         # a hedge cut before only by the map's Governor's Road ribbon reached onto the ring once that ribbon went)
         self.keep = pad.union(self.ring["poly"]) if self.ring is not None else pad
@@ -608,7 +621,8 @@ class Junction:
         # out of this pad) is the map's own roundabout carriageway: the layout and the landmark draw it, so the map's
         # ribbon is not also laid on the ground under the ring (it lay 3-7 m below the ring's level pad at Governor's
         # Bridge, where the ground falls to the Dip). false = only lines on the layout's own pad, as 0.40.8.
-        area = self.keep if (self.ring is not None and self.spec.get("owns_ring_lines")) else self.pad
+        # T-071 fourth part: an area with `course_contact: false` does not make a map line the layout's (contact_pad).
+        area = self.keep if (self.ring is not None and self.spec.get("owns_ring_lines")) else self.contact_pad
         return bool(shapely.dwithin(area, shapely.points(p[0], p[1]), 2.0))
 
     def rule_boundaries(self, d):
@@ -637,7 +651,7 @@ class Junction:
         # `course_contact: false` on an arm (T-071, Glencrutchery Road to the mini roundabout): the arm's tarmac makes no
         # mouth on the course (the map piece's mouth rows, verge and rule give-way line stay as they were), so the
         # course's own paint is not changed by it
-        pad = self.pad
+        pad = getattr(self, "contact_pad", self.pad)       # T-071 fourth part: without `course_contact: false` areas
         quiet = [a.poly.buffer(0.5) for a in self.arms.values() if a.spec.get("course_contact", True) is False]
         if quiet:
             pad = pad.difference(unary_union(quiet))
@@ -1274,17 +1288,19 @@ class Junction:
     def _give_way(self, lay, P, kind, a, s, st):
         """Give-way line (TSRGD 1003) across the approach half of arm a at s (its nearer line), and the triangle
         (1023) before it when the arm's `triangle` is set. Returns where the centre line may start."""
-        g = self.mk["give_way"]
+        g = {**self.mk["give_way"], **(a.spec.get("give_way") or {})}
         wd, ap = float(g["width_m"]), float(g["apart_m"])
+        rows = int(g.get("rows", 2))       # T-071 fourth part: `give_way: {rows: 1, ...}` one row (a roundabout entry)
         lo, hi = -(a.w / 2 - 0.2), -0.1
         if a.spec.get("oneway"):                       # T-071: a one-way entry: the line runs across it all
             lo, hi = -(a.w / 2 - 0.2), a.w / 2 - 0.2
-        for s_ in (s + wd / 2, s + wd * 1.5 + ap):
+        for s_ in (s + wd / 2, s + wd * 1.5 + ap)[:max(1, min(rows, 2))]:
             self._broken_across(lay, P, kind, a, s_, wd, lo, hi, float(g["mark_m"]), float(g["gap_m"]), st)
+        depth = 2 * wd + ap if rows >= 2 else wd
         if a.spec.get("triangle"):
             tr = self.mk["triangle"]
             L, W, lw = float(tr["length_m"]), float(tr["width_m"]), float(tr["line_m"])
-            s_base = s + 2 * wd + ap + float(tr["before_m"])          # the base nearer the junction, the point away
+            s_base = s + depth + float(tr["before_m"])          # the base nearer the junction, the point away
             o_mid = 0.0 if a.spec.get("oneway") else -a.w / 4
             p, t, nl, _ = a.at(s_base)                       # the base: one bar across
             self._quad_strip(lay, P, kind, np.array([p - t * lw / 2, p + t * lw / 2]), o_mid - W / 2, o_mid + W / 2,
@@ -1296,7 +1312,7 @@ class Junction:
                 tt = np.gradient(pts, axis=0)
                 tt /= np.maximum(np.linalg.norm(tt, axis=1, keepdims=True), 1e-9)
                 self._quad_strip(lay, P, kind, pts, -lw / 2, lw / 2, np.c_[-tt[:, 1], tt[:, 0]], st)
-        return s + 2 * wd + ap
+        return s + depth
 
     def _crossing(self, lay, P, kind, a, cr, st):
         """A signalled pedestrian crossing on arm a at cr.s_m: two lines of square studs across the arm (TSRGD
@@ -1848,9 +1864,33 @@ def for_build(cfg, root, pe, pn, le, ln, half, zl, zr, s_map, ground_fn, line_he
 SWITCHED_LISTS = ("islands", "fences", "furniture", "marks")   # marks: T-071
 
 
+WHEN_ON_LISTS = ("arms", "islands")   # T-071 fourth part: entries that may carry `when_on`
+
+
+def when_on(e, sc_cfg):
+    """T-071 fourth part: `when_on: [{switch: <scenery key>, set: {key: value, ...}}]` on a layout, an arm or an island:
+    while that switch is on (default on), the keys in `set` replace the entry's own; off, the entry is as written (so
+    a switch's false restores the build before it). Returns a new dict when anything applies, else the entry itself."""
+    if not isinstance(e, dict) or not e.get("when_on"):
+        return e
+    apply = [w for w in e.get("when_on") or [] if bool(sc_cfg.get(w["switch"], True))]
+    if not apply:
+        return e
+    out = dict(e)
+    for w in apply:
+        out.update(w.get("set") or {})
+    return out
+
+
 def switched(spec, sc_cfg):
     """T-066: the layout without the `islands`, `fences` and `furniture` entries whose own `switch` (a scenery key) is
-    false. Entries with no switch always stand. The spec itself is not changed."""
+    false. Entries with no switch always stand. The spec itself is not changed. T-071 fourth part: `when_on` on the
+    layout, its arms and islands applied first (see when_on)."""
+    spec = when_on(spec, sc_cfg)
+    lists = {k: [when_on(e, sc_cfg) for e in spec.get(k) or []] for k in WHEN_ON_LISTS if k in spec}
+    if any(a is not b for k, v in lists.items() for a, b in zip(v, spec.get(k) or [])):
+        spec = {**spec, **lists}
+
     def on(e):
         sw = e.get("switch") if isinstance(e, dict) else None
         return not sw or bool(sc_cfg.get(sw, True))
