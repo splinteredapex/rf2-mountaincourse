@@ -4,10 +4,10 @@ title: Braddan Bridge - the wall remainder on the junction tarmac and the pier a
 lane: road
 sections: [1A]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: braddan-wall (Opus agent)
+branch: braddan-wall
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-19
@@ -36,3 +36,4 @@ car film and Chris's aerial of Braddan Bridge (observation only).
 ## Log
 
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 3)
+- 2026-12-19: claimed by braddan-wall (Opus agent)

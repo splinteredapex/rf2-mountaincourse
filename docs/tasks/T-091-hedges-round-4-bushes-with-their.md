@@ -4,10 +4,10 @@ title: Hedges round 4 - bushes with their own form on the narrow roads, the foot
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: hedges-r4 (Opus agent)
+branch: hedges-r4
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-19
@@ -47,3 +47,4 @@ has driven by then; (2) to (4) do not depend on it.
 ## Log
 
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 2 and 4)
+- 2026-12-19: claimed by hedges-r4 (Opus agent)
