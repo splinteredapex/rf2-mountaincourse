@@ -5,7 +5,7 @@
 (`docs/junctions/quarterbridge.md`, 18 Dec, islands and give-way paint added), Braddan Bridge and Kirk Braddan
 (`docs/junctions/braddan.md`, 18 Dec, walls added), Signpost Corner (`docs/junctions/signpost.md`, 18 Dec, street
 furniture, layout-owned mouths and no rule boundaries added), Parliament Square (`docs/junctions/parliament-square.md`,
-18 Dec, a lamp standard on an island, chained bollard rows, a switch per layout), Cronk-ny-Mona (`docs/junctions/cronk-ny-mona.md`, 19 Dec, a widened mouth with a refuge island), Creg-ny-Baa Back Road (`docs/junctions/creg-ny-baa-back-road.md`, 19 Dec, a kerbless mouth with an apron, a low corner wall and a stop line).  Milntown estate drive (`docs/landmarks/milntown.md`, 19 Dec, a private drive's flush apron: no arms, `kerbs: none`).  Governor's Bridge roundabout (`docs/junctions/governors-roundabout.md`, 19 Dec, T-071: arms from a landmark ring (`ring`, `from_ring`), one-way arms (`oneway`), lane arrows and give-way lines on any arm (`marks`), broken `edge_lines`). Next: T-037.
+18 Dec, a lamp standard on an island, chained bollard rows, a switch per layout), Cronk-ny-Mona (`docs/junctions/cronk-ny-mona.md`, 19 Dec, a widened mouth with a refuge island), Creg-ny-Baa Back Road (`docs/junctions/creg-ny-baa-back-road.md`, 19 Dec, a kerbless mouth with an apron, a low corner wall and a stop line).  Milntown estate drive (`docs/landmarks/milntown.md`, 19 Dec, a private drive's flush apron: no arms, `kerbs: none`).  Governor's Bridge roundabout (`docs/junctions/governors-roundabout.md`, 19 Dec, T-071: arms from a landmark ring (`ring`, `from_ring`), one-way arms (`oneway`), lane arrows and give-way lines on any arm (`marks`), broken `edge_lines`). The Bungalow (`docs/junctions/bungalow.md`, 19 Dec, T-110: a station forecourt, an acute merging arm round a kerbed island, hatching, a yellow box and tram rails on the pad). Next: T-037.
 
 Why: after driving 0.36.0, Chris (17 Dec 2026) said the junctions "feel like corners on a race track". At Ballacraine
 the side roads "drop away dramatically" and the markings were wrong for a signalled crossroads. The cause of the drop:
@@ -92,6 +92,17 @@ Curragh Road 2.8 m within 20 m.
   90) is how far the layout reaches from its centre (contact rows, plan); the far contact is an anchor for
   `own_radius_m` too. `centre_line: true` with `centre_from_m` / `centre_to_m` draws a main road's centre line along the
   arm. The plan writes `junction_<name>_<arm>_profile.csv` (s, position, height, source) for each rejoining arm.
+- **Hatching, yellow box, skirt, tram rails** (T-110, the Bungalow, 19 Dec 2026): `hatches: [{polygon, angle_deg,
+  stripe_m, line_m, outline_m}]` paints white diagonal hatching (TSRGD 1040): the outline and stripes at angle_deg to
+  the course's direction, clipped to the pad. `boxes: [{polygon, border_m, line_m, cross_m}]` paints a yellow box
+  (TSRGD 1043): the border and criss-cross lines at 45 degrees to the polygon's first side. `edge_skirt_m` (with
+  `kerbs: none`) drops a vertical tarmac face that far from the pad's outer edge (not the course's edge, not the
+  islands), so a pad held above the ground shows no gap at the grass. `tram_rails: {enabled, classes, gauge_m, rail_m,
+  groove_m, field_joint_m, look}` draws the map's rails of those classes (`data/raw/iom_segments.parquet`) where they
+  cross the pad: black grooves, a field joint and the rail heads (kind `Rail`), on the pad only.
+- **A drawn bank under a pad** (T-110): where `corridor.ground_shapes` moves a vertex beyond the course's edge, the
+  level of a layout with `over_ground_shapes: true` is laid over it again (`build_track.py`), so a bank profile cannot
+  bury its pad. Opt-in per layout (only the Bungalow): every other layout keeps the profile's heights bit for bit.
 - It replaces, inside `own_radius_m`: the map's side-road ribbons that start there, the map's signal and bollard
   points, the rule gate piers and wall returns at the mouths, and the course's kerb across the mouth. Trees, walls and
   hedges are kept off the pad.

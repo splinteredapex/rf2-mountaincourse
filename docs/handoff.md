@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 19:00 (**0.40.13 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 19:20 (**0.40.13 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -12,14 +12,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   morning"**: no usage stop line. `python tools/usage_proxy.py --since 2026-12-19T17:50` gives the night's cost for the
   morning note. **No export without his word**; name the best export candidate here for him.
 - **Standing (Chris):** overnight defaults kept, judged on the drive. The famous house: deferred, do not ask.
-- **Film anchors applied** (T-108, `1f58081`; `docs/film-anchors-applied.md`): 50 twice-read anchors in, 10 retired;
-  every film row re-placed with its keyed data and config numbers (`tools/film_rekey.py`, `undo` restores; its ledger
-  pins **data rows by line: append to `data/*.csv`, never insert**).
-- **0.40.10** (`docs/changes/CHANGES_v0.40.10.md`): the film anchors alone, plus the sign limit. All 24 speed-sign
-  pairs level; film check level (97.16 to 97.15 % over all station-sides). **Fault: Glen Auldyn Road's mouth at
-  Milntown is walled across** (36,870-36,892 R); 55 station-sides left "agree" (16 clusters, in the CHANGES).
-- **0.40.11**: hedge skyline, Governor's paint, eight mouths, corner planting. Open: two gem-cut shrubs on Governor's
-  left island; the pillar drawn square.
+- **Film anchors** (T-108, `docs/film-anchors-applied.md`): 55 twice-read anchors in; every film row re-placed with
+  its keyed data and config numbers (`tools/film_rekey.py`; its ledger pins **data rows by line: append, never
+  insert**, also inside `config/dressing.yaml`'s `race_day`). 0.40.10 brought the fault at Milntown (Glen Auldyn
+  Road's mouth walled, 36,870-36,892 R). 0.40.11: hedge skyline, Governor's paint, eight mouths, corner planting.
 - **0.40.12 built, read and backed up** (`docs/changes/CHANGES_v0.40.12.md`; 17:31-18:46): hedge faces (T-091 fourth
   part: brighter, toned bush by bush) and the far land's first part (T-064: `horizon.fill_fit`, `sea_curve`; the sea's
   colour is Chris's: kept, judged on the drive). No marked line: worst view 1,030,799 / 734, every other count as
@@ -34,12 +30,18 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   within 5 m; near hedge triangles about 476k to 581k, worst view about 1.034 M); **the Bungalow's paint** (T-104:
   double white 49,610-49,671, stop lines 49,622 and 49,667, rails as flush dark lines). Must show: those counts, height
   misses not up, `signal_stop_line` rows in `road_paint_items.csv`, no "named pieces not in this build" warning.
-  **Milntown's mouth stays walled** until the parapet cut (`landmarks.py`, with `race-dressing-3`) is merged.
-  Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.8`, version 0.40.14.
-- **At work (three; Chris's card, 19 Dec; back to two if a lap fails or slows):** `race-dressing-3` (T-105 slice 3,
-  objects: the parapet cut first, then Governor's pillar and padding, mouth closures, stands). `verges` (T-012, edge:
-  a foot strip of long grass, cow parsley and fern where the films show it; told of the board-like grass cards at
-  57,000). `bungalow-layout` (T-110, road: forecourt, Sulby Glen Road's arm, hatching; the course's mesh untouched).
+  Milntown's mouth is still walled in it. Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.8`,
+  version 0.40.14.
+- **Merged for 0.40.14: dressing slice 3** (T-105, `d9c1e60`, 959 tests; `docs/race-dressing.md`): map bridge parapets
+  stop at a junction mouth (`scenery.bridge_parapet_mouth_cut`: **Milntown's fix**, and Greeba, Quarterbridge, Union
+  Mills); Governor's rubble pillar, printed padded block and stub; a sentry box, five scaffold stands (empty), five
+  mouth closures, pads at seven posts, Barregarrow's blocks (`race_day.slice3`). Must show: no pad row at
+  36,870-36,900 R, every new pad row a mouth closure, the start's stands against the pit rows. Unexplained: a 37-face
+  patch of bank at 15,799 L turns from turf to rock with slice 3 on. The block against the pillar needs the road lane.
+- **At work (three; Chris's card, 19 Dec; back to two if a lap fails or slows):** `verges` (T-012, edge: a foot strip
+  of long grass, cow parsley and fern where the films show it; told of the board-like grass cards at 57,000).
+  `bungalow-layout` (T-110, road: forecourt, Sulby Glen Road's arm, hatching; the course's mesh untouched).
+  `sulby-church` (T-103, objects: the Bungalow's three signals first, then St Stephen's with its spire, the shop).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -93,5 +95,5 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 19 Dec, 17:35: 365 GB free (Chris's card: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.8` to `v0.40.12`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `race-dressing-3`, `verges`, `bungalow-layout` (at work), `trees-r4`.
-Merged, to remove when no session writes to `work/`: today's sixteen merges, `pavements-2`, one `agent-*`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `verges`, `bungalow-layout`, `sulby-church` (at work), `trees-r4`.
+Merged, to remove when no session writes to `work/`: today's seventeen merges, `pavements-2`, one `agent-*`.
