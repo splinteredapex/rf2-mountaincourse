@@ -11,8 +11,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   tomorrow night"** (20 Dec), then **"Don't worry, we won't hit the limit overnight. Keep working, I'll review in the
   morning"**: no usage stop line. `python tools/usage_proxy.py --since 2026-12-19T17:50` gives the night's cost for the
   morning note. **No export without his word**; name the best export candidate here for him.
-- **Standing (Chris):** overnight defaults kept, he judges on the drive. The famous house: deferred, do not ask.
-- **Raised kerbs** (T-109, `docs/kerb-form.md`): checked on lap 0.40.8, 12.9 km raised, painted, in the collision mesh.
+- **Standing (Chris):** overnight defaults kept, judged on the drive. The famous house: deferred, do not ask.
 - **Film anchors applied** (T-108, `1f58081`; `docs/film-anchors-applied.md`): 50 twice-read anchors in, 10 retired;
   every film row re-placed with its keyed data and config numbers (`tools/film_rekey.py`, `undo` restores; its ledger
   pins **data rows by line: append to `data/*.csv`, never insert**).
