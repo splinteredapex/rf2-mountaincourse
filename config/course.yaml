@@ -802,6 +802,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   starts at 2,671, where the 2023 film has it, not at 2,641 across the Braddan Road junction's tarmac
   #   (config/landmarks.yaml). false = as 0.39.1.
   braddan_bridge_right_run: true
+  # braddan_access_road_under (T-093, 19 Dec; Chris's drive of 0.39.1: "Wall sticking out at jubilee oak", review-v0.40.0
+  #   finding 5): the map's "TT Access Road" (OSM ways 26475284 / 1175418335; ESTIMATED: the old Douglas-Peel railway line) passes
+  #   UNDER the course at Braddan Bridge (MAP: the course's way there is bridge=yes, layer 1; the access road layer 0 with a
+  #   3.35 m height limit). The side-road rule took it for a level crossing and opened a 7 m mouth each side (lap 2,656 L,
+  #   2,662 R), with ribbons of tarmac running off at road level: the bridge's left parapet stood on the left mouth's
+  #   tarmac at 2,654-2,657 L (walls_on_pad.py: 98 vertices, up to 1.2 m), and the right ribbon's wall stood up as a pale
+  #   block between the blue air fences (the "lone pier" of review-v0.40.0, v_2650.png). SEEN 2023 onboard 77.3-78.7 s:
+  #   on the left an unbroken white railing on the low parapet over the gully, no opening; on the right the Metzeler
+  #   hoarding runs on to the parapet (79.2 s); 2022 car film 199.6-202.0 s: water barriers along the right to the
+  #   parapet's end pier, no road at the course's level. Both mouths dropped (junction_fixes, entries with this switch).
+  #   false = the two mouths and ribbons as 0.40.1.
+  braddan_access_road_under: true
   # ballaugh_terrace_wall: the white terrace after the bridge (27,540-27,598 L) behind a low white wall with capped
   #   piers and black iron railings, its path gates (566.5 s); was a 1.2 m buff rendered wall (front_garden_walls run)
   ballaugh_terrace_wall: true
@@ -2640,6 +2652,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # ESTIMATED: 7,518 (the alignment, about +-5 m).
       - {at_m: 7516, side: L, mouth_to_m: 7518, enabled: true, why: "Crosby, Old Church Road: the low wall starts at 7,518 (2023 163.8-164.0 s)"}
       - {at_m: 2640, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
+      # Braddan Bridge, the TT Access Road (T-093; scenery.braddan_access_road_under): it runs under the course's bridge
+      # (MAP layer 0 under the course's layer 1, 3.35 m height limit), so no mouth either side. SEEN 2023 onboard 77.3-78.7 s
+      # (left: the white railing on the parapet unbroken) and 79.2 s, 2022 car film 199.6-202.0 s (right: hoarding and
+      # barriers on to the parapet's end pier). Lap 2,656 L and 2,662 R (a section build meets them at 2,655 and 2,660).
+      - {at_m: 2656, side: L, near_tol_m: 5, drop: true, enabled: true, switch: braddan_access_road_under,
+         why: "Braddan Bridge: the TT Access Road passes under the course (MAP layer 0); the railing runs on (2023 77.3-78.7 s)"}
+      - {at_m: 2662, side: R, near_tol_m: 5, drop: true, enabled: true, switch: braddan_access_road_under,
+         why: "Braddan Bridge: the TT Access Road passes under the course (MAP layer 0); hoarding on to the parapet (2023 77.2-79.2 s)"}
       # Governor's Bridge, left (fix pass 0.33; the review-v0.31.0 height miss at 59,990 L): the map's two mouths, Glencrutchery
       # Road (59,994, trunk, 21 m) and Victoria Road (60,000, 19 m), open the left side from about 59,983, so the film's
       # ivy hedge (row 59,919-60,000 L) ended 17 m early and the height test measured the hedge along the side road 6 m
