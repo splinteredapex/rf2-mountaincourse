@@ -31,6 +31,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `piers-and-gates.md` | Gate piers and gates at openings (T-083): the rules that stand them, the film evidence for each kind of gate, the switches, `tools/lone_piers.py` and its before and after counts; T-090, walls at the pavement cut by mapped service-way mouths |
 | `trees.md` | Roadside trees: the eight kinds the films show by run and side (`data/tree_kinds.csv`), how each is drawn, tree form v3, undergrowth, thinning, the switches, measured fill |
 | `hedges.md` | Hedges and shrubbery (T-014, T-058, T-063, T-091): the faults at ten places beside the films, billowing tops, deeper lumps, square clipped ends, the face lit in masses; round 2 grouped growth and tall hedges; round 3 bushes on the face, soft foot, growth through the top; round 4 (first part) leaves kept off the edge line, the bank seam; switches, measured fill, what is left |
+| `corner-planting.md` | T-102: the clipped-shrub primitive that replaced the six-sided gem lap-wide (2,895 pieces), Governor's hairpin nose (the lone hedge remnant cleared, the blue padded block beside the pillar), Cronk-ny-Mona's clipped conifers; switch, audit, cost, what only the lap shows |
 | `focus-areas.md` | The elements of the model, ranked from the centre line outwards, to take one per session: how to ask, where to start |
 | `textures.md` | Materials, texture sets, anti-tiling, CC0 sources |
 | `pbr-materials.md` | What the game's IBL shaders expect and what we write |

@@ -4945,3 +4945,41 @@ landmarks:
     framed_windows: {road: [0, 0], approach: [0, 0]}
     measured: seen in the 2022 road-car film (station ~44,635 R) a green steel hut; the 2023 onboard is unclear (a green box far ahead at 934.4 s)
     estimated: LOW confidence that it still stands; size, station +-20 m
+
+  # ---- T-102 corner planting (pipeline/corner_planting.py; switch scenery.corner_planting_t102 in config/course.yaml,
+  # false = exactly lap 0.40.10: neither entry draws anything and no row is written). Places are map points, so a section
+  # (map stations) and the lap (lap stations, 2-6 m apart here) clear and draw the same things.
+  # Governor's Bridge hairpin nose (lap 59,830-59,865 R). SEEN 2023 onboard 1,240.0-1,242.4 s (frames in the private
+  # work/corner_planting/f/): the Arai boards along the in-leg's kerb end at the nose; on the nose the round
+  # whitewashed pillar on its black-and-white kerb, a low white wall stub, then a big blue padded block with Arai print
+  # wrapping the wall end, facing the riders; the marshals' paving and the trees behind. No hedge or shrub mass on the
+  # nose. In lap 0.40.9 a 3.5 m piece of the right-hand hedge bank (survey 59,669-59,864 R) stood alone there, 3 m high,
+  # 1.5 m behind the boards (the "dark faceted mass" of review-v0.40.4 finding 3), and film_padding's pad for "blue
+  # sheeted pad at wall end beside white pillar" (2023 1,242 s, lap 59,869 R) stood as a 0.4 m round pad on the lawn
+  # 5.4 m from the pillar (the "blue board on end", T-105). ESTIMATED: the clear's circle (it holds the remnant only, not
+  # the bank before 59,822 where the boards begin), the block's place (4.2 m past the pillar: config/course.yaml road.islands clears RaceDay within 2.5 m of it, along the out-leg's kerb,
+  # read off the lap plan), its size 2.0 x 0.8 x 1.2 m (against the 1.3 m pillar in the 1,241.8 s frame) and print.
+  - name: Governor's Bridge hairpin nose (T-102)
+    type: corner_nose
+    clear:
+      - {at: [238999.54, 477940.31], radius_m: 3.5, kinds: [Hedges, Shrubs, NearTufts]}
+    pad: {at: [238994.27, 477932.65], heading_deg: 6.0, length_m: 2.0, depth_m: 0.8, height_m: 1.2, look: board_blue,
+          replaces_m: 4.0}
+    measured: seen in the 2023 onboard (1240.0-1242.4 s) the nose bare of hedge, the pillar, the wall stub and the blue padded block; the 2025 onboard (1028.3-1029.9 s) the boards and the white stone
+    estimated: the clear circle, the block's place, size and print
+  # Cronk-ny-Mona, left behind the rubble wall (lap 58,341-58,361 L). SEEN 2023 onboard 1,196.4-1,197.4 s: a row of tall
+  # clipped (cloud-pruned) conifers on the lawn just behind the wall, the house beyond; SEEN 2022 car film 3,152.0-
+  # 3,154.0 s: the wall with tall dark clipped conifers and hedge behind it. ESTIMATED: five shrubs, 1.3-1.8 m behind the
+  # wall's back face (the wall at 4.6-5.2 m from the line in lap 0.40.9), heights 2.5-3.4 m, the shade.
+  - name: Cronk-ny-Mona clipped conifers behind the wall (T-102)
+    type: clipped_row
+    points:
+      - [238561.16, 479225.40, 2.6, 0.85]   # lap 58,341 L 6.5 m
+      - [238562.23, 479220.65, 3.2, 1.0]    # 58,346 L 6.9 m
+      - [238562.70, 479215.81, 2.8, 0.9]    # 58,351 L 6.6 m
+      - [238563.96, 479211.08, 3.4, 1.05]   # 58,356 L 7.0 m
+      - [238564.53, 479206.21, 2.5, 0.85]   # 58,361 L 6.6 m
+    form: tall
+    tint: [0.72, 0.84, 0.52]     # the 2023 frame: sunlit yellow-green, lighter than the garden shrubs
+    measured: seen in the 2023 onboard (1196.4-1197.4 s) and the 2022 car film (3152.0-3154.0 s) clipped conifers behind the left wall
+    estimated: count, places, sizes, shade

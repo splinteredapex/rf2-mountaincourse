@@ -2475,6 +2475,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     tall_hedges: {enabled: true, height_m: 3.0}
     lowland_verge: {enabled: true, within_m: 4.9}
     garden_shrubs: {enabled: true, per_m: 0.3, clipped_share: 0.65}
+  # T-102 corner planting (pipeline/corner_planting.py, docs/corner-planting.md): every clipped shrub (garden shrubs and
+  # kerbed islands) drawn rounded and lit smooth, not as the six-sided gem; the landmarks.yaml entries `corner_nose`
+  # (Governor's hairpin nose: the lone hedge remnant cleared, the blue padded block beside the pillar) and `clipped_row`
+  # (Cronk-ny-Mona's clipped conifers behind the wall). false = exactly lap 0.40.10.
+  corner_planting_t102: true
   # Hedges round 3 (T-063, 18 Dec; pipeline/hedges_r3.py, docs/hedges.md "Round 3"). Chris's drive of 0.39.1: "Hedges
   # generally look too blocky and underdeveloped, especially Vs road". His stills beside the 2022 car film and the 2023
   # onboard (Handley's 18,452 R: car 1094 s; 3,137 L: car 233 s; Ballig 13,327 L; Kerrowmoar 32,646 R; Crosby 6,577 R)

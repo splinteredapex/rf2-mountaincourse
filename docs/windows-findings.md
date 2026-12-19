@@ -2788,3 +2788,42 @@ in a section build (59.3-60.3 km) with the switches on and off.
 - **To check in the game:** the nose from the course at 59,820-59,845 (left of the line, white, flush, ending square at
   the ring); the give-way seen from the ring. Both switches false = the paint as driven in 0.39.1 (byte-identical
   section build).
+
+## 19 Dec 2026, 15:59: T-102 corner planting (Governor's hairpin nose, Cronk-ny-Mona, the clipped-shrub primitive lap-wide)
+
+No road paint, surface or line changed: `track.obj` (RaceSurface and all course paint) is byte-identical with the new
+switch on and off, in section builds at Governor's (cp_g, map 59.3-60.3 km) and Cronk-ny-Mona (cp_c, 57.9-58.8 km).
+Switch `scenery.corner_planting_t102` (on). With it false, both sections are byte-identical to HEAD, apart from
+`build_info.yaml` git_dirty. Details: `docs/corner-planting.md`.
+
+- **Films (SEEN; frames private in `work/corner_planting/f/`):**
+  - Governor's nose: 2023 onboard 1,240.0-1,242.4 s and Harrison 2025 1,028.3 s. Boards along the in-leg's kerb; on
+    the nose the round white pillar, a low white wall stub, and a big blue padded block with Arai print facing the
+    riders; marshals' paving and trees behind. No hedge mass on the nose.
+  - Cronk-ny-Mona: 2023 onboard 1,196.4-1,197.4 s and 2022 car film 3,152.0-3,154.0 s. A rubble wall with a row of
+    tall clipped conifers on the lawn behind it.
+- **Causes:**
+  - The gem was hedges_r2's garden-shrub dome: six sides, a pointed apex, lit facet by facet. 2,895 of them lap-wide
+    in 0.40.9.
+  - Governor's "dark faceted mass" was a lone 3.5 m remnant of the survey hedge bank (59,669-59,864 R), 3 m high, on
+    the hairpin's inside at 59,835 R.
+  - The "blue board on end" was film_padding's 0.4 m pole sleeve for the pad at the wall end, standing alone on the
+    lawn 5.4 m from the pillar (RaceDay_240_race_pad, not board_blue).
+  - In a section, the pillar island's own clearing takes that pad, and the hedge remnant is not there either. So only
+    the lap showed both.
+- **Now:**
+  - Every clipped shrub is rounded and lit as one volume (40 triangles, not 18; opaque).
+  - Governor's nose: the remnant is cleared (3.5 m circle by map point), and a 2.0 x 0.8 x 1.2 m blue padded block
+    stands 4.2 m past the pillar in place of the sleeve.
+  - Cronk-ny-Mona: five clipped conifers 2.5-3.4 m high behind the wall (58,341-58,361 L).
+  - The edge-lane file `pipeline/hedges_r2.py` got one guarded delegation line in `_dome`. Nothing else in the edge
+    or road lanes changed.
+- **Cost:**
+  - Section cp_g +4,496 triangles, objects unchanged. alpha_cost at map 59,706 (lap 59,700): 16.517 before and after.
+  - Lap 0.40.9 (s12-s13) with the two clears applied offline: 17.493 before and after at 59,700; 16.728 -> 16.619 at
+    59,840.
+  - Lap-wide about +64 k triangles. The worst forward view (38,340) is about +7.9 k.
+- **To check on the lap build and in the game:**
+  - 59,825-59,860: no lump behind the boards, no blue upright on the lawn, the blue block beyond the pillar.
+  - 58,330-58,365 L: the conifers behind the wall.
+  - Any garden at Bray Hill or Kirk Michael: the shrubs round, not cut gems.
