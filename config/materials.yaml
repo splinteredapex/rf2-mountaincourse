@@ -475,6 +475,68 @@ texture_budget:
     # heights and camber untouched. +0 MB (same map sizes). ESTIMATED: every value. on: false = 0.36.0's grain.
     tarmac_grain_t040: {on: true, set: {details.tarmac.args: {tone_sd: 0.11, light_gain: 1.35}, details.tarmac.normal: 0.8,
                                         pbr.road.grain_mottle: {strength: 0.05, wavelength_m: [0.7, 8.0]}}}
+    # ---- T-113 photo-texture trial (Chris, 19 Dec 2026: "Trial CC0 photos, off the road"; docs/photo-textures.md).
+    # Each item swaps a generated grain (or a scan used as brightness only) for a CC0 photo scan (assets/cc0, credited in
+    # assets/cc0/CREDITS.md) that keeps part of its own colour (`chroma`: the photo's hue variation around the material's
+    # film-calibrated colour, whose mean is unchanged). The road surface (tarmac) and road paint (paint) are not touched:
+    # kerb and pavement get details of their own instead of sharing `concrete` / `tarmac`. on: false = the texture as
+    # built before T-113 (byte-identical: the item only sets config values). No geometry, UV or material change: only the
+    # named maps and the UV scale of their own layers in materials.json.
+    # kerb stones (kerb, the unpainted kerbs of pavements and lone kerbstones): weathered concrete, stained and pitted (Poly
+    # Haven concrete_floor_02, 2 m), was the generated `concrete` grain shared with walls and the pit lane; c_kerb 1024 ->
+    # 2048 (1024 px/m). Colour [150, 148, 140] -> [110, 109, 104] (1.2 x the road's colour): the sunlit kerb face rendered
+    # near white beside the road (0.40.14 render 35,880 L: kerb 232 against the road's 151, sRGB), where the 2022 car
+    # film (1468 s, 25,300 L) shows a grey face only a little lighter than the road. [128, 126, 120] was tried first
+    # (kerb 208 in the same render). ESTIMATED level.
+    photo_kerb:     {on: true, set: {materials.kerb.detail: kerbstone, materials.kerb.colour: [110, 109, 104],
+                                     details.kerbstone: {gen: concrete, tile_m: 2, size: 2048, normal: 0.8},
+                                     cc0.details.kerbstone: {set: concrete_floor_02, size: 2048, chroma: 0.3, contrast: 1.0, normal: 0.9}}}
+    # footways (pavement): worn macadam with fine aggregate, soft stains and hairline cracks (Poly Haven asphalt_04, 4 m),
+    # was the road's own generated tarmac grain (d_tarmac, untouched: the road keeps it). asphalt_02 was tried first and
+    # dropped: its 1-2 m cracks repeated every 4 m along the kerb (render 35,880 L).
+    photo_footway:  {on: true, set: {materials.pavement.detail: footway,
+                                     details.footway: {gen: tarmac_grain, tile_m: 4, size: 2048, normal: 0.8},
+                                     cc0.details.footway: {set: asphalt_04, size: 2048, chroma: 0.4, normal: 0.8}}}
+    # painted kerbs, ready for the markings lane (T-113 brief): black-and-white kerb paint over real kerb stone, worn
+    # through to the concrete at the arrises in flakes. Today the raised kerbs' paint skin (pipeline/kerbstones.py) is
+    # drawn in the road paint's own line_white and the flat atlas black (trim_black), so it cannot change without
+    # changing the road paint; these two materials let it use its own. No mesh names them yet: until one does, this item
+    # builds nothing (0 MB). White [200, 200, 194] and black [38, 38, 37]: ESTIMATED (gloss road paint, sRGB).
+    photo_kerb_paint: {on: true, set: {
+        materials.kerb_paint_white: {shader: bump, detail: kerbpaint_w, colour: [200, 200, 194], spec: [0.25, 20]},
+        materials.kerb_paint_black: {shader: bump, detail: kerbpaint_b, colour: [38, 38, 37], spec: [0.25, 20]},
+        details.kerbpaint_w: {gen: concrete, tile_m: 2, size: 1024, normal: 0.6},
+        details.kerbpaint_b: {gen: concrete, tile_m: 2, size: 1024, normal: 0.6},
+        cc0.details.kerbpaint_w: {set: concrete_floor_02, size: 1024, normal: 0.6,
+                                  paint: {cover: 0.85, flake: 0.04, scale_m: 0.05, stone: 0.6}},
+        cc0.details.kerbpaint_b: {set: concrete_floor_02, size: 1024, normal: 0.6,
+                                  paint: {cover: 0.85, flake: 0.04, scale_m: 0.05, stone: 2.6}}}}
+    # woodland floor (woodland): moss and leaf litter with twigs (Poly Haven forest_leaves_02, 4 m), was the generated
+    # leaf_litter grain
+    photo_woodland: {on: true, set: {cc0.details.forest: {set: forest_leaves_02, size: 2048, chroma: 0.35, normal: 1.0}}}
+    # rendered walls (bld_render, bld_render_bright, wall_house; white_stucco_02 already): the scan's dark pits, with half
+    # its AO baked in, read as black speckle on sunlit white walls (renders 38,140 R: "granite", where the films show
+    # smooth painted render). Contrast 1.0 -> 0.55, AO bake 0.5 -> 0.25, AO depth kept 0.4 (the rest of the AO went to
+    # the IBL AO map and still drew the pits), normal 0.8 -> 0.45. ESTIMATED levels.
+    photo_render:   {on: true, set: {cc0.details.render.contrast: 0.55, cc0.details.render.ao_bake: 0.25,
+                                     cc0.details.render.ao_keep: 0.4, cc0.details.render.normal: 0.45}}
+    # whitewashed rubble walls (wall_white): the same harsh dark speckle from the stone's joints and the flakes (38,140 R,
+    # the Lezayre Road wall; the 2023 film 775.7 s shows a cream wall with soft joints). Paint cover 0.88 -> 0.93,
+    # flakes 4 % -> 3 % at 0.8 of the paint's brightness (was 0.65), contrast 0.75, AO depth kept 0.6, normal 0.7.
+    # ESTIMATED levels.
+    photo_whitewash: {on: true, set: {cc0.details.whitewash.paint: {cover: 0.93, flake: 0.03, scale_m: 0.2, stone: 0.8},
+                                      cc0.details.whitewash.contrast: 0.75, cc0.details.whitewash.ao_keep: 0.6,
+                                      cc0.details.whitewash.normal: 0.7}}
+    # dry-stone walls (stone_wall, wall_moor; rock_wall_05 + stacked_stone_wall scans): keep half of the scans' own colour
+    # (rust, grey-blue and buff stones, lichen) around the film-calibrated mean, was brightness only (every stone one hue)
+    # 0.5 was tried first: the walls came out rust-orange (renders 9,590 L, 25,300 L) against the films' grey slate.
+    photo_stone_colour: {on: true, set: {cc0.details.stone.chroma: 0.3}}
+    # verge, bank and field grass (Grass004, Grass001): keep some of the scans' own colour (dead straw blades, darker
+    # green in the sward) around the film-calibrated mean, was brightness only. OFF: no difference measurable at the
+    # driver's eye in the offline renders (render mean and spread of field, verge and bank the same to 1 level at 2,740,
+    # 9,590, 18,500, 25,300, 35,880 and 59,480), so not clearly better; true = the trial's chroma, for a look in the game.
+    photo_grass_colour: {on: false, set: {cc0.details.verge.chroma: 0.4, cc0.details.sod.chroma: 0.4,
+                                         cc0.details.pasture.chroma: 0.3, cc0.details.lawn.chroma: 0.3}}
 
 pbr:
   enabled: true

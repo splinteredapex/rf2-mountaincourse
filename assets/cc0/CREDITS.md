@@ -8,14 +8,18 @@ records the same facts. Regenerate this file with `python -I tools/cc0_import.py
 ## Scanned PBR sets (grain, relief, roughness, AO)
 
 Resized, non-square scans cropped, normals renormalised, roughness / AO / height packed in `rah.jpg`. The build
-recolours each scan to the material's own film-calibrated colour (`config/materials.yaml` `cc0`): brightness only.
+recolours each scan to the material's own film-calibrated colour (`config/materials.yaml` `cc0`): brightness only,
+or with part of the scan's own colour kept around that mean where a detail sets `chroma` (the T-113 photo-texture items).
 
 | Folder | Set | Library | Authors | URL | Licence | Fetched | Real size -> tile, stored |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| `asphalt_04` | Asphalt 04 | Poly Haven | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/asphalt_04 | CC0 1.0 | 2026-12-19 | 4.04 m -> 4 m, 2048 px |
 | `bark_brown_02` | Bark Brown 02 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/bark_brown_02 | CC0 1.0 | 2026-12-13 | 1.0 m -> 1.0 m, 2048 px |
 | `castle_wall_slates` | Castle Wall Slates | Poly Haven | Rob Tuytel | https://polyhaven.com/a/castle_wall_slates | CC0 1.0 | 2026-12-13 | 2.5 m -> 2.0 m, 2048 px |
 | `chinese_hackberry_bark` | Chinese Hackberry Bark | Poly Haven | Charlotte Baglioni | https://polyhaven.com/a/chinese_hackberry_bark | CC0 1.0 | 2026-12-13 | 1.8 m -> 2.0 m, 2048 px |
+| `concrete_floor_02` | Concrete Floor 02 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/concrete_floor_02 | CC0 1.0 | 2026-12-19 | 2.0 m -> 2 m, 2048 px |
 | `CorrugatedSteel006A` | Corrugated Steel 006 A | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=CorrugatedSteel006A | CC0 1.0 | 2026-12-13 | 3.6 m -> 4.0 m, 1024 px |
+| `forest_leaves_02` | Forest Leaves 02 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/forest_leaves_02 | CC0 1.0 | 2026-12-19 | 3.001 m -> 4 m, 2048 px |
 | `granular_concrete` | Granular Concrete | Poly Haven | Dario Barresi, Michael Jenkins | https://polyhaven.com/a/granular_concrete | CC0 1.0 | 2026-12-13 | 2.4 m -> 2 m, 1024 px |
 | `Grass001` | Grass 001 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass001 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 2048 px |
 | `Grass004` | Grass 004 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass004 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 2048 px |

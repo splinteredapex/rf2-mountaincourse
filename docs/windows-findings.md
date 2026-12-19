@@ -3413,3 +3413,15 @@ Branch `race-dressing-4`. Full record: `docs/race-dressing.md` "Slice 4". No lap
 - With every slice 4 switch off, five section builds are byte-identical to the base (scenery, track, rf2 files).
 - Nothing new on the course's tarmac. The Governor's closure now stands on the A18's tarmac at its own height
   (feet median -0.13 m before, -0.02 m now); Milntown's new closure stands on Glen Auldyn Road's mouth (+-0.02 m).
+
+## 19 Dec, 23:32: photo textures off the road (T-113), offline renders only, no game run
+
+Branch `photo-textures`. Full record: `docs/photo-textures.md`. No lap build, no export, no game run.
+- **Road surface and road paint: unchanged.** No item touches a road material, the tarmac or paint grains, or the
+  road's PBR maps (tests/test_photo_textures.py checks it).
+- Changed, each behind a `texture_budget.items.photo_*` switch: kerbstones (CC0 concrete scan, darker), footways (CC0
+  worn asphalt), woodland floor (CC0 leaf litter), render walls (no black speckle), whitewash, stone wall hue.
+  Grass chroma tried and left off (no visible difference).
+- Switches off: the lapview's 111 textures byte-identical to 0.40.14. Geometry: section 59.3-59.95 km identical on and
+  off apart from textures. Texture memory +28.7 MB, alpha cost unchanged (59,700: 17.311 screens).
+- To check in the game: kerb brightness in sun, render walls with normal maps, stone hue, footway repeat at 4 m.

@@ -480,6 +480,7 @@ def cc0_detail(dname, C, n):
       contrast  scale of the grain's deviation from its mean (1 = as scanned)
       even_m    take out tone variation coarser than this (metres): the scan's own shading blotches, which repeat
       normal    normal-map strength (1 = as scanned)
+      ao_keep   share of the scan's AO depth kept at all, baked and IBL alike (T-113; default 1 = as scanned)
       ao_bake   share of the scan's AO multiplied into the grain (the legacy shader has no AO slot); the rest goes
                 to the IBL AO/specular map. Default cc0.ao_bake.
       retile    k: a k x k larger tile, blended from shifted copies (_retile); stochastic scans only, never walls
@@ -534,6 +535,8 @@ def cc0_detail(dname, C, n):
         maps["rough"] = np.clip(maps["rough"] * (1 - 0.5 * mw_) + 0.95 * 0.5 * mw_, 0, 1)
         maps["ao"] = maps["ao"] * (1 - 0.5 * mw_) + 0.5 * mw_ * np.clip(maps["ao"] + 0.2, 0, 1)
     ao = np.clip(maps["ao"], 0.05, 1)
+    if "ao_keep" in e:   # T-113: keep this share of the scan's occlusion depth (1 = as scanned; the pits of a white wall)
+        ao = 1 - float(e["ao_keep"]) * (1 - ao)
     bake = float(e.get("ao_bake", C.get("ao_bake", 0.5)))
     rgb = texgen.norm_rgb(np.clip(rgb, 0.02, None) * (ao ** bake)[..., None])
     v = maps["normal"] * 2 - 1
