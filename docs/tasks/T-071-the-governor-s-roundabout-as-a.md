@@ -4,13 +4,13 @@ title: 'The Governor''s roundabout as a layout: its ring, the A18''s two-lane en
 lane: road
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: governors-ring (Opus agent)
+branch: governors-ring
 needs_chris:
 validated_by: the renders beside the films, then a build Chris sees
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -34,3 +34,4 @@ The course line, heights, width and camber stay frozen (the lane cannot be measu
 ## Log
 
 - 2026-12-18: opened by the coordinator from T-066's hand-over
+- 2026-12-19: claimed by governors-ring (Opus agent)
