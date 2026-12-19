@@ -857,6 +857,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   lane at 24,621 L (Ballaugh approach), Ramsey's side street 38,833 / 38,847 R. docs/piers-and-gates.md (T-090).
   #   false = the map's mouths as 0.40.3.
   walls_at_pavement_t090: true
+  # hedge_mouths_t099 (T-099, 19 Dec): four mapped side ways (OpenStreetMap service ways and tracks) that the films show no
+  #   opening for. Each laid its rule mouth and the first metres of its ribbon (road_mouth tarmac) under the film's hedge
+  #   1.5-3.5 m past the course's edge, where hedges_r4.mouth_cut (over 4 m back) leaves it, so the hedge stood on the
+  #   tarmac (tools/walls_on_pad.py --kinds Hedges, 0.40.2 lap). Dropped (junction_fixes, entries with this switch):
+  #   Barrule Park's north arm 38,914 R (Ramsey), the track at 7,937 L (Crosby-Highlander), the track at 25,300 R
+  #   (Ballaugh-Ballacrye), the service way at 56,438 L (Hillberry approach). docs/hedges.md (T-099).
+  #   false = the map's mouths as 0.40.3.
+  hedge_mouths_t099: true
   # braddan_left_railing (T-097, 19 Dec): Braddan Bridge's LEFT side as the 2023 onboard shows it. SEEN 77.2-78.6 s: the
   #   Metzeler hoarding on the left ends at about 2,643, then an unbroken run of white steel railing panels (close upright
   #   bars with hooped tops) on a low parapet over the wooded gully to about 2,663, then a low dark rubble wall (survey
@@ -2808,6 +2816,36 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
          why: "Ramsey: the railings on the low wall run on to the side street (2023 794.4-794.8 s)"}
       - {at_m: 38847, side: R, near_tol_m: 6, mouth_from_m: 38838, mouth_to_m: 38846, enabled: true, switch: walls_at_pavement_t090,
          why: "Ramsey: one side street, its kerb radius 38,838-38,846 (2023 794.4-794.8 s)"}
+      # T-099 hedges at mouths at the course's edge (19 Dec; switch hedge_mouths_t099; lap stations, near_tol_m 6 so a section
+      # build meets them). Each way's rule mouth and ribbon lay under the film's hedge 1.5-3.5 m past the edge; the films
+      # show the hedge (or bank) running on, no opening.
+      # Ramsey, Barrule Park (38,914 and 38,939 R, two arms 25 m apart): SEEN 2022 car film 2228.2-2229.2 s (frames at
+      # 38,900 and 38,912): the timber post-and-rail fence with the grit bin and the clipped hedge at the kerb, the give-way
+      # triangles and the hatched island of ONE mouth ahead (row opening 38,925 high); 2023 onboard 798.3-799.6 s: the TT Shop
+      # banner on the kerb with the tall clipped hedge behind it, 38,897-38,943 (rows high), its one opening at 38,945. The
+      # north arm's mouth and ribbon ran under that hedge: dropped; the south arm (38,939) is the junction. ESTIMATED: which
+      # arm the films' mouth is (the two films place it 20 m apart, 38,925 and 38,945).
+      - {at_m: 38914, side: R, near_tol_m: 6, drop: true, enabled: true, switch: hedge_mouths_t099,
+         why: "Ramsey, Barrule Park north arm: the fence and clipped hedge run on at the kerb to the one mouth (2022 car 2228.2-2229.2 s; 2023 798.3-799.6 s)"}
+      # Crosby-Highlander, left (7,937 L track): SEEN 2023 onboard 169.8-170.1 s and 2022 car film 518.4-519.7 s (frames at
+      # 7,920, 7,932, 7,942): the tall hedge and the ivy bank with trees run on unbroken at the verge; rows 2023 7,843-7,969 L
+      # hedge (high), car 7,799-7,960 L sod bank (high), Harrison 7,781-8,034 L hedge (med), no opening row. ESTIMATED: that the
+      # track is a field way behind the hedge (a gate further back is not seen).
+      - {at_m: 7937, side: L, near_tol_m: 6, drop: true, enabled: true, switch: hedge_mouths_t099,
+         why: "Crosby-Highlander: the hedge and ivy bank run on, no opening (2023 169.8-170.1 s; 2022 car 518.4-519.7 s)"}
+      # Ballaugh-Ballacrye, right (25,300 R track): SEEN 2023 onboard 523.9-524.1 s and 2022 car film 1467.7-1468.2 s (frames at
+      # 25,285 and 25,295): dense hedge bank and trees at the kerb; rows 2023 25,176-25,329 R hedge bank (high), car
+      # 25,076-25,313 R sod bank (high); the opening the films show is the pale gravel apron from about 25,313-25,329 (rows
+      # open_grass), drawn by the survey. ESTIMATED: that the apron is the track's (it is 13-29 m on; not moved here).
+      - {at_m: 25300, side: R, near_tol_m: 6, drop: true, enabled: true, switch: hedge_mouths_t099,
+         why: "Ballaugh-Ballacrye: the hedge bank runs on to the apron at about 25,313-25,329 (2023 523.9-524.1 s; 2022 car 1467.7-1468.2 s)"}
+      # Hillberry approach, left (56,438 L service in the 0.40.2 lap's junctions.csv, 56,398 in a section build: its line runs
+      # back beside the course 1-3 m past the edge, so where it is nearest wanders; at_m 56,418 with near_tol_m 22 meets both,
+      # and no other left mouth lies within it): it laid its ribbon under the hedge at 56,392-56,402. SEEN 2023 onboard 1163.7-1163.9 s and 2022 car film 3057.6-3058.2 s (frames at 56,375 and 56,388): the
+      # thick hedge on its grass bank runs on unbroken ahead on the left; rows 2023 56,315-56,429 L hedge bank and 56,429-56,719
+      # L sod bank (high), car 56,401-56,600 L sod bank (high), no opening row. ESTIMATED: a farm way behind the bank.
+      - {at_m: 56418, side: L, near_tol_m: 22, drop: true, enabled: true, switch: hedge_mouths_t099,
+         why: "Hillberry approach: the hedge on its bank runs on, no opening (2023 1163.7-1163.9 s; 2022 car 3057.6-3058.2 s)"}
       # Governor's Bridge, left (fix pass 0.33; the review-v0.31.0 height miss at 59,990 L): the map's two mouths, Glencrutchery
       # Road (59,994, trunk, 21 m) and Victoria Road (60,000, 19 m), open the left side from about 59,983, so the film's
       # ivy hedge (row 59,919-60,000 L) ended 17 m early and the height test measured the hedge along the side road 6 m

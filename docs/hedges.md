@@ -403,3 +403,63 @@ nothing is drawn. If a bank is wanted, it is an ivy or turf bank, to be checked 
   mouth: the bellmouth's flare, or the hedge's end.
 - Section builds that end on a main road lay that road back along the course; `walls_on_pad` on such a section
   lists hedges that the lap does not have. Worth a fix in the section builder (or ignore the last ~300 m).
+
+## Hedges at mouths at the course's edge, T-099 (19 Dec 2026)
+
+The 0.40.2 lap (`tools/walls_on_pad.py --kinds Hedges`) had 15 hedge objects on side-way mouth tarmac 1.5-3.5 m past
+the course's edge, where `hedges_r4.mouth_cut` (over 4 m back) leaves them. Switch: `scenery.hedge_mouths_t099`
+(entries in `scenery.junction_fixes` carrying it). `false` = the map's mouths, as 0.40.3.
+
+### What draws them (MEASURED: section builds with every hedge `_wall` call logged, matched to the flagged vertices)
+
+The mouth rows (`junctions()`) stop a film hedge where the map's way meets the edge, but a way that leaves the course
+at a slant lays the first metres of its ribbon (`road_mouth`, 8 m) beyond those rows, under the hedge. Not a flare that
+is too wide: a mouth trim (`mouth_from_m` / `mouth_to_m`) only narrows the rows and would not move the ribbon. Where the
+films show no opening, `drop: true` removes the mouth and ribbon and the hedge runs on.
+
+- Film survey hedges (`_survey_edges`): 38,926 R, 7,946 L, 25,307 R, 56,402 L, 14,304 L, 12,244 R, 1,662 L, 4,924 R.
+- Front garden hedges (`_front_garden_walls`, the hand pieces' planting and wall-top hedges): 563-567 R, 670-672 R,
+  736-737 L. The garden walls stand on the same tarmac (`walls_on_pad` all kinds).
+
+### Changed (proven on section builds)
+
+| Place | What the films show (SEEN) | Cause | Change | Hedge vertices on tarmac, section off -> on |
+| --- | --- | --- | --- | --- |
+| 38,914 R Barrule Park, Ramsey | 2022 car 2228.2-2229.2 s: post-and-rail fence, grit bin, clipped hedge at the kerb, ONE mouth ahead with give-way triangles and hatched island (row 38,925); 2023 798.3-799.6 s: TT Shop banner on the kerb, tall clipped hedge behind, 38,897-38,943, one opening 38,945 | The map's north arm (25 m before the south arm) ran its ribbon beside the course under the hedge | Dropped; the south arm 38,939 is the junction. ESTIMATED: which arm the films' mouth is (films 20 m apart) | 184 -> 0 (section 38.4-39.6; section mouth 38,919) |
+| 7,937 L track, Crosby-Highlander | 2023 169.8-170.1 s, 2022 car 518.4-519.7 s (frames 7,920, 7,932, 7,942): tall hedge and ivy bank unbroken; rows 2023, car, Harrison all continuous | Track mouth and ribbon under the hedge | Dropped | 50 -> 0 (section 7.5-8.5; mouth 7,943) |
+| 25,300 R track, Ballaugh-Ballacrye | 2023 523.9-524.1 s, 2022 car 1467.7-1468.2 s (frames 25,285, 25,295): dense hedge bank and trees at the kerb; the opening is the gravel apron from about 25,313-25,329 (rows open_grass) | Track mouth 13-29 m before the apron | Dropped (the apron stays as the survey draws it). ESTIMATED: that the apron is the track's | 26 -> 0; all kinds 3 -> 0 (section 24.9-25.9; mouth 25,304) |
+| 56,438 L service, Hillberry approach | 2023 1163.7-1163.9 s, 2022 car 3057.6-3058.2 s (frames 56,375, 56,388): the thick hedge on its grass bank unbroken; no opening row | The way runs back beside the course 1-3 m past the edge (its nearest point: lap 56,438, section 56,398) | Dropped (`at_m` 56,418, `near_tol_m` 22) | 24 -> 0; all kinds 3 -> 0 (section 55.9-56.9) |
+
+Checks, sections switch off (= base) -> on: `walls_on_pad --kinds Hedges` 2 -> 1 (Ramsey; the one left is 39,410 R in
+the section's last 300 m), 1 -> 0, 1 -> 0, 1 -> 0; all kinds 12 -> 11, 5 -> 4, 3 -> 0, 3 -> 0; `lone_piers` unchanged
+(1, 2, 0, 2 gates, all with a film gate within 25 m); `pad_on_road` 0 = 0; scenery faces 288,255 -> 286,353,
+163,415 -> 162,925, 140,804 -> 139,511, 70,428 -> 70,339. Switch off: `scenery.obj` and `track.obj` byte-identical to the
+base in all four sections. All four are proven on a section (each section met its mouth); the lap's mouths are within
+`near_tol_m` of the entries (tested).
+
+Sheets (private; film frames | render off | render on): `work/hedge_mouths_t099/sheet_38914R.jpg`, `sheet_7937L.jpg`,
+`sheet_25300R.jpg`, `sheet_56418L.jpg`. Plans of the 0.40.2 lap: `work/hedge_mouths_t099/plan/`.
+
+### Left over (worst first)
+
+- **563-737 R and L, Bray Hill / St Ninian's (178 vertices):** front garden pieces (hand runs 553-589, 654-672, 690-737
+  L) cross the map mouths of High View Road (565 R), Inner Circle (672 R) and Hildesley Road (737 L); the walls stand on
+  the tarmac too. The films put High View Road about 20 m later than the map (2022 car opening 588 R; 2023 "wide drive"
+  594 R; 2022 car and 2023 frames at 555 show the wall running on to a sign about 30-40 m ahead); Harrison has 565. A
+  real road cannot be dropped and `junction_fixes` cannot move a mouth: needs the pieces cut at the map's mouths, or
+  the mouth moved (new code). Not changed.
+- **14,298-14,306 L (94):** track mouth 14,309 L; 2022 car sees the mouth from 14,311 and a lay-by at 14,327; 2023 and
+  Harrison rows run on. Ambiguous which opening is the track: left.
+- **12,235-12,243 R (82 on the lap, 15 in the section):** service 12,247 R at Ballacraine; Harrison's metal field gate
+  at about 12,223-12,236 may be its opening, 11-24 m early. Left for the Ballacraine layout (T-009 lane).
+- **13,435-13,439 L (46):** track 13,432 L is real (2022 car opening 13,428 high, mouth 13,413-13,463); the 2023 hedge
+  bank row ends at 13,438, the car's bank at 13,413. Fix: end the 2023 row at about 13,425 (survey row) - lap-only (the
+  section does not show it: map stations 4 m off).
+- **1,661-1,663 L (19), 4,921 R (16):** Alexander Drive and Ballafreer Lane are real; the films end the hedge at the
+  mouth (2023 1,663, car 1,666; car Ballafreer 4,912-4,918). The slanted ribbon clips the hedge's last 1-2 m: small.
+- **12,940 L, 24,755 L, 29,098 L (3-5 vertices each), 41,001 L (13):** under 1 m above the tarmac, the ribbon's corner
+  under the hedge's end. Left.
+- **59,985-59,999 L (146 on the lap):** Governor's, the Glencrutchery Road piece under the `junction_fixes` ivy hedge to
+  60,000; a junction layout matter. Not touched.
+- A general rule (no hedge on a side way's own ribbon at any depth) would clear the rest; T-098 left the near band to the
+  mouth rows by design, so it is a decision for the coordinator.
