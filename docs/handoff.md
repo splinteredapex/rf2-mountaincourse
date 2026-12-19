@@ -11,7 +11,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   tomorrow night"** (20 Dec), then **"Don't worry, we won't hit the limit overnight. Keep working, I'll review in the
   morning"**: no usage stop line. `python tools/usage_proxy.py --since 2026-12-19T17:50` gives the night's cost for the
   morning note. **No export without his word**; name the best export candidate here for him.
-- **Standing (Chris):** overnight defaults kept, judged on the drive. The famous house: deferred, do not ask.
+  Standing: overnight defaults kept, judged on the drive; the famous house deferred, do not ask.
 - **Film anchors** (T-108, `docs/film-anchors-applied.md`): 55 twice-read anchors in (`tools/film_rekey.py`; its
   ledger pins **data rows by line: append, never insert**, also inside `config/dressing.yaml`'s `race_day`).
 - **0.40.12**: hedge faces (T-091 fourth part), the far land's first part (T-064; the sea's colour is Chris's: kept,
@@ -88,8 +88,7 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 - **Hoardings and branding:** `pipeline/hoardings.py` before `textures.py`; after a build `git checkout -- assets/hoardings`
   and the four `gh_*.png` Ginger Hall panels (`pipeline/branding.py` re-renders them in the wrong font here).
 - **Worktrees:** `data/raw`, `data/drives`, `private`, `work` are junctions. Remove only with `tools/worktree.py`, and only
-  when no session is writing to `work/`: its private-folder count tripped on 19 Dec while sessions wrote scratch frames
-  (checked, nothing lost; findings "09:20"). `agent-a9357f9292412dd45` is approved for removal and waits for that.
+  when no session is writing to `work/` (its private-folder count tripped on 19 Dec; nothing lost; findings "09:20").
 - **Pavements** (T-011; Chris: "Keep the narrow kerbed strip as a footway"): read `chk_sign_level.log` after every change.
 - **Display:** do not toggle Windows HDR or start rFactor 2 unattended. The HDR stills test needs the screens awake.
 
