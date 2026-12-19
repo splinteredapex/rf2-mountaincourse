@@ -20,9 +20,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   60,358 is one junction early, seven anchors proposed (`docs/film-glencrutchery-count.md`). **Next: one platform
   session applies them alone, when no session is placing from film rows** (after T-011 slice 3 hands back):
   about 2,300 survey rows move over 10 m and the files keyed to them must move too (list on T-108's log).
-- **New films read:** race-week 2025 Mountain drive and Hickman 2023 (`docs/film-mountain2025-hickman2023.md`); the April
-  2025 360-degree lap (`docs/film-lap360-2025.md`): ground strip of both sides every 10 m, Mountain posts about 26 m
-  apart on the right (T-084 reopened), 1.2 km of 2023's "warning dashes" are lane dashes (no paint changed yet).
+- **New films read** (`docs/film-mountain2025-hickman2023.md`, `docs/film-lap360-2025.md`): Mountain posts about 26 m
+  apart on the right (T-084 reopened); 1.2 km of 2023's "warning dashes" are lane dashes (no paint changed yet).
 - **Race-week dressing** (T-105; `docs/decisions.md`; life stays off): slice 1 is in 0.40.7; **slice 2 merged 12:46**
   (`67b83d6`, for 0.40.9): matte bales on end, Governor's sacks, water-filled blocks (Bungalow, Keppel, Mountain Mile),
   METZELER at the Raven, the Gooseneck's row as bales, the 2025 Mountain film as second witness, Crosby's mouths.
@@ -49,8 +48,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Tree "slats" (T-092, blocked on a drive):** shadows of neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
 - **ESTIMATED until driven:** everything since 0.39.1 (flicker, hedge face and collision, pop-in, the Nook bend, fps at
   2.0-2.5 km, yellow lines, dressing, raised kerbs: clip the Gooseneck's and Governor's on purpose).
-- **A section build is not the lap:** map stations; lone piers, pier totals and wall cells only show on the lap.
-- **A survey cell's one reading is not its whole length** (0.40.6's forecourts): gate new film rules on two-film rows.
+- **A section build is not the lap** (map stations; lone piers and wall cells only show on the lap). **A survey
+  cell's one reading is not its whole length** (0.40.6's forecourts): gate new film rules on two-film rows.
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
@@ -95,7 +94,7 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 
 ## Housekeeping
 
-19 Dec, 12:35: 361 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.3` to `v0.40.7`
-(`v0.40.2` deleted). Worktrees: `staging-0.40` (the build), `staging-0.39`, `pavements-3` and `objects-off-roads` (at work),
-`pavements-2`, `yellow-lines`, `mouths-clear`, `raised-kerbs`, `race-dressing` (merged, to remove when no session writes to `work/`),
-`trees-r4` (unmerged WIP), one `agent-*`.
+19 Dec, 12:35: 361 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.3` to `v0.40.7`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `pavements-3` and `objects-off-roads` (at work), `trees-r4`
+(unmerged WIP); merged, to remove when no session writes to `work/`: `pavements-2`, `yellow-lines`, `mouths-clear`,
+`raised-kerbs`, `race-dressing`, one `agent-*`.
