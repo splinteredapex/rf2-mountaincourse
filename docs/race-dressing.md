@@ -33,9 +33,9 @@ Every piece is RaceDay (solid, with collision). No new material, no alpha-tested
 | Mouth | Film (SEEN) | Now drawn |
 | --- | --- | --- |
 | Ballacraine, St John's arm (A1/A3) | 2023 onboard 249.3 s: yellow across the arm, black wrapped bales on end at its far end, navy boards on the right | yellow as before; the "tyre stack" row dropped; 4 bales on end at 12,275 L (`pieces`). Count and offset ESTIMATED |
-| Ballaugh Bridge, Raven's corner | 2023 565.2 s, Harrison 461.8 s: yellow across the mouth to the pub corner, blue METZELER padding two tiers high on the corner | yellow ends at 27,536; blue padded run across the corner at 27,540 R (`pieces`); Harrison's board row dropped. Lettering not drawn (plain blue) |
+| Ballaugh Bridge, Raven's corner | 2023 565.2 s, Harrison 461.8 s: yellow across the mouth to the pub corner, blue METZELER padding two tiers high on the corner | yellow ends at 27,536; blue padded run across the corner at 27,540 R (`pieces`); Harrison's board row dropped. Lettering: slice 2 (`models.lettering`) |
 | Sulby | 2023 626.4 s: yellow barriers as drawn | unchanged (render matches) |
-| The Bungalow, 49,640-49,670 R | 2023 1027.4-1028.9 s: segmented blue water-filled blocks and black bales across the car park mouth only; grass wedge open after | blue run ends at 49,625 (was 49,661). Drawn as the blue padded run: no water-filled block model yet |
+| The Bungalow, 49,640-49,670 R | 2023 1027.4-1028.9 s: segmented blue water-filled blocks and black bales across the car park mouth only; grass wedge open after | blue run ends at 49,625 (was 49,661). Slice 2: blue water-filled blocks (`models.water_blocks`) |
 
 ## Section-build evidence (19 Dec)
 
@@ -62,6 +62,77 @@ sacks), the Bungalow bales (the glossy material renders like chrome offline), Gl
 piece is outside the film's frame), Verandah (scaffold without the film's red board), Ballaspur (the scaffold is behind
 the bank in our view).
 
+## Slice 2 (19 Dec)
+
+Second witness: the TT-fortnight 2025 Mountain drive (Ramsey Hairpin to the Creg; rows in
+`data/race_dressing_mountain2025.csv`, notes in `docs/film-mountain2025-hickman2023.md`). A 2025 row counts as
+film-confirmed when it is high confidence, or medium and it confirms a 2023 audit row. Its station error (+-5-15 m on
+the Mountain, +-20-50 m elsewhere) widens the dedupe reach, so a 2025 row never doubles a piece already drawn.
+
+| Switch (`config/dressing.yaml`, `race_day`) | Draws | false restores |
+| --- | --- | --- |
+| `models.island_sacks` | Governor's island ring as soft black sacks slumped against each other (2023 1241.4 s) | the round bales, as 0.40.7 |
+| `models.bale_rows` | a `round_bales` row's `film` block (count, place, on end): the Gooseneck's six bales on end at the wall end (2023 860.1 s at full size, 2025 Mountain drive), the Mountain Box's four on end before the hut (2023 959.5 s) and one lying past it (960.6 s) | the rows as 0.40.7 (the Gooseneck as slice 1's tyre stacks) |
+| `models.water_blocks` | segmented water-filled blocks, flat-topped, 0.8 m, closed ends, filler cap; blue at the Bungalow mouth (2023 1027.4-1028.9 s) with two black bales at its near end; red and white alternating at Keppel (54,315-54,400 R), the Mountain Mile (43,667 L) and every `red_white_blocks` row whose notes say plastic or water-filled; orange at Kirk Michael's forecourt | the padded air-fence run and the 2.7 m foam modules |
+| `models.lettering` | the Raven's padding with white METZELER in two tiers, our own block letters (2023 565.2 s) | plain blue |
+| `models.ring_boards_ground` | Governor's ring boards only where the ground under both ends is within 0.3 m of the island's level | every segment at the island's height (a board stood up to 1.9 m above falling ground at 59,848-59,852: the "tall blue board on end") |
+| `survey_barriers.film_row_first` | a film row's set-back is measured from the kerb, footway and all: not pushed behind a pavement | pushed behind the pavement, as 0.40.7 |
+| `audit.mountain2025` | 2025 Mountain rows (sentry boxes as huts, bale groups, scaffolds, flag panels) that nothing else draws | not drawn |
+| `mouth_fixes.t105_2` | the Gooseneck's survey tyre row dropped (it is the bales); Keppel's blocks typed water-filled; Crosby (below) | as 0.40.7 |
+
+The black bale material (`config/materials.yaml` `bale_wrap_gloss`, platform lane, edited with the coordinator's
+leave) is now matte: colour [28, 29, 30], reflect 0.02, spec [0.16, 8]; PBR roughness [0.55, 0.70]. It is **not
+switchable**; the old values (colour [22, 23, 24], reflect 0.10, spec [0.45, 12]; roughness [0.15, 0.25]) are in its
+comment. Every black wrapped bale uses it (Nook, `round_bales`, survey bales, the island ring, the new pieces).
+
+Decisions on the coordinator's additions:
+
+- **Gooseneck:** bales, not tyres. The 2023 frame at full size shows black wrapped round bales on end, five in front and
+  one behind; the 2025 drive agrees. Slice 1's tyre stacks were a misreading. The scaffold tower stays.
+- **Guthrie's white tops (43,020-43,075):** whitewashed coping, not bales: nothing drawn (an edge-lane matter). The black
+  bales at the parapet ends (42,966 L, 43,035 R) are confirmed by 2023 904.7 s and by 2025, and stay.
+- **The Bungalow:** the 2023 blue water-filled blocks, not 2025's yellow barriers with blue sheeting: the 2023 frames
+  (1027.4-1028.9 s) are sharper and nearer.
+- **Ramsey Hairpin red air fence:** already drawn by the survey. **Windy blue air fence:** surveyed at 52,279-52,349 L
+  against 2025's 52,196-52,291; left as surveyed (the 2025 station error there is +-20-50 m).
+- **Governor's board:** the "tall blue board on end" at 59,848-59,852 was a ring-board segment stood at the island's
+  height over ground falling away by up to 1.9 m. `ring_boards_ground` leaves those segments out (9 dropped). The
+  film's low Arai boards along the far edge stay.
+- **Pavement side effect:** the pavement push was not what removed the barriers. In the section builds `film_row_first`
+  changes 8-216 m of set-back per section but brings back none of the three: 31,650 L is a 10 m cell claimed by the
+  higher-ranked row 31,656-31,693 L (drawn from 31,660); 55,370 L has the 2025 grey rail at 55,365-55,406 L; at
+  57,780 L the Hillberry hoarding run stands where the 2023 row's red banner and yellow barriers are. Crosby 7,530 L
+  was real: the row "across side road mouth" ran along the verge; it is moved onto the Old Church Road mouth
+  (7,514-7,524 L), and the right-hand "3-4 panels at junction and pavement" (drawn 26 m along the bus-shelter verge)
+  cut to 7,516-7,526 R at the service road mouth (`mouth_fixes.t105_2`, ends ESTIMATED +-3 m).
+
+### Section-build evidence (slice 2)
+
+Fourteen section builds, slice 2 off (`p_`, the HEAD code) and on (`s_`); four more (`n_` off, `q_` on) at Sulby,
+Hillberry, Crosby and the Creg with the section's pit strip moved away (the section harness puts a pit strip at +40 to
++160 m, which hid the barriers at exactly those places in the first builds).
+
+- All slice-2 switches false: scenery.obj, track.obj, lod1.obj, objects.csv, dressing_items.csv and the .scn
+  byte-identical to HEAD in all nine sections compared (Ballaugh, Bungalow, Governor's, Mountain Box, Gooseneck, Kirk
+  Michael, Mountain Mile, Verandah, Ballacraine).
+- RaceSurface, PitLane and SideRoads objects identical, on against off, in every section.
+- RaceDay objects / triangles, off to on: Ballaugh 24 / 9,290 to 24 / 9,482; Bungalow 17 / 4,194 to 22 / 4,376;
+  Governor's 27 / 7,090 to 27 / 7,088; Mountain Box 10 / 2,230 to 11 / 2,266; Gooseneck 14 / 6,596 to 17 / 5,688;
+  Kirk Michael 12 / 4,354 to 12 / 4,468; Mountain Mile 12 / 3,872 to 13 / 4,580; Verandah 13 / 2,548 to 15 / 2,608;
+  Ballacraine 21 / 7,420 to 20 / 7,372; Keppel 9 / 2,186 to 9 / 2,894; Sulby 11 / 8,410 to 11 / 8,962; Crosby
+  13 / 8,150 to 13 / 7,230; Creg and Hillberry unchanged. About +11 objects and +2,900 triangles over these sections.
+- No RaceDay vertex inside a RaceSurface triangle (checked in ten sections). `walls_on_pad` / `feet_on_pad` as before
+  except: Governor's board now off the pad's edge; Crosby's right-hand panels across the service road mouth pad (the
+  film shows that mouth closed), as the off build already had one there.
+- People, figures, vehicles, tents, toilets, flags on poles, bunting: 0 before, 0 after.
+
+Sheets (render beside film, `work/race_dressing_t105/t105_session/sheet_s2_*.jpg`, private): good: Raven lettering,
+Bungalow blocks, Governor's sacks, Gooseneck bales, Mountain Box, Mountain Mile blocks, Kirk Michael, Crosby,
+Governor's board gone. Weak: the Bungalow's near-end bales lie on their sides (the frame is not clear enough to stand
+them); Keppel's blocks are at the far end of the row and barely in the frame (station error +-20-50 m); the Mountain
+Mile blocks are a single height where the film's have a lower step; the METZELER letters are thinner than the
+printed logo, and the tyre logo is not drawn; the matte bales read grey in the offline renderer's sunlight.
+
 ## Left (not drawn), listed
 
 - **Leak (edge lane):** `data/roadside_reference.csv` draws 14 posts and 10 huts gated by `scenery.race_day`, not by
@@ -69,10 +140,10 @@ the bank in our view).
 - Stands from the survey (scaffold grandstands 24,148-24,256 L, Braddan churchyard, Bray Hill 600-650 L, Halfway House
   8,135): no stand model good enough; enclosures stay off.
 - Mouth closures and padding-at-object rows the audit lists as not drawn: not yet.
-- The Bungalow's water-filled blocks (blue padded run instead) and the METZELER lettering at the Raven.
 - Sentry box 59,805 L before Governor's and bales 49,605 R at the Bungalow: no room clear of the pads.
-- Glossy bale material (`bale_wrap_gloss`, `config/materials.yaml`, platform lane): the films' wrap is duller and
-  creased; the ring at Governor's reads as drums, the film's as soft sacks.
-- Guthrie's white tops and the Bedstead footbridge (59,150): unresolved.
+- The 2025 Bungalow's yellow barriers with blue sheeting (the 2023 blocks are drawn); Guthrie's coping band (edge lane);
+  the Bedstead footbridge (59,150); the Windy air fence's 2025 start (52,196).
+- Sulby 31,647-31,660 L (yellow across the wide tarmac mouth): its cells go to the next row; a cell-share fix is for
+  the survey code's owner.
 - Rule kinds stay off with `life` (ESTIMATED, no film row): `marshal_posts_at_corners`, the `tv_towers` list,
   `enclosures`.

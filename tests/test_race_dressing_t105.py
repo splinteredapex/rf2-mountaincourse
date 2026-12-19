@@ -102,3 +102,56 @@ def test_audit_file_is_the_source_with_seen_on_every_row():
     assert all(r["film"] in ("video_2023", "video_harrison") and r["t_s"] for r in rows)
     peopled = {"people", "spectators", "marshals", "cars", "van", "tent", "gazebo", "portaloo", "campsite", "flag", "bunting"}
     assert not any(r["kind"] in peopled for r in rows)
+
+
+# ---- slice 2 (19 Dec): matte bales, slumped sacks, water-filled blocks, lettering, film rows first, the 2025 Mountain drive
+
+def test_slice2_switches_on():
+    for k in ("island_sacks", "bale_rows", "water_blocks", "lettering", "ring_boards_ground"):
+        assert RD["models"][k] is True
+    assert RD["survey_barriers"]["film_row_first"] is True
+    assert RD["mouth_fixes"]["t105_2"] is True
+    assert RD["audit"]["mountain2025"]["enabled"] is True
+
+
+def test_water_blocks_segmented_and_alternating():
+    lay = _Lay()
+    d = np.array([[0.0, 0.0], [12.0, 0.0]])
+    n = sf.water_block_run(lay, d, np.zeros(2), P, look="board_red|bale_white")
+    assert n == 10                                         # 1.2 m blocks
+    assert lay.n[("RaceDay", "board_red")] == lay.n[("RaceDay", "bale_white")] > 0
+    assert lay.n[("RaceDay", "trim_black")] == n           # a filler cap on each
+
+
+def test_bale_sack_is_a_soft_lump():
+    lay = _Lay()
+    sf.bale_sack(lay, 0.0, 0.0, 0.0, T, P)
+    assert {k for k, _ in lay.n} == {"RaceDay"}
+    assert sum(lay.n.values()) == 10 * 7                   # 10 round, 7 up (the crown as triangles)
+
+
+def test_mouth_fix_can_change_a_rows_kind():
+    import raceday
+    rows = [{"film": "video_2023", "side": "R", "value": "air_fence", "kind": "barrier", "station_from_m": "49596",
+             "station_to_m": "49661"}]
+    out, hit = raceday.apply_row_fixes(rows, {"rows": [{"film": "video_2023", "side": "R", "value": "air_fence",
+                                                         "from_m": 49596, "to_m": 49661, "to_to_m": 49625,
+                                                         "to_value": "water_blocks"}]})
+    assert hit == 1 and out[0]["value"] == "water_blocks" and out[0]["station_to_m"] == "49625"
+    assert "water_blocks" in raceday.BARRIER
+
+
+def test_gooseneck_is_bales_on_end_not_tyres():
+    row = next(r for r in RD["round_bales"] if r["at_m"] == 40950)
+    assert RD["models"]["bale_rows"] is True             # the film block speaks over slice 1's `tyres` keys
+    assert row["film"]["upright"] is True and row["film"]["count"] == 6
+    drops = [e for e in RD["mouth_fixes"]["rows"] if e.get("value") == "tyre_stack" and e.get("from_m") == 40986]
+    assert drops and drops[0]["drop"] is True
+
+
+def test_bale_material_is_matte():
+    mats = yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8"))
+    txt = (ROOT / "config/materials.yaml").read_text(encoding="utf-8")
+    assert "bale_wrap_gloss: {shader: bump, detail: wrap_smooth, colour: [28, 29, 30], reflect: 0.02, spec: [0.16, 8]}" in txt
+    assert "bale_wrap_gloss: {roughness: [0.55, 0.70]}" in txt
+    assert mats is not None
