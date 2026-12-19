@@ -116,6 +116,10 @@ _HANDLEYS = ("hand-tuned at Handley's against course.yaml wall_steps (19,114-19,
 _SNUG = "Snugborough town houses set by hand in the mapped outline 309c8ca1 (remove row 3,770-3,830), staging 0.29"
 HAND = {("data/edge_heights_film.csv", n): _HANDLEYS for n in (2, 3, 4, 5, 6)}
 HAND.update({("data/building_fronts.csv", n): _SNUG for n in (92, 93, 94, 95)})
+_GLEN = ("Glencrutchery Road north side: added where the map has nothing (60,256-60,450); the new anchors would put "
+         "them on mapped houses at 60,140-60,260, where the section build stops ('no room to add'): to be checked "
+         "against the films, not moved here")
+HAND.update({("data/building_fronts.csv", n): _GLEN for n in (37, 38, 39)})
 
 
 def num(x):

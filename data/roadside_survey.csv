@@ -6826,7 +6826,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 34823,34823,L,furniture,telegraph_pole,,,,high,video_car2022,1980.1,1980.1,
 34825,34845,L,edge,hedge,mid,1,ivy and hedge; white bollard at foot,med,video_2023,705.5,706.0,
 34829,34887,R,edge,fence_post_wire,low,2,"post and wire fence with ivy on low bank, parkland beyond",med,video_2023,705.6,707.1,
-34833,34833,L,furniture,road_sign,,,round speed-limit sign on post,high,video_2023,705.7,705.7,
+34933,34933,L,furniture,road_sign,,,round speed-limit sign on post,high,video_2023,705.7,705.7,hand@34833
 34837,34837,R,furniture,road_sign,,,round speed-limit sign on post,high,video_2023,705.8,705.8,
 34843,34890,L,edge,hedge,high,1,"clipped hedge, trees behind",med,video_harrison,575.2,576.1,
 34843,34954,R,edge,open_grass,low,3-5,parkland lawn sloping up with trees,med,video_harrison,575.2,577.3,

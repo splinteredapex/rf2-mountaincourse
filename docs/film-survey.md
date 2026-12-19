@@ -157,6 +157,8 @@ anchor was added and only the 2023 rows between its neighbours (269.2 and 294.0 
 (`data/sign_audit.csv` chevron and 50 terminal, `config/dressing.yaml` sign_pads own_pole 13,509 -> 13,476 R). Three
 rows of `data/paint_survey_holds.csv` keep the paint where it was until a paint check (road paint untouched).
 
+**Moving what is keyed to the rows** (T-108, 19 Dec 2026, `docs/film-anchors-applied.md`): an anchor change moves the survey rows, and with them every entry elsewhere that copied a row's station (kerb forms, ground strips, wall tops, edge heights, race-dressing audit, sign backs, config windows and keys). `python tools/film_rekey.py data --dry-run` and `config --dry-run` show what follows; without `--dry-run` they write and keep a ledger (`data/film_rekey_t108.csv`) that `undo` reverses; `prove --base <rev>` checks that each config window selects the same rows as before. Before the next anchor change, copy `data/film_anchors.csv` to a `*_before_*` file and point `BEFORE` and `LEDGER` in the tool at new names. Sign audit rows are drawn at their `map_station_m` and are not moved.
+
 ## The committed survey is the source: locked rows and the ingest ledger (15 Dec 2026)
 
 Before 15 Dec about 150 rows of the three survey files stood where a person or a fix had put them, not where the

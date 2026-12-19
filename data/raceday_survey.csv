@@ -2022,7 +2022,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 34624,34624,L,marshal,marshals,,1,1 orange figure seen far ahead,low,video_harrison,572.0,572.0,
 34704,34704,R,barrier,padding,mid,1,orange and white wrapped board on post,low,video_2023,702.5,702.5,
 34704,35048,R,barrier,none,,,,high,video_2023,702.5,711.8,
-34833,34833,L,barrier,padding,mid,1,white pad round sign post,high,video_2023,705.7,705.7,
+34933,34933,L,barrier,padding,mid,1,white pad round sign post,high,video_2023,705.7,705.7,hand@34833
 34833,34887,L,barrier,none,,,,high,video_2023,705.7,707.1,
 34849,34868,R,people,few@field,,5+,3 at picnic bench in parkland,med,video_2023,706.1,706.6,
 34868,35186,R,people,none@,,,,high,video_2023,706.6,715.1,

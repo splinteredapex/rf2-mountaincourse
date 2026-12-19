@@ -278,8 +278,8 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 2637,2653,centre,C,lane_dashes,white,low,,video_2023,74.9,76.0,2600,2625,,
 2637,2669,edge,L,none,,med,"roundabout, kerb only",video_2023,74.9,77.6,2600,2660,,
 2637,2678,edge,R,none,,med,roundabout,video_2023,74.9,78.5,2600,2680,,
-2653,2669,centre,C,none,,high,roundabout,video_2023,76.0,77.6,2625,2660,,
-2653,2653,give_way,C,give_way_line,white,high,roundabout entry across course,video_2023,76.0,76.0,2625,2625,,
+2623,2649,centre,C,none,,high,roundabout,video_2023,76.0,77.6,2625,2660,,hand@2653
+2623,2623,give_way,C,give_way_line,white,high,roundabout entry across course,video_2023,76.0,76.0,2625,2625,,hand@2653
 2655,2730,edge,L,solid,white,high,solid white edge line curving left past Old Kirk Braddan (201.4-205.8 s),video_car2022,200.9,207.5,2655,2730,,
 2660,2745,hatch,C,chevron,white,high,"hatched central area with chevrons between our lane and the oncoming lanes, solid and broken borders (202.3-207.5 s)",video_car2022,201.4,208.9,2660,2745,,
 2669,2781,centre,C,lane_dashes,white,med,multi-lane exit with arrows,video_2023,77.6,82.0,2660,2760,,

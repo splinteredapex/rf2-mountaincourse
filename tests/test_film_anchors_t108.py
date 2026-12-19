@@ -72,32 +72,39 @@ def test_the_curve_runs_through_the_new_anchors_and_forwards():
 
 
 def test_locked_rows_survive():
-    """Counts after T-108: roadside 36 (31 + the four T-007 Ballacraine rows, hand-moved 18 Dec and now locked, + the
-    2023 fence row 247.1 s L kept at 12,213 behind the car film's wall, test_t007), paint 46 (7 + 37 held by
-    data/paint_survey_holds.csv + Strang Road and Lheaney Road kept on their mouths), race day 16 (12 + four film pads
-    round sign posts kept on their drawn posts, tests/test_sign_reverse.py)."""
+    """Counts after T-108: roadside 37 (31 + the four T-007 Ballacraine rows, hand-moved 18 Dec and now locked, + the
+    2023 fence row 247.1 s L kept at 12,213 behind the car film's wall, test_t007, + the Garey Road speed sign 705.7 s L
+    kept with its pad by the 34,938 roundels), paint 46 (7 + 37 held by
+    data/paint_survey_holds.csv + Strang Road and Lheaney Road kept on their mouths + the Jubilee Oak give-way and its
+    centre row, 76.0 s, kept at 2,623 where the car film and the mapped ring agree), race day 17 (12 + five film pads
+    round sign posts kept on their drawn posts: tests/test_sign_reverse.py, and Garey Road 705.7 s by the 34,938
+    roundels the section build dropped it from)."""
     n = {p.name: sum(1 for r in fs.read_csv(p) if fs.locked(r)) for p in (fs.SURVEY, fs.PAINT, fs.RACEDAY)}
-    assert n == {"roadside_survey.csv": 36, "road_paint_survey.csv": 46, "raceday_survey.csv": 16}
+    assert n == {"roadside_survey.csv": 37, "road_paint_survey.csv": 48, "raceday_survey.csv": 17}
     paint = fs.read_csv(fs.PAINT)
     for t, side, value, st in (("97.7", "R", "give_way_line", "3619"), ("112.0", "R", "give_way_line", "4182"),
-                               ("795.1", "L", "stop_line", "38833")):
+                               ("795.1", "L", "stop_line", "38833"), ("76.0", "C", "give_way_line", "2623")):
         r = [x for x in paint if x["film"] == "video_2023" and x["t_from_s"] == t and x["side"] == side
              and x["value"] == value]
         assert len(r) == 1 and r[0]["station_from_m"] == st and fs.locked(r[0]) == "hand"
     race = fs.read_csv(fs.RACEDAY)
-    for t, side, st in (("58.8", "R", "1999"), ("93.7", "R", "3320"), ("228.0", "L", "11086"), ("594.3", "R", "29015")):
+    for t, side, st in (("58.8", "R", "1999"), ("93.7", "R", "3320"), ("228.0", "L", "11086"), ("594.3", "R", "29015"),
+                         ("705.7", "L", "34933")):
         r = [x for x in race if x["film"] == "video_2023" and x["t_from_s"] == t and x["side"] == side
              and x["value"] == "padding" and fs.locked(x)]
         assert len(r) == 1 and r[0]["station_from_m"] == st
     road = [x for x in fs.read_csv(fs.SURVEY) if x["film"] == "video_2023" and x["t_from_s"] == "247.1" and x["side"] == "L"]
     assert len(road) == 1 and road[0]["station_from_m"] == "12213" and fs.locked(road[0]) == "hand"
+    sign = [x for x in fs.read_csv(fs.SURVEY) if x["film"] == "video_2023" and x["t_from_s"] == "705.7" and x["side"] == "L"
+            and x["value"] == "road_sign"]
+    assert len(sign) == 1 and sign[0]["station_from_m"] == "34933" and fs.locked(sign[0]) == "hand"
 
 
 def test_hand_rows_left():
     """Rows set by hand against things the anchors do not move stay put and are listed as left in the ledger."""
     led = [r for r in _ledger() if r["rule"] == "left"]
     for f, line in [("data/edge_heights_film.csv", n) for n in (2, 3, 4, 5, 6)] + \
-                   [("data/building_fronts.csv", n) for n in (92, 93, 94, 95)]:
+                   [("data/building_fronts.csv", n) for n in (37, 38, 39, 92, 93, 94, 95)]:
         assert any(r["file"] == f and r["line"] == str(line) for r in led), (f, line)
     eh = list(csv.DictReader(open(ROOT / "data/edge_heights_film.csv", encoding="utf-8")))
     assert [(r["from_m"], r["to_m"]) for r in eh[:5]] == [("19080", "19160"), ("19100", "19160"), ("19090", "19160"),

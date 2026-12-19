@@ -1098,13 +1098,10 @@ data/edge_heights_film.csv,5,R 19090-19100,,,,left,video_2023,"hand-tuned at Han
 data/edge_heights_film.csv,6,R 19100-19160,,,,left,video_2023,"hand-tuned at Handley's against course.yaml wall_steps (19,114-19,127) and review-v0.27.0/0.29.0 findings 5; the 2023 move here is only +7 m"
 data/ivy_stone_base.csv,3,L video_2023 104.2-104.8,from_m,3920,3938,2 film/2 film,video_2023,
 data/ivy_stone_base.csv,3,L video_2023 104.2-104.8,to_m,3975,3991,2 film/2 film,video_2023,
-data/building_fronts.csv,37,L video_2023 1257.2,station_from_m,60263,60140,2 film/2 film,video_2023,
-data/building_fronts.csv,37,L video_2023 1257.2,station_to_m,60281,60153,2 film/2 film,video_2023,
-data/building_fronts.csv,38,L video_2023 1257.9,station_from_m,60303,60168,2 film/2 film,video_2023,
-data/building_fronts.csv,38,L video_2023 1257.9,station_to_m,60322,60182,2 film/2 film,video_2023,
-data/building_fronts.csv,39,L video_2023 1258.6,station_from_m,60356,60214,2 film/1 row,video_2023,
-data/building_fronts.csv,39,L video_2023 1258.6,station_to_m,60378,60260,2 film/1 row,video_2023,
 data/building_fronts.csv,90,R video_2023 1264.0,station_from_m,60506,60503,2 film/-,video_2023,
+data/building_fronts.csv,37,L 60263-60281,,,,left,video_2023,"Glencrutchery Road north side: added where the map has nothing (60,256-60,450); the new anchors would put them on mapped houses at 60,140-60,260, where the section build stops ('no room to add'): to be checked against the films, not moved here"
+data/building_fronts.csv,38,L 60303-60322,,,,left,video_2023,"Glencrutchery Road north side: added where the map has nothing (60,256-60,450); the new anchors would put them on mapped houses at 60,140-60,260, where the section build stops ('no room to add'): to be checked against the films, not moved here"
+data/building_fronts.csv,39,L 60356-60378,,,,left,video_2023,"Glencrutchery Road north side: added where the map has nothing (60,256-60,450); the new anchors would put them on mapped houses at 60,140-60,260, where the section build stops ('no room to add'): to be checked against the films, not moved here"
 data/building_fronts.csv,44,R 38663-38689,,,,left,video_2023,matched to a map footprint by map_id (stations not used to place it)
 data/building_fronts.csv,52,R 59405-59480,,,,left,video_harrison,matched to a map footprint by map_id (stations not used to place it)
 data/building_fronts.csv,53,R 37472-37490,,,,left,video_2023,matched to a map footprint by map_id (stations not used to place it)
@@ -1390,13 +1387,13 @@ data/sign_audit_reverse.csv,54,L video_2023 624.5,station_m,30804,30806,1 row,vi
 data/sign_audit_reverse.csv,55,R video_2023 624.6,station_m,30811,30813,1 row,video_2023,
 data/sign_audit_reverse.csv,63,L video_2023 691.8,station_m,34161,34105,1 row,video_2023,
 data/sign_audit_reverse.csv,64,R video_2023 694.5,station_m,34322,34257,1 row,video_2023,
-data/sign_audit_reverse.csv,65,L video_2023 705.7,station_m,34933,34833,1 row,video_2023,
 data/sign_audit_reverse.csv,66,R video_2023 705.8,station_m,34938,34837,1 row,video_2023,
 data/sign_audit_reverse.csv,67,L video_2023 731.3,station_m,36104,36055,1 row,video_2023,
 data/sign_audit_reverse.csv,71,L video_2023 792.2,station_m,38742,38671,1 row,video_2023,
 data/sign_audit_reverse.csv,126,L video_2023 1191.5,station_m,58061,58038,1 row,video_2023,
 data/sign_audit_reverse.csv,127,L video_2023 1195.8,station_m,58337,58290,1 row,video_2023,
 data/sign_audit_reverse.csv,128,R video_2023 1198.7,station_m,58469,58417,1 row,video_2023,
+data/sign_audit_reverse.csv,65,L 34933-34933,,,,left,video_2023,"survey rows at 34933 moved [-100, 0]"
 data/roadside_reference.csv,40,R,station_to_m,4300,4317,1 row (both ends),,
 config/dressing.yaml,55,poles.film_lines Ballagarey-Glen Vine,"from_m: 5590, to_m: 5930",5590,5631,2 film,video_2023,stations read from 2023 frames by station (135-140 s)
 config/dressing.yaml,55,poles.film_lines Ballagarey-Glen Vine,"from_m: 5590, to_m: 5930",5930,5940,2 film,video_2023,stations read from 2023 frames by station (135-140 s)

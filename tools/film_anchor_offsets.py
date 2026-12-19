@@ -59,7 +59,7 @@ def main():
             sub = [r for r in rows if r["reading"] == which and r["film"] == film]
             if not sub:
                 continue
-            for k0 in list(range(0, 60000, 5000)) + ["all"]:
+            for k0 in list(range(0, 65000, 5000)) + ["all"]:
                 g = sub if k0 == "all" else [r for r in sub if k0 <= r["map_station_m"] < k0 + 5000]
                 if not g:
                     continue
