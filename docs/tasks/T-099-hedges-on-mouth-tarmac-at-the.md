@@ -4,10 +4,10 @@ title: Hedges on mouth tarmac at the course's edge - 15 places the mouth-cut rul
 lane: edge
 sections: [1A,1B,2A,2C,3B,4C,4D]
 priority: 3
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: hedge-mouths
+owner: bray-hill-mouths (Opus agent)
+branch: bray-hill-mouths
 needs_chris:
 validated_by: measurement
 updated: 2026-12-19
@@ -40,3 +40,4 @@ lap; `config/course.yaml` `scenery.junction_fixes`; `data/roadside_survey.csv`.
 - 2026-12-19: opened by the coordinator from the T-098 hand-back
 - 2026-12-19: claimed by hedge-mouths (Opus agent)
 - 2026-12-19: ready. Four places merged 19 Dec 06:51 (fb38e43, 735 tests; in no build yet - 0.40.4). Switch scenery.hedge_mouths_t099 - four junction_fixes drops where the films show no opening - Barrule Park's north arm 38,914 R, the tracks at 7,937 L and 25,300 R, the service way at 56,438 L (at_m 56,418, near_tol 22). Section hedge vertices on tarmac 184, 50, 26, 24 all to 0. Cause - a slanted way's ribbon runs under the hedge beyond its mouth rows; a trim cannot fix it. LEFT - 563-737 (front-garden pieces across three real roads, walls too), 14,298 L, 12,235 R (Ballacraine layout), 13,435 L (end the 2023 row at 13,425), six small ones, 59,985-59,999 L. A general rule - no hedge on a side way's own ribbon at any depth - would clear most; decide after the 0.40.4 lap.
+- 2026-12-19: claimed by bray-hill-mouths (Opus agent)
