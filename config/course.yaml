@@ -2850,6 +2850,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (config/landmarks.yaml) are film-survey stations, read on the lap's stations, not the map line's (2-7 m apart on
   # the closed lap). false = map stations, as 0.34.0.
   bridge_runs_lap_stations: true
+  # bridge_parapet_mouth_cut (T-108 follow-up, 19 Dec; pipeline/landmarks.py _mouth_pieces): a map bridge's parapet
+  # stops at a junction mouth on its side (scenery junctions: the side road's width and bellmouth by class). Milntown
+  # 36,881-36,897 R: the right parapet ran across Glen Auldyn Road's mouth (laps 0.40.10-0.40.11); SEEN 2023 onboard
+  # 747.9 s and 2022 car film 2081.7 s: it ends square at the mouth's near corner. A side drawn from a style's `runs`,
+  # a side with a `flare` (Ballaugh, Kirk Michael, Sulby's right) and a style with `mouth_cut: false` are never cut.
+  # false = every parapet drawn across, as 0.40.12.
+  bridge_parapet_mouth_cut: true
   # leaf_card_trim (0.35.0, review-v0.34.0 finding 4, plan 5: 2,000 m 14.97 -> 16.97 screens of cut-out overdraw): crown and
   # cluster cards cut to the opaque part of their drawing (data/atlas_trim.json, tools/atlas_trim.py on the 0.34.0
   # atlases: 85 % and 83 % of the cell rect kept on average, alpha >= 8 of 255 plus 2 % margin), the same UVs, corner

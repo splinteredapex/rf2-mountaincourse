@@ -128,6 +128,12 @@ def corner_nose(lm, it, lay, surface, P):
             [(e, n, float(cl["radius_m"]), list(cl["kinds"]), keep)]
         STATS["nose_clears"] = STATS.get("nose_clears", 0) + 1
     pd = it.get("pad") or {}
+    p3 = it.get("pad3") or {}
+    if p3.get("enabled", False):            # T-105 slice 3: the block nearer the pillar, softer, printed, and the stub
+        pd = p3
+        st_ = it.get("stub") or {}
+        if st_.get("enabled", False) and float(np.min((sc.pe - float(st_["from"][0])) ** 2 + (sc.pn - float(st_["from"][1])) ** 2)) <= 60.0 ** 2:
+            _wall_stub(sc, lay, surface, P, st_)
     if pd:
         e, n = (float(v) for v in pd["at"])
         if float(np.min((sc.pe - e) ** 2 + (sc.pn - n) ** 2)) <= 60.0 ** 2:
@@ -146,7 +152,12 @@ def corner_nose(lm, it, lay, surface, P):
                     break
                 e, n = e + away[0] * 0.1, n + away[1] * 0.1
             z = float(surface(np.array([e]), np.array([n]))[0])
-            _pad_block(lay, P, pd.get("look", "board_blue"), e, n, z - 0.05, L, D, H + 0.05, hd)
+            if pd is p3:
+                _soft_block(lay, P, pd.get("look", "board_blue"), e, n, z - 0.05, L, D, H + 0.05, hd, float(pd.get("round_m", 0.12)))
+                if pd.get("print"):
+                    _block_print(lay, P, e, n, z, L, D, hd, pd["print"])
+            else:
+                _pad_block(lay, P, pd.get("look", "board_blue"), e, n, z - 0.05, L, D, H + 0.05, hd)
             STATS["nose_pads"] = STATS.get("nose_pads", 0) + 1
             if pd.get("replaces_m"):
                 sc.extra_island_clear = getattr(sc, "extra_island_clear", []) + \
@@ -166,6 +177,109 @@ def _pad_block(lay, P, look, x, y, z, L, D, H, hd):
         u1 = 1.0 if k % 2 == 0 else D / max(L, 0.1)
         m.face([P(*a, z), P(*b, z), P(*b, z + H), P(*a, z + H)], out, uv=[(0, 0), (u1, 0), (u1, 1), (0, 1)])
     m.face([P(*p, z + H) for p in cs], np.array([0.0, 0.0, 1.0]), uv=[(0, 0.9), (1, 0.9), (1, 1), (0, 1)])
+
+
+def _soft_block(lay, P, look, x, y, z, L, D, H, hd, r):
+    """A padded race block (T-105 slice 3, Governor's: SEEN 2023 onboard 1,241.8 s, a big blue cover over a padded core,
+    its top edges rolled): upright faces to H - r, then the cover rolls over the top in three steps of a quarter round of
+    radius r, lit smooth over the roll (per-corner normals), uv 0-1 over each long face as the boards (board print
+    material). Ends closed the same way. About 44 triangles."""
+    c, s = math.cos(hd), math.sin(hd)
+    ax, ay = np.array([c, s]), np.array([-s, c])
+    m = lay.mesh("RaceDay", look, x, y)
+    ang = [0.0, math.pi / 6, math.pi / 3, math.pi / 2]
+    # the section across the block (offset across, height, normal across, normal up), from one face over the top to the other
+    sec = []
+    for sg in (-1.0, 1.0):
+        pts_ = [(sg * D / 2, 0.0, sg, 0.0), (sg * D / 2, H - r, sg, 0.0)]
+        for a in ang[1:]:
+            pts_.append((sg * (D / 2 - r + r * math.cos(a)), H - r + r * math.sin(a), sg * math.cos(a), math.sin(a)))
+        sec.append(pts_ if sg < 0 else pts_[::-1])
+    prof = sec[0] + sec[1]                    # -face foot ... -top edge, +top edge ... +face foot
+    hl = L / 2 - r * 0.5
+    for k in range(len(prof) - 1):
+        (u0, h0, nu0, nz0), (u1, h1, nu1, nz1) = prof[k], prof[k + 1]
+        if abs(u0 - u1) < 1e-9 and abs(h0 - h1) < 1e-9:
+            continue
+        p0 = [np.array([x, y]) + ax * a_ + ay * u0 for a_ in (-hl, hl)]
+        p1 = [np.array([x, y]) + ax * a_ + ay * u1 for a_ in (-hl, hl)]
+        n0 = np.array([*(ay * nu0), nz0])
+        n1 = np.array([*(ay * nu1), nz1])
+        v0, v1 = min(h0 / H, 1.0), min(h1 / H, 1.0)
+        m.face([P(*p0[0], z + h0), P(*p0[1], z + h0), P(*p1[1], z + h1), P(*p1[0], z + h1)],
+               (n0 + n1) / 2, uv=[(0, v0), (1, v0), (1, v1), (0, v1)], vn=[n0, n0, n1, n1])
+    for sg in (-1.0, 1.0):                     # the two ends: a fan over the section, pushed out at the middle a little
+        q = [np.array([x, y]) + ax * sg * hl + ay * u_ for u_, _, _, _ in prof]
+        zz = [z + h_ for _, h_, _, _ in prof]
+        cen = np.array([x, y]) + ax * sg * (hl + r * 0.5)
+        zc = z + H * 0.5
+        nrm = np.array([*(ax * sg), 0.0])
+        for k in range(len(prof) - 1):
+            if np.allclose(q[k], q[k + 1]) and abs(zz[k] - zz[k + 1]) < 1e-9:
+                continue
+            m.face([P(*q[k], zz[k]), P(*q[k + 1], zz[k + 1]), P(*cen, zc)], nrm, uv=[(0, 0.5), (0.2, 0.5), (0.1, 0.5)])
+
+
+def _block_print(lay, P, x, y, z, L, D, hd, pr):
+    """The sponsor's mark on the block's face toward the riders as our own lettering (real branding along the course,
+    Chris 13 Dec 2026): a white oval ring and the name in block capitals inside it, on the face whose outward normal is
+    the block's -across direction (heading hd + 90 deg: the face drawn first). pr: {text, h_m, z_m, oval: [a, b, w], ink}.
+    SEEN 2023 onboard 1,241.8 s: the white oval with Arai in it, on the blue cover, facing the riders. ESTIMATED: sizes."""
+    import landmark_models as lmm
+    c, s = math.cos(hd), math.sin(hd)
+    ax, ay = np.array([c, s]), np.array([-s, c])
+    out = -ay                                   # the face toward the riders
+    along = np.array([-out[1], out[0]])          # left to right for a viewer facing that face
+    if float(np.dot(along, ax)) < 0:
+        along = -along
+    mid = np.array([x, y]) + out * (D / 2)
+    ink = str(pr.get("ink", "score_white"))
+    zc = z + float(pr.get("z_m", 0.62))
+    a_, b_, w_ = (float(v) for v in pr.get("oval", [0.75, 0.38, 0.06]))
+    n_seg = 28
+    for k in range(n_seg):                       # the oval ring, quads standing 1.5 cm off the face
+        t0, t1 = 2 * math.pi * k / n_seg, 2 * math.pi * (k + 1) / n_seg
+        pts = []
+        for t_, rr in ((t0, 1.0), (t1, 1.0), (t1, 0.0), (t0, 0.0)):
+            ea, eb = a_ - w_ * rr, b_ - w_ * rr
+            q = mid + out * 0.015 + along * (ea * math.cos(t_))
+            pts.append(P(*q, zc + eb * math.sin(t_)))
+        lay.look("RaceDay", ink, x, y, pts, np.array([*out, 0.0]), corners=False)
+    h_ = float(pr.get("h_m", 0.28))
+    lmm.letters(lay, mid, mid, along, out, zc - h_ / 2, h_, str(pr.get("text", "")), ink, P, kind="RaceDay", off=0.018)
+
+
+def _wall_stub(sc, lay, surface, P, st):
+    """A low rubble wall stub on the ground between two map points (T-105 slice 3, Governor's nose: SEEN 2023 onboard
+    1,241.8-1,242.4 s, between the white pillar and the blue block, pale whitewashed rubble, lower than the pillar),
+    `height_m` [at from, at to], `thick_m`, in the whitewashed rubble material (wall_mtn_white, uv in metres, v above the
+    texture's painted band). Kind Walls (solid). ESTIMATED: every size."""
+    a, b = np.array(st["from"], float), np.array(st["to"], float)
+    h0, h1 = (float(v) for v in st.get("height_m", [1.0, 0.9]))
+    th = float(st.get("thick_m", 0.45))
+    u = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+    nrm = np.array([-u[1], u[0]])
+    L = float(np.linalg.norm(b - a))
+    za, zb = (float(v) for v in surface(np.array([a[0], b[0]]), np.array([a[1], b[1]])))
+    m = lay.mesh("Walls", "wall_mtn_white", *a)
+    V = 2.2
+    rnd = 0.06                                  # the top's rounded arris
+    for sg in (-1.0, 1.0):
+        pa, pb = a + nrm * sg * th / 2, b + nrm * sg * th / 2
+        m.face([P(*pa, za - 0.15), P(*pb, zb - 0.15), P(*pb, zb + h1 - rnd), P(*pa, za + h0 - rnd)], np.array([*(nrm * sg), 0.0]),
+               uv=[(0, V - 0.15), (L, V - 0.15), (L, V + h1 - rnd), (0, V + h0 - rnd)])
+        qa, qb = a + nrm * sg * (th / 2 - rnd), b + nrm * sg * (th / 2 - rnd)
+        m.face([P(*pa, za + h0 - rnd), P(*pb, zb + h1 - rnd), P(*qb, zb + h1), P(*qa, za + h0)], np.array([*(nrm * sg * 0.7), 0.7]),
+               uv=[(0, V + h0 - rnd), (L, V + h1 - rnd), (L, V + h1), (0, V + h0)])
+    qa, qb = a + nrm * (th / 2 - rnd), b + nrm * (th / 2 - rnd)
+    ra, rb = a - nrm * (th / 2 - rnd), b - nrm * (th / 2 - rnd)
+    m.face([P(*ra, za + h0), P(*rb, zb + h1), P(*qb, zb + h1), P(*qa, za + h0)], np.array([0.0, 0.0, 1.0]),
+           uv=[(0, V + 0.6), (L, V + 0.6), (L, V + 0.6 + th), (0, V + 0.6 + th)])
+    for p_, zz, hh, sg in ((a, za, h0, -1.0), (b, zb, h1, 1.0)):
+        c0, c1 = p_ + nrm * th / 2, p_ - nrm * th / 2
+        m.face([P(*c0, zz - 0.15), P(*c1, zz - 0.15), P(*c1, zz + hh), P(*c0, zz + hh)], np.array([*(u * sg), 0.0]),
+               uv=[(0, V - 0.15), (th, V - 0.15), (th, V + hh), (0, V + hh)])
+    STATS["nose_stub"] = STATS.get("nose_stub", 0) + 1
 
 
 def clipped_row(lm, it, lay, surface, P):

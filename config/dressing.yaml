@@ -792,6 +792,23 @@ race_day:
          why: "Parliament Square: BREMONT boards on the kerb from the orange-brick building's corner (2023 film 780.0-780.7 s); SEEN"}
       - {from_m: 22800, to_m: 22866, side: L, kind: blocks, mat: barrier_red_white, setback: "1",
          why: "Kirk Michael: red and white padded modules on the left, film 2023 f_0477 to f_0480 (the survey row there reads them as a painted wall)"}
+      # ---- T-105 slice 3 (race_day.slice3.runs; false = none of these, as 0.40.12). Each checked against its frame
+      # (work/race_dressing_3/frames, private). SEEN: the run, side and colour; ESTIMATED: the ends (+-5 m) and set-back.
+      # Sulby, the yard mouth before Ginger Hall: yellow barriers across the wide tarmac mouth from the wall's end (2023
+      # onboard 636.0-636.3 s); the survey row's cells went to the next row (slice 2's "Sulby gap").
+      - {from_m: 31647, to_m: 31660, side: L, kind: panels, mat: barrier_yellow, setback: "2", t105_3: true, over_none: true,
+         why: "Sulby: yellow barriers across the yard mouth from the wall's end (2023 onboard 636.0-636.3 s). SEEN; set-back ESTIMATED"}
+      # St Ninian's crossroads: the Monster air fence (blue base, black top) along the right kerb in front of the petrol
+      # station, in front of the yellow panels (2023 onboard 22.0 s, audit row 395-430 R, high). Drawn plain blue: the
+      # Monster print is partner art in private/, not committed.
+      - {from_m: 395, to_m: 430, side: R, kind: air, mat: air_fence_blue, setback: "0", layer: safety, t105_3: true,
+         why: "St Ninian's crossroads: air fence along the right kerb at the petrol station (2023 onboard 22.0 s). SEEN; print not drawn"}
+      # Barregarrow, the bottom: white padded blocks end to end along the right kerb in front of the spectators' timber
+      # fence, from the white parapet (2023 onboard 434.8 s, audit 20,880-20,900 R high), as white water-filled blocks.
+      - {from_m: 20880, to_m: 20900, side: R, kind: water, mat: bale_white, setback: "0", layer: safety, t105_3: true,
+         why: "Barregarrow: white blocks along the right kerb in front of the timber fence (2023 onboard 434.8 s). SEEN"}
+      # (Black Dub, audit 14,687-14,706 L "blue run on the outside": the 2023 onboard 307.0-308.0 s shows it on the RIGHT,
+      # where survey row 14,665-14,716 R already draws it; the audit's side is wrong, so no row here.)
   marshal_posts_at_corners: true   # a marshal post at every named corner (data/pace_notes.csv), outside of the bend
   marshal_skip_near_logged_m: 250
   # digital red-flag panels (41 round the course from 2020s; positions not published). Only the panels a film shows
@@ -873,6 +890,66 @@ race_day:
       # Gooseneck removed 13 Dec (Gooseneck check): the "low black blocks with white tops" of the 2025 film at 40,930 R are the
       # raised black-and-white kerb itself (paint survey 40,949-40,986 R); no board row stands behind it in the 2023 film
       # (860-862.5 s), the 2026 film (f_0353, f_0355 aerial) or Street View Apr 2010
+  # slice3_pieces (T-105 slice 3, race_day.slice3.pieces): single pieces as `pieces` above, drawn with that switch
+  # on. Kept in their own list at the end of race_day so the lines the film-anchor ledgers pin do not move.
+  slice3_pieces:
+    # the sentry box before Governor's: dark timber, open front, on the planted island on the left behind the
+    # black-and-white kerb (2023 onboard 1,237.0-1,237.5 s; audit 59,805-59,808 L high). Slice 2 found no room for it
+    # through the audit's spot search (the island's pads); here it stands where the frame puts it. SEEN; offset ESTIMATED
+    - {kind: sentry_box, from_m: 59806, to_m: 59806, side: L, beyond_m: 1.6, wall: timber_dark, t105_3: true,
+       why: "Governor's approach: dark timber sentry box with an open front on the island on the left (2023 onboard 1237.0-1237.5 s). SEEN"}
+    # the Bungalow: black wrapped bales at the far end of the blue water-filled blocks, in front of the first building
+    # (2023 onboard 1,027.6 s; audit 49,605-49,612 R med, +-20 m: the blocks end at 49,625). SEEN; spot ESTIMATED +-5 m
+    - {kind: bales, from_m: 49627, to_m: 49629, side: R, beyond_m: 2.0, count: 2, t105_3: true,
+       why: "the Bungalow: two black wrapped bales at the far end of the blue blocks (2023 onboard 1027.6 s). SEEN; spot ESTIMATED"}
+  # slice3 (T-105 slice 3, 19 Dec): each false = as lap 0.40.12.
+  #   pieces: `slice3_pieces` (Governor's sentry box, the Bungalow's far bales)
+  #   runs: the survey_barriers.extra rows marked t105_3 (Sulby's yard mouth, St Ninian's air fence, Barregarrow's
+  #     white blocks; Black Dub's audit row was the wrong side, already drawn on the right)
+  #   mouth_closures: crowd barriers across the side-road mouths in `mouth_closures` (audit rows, each checked)
+  #   object_pads: the pads in `object_pads` round lamps, signal posts, a sign leg and a telegraph pole
+  #   stands: the scaffold spectator stands in `stands`, unpeopled
+  slice3: {pieces: true, runs: true, mouth_closures: true, object_pads: true, stands: true}
+  # object_pads (slice 3): padding_at_object rows of data/race_dressing_audit.csv no survey row has, each checked in its
+  # 2023 frame, drawn by film_padding as a surveyed pad (the notes pick what it wraps: a lamp column, a signal post, a
+  # sign's post via pipeline/signs.py, a telegraph pole). Plain colour: the Monster and BREMONT prints are not drawn.
+  # Left: 808 R and 862 L (may be paint), 4,708 L (a white pier), 8,175 R (pad or drum, beside the film pole),
+  # 60,098-60,188 L (blue pads not seen in the 1,256.3 s frame), 9,985-10,060 L, 27,500 L and 27,558 R (runs, not pads,
+  # beside boards already drawn). SEEN: film and time; ESTIMATED: the exact spot (+-10 m), the pad's height.
+  object_pads:
+    - {at_m: 346, side: L, notes: "black pad on lamp post at the wall", setback: "1", film: "2023 20.6 s, Monster"}
+    - {at_m: 646, side: L, notes: "black pad on lamp post at the field fence", setback: "1", film: "2023 25.8 s"}
+    - {at_m: 15790, side: L, notes: "white pad on telegraph pole where the boards start", setback: "1", height: mid, film: "2023 337.4 s"}
+    - {at_m: 22970, side: R, notes: "black pad on lamp post at the kerb", setback: "0", film: "2023 480.5 s (audit: 22,940-22,960 frames), Monster"}
+    - {at_m: 38125, side: L, notes: "black pad on traffic signal post", setback: "0", film: "2023 774.9 s, BREMONT"}
+    - {at_m: 38145, side: R, notes: "black pad on traffic signal post at the Swan", setback: "0", film: "2023 775.7 s, BREMONT"}
+    - {at_m: 50447, side: L, notes: "black pad on sign post, the road-side leg", setback: "1", height: mid, film: "2023 1044.6 s, Monster"}
+  # mouth_closures (slice 3): the audit's mouth_closure rows not drawn, keyed by the row's station_from_m and side, each
+  # checked in its 2023 frame. Yellow unless the row says grey or mesh. setback_m: into the mouth from the course's edge.
+  # Left out: 136 (the Ballacraine boards, drawn), the low-confidence rows.
+  mouth_closures:
+    reach_m: 25
+    setback_m: 2.0
+    rows:
+      - {from_m: 185, side: R, setback_m: 1.5, why: "Glencrutchery Road: two yellow barriers across a drive opening beside a pier (2023 17.6 s)"}
+      - {from_m: 225, side: R, setback_m: 3.0, why: "Park Avenue: yellow barriers across the mouth behind the give-way (2023 18.4 s; Harrison too)"}
+      - {from_m: 3750, side: L, why: "Union Mills approach: yellow barriers across the side road, marshals (2023 99.9 s)"}
+      - {from_m: 3867, side: R, why: "Union Mills approach: yellow barriers across the side road (2023 102.3 s)"}
+      - {from_m: 6445, side: L, why: "Crosby: yellow barriers across the side road (2023 148.1 s)"}
+      - {from_m: 8562, side: L, setback_m: 1.5, why: "before the Highlander: grey steel mesh barrier across the lane, a sign stand (2023 179.0 s)"}
+      - {from_m: 37151, side: L, setback_m: 2.5, why: "Schoolhouse approach: yellow barriers across the side road behind the STOP line (2023 752.7 s)"}
+  # stands (slice 3): race-week scaffold spectator stands, nobody on them (street_furniture.scaffold_stand: open tube
+  # frame, footboards and grey seat planks, guard rails; a red banner where the film has one). Ends +-10 m, the
+  # set-back and sizes ESTIMATED. The start straight's two stands (16-36 L, 66-101 L, 2023 13.1 s) stand in the pit
+  # strip's rows and are not drawn by this rule.
+  stands:
+    - {from_m: 16, to_m: 36, side: L, beyond_m: 4.0, rows: 6, why: "opposite the pits: scaffold grandstand behind the wall (2023 13.1 s, high)"}
+    - {from_m: 66, to_m: 101, side: L, beyond_m: 4.0, rows: 6, why: "opposite the pits: second scaffold grandstand (2023 13.1 s, high)"}
+    - {from_m: 236, to_m: 264, side: L, beyond_m: 4.0, rows: 6, why: "Glencrutchery Road: tiered stand behind the wall (2023 18.4-18.9 s, high)"}
+    - {from_m: 624, to_m: 652, side: L, beyond_m: 6.0, rows: 5, why: "Bray Hill, Hillary Park: scaffold stand frame behind the railings (2023 25.4 s; Harrison 621-650 L)"}
+    - {from_m: 2730, to_m: 2786, side: L, beyond_m: 3.0, rows: 4, rise_m: 0.35, why: "Old Braddan churchyard: tiered seating behind the boards (2023 81.0 s; Harrison 2,735-2,786 L)"}
+    - {from_m: 24148, to_m: 24174, side: L, beyond_m: 4.0, rows: 5, banner: sign_red, why: "Kirk Michael to Rhencullen: scaffold stand, red banner (2023 501.9 s, high)"}
+    - {from_m: 24226, to_m: 24256, side: L, beyond_m: 15.0, rows: 5, banner: sign_red, why: "Kirk Michael to Rhencullen: second scaffold stand, red banner, well back across the field behind the parked cars (2023 503.0 s, high); set-back ESTIMATED"}
 
 woodland:
   # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards
