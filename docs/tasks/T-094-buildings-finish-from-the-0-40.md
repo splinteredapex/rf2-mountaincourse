@@ -4,10 +4,10 @@ title: Buildings finish from the 0.40.0 review - Ramsey school's range, the Blac
 lane: objects
 sections: [1B,2A,3B]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: buildings-r3 (Opus agent)
+branch: buildings-r3
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-19
@@ -42,3 +42,4 @@ What the review of 0.40.0 found left over on the buildings Chris named (T-086, T
 ## Log
 
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 10)
+- 2026-12-19: claimed by buildings-r3 (Opus agent)
