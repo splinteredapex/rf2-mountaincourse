@@ -1061,3 +1061,102 @@ Honest reading (offline renderer; the game's IBL to be judged on the drive):
   (`leafart.fringe`) would remove the row; it needs a texture build.
 - The lap build must show: near hedge triangles about 634,600 (+9 %), far as 0.40.16; objects unchanged; alpha at the
   stations above unchanged within 0.1; `walls_on_pad --kinds Hedges` unchanged; the film check's height misses not up.
+
+## Hedges behind the race barriers; the Conker Fields' and Bishopscourt's edges (T-049, 19 Dec 2026)
+
+Branch `hedges-barriers`. Four switches in `config/course.yaml` `scenery`, each false = lap 0.40.16:
+`hedges_behind_barriers`, `conker_edges_t049`, `bishopscourt_edges_t049`, and `newer_film_keeps_look`.
+
+### Hedges, fringes and shrubs inside the race barriers (`hedges_behind_barriers`)
+
+**Diagnosis.** `scenery.py` draws hedges, their leafy fringes (`hedge_edge`) and the hedge and verge shrubs before the
+dressing draws the race barriers. T-042's guard (`clear_barrier_faces`, `keep_barriers_clear.solid: setback`) bends a
+hedge's mass back only to 0.03 m behind a barrier's *road face*, so the hedge stood inside the barrier's depth, and a
+face whose top corners stood above the barrier, in front of it, was left where it was: the face then ran through the
+barrier's top and face (the "holed" air fence). Slice 4's footprint test, made a tool here
+(`tools/hedge_barrier_check.py`, from `work/race_dressing_4/intrude.py`): every Shrubs and Hedges corner inside an air
+fence's, bale's, block's or printed board's plan footprint, below its top.
+
+**The films.** SEEN 2023 onboard 1,241.0 s (Governor's Dip: the Arai boards in front of the bushes), 192.6-193.2 s
+(Greeba Castle 9,325-9,350 R: the blue air fence against the bank, the growth behind and over it), 815.8 s and 829.1 s
+(the red boards before Ramsey with the bank's growth leaning over them), 827.7 s (39,835 R: the air fence against the
+rock and ferns): the barrier always stands in front, the hedge behind it, its top over it.
+
+**The cure.** After T-042's guard (same call, LOD0 and LOD1), every Hedges and Shrubs corner inside a barrier's
+footprint, or up to `front_m` (0.6 m) road-side of it, and no higher than `full_m` (0.3 m) above the barrier's top, is
+moved along the road's normal, away from the road, to `gap_m` (0.05 m) beyond the footprint's back edge; from `full_m`
+to `full_m + taper_m` (0.6 m) over the top a falling share, so the hedge's top leans over the barrier with no step.
+Corners are moved, never cut: no hole, no cut face, no triangle added or removed. A corner whose way out is longer than
+`max_push_m` (1.5 m: a barrier across the road's line) stays and is counted. `build/<section>/barrier_footprint.csv`.
+ESTIMATED: the margins.
+
+**Section builds** (base `grip-and-events` ae27f7b; inside = corners in footprints, `tools/hedge_barrier_check.py`):
+
+| Section | Before: inside (Hedges_hedge / Shrubs_hedge_edge / veg_shrubs) | After | Moved | Max move |
+| --- | --- | --- | --- | --- |
+| Governor's 59.3-59.99 | 76 (34 / 2 / 40) | 0 | 214 | 0.6 m |
+| Greeba 9.2-9.8 | 159 (38 / 57 / 64) | 0 | 850 | 0.8 m |
+| Milntown 36.3-37.0 | 56 (12 / 0 / 44) | 0 | 162 | 0.85 m |
+| Ramsey approach 39.2-40.0 | 455 (55 / 4 / 396) | 2 (veg_shrubs, 39,860 R, 1.3 m under the fence's top, hidden in it) | 1,763 | 1.2 m |
+| Conker Fields 35.3-36.6 | 2 (0 / 2 / 0) | 0 | 2 | 0.2 m |
+
+- Faces and triangles unchanged in every section (only corners move): no hedge triangle, card or alpha added.
+- Collision: Hedges collide (CollTarget). Their nearest corner to the road per 1 m bin moved outward only, never toward
+  the road (Governor's 7 bins up to 0.25 m, Milntown 1 bin 0.10 m, Greeba 32 bins up to 0.64 m, 39.2-40.0 25 bins up to
+  0.27 m), always behind the barrier, which carries its own collision (`collision.py` SOLID RaceDay).
+- Switch off: the section builds byte-identical to the base (all OBJ, CSV, rf2 files; only `build_info.yaml` and the
+  preview differ). On: only `scenery.obj` differs; `track.obj` (RaceSurface) identical.
+- Governor's holed fence (59,860-59,875 L in lap 0.40.15's render): it was the Nook island's air fence and its clipped
+  shrubs; slice 4 (merged for 0.40.16) clipped that fence (`slice4_clip`) and keeps the island's shrubs out. In the
+  base section build there is no air fence there and the footprint test finds nothing at 59,796-59,880.
+- Milntown 36,615-36,656 L (the hedge under a metre from the edge): the hedge's face stood only 0.1 m into the fence;
+  it goes 0.1 m back, the fringe with it. The 2023 frame at 742.4 s shows no barrier on the left at 36,600-36,630 (the
+  hedge to the kerb): whether the fence stands there is the dressing's question, listed for it.
+
+### The Conker Fields (`conker_edges_t049`)
+
+`survey_edge_fixes` (the 2023 rows, rank 5, outranked the 2022 car film's):
+
+- 35,679-36,016 R: `sod_bank` 0.9 m, a hedge's growth on its top to 1.2 m (`top: 1G~1.2~@0.9@`) and post-and-wire on
+  it, faced in stone and ivy (the fix's note, read by `verdure.traits`). SEEN car film 2,022.4-2,036.8 s (April: the
+  low dark stone and ivy faced bank, timber posts and wire on top), 2023 725.0-730.2 s (June: the same bank under thick
+  leafy growth to about 1.2 m, posts on top, spectators behind). A first try without the top growth (bare bank with
+  sparse cards) read too bare against June; this one reads as both films' bank. Was a 1.5 m clipped hedge.
+- 35,720-35,795 L: `railings`, dark (`trim_black`), 3.6 m out (1.1 m behind the avenue's trunks at 2.5-2.6 m). SEEN 2023
+  725.7 s, car 2,024.4 s.
+- 35,797-36,061 L: `fence_timber` open post-and-rail (`rp`), 3.0 m out, in the great trunks' line. SEEN car
+  2,028.9-2,036.8 s (brown posts and rails, cattle behind); the 2023 frames at 727.4-730.2 s show a low fence there too.
+- ESTIMATED: ends +-6 m, set-backs, heights. The railings are drawn with rails only (no dog bars).
+- Section 35.3-36.6: Walls +2,972 faces, Hedges -1,068, Shrubs +2,728, Trees -225 (the canopy trees on the old hedge),
+  RaceDay pieces placed against the new edge (same faces). RaceSurface identical; switch off byte-identical.
+
+### Bishopscourt (`bishopscourt_edges_t049`, `newer_film_keeps_look`)
+
+- **The brown slab, 25,180-25,198 L.** What drew it: `_survey_edges`' newer-film pass. Harrison's row (2025, med)
+  "timber post-and-rail fence on grass verge" (426.8 s) takes the cell from the 2023 row's open lawn (fences come and
+  go), but the pass wrote the cell with no look of its own (`""` for the top flags), so `fence_timber` fell through to
+  the solid close-board panel, 1.15 m. Lap-wide fix (`newer_film_keeps_look`): the newer row keeps its own fence look
+  (open post-and-rail, pickets, white, hedge behind) and railing paint. Up to 13 Harrison rows (615 m) can be affected:
+  railings at 56-71 R, 1,101-1,133 R, 2,872-2,921 R, 14,326-14,370 R, 23,140-23,155 R, 27,485-27,525 L, 32,398-32,434
+  L, 37,384-37,442 L, 37,984-38,063 R, 38,011-38,056 L, 38,470-38,553 R; timber rails at 20,762-20,861 R and here
+  (only where they win a fence cell; the build's `newer_film_look_cells` counts them: 3 in this section).
+- **Fixes:** 25,176-25,194 L open post-and-rail on the grass (2 m); 25,194-25,313 L a low mortared slate rubble wall
+  0.9 m with a flat slab coping (`top: @0.9@`, the coping from the fix's words); 25,343-25,365.7 R and 25,368.3-25,386 R a
+  low stone wall of 1.0 m behind a grass strip, on the glen gate piers' line (T-112, 25,367 R, 1.6 m out, 1.4 m apart),
+  stopping at each pier; the 2023 "gravel apron" opening (25,342-25,388 R) dropped (`survey_opening_drops`).
+  SEEN car film 1,461.9-1,472.0 s, 2023 onboard 522.0-525.1 s (the frames listed in the config). ESTIMATED: ends +-5 m,
+  heights, the right wall's line.
+- Section 24.9-25.9: the slab gone (an open fence at 5.7 m); the left wall drawn about 0.3 m lower than before (1.10 m
+  including its footing, was 1.40 m); the right side a wall where the apron was. The piers themselves are T-112's,
+  merged after this branch's base: not in this section build.
+
+### Left, listed
+
+- The fence at 25,107-25,176 L (the 2023 row, 3-5 m out) and the fixed fence at 25,176-25,194 (2 m) meet with a 2 m jog
+  at 25,176; the car film (1,461.9 s) has one line about 2-3 m out. Moving the 2023 row's fence would be a fix of its own.
+- 25,313-25,362 L: the 2023 row's wall (mid class) runs on past the fixed stretch; the car film calls it the same slate
+  wall. Not in the brief; the next look at Bishopscourt should read it.
+- The Conker Fields' right bank hides the post-and-wire on its top under the growth at the rider's eye; the films show
+  the posts' tops above it.
+- Shrub cards (`veg_shrubs`) of the verge standing in front of a barrier's face are T-042's (cut when in front); one is
+  visible at Milntown 36,630 L at the fence's foot in both base and new renders.

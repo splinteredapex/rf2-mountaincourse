@@ -1679,6 +1679,39 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # 2,021.0 s the same open corner. ESTIMATED: the hedge's end (+-2 m).
     - {from_m: 30917, to_m: 30936, side: R, value: pavement_only, switch: sulby_piers_t103,
        why: "Sulby crossroads, shop corner: open pavement and the low white wall, no hedge (2022 car 1,769.2 s; 360 lap 2,021.0 s)"}
+    # T-049 (switch conker_edges_t049; lap stations, as the survey): the Conker Fields after Lezayre church (the K tree,
+    # T-111, docs/landmarks/k-tree.md "Brief for the edge lane"). The 2023 rows (video_2023 high: "trimmed hedge on bank",
+    # "post and wire fence") outrank the 2022 car film's and drew a 1.5 m clipped hedge on the right and post-and-wire on
+    # the left. SEEN right, 2022 car film 2,022.4-2,036.8 s (April): a low dark stone-and-ivy faced earth bank of about
+    # 1 m with timber posts and wire on its top, fields rising behind; 2023 onboard 725.0-730.2 s (June): the same bank
+    # under thick leafy growth to about 1.2 m, fence posts on top, spectators behind: a bank, not a clipped hedge.
+    # SEEN left, 2023 onboard 725.7 s and car film 2,024.4 s: dark iron estate railings behind the avenue's trunks
+    # (trunks at 2.5-2.6 m, config/landmarks.yaml T-111); car film 2,028.9-2,036.8 s: brown timber posts and rails beyond,
+    # the great trunks in its line (3.0 m). ESTIMATED: the ends (+-6 m, the films' pass times), set-backs (railings 1.1 m
+    # behind the trunks), heights. false = as lap 0.40.16 (the 2023 rows' hedge and wire fence).
+    - {from_m: 35679, to_m: 36016, side: R, value: sod_bank, height: low, setback: "1", top: "1G~1.2~@0.9@", switch: conker_edges_t049,
+       notes: "low stone-faced earth bank about 1 m, covered in ivy and bushes, thick leafy growth over its top; post-and-wire fence on top",
+       why: "Conker Fields right: a 1 m stone and ivy faced bank with posts and wire on top (car 2,022.4-2,036.8 s; 2023 725.0-730.2 s)"}
+    - {from_m: 35720, to_m: 35795, side: L, value: railings, height: mid, setback: "3.6", rail: "trim_black|", switch: conker_edges_t049,
+       why: "Conker Fields left: dark iron estate railings behind the avenue's trunks (2023 725.7 s; car 2,024.4 s)"}
+    - {from_m: 35797, to_m: 36061, side: L, value: fence_timber, height: mid, setback: "3.0", top: "rp", switch: conker_edges_t049,
+       why: "Conker Fields left: timber post-and-rail in the great trunks' line (car 2,028.9-2,040.3 s; 2023 727.4-730.2 s)"}
+    # T-049 (switch bishopscourt_edges_t049; lap stations, as the survey): Bishopscourt (T-112, docs/landmarks/bishopscourt.md).
+    # SEEN left, 2022 car film 1,461.9-1,463.3 s and 2023 onboard 522.0 s: grass verge with a timber post-and-rail fence
+    # to about 25,194, then (car 1,463.3-1,469.1 s; 2023 522.5-524.0 s; 360 lap 1,724-1,730 s) a low mortared slate rubble
+    # wall at the back of the footway, about 0.9 m, with a flat slab coping, the lawn and the house seen over it (drawn
+    # about 1.3 m from the 2023 row's mid class). SEEN right, car 1,470.2-1,472.0 s and 2023 524.7-525.1 s: a grass strip
+    # of about 1 m, then a low stone wall of about 1 m to the glen's gate piers (config/landmarks.yaml T-112, 25,367 R, 1.6
+    # m out, 1.4 m apart) and on to the yard at 25,386, where the 2023 row's "gravel apron" opening (below, dropped) cut it.
+    # ESTIMATED: ends +-5 m, heights, the right wall's line (on the piers' line), the gap between the piers.
+    - {from_m: 25176, to_m: 25194, side: L, value: fence_timber, height: low, setback: "2", top: "rp", switch: bishopscourt_edges_t049,
+       why: "Bishopscourt left: timber post-and-rail on the grass verge (car 1,461.9-1,463.3 s; 2023 522.0 s; Harrison 426.8 s)"}
+    - {from_m: 25194, to_m: 25313, side: L, value: stone_wall, height: low, setback: "0", top: "@0.9@", switch: bishopscourt_edges_t049,
+       why: "Bishopscourt left: low mortared slate rubble wall, flat slab coping, about 0.9 m (car 1,463.3-1,469.1 s; 360 lap 1,724-1,730 s)"}
+    - {from_m: 25343, to_m: 25365.7, side: R, value: stone_wall, height: low, setback: "1.35", top: "@1.0@", switch: bishopscourt_edges_t049,
+       why: "Bishopscourt Glen right: low stone wall behind a 1 m grass strip, mortared, flat slab coping, to the gate piers (car 1,470.8-1,471.8 s)"}
+    - {from_m: 25368.3, to_m: 25386, side: R, value: stone_wall, height: low, setback: "1.35", top: "@1.0@", switch: bishopscourt_edges_t049,
+       why: "Bishopscourt Glen right: the low stone wall on from the gate piers to the yard, mortared, flat slab coping (car 1,471.8-1,472.0 s)"}
   # Kirk Michael front gardens, right (review-v0.26.0 finding 6, plan 9): the 2023 row 23,901-23,966 R (garden_wall_low)
   # drew one smooth grey-blue slab in front of the terrace. SEEN 2023 onboard 497.6 s (23,900): the stone house behind
   # a low grey stone wall with square piers, a red gate and clipped shrubs; 497.9 s (23,920): the white house behind short
@@ -2063,6 +2096,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (SEEN in the 0.37.0 lap's barrier_cleared.csv: hedge at 933, 1,056, 9,364-9,419, 15,445, 15,856 m; bank and verge
   # 57,320-57,327; moor_bank 55,364). What moved: build/<section>/barrier_setback.csv. solid: cut = as 0.37.0.
   keep_barriers_clear: {enabled: true, rise_m: 0.3, ahead_m: 0.05, solid: setback}
+  # hedges_behind_barriers (T-049, 19 Dec): hedges, their leafy fringes and the hedge and verge shrubs (Hedges, Shrubs)
+  # stood inside the race barriers' footprints, drawn before them (slice 4's test on lap 0.40.14: 33 Hedges_hedge and 20
+  # Shrubs_hedge_edge clusters, up to 1.0 m in; tools/hedge_barrier_check.py). SEEN 2023 onboard 1,241.0 s (Governor's
+  # Dip), 815.8 s and 829.1 s (the boards before Ramsey): the barrier stands in front, the hedge behind it, its growth
+  # over the top. Each corner inside a footprint or up to front_m road-side of it, no higher than full_m above the
+  # barrier's top, goes back along the road's normal to gap_m behind the footprint (never toward the road); from full_m
+  # to full_m + taper_m above the top a falling share, so the top leans over. Needs keep_barriers_clear on (run with it).
+  # ESTIMATED margins. What moved: build/<section>/barrier_footprint.csv. enabled: false = as lap 0.40.16.
+  hedges_behind_barriers: {enabled: true, gap_m: 0.05, front_m: 0.6, max_push_m: 1.5, full_m: 0.3, taper_m: 0.6}
+  conker_edges_t049: true          # T-049: the Conker Fields' edges as the films (survey_edge_fixes); false = as lap 0.40.16
+  bishopscourt_edges_t049: true    # T-049: Bishopscourt's edges as the films (survey_edge_fixes, survey_opening_drops); false = as lap 0.40.16
+  newer_film_keeps_look: true      # T-049: a newer film's fence row keeps its own look (open post-and-rail, railings); false = as lap 0.40.16 (a solid panel)
   # Braddan Bridge railings (14 Dec, docs/reviews/landmarks-top20.md item 13). SEEN 2023 onboard 74.7 s (s_02600):
   # on the left of the approach to the roundabout, white railings of close upright bars (a top and a bottom rail, bars
   # standing proud of the top) on a low wall, where the build drew posts and two rails (read as timber post-and-rail);
@@ -2985,6 +3030,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # the kerb, footway and grass verge run on round the corner with the fence and hedge behind; no road opens on the right.
     - {at_m: 58921, side: R, film: video_harrison, switch: mouths_t010_2,
        why: "Signpost: no road on the right at 58,921 (2023 1210.9-1212.6 s; 360 lap 3632.7-3635.1 s); Harrison's lean"}
+    # T-049 (switch bishopscourt_edges_t049): the 2023 row's "gravel apron with parked vans" 25,342-25,388 R (524.8-525.5 s)
+    # is the grass strip and the low wall of the glen (car film 1,470.2-1,472.0 s); the yard's mouth starts at 25,386.
+    - {at_m: 25365, side: R, film: video_2023, switch: bishopscourt_edges_t049,
+       why: "Bishopscourt Glen: a grass strip and low wall, not an apron (car 1,470.2-1,472.0 s)"}
     # T-047 (switch milntown_gate): Milntown's gate is the mapped drive at 37,180 R (Chris's pin, lap 37,179); the 2023 and
     # Harrison rows place the same white piers 23-27 m late (the films' timing runs 25-40 m late here, as at 36,900), where
     # they cut a second opening with two rule posts in the estate wall. The landmark draws the gate at the drive.
