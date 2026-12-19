@@ -1200,6 +1200,9 @@ class Dressing:
         for r in (self.c.get("race_day", {}).get("round_bales") or []):
             col = 0 if r.get("side", "L") == "L" else 1
             n, gap = int(r.get("count", 2)), float(r.get("gap_m", 1.3))
+            as_tyres = bool(r.get("tyres")) and self.race_model("tyre_stack")
+            if as_tyres:                        # T-105: the row is tyre stacks in the film, not bales (its `tyres` note)
+                n, gap = int(r["tyres"]), 0.64
             at = float(r["at_m"])
             if at < float(sc.st[0]) - 5.0 or at > float(sc.st[-1]) + 5.0:
                 continue                        # outside this section (it stood at a section's end, 15 Dec)
@@ -1214,6 +1217,11 @@ class Dressing:
                 if self.block[i, col] or sc.pit_rows[i]:
                     continue
                 x, y, z, t, f = self.at(i, col, float(r.get("beyond_m", 1.0)))
+                if as_tyres:
+                    x, y, z, t, f = self.at(i, col, float(r.get("tyres_beyond_m", 0.6)))
+                    sf.tyre_stack_real(self.lay, x, y, z, self.P, n=5, seed=k)
+                    self.log("race_tyre_stack", i, col, r.get("tyres_why", r.get("why", "film")))
+                    continue
                 sf.round_bale(self.lay, x, y, z, t, self.P, look=r.get("look", "bale_black_wrap"))
                 self.log("round_bale", i, col, r.get("why", "film 2026"))
 
@@ -1398,8 +1406,16 @@ class Dressing:
                         self.film_stats["corner_runs_left_to_film"] = self.film_stats.get("corner_runs_left_to_film", 0) + 1
                         continue
                     self._board_run(sc, sb, spec, name, i, col, named)
-        if self.film_on and life_on:
-            self.film_furniture()
+        # race_day.fixed (T-105, Chris 19 Dec 2026: "barriers, marshall huts, tyre walls, and bales ... wherever we're
+        # confident they exist"): the fixed, unpeopled film furniture each under its own switch, drawn with life off.
+        # Life on draws everything as before (life is the master for people, tents, toilets and the rule kinds).
+        fx = self.fixed_switches()
+        if self.film_on and (life_on or any(fx.values())):
+            self.film_furniture(life_on=life_on, fixed=fx)
+        if c.get("pieces"):
+            self.film_pieces()
+        if self.film_on and any(((c.get("audit") or {}).get(k_, False)) for k_ in ("bale_groups", "scaffold", "huts", "post_boards", "flag_panels")):
+            self.audit_pieces()
         if self.film_on:
             self.film_padding()
             self.film_screens()
@@ -1454,40 +1470,87 @@ class Dressing:
         return "gazebo"
 
     # ------------------------------------------------------------------ marshal posts, huts, towers, tents (films)
-    def film_furniture(self):
+    def fixed_switches(self):
+        """config/dressing.yaml race_day.fixed (T-105): {kind: on} for the fixed, unpeopled film furniture drawn with
+        race_day.life off. Missing block = all off (as 0.40.5)."""
+        fx = (self.c.get("race_day") or {}).get("fixed") or {}
+        return {k: bool(fx.get(k, False)) for k in ("marshal_posts", "marshal_huts", "scaffold_platforms", "tv_towers")}
+
+    def race_model(self, name):
+        """config/dressing.yaml race_day.models.<name> (T-105): the better model of a race-week piece; false = the old one."""
+        return bool(((self.c.get("race_day") or {}).get("models") or {}).get(name, False))
+
+    def _landmark_huts(self):
+        """(station, col) of the huts, shelters, boxes and cabins drawn as landmarks (config/landmarks.yaml: the Gooseneck,
+        the Mountain's shelters, the green steel huts): a film hut row within reach of one on that side is that hut."""
+        lm = getattr(self.sc, "landmarks", None)
+        out = []
+        for r in getattr(lm, "rows", []) or []:
+            nm = str(r.get("name", "")).lower()
+            if r.get("type") == "cabin" or (r.get("type") == "building" and re.search(r"hut|shelter|\bbox\b|cabin|hutch", nm)):
+                try:
+                    out.append((float(r["station_m"]), 0 if float(r["offset_m"]) > 0 else 1))
+                except (KeyError, TypeError, ValueError):
+                    continue
+        return out
+
+    def film_furniture(self, life_on=True, fixed=None):
         """Marshal posts and huts, TV towers and scaffold platforms, tents and portable toilets where the films
         show them (data/raceday_survey.csv, med or high confidence; a sighting in both films within 40 m is one
         thing). Kind, side and station SEEN; models and exact offsets ESTIMATED. Each stands at the surveyed
         setback, behind any edge drawn nearer the road. A post or hut already placed from the older film log
-        (data/roadside_reference.csv) within 60 m on that side is not placed twice."""
+        (data/roadside_reference.csv) within 60 m on that side is not placed twice.
+        T-105 (19 Dec 2026): with race_day.life off, only the kinds race_day.fixed turns on are drawn (marshal_posts: the
+        board on posts, flag box and bench, no figure; marshal_huts: huts, cabins, sentry boxes and shelters, not a
+        gazebo; scaffold_platforms; tv_towers: tv_tower and camera_platform rows), in RaceDay (solid); tents, gazebos and
+        portable toilets stay with life. Nobody stands at them (marshal_spots only with life). Under life_on everything
+        is drawn as before."""
         import re
         import raceday
         sc, fs = self.sc, self.film_stats
+        fixed = fixed or {}
+        on = (lambda k: True) if life_on else (lambda k: bool(fixed.get(k, False)))
+        new_models = not life_on                       # the T-105 models and placing rules apply to the fixed kinds
         old = [(m_, c2) for k2, m_, c2 in getattr(sc, "_log_points", []) if k2 in ("marshal_hut", "marshal_post")]
         # a permanent hut drawn as a landmark on its map footprint (the Gooseneck's, landmark_models.glazed_hut) is the
         # same hut the film saw: not drawn twice
         old += list(getattr(getattr(sc, "landmarks", None), "marshal_points", []))
+        lm_huts = self._landmark_huts() if new_models else []
         done = []
 
         def count(k):
             fs[k] = fs.get(k, 0) + 1
 
+        scaff = [r for r in self.film.unique("furniture", ("scaffold",))] if new_models else []
         for r in self.film.unique("marshal", ("post", "hut")):
             if not sc.st[0] - 5 <= (r["a"] + r["b"]) / 2 <= sc.st[-1] + 5:
                 continue
+            n_ = r["notes"].lower()
+            is_tent = r["value"] == "hut" and bool(re.search(r"gazebo|canopy|tent", n_))
+            if not life_on:
+                if is_tent or not on("marshal_huts" if r["value"] == "hut" else "marshal_posts"):
+                    count("fixed_off_" + ("tent" if is_tent else r["value"]))
+                    continue
             for col in ((0, 1) if r["side"] == "B" else (0,) if r["side"] == "L" else (1,)):
                 m_ = (r["a"] + r["b"]) / 2
                 if any(c2 == col and abs(m_ - s2) < 60.0 for s2, c2 in old + done):
                     count("marshal_points_already_there")
+                    continue
+                if new_models and r["value"] == "hut" and any(c2 == col and abs(m_ - s2) < (90.0 if re.search(r"stone|permanent|pyramid|slate", n_) else 45.0)
+                                                              for s2, c2 in lm_huts):
+                    count("hut_is_a_landmark")           # the Mountain's shelters and green huts are drawn as landmarks
+                    continue
+                if new_models and r["value"] == "post" and on("scaffold_platforms") and any(
+                        (s_r["side"] in ("B", "LR"[col])) and abs((s_r["a"] + s_r["b"]) / 2 - m_) < 15.0 for s_r in scaff):
+                    count("post_on_scaffold")            # the post is the scaffold platform's board (drawn with it)
                     continue
                 got = self.film_spot(r, col, need=2.4 if r["value"] == "hut" else 1.6, min_back=2.0, bare_min=4.0)
                 if got is None:
                     count("no_room")
                     continue
                 j, x, y, z, t, f = got
-                n_ = r["notes"].lower()
                 if r["value"] == "hut":
-                    if re.search(r"gazebo|canopy|tent", n_):
+                    if is_tent:
                         sf.gazebo(self.lay, x, y, z, t, f, self.P, look="sign_blue" if "blue" in n_ else "steel_white", kind="RaceDay")
                     else:
                         hk = sf.hut_kind(n_, True)
@@ -1495,10 +1558,17 @@ class Dressing:
                         # race_day.film.sentry_box: false = as 0.18.0
                         if hk.startswith("sentry") and not ((self.c.get("race_day") or {}).get("film") or {}).get("sentry_box", True):
                             hk = "hut"
-                        sf.marshal_hut(self.lay, x, y, z, t, f, self.P, kind_of=hk, race=hk in ("hut", "caravan"))
+                        if new_models and hk == "hut" and re.search(r"container|cabin", n_) and self.race_model("hut_from_notes"):
+                            hk = "cabin_green" if "green" in n_ else "cabin_blue" if "blue" in n_ else "hut"
+                        if hk.startswith("cabin_"):
+                            sf.site_cabin(self.lay, x, y, z, t, f, self.P, look="metal_green" if hk == "cabin_green" else "sign_blue")
+                        else:
+                            sf.marshal_hut(self.lay, x, y, z, t, f, self.P, kind_of=hk, race=hk in ("hut", "caravan") or new_models)
                 else:
-                    sf.marshal_post_board(self.lay, x, y, z, t, f, self.P)
-                self.marshal_spots.append((x, y, z, t, f))
+                    look_ = sf.post_board_look(r["notes"]) if new_models and self.race_model("post_colour") else None
+                    sf.marshal_post_board(self.lay, x, y, z, t, f, self.P, look=look_)
+                if life_on:
+                    self.marshal_spots.append((x, y, z, t, f))
                 done.append((m_, col))
                 self.log("marshal_" + r["value"], j, col, r["src"], r["notes"][:80])
                 count("marshal_" + r["value"])
@@ -1509,8 +1579,12 @@ class Dressing:
             if r["value"] == "scaffold" and builder.search(r["notes"]):
                 count("builders_scaffold_skipped")
                 continue
+            v = r["value"]
+            if not life_on and not on({"scaffold": "scaffold_platforms", "tv_tower": "tv_towers",
+                                       "camera_platform": "tv_towers"}.get(v, "life")):
+                count("fixed_off_" + v)
+                continue
             for col in ((0, 1) if r["side"] == "B" else (0,) if r["side"] == "L" else (1,)):
-                v = r["value"]
                 got = self.film_spot(r, col, need={"tent": 3.2, "portaloo": 1.4}.get(v, 2.6), min_back=2.5 if v != "portaloo" else 2.0, bare_min=4.0,
                                      in_car_park=v == "portaloo" and "car park" in r["notes"].lower())
                 if got is None:
@@ -1540,10 +1614,187 @@ class Dressing:
                         x2, y2 = x + t[0] * 1.25 * k, y + t[1] * 1.25 * k
                         sf.portaloo(self.lay, x2, y2, float(self.surface(x2, y2)[0]), t, f, self.P,
                                     look="metal_green" if "green" in n_ else "sign_blue")
+                elif v == "scaffold" and new_models and self.race_model("scaffold_platform"):
+                    # T-105: the platform as the films show it (no camera on it); its board from the notes or the post's
+                    near_post = [p for p in self.film.unique("marshal", ("post",)) if p["side"] in ("B", "LR"[col])
+                                 and abs((p["a"] + p["b"]) / 2 - (r["a"] + r["b"]) / 2) < 15.0]
+                    words = r["notes"] + " " + " ".join(p["notes"] for p in near_post)
+                    bl = sf.post_board_look(words)[0] if re.search(r"board|banner", words, re.I) else None
+                    hm = re.search(r"about (\d(?:\.\d)?) ?m high", n_)
+                    sf.scaffold_platform(self.lay, x, y, z, t, f, self.P, h=float(hm.group(1)) if hm else 2.0,
+                                         board=None if bl == "frame_white" and not re.search(r"white", words, re.I) else bl)
+                elif new_models:
+                    sf.tv_tower(self.lay, x, y, z, t, f, self.P, h=6.0 if v == "tv_tower" else 3.2, kind="RaceDay")
                 else:
                     sf.tv_tower(self.lay, x, y, z, t, f, self.P, h=6.0 if v == "tv_tower" else 3.2)
                 self.log("film_" + v, j, col, r["src"], r["notes"][:80])
                 count(v)
+
+    def film_pieces(self):
+        """race_day.pieces (T-105): single race-week pieces a frame shows at one place, drawn where the frame puts them
+        (the four mouths: the blue padding at the Raven's corner, the black bales at the end of Ballacraine's yellow
+        line). Each: kind (air_fence | bales | tyres), from_m and to_m (lap stations), side, beyond_m (metres past the
+        road's edge), and mat / count / upright. Drawn on the junction's floor where it stands there (the film shows
+        it there). SEEN: film and time in each entry's why; ESTIMATED: the exact ends and the offset."""
+        sc = self.sc
+        for e in (self.c.get("race_day") or {}).get("pieces") or []:
+            if not e.get("enabled", True):
+                continue
+            a, b = float(e["from_m"]), float(e["to_m"])
+            ia, ib = self.idx(a), self.idx(b)
+            if ia is None or ib is None:
+                continue
+            m_a = float(self.to_new(np.array([a]))[0]) if self.to_new is not None else a
+            if abs(float(self.s_map[ia]) - m_a) > 5.0:
+                continue                                    # outside this section
+            col = 0 if e.get("side", "L") == "L" else 1
+            ks = np.arange(min(ia, ib), max(ia, ib) + 1)
+            beyond = float(e.get("beyond_m", 1.0))
+            pts = np.array([self.at(int(k), col, beyond)[:2] for k in ks])
+            if e.get("across_m"):                       # standing across, facing the riders: from beyond_m out to across_m
+                k_ = int(ks[0])
+                pts = np.array([self.at(k_, col, o_)[:2] for o_ in np.linspace(beyond, float(e["across_m"]), 5)])
+            if e["kind"] == "air_fence" and len(pts) >= 2:
+                zz = self.surface(pts[:, 0], pts[:, 1])
+                sf.air_fence(self.lay, pts, zz, self.P, float(e.get("h_m", 1.2)), float(e.get("w_m", 0.7)),
+                             str(e.get("mat", "air_fence_blue")), "RaceDay")
+                sc.__dict__.setdefault("edge_log", []).append((pts, float(e.get("h_m", 1.2)), float(e.get("w_m", 0.7)),
+                                                               str(e.get("mat", "air_fence_blue")), "RaceDay", beyond))
+            elif e["kind"] in ("bales", "tyres"):
+                n_ = int(e.get("count", 3))
+                j = int(ks[len(ks) // 2])
+                x, y, z, t, f = self.at(j, col, beyond)
+                for k in range(n_):
+                    o_ = (1.3 if e["kind"] == "bales" else 0.64) * (k - (n_ - 1) / 2)
+                    x2, y2 = x + t[0] * o_, y + t[1] * o_
+                    z2 = float(self.surface(x2, y2)[0])
+                    if e["kind"] == "bales":
+                        sf.round_bale(self.lay, x2, y2, z2, t, self.P, look=str(e.get("mat", "bale_black_wrap")),
+                                      upright=bool(e.get("upright", False)))
+                    else:
+                        sf.tyre_stack_real(self.lay, x2, y2, z2, self.P, n=int(e.get("tyres", 5)), seed=k)
+            else:
+                continue
+            self.log("piece_" + e["kind"], int(ks[len(ks) // 2]), col, "seen (config pieces): " + str(e.get("why", ""))[:60])
+            self.film_stats["pieces_" + e["kind"]] = self.film_stats.get("pieces_" + e["kind"], 0) + 1
+
+    def audit_pieces(self):
+        """race_day.audit (T-105): the fixed, unpeopled pieces the race-dressing audit found in the 2023 and 2025
+        onboards that no survey row or landmark draws (data/race_dressing_audit.csv, docs/race-dressing-audit.md: rows of
+        med or high confidence with covered = no, and not marked drawn by a landmark): bale groups, scaffold marshal
+        platforms and towers, the camera platform, sentry boxes and cabins, post boards and electronic flag panels.
+        Each at its row's station and side (lap stations, through the alignment; about 20 m error), its set-back and
+        count; behind any wall or hedge drawn nearer the road for huts and platforms, in front for bales. Not drawn
+        within reach of the same kind already drawn on that side. SEEN: film and time on every row (the log notes);
+        ESTIMATED: the exact spot and the models' sizes."""
+        sc, fs = self.sc, self.film_stats
+        a_c = (self.c.get("race_day") or {}).get("audit") or {}
+        path = getattr(sc, "work", sc.root) / str(a_c.get("file", "data/race_dressing_audit.csv"))
+        if not path.exists():
+            return
+        on = {k: bool(a_c.get(k, False)) for k in ("bale_groups", "scaffold", "huts", "post_boards", "flag_panels")}
+        kind_of = {"bale_group": "bale_groups", "scaffold_platform": "scaffold", "scaffold_tower": "scaffold",
+                   "camera_platform": "scaffold", "marshal_hut": "huts", "marshal_post_board": "post_boards",
+                   "flag_panel": "flag_panels"}
+        drawn = {}
+        for k2, s2, sd2, *_ in self.items:
+            drawn.setdefault(k2, []).append((float(s2), sd2))
+        lm_huts = self._landmark_huts()
+        ds = self.data_station()
+
+        def near(kinds, s_, sd, reach):
+            return any(sd2 == sd and abs(s2 - s_) < reach for k2 in kinds for s2, sd2 in drawn.get(k2, []))
+
+        def count(k):
+            fs[k] = fs.get(k, 0) + 1
+
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            k_ = kind_of.get(r.get("kind", ""))
+            if k_ is None or r.get("confidence") not in ("med", "high") or r.get("covered") != "no" or not on[k_]:
+                continue
+            if str(r.get("v0404", "")).startswith("drawn"):
+                continue
+            what = (r.get("what") or "") + " " + (r.get("notes") or "")
+            try:
+                a, b = float(r["station_from_m"]), float(r["station_to_m"])
+                back = float(r.get("setback_m") or 1.0)
+                n_ = int(round(float(r.get("count") or 1)))
+                hgt = float(r.get("height_m") or 0) or None
+                ln_ = float(r.get("length_m") or 0) or None
+            except ValueError:
+                continue
+            m_ = (a + b) / 2
+            i0 = self.idx(m_)
+            if i0 is None:
+                continue
+            m_new = float(self.to_new(np.array([m_]))[0]) if self.to_new is not None else m_
+            if abs(float(self.s_map[i0]) - m_new) > 5.0:
+                continue                                    # outside this section
+            if r["kind"] == "marshal_post_board" and not re.search(r"\bboard\b", r.get("what") or "", re.I):
+                count("audit_post_not_a_board")             # crates, flag boxes and kit: not modelled
+                continue
+            if r["kind"] == "marshal_post_board" and re.search(r"campaign|a-frame|chevron|marker board", what, re.I):
+                count("audit_post_other_board")             # campaign, chevron and TT marker boards: not a post board
+                continue
+            if any(float(q["from_m"]) <= m_ <= float(q["to_m"]) and q.get("side", r["side"]) == r["side"] for q in a_c.get("skip") or []):
+                count("audit_skipped_by_config")
+                continue
+            src = f"audit: {r.get('seen') or (r.get('film', '') + ' ' + r.get('t_s', '') + ' s')}"
+            for sd in (("L", "R") if r["side"] == "B" else (r["side"],) if r["side"] in ("L", "R") else ()):
+                col = "LR".index(sd)
+                s_d = float(ds[i0])
+                if r["kind"] == "bale_group":
+                    if near(("round_bale", "race_straw_bales", "race_barrier_bales", "race_white_bags", "audit_bale_group"), s_d, sd, 10.0):
+                        count("audit_bales_already_drawn")
+                        continue
+                elif r["kind"] == "marshal_hut":
+                    if near(("marshal_hut", "audit_marshal_hut"), s_d, sd, 30.0) or any(
+                            c2 == col and abs(float(sc.st[i0]) - s2) < 30.0 for s2, c2 in lm_huts):
+                        count("audit_hut_already_drawn")
+                        continue
+                elif near(("film_scaffold", "film_tv_tower", "film_camera_platform", "audit_" + r["kind"]), s_d, sd, 15.0):
+                    count("audit_scaffold_already_drawn")
+                    continue
+                st_a = float(sc.st[i0]) - (b - a) / 2
+                row = {"a": st_a, "b": st_a + (b - a), "setback": "0"}
+                big = r["kind"] != "bale_group" and r["kind"] != "marshal_post_board"
+                got = self.film_spot(row, col, need=2.4 if big else 1.3, min_back=max(back, 0.4),
+                                     gap=0.6 if big else 0.1, bare_min=3.0 if big else None)
+                if got is None:
+                    count("audit_no_room")
+                    continue
+                j, x, y, z, t, f = got
+                if r["kind"] == "bale_group":
+                    up = bool(re.search(r"on end|standing|upright|stood", what, re.I))
+                    n_ = int(np.clip(n_, 1, 6))
+                    white = bool(re.search(r"\bwhite\b", r.get("colour") or "", re.I)) and "black" not in (r.get("colour") or "").lower()
+                    gap_ = 1.3 if not up else 1.3
+                    for k in range(n_):
+                        o_ = gap_ * (k - (n_ - 1) / 2)
+                        x2, y2 = x + t[0] * o_, y + t[1] * o_
+                        sf.round_bale(self.lay, x2, y2, float(self.surface(x2, y2)[0]), t, self.P,
+                                      look="bale_white" if white else "bale_black_wrap", upright=up)
+                elif r["kind"] in ("scaffold_platform", "scaffold_tower", "camera_platform"):
+                    w_ = float(np.clip(ln_ or 3.0, 2.5, 8.0))
+                    deck = float(np.clip((hgt or 2.5) - 1.0, 1.2, 4.0))
+                    bl = None
+                    if re.search(r"board|banner|sheet|branded", what, re.I):
+                        bl = "sign_red" if re.search(r"\bred\b", what, re.I) else "sign_blue" if re.search(r"blue", what, re.I) \
+                            else "trim_black" if re.search(r"black|monster", what, re.I) else "steel_white" if "white" in what.lower() else "sign_red"
+                    sf.scaffold_platform(self.lay, x, y, z, t, f, self.P, h=deck, w=w_, d=2.0 if w_ < 5 else 3.0, board=bl)
+                elif r["kind"] == "marshal_hut":
+                    nn = what.lower()
+                    if re.search(r"cabin|container", nn):
+                        sf.site_cabin(self.lay, x, y, z, t, f, self.P, look="metal_green" if "green" in nn else "sign_blue" if "blue" in nn else "steel_white")
+                    else:
+                        sf.sentry_box(self.lay, x, y, z, t, f, self.P, wall="steel_white" if re.search(r"white|pale|grey", nn) and "dark" not in nn else "timber_dark")
+                elif r["kind"] == "marshal_post_board":
+                    sf.marshal_post_board(self.lay, x, y, z, t, f, self.P, look=sf.post_board_look(what))
+                elif r["kind"] == "flag_panel":
+                    sf.flag_panel(self.lay, x, y, z, t, f, self.P)
+                self.log("audit_" + r["kind"], j, col, src, (r.get("what") or "")[:80])
+                drawn.setdefault("audit_" + r["kind"], []).append((float(ds[j]), sd))
+                count("audit_" + r["kind"])
 
     # ------------------------------------------------------------------ padding and screens (films)
     @staticmethod
@@ -2185,10 +2436,16 @@ class Dressing:
                     self.log("race_" + value, j, col, src, notes[:80])
                     continue
                 n_ = int(np.clip(raceday.head_count(notes, 1), 1, 4))
+                # race_day.models.tyre_stack (T-105): stacks of real tyres, side by side as a wall (0.64 m apart, the
+                # 2023 film's "4-5 stacks" on the lay-by island, 606.8 s); false = the eight-sided drums 1.3 m apart
+                tyre_new = value == "tyre_stack" and self.race_model("tyre_stack")
+                gap_k = 0.64 if tyre_new else 1.3
                 for k in range(n_):
-                    x2, y2 = x + t[0] * 1.3 * (k - (n_ - 1) / 2), y + t[1] * 1.3 * (k - (n_ - 1) / 2)
+                    x2, y2 = x + t[0] * gap_k * (k - (n_ - 1) / 2), y + t[1] * gap_k * (k - (n_ - 1) / 2)
                     z2 = float(self.surface(x2, y2)[0])
-                    if value == "tyre_stack":
+                    if value == "tyre_stack" and tyre_new:
+                        sf.tyre_stack_real(self.lay, x2, y2, z2, self.P, n=4 + (k % 2), seed=k)
+                    elif value == "tyre_stack":
                         sf.tyre_stack(self.lay, x2, y2, z2, self.P)
                     else:
                         # round_bale_form colour_from_note: a bale the note calls white is drawn white (survey 13,800 L

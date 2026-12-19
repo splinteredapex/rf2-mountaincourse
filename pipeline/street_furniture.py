@@ -13,6 +13,7 @@ from the item towards the road (the side a sign or window faces).
 """
 from __future__ import annotations
 import math
+import re
 import numpy as np
 
 from landmark_models import _abox, rect
@@ -419,16 +420,32 @@ def memorial(lay, x, y, z, t, f, P):
     rect(lay, "plaque_bronze", c, mid - t * 0.3, mid + t * 0.3, z + 0.5, z + 1.0, f, P, 0.02)
 
 
-def marshal_post_board(lay, x, y, z, t, f, P):
-    """Race-day marshal post: white board on two posts with a red flag box and a timber bench."""
+def post_board_look(notes):
+    """The board colour and its lettering for a film marshal-post row (T-105): 'red board with yellow lettering' (2023
+    onboard 144.8 s), 'red board' (195.1 s, 506.3 s), 'orange board' (1162.5 s), 'yellow-black board' (233.4 s), 'green
+    box' (531.3 s), else white with black lettering (as before). SEEN: the colour words in the notes."""
+    n = (notes or "").lower()
+    if re.search(r"yellow[ -/]*(and )?black", n):
+        return "banner_yellow", "trim_black"
+    if re.search(r"\bred\b|orange", n) and "red-and-white" not in n and "red and white" not in n and "red/white" not in n:
+        return "sign_red", ("banner_yellow" if "yellow" in n else "score_white")
+    if "green" in n:
+        return "metal_green", "score_white"
+    return "frame_white", "trim_black"
+
+
+def marshal_post_board(lay, x, y, z, t, f, P, look=None):
+    """Race-day marshal post: a board on two posts with a red flag box and a timber bench. look: (board, lettering)
+    looks from post_board_look (T-105, race_day.models.post_colour), None = white with black lettering, as before."""
     c = np.array([x, y])
     hd = _hd(t)
+    board, ink = look or ("frame_white", "trim_black")
     for s in (-1, 1):
         q = c + t * s * 0.9
         _abox(lay, "RaceDay", "pole_wood", q[0], q[1], z - 0.2, P, 0.1, 0.1, 2.2, hd)
     q = c + f * 0.07                                  # 25 mm board in front of the posts
-    _abox(lay, "RaceDay", "frame_white", q[0], q[1], z + 1.4, P, 2.0, 0.025, 0.6, hd)
-    _strokes(lay, "trim_black", c, c + f * 0.0825, t, f, z + 1.5, 1.4, 0.4, P, n=4, kind="RaceDay")
+    _abox(lay, "RaceDay", board, q[0], q[1], z + 1.4, P, 2.0, 0.025, 0.6, hd)
+    _strokes(lay, ink, c, c + f * 0.0825, t, f, z + 1.5, 1.4, 0.4, P, n=4, kind="RaceDay")
     q = c - f * 0.8
     _abox(lay, "RaceDay", "sign_red", q[0], q[1], z, P, 0.8, 0.5, 0.7, hd)
     q = c - f * 1.6
@@ -629,6 +646,10 @@ def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None, look=None, cap=1.6):
     cap (furniture audit 13 Dec): the tallest sleeve drawn; 1.6 m as before, the street lamps pass the film's height
     (the Motul pads on Quarterbridge Road stand about 2 m, 2023 film 36.5-66 s)."""
     r, n = POLE_PAD["radius"], POLE_PAD["sides"]
+    # race_day.models.pole_pad (T-105; the audit of 19 Dec: "8-sided sleeve", "a tall square red column" at
+    # Quarterbridge): twelve sides lit smooth, so the foam sleeve reads round. false = six flat sides, as 0.40.5
+    if race_models().get("pole_pad", False):
+        n = 12
     h = min(h, cap)
     if wear.on("pads"):          # 0.20.0: worn, dirty pads from the race_pad atlas (config/materials.yaml ageing.pads)
         if look and look != "banded":
@@ -668,8 +689,9 @@ def _pad_sleeve(lay, cell, x, y, z0, z1, r, n, P, kind, vspan=1.6):
         c0, c1 = np.array([math.cos(ang[j]), math.sin(ang[j])]), np.array([math.cos(ang[j + 1]), math.sin(ang[j + 1])])
         pts = [P(x + c0[0] * r, y + c0[1] * r, z0), P(x + c1[0] * r, y + c1[1] * r, z0),
                P(x + c1[0] * r, y + c1[1] * r, z1), P(x + c0[0] * r, y + c0[1] * r, z1)]
+        vn_ = [np.array([*c0, 0.0]), np.array([*c1, 0.0]), np.array([*c1, 0.0]), np.array([*c0, 0.0])] if n >= 12 else None
         m.face(pts, np.array([*(c0 + c1), 0.0]), [wear.pad_uv(cell, j / n, 0.0), wear.pad_uv(cell, (j + 1) / n, 0.0),
-                                                   wear.pad_uv(cell, (j + 1) / n, vt), wear.pad_uv(cell, j / n, vt)])
+                                                   wear.pad_uv(cell, (j + 1) / n, vt), wear.pad_uv(cell, j / n, vt)], vn=vn_)
     m.face([P(x + math.cos(a) * r, y + math.sin(a) * r, z1) for a in ang[:-1][::-1]], np.array([0, 0, 1.0]),
            [wear.pad_uv(cell, 0.5, 0.97)] * n)
 
@@ -727,6 +749,18 @@ def tape_fence(lay, d, z, P, h=1.0, stake_every=3.0, kind="RaceDay"):
 
 # config/dressing.yaml race_day.round_bale_form, set by Scenery before landmarks and dressing draw (round_bale)
 BALE_FORM = {}
+_RACE_MODELS = []
+
+
+def race_models():
+    """config/dressing.yaml race_day.models (T-105): {name: on} for the better race-week models, read once."""
+    if not _RACE_MODELS:
+        import yaml
+        from pathlib import Path
+        p_ = Path(__file__).resolve().parents[1] / "config/dressing.yaml"
+        c_ = (yaml.safe_load(p_.read_text(encoding="utf-8")) or {}) if p_.exists() else {}
+        _RACE_MODELS.append(dict(((c_.get("race_day") or {}).get("models") or {})))
+    return _RACE_MODELS[0]
 
 
 def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", kind="RaceDay", sides=None, smooth=None,
@@ -749,6 +783,19 @@ def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", k
     look = (fm.get("look_map") or {}).get(look, look)
     edge = min(float(fm.get("edge_m", 0.0)), length / 4, d / 4)
     t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
+    # race_day.models.bale (T-105; the audit of 19 Dec: "glossy drum that reads as an oil drum"): each bale a little
+    # different in size (+-6 %) and turned up to 8 degrees off the road, settled on a flattened foot (its weight: the
+    # lowest 12 % of the round pressed flat, the sides out 3 %), and the ends domed 6 cm as wrapped bales are, not flat
+    # discs. SEEN: the films' bales sit squat and soft-edged (2023 onboard 904.6 s, 993.1 s, 1009.7 s); ESTIMATED: the
+    # amounts. false = the regular drum, as 0.40.5
+    soft = bool(race_models().get("bale", False)) and not upright
+    if soft:
+        rng_ = np.random.default_rng(int(abs(x * 31.7 + y * 17.3)) % 1000003)
+        k_ = rng_.uniform(0.94, 1.06)
+        d, length = d * k_, length * rng_.uniform(0.95, 1.05)
+        a_ = math.radians(rng_.uniform(-8.0, 8.0))
+        t = np.array([t[0] * math.cos(a_) - t[1] * math.sin(a_), t[0] * math.sin(a_) + t[1] * math.cos(a_)])
+        edge = min(max(edge, 0.16), length / 4, d / 4)
     s = np.array([-t[1], t[0]])
     r = d / 2
     m = lay.mesh(kind, look, x, y)
@@ -758,7 +805,7 @@ def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", k
     if upright:
         A3, E1, E2, C3 = np.array([0.0, 0.0, 1.0]), np.array([*s, 0.0]), np.array([*t, 0.0]), np.array([x, y, z + length / 2])
     else:
-        A3, E1, E2, C3 = np.array([*t, 0.0]), np.array([*s, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([x, y, z + r])
+        A3, E1, E2, C3 = np.array([*t, 0.0]), np.array([*s, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([x, y, z + (0.88 * r if soft else r)])
     # rings along the axis: (distance from the centre along t, radius, axial share of the shading normal)
     if edge > 0:
         rings = [(-length / 2, r - edge, -0.7), (-length / 2 + edge, r, 0.0), (length / 2 - edge, r, 0.0), (length / 2, r - edge, 0.7)]
@@ -767,6 +814,9 @@ def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", k
 
     def pt(a_, ring):
         u_, rr_, _ = ring
+        if soft:                                # the flattened foot and the sides pushed out by the weight
+            cz = max(math.sin(a_), -0.88)
+            return P(*(C3 + A3 * u_ + (E1 * math.cos(a_) * 1.03 + E2 * cz) * rr_))
         return P(*(C3 + A3 * u_ + (E1 * math.cos(a_) + E2 * math.sin(a_)) * rr_))
 
     def nv(a_, ring):
@@ -788,6 +838,15 @@ def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", k
     for ring, sg in ((rings[0], -1), (rings[-1], 1)):
         pts = [pt(a_, ring) for a_ in ang]
         rr_ = ring[1] / r
+        if soft:                                # a low dome: a fan to the end's centre pushed out 6 cm
+            cen = np.mean([np.asarray(q_, float) for q_ in pts], axis=0) + np.asarray(P(*(A3 * sg * 0.06)), float) - np.asarray(P(0.0, 0.0, 0.0), float)
+            for k in range(sides):
+                q0, q1 = pts[k], pts[(k + 1) % sides]
+                tri = [q0, q1, cen] if sg > 0 else [q1, q0, cen]
+                m.face(tri, A3 * sg + (E1 * math.cos(ang[k]) + E2 * math.sin(ang[k])) * 0.25,
+                       [(0.5 + 0.5 * rr_ * math.cos(ang[k]), 0.5 + 0.5 * rr_ * math.sin(ang[k])),
+                        (0.5 + 0.5 * rr_ * math.cos(ang[(k + 1) % sides]), 0.5 + 0.5 * rr_ * math.sin(ang[(k + 1) % sides])), (0.5, 0.5)])
+            continue
         m.face(pts if sg > 0 else pts[::-1], A3 * sg,
                [(0.5 + 0.5 * rr_ * math.cos(a_), 0.5 + 0.5 * rr_ * math.sin(a_)) for a_ in (ang if sg > 0 else ang[::-1])])
 
@@ -1197,7 +1256,23 @@ def air_fence(lay, d, z, P, h, w, mat, kind="RaceDay", module_m=2.7, board=False
     join = (np.minimum(ph, 1.0 - ph) * L) < 1e-6           # at a join between modules (and the two ends)
     # half section, left side up to the crown: (share of w/2, share of h)
     prof = [(1.0, -0.12 / h), (1.0, 0.68), (0.74, 0.94), (0.26, 1.0)]
+    # race_day.models.air_fence (T-105; the audit of 19 Dec: "plain pillow, faceted"): a fuller, rounder section (a
+    # slight belly at a third of the height, seven points a side) lit smooth across its faces, so the inflated
+    # cushion reads round from the rider's eye. SEEN: the films' air fences are rounded cushions (2023 onboard 53.9 s
+    # Quarterbridge, 75.8 s Braddan); ESTIMATED: the section. About 28 triangles a metre (was 16). false = as 0.40.5
+    soft = bool(race_models().get("air_fence", False))
+    if soft:
+        prof = [(1.0, -0.12 / h), (1.03, 0.30), (1.0, 0.58), (0.93, 0.78), (0.78, 0.91), (0.54, 0.98), (0.22, 1.0)]
     prof = prof + [(-a, b) for a, b in prof[::-1]]
+    pn_ = []                                             # the section's shading normal at each point (soft only)
+    for q in range(len(prof)):
+        a0, b0 = prof[max(q - 1, 0)]
+        a1, b1 = prof[min(q + 1, len(prof) - 1)]
+        na, nb_ = (b1 - b0) * h, -(a1 - a0) * (w / 2)      # outward normal of the chord through the neighbours
+        if q == 0 or q == len(prof) - 1:
+            na, nb_ = (1.0 if prof[q][0] > 0 else -1.0), 0.0
+        ln_ = math.hypot(na, nb_) or 1.0
+        pn_.append((na / ln_, nb_ / ln_))
     m = lay.mesh(kind, mat, *p[len(p) // 2])
     # u: metres along, started at a place-dependent offset so runs side by side do not repeat one wear pattern
     # (config/materials.yaml ageing.barriers; the OBJ writer uses these only for aged materials and printed boards)
@@ -1220,7 +1295,14 @@ def air_fence(lay, d, z, P, h, w, mat, kind="RaceDay", module_m=2.7, board=False
             A_, B_ = A_ + u_off, B_ + u_off
             v0, v1 = float(np.clip(b0, 0.0, 1.0)), float(np.clip(b1, 0.0, 1.0))
             uv = [(A_, v0), (B_, v0), (B_, v1), (A_, v1)]
-            m.face([rings[k][q], rings[k + 1][q], rings[k + 1][q + 1], rings[k][q + 1]], nn, uv)
+            vn_ = None
+            if soft:
+                def vnv(kk, qq):
+                    sa, sb = pn_[qq]
+                    v_ = np.array([*(side[kk] * sa), sb])
+                    return v_ / max(np.linalg.norm(v_), 1e-9)
+                vn_ = [vnv(k, q), vnv(k + 1, q), vnv(k + 1, q + 1), vnv(k, q + 1)]
+            m.face([rings[k][q], rings[k + 1][q], rings[k + 1][q + 1], rings[k][q + 1]], nn, uv, vn=vn_)
     for j, sg in ((0, -1.0), (len(p) - 1, 1.0)):            # closed, rounded ends: a smaller ring 0.18 m out, then a cap
         tt = np.array([*t[j], 0.0]) * sg
         c2 = p[j] + t[j] * sg * 0.18
@@ -1440,3 +1522,150 @@ def tyre_stack(lay, x, y, z, P, n=4, kind="RaceDay"):
     """A stack of car tyres (seen: 2023 film, a few wall ends and gateways; data/raceday_survey.csv): one black
     eight-sided drum 0.62 m across, 0.2 m a tyre. ESTIMATED size."""
     _octo(lay, "trim_black", x, y, z - 0.05, z + 0.2 * n, 0.31, P=P, kind=kind, sides=8)
+
+
+# ---------------------------------------------------------------------- race-week fixed dressing (T-105, 19 Dec 2026)
+def _stube(lay, kind, look, a, b, P, r=0.03):
+    """A scaffold tube from 3D point a to b: a four-sided square-section bar (r half its width), no ends."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = b - a
+    L = float(np.linalg.norm(d))
+    if L < 1e-6:
+        return
+    u = d / L
+    ref = np.array([0.0, 0.0, 1.0]) if abs(u[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+    e1 = np.cross(u, ref)
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(u, e1)
+    cs = [e1 * r + e2 * r, -e1 * r + e2 * r, -e1 * r - e2 * r, e1 * r - e2 * r]
+    for k in range(4):
+        c0, c1 = cs[k], cs[(k + 1) % 4]
+        nrm = (c0 + c1) / 2
+        lay.look(kind, look, float(a[0]), float(a[1]), [P(*(a + c0)), P(*(a + c1)), P(*(b + c1)), P(*(b + c0))],
+                 nrm, corners=False)
+
+
+def tyre_stack_real(lay, x, y, z, P, n=4, kind="RaceDay", seed=0, strap=True):
+    """A hand-stacked column of car tyres (T-105; SEEN 2023 onboard: the Gooseneck wall end 862.4 s, the lay-by island
+    at 29,771 R 606.8 s, Ballacraine 251.2 s): each tyre its own 12-sided drum 0.62 m across and 0.2 m high with its
+    shoulders rolled in, the next one set a few centimetres off centre as stacked by hand, the open bead (0.2 m radius)
+    dark on top with the hole's inner wall, and a grey ratchet strap down two sides. ESTIMATED: sizes, the offsets, the
+    strap. About 110 triangles a tyre. race_day.models.tyre_stack: false = the plain eight-sided drum (tyre_stack)."""
+    rng = np.random.default_rng(int(abs(x * 7 + y * 13)) % 100000 + seed)
+    R, Ri, H, sh = 0.31, 0.2, 0.2, 0.035
+    sides = 12
+    ang = np.linspace(0, 2 * np.pi, sides + 1)[:-1]
+    cx, cy = x, y
+
+    def face(pts, nrm):
+        lay.look(kind, "trim_black", x, y, pts, np.asarray(nrm, float), corners=False)
+    for k in range(n):
+        cx_, cy_ = cx + rng.uniform(-0.035, 0.035), cy + rng.uniform(-0.035, 0.035)
+        z0 = z - 0.03 + k * H
+        rings = [(z0, R - sh), (z0 + sh, R), (z0 + H - sh, R), (z0 + H, R - sh)]
+        for b in range(3):
+            (za, ra), (zb, rb) = rings[b], rings[b + 1]
+            for i in range(sides):
+                a0, a1 = ang[i], ang[(i + 1) % sides]
+                c0, c1 = np.array([math.cos(a0), math.sin(a0)]), np.array([math.cos(a1), math.sin(a1)])
+                nz = -0.6 if b == 0 else 0.6 if b == 2 else 0.0
+                face([P(cx_ + c0[0] * ra, cy_ + c0[1] * ra, za), P(cx_ + c1[0] * ra, cy_ + c1[1] * ra, za),
+                        P(cx_ + c1[0] * rb, cy_ + c1[1] * rb, zb), P(cx_ + c0[0] * rb, cy_ + c0[1] * rb, zb)], np.array([*((c0 + c1) / 2), nz]))
+        if k == n - 1:                                        # the top: the sidewall down to the bead, and the hole's wall
+            zt = z0 + H
+            for i in range(sides):
+                a0, a1 = ang[i], ang[(i + 1) % sides]
+                c0, c1 = np.array([math.cos(a0), math.sin(a0)]), np.array([math.cos(a1), math.sin(a1)])
+                face([P(cx_ + c0[0] * (R - sh), cy_ + c0[1] * (R - sh), zt), P(cx_ + c1[0] * (R - sh), cy_ + c1[1] * (R - sh), zt),
+                        P(cx_ + c1[0] * Ri, cy_ + c1[1] * Ri, zt - 0.02), P(cx_ + c0[0] * Ri, cy_ + c0[1] * Ri, zt - 0.02)], np.array([0.0, 0.0, 1.0]))
+                face([P(cx_ + c0[0] * Ri, cy_ + c0[1] * Ri, zt - 0.02), P(cx_ + c1[0] * Ri, cy_ + c1[1] * Ri, zt - 0.02),
+                        P(cx_ + c1[0] * Ri, cy_ + c1[1] * Ri, zt - 0.5), P(cx_ + c0[0] * Ri, cy_ + c0[1] * Ri, zt - 0.5)], np.array([*(-(c0 + c1) / 2), 0.0]))
+    if strap:
+        top = z - 0.03 + n * H
+        for sg in (-1.0, 1.0):                                # strap down two opposite sides, over the top
+            q = np.array([cx + sg * (R + 0.006), cy])
+            _abox(lay, kind, "steel_grey", q[0], q[1], z - 0.03, P, 0.012, 0.05, n * H + 0.01, 0.0)
+        _abox(lay, kind, "steel_grey", cx, cy, top - 0.005, P, 2 * R + 0.02, 0.05, 0.012, 0.0)
+
+
+def scaffold_platform(lay, x, y, z, t, f, P, h=2.0, w=3.0, d=2.0, board=None, kind="RaceDay", ladder=True):
+    """A race-week scaffold platform behind the road edge (T-105; SEEN 2023 onboard: Greeba 195.1 s "scaffold platform
+    with red board", Glen Helen 294.4 s, Guthrie's 918.1 s "about 2 m high with steps", Verandah 993.5 s): galvanised
+    standards at the corners and mid-span, ledgers and transoms at mid-height and under the deck, a diagonal brace on
+    each end, a boarded deck, double guard rails and toe boards on the three open sides, a ladder at the back, and a
+    board or banner across the road-side rail in the colour the notes give (board: a look, or None). Nobody on it.
+    t along the road, f towards it. ESTIMATED: every size (the notes give 'about 2 m high'). About 330 triangles."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    tube = "steel_grey"
+    hw, hdp = w / 2, d / 2
+    zd = z + h
+    legs = [c + t * a * hw + f * b * hdp for a in (-1, 0, 1) for b in (-1, 1)]
+    for q in legs:                                            # standards to the top rail, a base plate each
+        _abox(lay, kind, tube, q[0], q[1], z - 0.25, P, 0.05, 0.05, h + 1.25, hd)
+        _abox(lay, kind, "concrete", q[0], q[1], z - 0.04, P, 0.2, 0.2, 0.06, hd)
+    for zz in (z + 0.15, z + h / 2, zd - 0.06):                # ledgers along the road, transoms across
+        for b in (-1, 1):
+            a_, b_ = c - t * hw + f * b * hdp, c + t * hw + f * b * hdp
+            _stube(lay, kind, tube, (*a_, zz), (*b_, zz), P)
+        for a in (-1, 0, 1):
+            a_, b_ = c + t * a * hw - f * hdp, c + t * a * hw + f * hdp
+            _stube(lay, kind, tube, (*a_, zz), (*b_, zz), P)
+    for a in (-1, 1):                                         # end braces
+        p0, p1 = c + t * a * hw - f * hdp, c + t * a * hw + f * hdp
+        _stube(lay, kind, tube, (*p0, z + 0.15), (*p1, zd - 0.06), P)
+    for b in (-1, 1):                                         # long-side braces, one bay each
+        p0, p1 = c - t * hw + f * b * hdp, c + f * b * hdp
+        _stube(lay, kind, tube, (*p0, z + 0.15), (*p1, zd - 0.06), P)
+    _abox(lay, kind, "pole_wood", x, y, zd, P, w + 0.1, d + 0.1, 0.06, hd)           # boarded deck
+    for b, sides_ in ((1, "road"), (-1, "back")):
+        q = c + f * b * hdp
+        for zz in (zd + 0.5, zd + 1.0):
+            _stube(lay, kind, tube, (*(q - t * hw), zz), (*(q + t * hw), zz), P)
+        if sides_ == "road":
+            _abox(lay, kind, "pole_wood", q[0], q[1], zd + 0.06, P, w, 0.03, 0.15, hd)   # toe board
+    for a in (-1, 1):
+        q = c + t * a * hw
+        for zz in (zd + 0.5, zd + 1.0):
+            _stube(lay, kind, tube, (*(q - f * hdp), zz), (*(q + f * hdp), zz), P)
+        _abox(lay, kind, "pole_wood", q[0], q[1], zd + 0.06, P, 0.03, d, 0.15, hd)
+    if board:                                                 # board or banner on the road-side rail
+        q = c + f * (hdp + 0.04)
+        rect(lay, board, c, q - t * (hw - 0.1), q + t * (hw - 0.1), zd + 0.2, zd + 1.0, f, P, 0.0, kind)
+        rect(lay, board, c, q - t * (hw - 0.1), q + t * (hw - 0.1), zd + 0.2, zd + 1.0, -f, P, -0.01, kind)
+    if ladder:                                                # ladder at the back, leaning in
+        q = c - f * (hdp + 0.35) + t * (hw - 0.5)
+        for s in (-0.22, 0.22):
+            a_ = q + t * s
+            _stube(lay, kind, tube, (*a_, z), (*(a_ + f * 0.35), zd + 0.9), P, r=0.025)
+        for k in range(1, int(h / 0.3) + 1):
+            u = k * 0.3 / (h + 0.9)
+            a_ = q + f * 0.35 * u
+            _stube(lay, kind, tube, (*(a_ - t * 0.22), z + k * 0.3), (*(a_ + t * 0.22), z + k * 0.3), P, r=0.015)
+
+
+def site_cabin(lay, x, y, z, t, f, P, look="metal_green", kind="RaceDay", w=3.0, d=2.4, h=2.5):
+    """A steel site cabin or container used as a marshals' post (T-105; SEEN 2023 onboard: 'green container or shelter
+    behind marshals' 385.9 s, 'green cabin at lay-by' 935.0 s, 'dark green cabin or container' 1128.7 s): a box on
+    timber bearers, ribbed walls (dark vertical ribs every 0.3 m on the long faces), a window with a white frame and a
+    steel door on the road face, a shallow roof lip. ESTIMATED: every size (a 10 ft cabin). About 150 triangles.
+    race_day.models.hut_from_notes: false = the 2.4 m timber hut."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    for s in (-1, 1):                                          # bearers
+        q = c + t * s * (w / 2 - 0.3)
+        _abox(lay, kind, "pole_wood", q[0], q[1], z - 0.1, P, 0.15, d, 0.25, hd)
+    z0 = z + 0.15
+    _abox(lay, kind, look, x, y, z0, P, w, d, h, hd)
+    _abox(lay, kind, look, x, y, z0 + h, P, w + 0.08, d + 0.08, 0.08, hd)          # roof lip
+    for b in (-1, 1):                                          # ribs on the long faces
+        q = c + f * b * (d / 2)
+        for u in np.arange(-w / 2 + 0.3, w / 2 - 0.2, 0.3):
+            rect(lay, "trim_black" if look == "metal_green" else "steel_grey", c, q + t * (u - 0.015), q + t * (u + 0.015),
+                 z0 + 0.05, z0 + h - 0.05, f * b, P, 0.012, kind)
+    front = c + f * (d / 2)
+    rect(lay, "frame_white", c, front - t * (w * 0.38), front + t * (w * 0.02), z0 + 1.0, z0 + 1.9, f, P, 0.02, kind)
+    rect(lay, "win:modern_dark", c, front - t * (w * 0.35), front - t * (w * 0.01), z0 + 1.05, z0 + 1.85, f, P, 0.03, kind)
+    rect(lay, "steel_grey", c, front + t * (w * 0.12), front + t * (w * 0.12 + 0.9), z0 + 0.02, z0 + 2.0, f, P, 0.03, kind)
+    q = front + t * (w * 0.12 + 0.75)
+    _abox(lay, kind, "trim_black", *(q + f * 0.05), z0 + 0.95, P, 0.05, 0.06, 0.15, hd)    # door handle

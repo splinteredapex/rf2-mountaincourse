@@ -2525,3 +2525,14 @@ Not seen in the game yet. Four switches in `config/track.yaml` `markings`, all o
   Glencrutchery Road. The audit stands.
 - **To check in the game:** the black-and-white kerb blocks beside the yellows (Kirk Michael, Ramsey, Sulby, Bray Hill),
   the returns into the side roads at Kirk Michael and Ramsey, and the yellow's colour (still lemon offline).
+
+## 19 Dec, 10:55: race-week dressing (T-105, section builds, no game run)
+
+No road paint, surface or line changed. Race-week dressing drawn where the race films show it (Chris, 19 Dec; card
+"Race week, done properly" for the four mouths): `race_day.life` stays false (people, figures, tents, toilets, vans,
+campsites, the rule-placed posts, towers and enclosures); the film's posts (board only), huts, scaffold platforms and
+camera towers come back under `race_day.fixed`; the audit's med/high rows nothing drew under `race_day.audit`; better
+tyre, bale, air fence, pole pad and scaffold models under `race_day.models`. Proofs on 12 section builds:
+RaceSurface identical; every new switch false = byte-identical output; zero people, vehicles, tents. Details,
+weak spots and what is left: `docs/race-dressing.md`. To check in the game: Gooseneck tyre wall, the Raven's blue
+corner padding, the Bungalow's shortened blue run, Governor's bale ring, bales looking chrome-glossy.
