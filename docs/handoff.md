@@ -42,7 +42,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   lower face at the kerb, the strip as a band at 18,500 R; its session ended once with nothing committed and was
   resumed at 21:20). `race-dressing-4` (T-105, objects: Governor's block against the pillar, bales, marshals' huts,
   the stands left, the Bungalow's race items against the new anchor, plus the two finds above). `junctions-road`
-  (T-061, road, from 21:27: the Bungalow's left strip and "AHEAD ONLY", Parliament Square's stop line and studs).
+  (T-061, road, from 21:23: the Bungalow's left strip and "AHEAD ONLY", Parliament Square's stop line and studs).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
