@@ -866,6 +866,7 @@ junctions:
     reach_m: 110              # the course is cut out of the pad from the forecourt's start (lap 49,548) to the left strip's end (49,720)
     own_radius_m: 80          # owns the map's Sulby Glen Road (52 m) and the 49,575 R service way (70 m), whose first 10 m lie on the forecourt
     kerbs: none               # SEEN 360 3,142-3,146 s: the forecourt's tarmac meets the grass flush (no kerb); the island has its own painted kerb
+    over_ground_shapes: true  # T-110: the level laid back over the 0.23 bank of corridor.ground_shapes 49,380-49,600 R, which buried the forecourt
     edge_skirt_m: 0.3         # a tarmac face down from the kerbless outline, over the ground held level.sink_m under the pad
     mouth_rows: layout        # the course's mouth from the pad only (no rule bellmouths at 49,575 and 49,697 R)
     side_boundaries: none     # open moor and grass round the junction (films): no rule walls or hedges along the owned map lines

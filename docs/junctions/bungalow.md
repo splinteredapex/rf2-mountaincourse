@@ -39,7 +39,8 @@ kerb, `kerbs: none`), because the films show it open and a car leaving the line 
 fencing on the forecourt are the objects lane's (`config/dressing.yaml`, T-105).
 
 **Ground.** `corridor.ground_shapes` 49,380-49,600 R (a 0.23 m bank with a 25 m fade) used to bury the forecourt pad;
-`build_track.py` now lays the layout's level over the bank where the two meet (no change where there is no layout).
+`build_track.py` now lays the layout's level over the bank where the two meet, for layouts with
+`over_ground_shapes: true` only (this one); every other layout is unchanged.
 
 ## Checks (section build 48.9-50.2 km, 19 Dec)
 

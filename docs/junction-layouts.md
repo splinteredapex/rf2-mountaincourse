@@ -101,7 +101,8 @@ Curragh Road 2.8 m within 20 m.
   groove_m, field_joint_m, look}` draws the map's rails of those classes (`data/raw/iom_segments.parquet`) where they
   cross the pad: black grooves, a field joint and the rail heads (kind `Rail`), on the pad only.
 - **A drawn bank under a pad** (T-110): where `corridor.ground_shapes` moves a vertex beyond the course's edge, the
-  layout's level is laid over it again (`build_track.py`), so a bank profile cannot bury a pad. Elsewhere unchanged.
+  level of a layout with `over_ground_shapes: true` is laid over it again (`build_track.py`), so a bank profile cannot
+  bury its pad. Opt-in per layout (only the Bungalow): every other layout keeps the profile's heights bit for bit.
 - It replaces, inside `own_radius_m`: the map's side-road ribbons that start there, the map's signal and bollard
   points, the rule gate piers and wall returns at the mouths, and the course's kerb across the mouth. Trees, walls and
   hedges are kept off the pad.

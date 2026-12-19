@@ -1594,14 +1594,15 @@ def build(section_name: str, config=None, profile_only=False):
     Z = np.where(beyond <= 0, plane, Z)
     if shapes is not None:
         Zs = shapes.profile(Z, ci_, beyond, off2 > 0, plane)   # from the road plane carried sideways
-        if jl is not None:
+        over = jl.over_shapes() if jl is not None else None
+        if over is not None:
             # T-110 (19 Dec 2026): a drawn bank profile set after the blend must not bury a junction layout's pad: where
-            # the profile moved a vertex, the layout's level is laid over it again (the Bungalow's forecourt lay under
-            # the 0.23 bank of corridor.ground_shapes 49,380-49,600 R and its 25 m fade). Elsewhere Z is the profile's,
-            # bit for bit, so a build with no layout there is unchanged.
+            # the profile moved a vertex, the level of each layout with `over_ground_shapes: true` is laid over it again
+            # (the Bungalow's forecourt lay under the 0.23 bank of corridor.ground_shapes 49,380-49,600 R and its 25 m
+            # fade). Opt-in per layout: every other layout, and every build without one, keeps the profile's Z bit for bit.
             moved = (Zs != Z) & (beyond > 0)
             if moved.any():
-                Zs = np.where(moved, jl.level(E, N, Zs), Zs)
+                Zs = np.where(moved, over.level(E, N, Zs), Zs)
         Z = Zs
 
     # ---- closed lap: every filter has now seen the lap as continuous, so drop the wrapped rows. The last

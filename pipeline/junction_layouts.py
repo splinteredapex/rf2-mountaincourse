@@ -1617,6 +1617,13 @@ class Layouts:
             g = j.level(e, n, g)
         return g
 
+    def over_shapes(self):
+        """The layouts whose level is laid back over a corridor.ground_shapes bank (`over_ground_shapes: true`, T-110,
+        the Bungalow), or None when no layout on this section carries the key (build_track then keeps the profile's Z,
+        bit for bit, as before T-110)."""
+        js = [j for j in self.js if j.spec.get("over_ground_shapes")]
+        return Layouts(js, self.cfg) if js else None
+
     def ground_points(self, step=2.0):
         """(N, 3) points on every pad, for keeping the triangulated terrain under it (build_track.lower_terrain)."""
         out = []

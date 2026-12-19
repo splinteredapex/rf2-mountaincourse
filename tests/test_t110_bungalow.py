@@ -89,3 +89,31 @@ def test_switch_off_leaves_the_bungalow_out(tmp_path):
     args = (pe, pn, le, ln, half, zl, zr, np.arange(len(pe), dtype=float), falling_ground)
     cfg = {"scenery": {"junction_layouts": {"enabled": True, "file": "jl.yaml"}, "bungalow_layout_t110": False}}
     assert jl.for_build(cfg, tmp_path, *args) is None
+
+
+def test_ground_shape_override_is_opt_in_per_layout():
+    """build_track lays a layout's level back over a corridor.ground_shapes bank only for layouts with
+    `over_ground_shapes: true` (the Bungalow); any other layout leaves Z as the profile's, bit for bit."""
+    c = jl.Course(*course())
+    c.s_map = np.arange(len(c.pe), dtype=float)
+    plain = jl.Junction(flat_spec(), c, falling_ground)
+    assert jl.Layouts([plain], {}).over_shapes() is None
+    opted = jl.Junction(flat_spec(over_ground_shapes=True), c, falling_ground)
+    over = jl.Layouts([plain, opted], {}).over_shapes()
+    assert over is not None and over.js == [opted]
+    # the same masked replacement build_track makes, on a bank that buries the pad
+    p = opted._sample(opted.pad, 2.0)
+    e, n = p[:, 0], p[:, 1]
+    Z = falling_ground(e, n)
+    Zs = Z + 1.5
+    moved = Zs != Z
+    over_plain = jl.Layouts([plain], {}).over_shapes()
+    kept = Zs if over_plain is None else np.where(moved, over_plain.level(e, n, Zs), Zs)
+    assert np.array_equal(kept, Zs)
+    laid = np.where(moved, over.level(e, n, Zs), Zs)
+    assert (laid < Zs - 0.5).any()
+    assert b_key() is True
+
+
+def b_key():
+    return bungalow().get("over_ground_shapes")
