@@ -188,7 +188,11 @@ def group_cards(mesh, P, rng, look, x, y, z, h, r, gc, cards=None, jit=0.06):
 
 # ----------------------------------------------------------------------------- garden shrubs
 def _dome(mesh, P, x, y, z, h, r, rng, tint, n=6):
-    """A clipped garden shrub: a low dome of n sides in two rings (hedge material, opaque): 3 n triangles + n quads."""
+    """A clipped garden shrub: a low dome of n sides in two rings (hedge material, opaque): 3 n triangles + n quads.
+    T-102 (scenery.corner_planting_t102): drawn by corner_planting.clipped_shrub instead (rounded, lit smooth)."""
+    import corner_planting
+    if corner_planting.ON[0]:
+        return corner_planting.clipped_shrub(mesh, P, x, y, z, h, r, rng, tint, n_old=n)
     a0 = rng.uniform(0, 2 * np.pi)
     sx, sy = r * rng.uniform(0.85, 1.25), r * rng.uniform(0.85, 1.25)
     ang = a0 + np.arange(n) * 2 * np.pi / n

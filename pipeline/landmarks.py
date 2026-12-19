@@ -50,6 +50,8 @@ from styles import Frame
 class Landmarks:
     def __init__(self, sc, surface):
         self.sc, self.surface = sc, surface
+        import corner_planting                     # T-102: scenery.corner_planting_t102 for this build
+        corner_planting.set_switch(sc.c)
         path = sc.root / "config/landmarks.yaml"
         self.items = (yaml.safe_load(path.read_text()) or {}).get("landmarks", []) if path.exists() else []
         self.by_building: dict[int, dict] = {}
@@ -307,6 +309,12 @@ class Landmarks:
                 elif kind == "totem":
                     from landmark_models import totem
                     totem(self, it, lay, surface, P)
+                elif kind in ("corner_nose", "clipped_row"):   # T-102 (pipeline/corner_planting.py); no row when off
+                    import corner_planting
+                    if getattr(corner_planting, kind)(self, it, lay, surface, P):
+                        a_ = (it.get("pad") or {}).get("at") or ((it.get("clear") or [{}])[0].get("at")) \
+                            or (it.get("points") or [[0, 0]])[0][:2]
+                        self.rows.append(self._row(it, Point(float(a_[0]), float(a_[1])), kind, "film (T-102)"))
                 elif kind in ("ground", "clear"):
                     rows = _rows(self.sc, it)
                     if len(rows) < 2:
