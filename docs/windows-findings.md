@@ -2455,3 +2455,25 @@ on sampled frames, not on every metre; 41.75 km of open road per side was not re
   the 2023 version is drawn); Kirk Michael right 23,295-23,864 (the same); Ramsey 38,231-38,384 L (45 m apart). A photo of
   each from Chris would settle them: the six places are listed in `docs/yellow-lines.md`.
 
+## 19 Dec, 09:20: three cards answered; junction-pads merged; a clean-up alarm checked
+
+- **Governor's, paint on the course's own tarmac (the reason for the paint change that follows; T-071).** Chris, card,
+  about 09:15: "Draw both". SEEN 2023 onboard 1,240.5-1,241.5 s (frames private, `work/junction_pads/f23_gov_a.jpg`): the
+  A18's give-way dashes where it meets the ring (map 59,855), and a wide white hatched nose with a left-turn arrow between
+  the course's lane and the A18. Neither is drawn in 0.40.5. To be added behind a switch (false = the paint as driven in
+  0.39.1); the road's line, heights and surface are not touched. ESTIMATED until a full-resolution grab: the dash pattern,
+  the nose's outline and the arrow's place.
+- **Race furniture at four mouths (T-056).** Chris, card: "Race week, done properly". Ballacraine (A1 and A3), Ballaugh
+  Bridge (the Raven's corner), Sulby and the Bungalow (49,640-49,670 R) stay closed as in race week; the rows of yellow
+  crowd barriers and blue bales are to be replaced by what the race film shows at each place. Row in `docs/decisions.md`.
+- **Clean-up (T-024).** Chris, card: remove the four old `agent-*` worktrees. Each branch was merged; the one changed file
+  in each was temporary test sections in `config/course.yaml`, discarded. Three removed with the tool. **The tool raised
+  "A PRIVATE FOLDER LOST FILES" (work 54,666 to 54,373) on `agent-a77b...` and stopped on `agent-a935...`.** CHECKED at
+  09:20: three sessions were writing and deleting scratch frames in `work/` at the time (the total moved by 16 files in
+  20 s with no tool running); the only folders in `work/` changed in the 25 minutes before were those sessions' own
+  (`pavements_t011/part2`, `yellow_lines_t101/recheck`, `tarmac_triage_t096`) and the lap's renders; `work/refpack` 394,
+  `work/car_runs` 22, `data/raw` 243, `data/drives` 8, `private` 197 as before. So the count is not a safe check while
+  sessions are at work: remove worktrees when no session is writing to `work/`. `agent-a935...` is left for then.
+- **junction-pads merged** (09:06, 780 tests): Milntown's flush tarmac apron under `milntown_gate`, and Glencrutchery Road
+  from Governor's ring to the mini roundabout (T-071, second part; `course_contact: false` keeps the course's paint as
+  0.40.4). Section evidence only; the lap is 0.40.6.

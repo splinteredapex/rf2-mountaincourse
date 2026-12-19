@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris: Answer the housekeeping card when it comes
 validated_by: file counts before and after
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -33,3 +33,4 @@ updated: 2026-12-18
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-18: ready. 18 Dec, on Chris's card: removed 7 merged, clean worktrees with the tool (5 old agent ones, build-0.35.1, crossfall; private folders unchanged) and the 9 leftover test folders in .claude/worktrees (fs_*, ra_before, tf_out, tn_*: frames, logs, test OBJs, generated textures, renders; checked first, no links). 30 GB freed, 391 GB free. Still open: 4 agent worktrees with one changed tracked file each, old bulk in out/, the 9 old pull requests, the main branch.
+- 2026-12-19: ready. 19 Dec card - Chris - remove the four old agent worktrees. Three removed with the tool (temporary test sections discarded); agent-a9357f9292412dd45 left because the tool's private-folder count tripped while three sessions wrote scratch frames in work/ (checked, nothing lost - docs/windows-findings.md '19 Dec, 09:20'). Remove it when no session is writing. Still open - old bulk in out/ (renders 9.1 GB, SnaefellMountain 8.1 GB, film_check 3.1 GB, mtn_mile_tex 3.0 GB, staged 2.5 GB), the 9 old pull requests, main
