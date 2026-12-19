@@ -80,3 +80,31 @@ no `pole_wood` gate; the 16 dressing rule gates down to the few where a 2023 or 
 - `sill_stone` is a stand-in colour; a weathered timber look (bark-grey, textured) would need a new family look in
   `styles.py` (objects lane).
 - Pier against a house front: houses are not in `edge_log`, so a pier there is dropped unless a wall is drawn too.
+
+## T-090: walls at the pavement after the stray piers went (19 Dec)
+
+The 0.40 film check lost `agree` at about ten cells where a film row puts a wall at the pavement and the model's nearest
+wall was 5.6-9.9 m back. In 0.39.1 a stray pier 0.6 m off the edge counted as that wall. Measured on the 0.40.2 lap
+(`staging-0.40/build/lap`) at 2 m steps: at every cell the film's wall stops at the **rule mouth of a mapped OSM service
+way or track** (7 m plus the +-2 station spread), and that mouth sits 5-10 m from the opening the films show. The bin's
+nearest wall is then a garden or mapped wall behind the gap. Frames: `work/walls_at_pavement_t090/frames/<film>/`.
+
+| Cell | What the films show (SEEN) | Cause | Change (`scenery.walls_at_pavement_t090`) | Nearest wall in the bin, before -> after |
+| --- | --- | --- | --- | --- |
+| 15,460 R | Pale mortared stone wall 1 m off, on to the car park entry (2023 326.1-326.9 s; 2022 car 932.8 s) | Map service ways at 15,450 and 15,461 R cut 15,448-15,467 | 15,450 dropped; 15,461 open from 15,462 | section: none / 7.6 m -> 1.0 m to 15,461, a pier at the entry. Sheet `sheet_15460R.png` |
+| 38,830-38,840 R | Low wall with white railings to a pillar, then one side street's kerb radius about 38,838-38,846 (2023 794.4-794.8 s) | Two map service mouths 14 m apart (38,833 and 38,847 R) | 38,833 dropped; 38,847 open 38,838-38,846 | section: 38,834-38,836 closed (2.1 m); the rest waits on a lap (below) |
+| 17,750 L | Barn hard at the kerb, then the dry stone wall about 1.2 m, a pier at 17,761-17,767, the gravel gateway at 17,767 (2023 373.5-374.1 s; 2022 car 1053.6-1055.3 s) | Map service mouth 17,752-17,762, 10 m early | 17,757 open from 17,761 | lap 7.4 m -> about 1.0 m (ESTIMATED). Section 17.0-18.5 km (map stations): wall at 1.0 m to 17,752 off and on, the pier moves 2 m; sections 17.4-18.1 and 17.3-18.3 km crash in `build_track.py` (segfault after NaN warnings, also with the switch off) |
+| 13,760 R | Car park opening, then the slate wall with a timber gate at 13,772 (2023 283.7-284.6 s; 2022 car 839.1-840.7 s) | Map track mouth 13,759-13,769, the car park entry placed late | 13,764 open only to 13,762 | lap 7.5 m -> about 2.0 m (ESTIMATED) |
+| 24,610 L | Ivy wall, a pier and a lane about 4-6 m wide at about 24,612, then the tall slate wall (2022 car 1432.4-1433.5 s) | Map service mouth 24,614-24,628 ran 12 m past the film's opening | 24,621 open only to 24,617 | lap: wall resumes at 24,624 -> about 24,618 (ESTIMATED) |
+| 5,810 R | A side road with a give-way line at about 5,805-5,817 (2022 car 374.8 s; Harrison 116.0 s yellow barrier) | The mouth is real; the 2023 row 5,817-5,857 touches the bin for 3 m | none: the model is right | 6.3 m (the bin is the mouth) |
+| 20,900 R | Bridge parapet ends about 20,888-20,892, then a lane apron (2022 car 1216.7 s); the 2023 frame at "20,890" still has 15-20 m of parapet ahead | The 2023 row (20,885-20,909) runs about 15 m late | none: the model's parapet ends at 20,899 | row wrong (left over: correct with `placed: hand`) |
+| 23,290 R | Shop and house fronts at the pavement; the bungalow's white wall from about 23,300 (2022 car 1348.7-1350.9 s); the 2023 frame at "23,280" is past the zig-zags | The 2023 row 23,275-23,299 runs about 20-25 m early | none: building at 1.2 m is right | row wrong (left over) |
+| 6,400 R | White cottages with low garden walls (2022 car 414.7 s); a lane between the houses (Harrison 124.1 s, low) | Map service mouth at 6,405 R plus the 4 m minimum piece: 6,400-6,405 dropped | none yet | 6.2 m (left over: where the lane is) |
+| 300 L | Stone wall behind a pavement about 2-2.5 m (2023 19.5-19.9 s; 2022 car 32.4 s, row setback 3-5) | A mapped wall 4.4-5.7 m off blocks the film's wall (`lined`) at St Ninian's approach | none | 5.6 m (left over: the map's wall or the road's width at the junction) |
+
+Checks, section builds, switch off -> on (measured): Glen Helen 13.4-15.9 km: walls on tarmac 4 -> 4 (all at 15,375 R,
+older), lone piers 0 -> 0 (piers 11 -> 12, the new one at the entry, joined), faces 70,468 -> 70,459. Ballaugh 22.9-25.0:
+4 -> 4, 0 -> 0, faces unchanged. Ramsey 38.4-39.2: 9 -> 9, 1 -> 1 (older), piers 9 -> 8, faces 22,814 -> 22,799. 11th Milestone 17.0-18.5: 2 -> 2,
+0 -> 0, faces 37,885 -> 37,885. Switch off: `scenery.obj` byte-identical to the build before the change (Glen Helen, Ramsey). A section runs in map stations, 2-5 m from the lap's
+here, so the trims at 13,764, 24,621 and 38,847 do not meet their mouths in a section: those need the next lap's film
+check.

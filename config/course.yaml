@@ -837,6 +837,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   parapet's end pier, no road at the course's level. Both mouths dropped (junction_fixes, entries with this switch).
   #   false = the two mouths and ribbons as 0.40.1.
   braddan_access_road_under: true
+  # walls_at_pavement_t090 (T-090, 19 Dec): the film's wall runs on where a mapped service way or track (OpenStreetMap,
+  #   7 m rule mouth) opened the road edge 5-10 m away from the opening the films show. With the stray gate piers gone
+  #   (T-083) these mouths left 10 m bins with no wall at the pavement, the nearest wall a garden or mapped wall 6-8 m
+  #   back. Five mouths trimmed to the films' openings and two dropped (junction_fixes, entries with this switch): Glen
+  #   Helen car park 15,450 / 15,461 R, the 11th Milestone farm 17,757 L, the Laurel Bank track 13,764 R, the
+  #   lane at 24,621 L (Ballaugh approach), Ramsey's side street 38,833 / 38,847 R. docs/piers-and-gates.md (T-090).
+  #   false = the map's mouths as 0.40.3.
+  walls_at_pavement_t090: true
   # braddan_left_railing (T-097, 19 Dec): Braddan Bridge's LEFT side as the 2023 onboard shows it. SEEN 77.2-78.6 s: the
   #   Metzeler hoarding on the left ends at about 2,643, then an unbroken run of white steel railing panels (close upright
   #   bars with hooped tops) on a low parapet over the wooded gully to about 2,663, then a low dark rubble wall (survey
@@ -2724,6 +2732,45 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
          why: "Braddan Bridge: the TT Access Road passes under the course (MAP layer 0); the railing runs on (2023 77.3-78.7 s)"}
       - {at_m: 2662, side: R, near_tol_m: 5, drop: true, enabled: true, switch: braddan_access_road_under,
          why: "Braddan Bridge: the TT Access Road passes under the course (MAP layer 0); hoarding on to the parapet (2023 77.2-79.2 s)"}
+      # T-090 walls at the pavement (19 Dec; switch walls_at_pavement_t090; lap stations, a section build meets them within
+      # near_tol_m). Each mapped service way below opened a 7 m rule mouth (plus the +-2 station spread) 5-10 m away from
+      # the opening the films show, so the film's wall stopped short and the 10 m bin had no wall at the pavement.
+      # Glen Helen car park, right: SEEN 2023 onboard 326.1-326.9 s (frame at true 15,451): the pale mortared stone wall
+      # runs on 15-20 m ahead of the rider to the car park's entry (row 15,448-15,461 R high; opening 15,469 high);
+      # 2022 car film 932.8 s (15,430): the wall ends at the open car park, no opening before it. The map's service way
+      # at 15,450 meets the wall where the films show none; the one at 15,461 is the entry, open from 15,462.
+      # ESTIMATED: the wall's end (+-5 m, the 2023 alignment here +2 m).
+      - {at_m: 15450, side: R, near_tol_m: 6, drop: true, enabled: true, switch: walls_at_pavement_t090,
+         why: "Glen Helen car park: the stone wall runs on to the entry, no opening here (2023 326.1-326.9 s; 2022 car 932.8 s)"}
+      - {at_m: 15461, side: R, near_tol_m: 6, mouth_from_m: 15462, enabled: true, switch: walls_at_pavement_t090,
+         why: "Glen Helen car park entry: open from 15,462, the wall up to it (2023 326.1-326.9 s)"}
+      # Laurel Bank, right (13,764 R track): SEEN 2023 onboard 283.7-284.6 s: the gravel car park opening (row 13,748-13,759
+      # R) then the slate stone wall with a timber gate (13,765-13,793 R, gate 13,772); 2022 car film 839.1-840.7 s: the
+      # green gates and stone piers at 13,744, then the low wall. The map's track mouth (13,759-13,769) is the car park's
+      # entry placed late: kept to 13,762, the wall from there. ESTIMATED: 13,762 (+-4 m).
+      - {at_m: 13764, side: R, near_tol_m: 6, mouth_to_m: 13762, enabled: true, switch: walls_at_pavement_t090,
+         why: "Laurel Bank: the car park entry ends about 13,762, the slate wall with its gate from there (2023 283.7-284.6 s)"}
+      # 11th Milestone farm, left (17,757 L service): SEEN 2023 onboard 373.5-374.1 s: the dry stone wall about 1.2 m past the
+      # barn's gable (row 17,732-17,761 L high), lowering to a stone pier at 17,761-17,767, then the gravel gateway at 17,767
+      # (row 17,767 L drive); 2022 car film 1053.6-1055.3 s: the barn hard at the kerb, then the mortared wall with a flat
+      # cap. The map's mouth (17,752-17,762) is the gateway 10 m early: kept from 17,761. ESTIMATED: +-5 m.
+      - {at_m: 17757, side: L, near_tol_m: 6, mouth_from_m: 17761, enabled: true, switch: walls_at_pavement_t090,
+         why: "11th Milestone farm: the stone wall runs on past the barn to the gateway at about 17,761-17,767 (2023 373.5-374.1 s)"}
+      # Ballaugh approach, left (24,621 L service): SEEN 2022 car film 1432.4-1433.5 s (frames at 24,580 and 24,600): the ivy
+      # wall, a stone pier and a lane about 4-6 m wide at about 24,612, then the tall mortared slate wall (row 24,600-24,660
+      # L high); 2023 onboard 512.0 s: the lane at 24,613 (opening row, med). The film's opening already cuts 24,610-24,616;
+      # the map's mouth (24,614-24,628) ran 12 m past it: kept to 24,617. ESTIMATED: the lane's far side (+-3 m).
+      - {at_m: 24621, side: L, near_tol_m: 6, mouth_to_m: 24617, enabled: true, switch: walls_at_pavement_t090,
+         why: "Ballaugh approach: the lane is 4-6 m wide at about 24,612; the slate wall from 24,617 (2022 car 1432.4-1433.5 s)"}
+      # Ramsey, right (38,833 and 38,847 R service): SEEN 2023 onboard 794.4-794.8 s (frame at true 38,830): the low wall with
+      # white railings beside the rider, a pillar about 5 m ahead, then one side street's kerb radius about 10 m ahead (rows
+      # 38,835-38,840 R railings, 38,840-38,845 R kerb radius, opening 38,841 R), then the rendered wall with pillars
+      # (38,845-38,874 R). One opening, not the map's two 14 m apart: 38,833 dropped, 38,847 open 38,838-38,846.
+      # ESTIMATED: the radius' ends (+-3 m).
+      - {at_m: 38833, side: R, near_tol_m: 6, drop: true, enabled: true, switch: walls_at_pavement_t090,
+         why: "Ramsey: the railings on the low wall run on to the side street (2023 794.4-794.8 s)"}
+      - {at_m: 38847, side: R, near_tol_m: 6, mouth_from_m: 38838, mouth_to_m: 38846, enabled: true, switch: walls_at_pavement_t090,
+         why: "Ramsey: one side street, its kerb radius 38,838-38,846 (2023 794.4-794.8 s)"}
       # Governor's Bridge, left (fix pass 0.33; the review-v0.31.0 height miss at 59,990 L): the map's two mouths, Glencrutchery
       # Road (59,994, trunk, 21 m) and Victoria Road (60,000, 19 m), open the left side from about 59,983, so the film's
       # ivy hedge (row 59,919-60,000 L) ended 17 m early and the height test measured the hedge along the side road 6 m
