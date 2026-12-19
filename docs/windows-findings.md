@@ -2432,3 +2432,26 @@ No change to the road, its paint, surface or line. Read with `tools/build_compar
 - **Chris, 07:30, the 2018 official game's lap video:** what it teaches, as technique only: `docs/game-video-2018-technique.md`.
 - **HDR stills test** (T-088): ran 06:45 with the screens asleep, no frame; to repeat with the screens awake.
 
+## 19 Dec, 08:30: yellow lines audited (T-101; the reason for the paint changes that follow)
+
+Chris, about 08:15: "Also review our placement of yellow lines". A research session read the 2022 car film, the 2023
+onboard and Harrison 2025 over the built-up 19.0 km of each side and measured the 0.40.4 meshes: `docs/yellow-lines.md`,
+`data/yellow_line_audit.csv` (the audit took 12 minutes of machine time: its "none seen" verdicts in the villages rest
+on sampled frames, not on every metre; 41.75 km of open road per side was not reached and is listed).
+
+- **Where they run is nearly right** (MEASURED against the films): 18.8-18.9 km of each side agree; remove 48 m and move
+  the ends of 153 m on the left; 142 m on the right still unclear. No yellow lines SEEN at Union Mills, Glen Vine, Crosby,
+  Ballacraine, Ballaugh, Milntown or from Cronk-ny-Mona to Glencrutchery Road (cars park at the kerb in Ballaugh).
+- **How they are drawn is wrong** (the reasons for changing the paint):
+  1. White dashes drawn on the road inside the yellows are really the kerb's black-and-white paint: 26 runs, 1,524 m left
+     and 782 m right (Kirk Michael 22,998-24,001 L and 23,053-23,218 R; Ramsey 37,834-38,122 L and 38,258-38,348 R; Sulby).
+     The model shows a white, yellow, yellow stack about 0.5 m wide. The same mistake was fixed on Bray Hill on 14 Dec.
+  2. The lines stop dead at 35 public side-road mouths; in both films they carry round the kerb into the side road.
+  3. They sit too far out: the near line 0.23 m from the road edge, the pair reaching 0.46 m (MEASURED in the mesh); the
+     films show the near line about 0.10-0.15 m from the kerb (ESTIMATED from frames).
+  4. Union Mills, 4,176-4,224 L: a 48 m single yellow at the kerb where the 2023 film shows a yellow bus-stop bay.
+  5. Colour: saturated lemon offline against pale cream (2022) or mustard (2023): ESTIMATED, to judge in the game first.
+- **The films disagree** (2022 before the repaint, 2023 after): Bray Hill right 447-963 m (none in 2022, double in 2023,
+  the 2023 version is drawn); Kirk Michael right 23,295-23,864 (the same); Ramsey 38,231-38,384 L (45 m apart). A photo of
+  each from Chris would settle them: the six places are listed in `docs/yellow-lines.md`.
+

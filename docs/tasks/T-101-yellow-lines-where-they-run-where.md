@@ -45,3 +45,4 @@ A change to road paint needs its reason in `docs/windows-findings.md`: Chris's r
 ## Log
 
 - 2026-12-19: opened by the coordinator from Chris's message of about 08:15
+- 2026-12-19: ready. Audit done (research session, 19 Dec; docs/yellow-lines.md, data/yellow_line_audit.csv; reason written in docs/windows-findings.md '19 Dec, 08:30'). Where the lines run is nearly right; how they are drawn is wrong. TO DO in the road lane, each behind a switch - (1) white dashes inside the yellows drawn as kerb paint, not road paint (26 runs, 2.3 km); (2) yellows carried round the kerb about 10 m into the side road at 35 public mouths; (3) yellow_inset_m 0.25 to about 0.12, 0.20 where kerb paint lies inside; (4) Union Mills 4,176-4,224 L as a bus-stop bay (paint_survey_additions.csv); (5) colour judged in the game. Check the audit's 'none seen' villages against every frame, not samples, while there. Chris - six photos would settle the 2022-against-2023 differences (list in the doc)
