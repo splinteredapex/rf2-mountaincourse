@@ -135,3 +135,9 @@ building with that roof. Now not drawn: the entry "Parliament Square, open roof 
 (`omit: true`) claims the outline first, behind `scenery.swan_canopy_omit` (false = drawn as 0.40.2). The 63 m2 range
 stays. ESTIMATED: that the open roof is a light canopy hidden from the road by the tree and wall (not modelled).
 Section p094a (37.8-39.1 km): scenery triangles 634,403 -> 634,332. Sheet (private): `work/piers_r2_t094/sheet_38200R_swan.jpg`.
+
+## T-100 (19 Dec 2026): the cream corner building at the pavement
+
+The cream two-storey building after the low white shop on the left (38,217-38,238 L) stood 6-10 m back behind a grass
+strip; the films show it on the narrow pavement. Its two mapped footprints are squared to the road at 2.0 m by
+`data/building_fronts.csv` (switch `scenery.fronts_at_pavement_t100`). Details: `fronts-at-pavement-t100.md`.
