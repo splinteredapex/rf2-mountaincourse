@@ -7248,6 +7248,12 @@ class Scenery:
             # ends of a mouth share one look, not one drawn per pier (0.39.1 stood a white and a stone pier side by side)
             pw_ = pg_mod.part(self.c, "piers_need_wall")
             mouth_look = ("render_white" if rr.random() < 0.55 else "stone_manx") if pw_ else None
+            # scenery.junction_fixes piers: false (T-010 slice 2, switch mouths_t010_2): a mouth whose films show the wall's
+            # own end at the corner and no gate pier (19,991 L): no rule pier at either end. Entries off = as lap 0.40.10
+            fxp_ = self._junction_fix(float(self.st[row]), "L" if col == 0 else "R") if cls in ("service", "track") else None
+            if fxp_ is not None and fxp_.get("piers") is False:
+                self.stats["junction_fixes_no_piers"] = self.stats.get("junction_fixes_no_piers", 0) + 1
+                continue
             for end in (-1, 1):
                 i = (row + end * (span + 1)) % nst
                 if self.junc[i, col] or (col == getattr(self, "pit_side", 0) and self.pit_rows[i]):

@@ -193,3 +193,30 @@ row at 27,507-27,517 L/R, 21,947-21,950 R, 38,229-38,238 L or "0-60789 R"; no ne
 service loops at 400 R and 24,016 L) apart, or skip `Walls`/`Buildings` standing on a forecourt loop whose mouth is a
 petrol site of `scenery` (they are the kiosk and its fascia); (2) print the map station beside the lap station in a
 section build, so a lap-station fix is not read 3-9 m early.
+
+## What T-010 slice 2 did (19 Dec 2026, branch `mouths-2`)
+
+Switch `scenery.mouths_t010_2` (on; `false` restores lap 0.40.10 exactly, proved byte-identical on eight section builds,
+`git_dirty` apart). Film times are SEEN (film time from lap station by `tools/film_survey.Alignment`; the 360 lap by
+`data/film_alignment_lap360_2025.csv`); ends, heights and turns ESTIMATED (+-3 to 5 m). New `junction_fixes` key:
+`piers: false` (no rule gate pier at that mouth, `scenery._junction_ends`). Frames and sheets private: `work/mouths_2`.
+
+| Place | Films (SEEN) | Done (config) | Proved |
+| --- | --- | --- | --- |
+| 13,432 L Laurel Bank lane | 360 lap 1068.3-1069.5 s, car 822.5-824.2 s, 2023 276.1-276.8 s: the lane opens at about 13,420-13,432, then a grass strip rising to a gorse and ivy bank between it and the course | T-106 entry replaced while on by one with `turn_deg: 14, blend_m: 50`; `survey_edge_fixes` sod_bank low 13,432-13,450, hedge_bank mid 13,450-13,475 L | section: film cells 13,440/13,450 L missing -> agree, opening 27 m -> about 7 m |
+| 12,247 R Ballacraine | car 754.5-756.7 s, 360 lap 998.9-1001.7 s: a clipped hedge of about 1 m on a low wall to the yard's gate, then the cottage's hedge on its red kerbed bed | `survey_edge_fixes` hedge low 12,190-12,244 R (was the 2023 row's 2 m hedge bank) | section render; the 12,240 R cell (hedge 7.3 m back on the lap) lap-only |
+| 27,507 L Ballaugh, Station Road | 2023 563.5-564.8 s, car 1586.4-1588.1 s, 360 lap 1844.0-1846.3 s: the rubble wall turns up Station Road | `clear_edges: [stone_wall]` at 27,510 L | section walls_on_pad 1 -> 0 |
+| 21,934 R Kirk Michael | car 1270.4-1272.2 s, 2023 457.8-458.6 s, 360 lap 1513.9-1515.7 s: white wall unbroken from the drive (about 21,905, the survey's opening) to the bridge | `drop, keep_clear` | section walls_on_pad 2 -> 0 |
+| 37,655 R Ramsey, Lezayre Road | car 2133.0-2135.0 s, 2023 761.3-762.2 s: one drive, then hedge and low walls | `drop` (37,647 kept) | section walls_on_pad 2 -> 0; film cells +1 |
+| 32,722 R phone box | car 1871.1-1873.4 s, 2023 662.2-663.1 s, Harrison 541.8-542.5 s: no box | `log_skip_rows` phone_box 32,690-32,760 R (the data row kept) | section (the box gone; sections also drew it clamped at their end) |
+| 19,995 L lone pier | car 1169.8-1170.6 s, 2023 415.3-415.6 s: the stone wall's own end is the lane's corner | `piers: false` at 19,991 L | section: both rule piers gone; "lone" only shows on the lap |
+| 58,920 R Signpost fence | 2023 1208.7-1211.6 s, 360 lap 3628.4-3635.1 s: fence 5 m back round the corner, no road on the right | `survey_opening_drops` Harrison 58,921 R; `survey_edge_fixes` fence_timber mid 5 m 58,872-58,935 R | section cell 58,920 R wrong -> agree |
+| 58,820-58,880 L Signpost | car 3184.5-3188.3 s, 360 lap 3625.9-3631.3 s: the tall hedge ends about 58,820, a 1 m grass bank, a stone piece at the corner | `survey_edge_fixes` sod_bank low 58,820-58,858, stone_wall low 58,858-58,880 L | section; 58,860/58,870 L now "wrong" against the 2023 June row (pink shrubs), two films against one |
+
+Not done: the lay-by rule (34,410 R in T-007's note; the 2023 lay-by row is now at 34,342 R after the T-108 anchors, and the
+2022 car film and 2023 onboard show the hedge unbroken at 34,370-34,425 R); Ballaugh's wall along Station Road is the
+one already drawn, not re-shaped. Sections (map km) before -> after: walls_on_pad bc 3 -> 3 (Ballacraine hotel pad,
+group D), km 2 -> 0, bal 1 -> 0, ram 2 -> 0, gin 4 -> 4, others 0; pad_on_road 0 everywhere; film check like-for-like
+bc 92.55 -> 93.17 %, ram 80.39 -> 81.37 %, sp 85.61 -> 84.85 % (1 fixed, 2 as above), others unchanged.
+The lap must show: no walls_on_pad row at 21,934-21,940 R, 27,507-27,510 L, 37,655-37,665 R; no lone pier at 19,995 L;
+film cells 13,430-13,450 L, 12,240 R and 58,920 R agreeing; 58,860-58,870 L expected "left agree"; none new.

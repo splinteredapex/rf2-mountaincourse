@@ -31,7 +31,9 @@ def _fix(c, st, side):
 def test_switch_on_and_entries_carry_it():
     c = _scenery_cfg()
     assert c[SW] is True
-    mine = [e for e in c["junction_fixes"]["entries"] if SW in str(e.get("switch")).split("&")]
+    # T-010 slice 2 replaces the 13,432 L entry by one with turn_deg while scenery.mouths_t010_2 is on (both name SW)
+    mine = [e for e in c["junction_fixes"]["entries"] if SW in str(e.get("switch")).split("&")
+            and "mouths_t010_2" not in str(e.get("switch")).split("&")]
     assert sorted((e["side"], e["at_m"]) for e in mine) == [
         ("L", 13432), ("L", 14309), ("L", 30885), ("L", 30896), ("L", 52421), ("L", 58326),
         ("R", 1198), ("R", 12247), ("R", 32526), ("R", 38847)]
@@ -46,7 +48,7 @@ def test_fixes_find_their_mouths_in_lap_and_section_stations():
     for st, side in ((13432, "L"), (13436, "L"), (12247, "R"), (12249, "R"),
                      (32526, "R"), (32531, "R"), (52421, "L"), (52427, "L")):
         hit = _fix(c, st, side)
-        assert hit is not None and hit.get("switch") == SW and hit.get("clear_edges"), (st, side)
+        assert hit is not None and hit.get("switch") in (SW, SW + "&mouths_t010_2") and hit.get("clear_edges"), (st, side)
     for st, side in ((14309, "L"), (14312, "L"), (30885, "L"), (30889, "L"), (30896, "L"), (30900, "L")):
         assert _fix(c, st, side).get("drop") is True, (st, side)
     assert _fix(c, 1198, "R")["road_m"] == 6 and _fix(c, 58332, "L")["road_m"] == 5
