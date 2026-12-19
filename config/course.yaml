@@ -909,6 +909,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   (Ballaugh-Ballacrye), the service way at 56,438 L (Hillberry approach). docs/hedges.md (T-099).
   #   false = the map's mouths as 0.40.3.
   hedge_mouths_t099: true
+  # mouths_clear_t106 (T-106, 19 Dec): walls, hedges, banks and fences drawn across side-road mouths (the edges-on-tarmac
+  #   triage of the 0.40.4/0.40.5 laps, docs/walls-on-pad-triage.md groups A and B), each place read off the 2022 car film
+  #   and the 2023 onboard (frames in work/mouths_clear_t106, private). junction_fixes entries with this switch and four
+  #   new keys (scenery._t106_piece): clear_edges (every edge drawn across that side road's tarmac is cut where it stands
+  #   on it, at any distance from the course; or only the materials listed), road_m (the side road built only so far from
+  #   the course's edge), shift_m (its line moved along the course) and turn_deg (its line turned away from the course
+  #   about the point where it leaves the edge), plus drop for three mouths the films do not show. false = every one of
+  #   these places as 0.40.5.
+  mouths_clear_t106: true
   # braddan_left_railing (T-097, 19 Dec): Braddan Bridge's LEFT side as the 2023 onboard shows it. SEEN 77.2-78.6 s: the
   #   Metzeler hoarding on the left ends at about 2,643, then an unbroken run of white steel railing panels (close upright
   #   bars with hooped tops) on a low parapet over the wooded gully to about 2,663, then a low dark rubble wall (survey
@@ -2913,8 +2922,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # ESTIMATED: the radius' ends (+-3 m).
       - {at_m: 38833, side: R, near_tol_m: 6, drop: true, enabled: true, switch: walls_at_pavement_t090,
          why: "Ramsey: the railings on the low wall run on to the side street (2023 794.4-794.8 s)"}
-      - {at_m: 38847, side: R, near_tol_m: 6, mouth_from_m: 38838, mouth_to_m: 38846, enabled: true, switch: walls_at_pavement_t090,
+      - {at_m: 38847, side: R, near_tol_m: 6, mouth_from_m: 38838, mouth_to_m: 38846, enabled: true, switch: "walls_at_pavement_t090&!mouths_clear_t106",
          why: "Ramsey: one side street, its kerb radius 38,838-38,846 (2023 794.4-794.8 s)"}
+      # T-106 (switch mouths_clear_t106): the same mouth, its line moved 5 m back to the mouth's rows and turned 35 degrees
+      # away from the course. The map draws the street meeting the course at about 38,847 and leaving forward at about 30
+      # degrees, so its ribbon ran under the rendered wall's first 5 m (38,846-38,852 R). SEEN 2023 onboard 794.75-794.95 s:
+      # the low rendered wall runs on unbroken from the phone box at the street's corner, the street (yellow race barriers
+      # across it) leaving steeply behind the box. The wall stays. ESTIMATED: 5 m, 35 degrees.
+      - {at_m: 38847, side: R, near_tol_m: 6, mouth_from_m: 38838, mouth_to_m: 38846, shift_m: -5, turn_deg: 35, enabled: true,
+         switch: "walls_at_pavement_t090&mouths_clear_t106",
+         why: "Ramsey: one side street, its kerb radius 38,838-38,846, leaving steeply behind the phone box (2023 794.4-794.95 s)"}
       # T-099 hedges at mouths at the course's edge (19 Dec; switch hedge_mouths_t099; lap stations, near_tol_m 6 so a section
       # build meets them). Each way's rule mouth and ribbon lay under the film's hedge 1.5-3.5 m past the edge; the films
       # show the hedge (or bank) running on, no opening.
@@ -2960,6 +2977,60 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # wide drive (row 10,682-10,696 R; the map's 10,699 service, kept). ESTIMATED: that the 10,660 track is that gate.
       - {at_m: 10660, side: R, near_tol_m: 5, drop: true, enabled: true, why: "Ballacraine approach: the field gate is the film's at 10,650; the hedge runs on (2023 219.6-220.5 s)"}
       - {at_m: 10668, side: R, near_tol_m: 5, drop: true, enabled: true, why: "Ballacraine approach: no opening between the gate and the bungalow's drive (2023 220.0-220.5 s)"}
+      # T-106 mouths clear of walls, hedges and banks (19 Dec; switch mouths_clear_t106; lap stations, a section build meets
+      # them within near_tol_m). Film frames: work/mouths_clear_t106 (private); the 2022 car film is the open road in April,
+      # the 2023 onboard race week. SEEN = in those frames; ESTIMATED = the rest.
+      # (Kirk Michael, Douglas Road bridge, 21,949 R: the wall on the track's tarmac is the map bridge's landmark parapet,
+      # config/landmarks.yaml bridges entry station_ref 21943, not a survey row; its end is that entry's `runs`, objects
+      # lane. SEEN 2022 car film 1270.9-1272.6 s: the white parapet ends at the bridge. docs/walls-on-pad-triage.md.)
+      # Laurel Bank approach, left (13,432 L track): the lane leaves the course and climbs beside it for about 20 m; the
+      # 2023 rows' sod bank and hedge bank stood on it for 22 m. SEEN 2022 car film 822.3-823.2 s: the lane opens off the road
+      # and climbs on the left behind a grass strip with signs, the high bank beyond the lane; 2023 onboard 276.0-276.4 s:
+      # the lane's mouth and the grass strip. The bank and hedge stop at the lane's tarmac (the high bank beyond it is the
+      # hillside). ESTIMATED: the lane's width (class rule).
+      - {at_m: 13432, side: L, near_tol_m: 6, clear_edges: true, enabled: true, switch: mouths_clear_t106,
+         why: "Laurel Bank approach: the lane climbs beside the road, open from it; the bank stands beyond it (2022 car 822.3-823.2 s)"}
+      # Laurel Bank to Glen Helen, left (14,309 L track): drawn as a mouth through a bank and hedge. SEEN 2022 car film
+      # 868.5-870.3 s and 2023 onboard 298.2-299.0 s (frames at 14,274-14,307): the rock and sod bank under ivy runs on
+      # unbroken on the left, no opening. ESTIMATED: that the track is a woodland path behind the bank.
+      - {at_m: 14309, side: L, near_tol_m: 6, drop: true, enabled: true, switch: mouths_clear_t106,
+         why: "Glen Helen approach: the ivy bank runs on unbroken, no opening (2022 car 868.5-870.3 s; 2023 298.2-299.0 s)"}
+      # Ballacraine, right (12,247 R service, the white cottage's drive): the 2023 row's hedge (and its bank) stood across
+      # the drive for 7.6 m. SEEN 2022 car film 754.4-756.6 s: a red gate with white posts beside the cottage's gable and
+      # a forecourt with a parked car behind the clipped hedge. The hedge stops at the drive's tarmac. ESTIMATED: the drive's
+      # width (class rule); the gate itself is not drawn.
+      - {at_m: 12247, side: R, near_tol_m: 6, clear_edges: true, enabled: true, switch: mouths_clear_t106,
+         why: "Ballacraine: the cottage's drive opens through the hedge at its red gate (2022 car 754.4-756.6 s)"}
+      # Sulby, left (30,885 and 30,896 L service): two mapped drives under the roadside terrace. SEEN 2022 car film
+      # 1766.0-1767.8 s and 2023 onboard 625.3-625.7 s (frames at 30,855-30,888): the white terrace and the stone gable run
+      # on at the pavement, no drive or arch. ESTIMATED: that nothing opens between 30,888 and 30,900 (frames end there).
+      - {at_m: 30885, side: L, near_tol_m: 5, drop: true, enabled: true, switch: mouths_clear_t106,
+         why: "Sulby: the terrace runs on at the pavement, no drive (2022 car 1766.0-1767.8 s; 2023 625.3-625.7 s)"}
+      - {at_m: 30896, side: L, near_tol_m: 5, drop: true, enabled: true, switch: mouths_clear_t106,
+         why: "Sulby: the terrace runs on at the pavement, no drive (2022 car 1766.0-1767.8 s; 2023 625.3-625.7 s)"}
+      # Before Ginger Hall, right (32,526 R, the unnamed arm and River Meadow's lane beside it, one place): the low white
+      # wall in front of the cottages ran 6.8 m across the arm. SEEN 2022 car film 1860.5-1862.3 s: the lane with its
+      # fingerpost opens right of the cottages' end, a van parked on open tarmac beside the end cottage, then the white
+      # walls in front of the cottages. Both arms open; the white wall stops at the tarmac. ESTIMATED: the arms' widths.
+      - {at_m: 32526, side: R, near_tol_m: 8, clear_edges: true, enabled: true, switch: mouths_clear_t106,
+         why: "Ginger Hall: the lane and the cottages' forecourt open off the road, the white wall after them (2022 car 1860.5-1862.3 s)"}
+      # Windy Corner, left (52,421 L track, running beside the course 10-14 m out): the mapped wall drawn as a wire fence
+      # (mapped_barriers_as) crossed its tarmac at 52,470 with no gate. SEEN 2023 onboard 1084.4-1085.1 s: the old road
+      # beside the course, then two tall timber posts where the fence meets it at about 52,465. The fence (only) stops at
+      # the track's tarmac. ESTIMATED: a gap between the posts, no gate drawn (2022 car film 2867-2869 s: fog).
+      - {at_m: 52421, side: L, near_tol_m: 8, clear_edges: [fence_wire], enabled: true, switch: mouths_clear_t106,
+         why: "Windy Corner: the fence meets the old road at two posts, no fence across it (2023 1084.4-1085.1 s)"}
+      # Bray Hill, right (1,198 R service): the drive's gateway is real (SEEN 2023 onboard 35.5-35.6 s: an opening with a
+      # pier at the end of the stone wall and hedge, about 1,196-1,199; 2022 car film 105.5-106.0 s: white gate piers), but
+      # the map carries the way on back along the house fronts, 1.2 m under a house for 9 m. Built 6 m from the edge only
+      # (the gateway and the first of the drive). ESTIMATED: 6 m; what lies behind the gateway is not seen.
+      - {at_m: 1198, side: R, near_tol_m: 6, road_m: 6, enabled: true, switch: mouths_clear_t106,
+         why: "Bray Hill: the gateway is real, the drive behind it is not drawn under the house (2023 35.5-35.6 s)"}
+      # Cronk-ny-Mona, left (58,326 L service): the drive opens off the road (SEEN 2022 car film 3152.3-3152.7 s: the stone
+      # wall ends and a tarmac apron opens on the left), but its mapped line runs on through the cream house. Built 5 m from
+      # the edge only; the house is not touched (objects lane). ESTIMATED: 5 m.
+      - {at_m: 58326, side: L, near_tol_m: 8, road_m: 5, enabled: true, switch: mouths_clear_t106,
+         why: "Cronk-ny-Mona: the drive's apron opens off the road; its line does not run through the house (2022 car 3152.3-3152.7 s)"}
   # Rough verges from the film survey (15 Dec, review-v0.29.0 finding 8, plan 7; pipeline/rough_verges.py): every 2023
   # row (high or med) on a grass-faced edge whose note says long, tall, rough, dry, overgrown or uncut grass, wildflowers
   # or bracken gets the hand entries' rough verge (verge_strips moor_verge, 2 m) and tussock clumps (moor_cover patches),

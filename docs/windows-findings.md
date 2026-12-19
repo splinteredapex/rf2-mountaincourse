@@ -2525,3 +2525,12 @@ Not seen in the game yet. Four switches in `config/track.yaml` `markings`, all o
   Glencrutchery Road. The audit stands.
 - **To check in the game:** the black-and-white kerb blocks beside the yellows (Kirk Michael, Ramsey, Sulby, Bray Hill),
   the returns into the side roads at Kirk Michael and Ramsey, and the yellow's colour (still lemon offline).
+
+## 19 Dec 2026: T-106, walls and hedges out of side-road mouths (no game run)
+
+No change to the road paint, surface or line: every RaceSurface object is identical before and after on ten section
+builds. Reason for the edge changes: the onboard films (car2022, 2023), frame by frame at each place in
+`docs/walls-on-pad-triage.md` ("What T-106 did"), show the openings at 13,437 L, 12,239 R, 38,849 R, 32,534 R,
+52,470 L and the absence of mapped mouths at 14,309 L and 30,885/30,896 L; 1,193 R and 58,324 L are a gateway and an
+apron, kept as short mouths. Switch `scenery.mouths_clear_t106` (false restores 0.40.5). Kirk Michael 21,949 R needs
+the bridge parapet's `runs` shortened (objects lane). Not yet driven or built on the lap.
