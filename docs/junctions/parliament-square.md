@@ -97,8 +97,9 @@ Section build 37.60-38.70 km, per 180-degree view every 50 m (`tools/view_budget
 ## Open
 
 - **Shopfronts**: built in T-054 ("Buildings" below); what is left is listed there.
-- **The course's own crossings** at 38,133 and 38,155 (MAP, signalled) and the stop line at 38,140 (survey, high):
-  not drawn in the section; course paint, for the road lane. Also course paint: double yellow lines drawn on the left
+- **The course's own crossings** at 38,133 and 38,155 (MAP, signalled): no studs or zig-zags on the course in the 2022,
+  2023 and 2025 films, so none drawn. The signal stop line at 38,140 is drawn since T-061 (19 Dec; switch
+  `markings.parliament_stop_line_t061`; docs/windows-findings.md 19 Dec 21:52). Also course paint: double yellow lines drawn on the left
   through the square where the 2022 car film reads none from 38,140.
 - **Race barriers**: kept as the 2023 onboard shows them (switch above). A card for Chris (the coordinator's): the
   square open as on open roads, or with its race-day barriers (as now, and as at Ballacraine).

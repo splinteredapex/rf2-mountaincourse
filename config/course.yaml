@@ -3106,6 +3106,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # the island, the tarmac strip beyond the left edge line). docs/junctions/bungalow.md. The course itself is not touched.
   # false = the Bungalow of 0.40.13: grass from the right edge line, the map's 49,575 R service mouth and Sulby ribbon.
   bungalow_layout_t110: true
+  # bungalow_left_strip_t061 (T-061, 19 Dec; lap 0.40.14 fault): the Bungalow's left strip as the films show it, 2025 360
+  # film 3,149-3,152.5 s and 2022 car film 2,746 s: narrowing from lap 49,696 to nothing by 49,716, the films' low grass
+  # bank behind it (the survey bank, drawn behind the strip: `edges_behind`), the strip making no mouth on the course
+  # (`course_contact: false`), so no rule fence stands at its edge. docs/junctions/bungalow.md. false = as lap 0.40.14
+  # (the strip held to 49,712 and ended at 49,720; the bank gone and the old log's fence at 2.2 m in its place).
+  bungalow_left_strip_t061: true
   # governors_entry_seen (T-071 fourth part, 19 Dec; docs/windows-findings.md 19 Dec 20:12): Governor's Road's entry to
   # the ring as the 2022 car film shows it (3,250.5-3,252.0 s): one row of long broken dashes at the ring's edge (0.9 m
   # marks, 0.6 m gaps, as the A18's) instead of diagram 1003's double line, and the splitter island paved (pale; 2023

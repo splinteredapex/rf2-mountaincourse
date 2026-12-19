@@ -327,10 +327,14 @@ class Junction:
         parts = [a.poly for a in self.arms.values()]
         self.areas = []
         self.quiet_areas = []     # T-071 fourth part: areas with `course_contact: false` make no mouth on the course
+        self.behind_areas = []    # T-061: areas with `edges_behind: true` (a strip beside the course; edge_pull)
         for ar in spec.get("areas") or []:
             g = Polygon(to_grid(ar["polygon"])).buffer(0)
             self.areas.append((ar["name"], g))
             parts.append(g)
+            if ar.get("edges_behind", False):
+                self.behind_areas.append(g)   # T-061: the survey's roadside edge stands behind this area (edge_pull)
+                self.behind_fade_m = float(ar.get("ground_fade_m", 1.0))
             if ar.get("course_contact", True) is False:
                 self.quiet_areas.append(g)
                 parts.pop()
@@ -582,7 +586,18 @@ class Junction:
         _, kk = self._side_tree.query(np.c_[ce, cn_])
         same = np.sign(o) == self._side[kk]
         dist = shapely.distance(self.pad, shapely.points(ce, cn_))
-        w = 1.0 - smoothstep((dist - float(self.lv["shoulder_m"])) / float(self.lv["fade_m"]))
+        if self.behind_areas:
+            # T-061: an `edges_behind` strip (the Bungalow's left) holds the ground to its level only under itself and
+            # ground_fade_m beyond (1 m, ESTIMATED): the films' bank and the moor rising behind it stay as the ground
+            # model has them (the whole pad's shoulder_m + fade_m levelled 17 m of hillside flat behind a 2 m strip)
+            ba_ = unary_union(self.behind_areas)
+            main_ = self.pad.difference(ba_.buffer(0.05))
+            dm_ = shapely.distance(main_, shapely.points(ce, cn_)) if not main_.is_empty else np.full(len(ce), 1e9)
+            db_ = shapely.distance(ba_, shapely.points(ce, cn_))
+            w = np.maximum(1.0 - smoothstep((dm_ - float(self.lv["shoulder_m"])) / float(self.lv["fade_m"])),
+                           1.0 - smoothstep(db_ / max(self.behind_fade_m, 1e-3)))
+        else:
+            w = 1.0 - smoothstep((dist - float(self.lv["shoulder_m"])) / float(self.lv["fade_m"]))
         w = np.where(on_road | ~same, 0.0, w)
         if self.ring is not None:
             # T-071: under a landmark ring (and the course's verge it overlaps) the ground stays as it was: the ring is
@@ -660,6 +675,30 @@ class Junction:
                 x = pe[near] + le[near] * sg * (half[near] + b_)
                 y = pn[near] + ln[near] * sg * (half[near] + b_)
                 out[near, col] |= shapely.dwithin(pad, shapely.points(x, y), 0.3)
+        return out
+
+    def edge_pull(self, pe, pn, le, ln, half, reach_m=8.0, step_m=0.1):
+        """T-061 (19 Dec 2026): (rows, 2) metres, left and right: how far an area with `edges_behind: true` reaches
+        out from the course's edge, measured along each row's normal from the edge (the run of samples on the area that
+        starts within 0.5 m of the edge). The scenery's survey edges (banks, hedges, walls; scenery.island_edge_pull)
+        stand that much further out, behind the strip, not on it. 0 where no such area meets the edge."""
+        out = np.zeros((len(pe), 2))
+        if not self.behind_areas:
+            return out
+        area = unary_union(self.behind_areas).buffer(0.05)
+        near = np.flatnonzero(np.hypot(pe - self.c[0], pn - self.c[1]) < max(150.0, self.reach + 30.0))
+        bs = np.arange(0.0, reach_m + 1e-9, step_m)
+        for col, sg in ((0, 1.0), (1, -1.0)):
+            x = pe[near, None] + le[near, None] * sg * (half[near, None] + bs[None, :])
+            y = pn[near, None] + ln[near, None] * sg * (half[near, None] + bs[None, :])
+            inside = shapely.contains_xy(area, x, y)
+            for r, row in zip(near, inside):
+                if not row[:int(round(0.5 / step_m)) + 1].any():
+                    continue
+                first = int(np.argmax(row))
+                gap = np.flatnonzero(~row[first:])
+                last = first + (int(gap[0]) if len(gap) else len(row) - first) - 1
+                out[r, col] = float(bs[last])
         return out
 
     # ------------------------------------------------------------------ drawing
@@ -1627,6 +1666,13 @@ class Layouts:
         self.js = junctions
         self.cfg = cfg
 
+    def edge_pull(self, pe, pn, le, ln, half):
+        """T-061: (rows, 2) the largest Junction.edge_pull of every layout (0 where none has an `edges_behind` area)."""
+        out = np.zeros((len(pe), 2))
+        for j in self.js:
+            out = np.maximum(out, j.edge_pull(pe, pn, le, ln, half))
+        return out
+
     def level(self, e, n, ground):
         g = ground
         for j in self.js:
@@ -1864,7 +1910,7 @@ def for_build(cfg, root, pe, pn, le, ln, half, zl, zr, s_map, ground_fn, line_he
 SWITCHED_LISTS = ("islands", "fences", "furniture", "marks")   # marks: T-071
 
 
-WHEN_ON_LISTS = ("arms", "islands")   # T-071 fourth part: entries that may carry `when_on`
+WHEN_ON_LISTS = ("arms", "islands", "areas")   # T-071 fourth part: entries that may carry `when_on` (areas: T-061)
 
 
 def when_on(e, sc_cfg):

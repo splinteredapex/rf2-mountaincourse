@@ -8695,7 +8695,7 @@ class Scenery:
                         if cut_:
                             # open moor: the bank is the hillside cut back for the road (config/scenery_style.yaml); a
                             # rock cutting is the same slope with the rock showing at its foot (2023 film, 53.64 km)
-                            job = (sg, k[run_], (self.half[k] + back)[run_] + 0.3, min(h, 3.2),
+                            job = (sg, k[run_], (self.half[k] + back + (ip_[k, col] if ip_ is not None and self.c.get("survey_edges_behind_islands", True) else 0.0))[run_] + 0.3, min(h, 3.2),  # T-061: behind a layout strip (island_edge_pull)
                                    tfc[sub[0]][:1] == "1" and self.c.get("fence_on_banks", True), mat == "rock")
                             if merge_:                  # drawn after the loop, as continuous strips (_cut_slopes_merged)
                                 self.__dict__.setdefault("_cut_jobs", []).append(job)

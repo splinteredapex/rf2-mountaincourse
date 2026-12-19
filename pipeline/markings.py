@@ -491,6 +491,10 @@ class Paint:
                 if (bng or "[before Bungalow T-104]" in (r.get("notes") or "")) and \
                         bng != bool(self.c.get("bungalow_paint_t104", False)):
                     continue
+                # markings.parliament_stop_line_t061 (T-061): Parliament Square's signal stop line across the course's
+                # lane (SEEN in three films); false = the paint of 0.40.14
+                if "[T-061 stop line]" in (r.get("notes") or "") and not self.c.get("parliament_stop_line_t061", False):
+                    continue
                 if not kerb_pass and "[kerb pass 14 Dec]" in (r.get("notes") or ""):
                     continue            # markings.kerb_pass_14dec: false = the paint as 0.26.0
                 # markings.nook_kerb_029 (review-v0.27.0 finding 8): the Nook's painted kerb as the film shows it, without

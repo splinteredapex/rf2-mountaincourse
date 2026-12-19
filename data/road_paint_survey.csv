@@ -2805,3 +2805,4 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 60684,60684,other,C,,white,med,"single transverse solid line across the course lanes, continuing as dashes to the right kerb",video_2023,1266.0,1266.0,60725,60725,,
 60705,60798,edge,R,none,,low,,video_2023,1266.2,1266.9,60740,60780,,
 60712,60712,other,C,,,low,chequered-flag marshal here; no painted start/finish line seen (bike may hide it),video_2023,1266.3,1266.3,60745,60745,,
+38140,38140,crossing,C,signal_stop_line,white,high,"[car2022 paint] [T-061 stop line] Parliament Square signal stop line across our lane, left kerb to centre line, level with the left signal pole; the films show the line thin and worn, a short diagonal from its centre-line end back to the lane line (not drawn) and no studs or zig-zags on the course here",video_car2022,2169.5,2170.1,38140,38140,,

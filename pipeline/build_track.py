@@ -1651,6 +1651,11 @@ def build(section_name: str, config=None, profile_only=False):
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
         scn.junction_layouts = jl                          # T-009: mouths, side roads and furniture it replaces
         scn.island_edge_pull = isl_edge_pull if len(isl_edge_pull) == len(pe) else None
+        # T-061 (19 Dec 2026): a junction layout's area with `edges_behind: true` (the Bungalow's left strip) pulls the
+        # film survey's edges out behind it, as an island does. None of it: nothing changes (no layout has one = as before)
+        lpull_ = jl.edge_pull(pe, pn, le, ln, half) if jl is not None else None
+        if lpull_ is not None and lpull_.any():
+            scn.island_edge_pull = lpull_ if scn.island_edge_pull is None else np.maximum(scn.island_edge_pull, lpull_)
         scn.road_surface = road_surface                    # per station: the stretches with their own surface (road_age: fresh joints)
         scn.ease_shift = ease_shift(pe0, pn0, le, ln, s_all, e_all, n_all, road, closed, s0, s1, reverse)
         scn.pit_side = 0 if pit_left else 1
