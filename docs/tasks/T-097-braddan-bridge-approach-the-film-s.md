@@ -4,10 +4,10 @@ title: Braddan Bridge approach - the film's wall at 2,329-2,529 L that is not bu
 lane: edge
 sections: [1A]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: braddan-approach (Opus agent)
+branch: braddan-approach
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-19
@@ -35,3 +35,4 @@ Braddan Bridge entries; `scenery.braddan_access_road_under` (the rule walls down
 ## Log
 
 - 2026-12-19: opened by the coordinator from the T-093 hand-back
+- 2026-12-19: claimed by braddan-approach (Opus agent)
