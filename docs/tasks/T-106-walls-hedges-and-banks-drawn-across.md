@@ -4,7 +4,7 @@ title: Walls, hedges and banks drawn across side-road mouths - the 13 places of 
 lane: edge
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: mouths-clear
@@ -44,3 +44,4 @@ low-confidence places (4,227 R, 32,534 R, 52,470 L) need a film frame before any
 - 2026-12-19: opened by the coordinator from the triage of 19 Dec
 - 2026-12-19: claimed by mouths-clear (Opus agent)
 - 2026-12-19: merged. 5d7a8b2; 806 passed, 3 skipped. Ten of 13 places fixed behind scenery.mouths_clear_t106 (clear_edges, road_m, shift_m, turn_deg, three drops). Left - Kirk Michael bridge parapet 21,949 R and the fascia quads 407 R, 24,016 L (objects, T-094); Union Mills 4,227 R hidden by sheeting in both films. Lap 0.40.8 must show no walls_on_pad row at the ten places and none new
+- 2026-12-19: checked. 0.40.8 lap - edges on side-road tarmac 101 to 76, 0 new, every row at the ten places gone (the map's building wall at 32,534 R stays - not an edge). Film check lost 4 rows inside two openings (13,430-13,450 L, 12,240 R) - the opening at 13,432 L is about 27 m on the lap, width to be checked against the films (T-010)

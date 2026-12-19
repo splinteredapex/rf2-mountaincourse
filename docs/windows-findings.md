@@ -2676,3 +2676,23 @@ Side-road tarmac under these objects on the lap's geometry, before -> after: 3.8
 12.6 -> 0 and 2.3 -> 0 m2. pad_on_road and feet_on_pad unchanged. The lap must show no walls_on_pad row at
 27,507-27,517 L or R, 21,947-21,950 R, 38,229-38,238 L or 60,782-60,789 R, and no new row. Still to check in the game:
 Ballaugh's right railing turning into Glen Road (the map's mouth may be 2-3 m early), and the tower beside the big screen.
+
+## 19 Dec, 13:45: build 0.40.8 (patch; not exported); objects off side roads merged
+
+- **0.40.8** (12:35 to 13:33, checks to 13:42, at `25dc6f8`): the raised painted kerbs (T-109) and the ten cleared
+  mouths (T-106) on a lap. Table and traces: `docs/changes/CHANGES_v0.40.8.md`.
+- **Kerbs, MEASURED on the lap:** 12,876 m raised and painted (5,838 m pavement kerb, 7,038 m lone stone), 583 m of the
+  films' raised kerb inside mouths and not drawn, flat kerb paint 14,581 to 1,750 m, 104,024 triangles of skin over the
+  lap, worst view +1,085, collision 218,581 to 218,091 triangles. **Reason for the paint change:** Chris, 19 Dec ("Make
+  the raised kerbs solid at real height"), after `docs/kerb-form.md` found 13,461 m of 14,642 m raised in three films.
+  The blocks moved from the tarmac's outer 0.15 m to the stone; nothing else on the road changed.
+- **Mouths:** edges on side-road tarmac 101 to 76, none new. Left at 32,534 R: the map's building wall (not an edge).
+- **Film check 97.19 to 97.15 %, five rows left "agree", all traced:** 13,430-13,450 L and 12,240 R are the banks and
+  hedge taken out of two mouths (the film rows read the bank beside the opening; the opening at 13,432 L is about 27 m
+  on the lap, to be checked against the films, T-010); 58,920 R is a fence the films show 5.5 m back that was never
+  built, hidden until now because the old kerb object counted as a fence. Height miss 9,420 R: the check's foot is now
+  the kerb top (1.11 to 0.93 m; the wall was already low).
+- **Seen in renders only:** kerbstones proud of the road at Bray Hill, Kirk Michael, Ramsey, Signpost, the Governor's
+  dip and the Gooseneck; the side roads open at 13,415 L, 38,825 R and 32,520 R. Not seen in the game.
+- **Merged for 0.40.9:** objects off side-road tarmac (T-094; section above), with dressing slice 2 and pavements part 3.
+- **Housekeeping:** `build_lap_v0.40.3` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.4 to 0.40.8 kept).
