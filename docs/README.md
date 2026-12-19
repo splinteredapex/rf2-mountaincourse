@@ -26,6 +26,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `scenery.md` | The scenery layer: buildings, walls, hedges, banks, trees, junctions, villages, far distance. The longest doc: search it by heading |
 | `junction-layouts.md` | Junctions drawn from a plan (arms, kerbs, level, signals, markings): how, the switch, the method for the next junction. Per junction: `junctions/<name>.md` (Ballacraine, Quarterbridge, Braddan, Signpost, Cronk-ny-Mona, Parliament Square); race barriers at the six mouths against the 2023 film: `junctions/race-barriers-t056.md` |
 | `stone-walls.md` | Stone walls: the nine kinds of top the films show, where each is, how they are drawn, the switch |
+| `piers-and-gates.md` | Gate piers and gates at openings (T-083): the rules that stand them, the film evidence for each kind of gate, the switches, `tools/lone_piers.py` and its before and after counts |
 | `trees.md` | Roadside trees: the eight kinds the films show by run and side (`data/tree_kinds.csv`), how each is drawn, tree form v3, undergrowth, thinning, the switches, measured fill |
 | `hedges.md` | Hedges and shrubbery (T-014, T-058, T-063): the faults at ten places beside the films, billowing tops, deeper lumps, square clipped ends, the face lit in masses; round 2 grouped growth and tall hedges; round 3 bushes on the face, soft foot, growth through the top; switches, measured fill, what is left |
 | `focus-areas.md` | The elements of the model, ranked from the centre line outwards, to take one per session: how to ask, where to start |
