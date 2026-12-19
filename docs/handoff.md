@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 08:25 (**0.40.4 checked and backed up; 0.40.5 building; review of 0.40.4 running; nothing exported, on Chris's word**).
+Last updated: 19 Dec 2026, 08:15 (**0.40.4 checked and backed up; 0.40.5 building; review of 0.40.4 running; nothing exported, on Chris's word**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -93,7 +93,7 @@ Never ask him for a car pass on the Nook lane or Governor's Bridge: closed to th
 
 ## Housekeeping
 
-19 Dec, 08:25: 373 GB free. Backups kept under the rule: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`,
+19 Dec, 08:15: 373 GB free. Backups kept under the rule: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`,
 `v0.40.0` to `v0.40.4` (the five newest; `v0.40.0` goes when 0.40.5 is backed up). Worktrees: `staging-0.40` (the build),
 `staging-0.39` (the installed build's export), `milntown-gate` and `pavements` (sessions at work), `trees-r4` (unmerged
 WIP), four old `agent-*` (card 1). Every merged task's worktree was removed with the tool, private folders unchanged.

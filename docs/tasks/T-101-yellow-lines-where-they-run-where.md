@@ -15,7 +15,7 @@ updated: 2026-12-19
 
 ## Objective
 
-Chris, 19 Dec 08:35: "Also review our placement of yellow lines". The yellow lines are film-surveyed already
+Chris, 19 Dec, about 08:15: "Also review our placement of yellow lines". The yellow lines are film-surveyed already
 (`data/road_paint_survey.csv` kind `yellow`: 186 rows from the 2023 onboard and the 2022 car film), and 0.40.4 draws
 6.1 km of them (left 3.66 km, right 3.08 km). MEASURED from the survey, the reasons to doubt it: (1) 14 km of each side
 is `unclear` (the film could not tell) and is drawn as none; (2) the lines fall in four clusters only (0-5 km 3.1 km,
@@ -44,4 +44,4 @@ A change to road paint needs its reason in `docs/windows-findings.md`: Chris's r
 
 ## Log
 
-- 2026-12-19: opened by the coordinator from Chris's message of 08:35
+- 2026-12-19: opened by the coordinator from Chris's message of about 08:15
