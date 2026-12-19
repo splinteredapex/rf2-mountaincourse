@@ -14,11 +14,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   **built and merged** (`scenery.raised_kerbs_t109`): the pavement's own kerb painted at the row's height, a lone
   kerbstone elsewhere (in the collision mesh), crossovers at dropped rows. Left for a later slice: paint round corner
   radii, Ballaugh's set-back kerb, film-log kerb runs still flat, map-rule mouths that swallow surveyed kerb.
-- **Film placements (T-108), nothing applied yet** (junctions sit on map nodes; the films' clock is what is off): the
-  68 proposed anchors read again blind, 51 supported twice (`docs/film-anchor-second-reading.md`); Glencrutchery Road counted in three films: the checked 2023 anchor 1258.9 s =
-  60,358 is one junction early, seven anchors proposed (`docs/film-glencrutchery-count.md`). **At work: session
-  `film-anchors`** (platform lane) applies the 51 and Glencrutchery's six in one change, with every file and config
-  entry keyed to the moved rows (about 2,300 rows move over 10 m); review its inventory and the paint moves closely.
+- **Film placements (T-108)** (junctions sit on map nodes; the films' clock is what is off): the 68 proposed anchors
+  read again blind, 51 supported twice (`docs/film-anchor-second-reading.md`); Glencrutchery Road counted in three
+  films: the checked 2023 anchor 1258.9 s = 60,358 is one junction early (`docs/film-glencrutchery-count.md`).
+  **At work: session `film-anchors`** (platform lane) applies the 51 and Glencrutchery's six in one change, with every
+  file and config entry keyed to the moved rows (about 2,300 rows move over 10 m): review its inventory and the
+  paint moves closely before merging; the lap after it must be compared row by row with the film check.
 - **New films read** (`docs/film-mountain2025-hickman2023.md`, `docs/film-lap360-2025.md`): Mountain posts about 26 m
   apart on the right (T-084 reopened); 1.2 km of 2023's "warning dashes" are lane dashes (no paint changed yet).
 - **Race-week dressing** (T-105; `docs/decisions.md`; life stays off): slice 1 is in 0.40.7; **slice 2 merged 12:46**
