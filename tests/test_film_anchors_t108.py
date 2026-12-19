@@ -134,10 +134,12 @@ def _ledger():
 
 def test_ledger_matches_the_data():
     """Every data move of the ledger stands in its file (so `film_rekey.py undo` can put it back)."""
-    cache = {}
-    for r in _ledger():
+    cache, last = {}, {}
+    for r in _ledger():                  # a cell moved again by a later pass (T-108 slice 2): its last entry stands
         if not r["file"].startswith("data/") or r["rule"] == "left":
             continue
+        last[(r["file"], r["line"], r["column"])] = r
+    for r in last.values():
         rows = cache.setdefault(r["file"], list(csv.DictReader(open(ROOT / r["file"], encoding="utf-8"))))
         assert rows[int(r["line"]) - 2][r["column"]] == r["after"], r
 
@@ -151,10 +153,17 @@ def test_ledger_matches_the_config():
     for r in _ledger():
         if r["file"].startswith("data/") or r["rule"] == "left" or r["before"] == "":
             continue
-        groups.setdefault((r["file"], int(r["line"]), r["column"]), []).append((r["before"], r["after"]))
+        groups.setdefault((r["file"], int(r["line"]), r["column"], fr.pass_of(r)), []).append((r["before"], r["after"]))
     assert groups
+    # a line a later pass re-keyed holds that pass's text: the earlier pass's group is checked through it
+    later = {(f, column) for (f, _, column, n) in groups if n > 1}
+    def _superseded(f, column, pairs):
+        text = fr.after_text(column, pairs)
+        return any(f2 == f and c2 == text for (f2, c2) in later)
     lines = {}
-    for (f, line, column), pairs in groups.items():
+    for (f, line, column, n), pairs in groups.items():
+        if n == 1 and _superseded(f, column, pairs):
+            continue
         ls = lines.setdefault(f, (ROOT / f).read_text(encoding="utf-8").split("\n"))
         text = fr.after_text(column, pairs)
         assert any(text in ln for ln in ls), (f, line, text)

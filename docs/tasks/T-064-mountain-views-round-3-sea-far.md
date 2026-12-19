@@ -4,9 +4,9 @@ title: 'Mountain views round 3: sea, far coast and open moor colour'
 lane: far
 sections: [all]
 priority: 2
-status: in-progress
+status: ready
 depends: []
-owner: far-land (Opus agent)
+owner:
 branch: far-land
 needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
 validated_by: Chris's word on Creg-ny-Baa and Windy Corner
@@ -44,3 +44,4 @@ open moor right of the road at Kate's is still orange and the hill at Windy Corn
 - 2026-12-19: claimed by far-land (Opus agent)
 - 2026-12-19: released: far-land b13196f merged (a75454e) - the sea is truly in view at Kate's, the Creg and Governor's; the model showed 21 pct too much of it (flat sea sheet 0.1-0.16 deg high; fill a median 27 m under the land). fill_fit and sea_curve on - excess sea 322 to 193 sq deg over 41-60 km, +360 triangles, no objects, no textures. Governor's blue band is missing near trees (edge lane). The sea's tone against the films (dark, hazed) is Chris's call. Next, same session - land under the Hillberry-Signpost houses seen from 54,500 (ground_reach window), then haze by distance if it stays in the far lane
 - 2026-12-19: claimed by far-land (Opus agent)
+- 2026-12-19: released: far-land a375eaf merged (follow-up) - 18 named ground pieces drawn to 3.2-4.45 km (far_view.ground_reach.pieces; +43.9k triangles / +11 objects at 58,300, nothing at 2.0-2.5 km; NEEDS THE GMT EXPORT) and far house walls reach the drawn ground (horizon.building_foot). Audit - 1,435 floating wall sightings to 0. To judge in the game - the near ground at 3-4.4 km shows as a darker unhazed band against the hazed far land (58,250). Haze by distance not done - needs the game's fog (lighting) with the baked haze lowered to match. Governor's blue band is missing near trees (edge lane)

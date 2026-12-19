@@ -13,6 +13,14 @@ survey, the race-dressing audit, the sign audits). This tool moves them with the
     python tools/film_rekey.py prove [--base REV]         # each config window selects the same rows as before
     python tools/film_rekey.py undo [--part data|config]  # the ledger's moves put back (both parts by default)
 
+A later slice of anchors is keyed as a further pass on the same ledger (T-108 slice 2, 19 Dec):
+
+    python tools/film_rekey.py data --pass 2 --before data/film_anchors_before_t108b.csv
+    python tools/film_rekey.py config --pass 2 --before data/film_anchors_before_t108b.csv --spec data/film_rekey_t108b_config.csv
+
+`--before` is then the anchors file as it stood when the slice began, so only that slice's anchors move anything; the
+pass's entries are appended to the ledger with `note` "pass N", and `undo` puts the passes back last first.
+
 Old and new placement: `--before` (default data/film_anchors_before_t108.csv) against data/film_anchors.csv, each
 through the same Alignment model as merge. The survey rows' old stations are recomputed from the old anchors (merge
 is deterministic; locked rows never move), so the tool needs nothing from git.
@@ -472,8 +480,27 @@ def cmd_curves(a):
                 i += 1
 
 
+def pass_of(r):
+    """The ledger entry's pass (note "pass N"; the first pass has no note prefix)."""
+    m = re.match(r"pass (\d+)", r.get("note") or "")
+    return int(m.group(1)) if m else 1
+
+
+def _tag(rows, n):
+    for r in rows:
+        r["note"] = f"pass {n}" + (f": {r['note']}" if r.get("note") else "")
+    return rows
+
+
 def cmd_data(a):
-    if not a.dry_run and LEDGER.exists() and any(r["file"].startswith("data/") for r in fs.read_csv(LEDGER)):
+    np_ = int(getattr(a, "pass_", 1) or 1)
+    led_ = fs.read_csv(LEDGER) if LEDGER.exists() else []
+    if np_ > 1:
+        if any(pass_of(r) >= np_ for r in led_ if r["file"].startswith("data/")):
+            sys.exit(f"data: the ledger already records pass {np_} (or later) of the data files; `undo` it first")
+        if Path(a.before).resolve() == BEFORE.resolve():
+            sys.exit("data: a later pass needs --before: the anchors as they stood when its slice began")
+    elif not a.dry_run and LEDGER.exists() and any(r["file"].startswith("data/") for r in fs.read_csv(LEDGER)):
         sys.exit(f"data: {LEDGER.relative_to(ROOT)} already records a re-key of the data files; run `undo` first "
                  f"(the moves are relative: running twice would move the entries twice)")
     cur = Curves(a.before)
@@ -483,7 +510,10 @@ def cmd_data(a):
         rekey_file(cur, idx, spec, not a.dry_run, a.list, ledger)
     for p, why in LEFT.items():
         print(f"{p}: left - {why}")
-    if not a.dry_run:
+    if not a.dry_run and np_ > 1:
+        fs.write_csv(LEDGER, LEDGER_COLS, led_ + _tag(ledger, np_))
+        print(f"{LEDGER.relative_to(ROOT)}: {len(ledger)} data entries appended as pass {np_}")
+    elif not a.dry_run:
         old = [r for r in fs.read_csv(LEDGER) if not r["file"].startswith("data/")] if LEDGER.exists() else []
         fs.write_csv(LEDGER, LEDGER_COLS, ledger + old)
         print(f"{LEDGER.relative_to(ROOT)}: {len(ledger)} data entries")
@@ -499,13 +529,19 @@ def cmd_data(a):
 
 
 def cmd_config(a):
-    if not a.dry_run and LEDGER.exists() and any(not r["file"].startswith("data/") for r in fs.read_csv(LEDGER)):
+    np_ = int(getattr(a, "pass_", 1) or 1)
+    if np_ > 1:
+        if LEDGER.exists() and any(pass_of(r) >= np_ for r in fs.read_csv(LEDGER) if not r["file"].startswith("data/")):
+            sys.exit(f"config: the ledger already records pass {np_} (or later) of the config; `undo` it first")
+    elif not a.dry_run and LEDGER.exists() and any(not r["file"].startswith("data/") for r in fs.read_csv(LEDGER)):
         sys.exit(f"config: {LEDGER.relative_to(ROOT)} already records a re-key of the config; run `undo` first")
     cur = Curves(a.before)
     idx = RowIndex(survey_moves(cur))
-    spec = fs.read_csv(ROOT / "data/film_rekey_t108_config.csv")
+    spec = fs.read_csv(ROOT / (getattr(a, "spec", None) or "data/film_rekey_t108_config.csv"))
     ledger = [r for r in fs.read_csv(LEDGER)] if LEDGER.exists() else []
+    keep_ = [r for r in ledger if not r["file"].startswith("data/")] if np_ > 1 else []
     ledger = [r for r in ledger if r["file"].startswith("data/")]
+    n0_ = len(ledger)
     files = {}
     for e in spec:
         if e["mode"] == "left":      # listed in the inventory, left with its reason
@@ -559,6 +595,8 @@ def cmd_config(a):
         return
     for p, lines in files.items():
         p.write_bytes("\n".join(lines).encode("utf-8"))
+    if np_ > 1:      # the data entries, the config entries of the earlier passes, then this pass's
+        ledger = ledger[:n0_] + keep_ + _tag(ledger[n0_:], np_)
     fs.write_csv(LEDGER, LEDGER_COLS, ledger)
     print(f"{LEDGER.relative_to(ROOT)}: {sum(1 for r in ledger if not r['file'].startswith('data/'))} config entries")
 
@@ -597,8 +635,23 @@ def locate_line(lines, hint, text, where):
 
 
 def cmd_undo(a):
-    """Puts every ledger move back: data rows by line and column, config numbers by line."""
+    """Puts every ledger move back, the last pass first: data rows by line and column, config numbers by line."""
     led = fs.read_csv(LEDGER)
+    passes = sorted({pass_of(r) for r in led}, reverse=True)
+    if len(passes) > 1:
+        if a.dry_run:
+            print(f"undo --dry-run: {len(passes)} passes; only the last (pass {passes[0]}) is checked against the files")
+            return _undo_one(a, led, [r for r in led if pass_of(r) == passes[0]], last=False)
+        for n in passes:
+            led = fs.read_csv(LEDGER)
+            _undo_one(a, led, [r for r in led if pass_of(r) == n], last=(n == passes[-1]))
+        return
+    _undo_one(a, led, led, last=True)
+
+
+def _undo_one(a, full, led, last=True):
+    """Undo the entries `led` (one pass) of the ledger `full`; the ledger keeps the rest (and is removed when nothing
+    is left)."""
     by = {}
     part = getattr(a, "part", "all")
     keep = [r for r in led if part == "data" and not r["file"].startswith("data/")
@@ -636,6 +689,7 @@ def cmd_undo(a):
                 p.write_bytes("\n".join(lines).encode("utf-8"))
         print(f"undo {f}: {len(rs)} values" + (" (dry run)" if a.dry_run else ""))
     if not a.dry_run:
+        keep = keep + [r for r in full if not any(r is x for x in led)]
         if keep:
             fs.write_csv(LEDGER, LEDGER_COLS, keep)
             print(f"{LEDGER.relative_to(ROOT)}: {len(keep)} entries kept ({'config' if part == 'data' else 'data'})")
@@ -716,6 +770,8 @@ def main():
     ap.add_argument("--before", default=str(BEFORE), help="the anchors before the change")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--list", type=int, default=0)
+    ap.add_argument("--pass", dest="pass_", type=int, default=1, help="data/config: a later slice's pass (appended)")
+    ap.add_argument("--spec", default=None, help="config: the config spec (default data/film_rekey_t108_config.csv)")
     a = ap.parse_args()
     {"curves": cmd_curves, "data": cmd_data, "config": cmd_config, "undo": cmd_undo, "prove": cmd_prove}[a.cmd](a)
 

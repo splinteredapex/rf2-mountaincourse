@@ -2961,3 +2961,30 @@ and the far lane already bakes it.
 - From Cronk-ny-Mona to the Nook, Onchan's and Douglas's houses stand on ground.
 - The near ground's edge at 3-4.4 km against the hazed far land.
 - Frame rate at 2.0-2.5 km as in 0.40.11.
+
+## 19 Dec, 18:00: T-108 slice 2, film anchors after lap 0.40.10 (section builds only, no game run)
+
+Full record: `docs/film-anchors-applied.md` "Slice 2". Road line, heights, width and surface unchanged: RaceSurface
+identical in all six section builds (Braddan, Union Mills, Ballaugh-Quarry Bends, Milntown twice, Glencrutchery).
+
+- **Reason for the road paint that moved:** new real-world data, five twice-read film anchors (Glen Auldyn Road
+  2023 747.95 s = 36,890; the Jubilee Oak 2023 76.10 s = 2,633; Quarry Bends car 1700.12 s = 29,568; Ballaugh's farm
+  track 2023 586.13 s = 28,581; Hillberry Green Harrison 1039.22 s = 60,039). Paint rows read from those films moved
+  with them: 92 rows by more than 1 m (47 by more than 10 m), at Braddan 2.4-2.8 km, Ballaugh 27-28.8 km, Milntown
+  36.4-37.6 km and, for the car film, Quarry Bends 29-30.4 km: edge and centre lines and give-way rows marked `none`;
+  no drawn give-way or stop line changed its mouth. `config/track.yaml` markings.lanes Peel Road 2,479-2,608 ->
+  2,474-2,593 with the paint row it was read from. The Jubilee Oak give-way (locked at 2,623, the car film's line)
+  stays; the 2023 film now puts it at 2,632, the mapped ring 2,633. Glencrutchery Road's paint holds of 14 Dec are
+  NOT released (Chris's decision; the avenues' give-way lines still do not show at the right mouths).
+- **The Milntown fault, SEEN:** the bridge's right parapet (map bridge, `landmarks.py`) across the Glen Auldyn Road
+  mouth, switched on once the re-placed rows put a wall next to the bridge. The data now ends every row at the mouth's
+  corners; the parapet needs the objects lane's mouth cut (patch proven in a section build: walls_on_pad 2 -> 0).
+- **The lesson as a check:** `tools/film_mouth_ends.py` lists edge and barrier rows that an anchor moved into or across
+  a mapped mouth (120 since `cc2393e`); the 49 at public roads were read in the frames, 15 ends read again.
+- **Smaller items:** the 15,450 give-way snaps to the service mouth at 15,461 R in the 0.40.10 junction list (a `none`
+  row, nothing drawn). `Walls_155_wall_white` at 38,842 R: SEEN 2023 797.1-797.5 s, the side street on the right is
+  opposite Lheaney Road, about 38,828-38,837, and the low white wall begins at its far corner; the T-090/T-106 junction fix
+  puts the mouth at 38,838-38,846 (read against the old placement, about 8 m late): for the edge lane. The pier pair at
+  28,706 R, the fence double at 58,290-58,320 L and Kirk Michael's kerbs were not reached.
+- **To check on the next lap:** walls_on_pad has no new row at 36,870-36,900 R only once the parapet cut is in; give-way
+  and stop lines unchanged at Glencrutchery, Lheaney Road, Strang Road; film check within half a point of 0.40.10.

@@ -1395,6 +1395,184 @@ data/sign_audit_reverse.csv,127,L video_2023 1195.8,station_m,58337,58290,1 row,
 data/sign_audit_reverse.csv,128,R video_2023 1198.7,station_m,58469,58417,1 row,video_2023,
 data/sign_audit_reverse.csv,65,L 34933-34933,,,,left,video_2023,"survey rows at 34933 moved [-100, 0]"
 data/roadside_reference.csv,40,R,station_to_m,4300,4317,1 row (both ends),,
+data/ground_strip_survey.csv,46,R video_2023 69.88,station_to_m,2488,2482,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,47,R video_2023 70.48,station_from_m,2488,2482,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,47,R video_2023 70.48,station_to_m,2515,2508,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,48,R video_2023 71.08,station_from_m,2515,2508,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,48,R video_2023 71.08,station_to_m,2542,2533,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,50,R video_2023 71.7,station_from_m,2542,2533,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,50,R video_2023 71.7,station_to_m,2568,2557,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,51,R video_2023 72.39,station_from_m,2568,2557,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,51,R video_2023 72.39,station_to_m,2587,2575,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,52,R video_2023 72.68,station_from_m,2587,2575,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,56,L video_2023 76.09,station_to_m,2701,2693,2 film/2 film,video_2023,pass 2
+data/ground_strip_survey.csv,57,L video_2023 80.6,station_from_m,2701,2693,2 film/-,video_2023,pass 2
+data/ground_strip_survey.csv,647,R video_car2022 1663.2,station_to_m,29396,29364,-/1 row,video_car2022,pass 2
+data/ground_strip_survey.csv,650,L video_car2022 1673.1,station_to_m,29188,29173,-/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,651,L video_car2022 1681.2,station_from_m,29188,29173,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,651,L video_car2022 1681.2,station_to_m,29278,29256,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,652,L video_car2022 1685.1,station_from_m,29278,29256,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,654,L video_car2022 1690.3,station_to_m,29476,29437,1 row/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,655,R video_car2022 1690.3,station_from_m,29396,29364,1 row/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,655,R video_car2022 1690.3,station_to_m,29505,29464,1 row/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,656,L video_car2022 1693.7,station_from_m,29476,29437,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,658,R video_car2022 1695.0,station_from_m,29505,29464,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,658,R video_car2022 1695.0,station_to_m,29545,29500,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,660,R video_car2022 1696.8,station_from_m,29545,29500,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,660,R video_car2022 1696.8,station_to_m,29585,29537,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,662,R video_car2022 1698.6,station_from_m,29585,29537,2 film/1 row,video_car2022,pass 2
+data/ground_strip_survey.csv,662,R video_car2022 1698.6,station_to_m,29634,29584,2 film/1 row,video_car2022,pass 2
+data/ground_strip_survey.csv,663,L video_car2022 1700.9,station_to_m,29753,29710,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,664,R video_car2022 1700.9,station_from_m,29634,29584,1 row/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,664,R video_car2022 1700.9,station_to_m,29654,29605,1 row/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,665,R video_car2022 1702.0,station_from_m,29654,29605,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,665,R video_car2022 1702.0,station_to_m,29753,29710,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,666,L video_car2022 1707.4,station_from_m,29753,29710,2 film/1 row,video_car2022,pass 2
+data/ground_strip_survey.csv,666,L video_car2022 1707.4,station_to_m,29862,29825,2 film/1 row,video_car2022,pass 2
+data/ground_strip_survey.csv,667,R video_car2022 1707.4,station_from_m,29753,29710,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,667,R video_car2022 1707.4,station_to_m,29862,29826,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,668,L video_car2022 1713.3,station_from_m,29862,29825,1 row/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,668,L video_car2022 1713.3,station_to_m,29921,29888,1 row/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,669,R video_car2022 1713.3,station_from_m,29862,29826,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,669,R video_car2022 1713.3,station_to_m,29911,29878,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,670,R video_car2022 1715.9,station_from_m,29911,29878,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,670,R video_car2022 1715.9,station_to_m,30109,30088,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,671,L video_car2022 1713.3,station_from_m,29921,29888,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,671,L video_car2022 1713.3,station_to_m,30016,29989,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,672,L video_car2022 1713.3,station_from_m,30016,29989,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,672,L video_car2022 1713.3,station_to_m,30138,30118,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,673,R video_car2022 1726.7,station_from_m,30109,30088,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,673,R video_car2022 1726.7,station_to_m,30257,30245,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,674,L video_car2022 1728.3,station_from_m,30138,30118,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,674,L video_car2022 1728.3,station_to_m,30208,30193,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,675,L video_car2022 1732.0,station_from_m,30208,30193,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,677,R video_car2022 1734.7,station_from_m,30257,30245,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,677,R video_car2022 1734.7,station_to_m,30336,30328,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,678,L video_car2022 1736.3,station_to_m,30336,30328,1 row/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,679,L video_car2022 1739.0,station_from_m,30336,30328,2 film/-,video_car2022,pass 2
+data/ground_strip_survey.csv,680,R video_car2022 1739.0,station_from_m,30336,30328,2 film/2 film,video_car2022,pass 2
+data/ground_strip_survey.csv,55,R 2612-2830,,,,left,video_2023,pass 2: video_2023 at 2612 m is -123 m from the old alignment at 80.7 s: not placed by it
+data/ground_strip_survey.csv,659,L 29550-29580,,,,left,video_car2022,pass 2: kept: its move would break the side's tiling (the films moved differently here)
+data/ground_strip_survey.csv,661,L 29580-29640,,,,left,video_car2022,pass 2: kept: its move would break the side's tiling (the films moved differently here)
+data/race_dressing_audit.csv,54,L video_2023 75.8,station_from_m,2647,2627,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,54,L video_2023 75.8,station_to_m,2670,2655,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,55,R video_2023 77.1,station_from_m,2661,2642,1 row/1 row,video_2023,pass 2
+data/race_dressing_audit.csv,56,R video_2023 77.1,station_from_m,2674,2661,1 row/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,56,R video_2023 77.1,station_to_m,2680,2669,1 row/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,57,L video_2023 78.5,station_from_m,2682,2671,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,57,L video_2023 78.5,station_to_m,2689,2680,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,58,L video_2023 79.4,station_from_m,2708,2701,1 row/1 row,video_2023,pass 2
+data/race_dressing_audit.csv,58,L video_2023 79.4,station_to_m,2711,2704,1 row/1 row,video_2023,pass 2
+data/race_dressing_audit.csv,59,L video_2023 80.0,station_from_m,2709,2702,2 film/-,video_2023,pass 2
+data/race_dressing_audit.csv,60,L video_2023 81.0,station_from_m,2709,2702,2 film/1 row,video_2023,pass 2
+data/race_dressing_audit.csv,286,L video_2023 741.5,station_from_m,36572,36570,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,286,L video_2023 741.5,station_to_m,36582,36580,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,287,L video_2023 742.0,station_from_m,36577,36575,2 film/1 row,video_2023,pass 2
+data/race_dressing_audit.csv,287,L video_2023 742.0,station_to_m,36593,36591,2 film/1 row,video_2023,pass 2
+data/race_dressing_audit.csv,288,R video_2023 743.7,station_from_m,36666,36664,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,288,R video_2023 743.7,station_to_m,36713,36710,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,289,L video_2023 743.7,station_from_m,36718,36715,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,289,L video_2023 743.7,station_to_m,36744,36741,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,290,L video_2023 747.2,station_from_m,36863,36860,1 row/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,290,L video_2023 747.2,station_to_m,36874,36870,1 row/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,291,L video_2023 749.5,station_from_m,37019,37016,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,291,L video_2023 749.5,station_to_m,37040,37037,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,292,L video_2023 752.7,station_from_m,37154,37151,2 film/2 film,video_2023,pass 2
+data/race_dressing_audit.csv,292,L video_2023 752.7,station_to_m,37170,37168,2 film/2 film,video_2023,pass 2
+data/wall_tops.csv,22,L video_2023 63.0,station_to_m,2576,2565,1 row/1 row,video_2023,pass 2
+data/wall_tops.csv,23,L video_2023 73.1,station_from_m,2576,2565,1 row/2 film,video_2023,pass 2
+data/wall_tops.csv,23,L video_2023 73.1,station_to_m,2647,2627,1 row/2 film,video_2023,pass 2
+data/wall_tops.csv,102,L video_car2022 1733.4,station_from_m,30217,30202,1 row (both ends),video_car2022,pass 2
+data/wall_tops.csv,102,L video_car2022 1733.4,station_to_m,30252,30239,1 row (both ends),video_car2022,pass 2
+data/wall_tops.csv,120,L video_2023 746.6,station_from_m,36794,36791,2 film/2 film,video_2023,pass 2
+data/wall_tops.csv,120,L video_2023 746.6,station_to_m,36893,36889,2 film/2 film,video_2023,pass 2
+data/wall_tops.csv,123,R video_2023 756.0,station_from_m,37295,37293,1 row/1 row,video_2023,pass 2
+data/wall_tops.csv,123,R video_2023 756.0,station_to_m,37404,37402,1 row/1 row,video_2023,pass 2
+data/wall_tops.csv,124,R video_2023 758.0,station_from_m,37477,37476,1 row (both ends),video_2023,pass 2
+data/wall_tops.csv,124,R video_2023 758.0,station_to_m,37513,37512,1 row (both ends),video_2023,pass 2
+data/wall_tops.csv,119,R 36654-36807,,,,left,video_2023,pass 2: video_2023 at 36654 m is -75 m from the old alignment at 744.9 s: not placed by it
+data/wall_tops.csv,121,R 36904-37197,,,,left,video_2023,pass 2: video_2023 at 36904 m is -139 m from the old alignment at 750.6 s: not placed by it
+data/flags.csv,53,R video_2023 759.2,station_from_m,37552,37551,1 row (both ends),video_2023,pass 2
+data/flags.csv,53,R video_2023 759.2,station_to_m,37552,37551,1 row (both ends),video_2023,pass 2
+data/edge_heights_film.csv,8,R video_2023 742.3,from_m,36583,36582,1 row/2 film,video_2023,pass 2
+data/edge_heights_film.csv,8,R video_2023 742.3,to_m,36645,36643,1 row/2 film,video_2023,pass 2
+data/edge_heights_film.csv,24,R video_2023 81.0,from_m,2753,2751,2 film/-,video_2023,pass 2
+data/edge_heights_film.csv,25,R video_2023 81.0,from_m,2753,2751,2 film/-,video_2023,pass 2
+data/sign_audit.csv,29,R 2422-2422,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,30,R 2512-2512,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,31,L 2532-2532,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,32,R 2626-2626,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,33,R 2627-2627,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,34,L 2628-2628,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,35,R 2638-2638,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,36,R 2640-2640,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,37,L 2647-2647,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,38,L 2695-2695,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,39,L 2701-2701,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,40,L 2713-2713,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,41,R 2720-2720,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,42,L 2724-2724,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,341,R 36613-36613,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,342,L 36878-36878,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,343,R 36878-36878,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,345,R 36895-36895,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,346,L 36929-36929,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,347,L 36984-36984,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,348,R 37126-37126,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,349,R 37207-37207,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,350,L 37353-37353,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,351,R 37362-37362,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,352,L 37375-37375,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,32,L video_2023 70.90,station_m,2511,2504,1 row,video_2023,pass 2
+data/direction_sign_audit.csv,33,L video_2023 70.90,station_m,2511,2504,1 row,video_2023,pass 2
+data/direction_sign_audit.csv,34,R 2615-2615,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,35,R 2639-2639,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,36,L 2763-2763,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,132,L 36853-36853,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,133,R 36885-36885,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,134,R 36902-36902,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,135,L 36980-36980,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,136,L 37144-37144,,,,left,video_2023,pass 2: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/kerb_form_survey.csv,86,R lap360,station_from_m,27535,27534,1 row (both ends),lap360,pass 3
+data/kerb_form_survey.csv,86,R lap360,station_to_m,27556,27555,1 row (both ends),lap360,pass 3
+data/kerb_form_survey.csv,87,L video_2023,station_from_m,27572,27571,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,87,L video_2023,station_to_m,27614,27612,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,88,L video_2023,station_from_m,27656,27653,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,88,L video_2023,station_to_m,28022,28014,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,89,L video_2023,station_from_m,28411,28397,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,89,L video_2023,station_to_m,28707,28699,1 row (both ends),video_2023,pass 3
+data/kerb_form_survey.csv,90,L video_2023,station_from_m,28728,28721,1 row (both ends),video_2023,pass 3
+data/race_dressing_audit.csv,231,L video_2023 564.5,station_to_m,27521,27520,1 row/1 row,video_2023,pass 3
+data/race_dressing_audit.csv,234,R video_2023 565.4,station_to_m,27563,27562,-/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,235,R video_2023 566.7,station_from_m,27558,27557,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,235,R video_2023 566.7,station_to_m,27605,27603,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,236,R video_2023 566.7,station_from_m,27563,27562,2 film/1 row,video_2023,pass 3
+data/race_dressing_audit.csv,237,L video_2023 567.3,station_from_m,27568,27567,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,237,L video_2023 567.3,station_to_m,27626,27624,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,238,L video_2023 588.2,station_from_m,28720,28713,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,238,L video_2023 588.2,station_to_m,28730,28723,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,239,R video_2023 588.2,station_from_m,28730,28723,2 film/2 film,video_2023,pass 3
+data/race_dressing_audit.csv,239,R video_2023 588.2,station_to_m,28740,28734,2 film/2 film,video_2023,pass 3
+data/wall_tops.csv,99,L video_2023 568.9,station_from_m,27634,27631,1 row (both ends),video_2023,pass 3
+data/wall_tops.csv,99,L video_2023 568.9,station_to_m,27696,27692,1 row (both ends),video_2023,pass 3
+data/wall_tops.csv,100,L video_2023 578.6,station_from_m,28145,28135,1 row (both ends),video_2023,pass 3
+data/wall_tops.csv,100,L video_2023 578.6,station_to_m,28193,28183,1 row (both ends),video_2023,pass 3
+data/flags.csv,43,L video_2023 565.9,station_from_m,27537,27536,1 row (both ends),video_2023,pass 3
+data/flags.csv,43,L video_2023 565.9,station_to_m,27537,27536,1 row (both ends),video_2023,pass 3
+data/flags.csv,44,R video_2023 570.0,station_from_m,27691,27688,1 row (both ends),video_2023,pass 3
+data/flags.csv,44,R video_2023 570.0,station_to_m,27691,27688,1 row (both ends),video_2023,pass 3
+data/flags.csv,45,R video_2023 570.2,station_from_m,27700,27696,1 row (both ends),video_2023,pass 3
+data/flags.csv,45,R video_2023 570.2,station_to_m,27700,27696,1 row (both ends),video_2023,pass 3
+data/flags.csv,47,R video_2023 576.5,station_from_m,28021,28012,1 row (both ends),video_2023,pass 3
+data/flags.csv,47,R video_2023 576.5,station_to_m,28021,28012,1 row (both ends),video_2023,pass 3
+data/flags.csv,49,L video_2023 585.9,station_from_m,28586,28570,1 row (both ends),video_2023,pass 3
+data/flags.csv,49,L video_2023 585.9,station_to_m,28586,28570,1 row (both ends),video_2023,pass 3
+data/edge_heights_film.csv,10,R video_2023 585.9,from_m,28559,28544,2 film/2 film,video_2023,pass 3
+data/edge_heights_film.csv,10,R video_2023 585.9,to_m,28694,28685,2 film/2 film,video_2023,pass 3
+data/building_fronts.csv,52,R 59405-59480,,,,left,video_harrison,pass 3: matched to a map footprint by map_id (stations not used to place it)
+data/sign_audit.csv,273,L 28000-28000,,,,left,video_2023,pass 3: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/sign_audit.csv,274,R 28000-28000,,,,left,video_2023,pass 3: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
+data/direction_sign_audit.csv,108,R 28025-28025,,,,left,video_2023,pass 3: placed at its map_station_m (pipeline/signs.py); station_m is the film reading
 config/dressing.yaml,55,poles.film_lines Ballagarey-Glen Vine,"from_m: 5590, to_m: 5930",5590,5631,2 film,video_2023,stations read from 2023 frames by station (135-140 s)
 config/dressing.yaml,55,poles.film_lines Ballagarey-Glen Vine,"from_m: 5590, to_m: 5930",5930,5940,2 film,video_2023,stations read from 2023 frames by station (135-140 s)
 config/dressing.yaml,59,poles.film_lines Ballacraine approach,"from_m: 10160, to_m: 10680",10680,10665,2 film,video_2023,2023 film 209-221 s
@@ -1474,3 +1652,20 @@ config/signs.yaml,149,mile_boards_film mile 19,station_m: 30575,30575,30563,2 fi
 config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28118, to_m: 28140",28118,28144,2 film,video_2023,window over the 2023 race-day row of five seated (578.7 s)
 config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28118, to_m: 28140",28140,28166,2 film,video_2023,window over the 2023 race-day row of five seated (578.7 s)
 config/crowds.yaml,566,tabards Quarterbridge,"from_m: 1850, to_m: 2060",2060,2092,2 film,video_2023,2023 film 54.8-58.2 s
+config/dressing.yaml,115,lamps.film_runs Quarterbridge-Braddan,"from_m: 2068, to_m: 2443",2443,2440,2 film,video_2023,pass 2: 2023 film 62.0-68.2 s (pass 2: T-108 slice 2 anchors)
+config/dressing.yaml,117,lamps.film_runs Braddan,"from_m: 2497, to_m: 2858",2497,2491,2 film,video_2023,pass 2: 2023 film 70.7-82.6 s (pass 2: T-108 slice 2 anchors)
+config/dressing.yaml,733,race_day.setback_fixes Milntown,"from_m: 36655, to_m: 36739",36655,36653,2 film,video_2023,pass 2: window over the roadside rows 36692-36756 (wins over a row it covers by more than half) (pass 2: T-108 slice 2 anchors)
+config/dressing.yaml,733,race_day.setback_fixes Milntown,"from_m: 36655, to_m: 36739",36739,36736,2 film,video_2023,pass 2: window over the roadside rows 36692-36756 (wins over a row it covers by more than half) (pass 2: T-108 slice 2 anchors)
+config/track.yaml,589,markings.lanes Peel Road,"from_m: 2479, to_m: 2608",2479,2474,1 row (both ends),video_2023,pass 2: copy of the 2023 paint row 2420-2566 (pass 2: T-108 slice 2 anchors)
+config/track.yaml,589,markings.lanes Peel Road,"from_m: 2479, to_m: 2608",2608,2593,1 row (both ends),video_2023,pass 2: copy of the 2023 paint row 2420-2566 (pass 2: T-108 slice 2 anchors)
+config/course.yaml,2851,scenery.survey_opening_drops Milntown gate,at_m: 37188,37188,37186,1 row,video_2023,pass 2: key = the opening row's station (matched within 3 m) (pass 2: T-108 slice 2 anchors)
+config/dressing.yaml,67,poles.film_lines Ballaugh,"from_m: 27380, to_m: 28766",28766,28762,2 film,video_2023,pass 3: 2023 film 559-589 s (pass 3)
+config/dressing.yaml,417,race_day.mouth_fixes key,"from_m: 59522, to_m: 59554",59522,59505,1 row (both ends),video_harrison,pass 3: key = the race-day row's stations (pass 3)
+config/dressing.yaml,417,race_day.mouth_fixes key,"from_m: 59522, to_m: 59554",59554,59536,1 row (both ends),video_harrison,pass 3: key = the race-day row's stations (pass 3)
+config/dressing.yaml,679,race_day.survey_barriers.clip Nook (refit),"from_m: 59501, to_m: 59559",59501,59485,2 film,video_harrison,pass 3: window over the 2025 race-day row 59553-59585 and its neighbours (pass 3)
+config/dressing.yaml,679,race_day.survey_barriers.clip Nook (refit),"from_m: 59501, to_m: 59559",59559,59541,2 film,video_harrison,pass 3: window over the 2025 race-day row 59553-59585 and its neighbours (pass 3)
+config/course.yaml,1475,scenery.survey_edge_fixes Ballacrye,"from_m: 28637, to_m: 28706",28637,28624,2 film,video_2023,pass 3: replaces the 2023 rows of these stations (587.0 s) (pass 3)
+config/course.yaml,1475,scenery.survey_edge_fixes Ballacrye,"from_m: 28637, to_m: 28706",28706,28698,2 film,video_2023,pass 3: replaces the 2023 rows of these stations (587.0 s) (pass 3)
+config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28144, to_m: 28166",28144,28134,2 film,video_2023,pass 3: window over the 2023 race-day row of five seated (578.7 s) (pass 3)
+config/crowds.yaml,281,seated rows Ballaugh,"from_m: 28144, to_m: 28166",28166,28156,2 film,video_2023,pass 3: window over the 2023 race-day row of five seated (578.7 s) (pass 3)
+config/dressing.yaml,435,race_day.mouth_fixes key (T-105),"from_m: 27524, to_m: 27550",27550,27549,1 row (both ends),video_2023,pass 4: key = the race-day row's stations (pass 4: the row end moved 1 m with the Ballaugh anchor of pass 3)

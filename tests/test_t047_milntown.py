@@ -108,7 +108,7 @@ def test_gate_edge_data_only_behind_the_switch():
     assert len(fixes) == 1 and fixes[0]["side"] == "R" and fixes[0]["value"] == "open_grass"
     assert fixes[0]["from_m"] < 37178 < 37182 < fixes[0]["to_m"]
     drops = [d for d in sc["survey_opening_drops"] if d.get("switch") == "milntown_gate"]
-    assert sorted((d["at_m"], d["film"]) for d in drops) == [(37188, "video_2023"), (37207, "video_harrison")]  # T-108: 2023 drop moved with its row (was 37,203)
+    assert sorted((d["at_m"], d["film"]) for d in drops) == [(37186, "video_2023"), (37207, "video_harrison")]  # T-108: 2023 drop moved with its row (was 37,203; 37,188 before slice 2)
     jf = [f for f in sc["junction_fixes"]["entries"] if f.get("switch") == "milntown_gate"]
     assert len(jf) == 1 and jf[0]["drop"] is True and jf[0]["side"] == "R" and abs(jf[0]["at_m"] - 37176) <= 2
 
