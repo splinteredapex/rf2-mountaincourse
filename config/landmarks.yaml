@@ -2413,10 +2413,131 @@ landmarks:
       estimated: where the west block ends (u 14.5), every height (eaves 9.0 m, three storeys of 2.9-2.95 m), window and cartouche spacing, the portico's size, the stacks (the photographs' four rendered stacks); SULBY GLEN HOTEL's place on the fascia band (photographs; not legible in the film), the back ranges
 
   - name: Sulby Methodist Church
+    switch: "!sulby_methodist_t103"
     building: Sulby Methodist Church
     style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0}
     measured: footprint (map)
     estimated: colours
+
+  # T-103 (19 Dec 2026; scenery.sulby_methodist_t103, docs/landmarks/sulby-crossroads.md; false = the entry above, the
+  # plain stone block of 0.40.13). The spired church on the far right corner of Sulby crossroads, the one review-v0.40.4
+  # finding 8 calls St Stephen's, is the mapped "Sulby Methodist Church" (Wesleyan, 1912-14; St Stephen's is the white
+  # chapel at 31,166 R). Cross-shaped on the map: the nave's gable to the road, a cross range behind with gables to
+  # east and west, a lower range at the back. SEEN 2022 car film 1,767.9-1,770.8 s, 2023 onboard 625.9-626.7 s, April
+  # 2025 360 lap 2,021.0-2,024.0 s (yaw 39, 70, 100, 129), Harrison 2025 512.2-512.8 s: dark grey rubble with pale
+  # dressings; a square tower at the north-west corner, flush with the road gable, under a tall slated spire with a
+  # flared foot; the road gable holds one big pointed traceried window; a gabled porch with a pointed red-brown door at
+  # its north-east corner and a slated lean-to between porch and tower; pairs of lancets down the west side under a
+  # long low roof slope; the cross range's west gable with a tall triple lancet. ESTIMATED: every height (nave and cross
+  # range eaves 6.0 m, ridges about 10 m, tower 11 m, spire 6.5 m: tip about 17.5 m, read off the 360 lap at 2,021.0 s
+  # from about 43 m), where the tower stands inside the outline (u 2.6-6.4), the porch and lean-to standing up to 1.8 m
+  # in front of the map outline, window sizes and counts, the back range's shape (not seen from the road).
+  - name: Sulby Methodist Church, T-103
+    switch: sulby_methodist_t103
+    building: Sulby Methodist Church
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 341
+      wall: stone_manx
+      plinth: false
+      frame: sill_stone
+      blocks:
+        # the nave: its gable to the road, the big traceried window
+        - rect: [6.4, 13.3, 0.0, 17.2]
+          eave: 6.0
+          look: stone_manx
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_dark, over: 0.3,
+                 kneelers: {look: sill_stone, w: 0.45, h: 0.3}}
+          faces:
+            front:
+              openings: [{kind: lancet, at: 9.85, z: 3.4, w: 2.6, h: 3.3, head: 0.8, bars: {look: sill_stone, mullions: 2, y: true, w: 0.09}}]
+            end:
+              openings: [{kind: lancet, at: 4.6, z: 1.4, w: 0.45, h: 1.7}, {kind: lancet, at: 5.3, z: 1.4, w: 0.45, h: 1.7},
+                         {kind: lancet, at: 7.6, z: 1.4, w: 0.45, h: 1.7}, {kind: lancet, at: 8.3, z: 1.4, w: 0.45, h: 1.7}]
+        # the low west side behind the tower, under the long slope: two pairs of lancets
+        - rect: [2.6, 6.4, 3.8, 10.2]
+          eave: 3.2
+          look: stone_manx
+          roof: {type: lean, high: end, pitch: 38, look: slate_dark, over: 0.25}
+          faces:
+            start:
+              openings: [{kind: lancet, at: 5.6, z: 0.9, w: 0.42, h: 1.4}, {kind: lancet, at: 6.3, z: 0.9, w: 0.42, h: 1.4},
+                         {kind: lancet, at: 8.3, z: 0.9, w: 0.42, h: 1.4}, {kind: lancet, at: 9.0, z: 0.9, w: 0.42, h: 1.4}]
+        # the cross range: gables east and west, a tall triple lancet in each
+        - rect: [0.0, 15.6, 10.2, 17.2]
+          eave: 6.0
+          look: stone_manx
+          roof: {type: gable, ridge: u, pitch: 50, look: slate_dark, over: 0.3,
+                 kneelers: {look: sill_stone, w: 0.45, h: 0.3}}
+          faces:
+            start:
+              openings: [{kind: lancet, at: 12.7, z: 1.5, w: 0.6, h: 2.5}, {kind: lancet, at: 13.7, z: 1.5, w: 0.7, h: 3.1},
+                         {kind: lancet, at: 14.7, z: 1.5, w: 0.6, h: 2.5}]
+            end:
+              openings: [{kind: lancet, at: 12.7, z: 1.5, w: 0.6, h: 2.5}, {kind: lancet, at: 13.7, z: 1.5, w: 0.7, h: 3.1},
+                         {kind: lancet, at: 14.7, z: 1.5, w: 0.6, h: 2.5}]
+        # the lower range at the back (not seen from the road)
+        - rect: [2.3, 12.5, 17.2, 21.2]
+          eave: 4.0
+          look: stone_manx
+          roof: {type: gable, ridge: u, pitch: 40, look: slate_dark}
+        # the tower at the north-west corner, flush with the road gable; belfry lancets, string courses, the spire
+        - rect: [2.6, 6.4, 0.0, 3.8]
+          eave: 11.0
+          look: stone_manx
+          roof: {type: none}
+          spire: {h: 6.5, sides: 8, over: 0.25, look: slate_dark}
+          faces:
+            front:
+              openings: [{kind: lancet, at: 4.5, z: 0.8, w: 0.6, h: 1.4}, {kind: lancet, at: 4.5, z: 4.0, w: 0.55, h: 2.4},
+                         {kind: lancet, at: 4.1, z: 8.4, w: 0.38, h: 1.3, glass: trim_black}, {kind: lancet, at: 4.9, z: 8.4, w: 0.38, h: 1.3, glass: trim_black}]
+              bands: [{z: 3.5, h: 0.22, proj: 0.08, look: sill_stone}, {z: 8.0, h: 0.22, proj: 0.08, look: sill_stone}]
+            start:
+              openings: [{kind: lancet, at: 1.5, z: 8.4, w: 0.38, h: 1.3, glass: trim_black}, {kind: lancet, at: 2.3, z: 8.4, w: 0.38, h: 1.3, glass: trim_black}]
+              bands: [{z: 3.5, h: 0.22, proj: 0.08, look: sill_stone}, {z: 8.0, h: 0.22, proj: 0.08, look: sill_stone}]
+            end:
+              openings: [{kind: lancet, at: 1.5, z: 8.4, w: 0.38, h: 1.3, glass: trim_black}, {kind: lancet, at: 2.3, z: 8.4, w: 0.38, h: 1.3, glass: trim_black}]
+            back:
+              openings: [{kind: lancet, at: 4.1, z: 8.4, w: 0.38, h: 1.3, glass: trim_black}, {kind: lancet, at: 4.9, z: 8.4, w: 0.38, h: 1.3, glass: trim_black}]
+        # the gabled porch at the north-east corner, the pointed red-brown door to the road
+        - rect: [10.4, 13.3, -1.8, 0.0]
+          eave: 2.7
+          look: stone_manx
+          roof: {type: gable, ridge: v, pitch: 45, look: slate_dark, over: 0.2}
+          faces:
+            front:
+              openings: [{kind: lancet, at: 11.85, z: 0.0, w: 1.15, h: 2.0, head: 0.6, glass: door_red}]
+        # the slated lean-to across the gable's foot between the porch and the tower, two small windows
+        - rect: [6.4, 10.4, -1.0, 0.0]
+          eave: 2.5
+          look: stone_manx
+          roof: {type: lean, high: back, pitch: 30, look: slate_dark, over: 0.2}
+          faces:
+            front:
+              openings: [{kind: lancet, at: 7.6, z: 0.9, w: 0.5, h: 0.9, head: 0.6}, {kind: lancet, at: 9.2, z: 0.9, w: 0.5, h: 0.9, head: 0.6}]
+    measured: footprint 260 m2 (map); in the frame the nave front u 2.6-13.3 at v 0, the cross range u 0-15.6, v 10.2-17.0, the back range u 2.3-12.5, v 17.0-21.2
+    seen: 2022 car film 1,767.9-1,770.8 s; 2023 onboard 625.9-626.7 s; April 2025 360 lap 2,021.0-2,024.0 s; Harrison 2025 512.2-512.8 s (docs/landmarks/sulby-crossroads.md)
+    estimated: every height, the tower's place within the outline, the porch and lean-to's depth, window sizes and counts, the back range
+
+  # T-103 (19 Dec 2026; scenery.sulby_corner_house_t103; false = the film rule's white house with a brown tile roof, as
+  # 0.40.13). The near right corner of Sulby crossroads, the map's "Caley's General Store". The films do not agree on
+  # it: SEEN 2022 car film 1,768.5-1,769.2 s and 2023 onboard 626.2 s, a grey rendered shop under a steep dark roof with
+  # a pink fascia and a pink-and-red awning over its windows; SEEN April 2025 360 lap 2,019.5 s and 2,022.5 s (yaw 100),
+  # a new house going up on the plot (bare grey blockwork, a steep dark tiled roof with a front gable and roof lights,
+  # scaffolding) and Harrison 2025 512.2 s (race week), the new house finished, dark grey under a steep dark roof. The
+  # pink-awning shop is gone, so it is not drawn; what every film from 2022 to 2025 agrees on is drawn: grey walls under a
+  # steep dark slate-coloured roof. One storey under a steep roof (rooms in the roof), as the 2022 shop and the 2025
+  # house both stand well below the spire and the church roof from 30,860-30,915 (two storeys hid the church in the
+  # section render). ESTIMATED: the grey, the pitch (52), the height; the 2025 house's front gable and roof lights are
+  # not modelled.
+  - name: Sulby crossroads, corner house (near right)
+    switch: sulby_corner_house_t103
+    building: Caley's General Store
+    style: {kind: detached, wall: render_cool_grey, roof: slate_dark, roof_shape: gabled, pitch_deg: 52, storeys: 1, chimneys: 0}
+    measured: footprint 73 m2 (map), 11-23 m right of the centre line at 30,921-30,933
+    seen: 2022 car film 1,768.5-1,769.2 s; 2023 onboard 626.2 s; April 2025 360 lap 2,019.5 s, 2,022.5 s; Harrison 2025 512.2 s
+    estimated: the grey, the pitch, one storey under a steep roof
 
   - name: St Stephen's, Sulby
     building: Saint Stephen Chapelry, Sulby
@@ -5004,3 +5125,37 @@ landmarks:
     tint: [0.72, 0.84, 0.52]     # the 2023 frame: sunlit yellow-green, lighter than the garden shrubs
     measured: seen in the 2023 onboard (1196.4-1197.4 s) and the 2022 car film (3152.0-3154.0 s) clipped conifers behind the left wall
     estimated: count, places, sizes, shade
+
+  # T-103 (switch sulby_piers_t103): the near right corner of Sulby crossroads, in front of the corner building. The map's
+  # 9 m wall here (OSM w1197716931, recast to none in config/course.yaml) drew a 1.2 m rubble stub alone on the grass, and
+  # the side-road rule a second (its splayed return, dropped in scenery.junction_return_drops). SEEN 2022 car film
+  # 1,769.2 s: a low white rendered wall with white piers, a dark gate and a bench before the shop; April 2025 360 lap
+  # 2,021.0 s: a white post and a low white wall stub beside open pavement. Drawn behind the pavement, on from where the
+  # hedge on its low wall ends (survey_edge_fixes, same switch), not on the map's diagonal line (drawn there it stood
+  # alone on the grass in the section render). ESTIMATED: height 0.9 m, thickness, the ends (+-2 m); piers, gate not drawn.
+  - name: Sulby crossroads, shop's low white wall
+    type: wall
+    switch: sulby_piers_t103
+    station_ref: [30920, 30926]
+    side: R
+    beyond_edge_m: 2.0
+    height_m: 0.9
+    width_m: 0.3
+    look: render_white
+    measured: seen in the 2022 car film (1,769.2 s) a low white rendered wall with white piers before the corner shop; the April 2025 360 lap (2,021.0 s) a white post and low white wall stub
+    estimated: height 0.9 m, width 0.3 m, set-back 2.0 m behind the kerb, the ends (+-2 m); piers, gate and bench not drawn
+
+  # T-103 (switch sulby_methodist_t103): the Methodist church's lawn and the ground round its tower kept clear of trees,
+  # so the spire stands clear as every film shows it. SEEN 2022 car film 1,767.9-1,769.2 s and April 2025 360 lap
+  # 2,021.0 s: the spire rises clear above the trees from 30,860 on, one small tree before the tower's foot and the tall
+  # trees beyond the church along the road; Harrison June 2025 512.2 s, in leaf, the spire still clear. The section render
+  # drew tall crowns on the lawn that hid the spire from 30,880-30,918. ESTIMATED: the strip's ends and depth.
+  - name: Sulby Methodist Church, lawn kept clear of trees
+    type: clear
+    switch: sulby_methodist_t103
+    station_ref: [30938, 30985]
+    side: R
+    from_edge_m: 0.0
+    to_edge_m: 30
+    measured: seen in the 2022 car film (1,767.9-1,769.2 s) and the April 2025 360 lap (2,021.0 s) the spire clear above the trees, a lawn before the church
+    estimated: the strip's ends (+-5 m) and depth; the small tree before the tower's foot is not drawn
