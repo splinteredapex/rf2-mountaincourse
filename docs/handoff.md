@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 09:08 (**0.40.4 checked, backed up and reviewed; 0.40.5 building; two sessions at work; nothing exported, on Chris's word**).
+Last updated: 19 Dec 2026, 09:08 (**0.40.5 building; two sessions at work; nothing exported, on Chris's word**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -53,50 +53,47 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
 0. What Chris raised today: pavements (T-011, at work), yellow lines (T-101, at work). 1. Junctions: Governor's rest
-(T-071: the A18's exit lane and splitter, ring markings, the pillar island), Cronk-ny-Mona's film anchor (T-089), kerbs
-and stop line (T-061), the Bungalow's paint (T-104), mouths (T-010), T-090's three walls, the planting lumps (T-102). 2. Foliage: the verge strip that hides every foot (T-012, priority 1), the hedge skyline
-(T-091: a 1 m road face, about +7 % hedge triangles, no alpha), crowns (T-092, blocked). 3. Mountain views: far ridges
-and haze (T-064), Kate's outcrops (T-013). 4. Buildings: St Ninian's brick (T-044), lamps (T-043), Signpost blocks
-(T-062), the pier at 19,995 L (T-094), Sulby's church (T-103). 5. Film rows (T-069), fps levers ready for the drive (T-002), settled switches (T-030).
+(T-071: the A18's exit lane and splitter, ring markings, the pillar island), Cronk-ny-Mona's anchor (T-089), kerbs and stop
+line (T-061), the Bungalow's paint (T-104), mouths (T-010), T-090's three walls, the planting lumps (T-102). 2. Foliage:
+the verge strip that hides every foot (T-012), the hedge skyline (T-091: a 1 m road face, about +7 % hedge triangles),
+crowns (T-092, blocked). 3. Mountain views: far ridges and haze (T-064), Kate's outcrops (T-013). 4. Buildings: brick
+(T-044), lamps (T-043), Signpost blocks (T-062), the pier at 19,995 L (T-094), Sulby's church (T-103). 5. Film rows
+(T-069), fps levers for the drive (T-002), settled switches (T-030).
 
 ## Waiting on Chris
 
-Only he can: **say when to export** (he will say; not today); name the "famous house on the way to Ramsey" (deferred);
-say where the yellow lines looked wrong to him, and send six photos that settle 2022 against 2023 (list in
-`docs/yellow-lines.md`); say whether the board at the Glen Auldyn Road corner is a Milntown board;
-wake the screens for the HDR test, or run `python windows/hdr_capture_test.py` himself (T-088); on the next drive: an fps
-capture, Braddan once with Shadows on Low (T-092), blue strips from the Mountain, the Nook bend's feel; say what looks
-wrong at the pit exit (T-048); send the mapping email (T-027); screenshots of the 7 unread direction signs (T-017).
-Never ask him for a car pass on the Nook lane or Governor's Bridge: closed to the public.
+Only he can: **say when to export** (not today); name the "famous house on the way to Ramsey" (deferred); say where the
+yellow lines looked wrong, and send the six photos listed in `docs/yellow-lines.md`; say whether the board at the Glen
+Auldyn Road corner is a Milntown board; wake the screens for the HDR test (T-088); on the next drive: an fps capture,
+Braddan with Shadows on Low (T-092), blue strips from the Mountain, the Nook bend's feel; the pit exit (T-048); the
+mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 ## Cards waiting
 
-1. Housekeeping, the rest (T-024): four old `agent-*` worktrees with one changed tracked file each, old bulk in `out/`, the
-   9 old pull requests, and `main`.
+1. Housekeeping (T-024): four old `agent-*` worktrees, old bulk in `out/`, the 9 old pull requests, and `main`.
 2. Governor's: two real markings on the course's own tarmac are not drawn (the A18's give-way dashes at the ring, SEEN
    2023 at 59,855; the hatched nose between the lane and the A18). Draw them, or keep the course's paint as driven?
 3. Race barriers and bales against open mouths at Ballacraine, Ballaugh, Sulby, the Bungalow (review of 0.40.4, plan 14).
-4. After the next drive: which overnight defaults to reverse (the Mountain's race-period signs covered; far hedges to 2 km
-   and Onchan's ground to 3.4 km; the Crosby moved 24 m; the Creg's forecourt walls removed; rule piers capped 0.3 m over
-   their wall; the bank at 9,590 R not drawn; the far coast's white strip; hedge blossom not drawn).
+4. After the next drive, which overnight defaults to reverse: Mountain race-period signs covered; far hedges to 2 km, Onchan's
+   ground to 3.4 km; the Crosby moved 24 m; the Creg's forecourt walls gone; rule piers capped 0.3 m over their wall; the
+   bank at 9,590 R, the far coast's white strip and hedge blossom not drawn (`python tools/switches.py --since 3e68b63`).
 
 ## Hazards (read before touching these)
 
-- **Audio device:** rF2 crashes on load (`onFatalError 11`) with no working Windows playback device: check the headset first.
-- **Film survey merge:** the committed survey is the source; settled rows are locked; `merge --dry-run` first: 0 rows. Hand-set
-  rows must survive any merge: Windy Corner and Creg-ny-Baa in `data/raceday_survey.csv`, `data/paint_survey_holds.csv`.
+- **Audio device:** rF2 crashes on load (`onFatalError 11`) with no working playback device: check the headset first.
+- **Film survey merge:** the committed survey is the source; settled rows are locked; `merge --dry-run` first: 0 rows.
+  Hand-set rows must survive: Windy Corner and Creg-ny-Baa in `data/raceday_survey.csv`, `data/paint_survey_holds.csv`.
 - **Exports:** no pipeline build in the staging worktree while an export reads its `build/lap`. rF2 closed. Never
   `--skip-gmt --moddev` on a build that was not exported. If the game crashes after `ps30_IBLStandard`,
   `python windows/ibl_switch.py --legacy all` restores the old materials.
 - **One heavy job at a time** (lap build, export or texture run): 31 GB of memory. Section builds may run beside a lap.
-- **Hoardings and branding:** `python pipeline/hoardings.py` before `textures.py`; after a build `git checkout -- assets/hoardings`
-  and the four `gh_*.png` Ginger Hall panels (`pipeline/branding.py` re-renders them in the wrong font on this PC).
+- **Hoardings and branding:** `pipeline/hoardings.py` before `textures.py`; after a build `git checkout -- assets/hoardings`
+  and the four `gh_*.png` Ginger Hall panels (`pipeline/branding.py` re-renders them in the wrong font here).
 - **Worktrees:** `data/raw`, `data/drives`, `private`, `work` are junctions. Remove only with `tools/worktree.py`.
-- **Display:** do not toggle Windows HDR or start rFactor 2 unattended. The HDR stills test may be run; it needs the screens awake.
+- **Display:** do not toggle Windows HDR or start rFactor 2 unattended. The HDR stills test needs the screens awake.
 
 ## Housekeeping
 
-19 Dec, 09:08: 373 GB free at 08:15. Backups kept under the rule: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`,
-`v0.40.0` to `v0.40.4` (the five newest; `v0.40.0` goes when 0.40.5 is backed up). Worktrees: `staging-0.40` (the build),
-`staging-0.39` (the installed build's export), `pavements-2` and `yellow-lines` (sessions at work), `trees-r4` (unmerged
-WIP), four old `agent-*` (card 1). Every merged task's worktree was removed with the tool, private folders unchanged.
+19 Dec, 09:08 (373 GB free at 08:15). Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.0` to
+`v0.40.4` (`v0.40.0` goes when 0.40.5 is backed up). Worktrees: `staging-0.40` (the build), `staging-0.39` (the installed
+build's export), `pavements-2`, `yellow-lines` (at work), `trees-r4` (unmerged WIP), four old `agent-*` (card 1). Every merged task's worktree was removed with the tool, private folders unchanged.
