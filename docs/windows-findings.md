@@ -2336,3 +2336,23 @@ Detail: `docs/changes/CHANGES_v0.40.0.md`. Logs: `out/logs/build_v0.40.0/` (top 
 - **Film anchors.** The 2023 onboard runs about 50 m late at 58,250-58,520 m (T-089); at Creg-ny-Baa the 2022 car
   film's frames sit 10-20 m beyond their labels and the 2023 onboard about 40 m later still. Survey rows there are
   late by those amounts; the layouts follow the 2022 car film.
+
+## 19 Dec, 04:35: build 0.40.1 (patch; not exported, not seen in the game)
+
+Built 03:32-04:28 at `f3515f4`; backup `out/backup/build_lap_v0.40.1`; `docs/changes/CHANGES_v0.40.1.md`.
+
+- **Why.** The lap render of 0.40.0 at 38,205 m showed the filling station after Parliament Square on grass with its SPAR
+  fascia hanging in the air (as the canopy stood in 0.39.1), and the review of 0.40.0 found the Crosby's red tree green.
+- **The filling station's cause, found in a section build:** the old garage's footprint is 29.8 x 25.9 m with its longer
+  side at right angles to the road, and the canopy took the longer side as its length. So it stood end-on, and the shop
+  fascia "at the back" faced along the road. `along_road` on the landmark now turns the long side to the road.
+- **MEASURED:** every check on the lap is identical to 0.40.0 line for line (edges and footways on tarmac, feet on pads,
+  sign levels, pop-in, piers and gates, Mountain posts and fences, alpha cover); film check 0 cells fixed, 0 lost; worst
+  view and textures unchanged; AI lap 18:46.8. 675 tests.
+- **SEEN (offline renders of the lap):** the forecourt paved, the red band to the road, SPAR over dark glazing, the pole
+  sign at the approach corner; the red-leaved tree in the Crosby's garden.
+- **The road, its paint and the collision settings are unchanged.**
+- **Found the same night, not in this build:** the Braddan Bridge wall "sticking out" is the bridge's left parapet standing
+  in a mouth the side-road rule opened for a road that passes under the bridge (T-093, merged for the next build); the
+  straight-edged panels in tree crowns at 2.2-2.3 km are the shadows of neighbouring trees' shade sheets (T-092, cause
+  found, no fix merged: to test in the game with Shadows on Low).
