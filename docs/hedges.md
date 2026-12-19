@@ -919,3 +919,145 @@ Hedges triangles about 581,000 near (+22 %), far 128,188; objects as 0.40.12; al
 0.40.12; height misses not up; `walls_on_pad --kinds Hedges` unchanged; the worst view (2,000 m) about 1,034,000. In
 the drive: the hedges at 18,450 R, 33,300 R and 3,137 at speed, whether they read as rows of bushes or as stone
 blocks; the dark joins not too dark in the game's light (`join_dark` lower if so); lime or pale facets on sunlit hedges.
+
+## Round 4, sixth part: the lower face without panels (T-091, 19 Dec 2026)
+
+Chris after 0.39.1: "Hedges generally look too blocky and underdeveloped, especially Vs road". After the fifth part the
+hedge read as a row of bushes from 10-40 m, but within 5-15 m of the eye (0.9 m) its lower face still read as a row of
+flat upright panels with hard vertical joins, a grey sheen and a straight shelf over them. Switch:
+`scenery.hedges_r4.lower_face` (code `pipeline/hedge_bushes.py` `_lower_rows`, the sprays in `scenery._wall`).
+`false` = the lower face and sprays as the base of this part (commit 9cc5e48, lap 0.40.16's base). Work files, renders and
+sheets are private in `work/hedge_face2/` (scripts `view.py`, `meas.py`, `kinds.py`, `sheet.py`); nothing from them is committed.
+
+### What the films show (SEEN)
+
+- 33,300 R, 2023 onboard 675.6 s: the hedge stands at the road's edge; its lower face is one dense leafy surface (ivy,
+  bramble, broad leaves of several sizes) down to the ground, darker toward the foot with deep shade pockets, no vertical
+  joins; the foot meets the tarmac in an uneven strip of dark litter and grass. The 2022 car film (1,904.1 s) shows the
+  same side as a tall dark ivy-clad bank and hedge.
+- 18,500 R, 2023 onboard 387.8 s: a grass and fern bank about 0.6-1 m in front; above it hawthorn in blossom whose lower
+  part is dark recesses with stems showing; ferns and tall grass break the line where bank and hedge meet.
+- 9,050 R, 2023 onboard 186.5 s and 2022 car film 578.1 s: a wooded stretch; the right-hand growth is a continuous leafy
+  wall to the ground in dappled light, again with no joins.
+- In none of the frames is there a level line across the face or a vertical seam every few metres.
+
+### What made the panels (MEASURED: close renders at 0.9 m aimed 0.7 m up the face 3, 6 and 12 m ahead; one cause off at a time)
+
+The measure (`meas.py`): the hedge's own pixels (object kind from a ray-cast grid) 0.15-1.3 m above the road, 3-20 m
+from the eye. *uni*: share of the face within 10 % of its median tone (blurred to bush scale); *sat*: mean saturation;
+*vedge*: straight vertical edges, runs of a strong near-vertical tone edge 30 px or more on a 1600 x 900 view, count.
+
+1. **Kinds.** At 33,300 R and 18,500 R the leafy upper hedge is not the hedge body: it is the sprays (`hedge_edge`
+   cards, one per 2 m, leaning out of the face from a quarter of the height to the top). The `Hedges` body shows only
+   below them, and that is the panel band.
+2. **The foot-to-bulge quad** was one flat plane 2 m wide and 1-1.6 m tall (33,300 R: foot -0.15 m at 3.79 m from the
+   centre line, bulge 1.50 m at 3.77 m: upright).
+3. **Seams at the 2 m points:** the fifth part bent and darkened each corner by the bush of the polygon it lay in, so two
+   quads meeting at a 2 m point carried different normals and tones. `bush_shapes` off at 33,300 R, 6 m: straight
+   vertical edges (runs of 15 px) 433 -> 109 px, tone step p90 between 0.25 m bins 13.9 -> 7.5 %. `--faceted` (no
+   smoothing at all) gave 133 px: the seams were the shading, not the shape.
+4. **Sky sheen:** the face's shading normals leaned to the sky (`bush_light` up 0.65), so at the grazing angle the
+   driver sees each plane mirrored the sky as one even grey sheen, strongest in sun (shadows off: tone step p90 18 %,
+   vedge 860 px), over a foot darkened in vertex colour (x0.72); without vertex colour the face read leafy and even
+   (render `x_novcol`): the darkened diffuse let the sheen dominate. Saturation 0.36 against 0.45-0.50 after.
+5. **The shelf:** the fringe strip's lowest 0.38 is solid, so each spray's lower edge was a straight line across 2 m
+   at a quarter of the height (the line over the panels in every sheet).
+6. Not causes: `row_wander` off changed nothing measurable (uni 0.334 -> 0.331);
+   `bush_light` off made the face darker but no less panelled (vedge 415 px); the leaf texture's scale and mip were the
+   same above and below the shelf.
+7. **The dark tents at the foot of a hedge on a sod bank** (33,300 R): `foot_clear` lifts each foot point lying over the
+   bank to its surface (0.50 m) and leaves those in front of the bank's toe on the ground (-0.12 m), 2 m apart, so the
+   bank's turfed face shows between as dark triangles. Tried: one continuous wandering line at the highest neighbour's
+   level (`bank_line`, removed): the bank then showed as a long continuous dark band at 33,300 R and 18,500 R, worse.
+   Left as it was.
+
+### What changed (`lower_face`, on)
+
+- The bulge row at the skyline's 1 m points (+2 triangles per 2 m), each point drawn **in** by a smooth relief (0 to
+  0.22 m over 0.8-1.8 m; the joins folded in by 0.3 of the notch's depth; dark hollows on about a fifth of the face,
+  0.08 m deeper and 40 % darker), its height wandering by 5 % of the face. Never toward the road: every point is the old
+  point at its station drawn in.
+- One normal and one colour per point below the shoulder (no seam): the real surface (0.45), out (1.0) and up 0.0 at the
+  foot, 0.25 at the bulge (were 0.65 of up); the bend across each bush is sin-shaped, nothing at the joins.
+- Colour: the bush's tone x 1.6 (foot) and 1.45 (bulge) to keep the face as bright as before without the sheen, join
+  darkening by the point's own bush, darker in the drawn-in hollows, blots of +-12 % over 0.6-1.4 m.
+- The sprays in two parts: the lower with the strip upside down (its tips at the lower edge, solid at 0.4 of the
+  spray's height), the lower edge wandering by +-7 % of the height point by point; the back faces, which look into the
+  hedge and are never seen from the course, dropped, so the sprays' triangles and alpha area stay as they were.
+- ESTIMATED: every number. Clipped hedges (9,590 R, garden hedges) and hedges without the fifth part's shapes are not touched.
+
+### Measured result (close views, before -> after)
+
+| Place, view | uni | sat | vedge runs (30 px) | hedge / road luma |
+| --- | --- | --- | --- | --- |
+| 33,300 R, 3 m | 0.326 -> 0.256 | 0.378 -> 0.495 | 0 -> 0 | 0.36 -> 0.34 |
+| 33,300 R, 6 m | 0.334 -> 0.292 | 0.358 -> 0.454 | 15 -> 0 | 0.32 -> 0.29 |
+| 33,300 R, 12 m | 0.346 -> 0.295 | 0.318 -> 0.425 | 11 -> 0 | 0.29 -> 0.27 |
+| 18,500 R, 6 m | 0.407 -> 0.318 | 0.366 -> 0.466 | 5 -> 0 | 0.28 -> 0.31 |
+| 18,500 R, 12 m | 0.396 -> 0.315 | 0.345 -> 0.444 | 5 -> 0 | 0.28 -> 0.31 |
+| 9,050 R, 6 m | 0.344 -> 0.291 | 0.333 -> 0.450 | 6 -> 0 | 0.44 -> 0.47 |
+| 9,050 R, 12 m | 0.401 -> 0.273 | 0.329 -> 0.438 | 6 -> 0 | 0.41 -> 0.45 |
+
+The tone step between 0.25 m bins along the hedge rose at 18,500 R (p90 11 -> 17 %): that is the hollows and blots, a
+gradual change, not a seam (no straight vertical edge is left). Brightness: the films' faces are 0.44-0.85 of the road
+(0.22 in deep shade at 33,300 R); ours stays 0.27-0.47, about where it was.
+
+### Proofs (section builds f2_h 32.6-34.0, f2_a 18.2-18.8, f2_i 8.8-10.0, f2_j 59.3-59.95, f2_k 26.4-27.1, f2_b 1.85-3.3, f2_c 13.2-14.1 km)
+
+- `lower_face` false: `scenery.obj`, `track.obj`, `lod1.obj` byte-identical to the base on all seven.
+- On: `track.obj` and `lod1.obj` byte-identical to the base on all seven (the road untouched).
+- Hedge vertices more than 0.1 m inside the edge line where the road is under 7.5 m: 0 on all seven (worst +0.05 m, as before).
+- Collision footprint (`collision.footprint` of every Hedges object): smaller on all seven (f2_h 3,732.9 -> 3,668.7 m2);
+  the 1.6-7.4 m2 a section that the base has not (filled pockets 0.4 m and more behind the face) lie nowhere nearer the
+  road than the old outline: 0.0000 m2 (`fpdiff.py`, f2_h and f2_a).
+- Objects: the same on every section. Textures: none changed.
+- Film check heights (`--heights-only`, 1,107 cells): the hedges' tops are not moved (max vertex height per cell the same,
+  e.g. 13,850 L 2.72 m both), but the check's top is a 90th percentile of the vertices and the fine bulge adds vertices low
+  on the face: 254 cells read differently, mean -0.009 m, 90 % within -0.06 to +0.01 m, worst -0.32 m (13,870 L);
+  misses 19 -> 18.
+
+| Section | Hedges triangles | Worst view (station: all triangles; Hedges) |
+| --- | --- | --- |
+| f2_h | 25,752 -> 28,088 (+9.1 %) | 32,850: 326,057 -> 328,199; 23,176 -> 25,230 |
+| f2_a | 6,880 -> 7,618 (+10.7 %) | 18,450: 125,712 -> 126,260 |
+| f2_i | 16,478 -> 17,524 (+6.3 %) | 9,050: 328,067 -> 328,985 |
+| f2_j | 21,892 -> 24,216 (+10.6 %) | 59,300: 331,043 -> 333,367 |
+| f2_k | 10,500 -> 11,542 (+9.9 %) | 26,650: 230,354 -> 231,202 |
+| f2_b | 9,788 -> 10,826 (+10.6 %) | 2,100: 424,041 -> 425,051 |
+| f2_c | 7,486 -> 8,006 (+6.9 %) | 13,450: 310,633 -> 310,913 |
+
+Shrubs triangles: within +0.7 % (f2_h +262, the split sprays' mesh; others 0 to +-8). 0.93 hedge triangles per metre of
+shaped hedge (9,044 over 9,746 m): on the lap's 56,470 m about +52,400, near hedge triangles 582,168 -> about 634,600
+(+9.0 %). The 2,000 m view: +614 in the section, about +1,600-2,000 on the lap (about 1,036,000 of 1.5 M).
+
+`alpha_cost`, all kinds, base -> on: 32,850 14.915 -> 14.989 (+0.074, the sprays); 33,300 5.942 -> 5.938; 18,500
+2.796 -> 2.795; 9,050 9.853 -> 9.857; 9,590 3.752 -> 3.750; 26,750 8.570 -> 8.567; 3,137 3.919 -> 3.915; 59,480
+6.550 = ; 59,580 14.032 -> 14.031; 59,610 15.591 -> 15.590; 59,700 16.141 -> 16.136; 59,850 16.519 -> 16.516; 2,000,
+2,250, 2,500 unchanged (10.369, 9.684, 8.583); 13,500, 13,700 unchanged, 13,850 12.458 -> 12.451.
+
+### Sheets (private; films above, before and after below, then the close view at 6 m): `work/hedge_face2/sheets/`
+
+Honest reading (offline renderer; the game's IBL to be judged on the drive):
+
+- `s_33300R.jpg`: the panels, their grey sheen and the shelf are gone at 3-15 m; the lower face is one leafy surface that
+  folds in and out, closer to the 2023 frame. Dark turf triangles of the sod bank still show at the foot (cause 7).
+- `s_18500R.jpg`: the grey band under the shelf is now a leafy face with darker hollows; the inverted spray tips show
+  as a faint horizontal row of hanging leaves at about a third of the height (less after the wander, still visible at 3 m).
+- `s_9050R.jpg`: the dark flat band with vertical seams is gone; the face is a lighter, even leafy wall in dappled light,
+  a little yellow-green in sun (watch for lime on the drive).
+- `s_9590R.jpg`: clipped hedge, unchanged (lime check: the same as before).
+- `s_3137L.jpg`, `s_26750L.jpg`: small changes on the uncut hedges; the garden and left hedges are not shaped hedges.
+- `s_59480L.jpg`: the hedge stands on a stone-faced bank, its face above the eye; almost no change. The masses on top
+  still read as blocks: not this part's lower face.
+
+### What is left (ESTIMATED until driven)
+
+- The foot of a hedge on a sod bank at the kerb (33,300 R): the bank's turf triangles. The next lever is the bank's own
+  face (growth cards over its top line, or its texture), not the hedge.
+- Up close (3 m) the face is still one textured surface with relief of 0.1-0.3 m; the films show depth of a metre and
+  stems. The next lever would be a few sparse stem-and-shadow cards in the lowest metre (alpha, about +0.1-0.2 screens
+  at 33,300 R by estimate) or a hedge face texture with dark holes in its lower band (texture build, `textures.py`).
+- The inverted spray tips at about a third of the height: a fringe texture with a ragged lower edge of its own
+  (`leafart.fringe`) would remove the row; it needs a texture build.
+- The lap build must show: near hedge triangles about 634,600 (+9 %), far as 0.40.16; objects unchanged; alpha at the
+  stations above unchanged within 0.1; `walls_on_pad --kinds Hedges` unchanged; the film check's height misses not up.
