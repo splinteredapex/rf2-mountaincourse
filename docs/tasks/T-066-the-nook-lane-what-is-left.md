@@ -4,13 +4,13 @@ title: 'The Nook lane, what is left: planted island, fences, roundabout arms, fi
 lane: road
 sections: [4D]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: nook-rest
 needs_chris:
 validated_by: Chris's drive through it
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -47,3 +47,4 @@ T-037 moved the course onto the lane and drew the A18 beside it. What the films 
 - 2026-12-18: claimed by nook-rest (Opus agent)
 - 2026-12-18: nook-rest (Opus agent) hands over. Done behind scenery.nook_island, nook_fences, nook_boards (all on): the planted kerbed island 59,797-59,840 L with black-and-white kerb, planting and keep-left bollard; raised black-and-white kerbs on the lane 59,600-59,675; the dark timber fence, field gate, sod bank and post-and-rail on the right 59,581-59,669; post-and-rail on the A18's east side; the Arai boards from 59,824 R (the film's start, not 59,800). Section figures +3.8 k faces, +1 object. The four station questions answered in docs/landmarks/signpost-to-governors.md (anchor 1,229.6 s about 23 m early; not applied). Not done: the roundabout's other arms (needs the roundabout as a layout of its own; a new task). Tests tests/test_t066_nook_rest.py.
 - 2026-12-18: merged. Merged 18 Dec (a314419), 567 tests. Island, raised black-and-white kerbs, dark fence, post-and-rail, field gate, A18 fence, Arai boards from 59,824; switches nook_island, nook_fences, nook_boards. Coordinator's check on the lap's own course arrays - the island is one piece of 127.5 m2, 0.05 m clear of the course, no overlap; the Nook pad still one piece (1,941.57 m2); the other seven pads unchanged. NOT built - the roundabout's own arms (T-071). Station answers not applied - the 2023 anchor move is T-072. Not yet through a lap build, the film check or the export (first Walls object in bld_timber). To check on the lap - the TT board at 59,805 now stands on the island.
+- 2026-12-19: checked. 0.40.0 - the Nook's island, fences and arms in the lap; the east fence no longer crosses the side lane's mouth (walls_on_pad)

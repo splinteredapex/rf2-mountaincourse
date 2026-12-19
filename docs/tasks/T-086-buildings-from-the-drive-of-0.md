@@ -4,7 +4,7 @@ title: 'Buildings from the drive of 0.39.1: the Crosby pub, Ramsey school, the p
 lane: objects
 sections: [1B, 3B]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: buildings-r2
@@ -35,3 +35,4 @@ Chris, drive of 0.39.1 (18 Dec): "Crosby pub needs building properly", "Ramsey s
 - 2026-12-18: ready. Card, 18 Dec - Chris skipped the question of which house is the famous one missing before Ramsey. Ask again in plain words; do the other three buildings meanwhile.
 - 2026-12-18: claimed by buildings-r2 (Opus agent)
 - 2026-12-19: merged. merged (buildings-r2 0692526; for the final 0.40.0 lap). Crosby moved 24 m to the 2022 car film and rebuilt as blocks (crosby_pub_r2), Ramsey forecourt branded Manx Petroleum with broad red band, emblem, approach pole sign and SPAR fascia (ramsey_fuel_r2), Ramsey Grammar School old hall and long range as blocks (ramsey_school_r2); section triangles -2,468 at the Crosby and +1,376 at Ramsey, objects unchanged, panels 85,308 px in the existing bld_brand atlas; SPAR fascia unconfirmed in render, red tree still green, gate piers and showroom open; sheets in work/buildings_r2_t086. Still open - the famous house before Ramsey (which one - ask Chris in plain words)
+- 2026-12-19: checked. 0.40.0 - renders at 7,640, 37,700 and 38,205 show the Crosby, the school and the filling station's band and pole sign; the forecourt is still grass and the SPAR fascia hangs clear (0.40.1)

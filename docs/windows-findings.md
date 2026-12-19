@@ -2302,3 +2302,37 @@ Drawn now:
 The road's line, heights, camber and width are not touched. The left side (the lay-by, the drives and the gate pier at
 about 58,415 L, the houses the 2023 rows placed late) is not changed: open. Not yet in a lap build; checked on a section
 build (57.70-59.10 km, map stations): `docs/junctions/cronk-ny-mona.md`.
+
+## 19 Dec, night: build 0.40.0 (three laps, checks; not exported, not seen in the game)
+
+Everything here is MEASURED by a tool on the built lap or SEEN in an offline render; nothing was seen in the game.
+Detail: `docs/changes/CHANGES_v0.40.0.md`. Logs: `out/logs/build_v0.40.0/` (top level = first trial, `trial2/`,
+`final/`; `ref_*.log` = the same tools on 0.39.1's backup).
+
+- **Three laps.** A trial at 23:43-00:40 (commit 7342a3e), a second at 01:11-02:06 (0162b00, with the piers, the
+  buildings and the Mountain's edge), the build itself at 02:11-03:05 (51176c5, with Creg-ny-Baa). Each about 55 min.
+- **Faults the trials found, fixed before the build.** (1) `rf2_files.py` stopped on every lap after the far-views
+  merge: a local named `reach` hid the function of that name; renamed, with a test that no local of `main` carries a
+  module function's name. (2) Hedges round 3 took the collision solids from 217,153 to 276,670 triangles: hedge leaves
+  now get an outline 0.3 m inside the leaves, simplified to 0.4 m (`collision.hedge_leaf_inset_m`, `hedge_leaf_tol_m`;
+  0 restores 0.39.1's rule); 220,999 in the build. (3) The Nook's east fence crossed the mouth of the side lane at
+  59,549-59,552 m (`walls_on_pad.py`): its start moved from 5 m to 16 m along its line.
+- **The road was not changed.** AI lap 18:46.8 in 0.39.1 and here. Road paint changed only at Signpost Corner and
+  Cronk-ny-Mona, with their reasons in the two sections above this one.
+- **Parliament Square's lip (T-080) is gone:** `pad_on_road.py` 9 objects to 5; the five left are in 0.39.1 too
+  (806-894 R 3.9 cm, 1,692 L 2 cm, 2,644 R 10 cm of pavement 0.34 m inside the edge, 33,029 L 4.1 cm). The lips at the
+  Creg's Back Road (55,428) and the Nook (59,566, 59,823) went with the new layouts.
+- **Stray piers (T-083):** 336 of 639 gate piers stood without a wall in 0.39.1's rules; 2 of 286 here.
+- **With the piers gone the film check shows walls drawn too far back.** About 20 cells lost their "agree" because a
+  pier 0.6 m from the kerb had been counted as the film's wall; the wall itself is 5.6-9.9 m back. T-090.
+- **The Mountain (T-084):** 184 marker posts on the right at a median 40 m; doubled wire fence on the right 4,526 m to
+  114 m. The edge-coverage figure for the right side moved 4.5 points from "film" to "open on film" for that reason
+  (the mapped fence is kept, the film's duplicate is not drawn); the fence still runs 13,340 m with 136 m of open gaps.
+- **Budgets:** worst view 1,033,079 triangles and 728 objects at 2,250 m (0.39.1: 1,010,862 and 715 at 2,000 m);
+  textures 2,090 MB. The 2.0-2.5 km stretch, the only one short of the frame-rate mark in 0.39.1, carries about 2 %
+  more triangles. ESTIMATED effect on frame rate: small; to measure on the next drive.
+- **Seen in the renders and not right:** the filling station after Parliament Square stands on grass (as in 0.39.1)
+  and its SPAR fascia hangs clear of the shop. To fix in 0.40.1.
+- **Film anchors.** The 2023 onboard runs about 50 m late at 58,250-58,520 m (T-089); at Creg-ny-Baa the 2022 car
+  film's frames sit 10-20 m beyond their labels and the 2023 onboard about 40 m later still. Survey rows there are
+  late by those amounts; the layouts follow the 2022 car film.

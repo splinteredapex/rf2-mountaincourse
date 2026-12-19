@@ -4,7 +4,7 @@ title: 'The Mountain''s edge: marker posts on the right, doubled wire fences and
 lane: edge
 sections: [4A, 4B, 4C]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: mountain-edge
@@ -34,3 +34,4 @@ Chris, drive of 0.39.1 (18 Dec): "I feel like the right hand edge of the mountai
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
 - 2026-12-19: claimed by mountain-edge (Opus agent)
 - 2026-12-19: merged. merged (mountain-edge ed62f01; in the final 0.40.0 lap). Switches scenery.mountain_marker_posts and mountain_one_fence (false = 0.39.1). Posts now on the right only, about 50 m on the Mountain Mile and 40 m from the Bungalow (2023 onboard counts in 12 runs); left row and log markers gone. One wire fence where film and map drew the same one; far fence 44.6-45.5 km R added. 0.39.1 lap 40-56.5 km measured 89 L and 203 R posts, doubles L 424 m and R 4,526 m. Five 1 km sections after - no doubles, objects unchanged, triangles down. Tools tools/marker_posts.py and tools/fence_runs.py; doc docs/mountain-edge.md. Open - Black Hut breaks 47,502-47,560 L not checked in frames, single left posts, fence distance at 50.8-52.2 km R
+- 2026-12-19: checked. 0.40.0 - marker_posts R 184 at a median 40 m, L 23; fence_runs R doubles 4,526 m to 114 m, L 424 m to 148 m; open gaps R 136 m, L 108 m

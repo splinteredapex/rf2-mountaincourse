@@ -4,13 +4,13 @@ title: 'Stable woods: tree placement with its own per-place random numbers'
 lane: edge
 sections: [all]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: stable-woods
 needs_chris:
 validated_by: two lap builds with an unrelated change between them place the same trees
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -42,3 +42,4 @@ used to should stay where it is.
 - 2026-12-18: claimed by stable-woods (Opus agent)
 - 2026-12-18: built on branch stable-woods (element session). Which draws hung on call order: scenery._tree (size, turn, lean, limbs, crown, lift; the tree-kinds branch took one number from the shared stream too), _tree_hull, _clump and the canopy squares' tie-break noise all drew from Scenery.rng; the thinning sorted equal heights with quicksort (order changed with the list's length); max_trees cut at the 40,000th tree (a lap-wide line); _tufts (one stream for the lap), hedgerow.place (one stream through the edge log), _shrubs (default_rng(7) in station order) and dressing.woodland understorey (default_rng(21)) ran in call order. MEASURED, tools/plant_diff.py on the lap backups: 0.39.0 -> 0.39.1 (road change at 59.5 km only) kept 162 of 1,274 stems at 2,250 m and 358 of 1,198 at 13,850 m in place; 0.38.0 -> 0.39.0 kept 24 and 33. Now each decision has a generator seeded by its place (scenery._prng: sha1 of the decision and the place to 0.1 m; styles.place_uniform for grids; per station point and side; per edge ends), the canopy noise is fixed per raster cell, the thinning sort is stable, and scenery.stable_woods.trees_reach_m 79.2 replaces the max_trees count. Switch scenery.stable_woods (on; false = as 0.39.1, checked: a section built with it off is byte-identical to the 0.39.1 code's). Section builds 1.6-3.4 km with canopy trees dropped at 3,100-3,300 m: on, every plant within 200 m of 1,850 and 2,250 m identical (vertices 100 %, stems 1,467/1,467 and 1,654/1,654); off, 47 and 41 stems of about 1,700 stayed. Road output byte-identical. Leaf area after the one reshuffle, section builds with the lap's 79.2 m reach, off -> on: 2,000 m 10.24 -> 10.88, 2,250 m 10.37 -> 10.80, 13,500 m 14.96 -> 15.19, 13,850 m 11.98 -> 13.18 (one re-draw of the same rules; not tuned). Two more draws of each mode at 13,500 / 13,850: off 13.26 / 12.85 and 13.12 / 13.34, on 15.05 / 13.27 and 13.48 / 13.01: the draw alone swings about 2 and 1.4 screens, so no bias shown. The per-station plants (tufts, roadside gorse, understorey) go by the row number, not the row's place, so a lap-length change does not re-draw them. Lap figures wait for the coordinator's lap build. Moor cover left on its own per-feature streams (unchanged 0.39.0 -> 0.39.1). Tests tests/test_t065_stable_woods.py (the section-build test runs with RUN_SECTION_BUILDS=1).
 - 2026-12-18: merged. Merged 18 Dec (701ed76). 555 tests pass. Switch scenery.stable_woods on. Lap validation still to do after the 0.39.1 export: plant_diff of build A against 0.39.1 (the one re-draw), then build B with an unrelated change against A (must be identical), and alpha_cost at 2000, 2250, 13500, 13850.
+- 2026-12-19: checked. 0.40.0 - per-place tree placement in the lap (23,465 trees), this build is the one-off reshuffle
