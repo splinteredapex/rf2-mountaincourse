@@ -29,7 +29,7 @@ import yaml
 
 LANES = ("coordination", "road", "edge", "far", "objects", "platform")
 WRITE_LANES = LANES[1:]
-MAX_WRITERS = 2                       # Chris, 17 Dec 2026: a coordinator and up to two element sessions
+MAX_WRITERS = 3                       # Chris, 19 Dec 2026: a coordinator and up to three element sessions (two from 17 Dec)
 STATUSES = ("ready", "in-progress", "merged", "checked", "validated", "blocked", "dropped")
 DONE = ("merged", "checked", "validated")       # a task that depends on one of these can start
 NEEDS_NOTE = ("merged", "checked", "validated", "blocked", "dropped")

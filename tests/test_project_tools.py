@@ -52,7 +52,9 @@ def test_lane_limit_writer_limit_and_dependencies(reg):
     assert "waits for T-001" in refuse("T-003")
     assert refuse("T-004") is None
     _task(reg, "T-005", "platform", "in-progress", owner="b")
-    assert "2 writing sessions" in refuse("T-004")
+    assert refuse("T-004") is None                             # three writing sessions since 19 Dec 2026
+    _task(reg, "T-007", "far", "in-progress", owner="c")
+    assert "3 writing sessions" in refuse("T-004")
     _task(reg, "T-006", "coordination")
     assert refuse("T-006") is None
 

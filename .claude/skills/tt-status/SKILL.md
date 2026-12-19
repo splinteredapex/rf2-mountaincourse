@@ -11,7 +11,7 @@ Answer from the records, not from memory. Change nothing.
 | --- | --- |
 | Current state, what is installed | `docs/handoff.md`, top rows of `docs/changelog.md` |
 | In progress, blocked, done, needs Chris | `python tools/tasks.py` |
-| What next; what can run together | `python tools/tasks.py next`: one task per lane, two writing sessions at most |
+| What next; what can run together | `python tools/tasks.py next`: one task per lane, three writing sessions at most |
 | Which sections are incomplete | `docs/sections.md`; `python tools/tasks.py list --section 2A` |
 | How good it is against the goal | The last section of the newest review in `docs/reviews/` |
 

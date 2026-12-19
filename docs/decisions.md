@@ -62,7 +62,8 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
-| 17 Dec | **One coordinator and up to two element sessions**, each with one claimed task in its own worktree; work split by files (five lanes), not by place | Current (`CLAUDE.md`, `docs/tasks/README.md`). Replaces 13 Dec "one session does everything" |
+| 19 Dec | **Up to three element sessions** (card, about 17:45): the third only in a lane nobody is writing in; back to two if a lap build fails or slows. Lap builds and Chris's drives stay the bottleneck. Replaces "up to two" of 17 Dec | Current (`CLAUDE.md`) |
+| 17 Dec | **One coordinator and up to two element sessions**, each with one claimed task in its own worktree; work split by files (five lanes), not by place | Superseded 19 Dec for the number of sessions (three); the rest stands |
 | 17 Dec | **The task register is one file per task in `docs/tasks/`**, not GitHub Issues or one shared table; `validated` needs a measurement or his drive | Current |
 | 15 Dec | Housekeeping after every build, at session start, and under 60 GB free | Current (`CLAUDE.md`) |
 | 15 Dec | New sessions more regularly, working from the files | Current (framework review) |

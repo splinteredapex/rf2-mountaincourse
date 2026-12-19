@@ -40,7 +40,8 @@ Work that serves none of these waits, unless Chris asks for it or it fixes a fai
 
 ## How the work is run
 
-- **One coordinator and up to two element sessions** (Chris, 17 Dec 2026), all on his gaming PC. The **coordinator** owns the
+- **One coordinator and up to three element sessions** (Chris, 19 Dec 2026; two from 17 Dec), all on his gaming PC. The third
+  is taken only in a lane nobody is writing in; back to two if a lap build fails or slows. The **coordinator** owns the
   register, priorities, merges, version, builds, exports, reviews and the handoff. An **element session** does one claimed task
   in its own worktree and branch, then hands it over. Research and QA sessions read anything and write only their own report
   or data file. With one session open, it is both.

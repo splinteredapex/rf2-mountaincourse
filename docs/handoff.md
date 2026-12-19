@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 17:35 (**0.40.12 building; two element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 17:45 (**0.40.12 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -33,8 +33,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **In 0.40.12: hedge faces** (T-091 fourth part, `143bec4`, 920 tests; `docs/hedges.md`): the game's hedge
   face was 0.27-0.30 of the road's brightness against 0.44-0.85 in the films; now brighter (`hedge_face_v4`), toned bush
   by bush (`bush_light`), rows wandering (`row_wander`); no triangles or alpha added. Still a faceted mass: next is
-  bushes with their own shape (+15-33 % hedge triangles, behind a switch): **Chris, 19 Dec: "Go ahead"**; it takes
-  the next free session slot (edge lane).
+  bushes with their own shape (+15-33 % hedge triangles, behind a switch): **Chris, 19 Dec: "Go ahead"**; at work
+  as `hedge-shapes` (edge lane). **Three element sessions from 19 Dec** (his card; back to two if a lap fails or slows).
   **Far land** (T-064, `a75454e`, 925 tests; `docs/far-view.md`): the sea truly is in view at Kate's, the Creg and
   Governor's; the model showed 21 % too much (`horizon.fill_fit`, `sea_curve`: excess cut about 40 %, +360 triangles).
   The films' far sea is dark and hazed, ours bright with a hard edge: the colour is Chris's (he likes it), not changed.
@@ -95,5 +95,5 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 19 Dec, 17:35: 365 GB free (Chris's card: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests closed,
 #8 kept; `main` stays until 1.0). Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.7` to
 `v0.40.11`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `far-land`, `film-anchors-2` (at work), `trees-r4` (WIP).
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `far-land`, `film-anchors-2`, `hedge-shapes` (at work), `trees-r4` (WIP).
 Merged, to remove when no session writes to `work/`: today's twelve merges, `pavements-2`, one `agent-*`.

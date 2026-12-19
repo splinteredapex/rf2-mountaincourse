@@ -32,7 +32,7 @@ A script that ran, or a model that exists, is `merged` at most. A task file is n
 
 ## Lanes
 
-One writing session per lane, two in all. A session edits only its lane's files and its own block of a shared config.
+One writing session per lane, three in all (Chris, 19 Dec 2026; two before). A session edits only its lane's files and its own block of a shared config.
 
 | Lane | Files |
 | --- | --- |
