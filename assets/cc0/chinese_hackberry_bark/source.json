@@ -1,0 +1,20 @@
+{
+ "asset": "chinese_hackberry_bark",
+ "name": "Chinese Hackberry Bark",
+ "source": "Poly Haven",
+ "authors": [
+  "Charlotte Baglioni"
+ ],
+ "url": "https://polyhaven.com/a/chinese_hackberry_bark",
+ "licence": "CC0 1.0 (public domain dedication)",
+ "fetched": "2026-12-13",
+ "real_m": 1.8,
+ "tile_m": 2.0,
+ "size": 2048,
+ "maps": {
+  "albedo": "albedo.jpg",
+  "normal_dx": "normal.jpg",
+  "rough_ao_height": "rah.jpg"
+ },
+ "processed": "resized (Lanczos), non-square scans cropped to the top square, normals renormalised; tools/cc0_import.py"
+}

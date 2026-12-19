@@ -1,0 +1,1277 @@
+# How every material in the OBJ export is drawn in rFactor 2. The one place to tune looks.
+#
+#   python pipeline/textures.py lap              -> build/lap/textures/*.dds + materials.json (cloud or PC)
+#   python pipeline/textures.py fetch            -> CC0 photo sources into private/photo_textures (PC only:
+#                                                   Poly Haven and ambientCG are blocked from the cloud)
+#   python pipeline/textures.py lap --photo      -> same set, photo grain where a photo was fetched
+#
+# Shaders (names as the Studio-397 Blender add-on and the shipped tracks use them):
+#   two_stage  L2BUMPSPECMAPT0XT1: sBase (macro colour, UV_A) x sBase1 (detail grain, UV_B),
+#              sSpec (UV_C = macro scale), sBump (normal map, UV_D = detail scale). Breaks up tiling
+#              on 60 km of road and ground: the macro repeats every 32-64 m, the grain every 1-4 m.
+#   bump       L2BUMPSPECMAPT0: one colour texture with its normal and spec map (objects, race-day kit).
+#   plain      L2DIFFUSET0: one flat colour (lamps, gates; the start lights keep their RDLTx names).
+#   atlas      L2DIFFUSET0 with the scenery layer's own atlas texture (bld_wall, bld_roof, veg_leaf
+#              from pipeline/styles.py); its UVs are already 0..1 cells, so no scaling.
+#
+# UVs in the OBJ files are metres (u across / v along for ground, u along / v up for walls); the road
+# surface has u = 0..1 across the carriageway and v = metres along. Every tile size must divide
+# settings.period_m, because each object's UVs are shifted by whole periods to keep numbers small.
+#
+# colour: wanted mean sRGB (0-255) of the finished surface. tint: take the hue from a Sentinel-2 class
+# in data/ground_tint.csv and scale it to luminance `lum`. Official rF2 tracks sit around 65-80 for
+# grass and ordinary surfaces (measured by the ac2rf2 project). v16r: with the x2 divided out (two_stage_gain)
+# grass went up to lum 86-92 and banks, walls, hedges ~15 %, toward Loch Drummond's maps (docs/pbr-materials.md;
+# estimated until seen in the game).
+# spec: [level 0-1, power]. vcol: amount of large-scale vertex-colour variation (pipeline/vcol.py).
+# Everything here is a first guess until seen in the game.
+#
+# Against visible tiling, three scales never line up: grain 1-4 m (sBase1), macro 32-512 m (sBase:
+# road wear, repairs, resurfacing joints; ground colour drift), vertex colour 120 m-2.5 km.
+
+settings:
+  period_m: 512
+  # Reflection. The game's road and scenery shader adds a mirror image of the surroundings (a cube
+  # map) scaled by the colour map's alpha. `reflect` per material below is that alpha: 0 = none,
+  # 1 = a mirror. Materials without one get reflect_default. Set reflect_alpha: false to go back to
+  # DXT1 maps without alpha (v11: everything reflected fully and the road looked green).
+  reflect_alpha: true
+  # BC maps with a top level that is not a multiple of 4 (Direct3D 11 refuses them) are resampled to the next multiple
+  # of 4 (pre-flight 15 Dec: c_ad_banner_print was 2048 x 410). false = as 0.32.0.
+  bc_multiple_of_4: true
+  # ... and fitted to the next power of two (0.29.0, the last build seen in the game, had only power-of-two maps; the
+  # banner print becomes 2048 x 512). false = the next multiple of 4 (2048 x 412).
+  bc_pow2: true
+  reflect_default: 0.0
+  albedo_gain: 1.0             # one knob for overall brightness after the first look in the game
+  detail_mean: 0.5             # stored brightness of grain textures (mid-grey, as the game's x2 detail expects); base = colour / (detail_mean x two_stage_gain)
+  two_stage_gain: 2.0          # the two-stage shader shows base x grain x 2 (v16q: banks lime, houses white at twice
+                               # their colour; d_verge averaged 189, plan-review-look-pass). Estimated: check in the game
+  # Materials left at twice their colour as v16q drew them (the driver rates the paint and road edge). 13 Dec: was road_,
+  # which drew road_side near white; Chris, 13 Dec (approved): road_pitlane and pavement come off too, so they show their
+  # set colour. Switch back: add road_pitlane, pavement to this list.
+  two_stage_keep: [line_, paint_, road_asphalt, tarmac_]
+  # RoadAge repairs (pipeline/road_age.py): mean colour as a share of the road colour (road_asphalt; the fresh-surfacing
+  # joints: of tarmac_fresh). Chris, 12 Dec: "Approved, remove the village repair marks"; review-v16u finding 3: the
+  # seals were near black (0.14 of the road) and the new patches 0.55, read as tar or paint, not as old repairs.
+  # Aim: 0.85-0.95 of the road as seen (the patched overlay's repairs are 0.84-0.97). The shares are of the colour; the
+  # PBR road renders darker than its colour: at 0.88/0.93 the rural patch at 17,010 rendered 0.98 of the road beside it
+  # (tools/render_offline.py), at these values 0.94 (seals ~0.85 by the same ratio). ESTIMATED: check on the drive.
+  road_age_tone: {road: road_asphalt, fresh: tarmac_fresh, patch_new: 0.80, patch_old: 0.86, seal: 0.78, joint: 0.82}
+  # greens toward the stock foliage and grass (Loch Drummond maps: saturation ~0.38, hue ~80 degrees; v16q
+  # crowns 0.52 at 92 degrees). Applies to every material colour with a hue in `band`; `grade: false` opts out.
+  green_grade: {band: [55, 170], sat_max: 0.40, hue: 80, hue_pull: 0.6}
+  # leaf atlases (pipeline/trees.py): mean linear luminance and saturation over the leaves (Loch foliage
+  # 0.083 / 0.39, tree line 0.088 / 0.37; v16q 0.113 / 0.52 crowns, 0.145 / 0.56 clusters, 0.075 / 0.54 shrubs)
+  leaf_grade:
+    veg_crowns:   {lum: 0.085, sat: 0.40}
+    veg_clusters: {lum: 0.095, sat: 0.42}
+    veg_shrubs:   {lum: 0.080, sat: 0.40}
+    hedge_edge:   {lum: 0.085, sat: 0.40}   # the hedge fringe, level with the hedge face under it (13 Dec: 0.080 -> 0.085 with the face)
+  leaf_atlas_scale: 1          # leaf-card atlases at 512 px a cell x this (texture_budget.leaf_atlases sets 2); UVs unchanged
+  hedge_edge_px: [2048, 256]   # hedge fringe strip, 8 m x 1 m (texture_budget.hedge_edge sets [4096, 512])
+  hoarding_px: [1024, 256]     # one 4 m hoarding print (texture_budget.hoardings sets [2048, 512], the art's own size)
+  sign_atlas_scale: 1          # road sign atlas drawn this many times larger by the scenery build (texture_budget.signs sets 2)
+  crowd_atlas_scale: 1         # crowd atlas 4096 x this (texture_budget.crowd_atlas sets 2); UVs unchanged
+  far_land_px_near: null       # far land tiles within 3 km of the course; null = config/course.yaml horizon.far_land.px_near (2048)
+  leaf_art: true               # crowns, clusters, shrubs from scanned leaves (pipeline/leafart.py); false = v16q's drawn ovals
+  # strokes_solid (15 Dec 2026): texgen.strokes draws each blade or fibre as a continuous line (a sample a pixel); it
+  # drew 10 samples whatever the length, so long blades were dotted lines (straw bales' fibres 2-6 px apart; the grass,
+  # sod, moorland and moor_face grains, which the build only draws where no CC0 scan or photo is found). false = dotted.
+  strokes_solid: true
+  # Tree form v2 (15 Dec; docs/scenery.md "Tree form v2"): broadleaf crowns drawn from a branch skeleton per species
+  # (thick stem, fork, limbs, separate leaf masses with sky and limbs between, the heart and underside in shade, each
+  # mass its own hue), Scots pine as a red-topped stem with flat plates, leaf clusters with a lobed outline and windows.
+  # Same atlases, cells and UVs: no geometry change. false = the v16r drawings. Rebuilt by the texture step
+  # (textures.py <section> writes veg_crowns / veg_clusters and their smc_ PBR copies).
+  tree_form_v2: true
+  # Tree form v2 fixes (15 Dec, review-v0.32.0 finding 4; pipeline/leafart.py V2_FIX). Each false = 0.32.0's drawing.
+  #  flowers: blossom (elder, horse chestnut) drawn before the crown shade, as loose heads of florets on the front leaves
+  #    (0.32.0: solid pale squares after the shade, the "white squares" on crowns at Crosby 7,280 L).
+  #  bark_shade: limbs painted on the crown cards take the crown's full shade (0.32.0: half; the flat tan planes overhead
+  #    at Ballaspur 12,540). stem: no painted stem below the fork (0.32.0: a stem wider than the 3D trunk on three crossed
+  #    cards, the tan box beside the trunk at 7,300 L); keep it on together with config/course.yaml
+  #    scenery.near_trees.form_v2.trunk_to_fork, which takes the 3D trunk up to the fork. Rebuilt by the texture step.
+  tree_form_v2_fix: {flowers: true, bark_shade: true, stem: true}
+  # Tree form v3 (T-015, 17 Dec 2026; pipeline/leafart.py V3, docs/trees.md). SEEN: 0.36.0's broadleaf crowns were a few
+  # big flat plates with sky between and a black heart ("flat, pine-like crowns", Chris's drive 17 Dec); the 2023 onboard's
+  # sycamore, ash and beech are billowing domes of small clumps. v3: more, smaller, rounder masses, fewer holes, a lighter
+  # heart; and the second drawing of the ten common species is the woodland-edge tree (leaves from the card's foot), which
+  # config/course.yaml scenery.tree_kinds puts on the films' wood_full, hedgerow, garden and scrub runs. Keep the two on
+  # together (with v3 off the second drawing is the old high-crowned one). Same cells and UVs; re-run tools/atlas_trim.py
+  # after a change (data/atlas_trim.json). false = the v2 drawings (0.36.0). Rebuilt by the texture step.
+  tree_form_v3: true
+  # CC0 single-leaf scans (ambientCG), fetched to private/photo_textures/leaves by `python pipeline/textures.py fetch --only leaves`
+  leaf_sets: [LeafSet001, LeafSet004, LeafSet005, LeafSet010, LeafSet013, LeafSet014, LeafSet016, LeafSet019, LeafSet022, LeafSet024]
+  # CC0 photo grain (private/photo_textures, fetched on the PC: python pipeline/textures.py fetch) where a
+  # detail lists one; without the files the procedural grain is used. Credits: docs/textures.md
+  use_photo: true
+  photo_skip: [tarmac]           # tarmac: the road stays as rated
+  base_size: 1024              # macro textures (ground 256 m tile = 25 cm per texel, under the grain); 2048 in v16g added 164 MB with no visible gain (review-v16g 4)
+  road_base_size: [256, 8192]  # across x along (7 m x 512 m): wear, repairs and joints repeat only every 512 m
+  spec_size: 256
+  # White paint (capture review 0.19.2 WP3, 13 Dec; docs/textures.md "White paint"). White render and whitewash read
+  # grey in the game (44 captures). Measured (Chris's 0.19.2 captures, HDR off, legacy shaders; 2023 onboard frames at
+  # the same stations): the faces turned from the sun are where it goes wrong. Kate's Cottage c029_009, both walls in
+  # shade: game sRGB 80, 97, 98, 0.64 of the sunlit road's linear luminance; film (1127 s) shaded white 119-151,
+  # 138-162, 163-179, 0.8-1.1 of the sunlit road. Kirk Michael c013_029: every shaded front 60-100, the one side-lit
+  # front 200. Ballacraine c009_021 sunlit front 172-183 (2.2x the road): sunlit white is near right. Causes, in order:
+  # (1) the legacy ambient on shaded faces (the game's sky term, no bounce from the road; Ambient_Color is already 1 in
+  # every GMT material and cannot go above it); (2) the albedo chain: bld_render 236 x render_white 0.97 x the per-house
+  # paint-age shade 0.86-1.0 (scenery._building) = about 205; wall_white 214 x its vcol drift (mean 0.90) = about 193.
+  # Not causes: mips (the grain keeps mean 127 at every level), dirt overlays (none on these), the contact darkening
+  # (only the bottom 1.2 m). Fix: `colour` replaces the material's colour (the family texture) while on, and every
+  # look of the family not in `looks` keeps its albedo as before (its tint scaled by old / new colour); `looks`: the
+  # white looks' albedo, sRGB 0-1; `house_shade`: share of the per-house shade kept on those looks; `vcol`: the
+  # materials' vertex-colour drift while on; `fill`: the legacy material's emissive colour (GMT Emit_Color, 0-1),
+  # a lift that stands in for the missing bounce light on shaded faces, on the materials listed (it lifts every look
+  # of bld_render). Sized so a shaded white wall reads about the sunlit road's level (film 0.8-1.1) and a wall facing
+  # the sun stays under clipping (film 240-250). ESTIMATED until seen in the game: whether L2BUMPSPECMAPT0XT1 honours
+  # Emit_Color (fill 0 = off, then re-export the GMTs). enabled: false = as 0.19.2.
+  white_paint:
+    enabled: true
+    colour: {bld_render: [250, 249, 246], wall_white: [242, 240, 234]}
+    looks: {render_white: [0.97, 0.965, 0.95], render_black_white: [0.97, 0.97, 0.97]}
+    house_shade: 0.3
+    vcol: {wall_white: 0.0}
+    # 0.23.0: fill 0.18 -> 0.10 (review-v0.21.0 item 5: emissive whites can glow in shade, at dusk and in mist; 0.22.0
+    # keeps 0.18, so the drive can compare the two. ESTIMATED until seen in the game.)
+    fill: {bld_render: 0.10, wall_white: 0.10}
+
+# Village depth (13 Dec 2026, review-v16w north star 8 "windows flat"): depth painted into the window and door atlases
+# (pipeline/textures.py windows(), doors()): a reveal ring round each cell (head soffit dark, jambs half lit, sill top
+# lit; width fixed in pipeline/styles.py WINDOW_RING / DOOR_RING), the frame raised and bevelled, the glass set back,
+# a soft shadow from the head and the left jamb, net curtains, and the terrace opposite reflected in the glass. The same
+# height field gives n_bld_window / n_bld_door (legacy sBump and the IBL normal map) and the IBL AO. No geometry.
+# Seen in the 2023 onboard: white uPVC or painted sashes set into rendered walls, slate or concrete sills (Kirk Michael
+# 23.3-23.7 km, Ramsey 37.9-38.3 km, Union Mills 4.0-4.3 km). ESTIMATED: every size and level below.
+#   enabled: false = the v16w flat atlases (flat normal, no ring, no AO); recess_m: depth of the frame in the wall;
+#   head_shadow / jamb_shadow: darkening under the head and beside the left jamb (0..1); shade: how much the relief
+#   lights the albedo (0 = none); ao: strength of the cavity AO; nets: share of windows with net curtains;
+#   normal_strength: scale of the normal map's slopes.
+village_depth: {enabled: true, recess_m: 0.12, head_shadow: 0.38, jamb_shadow: 0.22, shade: 0.30, ao: 0.45, nets: 0.5,
+                normal_strength: 1.0}
+
+# PBR material files (v16a, pipeline/materials_json.py; docs/reviews/review-v15.md 4.3). The game uses
+# Assets/Materials/<name>.json in place of the GMT's material of the same name, so no re-export is needed
+# to try one. Proof order: (i) road_asphalt, albedo + normal: grey and lit like a stock road? (ii) overlay,
+# details, groove, wet: rubber and wet shine? then the other tarmacs, terrain, walls, leaves.
+# All values are estimates until the Windows run checks them (the game's Material Editor at
+# http://localhost:5397/materialeditor/index.html#/ changes them live; copy what works back here).
+# Ageing (Chris, 13 Dec, 0.19.2 lap: "All tyre barriers need 'ageing' ... scuffed, worn, rubber marks etc, especially at
+# the bottom. This should apply to lamppost wraps too. And sponsor hoardings."). Baked into the legacy colour maps
+# (pipeline/wear.py; the scenery IBL materials are off): sun fade, grime, rain runs, road film over the bottom 30-50 cm,
+# spray speckle, black tyre and footrest smears low down, scratches, creases. Where SEEN: films (sheets 03, 04: the foot
+# of the Quarterbridge and Braddan blocks and boards); every amount ESTIMATED. enabled: false = the 0.19.2 maps and UVs.
+#   barriers   plain air fences and one-colour boards: one 16 m x full-height map each (u metres along from a
+#              place-dependent start, v foot to top), 4096 x 512; the UVs come from street_furniture.air_fence /
+#              sheeted_barrier. strength scales every wear layer (0 = clean, as new; 1 = the film's look)
+#   pads       pole pads (lamp-post and telegraph-pole wraps) and the red-and-white foam blocks: one new atlas material,
+#              race_pad (2048 x 1024; 4 worn red and 4 white blocks, 8 pads), a cell per item picked by place
+#   hoardings  printed boards (ad_NN, af_ad_NN): the print faded, slack between ties, stains, a dirty foot; made from
+#              the art in private/hoardings at texture time (textures.advert), two differently worn prints per 8 m map
+ageing:
+  enabled: true
+  barriers: {enabled: true, strength: 1.0, period_m: 16.0, size: [4096, 512],
+             materials: [air_fence, air_fence_blue, air_fence_white, board_red, board_blue, board_black],
+             height_m: {air_fence: 1.3, air_fence_blue: 1.3, air_fence_white: 1.3, board_red: 1.1, board_blue: 1.1, board_black: 1.1}}
+  pads: {enabled: true, strength: 1.0}
+  hoardings: {enabled: true, strength: 1.0}
+
+# Air-fence and board base look, lap-wide (13 Dec 2026, capture review 0.19.2 WP6 + WP8; legacy shaders, the scenery IBL
+# is off). enabled: false = the colours, specular and maps as 0.20.0 (the `materials` entries below and ageing.barriers).
+# SEEN, the 2023 onboard at 30 places (out/airfence_qb/film, not committed; fence pixels by colour class, value over the
+# sunlit road's 75th percentile in the same frame, so exposure cancels):
+#   plain blue sheets (Ballagarey 142.2 s, 9.3 km 192.0 s, 36.7 km 744.5 s, Hairpin 828.5 s, Governor's 1253.5 s):
+#     median 47, 72, 131; saturation 0.41-0.79 (median 0.6), value 0.6-1.1 of the road (median 0.9), hue 216-229
+#   red (Quarterbridge 53.5/55.5 s, 11.5 km 234.9 s, 32.25 km 650.0 s): saturation 0.45-0.64, value 0.76-1.37 of the
+#     road (sun-facing high), hue 3-10 (a little orange, never crimson); red-and-white blocks 35.2 / 57.9 km the same
+#   white panels (35.2 km 713.0 s sunlit, 57.9 km 1188.4 s shaded): 120, 128, 136 and 120, 126, 120: a light grey,
+#     0.85-0.97 of the road, never paper white
+#   black boards (Creg-ny-Baa 1143.6 s): 34, 43, 40, 0.27 of the road
+#   the grain: film fences read smooth at the rider's distance (high-pass luminance 0.02-0.12 of the median); creases
+#     show as broad soft shading, the shine as a dull sheen, never sparkle
+# SEEN, Chris's 0.19.2 captures (out/capture/drive_20261213_2007, same measure): the blue air fence 1.2-1.8 of the road
+#   (c017_001 Ginger Hall, c027_014 Bungalow, c005_001 Braddan, c006_008 Ballagarey), saturation 0.85-0.92, grain
+#   0.11-0.28, in blocks of 1-3 cm: white specular flecks from the vinyl normal map (n_vinyl, slope std 0.28) under
+#   specular 0.35 at power 24, magnified at 1-2 m; red about 1.0-1.1 of the road, saturation 0.70-0.89.
+# Fix: colours so the aged map's body (above the 0.5 m foot band; pipeline/wear.py) lands where the film is, after the
+# game's lift (0.19.2: the blue map's value 0.63 read 1.4 of the road, so about 0.43 for 0.9; the red 0.70 read 1.04,
+# so about 0.6 for 0.85); a dull sheen (specular level and power down); the crease normal and specular maps at twice the size
+# and half the relief, so nothing is magnified into blocks. ESTIMATED: the game's lift, from four
+# blue and two red captures; check in the game at Ginger Hall, Braddan, Bungalow, Quarterbridge. Printed boards
+# (ad_*, af_ad_*) are not touched.
+barrier_look:
+  enabled: true
+  normal_strength: 0.18       # ageing crease normal map (0.20.0: 0.35)
+  map_div: 2                  # n_ and s_ maps at the colour map's size / map_div: 4096 x 512 over 16 x 1.3 m, 4 mm texels
+                              # (0.20.0: 4, 2048 x 256, 8 mm; full size would add about 100 MB for six materials)
+  materials:                  # 0.20.0 values in the `materials` entries
+    air_fence:       {colour: [176, 62, 46], reflect: 0.02, spec: [0.10, 10]}    # aged body 153, 73, 61 (sat 0.60, val 0.60)
+    air_fence_blue:  {colour: [36, 52, 120], reflect: 0.02, spec: [0.10, 10]}    # aged body about 47, 58, 107 (sat 0.56, val 0.42)
+    air_fence_white: {colour: [192, 195, 196], reflect: 0.02, spec: [0.12, 10]}  # aged body about 158, 158, 152 (val 0.62)
+    board_red:       {colour: [170, 58, 44], reflect: 0.02, spec: [0.10, 10]}    # aged body 148, 69, 59
+    board_blue:      {colour: [30, 46, 110], reflect: 0.02, spec: [0.10, 10]}    # aged body 42, 53, 98 (Arai boards, Governor's)
+    board_black:     {colour: [32, 32, 34], reflect: 0.02, spec: [0.12, 12]}     # aged body 40, 40, 41
+
+# Texture budget, tier 1 (Chris, 13 Dec 2026: textures 3 GB, was 1 GB; docs/texture-budget-plan.md). The surfaces seen most
+# and closest (verges, banks, walls, hedges, hoardings, barriers, trees) at about the pixel density of the rig's screens
+# at 2-5 m, for the LEGACY shaders (pbr.scenery is off). Each item sets config values by path (pipeline/texbudget.py);
+# the values elsewhere in this file are the old ones, so `enabled: false` here, or `on: false` on one item, builds
+# exactly the 0.20.0 maps. Rebuild: `python pipeline/textures.py lap` (no geometry or UV change, no re-export of GMTs:
+# windows/build_mod.py --skip-gmt). MB: legacy video memory added, with mips (measured on the lap, docs/texture-budget-plan.md).
+# Screen density: the test PC's view is 46.8 degrees a screen over 2560 px (windows-findings run 11; render_offline
+# --view-params), 54.7 px a degree, so a surface square to the view at r metres needs about 3,130 / r texels a metre
+# (630 at 5 m, 1,570 at 2 m); 60 degrees a screen would be 2,450 / r. ESTIMATED: what each reads like in the game.
+texture_budget:
+  enabled: true
+  items:
+    # d_verge / n_verge 2048 -> 4096: 512 -> 1024 px/m on the same 4 m tile (Grass004 now committed at 2048, was 1024)
+    verge:        {on: true, set: {cc0.details.verge.size: 4096}}
+    # d_sod / n_sod (sod and hedge banks, side-on at 1-3 m on the lanes): 2048 -> 4096, 512 -> 1024 px/m
+    sod:          {on: true, set: {cc0.details.sod.size: 4096}}
+    # d_stone / n_stone (dry stone walls, lowland and Mountain): 2048 -> 4096, 1024 -> 2048 px/m on the 2 m tile
+    # (rock_wall_05 now committed at 4096 from Poly Haven's 4K set, was 2048)
+    stone:        {on: true, set: {cc0.details.stone.size: 4096}}
+    # c_hedge / s_hedge / n_hedge (hedge face, procedural hedge_mass): 2048 -> 4096, 512 -> 1024 px/m on the 4 m tile
+    hedge:        {on: true, set: {details.hedge.size: 4096}}
+    # hedge_edge fringe strip (8 m x 1 m): [2048, 256] -> [4096, 512] px
+    hedge_edge:   {on: true, set: {settings.hedge_edge_px: [4096, 512]}}
+    # hoarding prints (c_ad_NN, also the air-fence boards): [1024, 256] -> [2048, 512] a 4 m print, the art's own size
+    hoardings:    {on: true, set: {settings.hoarding_px: [2048, 512]}}
+    # aged air fences and boards (one map a 16 m period): [4096, 512] -> [8192, 1024], 256 -> 512 px/m along
+    barriers:     {on: true, set: {ageing.barriers.size: [8192, 1024]}}
+    # leaf-card atlases: 512 -> 1024 px a cell (veg_crowns 4096 x 2048 -> 8192 x 4096; veg_clusters, veg_shrubs 2048 -> 4096)
+    leaf_atlases: {on: true, set: {settings.leaf_atlas_scale: 2}}
+    # d_moor / n_moor (Mountain verges and moor at 1-10 m): 1024 -> 2048, 256 -> 512 px/m on the 4 m tile
+    moor_grain:   {on: true, set: {details.moor.size: 2048}}
+    # fields and lawns (Grass001 now committed at 2048): pasture 1024 -> 2048 (256 -> 512 px/m, 4 m tile), lawn 1024 -> 2048
+    pasture:      {on: true, set: {cc0.details.pasture.size: 2048, cc0.details.lawn.size: 2048}}
+    # house fronts and whitewashed walls (render, pebble-dash, stonework, whitewash): 1024 -> 2048, 512 -> 1024 px/m
+    building_fronts: {on: true, set: {cc0.details.render.size: 2048, cc0.details.pebbledash.size: 2048,
+                                      cc0.details.stonework.size: 2048, cc0.details.whitewash.size: 2048}}
+    # tree bark (oak/ash furrowed, beech/sycamore smooth): 1024 -> 2048
+    bark:         {on: true, set: {cc0.details.bark.size: 2048, cc0.details.bark_smooth.size: 2048}}
+    # ---- tier 2 (Chris approved 13 Dec, in this order)
+    # wall variety: d_stone / n_stone become a 4 m tile of two dry-stone scans, [rock_wall_05 stacked_stone_wall / the
+    # reverse], joined along stone edges (pipeline/textures.py _cc0_pair), so a long wall repeats every 4 m, not 2 m.
+    # 8192 keeps tier 1's 2,048 texels/m (4096 here = 1,024 texels/m and +0 MB). stacked_stone_wall: Poly Haven 4K, CC0
+    # (real 2.0 m). Overrides `stone` above (items apply in order). SEEN: Manx walls are flat dry slate courses (f_0374,
+    # f_0036); ESTIMATED: that the two scans read as one wall
+    wall_variety: {on: true, set: {cc0.details.stone.size: 8192,
+                                   cc0.details.stone.pair: {set: stacked_stone_wall, seam_m: 0.2, height_k: 1.0}}}
+    # road sign atlas x2 (sign_atlas_x2.png, 4096 x 8192 on the lap, was 2048 x 4096: 440 instead of 220 px/m; +32 MB). The
+    # scenery build draws it (pipeline/signs.py, same packing and UVs, asserted), so it needs a full build, not only textures
+    signs:        {on: true, set: {settings.sign_atlas_scale: 2}}
+    # crowd atlas x2 (8192, +64 MB): vehicles, tents, bikes, flags, sheep drawn at twice the pixels. The rendered people
+    # (assets/crowd/people.png, 256 x 512 a person, re-rendered 13 Dec) are only enlarged until they are rendered and
+    # packed at 512 x 1024 (tools/render_crowd.py res, tools/pack_crowd.py FRONT/SIDE x2): then they use it as they are
+    crowd_atlas:  {on: true, set: {settings.crowd_atlas_scale: 2}}
+    # far land within 3 km of the course (31 tiles of 4.2 km): 2048 -> 4096 px, 2 m -> 1 m a texel (+496 MB). Drawn from
+    # mapped vectors (field parcels, hedge and wall lines, roofs, roads) over Sentinel-2 colour, so the extra texels carry
+    # real detail: hedge lines and field edges on the hills at 1.5-3 km. Made by pipeline/horizon.py (farland.tiles), so it
+    # needs the horizon step of a full build; the horizon UVs move by under half a 2 m texel (half-texel inset)
+    far_land:     {on: true, set: {settings.far_land_px_near: 4096}}
+    # ---- trims (14 Dec, review-v0.21.0 5: "about 200 MB buys nothing"). Each map sized to what the rig resolves at the
+    # nearest place the surface is seen from (docs/texture-budget-plan.md section 5c): 54.7 px a degree, so a surface d m
+    # to the side at the side screen's edge (70 deg) needs about 2,770 / d px a metre along it and 2,950 / d up it.
+    # Mountain white walls (c_ and s_wall_mtn_white, 8192 for a 4 m x 4 m tile, 2,048 px/m, 170 MB for 308 m of wall):
+    # nearest 2 m (0.6 m behind the edge, the rider's line about 1.4 m in; 2023 film 919.2-919.6 s) -> 1,400-1,500 px/m
+    # at the screen's edge, under 1,000 in the middle of a side screen. Colour 8192 -> 4096 (1,024 px/m): the half it
+    # drops holds 3.8 / 255 rms (the rubble grain under the paint; the band, streaks and chips are wider than 1 mm).
+    # Spec 8192 -> 1024: the material's spec is 0.05 (power 8), so its gloss map changes the face by under 1 %. -148 MB
+    mtn_wall_trim: {on: true, set: {materials.wall_mtn_white.map_px: 4096, materials.wall_mtn_white.spec_px: 1024}}
+    # spec maps of low-gloss bump materials at the detail's full size: hedge (spec 0.08) 4096 -> 1024, bark and trunks
+    # (0.03-0.05) 2048 -> 512. Colour and normal maps unchanged. -35 MB
+    spec_trim:     {on: true, set: {materials.hedge.spec_px: 1024, materials.tree_trunk.spec_px: 512,
+                                    materials.tree_bark_rough.spec_px: 512, materials.tree_bark_smooth.spec_px: 512}}
+    # Not trimmed (checked 14 Dec): d_stone / n_stone 8192 are 2,048 px/m on wall_variety's 4 m pair tile (not 4,000 on
+    # 2 m), from a scan with that much real detail (half size drops 9 / 255 rms of 27), for lane walls at 1-2 m that
+    # need 1,400-2,800 px/m. crowd 8192 (crowd_atlas): 94 % of it is people enlarged from 256 x 512 (no new detail
+    # until they are rendered larger), but the vehicles, tents and bikes in the rest need it at 15-20 m: off = -64 MB.
+    # ---- look (14 Dec, the Mountain pass; review-v0.20.0 6.2-6.3: "the slopes are yellow-orange; the film's are olive")
+    # Moor ground toward the films' olive and brown: the scrub colour (shared by moor_grass, moor_bank and moor_verge
+    # through maps_of) [133, 125, 94] -> [118, 105, 98] (second pass, 14 Dec; the first, [128, 116, 100], still read yellow-tan). MEASURED (vegetation pixels, the rider's column left out,
+    # out/mountain_spect): the 2023 onboard at 46.9, 49.5, 52.2 and 53.3 km hue 46-57 deg, saturation 0.27-0.34, G/R
+    # 0.94-0.99, B/G 0.69-0.77 (2025 onboard, duller light: saturation 0.35-0.44); the 0.21.0 offline renders at the same
+    # stations saturation 0.35-0.44, G/R 0.99-1.01, B/G 0.58-0.66: greener-yellow and more saturated. ESTIMATED: the
+    # step (the renderer's grade is not linear) and the level (the film's camera exposure). Second pass, mean of eight screen regions: film hue 51, sat 0.23, value 0.52; 0.21.0 render 58, 0.40, 0.67; now 48, 0.26, 0.64 (docs/scenery.md). on: false = as 0.21.0.
+    # moor colour: [118, 105, 98] rendered hue 47 (too orange, pinkish); the 2023 film's moor at 46.9 and 49.5 km samples
+    # about RGB (132, 128, 103), hue 55-61, sat 0.14-0.22 (14 Dec, out/mountain_spect sheets). Shifted toward green
+    # (estimated render: hue ~54, sat ~0.22); brightness left alone (Chris's in-game captures read darker than renders).
+    # Third look (14 Dec, review-v0.22.0 finding 6 / plan item 6), NOT applied: the offline grade's cast was taken out
+    # using the road as the neutral reference (0.22.0 section render at 49,490 against the 2023 frame at 49,500, 1025 s;
+    # sunlit both). Render/film road per channel 1.08, 1.17, 1.11. Cast-corrected moor: the left hill (far, sunlit) render
+    # 162, 148, 122 against the film's 137, 129, 100 (G/R 0.91 against 0.94); the left verge 179, 157, 136 against
+    # 135, 131, 97 (G/R 0.88 against 0.97). So the moor reads 15-30 % too bright, a little red and a little blue. Not solid
+    # enough to change: two regions disagree by 2x on the step, it rests on the road being right, the grade's saturation
+    # x 1.5 is not linear, the GoPro exposes for the sky, and review-v0.22.0 itself asks for in-game captures. If the
+    # in-game capture at 47,750 / 49,490 agrees (moor brighter and redder than the film), try about [92, 89, 80] here.
+    moor_olive:   {on: true, set: {materials.scrub.colour: [112, 104, 101], materials.moor_grass.colour: [112, 104, 101],
+                                   materials.moor_bank.colour: [112, 104, 101], materials.moor_verge.colour: [112, 104, 101]}}
+    # moor_film (14 Dec, review-v0.26.0 finding 4 / review-v0.25.0 finding 6: "the moor is tan-pink; the films are olive").
+    # CAUSE: b_scrub is the moor mosaic (texgen.macro_moor_mosaic, mean G/R 1.03, B/G 0.73: already the films' olive)
+    # divided by its own mean PER CHANNEL and times `colour`. moor_olive's [112, 104, 101] (G/R 0.93, B/G 0.97, hue 13)
+    # lifted every layer's blue by 1.33 against green: 67 % of b_scrub's texels came out red, pink or lilac (hue < 35 or
+    # > 300; peat purple, heather lilac-grey, straw beige-pink), and the game's warm light turned the mean tan. Now the
+    # colour keeps the mosaic's own olive (92 % of texels hue 35-90) and comes down ~15 % in brightness.
+    # MEASURED (docs/scenery.md "Moor colour, 14 Dec"): the 2023 film (sun) at 44,000-55,000, verge, mid moor, far hill
+    # and the bilberry bank: sRGB about 130, 125, 91, hue 45-63, sat 0.20-0.37, G/R 0.93-1.04, B/G 0.63-0.82, road
+    # neutral (132, 131, 129). The 0.26.0 offline render at the same places: 163, 159, 127, B/G 0.76-0.85, value 25 %
+    # higher, road-normalised hue 33-44 against the film's 45-74. The render's light keeps G/R and takes B/G x ~0.9, so
+    # [94, 91, 78] (G/R 0.97, B/G 0.86) x the moor vertex colour (0.88, 0.89, 0.81) renders about G/R 0.97, B/G 0.75.
+    # bilberry 0.05 -> 0.08: more of the bright-green bilberry patches the films show in the heather and on the banks.
+    # cc0.moor_art.palette film -> film2 (pipeline/moorart.py): the verge fringe a tenth darker and greener (the render's
+    # verge strip was 25-40 % brighter than the films' 128, 121, 87).
+    # ESTIMATED: the level (the GoPro exposes for the sun in frame) and how the game's light differs from the offline
+    # render's. Costs nothing: the same maps at the same size. on: false = moor_olive's look (0.26.0-0.28.0).
+    moor_film:    {on: true, set: {materials.scrub.colour: [94, 91, 78], materials.moor_grass.colour: [94, 91, 78],
+                                   materials.moor_bank.colour: [94, 91, 78], materials.moor_verge.colour: [94, 91, 78],
+                                   materials.scrub.macro.bilberry: 0.08, cc0.moor_art.palette: film2}}
+    # moor_value (14 Dec, review-v0.28.0 finding 2 / plan item 3: "sunlit verges and banks about 0.2 too light"). The
+    # moor's vertex colour x moor_value per material (pipeline/vcol.py; hue kept; the texture b_scrub is not touched, so
+    # the far slopes keep their level). MEASURED (docs/scenery.md "Moor value"): luma of matched patches over the road's
+    # luma (the road is the neutral reference: the offline render draws the road itself 15-25 % brighter than the 2023
+    # film, 0.63-0.69 against 0.46-0.58, so raw values overstate the gap), 2023 film / 0.28.0 render: SUNLIT cut banks
+    # 0.68 / 0.84 (47,950 R, the Verandah) and 0.84 / 0.99 (49,000 R), 1.2 x too light; but banks the render has in
+    # shade or side light 0.86 / 0.62 (44,000 L), 0.98 / 0.75 (55,000 L), 0.59 / 0.63 (55,000 R): the five banks' mean
+    # 0.79 / 0.77. Near verges, 9 patches 44,000-55,000: film mean 0.98, render 0.89 (darker, not lighter). So the
+    # moor's albedo is about right against the road; what reads "0.2 too light" is the offline render's exposure (the
+    # road too) and its harder sun-to-shade contrast (no IBL probe). The banks (moor_bank, the cut slopes, which face
+    # the road and so the low sun more than the flat road does) come down a little, to 0.85 (sRGB about 0.93 x: the
+    # two sunlit banks halfway to the film, the shaded ones a shade further off); the verge is left at 1.0. ESTIMATED:
+    # the step in the game (Chris's in-game captures, 0.19.2, read the moor darker than the film). Vertex colour: needs
+    # the scenery build, no texture. More: materials.moor_verge.moor_value, materials.scrub.moor_value (and moor_grass).
+    # OFF (14 Dec): the measurements above do not support darkening the moor against the road, and in the section build
+    # 43.4-55.6 km the cut-slope faces (Walls_*_moor_bank) came out with the same vertex colours on as off for 38,558 of
+    # 70,028 vertices (the Verandah bank among them), so the value does not yet reach every bank face: find why before
+    # turning it on. on: false = as 0.28.0.
+    # fix32 (15 Dec): found: PyYAML reads `on` as True, so this item was applied in every build since 0.30.0 whatever it
+    # said (texbudget.item_on now reads it). Off is now really off: the cut banks as 0.29.0; on = 0.30.0 / staging-0.31.
+    moor_value:   {on: false, set: {materials.moor_bank.moor_value: 0.85}}
+    # ---- edge faces (15 Dec, review-v0.31.0 delta 3 / plan item 7: "hedges and banks still read as moss on rock" at
+    # 220 R, 28,000, 37,700 L, 59,400; docs/scenery.md "Edge faces v2"). on: false = the 0.32.0 maps.
+    # hedge_face_v2: the hedge face (c_ / n_ / s_hedge, leafart.hedge_mass). CAUSE: each bough was a lit ball 0.22-0.55 m
+    # across over near-black hollows (0.26-0.34 of the darkest green) with a 0.22 m dome in the normal map, so at 5-30 m
+    # the face read as rounded stones with yellow moss on top (render 220 R against 2023 18.4 s; 28,000 L against 576.5
+    # s). The films (SEEN: 220 R clipped hedge, 3,880 L, 16,800 R, 28,000 L, 37,740, 59,480) show a leafy face: leaves
+    # 4-8 cm, light and shade wandering softly over 0.5-2.5 m, the shadows a deep but still saturated green, no ball
+    # outlines. Now: boughs 0.12-0.34 m, denser layers, hollows at 0.4-0.5 of the dark green, half the ball shading,
+    # a soft blotch of +-16 % over 0.6-2.5 m, the leaf sprites 1.25 x (hawthorn 4.5 -> 5.6 cm; the town hedges' privet and
+    # griselinia are larger), pale yellow tips 0.25 -> 0.06 (with the offline grade they read as gold moss flecks, 28,000 L),
+    # domes 0.22 -> 0.08 m and normal 0.8 -> 0.45. Same map sizes: +0 MB.
+    # ESTIMATED: every number (from the frames and offline renders; the game's light is not the renderer's).
+    hedge_face_v2: {on: true, set: {details.hedge.normal: 0.45,
+                                    details.hedge.args: {bough_m: [0.12, 0.34], layers: [[-1.0, 2.0], [0.0, 1.2], [1.0, 0.75]],
+                                                         interior: 0.5, hole: 0.4, relief: 0.5, tips: 0.06, dome_m: 0.08,
+                                                         blotch: 0.16, blotch_m: [0.6, 2.5], scale: 1.25}}}
+    # hedge_face_v3 (T-014, 18 Dec 2026; docs/hedges.md): the face's light in masses. hedge_mass stamps each bough's lit
+    # leaves last, so the face's light and shade is at the leaf scale (2-8 cm) and the mips average it away: beyond about
+    # 10 m the 0.36.0 renders show one even green (sunlit 5,150 m R: sRGB p10/50/90 58/73/95 where the 2023 onboard has
+    # 54/93/124, 128.5 s; 3,150 m R 43/62/92 against 33/87/152, 90.6 s). Now masses 0.45-1.8 m across lit from above,
+    # their undersides and the deep hollows darker (hedgeart.mass_light): the grain's p90-p10 at 12.5 cm a texel 39 -> 48
+    # of 255, at 3 cm 51 -> 65; the brightening capped (lift), as the first try's lit tops turned to yellow patches.
+    # Same leaves, same map sizes (+0 MB). ESTIMATED: every level. on: false = the 0.37.0 maps.
+    hedge_face_v3: {on: true, set: {details.hedge.args.masses: {light: 0.45, lift: 0.12, deep: 0.5, mass_m: [0.45, 1.8], height_m: 0.05}}}
+    # bank_face_v2: the sod-bank face (`bank`: the steep lower and battered upper face of every lowland sod and hedge bank;
+    # the turf top is grass_verge, the Mountain's cut slopes moor_bank, both unchanged). CAUSE: its 16 m macro (b_bank,
+    # var 0.22, hue 0.08) put near-black blotches 1.5-4 m across and a teal cast (blue up where red is down) on a dark
+    # olive [84, 97, 58], and the turf grain (d_sod) had rock_wall_05's coursed stone in 15 % of it: a dark, blue-green,
+    # stony face, mossy rock at 5-30 m (41,500 L render against 2023 875 s: the film's bank is grass, gorse and bracken,
+    # yellow-green to straw). Now: macro var 0.12, hue 0.04 and the verge's straw-and-green patches; colour [92, 104, 60]
+    # (between the old face and the verge's turf); stone in 5 % of the grain. The stone the films show (a "stone-faced"
+    # note, the odd patch: scenery.bank_stone_patch_level) is drawn by geometry in stone_wall, unchanged. Same map sizes:
+    # +0 MB. ESTIMATED: the levels (frames and offline renders).
+    bank_face_v2: {on: true, set: {materials.bank.colour: [92, 104, 60],
+                                   materials.bank.macro: {gen: ground, tile_m: 16, var: 0.12, hue: 0.04, patches: [1.12, 1.05, 0.82]},
+                                   cc0.details.sod.mix: {set: rock_wall_05, share: 0.05, scale_m: 0.8, soft: 0.4, brightness: 1.25}}}
+    # bank_face_v3 (15 Dec, review-v0.33.0 finding 3; docs/textures.md "Bank face v3"): bank_face_v2 went lighter and
+    # yellower (smc_bank_Alb mean 84, 98, 57 -> 91, 105, 61; hue 80 -> 76 degrees), and the Glen Helen bank (15,280 L)
+    # rendered lime (116, 134, 43 against the sunlit road's 140, 148, 140) where the 2023 frames show a dark green fern
+    # and grass bank. SEEN (2023 onboard, sRGB medians): shaded banks 306 s 30, 45, 20; 322 s 29, 41, 19; 445.6 s 33, 50,
+    # 23 (G/R 1.4-1.5); sunlit 358 s 104, 120, 69 (G/R 1.15, B/G 0.58): the films' banks are green, not straw-yellow.
+    # Now: colour [78, 94, 54] (a little under 0.32.0's, hue 84 degrees, the hedge face's 83), the verge patches
+    # [1.12, 1.05, 0.82] -> [1.05, 1.04, 0.92] (straw is the June verge's, not the face's). The v2 gains stay: macro var
+    # 0.12 and hue 0.04 (no teal blotches), stone 5 % of the grain. Same map sizes: +0 MB, no alpha. ESTIMATED: the levels
+    # (offline renders; the bank in shade under trees is a lighting matter, not the albedo). off = as bank_face_v2.
+    bank_face_v3: {on: true, set: {materials.bank.colour: [78, 94, 54],
+                                   materials.bank.macro: {gen: ground, tile_m: 16, var: 0.12, hue: 0.04, patches: [1.05, 1.04, 0.92]}}}
+    # wall_moor_v2 (15 Dec, review-v0.33.0 finding 3; docs/textures.md "Mountain wall albedo"): the Mountain walls'
+    # albedo (0.18.0's [78, 75, 70], linear 0.069, 0.63 of the road map's 0.110) read too dark against the films.
+    # SEEN (2023 onboard, wall face against the sunlit road in the same frame, linear Y): the Verandah 47,820-47,880 R in
+    # shade 0.07 (992.0 s) and 0.10-0.11 (993.1 s), Kate's 54,570 R in shade 0.083 (1126.5 s); the rubble wall 53,340-
+    # 53,400 L in sun 0.56-0.57 (1100.5 s, 1101.6 s; 0.59 at 53,440 L in 0.18.0). The 0.33.0 renders give 0.063 (Kate's,
+    # shade), 0.08 (53,300 L, shade) and 0.24 (53,300 L lit, --sun-az 100): about 1.1-1.3 x too dark in shade and well
+    # under the film in sun. Now [90, 86, 80] (the map's linear Y 0.075 -> 0.099, x1.33, 0.85 of the road; the same warm
+    # slate grey, G/R 0.96). Renders: Kate's 0.063-0.082 -> 0.076-0.097, 53,300 L in shade 0.080 -> 0.098, lit 0.24 -> 0.30.
+    # Same maps, same size: +0 MB, no alpha. ESTIMATED: the level between the shaded (x1.1-1.3) and sunlit (x1.4 or more)
+    # evidence. off = [78, 75, 70] as 0.33.0.
+    wall_moor_v2: {on: true, set: {materials.wall_moor.colour: [90, 86, 80]}}
+    # moor_bank_face (15 Dec, mountain faces; docs/scenery.md "Mountain cut-bank faces"): the Mountain's cut slopes
+    # (moor_bank: the face, top and back of every cut slope and moor sod bank above 230 m) drew the ground's own maps
+    # (maps_of scrub): the moor mosaic, a TOP-DOWN view (tussocks as round clumps with dark rims, grey stones, sheep
+    # paths, peat scars, a blue-grey drift) under the moor photo grain (pale fibres over dark gaps, 2 m tile) and its
+    # strong normal map. Stood up on a face seen square-on at 5-30 m that read as grey gravel and cobbles, a raw cut
+    # (0.31.0 renders at 44,500 L, 46,600 L, 53,000 L). The films (2023 at 44,500 L, 46,600 L, 52,640 L, 53,000 L,
+    # 53,600 L, 54,400 L) show every face grown over: grass and straw falling down it, heather in soft dark-olive drifts,
+    # bilberry and bracken green. Now moor_bank has its own maps: macro texgen.macro_moor_face (32 m, 2048 px: grass and
+    # straw streaked down the face, heather drifts, bilberry and bracken; no tussock rings, stones, paths or blue drift)
+    # and grain moor_face (blades 8-24 cm along v, soft tufts, 2 m tile, normal 0.7). The colour stays [94, 91, 78] (moor_film) and
+    # the vertex colour is untouched, so the face's mean albedo is the ground's (measured: docs/scenery.md). moor_value
+    # is not touched. +14.9 MB (b_moor_bank, s_moor_bank, d_moor_face, n_moor_face, smc_moor_face_Aos/_Mr); no geometry.
+    # on: false = as 0.32.0.
+    # ESTIMATED: every share and size (frames and offline renders).
+    moor_bank_face: {on: true, set: {materials.moor_bank.maps_of: null, materials.moor_bank.detail: moor_face,
+                                     materials.moor_bank.macro: {gen: moor_face, tile_m: 32, size: 2048}}}
+    # moor_face_v2 (15 Dec, review-v0.33.0 finding 4 / plan item 3; docs/textures.md "Faces pass"): the
+    # cut-bank face read as smooth sand in 0.33.0, an even grey-brown speckle with soft blotches. CAUSE: the grain
+    # (moor_face) drew its blades as dotted lines (10 samples over 80-240 px: dots 8-24 px apart) 2 mm wide, spread
+    # evenly over the tile, with soft brightness tufts; at 3-15 m (and in the game's mips) that averages to a fine
+    # speckle, and the only structure left was the 0.12-0.5 m blotch noise and the macro's soft heather drifts (512 px
+    # overlay over 32 m). The films (2023 onboard 46,600 L, 52,640 L, 53,600 L, 54,450 L; survey 46,564 L "steep
+    # grass/heather bank") show separate tussocks and dark heather clumps 0.2-0.5 m, lit on top, shaded under and
+    # between, straw falling down the face. Now the grain is texgen.moor_tussock (detail moor_tussock: clumps of solid
+    # blades, heather clumps of dark woody shoots, shaded gaps; 4 m tile, 2048 px, in colour) and the IBL overlay
+    # 1024 px (3 cm a texel), and the macro adds soft 0.8 m clump tones and heather drifts (clump_heather; 0 = the 0.33.0
+    # macro). Colour [94, 91, 78] and vertex colour unchanged (moor_value untouched): map mean 93.5, 91.0, 76.9 -> 94.3,
+    # 91.2, 77.0. +1.0 MB (the overlay), no alpha. ESTIMATED: clump sizes and shares. on: false = 0.33.0.
+    moor_face_v2: {on: true, set: {materials.moor_bank.detail: moor_tussock, pbr.scenery.materials.moor_bank.overlay_px: 1024,
+                                   materials.moor_bank.macro: {gen: moor_face, tile_m: 32, size: 2048, clump_heather: 0.30, clump_m: 0.8}}}
+    # moor_face_v3 (0.36, review-v0.35.0 delta 4 "Mountain cut banks sand (carried)"; docs/textures.md "Bank faces 0.36"):
+    # the cut faces still read as a smooth pale bank at 10-40 m (renders 46,550 L, 54,450 L: an even olive-straw face with
+    # soft bands) where the 2023 frames show heather in dark brown-olive clumps, bright bilberry, straw, and earth and stone
+    # showing (46,550 L 967.2 s, 52,640 L 1088.5 s, 54,450 L 1123.7 s; survey 54,456 L "earth and rock face, rust and
+    # dark soil, heather top"). The mean colour is right against the road (face/road linear Y: film 0.49-0.66, render
+    # 0.44-0.71; hue G/R road-corrected 0.90 against the film's 0.88-0.95), so the colour stays; the structure changes:
+    # heather clumps 0.30 -> 0.45 of the face, 0.8 -> 1.1 m, browner (heath_tone) and shaded deeper where clumps meet
+    # (clump_gap 0.12 -> 0.24, clump_tone 0.10 -> 0.16); bilberry 0.07 -> 0.10; peat scars on (peat 0.05, 0.4 m, dark
+    # brown); grey-brown stones through the turf (stones 0.02, 6-30 cm, with a lit top and a shaded lip). Grain: more
+    # heather clumps (0.20 -> 0.30) and darker gaps (0.50 -> 0.40). Same map sizes: +0 MB, no alpha. ESTIMATED: every
+    # share and size. on: false = moor_face_v2.
+    moor_face_v3: {on: true, set: {materials.moor_bank.macro: {gen: moor_face, tile_m: 32, size: 2048, clump_heather: 0.45, clump_m: 1.1,
+                                                               clump_gap: 0.24, clump_tone: 0.16, heather: 0.26, bilberry: 0.10,
+                                                               heath_tone: [1.02, 0.92, 0.86], peat: 0.05, peat_m: 0.4,
+                                                               peat_c: [0.30, 0.24, 0.19], stones: 0.02, stone_m: [0.06, 0.30]},
+                                   details.moor_tussock.args: {heather: 0.30, gap: 0.40}}}
+    # tarmac_grain_t040 (T-040, 18 Dec; Chris after driving 0.36.0, 17 Dec: "Tarmac grain needs slightly smoothing; it's a
+    # little repetitive on the eyes, especially with HDR off"; reason in docs/windows-findings.md "18 Dec, tarmac grain
+    # (T-040)"). CAUSE (measured, work/tarmac_t040): the 2 m grain's light chips (6 % of chips at 1.7x) stored up to 2.4x
+    # the map's mean (p99.9), near white on the road colour: the even white speckle; and on the plain (Mountain) road
+    # nothing but the 2 m tile varied the surface between 0.15 m (even_m) and the wheel tracks, so the same chips came
+    # back every 2 m. Now: chip spread 0.13 -> 0.11 and light chips 1.7x -> 1.35x (same chips, same places, mean and
+    # colour unchanged; p99 2.03x -> 1.63x the mean), the grain's normal 1.0 -> 0.8, and a soft non-repeating mottle
+    # (std 5 %, 0.7-8 m) through the road overlay (smc_*_Ova). Road paint (detail paint), RoadAge patches, grip, line,
+    # heights and camber untouched. +0 MB (same map sizes). ESTIMATED: every value. on: false = 0.36.0's grain.
+    tarmac_grain_t040: {on: true, set: {details.tarmac.args: {tone_sd: 0.11, light_gain: 1.35}, details.tarmac.normal: 0.8,
+                                        pbr.road.grain_mottle: {strength: 0.05, wavelength_m: [0.7, 8.0]}}}
+
+pbr:
+  enabled: true
+  road:
+    materials: [road_asphalt, tarmac_bumpy, tarmac_shaded, tarmac_bshade, tarmac_rubbered, tarmac_worn, tarmac_highgrip, tarmac_fresh,
+                road_asphalt_patched, tarmac_bumpy_patched, tarmac_shaded_patched, tarmac_bshade_patched, tarmac_rubbered_patched,
+                tarmac_worn_patched, tarmac_highgrip_patched]   # the whole road on one shader (review-v16e 6; 1 GB budget, Chris 11 Dec)
+    # switched on; every slot still names a file. From item 5 (13 Dec) all eight are on.
+    # overlay (v16r, Chris 11 Dec: "the tarmac grain repeats very quickly"; run-v16q-captures: "one even tarmac, no
+    # patches, joins or wheel tracks"): the 512 m wear macro (wheel tracks, resurfacing runs and joints, repairs,
+    # edge grime) that the two-stage road showed until v16d and the PBR road lost (review-v16g 5). Stock precedent,
+    # measured 11 Dec: Loch Drummond's ROADA_WET has OVERLAYMAP on, its overlay map is linear and centred on
+    # mid-grey (mean 133, alpha 130), as ours is (127; alpha = roughness change). NOT yet seen in the game on our
+    # road: if the road looks wrong, take `overlay` out of this list and run `python pipeline/textures.py lap --only smc_`
+    # (or set OVERLAYMAP to @Undef in the Material Editor); nothing else depends on it.
+    # Item 5 (capability audit, 13 Dec; Chris approved road shader maps in the photo-realism phase plan, 13 Dec): the
+    # four generated maps switched on, as Loch Drummond's ROADA_WET has every map on (seen). details = smc_road_Rdt
+    # (R edge dust, G wheel tracks, B wear, A low spots), groove = smc_road_Gr (Real Road groove allowance), wet =
+    # smc_road_Bwm (R overlay mask 1, so the overlay is unchanged; G wetter edges and low spots; turns USEOVERLAYMASK
+    # on), marble = smc_road_Mdm. Grip is not in these maps (config/surfaces.yaml unchanged). What each details channel
+    # does in the shader is estimated: if the dry road changes tone, drop `details` first, then the others, and run
+    # `python pipeline/textures.py lap --only smc_` + `build_mod.py --skip-gmt`. v16u: [albedo, normal, aospec, overlay]
+    maps: [albedo, normal, aospec, overlay, groove, wet, details, marble]
+    effects: [RRGROOVE, RRMARBLES, DUSTEFFECTS, WETEFFECTS]   # shader effects: Real Road rubber and marbles, dust, rain
+    albedo_srgb: true                       # _Albr maps under a DX10 header marked sRGB (BC1/BC3 UNORM_SRGB), as stock marks its colour maps (review-v16a 2.1 a)
+    roughness_range: [0.55, 0.92]           # grain roughness 0..1 -> albedo alpha (weathered asphalt is rough)
+    specular_map: 0.5                       # AO/specular map R
+    adjust: {albedo_tint: [1, 1, 1], roughness: 0.5, specular: 1.0, normal: 1.0, normal_shadow: 0.5}
+    no_overlay_roughness: 0.7
+    overlay_rough: 0.5                      # how much the 512 m wear macro changes roughness
+    marble_tile_m: 4.0
+    # road details map (estimated from a 7 m two-lane road: check against the onboard films)
+    dust_edge: 0.07                         # share of the width each side that collects dust and grit (item 5: 0.07, was 0.09)
+    wheel_tracks_u: [0.114, 0.371, 0.629, 0.886]   # everyday wheel tracks, 0.8 m and 2.6 m in from each edge
+    wheel_track_sd_u: 0.03
+    wheel_track_strength: 0.3              # item 5: 0.3 while the details map is new in the game (was 0.6, map unused)
+    # what the shader paints on top (colours linear 0..1): Manx grit is grey-brown slate
+    dust: {AO: 1, Albedo: [0.42, 0.39, 0.33], MarbleScale: 0.3, OverallScale: 0.3, Roughness: 0.95, Specular: 1}
+    groove: {AO: 1, Albedo: [0.10, 0.10, 0.11], Roughness: 0.45, Specular: 1}
+    marbles: {AO: 1, Albedo: [0.07, 0.07, 0.075], Roughness: 0.9, Specular: 0.35}
+  # Scenery on the IBL shaders (v16r look pass; docs/pbr-materials.md). The legacy maps are still written
+  # (the GMTs name them); the game draws these JSONs instead. Albedo levels are calibrated to Loch
+  # Drummond's own maps (measured, not copied): lum = mean linear luminance, sat = saturation of the
+  # mean sRGB colour; leave both out to keep config `colour`/`tint` as it is. Every value is an estimate
+  # until seen in the game (live in the Material Editor, http://localhost:5397/materialeditor/).
+  scenery:
+    # 14 Dec night (Chris, via the lighting pass; docs/lighting-test.md): back ON, every group, with the crash fix below
+    # (bc3_srgb albedos) and the stock slot layout. History: 0.19.2 (13 Dec) off; 0.18.0 and 0.19.1 crashed on load right
+    # after the game set up ps30_IBLStandard (first use of the scenery IBL materials in game, v16r on).
+    # If a build will not load: `python windows/ibl_switch.py --legacy all` flips the INSTALLED package back to the
+    # legacy shaders in seconds (no build, no GMT export); `--legacy <group>` for one group. docs/lighting-test.md.
+    enabled: true
+    # Most likely cause (13 Dec night, rFMini.dmp of 0.19.1 + traces; docs/performance.md "Load time, 13 Dec", part A):
+    # the fatal error came while the game loaded smc_water_Alb, the albedo of the first scenery IBL mesh in the .scn
+    # (Terrain_002_water), and the crash is the game's own deliberate stop (mov [0], 5) after "Err: Failed". Every scenery
+    # _Alb was BC1_UNORM_SRGB (DXGI 72), a format the road never used and stock never uses; the road's BC3_UNORM_SRGB
+    # (DXGI 78) loads. albedo_format: bc3_srgb (the road's format, alpha 1; +12 MB) | dxt1 (plain FourCC, as stock
+    # Barriers_Concwall_Alba) | bc1_srgb (as 0.19.1: crashed). Needs `python pipeline/textures.py lap --only smc_`.
+    albedo_format: bc3_srgb
+    # Texture memory (15 Dec, review-v0.32.0 section 4; docs/textures.md "Texture memory: IBL albedo formats"): the 70
+    # opaque _Alb maps are 371.7 MB as BC3 sRGB (alpha 1, carried for nothing); as BC1 they would be 185.8 MB. BC1 with
+    # the sRGB mark IS DXGI 72, the 0.18.0/0.19.1 crash suspect, so it stays out. The BC1 that loads is plain DXT1 FourCC
+    # (`dxt1`: 9 of Loch Drummond's 177 albedos are written so), but a FourCC header carries no colour space, and stock
+    # marks colour maps sRGB in the file (review-v16a 2.1 a): if the game reads ours as linear, those materials draw pale.
+    # Unseen either way, so bc3_srgb stays the default until one material is seen in the game: list it here (written as
+    # dxt1, the rest bc3_srgb), e.g. [stone_wall] (85.3 -> 42.7 MB), rebuild the smc_ maps, compare it with its
+    # neighbours in the lighting test. Same colour = set albedo_format: dxt1 (-185.8 MB). [] = 0.32.0.
+    albedo_dxt1: []
+    # BISECT SWITCH (13 Dec): a non-empty list keeps ONLY these scenery materials on IBL (of those otherwise on), the
+    # rest on legacy. Test order in docs/performance.md "Load time, 13 Dec" A.4: [water] first, then one of each kind.
+    # [] = no restriction. Needs enabled: true, then `textures.py lap --only smc_` and `build_mod.py --skip-gmt`.
+    only: []
+    # STAGED SWITCH (14 Dec, docs/lighting-test.md): the groups drawn with the IBL shaders; a material whose group is not
+    # listed stays on the legacy shader. [all] = every group. Members in `group_members` below (every material under
+    # `materials` belongs to exactly one; tests/test_lighting.py checks). `junctions` = road_mouth/road_side, the only
+    # L2IBLSTANDARDBLEND users that are not vertex-coloured (the shader 0.18.0 died on first); ground, walls, houses and
+    # bark are the vertex-colour materials (they also need vcol_group: true). The same group names work in
+    # windows/ibl_switch.py, which flips an installed package without a rebuild.
+    groups: [all]
+    group_members:
+      kit:       [air_fence, air_fence_blue, air_fence_white, board_red, board_blue, board_black, bale_black_wrap,
+                  bale_wrap_gloss, bale_white, bale_orange, block_white_wrap, block_chevron, banner, awning,
+                  barrier_red_white, barrier_yellow, barrier_grey, metal, fence_mesh, fence, marshal_hut, scoreboard,
+                  sign, signal, post_red, straw]
+      water:     [water]
+      buildings: [bld_window, bld_door, bld_brand, bld_render]
+      foliage:   [tree_crown, far_canopy, veg_crowns, veg_clusters, veg_hedge]
+      junctions: [road_mouth, road_side]
+      ground:    [grass_verge, grass_terrain, field, lawn, scrub, moor_grass, moor_bank, moor_earth, moor_verge, woodland, sand,
+                  verge_stone, verge_earth, verge_ditch, rock, carpark, hardstanding, far_town, bank, bank_rock]
+      walls:     [hedge, hedge_edge, veg_shrubs, veg_moor, stone_wall, wall_moor, wall_house, wall_white, wall_industrial,
+                  wall_brick]
+      houses:    [roof_slate, roof_flat, bld_pebbledash, bld_stone, bld_brick, bld_brick_buff, bld_cladding, bld_timber,
+                  bld_concrete, bld_slate, bld_tile, bld_metalroof, bld_flatroof]
+      bark:      [tree_trunk, tree_bark_rough, tree_bark_smooth, tree_bark_cherry, tree_bark_birch, tree_bark_plates]
+    # Stock slot layout (14 Dec, Loch Drummond's files read field by field; docs/lighting-test.md "What differs from
+    # stock"): pad each file's texture list to the stock count (STANDARD 6, BLEND 9) with inactive placeholders, as every
+    # stock BLEND file and most STANDARD files do. false = 4 / 5 entries as up to 0.19.1. Needs `textures.py lap --only smc_`.
+    stock_slots: true
+    vertex_colour: true          # VERTEXCOLOR on for materials that use vertex colour (vcol drift; house and
+                                 # bark tints). Stock never switches it on: if the game ignores it, ground loses
+                                 # its km drift and tinted families their tints (check first, review-v16r)
+    # How the game is told to use it (T-053, 18 Dec). VERTEXCOLOR is a mode, not a switch: the game's shader cache lists
+    # AlbedoMultiply, AlbedoOverlay, AlbedoMultiply_MaskAlbA, AlbedoOverlay_MaskAlbA, AoMultiply. Up to 0.36.0 we wrote
+    # "@Null" and the game drew NO vertex colour on any IBL scenery material (SEEN: 17 Dec stills beside renders with and
+    # without it: one green for every field, one grey for every lamp post, pale houses). AlbedoMultiply = colour x
+    # vertex colour, as the legacy shader and the offline renders draw it. ESTIMATED until seen in the game: expect
+    # coloured houses, field parcels of different greens, darker foot of walls, and scenery 10-25 % darker overall.
+    # "@Null" restores 0.36.0 (no vertex colour drawn). A material may carry its own vertex_colour_mode.
+    # Needs `textures.py lap --only smc_`.
+    vertex_colour_mode: AlbedoMultiply
+    roughness_range: [0.70, 0.97]   # grain roughness 0..1 -> metal/rough map G (grass, stone, render are rough)
+    specular_map: 0.5            # AO/specular map R (stock foliage ~0.55)
+    ao_min: 0.55                 # darkest grain AO
+    overlay: 1.0                 # strength of the 32-256 m macro drift in the Overlay map
+    overlay_rough: 0.3           # macro roughness drift (darker patches a little smoother)
+    leaf_roughness: 0.78         # stock foliage metal/rough G is ~0.78
+    leaf_specular_map: 0.55
+    leaf_ao: 0.87
+    translucency: {power: 2, scale: 1}
+    adjust: {albedo_tint: [1, 1, 1], metallic: 0.5, roughness_adjust: 0.5, specular: 1.0, normal: 1.0, normal_shadow: 0.5}
+    # Scenery IBL pass (13 Dec, photo-realism phase approved by Chris; docs/pbr-materials.md "Scenery on IBL"). Loch
+    # Drummond draws ~45 materials with these shaders (seen); we drew one. Every material below can go back to the
+    # legacy shader on its own: add its name to `legacy` (or `enabled: false` on its line), then
+    # `python pipeline/textures.py lap --only smc_` and `windows/build_mod.py --skip-gmt` (no GMT re-export: the game
+    # swaps the material by name). Levels: roughness ranges and metal are ESTIMATED (stock Armco metal 0.67, foliage
+    # roughness 0.78, concrete 0.83: seen); albedo is the legacy colour unchanged (lum/sat only where noted).
+    legacy: []   # 14 Dec night: empty (junctions back on IBL with everything else). Was [road_mouth, road_side] from 0.19.1 (13 Dec): L2IBLSTANDARDBLEND crashed the game on load (null write after compiling ps30_IBLStandardBlend, first use; Run 0.18.0). Names listed here stay on the legacy shader whatever their line says
+    # VERTEX-COLOUR GROUP (`group: vcol`), OFF: these materials get their look partly from vertex colour (km drift,
+    # moor heather/flush patches, house and wall tints, mossy and shaded wall faces, contact darkening at the feet).
+    # Stock never turns VERTEXCOLOR on, so whether the IBL shaders honour it is unconfirmed. Turn this on once the
+    # bld_render test passes in the game (houses in several colours, not all one pale colour; docs/pbr-materials.md
+    # "Test in the game" 1). Until then they stay on the legacy shader, which draws their vertex colour (seen).
+    vcol_group: true   # 14 Dec night: on with everything else (Chris); back to legacy in the game: ibl_switch.py --legacy ground,walls,houses,bark
+    # moor_ground_legacy (T-029, 17 Dec): the open moor's ground drawn on the legacy two-stage shader again. SEEN in the
+    # game: on IBL (0.32.0 on; Chris's 0.36.0 stills c029_021, c030_012, c030_025, c031_026, 46-52 km) the Mountain's
+    # slopes are one flat grey, hue 85-95, saturation 0.05-0.09, no drift or heather patch at all, where 0.19.2 (legacy;
+    # stills c026-c029 of 13 Dec) drew them olive-brown with visible patches and the 2023 film shows green and gold.
+    # Rendering 0.36.0 offline with and without the moor's vertex colour (tools/render_offline.py --no-vcol) matches the
+    # game only without: the IBL shader appears to ignore VERTEXCOLOR (the untested bld_render question), and its grain
+    # albedo tiles every 2 m with a 512 px overlay, so beyond 100 m it is one colour. The legacy shader draws the 4096 px
+    # moor mosaic over 256 m and the vertex colour (seen in 0.19.2), which now carries the measured pattern
+    # (moor_measured below). moor_bank (cut-bank faces) and moor_earth stay on IBL: their own maps carry their look.
+    # enabled: false = as 0.36.0 (all ground on IBL).
+    # T-077 (18 Dec, Chris's drive of 0.39.1, the first time this was seen in the game: "Inside of Gooseneck landscape
+    # is see-through / textures are late to draw"). SEEN: on the legacy shader the moor ground draws dark and flat in
+    # the game, not olive with patches: the hill behind the Gooseneck and the slopes at 41,839 m read sRGB about
+    # 63, 70, 57 with no texture (c029_004, c030_006), darker than 0.36.0's IBL grey and than 0.19.x's legacy olive-
+    # brown (13 Dec c024_010: about 95, 104, 69, textured). Inside the bend the scrub ground shows as dark brown bands
+    # between bright gorse, walls and road, so the gorse seems to float over nothing (work/far_views_t077, private).
+    # Why the legacy shader now draws it so dark is not known (no game test possible; the far land, also legacy, is
+    # baked bright). The reason for legacy is gone: T-053's AlbedoMultiply was validated in 0.39.1 (Chris: scenery
+    # colours right), so on IBL the moor now draws its vertex colour (moor_measured's heather blocks and drifts).
+    # So OFF: scrub, moor_grass and moor_verge back on IBL with vertex colour. ESTIMATED until Chris drives it.
+    # Needs `textures.py lap --only smc_` (their _Alb/_Ova maps come back, about +17.8 MB) and the JSONs; no GMT export.
+    # true = as 0.37.0 to 0.39.1 (moor ground on legacy).
+    moor_ground_legacy: {enabled: false, materials: [scrub, moor_grass, moor_verge]}
+    # BC5 normal maps (smc_<grain>_Nm, two channels, as stock stores its IBL _NM maps: seen) for the IBL scenery
+    # instead of the shared DXT1 n_<grain>: less banding in near relief, +1 byte a texel per grain. Our own encoder
+    # (pipeline/textures.py write_bc5; texconv is not on the PC). OFF until the IBL scenery has been seen once in the
+    # game: turn on, rebuild `--only smc_`, and check stone and bark relief up close (flat or inverted = turn off).
+    bc5_normals: false
+    aos_max: 1024                # AO/specular maps at most this size (DXT1)
+    mr_max: 512                  # metal/rough maps at most this size
+    materials:
+      # ---- the vertex-colour test (v16r): stays on whatever vcol_group says
+      bld_render:    {standard: true}   # L2IBLSTANDARD, VERTEXCOLOR on (vertex_colour above), AlbedoTint 1
+      # ---- no vertex colour in their look (lap OBJs scanned 13 Dec: none of these carries a non-white vertex
+      # colour), so they move now. VERTEXCOLOR stays off on them. v16v's contact darkening wrote vertex colour into
+      # several of them after that scan (review-v16v 5); from 13 Dec the scenery build skips any material this block
+      # draws without VERTEXCOLOR (textures.vertex_colour_ignored; course.yaml contact_ao.objects.skip_without_vertex_colour),
+      # so a line here switched to vertex_colour: true is darkened again by itself.
+      air_fence:       {roughness: [0.40, 0.60]}            # PVC-coated fabric
+      air_fence_blue:  {roughness: [0.40, 0.60]}
+      air_fence_white: {roughness: [0.40, 0.60]}
+      board_red:       {roughness: [0.35, 0.55]}            # rigid plastic boards
+      board_blue:      {roughness: [0.35, 0.55]}
+      board_black:     {roughness: [0.35, 0.55]}
+      bale_black_wrap: {roughness: [0.20, 0.40]}            # silage wrap: glossy (film 2026 2.7)
+      # T-105 (19 Dec; coordinator's sheet review): 0.15-0.25 drew every black bale chrome-bright (Mountain Box 46,140 R,
+      # Governor's island); the films show matte black wrap with only a soft sheen (2023 onboard 959.5 s, 1241.4 s). As
+      # 0.40.7: roughness [0.15, 0.25]
+      bale_wrap_gloss: {roughness: [0.55, 0.70]}            # 0.29: the Nook's bales, smooth stretched wrap; matte (T-105)
+      bale_white:      {roughness: [0.30, 0.50]}
+      bale_orange:     {roughness: [0.30, 0.50]}
+      block_white_wrap: {roughness: [0.30, 0.50]}
+      block_chevron:   {roughness: [0.30, 0.50]}
+      banner:          {roughness: [0.45, 0.65]}
+      awning:          {roughness: [0.45, 0.65]}
+      barrier_red_white: {roughness: [0.40, 0.60]}
+      barrier_yellow:  {roughness: [0.40, 0.60]}            # painted steel: not metallic
+      barrier_grey:    {metallic: 0.65, roughness: [0.40, 0.65]}   # galvanised steel (stock Armco metallic 0.67, seen)
+      metal:           {metallic: 0.65, roughness: [0.35, 0.60]}
+      fence_mesh:      {metallic: 0.60, roughness: [0.45, 0.70]}   # galvanised chain link
+      fence:           {}                                   # weathered timber: the default 0.70-0.97
+      marshal_hut:     {roughness: [0.55, 0.85]}            # painted timber
+      scoreboard:      {roughness: [0.55, 0.85]}
+      sign:            {roughness: [0.35, 0.55]}            # painted metal
+      signal:          {roughness: [0.35, 0.55]}
+      post_red:        {roughness: [0.35, 0.55]}
+      straw:           {}
+      water:           {roughness: [0.02, 0.10]}            # still water: the shader reflects the real sky
+      tree_crown:      {translucent: true}
+      far_canopy:      {translucent: true}
+      # leaf-card atlases: cut-out, translucent (leaf_grade levels). VERTEXCOLOR on (15 Dec, tree form v2): the per-tree
+      # tint (near_trees.tint, 14 Dec) and the form v2 shading (crown dark beneath) are vertex colour, which the game
+      # dropped on these IBL materials (textures.vertex_colour_ignored listed both). veg_shrubs and hedge_edge are
+      # cut-outs drawn with it already. vertex_colour: false = as 0.32 (tints seen offline only).
+      veg_crowns:      {vertex_colour: true}
+      veg_clusters:    {vertex_colour: true}
+      # window and door atlases: the legacy glass has a sky painted in; here the shader reflects the sky, so the
+      # glass albedo is the painted one x glass_albedo (a dim room behind) and smooth (ESTIMATED)
+      bld_window:      {glass_albedo: 0.45, glass_roughness: 0.05, roughness: [0.30, 0.80]}
+      bld_door:        {glass_albedo: 0.45, glass_roughness: 0.05, roughness: [0.30, 0.80], brass_metallic: 0.9}
+      bld_brand:       {roughness: 0.7}                     # branding atlas (pipeline/branding.py): matt vinyl and paint, cut-out (ESTIMATED)
+      # junction mouths and side roads (13 Dec): on IBL as the course is, with the road's roughness range (pbr.road)
+      # so they read as the same asphalt. Back to legacy: list them in `legacy` above.
+      road_mouth:      {roughness: [0.55, 0.92]}
+      road_side:       {roughness: [0.55, 0.92]}
+      # ---- vertex-colour group (OFF until the bld_render test passes; see vcol_group above)
+      grass_verge:     {group: vcol}
+      grass_terrain:   {group: vcol}
+      field:           {group: vcol}
+      lawn:            {group: vcol}
+      scrub:           {group: vcol}                        # moor heather and flush drifts are vertex colour
+      moor_grass:      {group: vcol}
+      moor_bank:       {group: vcol}
+      moor_earth:      {group: vcol}
+      moor_verge:      {group: vcol}
+      woodland:        {group: vcol}
+      sand:            {group: vcol}
+      verge_stone:     {group: vcol}
+      verge_earth:     {group: vcol}
+      verge_ditch:     {group: vcol}
+      rock:            {group: vcol}
+      carpark:         {group: vcol}                        # ground: contact darkening may reach it
+      hardstanding:    {group: vcol}
+      far_town:        {group: vcol}
+      bank:            {group: vcol}
+      bank_rock:       {group: vcol}                        # rock-bank face (0.36): canopy shade is vertex colour
+      hedge:           {group: vcol}                        # shaded faces are vertex colour
+      hedge_edge:      {group: vcol}                        # the fringe flips with the hedge under it (one tone)
+      veg_shrubs:      {group: vcol}                        # heather and straw-pale moor grass tints
+      veg_moor:        {group: vcol}                        # Mountain plants (pipeline/moorart.py): ground-patch tint, darkened feet
+      veg_hedge:       {group: vcol}                        # near-field hedgerow plants (pipeline/hedgeart.py): tint, darkened feet
+      stone_wall:      {group: vcol}                        # mossy and earthy courses, contact darkening
+      wall_moor: {group: vcol}
+      wall_house:      {group: vcol}
+      wall_white:      {group: vcol}
+      wall_industrial: {group: vcol}
+      wall_brick:      {group: vcol}
+      roof_slate:      {group: vcol, roughness: [0.55, 0.85]}
+      roof_flat:       {group: vcol}
+      bld_pebbledash:  {group: vcol}
+      bld_stone:       {group: vcol}
+      bld_brick:       {group: vcol}
+      bld_brick_buff:  {group: vcol}
+      bld_cladding:    {group: vcol, roughness: [0.40, 0.65]}   # painted steel sheet
+      bld_timber:      {group: vcol}
+      bld_concrete:    {group: vcol}
+      bld_slate:       {group: vcol, roughness: [0.55, 0.85]}
+      bld_tile:        {group: vcol}
+      bld_metalroof:   {group: vcol, roughness: [0.40, 0.65]}
+      bld_flatroof:    {group: vcol}
+      tree_trunk:      {group: vcol}
+      tree_bark_rough: {group: vcol}                        # species tints
+      tree_bark_smooth: {group: vcol}
+      tree_bark_cherry: {group: vcol}
+      tree_bark_birch: {group: vcol}
+      tree_bark_plates: {group: vcol}
+      # left on the legacy shader on purpose: the road and its paint, kerb, pavement, road_pitlane (driven
+      # surfaces the driver rates); crowd, far_treeline, far_land_* (tinted atlases / far view); road_signs (the
+      # RETROREFLECTOR switch is untested); flags, mist, fence_wire, bld_wall, bld_roof, veg_leaf (special atlases).
+
+details:                      # shared fine textures: generator (pipeline/texgen.py), tile, resolution
+  tarmac:    {gen: tarmac_grain, tile_m: 2, size: 2048, normal: 1.0, reflect: 0.04, even_m: 0.15,   # even_m: nothing coarser than 15 cm in the tile (repeat, Chris 11 Dec)
+              photo: [polyhaven:asphalt_02, polyhaven:asphalt_04, ambientcg:Asphalt012, ambientcg:Asphalt026],
+              keywords: [asphalt, road]}
+  paint:     {gen: paint_grain, tile_m: 2, size: 512, normal: 0.6}
+  concrete:  {gen: concrete, tile_m: 4, size: 1024, normal: 0.6,
+              photo: [polyhaven:concrete_floor_02, ambientcg:Concrete034], keywords: [concrete]}
+  paving:    {gen: concrete, tile_m: 4, size: 1024, normal: 0.8, args: {slabs_m: 0.6}}
+  lawn:      {gen: grass, tile_m: 2, size: 1024, normal: 0.8, args: {density: 1.3, length: [0.02, 0.05], dead: 0.05}, photo_from: pasture,   # aerial_grass_rock is yellow moss at 15 m
+              photo: [polyhaven:aerial_grass_rock, ambientcg:Grass004], keywords: [grass]}
+  pasture:   {gen: grass, tile_m: 2, size: 1024, normal: 0.8, args: {density: 1.1, length: [0.03, 0.07], dead: 0.1},
+              photo: [ambientcg:Grass001, ambientcg:Grass005], keywords: [grass, meadow]}
+  verge:     {gen: grass, tile_m: 2, size: 2048, photo_from: pasture,   # its own photo (rocky_trail) is beige gravel normal: 1.0, args: {density: 1.0, length: [0.04, 0.12], dead: 0.25, weeds: 0.15, soil_show: 0.35},
+              photo: [polyhaven:rocky_trail, ambientcg:Ground037], keywords: [grass, ground, dirt]}
+  # luma_only (Mountain look v2, 13 Dec): the grain carries brightness only; the photo's lilac-and-green chroma (mean
+  # |R-G| 16, |B-G| 27 of 255, evaluation-20261213 3.2) tinted the near moor. Colour: the macro mosaic and vertex colour.
+  moor:      {gen: moorland, tile_m: 4, size: 1024, normal: 1.0, luma_only: true,   # rough tussocky grass (v16r); the mud-and-leaves photo read as beige gravel (Run 12)
+              photo: [polyhaven:sparse_grass, polyhaven:grass_ground]}
+  # moor_face (15 Dec, texture_budget moor_bank_face): the Mountain's cut-bank faces, long grass falling down the face
+  # (texgen.moor_face, our own drawing); brightness only, the colour from the macro and vertex colour. Used only with
+  # moor_bank_face on.
+  moor_face: {gen: moor_face, tile_m: 2, size: 2048, normal: 0.7, luma_only: true}
+  # earth_face (15 Dec, scenery.mountain_scars): bare earth on the Mountain's cut-bank faces, crumbly clods, a few stones,
+  # runnels down the face, rootlets; brightness only (texgen.earth_face). ESTIMATED sizes.
+  # moor_tussock (15 Dec, texture_budget moor_face_v2): the Mountain's cut-bank faces as tussocks and heather clumps
+  # (texgen.moor_tussock, our own drawing): 4 m tile at 2048 px (2 mm a texel), in colour (multipliers on the material
+  # colour, normalised per channel, so the mean albedo is the material's). Used only with moor_face_v2 on.
+  moor_tussock: {gen: moor_tussock, tile_m: 4, size: 2048, normal: 0.8}
+  earth_face: {gen: earth_face, tile_m: 2, size: 1024, normal: 0.9, luma_only: true}
+  forest:    {gen: leaf_litter, tile_m: 2, size: 1024, normal: 1.0,
+              photo: [polyhaven:mud_forest, polyhaven:forest_ground_04], keywords: [forest, leaves]}   # dark woodland floor (leaves_forest_ground was orange autumn litter)
+  gravel:    {gen: soil_gravel, tile_m: 2, size: 1024, normal: 1.0, args: {stones: 0.6, base: "6a5e4e"},
+              photo: [ambientcg:Gravel022], keywords: [gravel]}
+  sand:      {gen: soil_gravel, tile_m: 2, size: 512, normal: 0.5, args: {stones: 0.1, base: "c8b48a"}}
+  stone:     {gen: stone_wall, tile_m: 4, size: 1024, normal: 1.4,
+              # Manx walls are small flat slate courses (F23 f_0021, f_0164; run-v16q-captures #2): a coursed flat-stone wall,
+              # not the rounded rubble of polyhaven:stone_wall (v16r pilot) or the hexagon cells of the procedural one (v16q)
+              photo: [polyhaven:rock_wall_05, polyhaven:medieval_wall_02, polyhaven:rock_wall_08], keywords: [stone wall]}
+  sod:       {gen: sod_bank, tile_m: 2, size: 1024, normal: 1.2,   # earth-and-grass turf (v16q: hexagon stones in yellow-green, "green paving")
+              # v16r: the grass_ground photo came out flat (grain contrast 12-16 of 255 against the verge's 25-34), so banks
+              # read as smooth dark slabs (Glen Helen 14,700 m, 12 Dec). The pasture set (as the verge) has the blades.
+              photo_from: pasture}
+  # rockmoss (0.36, scenery.rock_bank_face): the mossy rock face of the banks and cuttings the film notes call rock, moss,
+  # fern or ivy (Laurel Bank, Glen Helen). From the CC0 Rock030 scan with moss, ivy and earth in colour (cc0.details.rockmoss);
+  # this line is the fallback without the scan (the procedural rock, no moss)
+  rockmoss:  {gen: rock_face, tile_m: 4, size: 2048, normal: 1.2}
+  rockface:  {gen: rock_face, tile_m: 4, size: 1024, normal: 1.5}   # run 12: 8 m made the joints in cuttings about 1 m apart
+              # no photo (12 Dec): rock_wall_08 and rock_wall_05 are built walls, so the cutting at Glen Helen (14.5 km, left)
+              # read as 6 m of coursed masonry; the 2023 onboard (302.9 s) shows broken natural rock with gorse. Procedural
+              # ridged rock until a CC0 natural rock face is fetched (was photo: [polyhaven:rock_wall_08, polyhaven:rock_wall_05])
+  render:    {gen: render, tile_m: 4, size: 512, normal: 0.6,
+              photo: [polyhaven:white_plaster_02, ambientcg:Plaster001], keywords: [plaster]}
+  pebbledash: {gen: render, tile_m: 2, size: 512, normal: 1.0, args: {pebble: true}}
+  whitewash: {gen: render, tile_m: 4, size: 512, normal: 0.6}   # whitewashed rubble walls (wall_white; cc0 phase 2): the render grain until a scan is used
+  yard:      {gen: concrete, tile_m: 4, size: 1024, normal: 0.6}  # yards, lay-bys, forecourts (hardstanding; cc0 phase 2): was `concrete`, which the kerb shares
+  brick:     {gen: brick, tile_m: 4, size: 1024, normal: 1.0,
+              photo: [polyhaven:red_brick_03, ambientcg:Bricks076], keywords: [brick]}
+  slate:     {gen: slate_roof, tile_m: 4, size: 1024, normal: 1.2, args: {exposed: 0.2, width: 0.25},   # 0.25 divides the 4 m tile (0.3 left a seam)
+              photo: [polyhaven:roof_slates_03, polyhaven:roof_slates_02, ambientcg:RoofingTiles013], keywords: [slate, roof]}   # even grey slates (02 read as wooden shingles)
+  stonework: {gen: stone_wall, tile_m: 4, size: 1024, normal: 1.3, args: {course_m: 0.2, mortar: true, lichen: 0.15},   # coursed building stone, mortared slate
+              photo: [polyhaven:castle_wall_slates, polyhaven:rock_wall_08]}
+  rooftile:  {gen: slate_roof, tile_m: 4, size: 1024, normal: 1.3, args: {exposed: 0.1, width: 0.2}}                 # clay tiles
+  cladding:  {gen: cladding, tile_m: 4, size: 512, normal: 1.2}                                                        # profiled steel sheet
+  boards:    {gen: boards, tile_m: 4, size: 512, normal: 0.8}                                                          # horizontal weatherboard
+  bark:      {gen: bark, tile_m: 2, size: 512, normal: 1.4,
+              photo: [polyhaven:bark_willow_02, ambientcg:Bark007], keywords: [bark]}
+  bark_smooth: {gen: bark_smooth, tile_m: 2, size: 512, normal: 0.8}                                                 # beech, sycamore
+  bark_cherry: {gen: bark_smooth, tile_m: 2, size: 512, normal: 0.9, args: {lenticels: 1.0}}                         # cherry: horizontal lenticels
+  bark_birch:  {gen: bark_birch, tile_m: 2, size: 512, normal: 0.9}
+  bark_plates: {gen: bark_plates, tile_m: 2, size: 512, normal: 1.6}                                                 # pine, Douglas fir
+  # v16r look pass: hedge and canopy faces from scanned leaves at real size in depth layers (pipeline/leafart.py,
+  # ambientCG LeafSet scans, CC0). v16q: `foliage`, flat ovals in six greens ("one leaf tile", run-v16q-captures)
+  leaves:    {gen: leaf_mass, tile_m: 4, size: 1024, normal: 1.0, args: {sets: [hedge3, hedge2], scale: 1.6}}
+  # 13 Dec (photo-realism phase; hedge stream: "texture and lighting seem to matter more than geometry"): the hedge face
+  # as a loose leafy mass, boughs 0.2-0.6 m with dark hollows and lit tips, and a normal map from the bough domes
+  # (pipeline/leafart.py hedge_mass). leaf_mass varied only at leaf scale, so past ~20 m the hedge read as a planed slab.
+  # Film: Kerrowmoar 32,960 R (2023 669.5 s) luminance p10/50/90 47/79/106 at 0.12 m; this tile 60/81/105 (measured).
+  # 4 m tile at the same 512 px/m (repeat every 4 m, was 2 m): +2.1 MB colour and +2.1 MB normal map, lap.
+  # To go back: the line below in place of this one.
+  # hedge:   {gen: leaf_mass, tile_m: 2, size: 1024, normal: 1.2, vcol: 0.15}
+  hedge:     {gen: hedge_mass, tile_m: 4, size: 2048, normal: 0.8, vcol: 0.15}
+  straw:     {gen: straw, tile_m: 1, size: 512, normal: 1.0}
+  vinyl:     {gen: vinyl, tile_m: 4, size: 512, normal: 0.8}
+  vinyl_soft: {gen: vinyl, tile_m: 4, size: 512, normal: 0.25}   # air_fence_blue (13 Dec): the same grain, a quarter of the relief
+  wrap_smooth: {gen: vinyl, tile_m: 4, size: 512, normal: 0.06}  # 0.29: stretched silage wrap (the Nook's bales): the vinyl creases, almost no relief
+  metal:     {gen: metal, tile_m: 2, size: 512, normal: 0.3}
+  timber:    {gen: timber, tile_m: 1, size: 512, normal: 0.6}
+  mesh:      {gen: chain_link, tile_m: 1, size: 512, normal: 0.5}
+  water:     {gen: water, tile_m: 8, size: 512, normal: 0.6}
+  flat:      {gen: flat, tile_m: 4, size: 64, normal: 0.0}
+
+# CC0 scanned PBR sets (photo-realism phase, Chris 13 Dec: "source enhanced, high quality textures ... instead of our
+# generated ones"). Committed under assets/cc0/<set> (processed by tools/cc0_import.py; credits assets/cc0/CREDITS.md;
+# docs/textures.md "CC0 scanned sets"), so the cloud and the PC build the same thing. A detail listed here takes its
+# grain, normal map, roughness and AO from the scan instead of pipeline/texgen.py or the private photo grain; every
+# material on that detail keeps its own colour/tint (the film-calibrated colours stay in charge: the scan is normalised
+# to mean 1 and only its structure and a share of its colour variation, `chroma`, are kept). Feeds the legacy maps
+# (d_/n_/c_) and, for IBL materials, the PBR maps (Alb, Aos with the scan's AO, Mr from its roughness, normal).
+# Fall back: `enabled: false` here (everything) or on one line (that detail) -> generator / photo grain as before.
+# Keys: cc0_detail in pipeline/textures.py. The road surface and paint (tarmac, paint) are refused.
+# Choice of sets against the onboard films (2023: f_0036 Quarterbridge Rd walls, f_0374 Ballacraine cottages and dry
+# slate wall, f_0900 Mountain bank): SEEN that walls are thin flat grey-brown slate courses, dry or with pale lime
+# mortar; roofs even grey slate; render white roughcast; banks long grass; moor pale tussock grass. ESTIMATED: scale
+# (tile_m from the scans' real size), chroma, contrast; check in the game.
+cc0:
+  enabled: true
+  ao_bake: 0.5                 # share of each scan's AO baked into the grain (the legacy shader has no AO slot)
+  # chroma: share of the scan's own colour variation kept in the grain. 0 (default) = brightness only: on two-stage
+  # materials the colour comes from the macro and vertex colour (evaluation-20261213: a chroma grain tinted the moor
+  # lilac and green). Only one-stage (bump) materials such as bark, which have no macro, keep a little.
+  chroma: 0.0
+  # Mountain moor (moor, scrub, moor_*): left to the moor-ground stream (evaluation-20261213 items 2 and 4).
+  # Moor plant cards from CC0 plant photos (phase 2, Chris 13 Dec): the drawn veg_moor cells listed here are refilled
+  # from frame-filling Wikimedia Commons CC0 photos (assets/cc0/plants), keeping the drawn silhouette and the drawn
+  # cell's mean colour (set against the 2023 onboard, s_42500-s_54000). enabled: false = the drawn atlas (pipeline/moorart.py)
+  # as today; true = the photo atlas. Same atlas size and layout: no memory, geometry or UV change. Rebuild with
+  # `python pipeline/textures.py lap --only veg_moor` and compare. ESTIMATED: how each reads in the game.
+  # Moor plant colours (capture review 0.19.2 WP5/WP6: "moor too yellow", lime tussocks and fringe): pipeline/moorart.py
+  # PALETTES. film = olive-straw tips and more dead blades, as the 2023/2025 onboards' moor grass (SEEN hue; ESTIMATED
+  # levels). v2 = as 0.19.2. Rebuild with `python pipeline/textures.py <section> --only veg_moor`.
+  moor_art: {palette: film}
+  moor_photo:
+    enabled: false
+    cells:
+      heather_a: {photo: heather, contrast: 0.8}   # ling with bilberry (iNaturalist photo, a few early flowers; colour scaled to the drawn cell)
+      heather_b: {photo: heather, contrast: 0.8}
+      heather_c: {photo: heather, contrast: 0.8}
+      gorse_a:   {photo: gorse}             # spiny mass with a few flowers, as in race week
+      bracken_a: {photo: bracken, ragged: false}        # fresh green fronds
+      bracken_b: {photo: bracken_dead, ragged: false, match: lum, sat: 0.55}   # last year's dead russet fronds: the photo's hue, toned down, at the drawn cell's brightness
+  details:
+    stone:     {set: rock_wall_05, size: 2048, contrast: 1.15, even_m: 0.6}   # dry slate walls (f_0374, f_0036): flat courses, dark joints; even_m: its pale blotches repeated every 2 m
+    stonework: {set: castle_wall_slates, size: 1024}                    # mortared slate rubble on houses, chapels, bridges
+    render:    {set: white_stucco_02, size: 1024, normal: 0.8}          # white roughcast render (f_0374, f_0118)
+    slate:     {set: roof_slates_03, size: 1024}                        # even grey slate roofs (f_0374)
+    pasture:   {set: Grass001, size: 1024, retile: 2}                   # fields, terrain grass (far: 4 m tile at 4 mm)
+    lawn:      {set: Grass001, size: 1024}
+    verge:     {set: Grass004, size: 2048, retile: 2}                   # roadside verges (4 m tile at 2 mm)
+    # sod and hedge banks: long grass (f_0900, 2023 305-310 s), with the bank's stone face showing through in patches
+    # (phase 2, Chris 13 Dec: "Manx sod bank turf with stone showing"; no CC0 photo of one found, so two CC0 scans
+    # blended: SEEN that Manx sod banks show slate in the turf, ESTIMATED share and patch size)
+    sod:       {set: Grass004, size: 2048, retile: 2, normal: 1.2, mix: {set: rock_wall_05, share: 0.15, scale_m: 0.8, soft: 0.4, brightness: 1.25}}
+    bark:      {set: bark_brown_02, size: 1024, chroma: 0.4}                         # oak, ash, sycamore-type furrowed bark with moss
+    rockface:  {set: Rock030, size: 2048, retile: 2}                    # cuttings (Glen Helen 14.5 km: broken grey-brown rock)
+    # rock-bank face (0.36, review-v0.35.0 delta 4 / plan 8): Rock030 under moss cushions (72 %, thickest on the ledges;
+    # 55 % with the rock lifted x1.1 drew pale blotches at 15,280 L against the film's even dark face; rock now x0.9),
+    # ivy in leafy patches (12 %) and dark earth in the joints (10 %), IN COLOUR (pipeline/textures.py _cc0_moss).
+    # SEEN (2022 car film 837.4 s Laurel Bank, April: grey rock, yellow-green moss, dark ivy; 2023 283 s, June: the same
+    # bank greener). ESTIMATED: shares, sizes and the cover colours (multipliers; the material colour sets the mean)
+    rockmoss:  {set: Rock030, size: 2048, retile: 2, normal: 0.9,
+                moss: {share: 0.72, scale_m: 0.25, ledge: 0.6, ivy: 0.12, ivy_m: 0.4, ivy_leaves_m2: 1600, earth: 0.10,
+                       flatten: 0.6, rock_show: 0.7, rock: [0.90, 0.90, 0.86], moss: [0.84, 1.00, 0.56],
+                       moss_dark: [0.62, 0.74, 0.42], ivy_c: [0.42, 0.58, 0.30], earth_c: [0.62, 0.50, 0.38]}}
+    # ---- phase 2 (Chris approved 13 Dec, build 0.18.0)
+    bark_smooth: {set: chinese_hackberry_bark, size: 1024, chroma: 0.4}  # beech, sycamore, rowan, holly: smooth grey bark with lichen
+    pebbledash:  {set: pebble_cemented_floor, size: 1024}               # pebble-dash houses (c013_029): small stones set in render
+    rooftile:    {set: roof_tiles, size: 1024}                          # clay and concrete tile roofs (bld_tile): rows of small tiles
+    cladding:    {set: CorrugatedSteel006A, size: 1024}                 # box-profile steel (sheds, units: bld_cladding, bld_metalroof); vertical ribs
+    boards:      {set: WoodSiding008, size: 1024}                       # horizontal timber weatherboard (bld_timber)
+    gravel:      {set: gravel_floor_02, size: 1024}                     # flat roofs and gravel yards (roof_flat, bld_flatroof, far_town)
+    yard:        {set: granular_concrete, size: 1024}                   # hardstanding: worn concrete with grit and stones
+    # whitewashed rubble (wall_white; films: white-painted roadside walls and parapets, scenery.WHITE_WALL): the slate
+    # rubble scan under whitewash, stone showing where it has flaked. No CC0 photo of one found; ESTIMATED cover/flake
+    whitewash:   {set: castle_wall_slates, size: 1024, paint: {cover: 0.88, flake: 0.04, scale_m: 0.2, stone: 0.65}}
+
+materials:
+  # ---- the race surface (u across the road): wheel tracks, grit at the edges, joint, cracks
+  # 11 Dec (docs/film-2026-explained.md 3): real dry tarmac on the course is neutral to slightly cool grey; ours had blue
+  # lowest in every tarmac (olive) and the shaded ones green-highest: the likeliest material cause of the green road.
+  # Grass less blue than Sentinel-2 (tint_mul), walls darker, weathered kerb black dark grey.
+  road_asphalt:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512},  colour: [91, 93, 96], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
+  tarmac_fresh:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: fresh, tile_m: 512},  colour: [64, 66, 69], reflect: 0.0,  spec: [0.24, 20], vcol: 0.08}   # recent resurfacing, near-black (films: Hairpin to Waterworks; drone fresh Gooseneck 96,104,107 vs old 152-166); A/B test, Chris 12 Dec (road-surface-v16s item 6); tone ESTIMATED
+  tarmac_bumpy:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512}, colour: [89, 90, 93], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
+  tarmac_highgrip: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512},  colour: [96, 97, 98], reflect: 0.0, spec: [0.12, 10], vcol: 0.08}   # grey: no film shows a buff strip (review-v16g); grip unchanged
+  tarmac_shaded:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain+shaded, tile_m: 512}, colour: [84, 86, 90], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # lifted halfway to road_asphalt: trees now cast real shadows on it (review-v16g, shade counted twice)
+  tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain+shaded, tile_m: 512}, colour: [83, 85, 88], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # lifted halfway to tarmac_bumpy, as tarmac_shaded
+  tarmac_rubbered: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512},  colour: [86, 87, 90], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}   # braking zones (pipeline/road_age.py): the look comes from the RoadAge rubber marks
+  tarmac_worn:     {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512},  colour: [77, 78, 81], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}   # polished by traffic: darker, shinier (slippery_surface rows)
+  # Wear layer (Chris, 12 Dec: approved wear-layer proposal; review-v16t 4.2): the tarmacs above draw PLAIN wear (wheel
+  # tracks, edge grime; no resurfacing runs, transverse joints, cracks or repairs: the films show plain road in the
+  # country and on the Mountain, e.g. Cronk y Voddy 16,800 sheet 05). The *_patched twins below are the same surfaces
+  # with repairs, crack sealing and a sealed centre joint, laid only in the patched zones (config/track.yaml
+  # wear_layer: villages, Glencrutchery Road, dated patched stretches). Each shares its twin's maps (maps_of) and
+  # differs only in the 512 m overlay; colour, grain and spec must match the twin's. Grip: the twin's surface group.
+  road_asphalt_patched:    {maps_of: road_asphalt,    shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [91, 93, 96], reflect: 0.0, spec: [0.22, 18], vcol: 0.08}
+  tarmac_bumpy_patched:    {maps_of: tarmac_bumpy,    shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [89, 90, 93], reflect: 0.0, spec: [0.22, 18], vcol: 0.08}
+  tarmac_highgrip_patched: {maps_of: tarmac_highgrip, shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [96, 97, 98], reflect: 0.0, spec: [0.12, 10], vcol: 0.08}
+  tarmac_shaded_patched:   {maps_of: tarmac_shaded,   shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched+shaded, tile_m: 512}, colour: [84, 86, 90], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}
+  tarmac_bshade_patched:   {maps_of: tarmac_bshade,   shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched+shaded, tile_m: 512}, colour: [83, 85, 88], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}
+  tarmac_rubbered_patched: {maps_of: tarmac_rubbered, shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [86, 87, 90], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}
+  tarmac_worn_patched:     {maps_of: tarmac_worn,     shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [77, 78, 81], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}
+  road_pitlane:    {shader: two_stage, detail: concrete, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [142, 142, 137], reflect: 0.03, spec: [0.12, 12]}   # pale concrete slabs, lighter than the road (SEEN: film 2023 1266.0-1268.0 s; photographs 2013, 2015); was tarmac grey 97, 98, 100. Grip unchanged (config/surfaces.yaml road_pit)
+  # Junctions (Chris, 13 Dec: "why do they use a different tarmac colour?"). Up to v16v every junction mouth and side road
+  # was road_side: colour 85, 86, 89 (the course is 91, 93, 96), a blotchy 32 m ground macro (var 0.08), vertex-colour
+  # drift (mean about 0.9) and contact darkening on the legacy shader, beside a course drawn by the IBL road shader: a
+  # darker, differently lit patch at every junction. SEEN (2023 onboard 57-60 s Quarterbridge, 76-77 s Braddan, 249 s
+  # Ballacraine, 776 s Parliament Square): the bellmouth is the course's own grey, one surface with the carriageway; the
+  # side road beyond is the same grey or a touch lighter and warmer (older), with a clean joint where the surfacing
+  # changes. road_mouth: the bellmouth and the first stretch of each side road (scenery.junction_surface.first_m),
+  # the course's colour and grain. road_side: the side road beyond, ESTIMATED 3 % lighter and a little warmer (Chris's
+  # aerial of Quarterbridge 13 Dec reads New Castletown Road warmer than Peel Road; the film shows them closer).
+  # Both on the IBL scenery shader (pbr.scenery.materials), lit as the road is; vcol 0: no darkening drift.
+  # T-055 (18 Dec, review-v0.37.0 finding 4 / plan 7): the mouths and side roads rendered as a pale fan beside the course
+  # (Quarterbridge 1,920 L; both films show one sheet). Measured in the section render at 1,920 (work/, offline): the
+  # course 150, the Peel Road mouth at the same depth 180 (0.83). Part of that is the renderer: it multiplies the course
+  # by its vertex colour (mean 0.89-0.92 on road_asphalt(_patched) here), which the game does not draw on L2IBLROAD
+  # (Real Road owns the road's vertex colour, review-v15). So both colours are 12 % darker (sRGB x 0.88), between the
+  # offline match (x 0.83) and the albedo match (x 1.0). ESTIMATED: in the game the mouth may read up to about 5 %
+  # darker than the course; roughness unchanged (the road's range, pbr.scenery.materials). road_side keeps a touch of
+  # warmth, no longer lighter. Was: road_mouth colour [91, 93, 96], road_side [95, 95, 93] (0.37.0).
+  road_mouth:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.03, hue: 0.0}, colour: [80, 82, 84], reflect: 0.0, spec: [0.22, 18], vcol: 0.0}
+  road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.05, hue: 0.01}, colour: [82, 82, 81], reflect: 0.0, spec: [0.20, 16], vcol: 0.0}   # v16v: [85, 86, 89], tile 32, var 0.08, vcol 0.08, legacy shader
+  carpark:         {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.1, hue: 0.0}, colour: [88, 88, 86], spec: [0.15, 14]}
+  hardstanding:    {shader: two_stage, detail: yard, macro: {gen: ground, tile_m: 256, var: 0.1, hue: 0.02}, colour: [118, 115, 108], spec: [0.1, 10]}
+  pavement:        {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [104, 103, 100], spec: [0.12, 12], vcol: 0.08}   # Manx footways are mostly tarmac
+  kerb:            {shader: bump, detail: concrete, colour: [150, 148, 140], spec: [0.1, 10]}
+  # macro_worn (T-041, worn road paint; switch config/track.yaml markings.worn.enabled, false = `macro`, the clean paint
+  # of 0.36.0): texgen.macro_paint_wear, a 16 m tile at 2048 px (8 mm a texel) laid in world metres as the paint's UVs
+  # are: grime mottle, blotches worn thin towards the asphalt, chips, cracks through the paint; keep_level: the paint
+  # comes out darker on average instead of being scaled back to its clean colour. The paint is stored at twice its
+  # colour (two_stage_keep), i.e. at 1.0, and drawn far above the exposure's white: only marks darker than about
+  # 0.45 of it read as worn (measured in the offline render; so the worn levels are deep, 0.25-0.4). SEEN which kinds wear how:
+  # docs/road-paint.md "Wear and discolouration"; every size and level ESTIMATED. Cost: about 5.3 MB per map (DXT5 with
+  # mips, the reflect alpha), two maps.
+  line_white:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [196, 196, 190], reflect: 0.04, spec: [0.3, 24],   # RoadPaint_* (pipeline/markings.py)
+                    macro_worn: {gen: paint_wear, tile_m: 16, size: 2048, keep_level: true, var: 0.05, grime: 0.12, worn: 0.10, worn_level: 0.25, speckle: 0.03, cracks: 0.35, crack_level: 0.35}}
+  # the yellow also fades pale in broad patches (SEEN 2023 onboard 27.8 s, Bray Hill: the double yellows pale cream)
+  line_yellow:     {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [206, 168, 40], reflect: 0.04, spec: [0.3, 24],
+                    macro_worn: {gen: paint_wear, tile_m: 16, size: 2048, keep_level: true, var: 0.05, grime: 0.12, worn: 0.10, worn_level: 0.30, speckle: 0.03, cracks: 0.35, crack_level: 0.4, fade: 0.35, fade_rgb: [1.0, 1.0, 2.0]}}
+  line_green:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.02}, colour: [70, 120, 70], spec: [0.15, 14]}  # coloured cycle-lane surfacing
+  line_black:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [52, 52, 52], reflect: 0.04, spec: [0.3, 24]}
+  line_red:        {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [176, 36, 32], reflect: 0.04, spec: [0.3, 24]}   # red-white kerbs (films)
+  line_buff:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.02}, colour: [176, 140, 96], spec: [0.15, 14]}   # buff anti-skid band (Kirk Michael gateway, paint survey)
+  paint_white:     {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [196, 196, 190], reflect: 0.04, spec: [0.3, 24]}
+
+  # ---- ground (hue from Sentinel-2, 16 May 2025)
+  grass_verge:     {shader: two_stage, detail: verge,   macro: {gen: ground, tile_m: 256, var: 0.12, hue: 0.06, patches: [1.15, 1.05, 0.8]}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 86, spec: [0.05, 8], vcol: 0.22}
+  grass_terrain:   {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.16, hue: 0.08, patches: [1.1, 1.08, 0.85]}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 88, spec: [0.04, 8], vcol: 0.22}
+  field:           {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.14, hue: 0.06}, tint: field, tint_mul: [1.0, 1.0, 0.8], lum: 88, spec: [0.04, 8], vcol: 0.22}
+  lawn:            {shader: two_stage, detail: lawn,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.04}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 92, spec: [0.05, 8], vcol: 0.22}
+  # Mountain look v2 (13 Dec, Chris: "over the mountain, the landscape ... looks underwhelming"; evaluation-20261213 item 2).
+  # Was: macro `gen: ground` 1024 px over 256 m (25 cm a texel, noise blotches), tint moorland_grass x [1.09, 1.0, 0.70] at
+  # lum 92 = sRGB 102, 94, 49 (saturation 0.52, mustard), four copies of the same map, and a photo grain that carried
+  # lilac-and-green chroma. Now: one shared 4096 px moor mosaic (texgen.macro_moor_mosaic: tussocks, rush, heather,
+  # bilberry, sheep paths, peat, 0.3-10 m; 6 cm a texel), a luminance-only grain (details.moor luma_only), and the colour
+  # set so that colour x the mean moor_patches multiplier (0.887, 0.894, 0.812) is sRGB ~118, 112, 76 (saturation 0.35;
+  # the evaluation's 120, 114, 82 a shade more saturated: the offline renders take a fifth off, AgX).
+  # MEASURED (this session): the 2023 onboard's vegetation pixels at 42.5-53.5 km, every 500 m, average sRGB 122, 117, 84,
+  # saturation 0.31 (camera exposure in sun: hue and saturation are the target, the level is ESTIMATED from Loch
+  # Drummond's grass Y ~0.16). heather_rgb toward a dark olive (was [0.72, 0.66, 0.58], brown-red); grass_rgb no longer
+  # takes blue out (was [1.0, 0.97, 0.86]): the colour carries the hue. Back: the commented v16w lines below.
+  # scrub: &moor {shader: two_stage, detail: moor, macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, tint_mul: [1.09, 1.0, 0.70], lum: 92, spec: [0.03, 6], vcol: 0.16,
+  #                moor_patches: {heather: 0.30, flush: 0.13, soft: 0.35, grass_rgb: [1.0, 0.97, 0.86], heather_rgb: [0.72, 0.66, 0.58], flush_rgb: [0.80, 0.98, 0.74]}}
+  scrub:           &moor {shader: two_stage, detail: moor,    macro: {gen: moor_mosaic, tile_m: 256, size: 4096, contrast: 0.75, drift_tone: 0.4}, colour: [133, 125, 94], grade: false, spec: [0.03, 6], vcol: 0.16,
+                    # 12 Dec, look pass: the open moor's colours as vertex colour over this one material (pipeline/vcol.py):
+                    # shares of the ground in heather and in green flush, how soft a patch's edge is, and what each
+                    # multiplies the texture by. SEEN: the three colours and that they lie in drifts (2023 onboard 43.0-54.6 km,
+                    # frames s_43000, s_46000, s_50000, s_53400). ESTIMATED: the shares and where each drift lies.
+                    # tone (v16x): the patches' and drifts' brightness range x 0.45 about their mean, hue kept (review-v16w 2:
+                    # luma spread 0.23-0.25 in the render against 0.09-0.10 in the film at 47,500 and 52,120). 1 = v16w.
+                    moor_patches: {heather: 0.30, flush: 0.13, soft: 0.35, tone: 0.45,
+                                   grass_rgb: [1.0, 0.99, 0.94], heather_rgb: [0.70, 0.68, 0.60], flush_rgb: [0.80, 0.98, 0.74]}}
+  # The same moor ground under other names, so each keeps the way it drives (config/surfaces.yaml), sharing scrub's maps
+  # (maps_of: one 4096 mosaic, not four copies):
+  #   moor_grass  open moor the land cover calls "grass" (was drawn as `field`): drives as grass, as before
+  #   moor_verge  the 5 m beside the Mountain road: the same turf, greener and with no heather (films: a grass verge
+  #               to the tarmac, s_44600, s_48200, s_50700); drives as grass, as before
+  #   moor_bank   the Mountain's cut slopes (scenery._cut_slope): solid, as `bank`
+  moor_grass:      {<<: *moor, maps_of: scrub}
+  moor_bank:       {<<: *moor, maps_of: scrub}
+  # 0.18.0: the verge strip read lime in the renders (0.17.0 mountain_47500: G/R 1.11, saturation 0.45 graded); the 2023
+  # onboard's verge at 47,450-47,500 (984.0-985.0 s) is straw-green, G/R 1.02-1.07, saturation 0.27-0.36: grass and flush
+  # toward the moor's own grass, fewer flushes. Was flush 0.45, grass [0.94, 0.99, 0.84], flush [0.82, 0.97, 0.72].
+  # moor_earth (15 Dec, scenery.mountain_scars in config/course.yaml; docs/scenery.md "Mountain cut-bank scars and the
+  # toe"): bare earth scars on the Mountain's cut-bank faces where data/moor_scars.csv puts them. The colour is the pale
+  # dry scar (2023 onboard 933.4 s, 44,500 L: sRGB 160, 137, 113 in sun against the road's 145); red earth and peat are
+  # vertex tints of it (course.yaml mountain_scars.kinds). Only drawn when that switch is on. ESTIMATED: colour (fitted
+  # to the frame in offline renders), macro.
+  moor_earth:      {shader: two_stage, detail: earth_face, macro: {gen: ground, tile_m: 32, size: 512, var: 0.16, hue: 0.04},
+                    colour: [172, 148, 130], spec: [0.04, 8], vcol: 0.10}
+  moor_verge:      {<<: *moor, maps_of: scrub, moor_patches: {heather: 0.0, flush: 0.25, soft: 0.5, tone: 0.45,
+                                              grass_rgb: [0.98, 0.99, 0.89], heather_rgb: [0.62, 0.56, 0.52], flush_rgb: [0.88, 0.97, 0.78]}}
+  woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [70, 76, 50], spec: [0.05, 8], vcol: 0.22}
+  # 14 Dec: the Mountain's gravel and stone-chip verge strips (course.yaml scenery.verge_strips; 2023 onboard 1012-1026 s,
+  # the Bungalow approach: pale grey stone chips along the edge line). The gravel floor photo grain under a pale grey;
+  # ESTIMATED colour (the film's sunlit chips read about sRGB 150-170 grey, a touch warm).
+  verge_stone:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, var: 0.10, hue: 0.02}, colour: [94, 95, 101], spec: [0.05, 8], vcol: 0.12}
+  # 14 Dec (review-v0.28.0 finding 2, plan item 3): Windy Corner's left edge (course.yaml scenery.verge_strips, `material`).
+  # SEEN, 2023 onboard: 1075.1 s (52,050 m) a shallow wet drain of brown mud and standing water along the tarmac,
+  # measured sRGB 112, 91, 78 (hue 23, sat 0.31; road 134, 134, 131); 1077.0 s (52,150 m) a pale strip of bare earth and
+  # grit about 1.2-1.5 m wide between the edge line and the grass, sRGB 164, 154, 145 (hue 29, sat 0.11); survey rows
+  # "shallow dark drain 52020-52070" and "grassy verge with drain strip 52060-52210" (med). The gravel grain under each,
+  # its own small macro (256 px over 32 m: about 0.1 MB each). ESTIMATED: the colours' level (scaled from verge_stone's
+  # [94, 95, 101] against the film's stone chips at 49,000 R, 132, 126, 127), the wet drain's gloss.
+  # verge_earth rough_earth (15 Dec, review-v0.30.0 finding 6): the strip rendered smooth, even and pinker and lighter
+  # (0.61) than the film. SEEN 2023 1077.0 s, sampled: dry earth sRGB 139-168, 135-160, 120-152 (hue 33-49, lightness
+  # 0.51-0.63, grain std 22-31 of 255), dark wet hollows 114, 109, 109 (0.44), grass tufts through it. Now the macro
+  # mottles it, puts 22 % in dark wet hollows and 6 % in green tufts, and the colour is the film's overall mean (dry and
+  # wet) on the same scale as before (x 0.68): grey-beige, about 12 % darker. ESTIMATED: the shares and the scale.
+  # Without rough_earth and with colour [112, 104, 95] = as 0.30.0.
+  verge_earth:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, size: 256, var: 0.12, hue: 0.03,
+                    rough_earth: {wet: 0.22, wet_dark: 0.66, mottle: 0.2, tufts: 0.06}}, colour: [98, 95, 89], spec: [0.05, 8], vcol: 0.12}
+  verge_ditch:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, size: 256, var: 0.14, hue: 0.03}, colour: [76, 63, 54], spec: [0.18, 24], vcol: 0.12}
+  sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
+  rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
+  water:           {shader: bump, detail: water, colour: [42, 56, 62], reflect: 0.5, spec: [0.8, 60]}
+
+  # ---- roadside boundaries
+  # 13 Dec (Braddan 2,560 read near black; review-v16v 9): [114, 107, 97] -> [132, 126, 117]. SEEN: the 2023 film at 651.8 s
+  # (32,300 L, sunlit dry stone wall) has the wall face at sRGB 196-204, 1.15-1.25x the sunlit road beside it (156-182),
+  # and near-neutral (R-B 18); at 74-75 s (Braddan) the sunlit stone wall on the right matches the road (222 / 216). Ours
+  # was about level with the road albedo after the walls' vertex colour (mean 0.82-0.88 on stone_wall, section builds)
+  # and browner. Loch Drummond's concrete wall is 139 (Y 0.29, measured). Walls that match their films are unchanged
+  # (wall_white, wall_house, wall_industrial, wall_brick, bld_*). Back: colour [114, 107, 97].
+  stone_wall:      {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [132, 126, 117], spec: [0.08, 10], vcol: 0.15}
+  # Mountain walls (13 Dec, evaluation-20261213 item 8): stone_wall objects above scenery.moor_walls.above_m (230 m) are
+  # drawn in this instead (scenery._moor_walls). SEEN: the films call the Mountain's walls dark slate / dark dry stone
+  # (2023 47,495-48,205 R; Harrison 47,779 R, 52,678 L, 54,088 L) and the sunlit rubble at 53,440 L reads no lighter than
+  # the road beside it (2023 film), against 1.15-1.25x the road for the lowland walls ea425e6 was set from. ESTIMATED: the
+  # level (about the road's after the walls' vertex colour, near neutral slate grey; v16v's [114, 107, 97] was level with
+  # the road and browner). Back: delete this line and set scenery.moor_walls.enabled: false.
+  # 0.18.0, measured (Chris approved darker): 2023 onboard, the Verandah's slate retaining wall 47,900 R in shade sRGB 57, 57, 61
+  # (linear 0.13 of the sunlit road beside it), the rubble wall 53,440 L in sun 110, 104, 90 (linear 0.59 of the road);
+  # a shaded vertical face gets about 0.15-0.25 of the sun on the road, so both put the wall's albedo at about 0.6-0.7
+  # of the road's ([91, 93, 96]), warm grey from the sunlit one. Was [110, 108, 104] (ESTIMATED).
+  wall_moor: {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [78, 75, 70], spec: [0.08, 10], vcol: 0.15}
+  # bank_rock (0.36, scenery.rock_bank_face): the lower face of a bank the film notes call rock or moss (and patches of a
+  # fern or ivy bank); macro as the bank's. Colour: grey-green, the mossy rock's mean. SEEN 2022 car film 837.4 s (April,
+  # overcast): the Laurel Bank face sRGB median 108, 114, 102 at 0.59 of the road's linear Y; 2023 283 s (June, shade):
+  # 51, 54, 30 at 0.25 of the road. ESTIMATED: the albedo between them (the light does the rest; canopy shade is vertex
+  # colour, scenery.bank_canopy_shade)
+  bank_rock:       {shader: two_stage, detail: rockmoss, macro: {gen: ground, tile_m: 16, var: 0.14, hue: 0.05}, colour: [92, 97, 80], spec: [0.06, 9], vcol: 0.22}
+  bank:            {shader: two_stage, detail: sod,   macro: {gen: ground, tile_m: 16, var: 0.22, hue: 0.08}, colour: [84, 97, 58], spec: [0.05, 8], vcol: 0.22}   # v16r [84, 97, 58] read as dark as the tree crowns; the 2023 onboard (305-310 s, Glen Helen) has banks of long grass about 1.4x the trees' luminance (ESTIMATED until seen in the game)
+  # 13 Dec: colour kept at [62, 76, 44] with the hedge_mass face: its hollows and lit tips raise the mean linear Y of the map
+  # to 0.084 (was 0.070), Loch Drummond's foliage level 0.083 (docs/pbr-materials.md, measured the same way); [72, 88, 50]
+  # gave 0.117, brighter than stock foliage
+  hedge:           {shader: bump, detail: hedge, colour: [62, 76, 44], spec: [0.08, 8]}
+  fence:           {shader: bump, detail: timber, colour: [112, 94, 72], spec: [0.05, 8]}
+  fence_mesh:      {shader: bump, detail: mesh, colour: [128, 130, 128], reflect: 0.05, spec: [0.3, 20]}
+  # The Mountain's white culvert walls (13 Dec; pipeline/mountain_walls.py, data/mountain_white_walls.csv): whitewashed
+  # rubble on the stone grain and relief, the black-yellow-black band near the foot, road spray, algae streaks and chipped
+  # paint drawn into one colour map (textures.mtn_white_wall; UV v = height above the verge + 0.5 m). Legacy bump shader
+  # (scenery IBL is off). SEEN: white, band colours and order (2023 onboard 904.9 and 919.4 s). ESTIMATED: tones, heights.
+  # band_lift_m (Chris 14 Dec: "the black and yellow ribbon on the white walls on the mountain shows slightly too low"):
+  # the black-yellow-black band starts this far above the verge (whitewash with road spray below it). 0 = as 0.21-0.23.
+  # ESTIMATED: 0.10 m, from the renders against the 2023 onboard at 904.9 and 919.4 s.
+  # Band check against the films (14 Dec, review-v0.24.0 card 9 "band about twice the film's depth"): NOT confirmed.
+  # MEASURED on 10 close frames at 3 culverts, as fractions of the wall's height from the ground to the top of the coping
+  # (ratios along a line across the stripes; frames not kept): 2023 onboard 919.4-919.5 s (W08, 4 rows), 2025 sidecar
+  # 756.1-756.3 s (W08, 3 frames), 742.1 s (W02, 2 columns); stripe ratios only (the face top hidden from the high
+  # camera) at 905.2 s (W03) and 948.6 s (W09). Band depth 0.29-0.41 of the height (median 0.36; the build 0.33 m of
+  # 0.88-0.92 m = 0.37): the depth is right. But the band sits higher: its foot 0.12-0.19 of the height (median 0.15;
+  # the build 0.08 m = 0.09) and its top 0.45-0.56 (median 0.52; the build 0.46). Within the band the yellow is the
+  # narrowest stripe in 2023 and 2025: 0.07-0.12 of the height against blacks of 0.075-0.17, the upper black usually
+  # the widest (the build drew the yellow widest and the upper black narrowest). The 2017 onboard (part3 123.3 s) shows
+  # a wider yellow (0.4 of the band): an older paint, not followed. So: band_lift_m 0.10 -> 0.15 (the band's foot at
+  # 0.13 m, 0.14 of the height; its top 0.46 m, 0.51) and band_m (lower black, yellow, upper black, m) 0.12, 0.12, 0.09
+  # -> 0.12, 0.09, 0.12; the depth stays 0.33 m. band_lift_m 0.10 + band_m [0.12, 0.12, 0.09] = as 0.24-0.25.
+  # ESTIMATED: the wall heights (data/mountain_white_walls.csv), so the metres; the fractions are measured.
+  wall_mtn_white:  {shader: bump, detail: stone, pattern: mtn_white_wall, pattern_tile_m: 4, colour: [210, 210, 204], spec: [0.05, 8], band_lift_m: 0.15, band_m: [0.12, 0.09, 0.12]}   # pattern_tile_m: its v regions need 4 m (the stone detail tiles every 2 m)
+  metal:           {shader: bump, detail: metal, colour: [150, 152, 155], reflect: 0.12, spec: [0.5, 30]}
+
+  # ---- buildings (the scenery layer's atlases win where it uses them)
+  wall_house:      {shader: two_stage, detail: render, macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.04}, colour: [178, 174, 164], spec: [0.05, 8], vcol: 0.15}
+  wall_white:      {shader: two_stage, detail: whitewash, macro: {gen: wall, tile_m: 32, streak: 0.04, var: 0.04, hue: 0.008}, colour: [214, 212, 204], spec: [0.05, 8], vcol: 0.10}   # white-painted and whitewashed roadside walls and parapets the films show (scenery.WHITE_WALL)
+  wall_industrial: {shader: two_stage, detail: concrete, macro: {gen: wall, tile_m: 32}, colour: [140, 142, 142], spec: [0.08, 10]}
+  wall_brick:      {shader: two_stage, detail: brick, macro: {gen: wall, tile_m: 32}, colour: [120, 82, 68], spec: [0.05, 8]}   # v16r: brick less saturated (run-v16q-captures: brick and roofs over-saturated; c007_024 orange wall). ESTIMATED weathered red brick
+  roof_slate:      {shader: two_stage, detail: slate, macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [64, 68, 74], reflect: 0.03, spec: [0.25, 20], vcol: 0.15}
+  roof_flat:       {shader: two_stage, detail: gravel, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [86, 86, 86], spec: [0.05, 8]}
+  # textured building families (styles.FAMILY): colour = the brightest look of the family; each look and
+  # each house is tinted down from it by vertex colour, so one material serves every colour of render
+  # accuracy pass 12 Dec: painted render and pebbledash keep an even colour (hue drift 0.03 -> 0.004 / 0.008, tone and
+  # streaks halved). With the stone walls' drift the white Ballacraine Hotel and every rendered house on the lap showed
+  # blue-and-tan blotches 2-3 m across and read as dressed stone (demo render 05_ballacraine; 2023 film 249-251 s: clean white).
+  # villages pass 12 Dec: 200 -> 236. The texture is the family's lightest look (styles.FAMILY_RGB, 0.95); each house's
+  # paint comes from its vertex colour (render_white = 0.97 of it). At 200 a white house was albedo 0.5, a mid-grey as
+  # dark as the tarmac beside it (render at 23,369 m against the 2023 film at 488.5 s: white walls 240-250, road 120);
+  # white masonry paint reflects about 0.75-0.85. v16q's 255 was clipped; 236 x 0.97 = 228 (albedo 0.77). ESTIMATED
+  # until seen in the game's light.
+  bld_render:      {shader: two_stage, detail: render,     macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.025, hue: 0.004}, colour: [236, 235, 231], spec: [0.05, 8]}
+  # Kate's Cottage only (look render_brilliant; capture review 0.19.2 worst 11): 0.19.2 drew it in bld_render and it read
+  # grey (about 150) where the 2023 film (1126.8 s) and the car film (2964.7 s) show it brilliant white. Brighter than
+  # bld_render (252 against 236) with a calmer macro (fresh limewash, no streaks). Its own material so the lap-wide white
+  # render work changes bld_render without touching it. ESTIMATED: the values, until seen in the game's light.
+  bld_render_bright: {shader: two_stage, detail: render,  macro: {gen: wall, tile_m: 32, streak: 0.0, var: 0.012, hue: 0.002}, colour: [252, 252, 249], spec: [0.05, 8]}
+  bld_pebbledash:  {shader: two_stage, detail: pebbledash, macro: {gen: wall, tile_m: 32, streak: 0.03, var: 0.035, hue: 0.008}, colour: [184, 176, 160], spec: [0.04, 6]}   # v16r: greyer (c013_029 read as straw yellow)
+  bld_stone:       {shader: two_stage, detail: stonework,  macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [158, 153, 148], spec: [0.06, 8]}
+  bld_brick:       {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [136, 90, 76], spec: [0.05, 8]}   # v16r: saturation 0.55 -> 0.44 (ESTIMATED weathered red brick)
+  bld_brick_buff:  {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [178, 156, 124], spec: [0.05, 8]}   # v16r: less yellow
+  bld_cladding:    {shader: two_stage, detail: cladding,   macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [190, 186, 168], reflect: 0.05, spec: [0.3, 20]}
+  bld_timber:      {shader: two_stage, detail: boards,     macro: {gen: wall, tile_m: 32}, colour: [77, 61, 46], spec: [0.05, 8]}
+  bld_concrete:    {shader: two_stage, detail: concrete,   macro: {gen: wall, tile_m: 32, streak: 0.06}, colour: [168, 168, 163], spec: [0.06, 8]}
+  bld_slate:       {shader: two_stage, detail: slate,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [102, 107, 112], reflect: 0.03, spec: [0.25, 20]}
+  bld_tile:        {shader: two_stage, detail: rooftile,   macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [128, 98, 94], spec: [0.12, 12]}
+  bld_metalroof:   {shader: two_stage, detail: cladding,   macro: {gen: wall, tile_m: 32, streak: 0.05}, colour: [143, 148, 153], reflect: 0.08, spec: [0.35, 24]}
+  bld_flatroof:    {shader: two_stage, detail: gravel,     macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [115, 115, 112], spec: [0.05, 8]}
+  bld_wall:        {shader: atlas}
+  bld_roof:        {shader: atlas}
+  veg_leaf:        {shader: atlas}
+
+  # ---- trees
+  tree_trunk:      {shader: bump, detail: bark,   colour: [82, 74, 64], spec: [0.03, 6]}
+  # tree trunks: one material per bark family, tinted per species by vertex colour (pipeline/styles.py FAMILY)
+  tree_bark_rough:  {shader: bump, detail: bark,        colour: [102, 92, 77], spec: [0.03, 6]}
+  tree_bark_smooth: {shader: bump, detail: bark_smooth, colour: [115, 112, 104], spec: [0.05, 8]}
+  tree_bark_cherry: {shader: bump, detail: bark_cherry, colour: [115, 72, 56], spec: [0.08, 10]}
+  tree_bark_birch:  {shader: bump, detail: bark_birch,  colour: [190, 186, 176], spec: [0.05, 8]}
+  tree_bark_plates: {shader: bump, detail: bark_plates, colour: [98, 80, 66], spec: [0.03, 6]}   # [128, 80, 58] read as orange poles in the glens (12 Dec); mature Douglas fir and pine bark is grey-brown below the crown
+  tree_crown:      {shader: bump, detail: leaves, colour: [64, 78, 46], spec: [0.08, 8]}
+
+  # ---- the far distance (pipeline/horizon.py): woodland canopy and hedge lines seen from afar, distant towns
+  far_canopy:      {shader: bump, detail: leaves, colour: [58, 78, 42], spec: [0.04, 6]}
+  # v16s, the far view (docs/far-view.md): far_land_<i>_<j> (one colour map per Horizon tile), far_land_sea (the sea
+  # sheet) and far_treeline (the crown strip on the far woods and hedge lines) are made by pipeline/farland.py from
+  # config/course.yaml horizon.far_land and need no entry here.
+  far_town:        {shader: two_stage, detail: gravel, macro: {gen: ground, tile_m: 256, var: 0.2, hue: 0.03}, colour: [128, 124, 116], spec: [0.05, 8], vcol: 0.2}
+
+  # ---- race day
+  straw:           {shader: bump, detail: straw, colour: [196, 166, 100], spec: [0.03, 6]}
+  air_fence:       {shader: bump, detail: vinyl, colour: [178, 40, 36], reflect: 0.04, spec: [0.35, 24]}
+  # 13 Dec (capture review 0.19.2 worst 2, WP6): the 0.19.2 lap drew it as bright pixel-noise blue (Ginger Hall, c017_001:
+  # white specular sparkle over the vinyl grain's normal map). Detail vinyl_soft (the grain's normal 0.8 -> 0.25), spec
+  # 0.35 -> 0.12, colour a little deeper toward the film's sheeting (2023 onboard 656.1 s: shaded 11, 50, 109; sunlit
+  # 2, 140, 251 at 658.0 s). The printed partner lettering is not drawn (partner art stays private). As 0.19.2:
+  # detail: vinyl, colour [34, 74, 160], spec [0.35, 24].
+  air_fence_blue:  {shader: bump, detail: vinyl_soft, colour: [26, 64, 156], reflect: 0.02, spec: [0.12, 16]}    # Braddan, Sulby Bridge, Ginger Hall (films)
+  air_fence_white: {shader: bump, detail: vinyl, colour: [222, 222, 218], reflect: 0.04, spec: [0.35, 24]}  # Windy Corner, Mountain (films)
+  board_red:       {shader: bump, detail: vinyl, colour: [168, 32, 30], reflect: 0.04, spec: [0.3, 20]}     # rigid barrier boards at slow corners, plain (no sponsor art): Quarterbridge, Hairpin (film 2025)
+  board_blue:      {shader: bump, detail: vinyl, colour: [26, 54, 128], reflect: 0.04, spec: [0.3, 20]}     # Braddan, Governor's (film 2025)
+  board_black:     {shader: bump, detail: vinyl, colour: [26, 26, 28], reflect: 0.04, spec: [0.3, 20]}      # Creg-ny-Baa (film 2025)
+  bale_black_wrap: {shader: bump, detail: vinyl, colour: [22, 23, 24], reflect: 0.08, spec: [0.5, 30]}      # round bales in black silage wrap (film 2026 2.7); glossier than the boards (estimated)
+  # 0.29 (review-v0.27.0 finding 8): the Nook's round bales read as rocks: the vinyl grain's normal map (0.8) under spec
+  # 0.5 / 30 lit them in white 1-3 cm flecks, a granite look. Stretched wrap is smooth with a broad sheen (SEEN 2023 onboard
+  # 1229.0 s): a near-flat normal (wrap_smooth), a broad soft highlight. Colour as bale_black_wrap; the sheen ESTIMATED.
+  # T-105 (19 Dec): matte, a soft sheen only (SEEN 2023 onboard 959.5 s Mountain Box, 1241.4 s Governor's island: dull
+  # black wrap); colour a touch lighter so the creases read. As 0.40.7: colour [22, 23, 24], reflect 0.10, spec [0.45, 12]
+  bale_wrap_gloss: {shader: bump, detail: wrap_smooth, colour: [28, 29, 30], reflect: 0.02, spec: [0.16, 8]}
+  bale_white:      {shader: bump, detail: vinyl, colour: [226, 226, 222], reflect: 0.03, spec: [0.25, 16]}  # plastic-wrapped bales (films)
+  bale_orange:     {shader: bump, detail: vinyl, colour: [220, 110, 30], reflect: 0.03, spec: [0.25, 16]}   # Kirk Michael area (film)
+  # 14 Dec (review-v0.25.0 plan 4): the Nook's blocks (SEEN 2023 onboard 1229.0 s): a white-wrapped block with grey
+  # diagonal wrap, and a pale block with one black chevron pointing on round the bend. Patterns in textures.pattern.
+  block_white_wrap: {shader: bump, detail: vinyl, pattern: wrap_diagonal, pattern_tile_m: 2, colour: [222, 222, 218], reflect: 0.03, spec: [0.25, 16]}
+  block_chevron:    {shader: bump, detail: vinyl, pattern: chevron_right, pattern_tile_m: 2, colour: [200, 200, 196], reflect: 0.03, spec: [0.25, 16]}
+  barrier_yellow:  {shader: bump, detail: metal, colour: [214, 178, 30], reflect: 0.04, spec: [0.35, 24]}   # crowd-control barriers
+  barrier_grey:    {shader: bump, detail: metal, colour: [146, 150, 150], reflect: 0.08, spec: [0.45, 30]}   # galvanised steel crowd barriers (films: crowd_barrier_grey rows; colour ESTIMATED)
+  barrier_red_white: {shader: bump, detail: vinyl, pattern: stripes_red_white, colour: [190, 160, 150], spec: [0.3, 20]}
+  banner:          {shader: bump, detail: vinyl, pattern: banner, colour: [200, 200, 200], spec: [0.2, 16]}
+  marshal_hut:     {shader: bump, detail: timber, colour: [74, 104, 82], spec: [0.05, 8]}
+  scoreboard:      {shader: bump, detail: timber, colour: [34, 62, 44], spec: [0.05, 8]}
+  awning:          {shader: bump, detail: vinyl, colour: [222, 222, 224], spec: [0.2, 12]}
+  sign:            {shader: bump, detail: metal, colour: [40, 70, 140], spec: [0.3, 20]}
+  signal:          {shader: bump, detail: metal, colour: [36, 36, 36], spec: [0.3, 20]}
+  post_red:        {shader: bump, detail: metal, colour: [170, 36, 30], spec: [0.3, 20]}
+
+  # ---- left flat on purpose
+  gate:            {shader: plain}
+  shadow_hull:     {shader: plain}   # tree shadow hulls: cast only, never drawn (ShadowObject)
+  shadow_dapple:   {shader: plain}   # dappled crown hulls (scenery.near_trees.dapple): cut-out, cast as Texture, never drawn; texture from textures.dapple_texture
+  gantry:          {shader: plain}
+  pitlight_lamp:   {shader: plain}
+
+# Anything not listed (a new material from the scenery layer) gets this, so nothing renders untextured.
+default:           {shader: two_stage, detail: concrete, macro: {gen: wall, tile_m: 32}, colour: [120, 118, 112], spec: [0.05, 8]}
+
+# Field by field colour on the near terrain (capture review 0.19.2 WP7, "flat fields": FIELDS on 32 captures, 13-17 km,
+# Sulby, Ballaugh; pipeline/fieldtint.py). Each mapped field parcel's vertex colour: `measured` of the way to its own
+# Sentinel-2 colour against the median parcel (SEEN, 16 May 2025), times a June state picked per parcel (grazed,
+# silage cut, standing hay: ESTIMATED shares and colours, set against the 2023 onboard at 4.6, 16.8 and 30.5 km),
+# times [1, 1 - desat, 1 - desat/2] (green down: the films' fields are muted, the game's were saturated). Clipped to
+# [0.6, max]. Applies to `materials`. enabled: false = as 0.19.2 (one smooth green).
+field_parcels:
+  enabled: true
+  materials: [field, grass_terrain]
+  cell_m: 8
+  measured: 0.8
+  desat: 0.12
+  max: 1.1
+  states:
+    grazed: {share: 0.5, rgb: [0.92, 0.98, 0.90]}
+    silage: {share: 0.3, rgb: [1.10, 1.06, 0.84]}
+    hay:    {share: 0.2, rgb: [1.18, 1.04, 0.72]}
+
+# Rough grazing below the moor line (T-064, 19 Dec 2026; pipeline/moortint.rough_ground; docs/far-view.md "T-064").
+# review-v0.40.0 plan 8: the inside of the Gooseneck and the ground beyond drew an even lawn green (`field`), a park.
+# SEEN: 2023 onboard 866.7 s (41,100 m), the ground left of the road behind the wall: sRGB 156,150,115 and 122,115,85,
+# hue 50, saturation 0.27-0.31, R/G 1.04-1.06 (straw grazing, gorse); across the road the pasture is green (132,136,81,
+# hue 64). SEEN: Sentinel-2 (16 May 2025) inside the bend 107-112, 106-119, 85-90 (G/R 0.95-1.10), the moor's own colour
+# (moor_measured reference 105, 109, 82); the pasture across the road 73, 99, 66 (G/R 1.35). The ground lies at 160-200 m,
+# under horizon.moor_above_m (230), so the map's grass stayed `field`. Here field and grass_terrain faces whose nearest
+# course station is in `stations`, beyond_m past the road edge, with Sentinel-2 G/R at or below max_gr, are drawn as
+# `to` (moor_grass: the moor's look on the same grass surface, config/surfaces.yaml, so nothing drives differently).
+# ESTIMATED: the window (Gooseneck apex to Guthrie's, where the course leaves the last walled pasture) and max_gr (between
+# the moor's 1.04 and the green pasture's 1.35; ploughed and arable land further down the island would pass it too, so
+# the rule is kept to the window). enabled: false = as 0.40.3 (field).
+rough_grazing:
+  enabled: true
+  materials: [field, grass_terrain]
+  to: moor_grass
+  stations: [[40800, 43100]]
+  beyond_m: 4.9
+  max_gr: 1.15
+
+# The open moor's measured pattern on the near terrain (T-029, 17 Dec; pipeline/moortint.py, docs/far-view.md "The
+# Mountain"). Chris's 0.36.0 stills show the hills within 1.5 km of the road as one smooth grey-brown; the far land
+# beyond already carried Sentinel-2's pattern. Each moor vertex of `materials` further than from_m from the course
+# centre line takes the Sentinel-2 colour under it (16 May 2025, 20 m; SEEN) over the median moor round the Mountain
+# road (ref_stations, within ref_m; green fields and the darkest tenth left out), luma_k of its brightness difference
+# and chroma_k of its hue difference, clipped to `clip`, eased in to full at to_m. procedural_far: the made-up drifts
+# (vcol moor_patches) kept at this share where the measured colour is full (1 = both at full strength).
+# ESTIMATED: every number. enabled: false = as 0.36.0 (made-up drifts only).
+moor_measured:
+  enabled: true
+  materials: [scrub, moor_grass]
+  from_m: 40
+  to_m: 160
+  strength: 1.0
+  luma_k: 0.85
+  chroma_k: 0.7
+  clip: [0.5, 1.4]
+  smooth_px: 0.8
+  procedural_far: 0.5
+  ref_stations: [42500, 55500]
+  ref_m: 1500
+  ref_max_gr: 1.25
+  # film_tone: an (r, g, b) multiplier on each listed material's whole vertex colour. ESTIMATED from the ten
+  # film | before | after sheets (tools/mountain_views.py): the offline render of the legacy moor was 15-20 degrees
+  # greener in hue than the 2023 film's slopes (render hue 69-74, film 50-56) and its verge a lime flush. Warmer, less
+  # green. Remove a line (or the whole key) to restore the mosaic's own hue.
+  # T-052 (review-v0.37.0 section 4 and plan item 2): the verge and the slopes within 160 m of the road rendered ochre and
+  # orange at the Verandah (47,840) and the Bungalow (49,552), where the 2023 film (992.0 s, 1,026.7 s) and the 2022 car
+  # film show green grass beside the road and olive-green to straw slopes. moor_verge's line is gone (0.37.0:
+  # moor_verge: [1.04, 0.94, 0.92]); film_tone_near: the warming on scrub and moor_grass is this share of itself near
+  # the road, full from to_m out (pipeline/moortint.weight; 1 = as 0.37.0). ESTIMATED.
+  film_tone_near: 0.5
+  film_tone:
+    scrub: [1.04, 0.97, 0.95]
+    moor_grass: [1.04, 0.97, 0.95]

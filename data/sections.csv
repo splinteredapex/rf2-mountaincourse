@@ -1,0 +1,13 @@
+id,from_m,to_m,name,sector,verdict,verdict_build,verdict_note
+1A,0,2800,Grandstand to Braddan Bridge,1,"road texture and worn paint good; fix Jubilee Oak wall, trees as slats, hedges blocky, fps 2.0-2.5 km (99)",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+1B,2800,7800,Union Mills to Crosby,1,"fix 40 mph signs at Union Mills, the Crosby pub, far scenery popping after Ballagarey, the Greeba bend sign",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+1C,7800,12300,Highlander to Ballacraine,1,"fix barriers sunk at Ballacraine, stray gate piers, brown gates",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+2A,12300,16100,Ballaspur to Creg Willey's,2,"fix Black Dub branding (still), shrubs popping in; 13-14 km fps now passes (112)",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+2B,16100,22700,Cronk-y-Voddy to Westwood,2,fix the 50 mph signs at Cronk-y-Voddy,0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+2C,22700,27500,Kirk Michael to Ballaugh Bridge,2,sea colour and horizon brilliant into Kirk Michael,0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+3A,27500,32300,Ballacrye to Sulby Bridge,3,"fix lone speed limit signs, hedges",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+3B,32300,38500,Ginger Hall to Ramsey,3,"fix the bump leaving Parliament Square, the petrol station, Ramsey school, the famous house before Ramsey",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+4A,38500,44000,Ramsey Hairpin to Guthrie's,4,"fix the Gooseneck's see-through inside, Mountain signs, shrubs off the Mountain",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+4B,44000,50000,Mountain Mile to the Bungalow,4,"fix marker posts on the right, doubled wire fences and gaps, the Black Hut gate, shrubs off the Mountain",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+4C,50000,55600,Hailwood's Height to Creg-ny-Baa,4,"fix buildings floating on the sea from Kate's Cottage, Creg-ny-Baa walls and back road",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"
+4D,55600,60830,Brandish to the Grandstand,4,"fix Johnny Watterson's junction, Signpost give-way markings",0.39.1,"Chris's drive, 18 Dec (33 points; docs/windows-findings.md)"

@@ -8,3 +8,5 @@ pyyaml
 matplotlib
 pandas
 pytest
+rapidocr-onnxruntime   # reads the burned-in lap timer (pipeline/video_reference.py clock)
+pillow

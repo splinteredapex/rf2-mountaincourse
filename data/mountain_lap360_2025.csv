@@ -1,0 +1,282 @@
+station_from_m,station_to_m,side,kind,value,height,setback,colour,confidence,film,t_from_s,t_to_s,status,notes
+43575,43625,L,barrier,pre_tt_kit,mid,0,,high,video_lap360_2025,2859.0,2861.9,SEEN,"white-wrapped bales with yellow-black band, blue padding at ~43590"
+43630,43700,L,barrier,pre_tt_kit,mid,0,,high,video_lap360_2025,2862.2,2865.3,SEEN,red-white plastic blocks ~70 m
+45580,45600,L,barrier,pre_tt_kit,mid,0,,med,video_lap360_2025,2948.1,2949.0,SEEN,single wrapped bale
+45795,45815,L,barrier,pre_tt_kit,mid,0,,high,video_lap360_2025,2958.3,2959.3,SEEN,blue padding over wall
+45895,45930,L,barrier,pre_tt_kit,mid,0,,high,video_lap360_2025,2963.1,2964.9,SEEN,"white-wrapped bales, black bale at end"
+47720,47740,L,barrier,pre_tt_kit,low,3-5,,med,video_lap360_2025,3053.6,3054.5,SEEN,"blue padding and black frame, black tank"
+47880,47915,L,barrier,pre_tt_kit,mid,1,,high,video_lap360_2025,3061.3,3063.0,SEEN,"black wrapped bales and blue padding; marshal post kit behind (portable toilet, green cabin, scaffold) 3-5 m back"
+48465,48485,L,barrier,pre_tt_kit,low,3-5,,med,video_lap360_2025,3089.5,3090.4,SEEN,blue padding with black frame
+49200,49230,L,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3124.9,3126.3,SEEN,timber hut and black wrapped bale/tyre
+50500,50515,L,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3195.3,3196.1,SEEN,blue/red padding at sign post
+52160,52305,L,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3282.2,3289.3,SEEN,blue padding/netting along the apex ~10 m back
+52270,52285,L,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3287.7,3288.3,SEEN,black tyres
+53555,53565,L,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3346.7,3347.2,SEEN,portable toilet
+43570,43595,R,barrier,pre_tt_kit,mid,0,,high,video_lap360_2025,2858.8,2860.1,SEEN,white-wrapped bales
+43615,43645,R,barrier,pre_tt_kit,mid,0,,high,video_lap360_2025,2861.3,2862.9,SEEN,white-wrapped bales with yellow-black band
+45580,45600,R,barrier,pre_tt_kit,mid,1,,med,video_lap360_2025,2948.1,2949.0,SEEN,wrapped bales
+45905,45935,R,barrier,pre_tt_kit,mid,0,,high,video_lap360_2025,2963.6,2965.2,SEEN,white-wrapped bales with yellow-black band
+46135,46155,R,barrier,pre_tt_kit,mid,1,,high,video_lap360_2025,2976.6,2977.8,SEEN,blue padding and black bales at Mountain Box
+47455,47485,R,barrier,pre_tt_kit,mid,3-5,,high,video_lap360_2025,3040.6,3042.2,SEEN,red-white wrapped padding
+48695,48720,R,barrier,pre_tt_kit,low,3-5,,high,video_lap360_2025,3100.6,3101.8,SEEN,blue padding and portable toilet
+49440,49500,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3136.5,3139.4,SEEN,yellow mesh barriers on verge
+49500,49600,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3139.4,3144.2,SEEN,"blue padding, black tyre stacks, portable toilet at Bungalow"
+49790,49810,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3156.5,3157.6,SEEN,marshal hut with black wrapped bales
+50765,50780,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3209.8,3210.6,SEEN,blue padding
+51025,51055,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3223.2,3224.7,SEEN,blue padding on sign posts
+52475,52485,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3297.1,3297.5,SEEN,blue padding on sign posts
+53415,53430,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3340.3,3341.0,SEEN,marshal hut + blue padding
+54015,54030,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3367.9,3368.6,SEEN,"white hut, black bales, blue padding"
+54240,54310,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3378.2,3382.4,SEEN,"red-white plastic blocks along the edge, ~70 m"
+54420,54430,R,barrier,pre_tt_kit,low,1,,med,video_lap360_2025,3388.7,3389.2,SEEN,white-wrapped bale
+43400,43530,L,edge,sod_bank,mid,1,,high,video_lap360_2025,2849.4,2856.6,SEEN,"earth bank 1-1.5 m, grass and rush top; timber posts and wire along the top"
+43530,43575,L,edge,open_grass,,3-5,,med,video_lap360_2025,2856.6,2859.0,SEEN,"gravel lay-by/hardstanding (Guthrie's area); green-sheeted scaffold structure on it set back ~5 m, blue padding at the road side"
+43575,43640,L,edge,stone_wall,low,1,,med,video_lap360_2025,2859.0,2862.7,SEEN,low grey stone wall (dry stone or netted) behind pre-TT bales and blue padding; one marker post on it
+43640,43700,L,edge,sod_bank,mid,1,,low,video_lap360_2025,2862.7,2865.3,SEEN,bank behind red-white blocks; some mesh netting at the foot near 43700
+43700,44175,L,edge,sod_bank,mid,1,,high,video_lap360_2025,2865.3,2886.2,SEEN,earth and heather bank with open ditch at foot; posts and wire on the top 1-3 m back
+44175,44205,L,edge,stone_wall,mid,1,,med,video_lap360_2025,2886.2,2887.6,SEEN,short stone revetment face in the bank
+44205,44630,L,edge,sod_bank,mid,1,,high,video_lap360_2025,2887.6,2906.3,SEEN,"earth/heather bank, posts and wire on top"
+44630,44730,L,edge,rock_cutting,high,1,,high,video_lap360_2025,2906.3,2910.7,SEEN,"rock face covered with rockfall netting (mesh), 2-3 m high"
+44730,45490,L,edge,sod_bank,mid,1,,high,video_lap360_2025,2910.7,2944.1,SEEN,peat/heather bank with peat scars; posts and wire on top 2-5 m back
+45490,45545,L,edge,stone_wall,high,1,,high,video_lap360_2025,2944.1,2946.6,SEEN,"coursed stone retaining wall ~2 m, concrete gutter at foot"
+45545,45720,L,edge,sod_bank,mid,1,,high,video_lap360_2025,2946.6,2954.7,SEEN,"grass/heather bank, posts and wire on top"
+45720,45810,L,edge,stone_wall,low,1,,high,video_lap360_2025,2954.7,2959.0,SEEN,low dry-stone wall ~0.8 m along the verge; red-band marker posts in front
+45810,46520,L,edge,sod_bank,low,1,,high,video_lap360_2025,2959.0,2995.5,SEEN,low grass bank; timber posts and wire 1-2 m back
+46520,47060,L,edge,sod_bank,low,1,,high,video_lap360_2025,2995.5,3021.5,SEEN,low grass/heather bank with ditch; posts and wire 2-5 m back; scaffold camera platform with pink banner ~46525 set back 3-5 m
+47060,47075,L,edge,building_front,mid,3-5,,high,video_lap360_2025,3021.5,3022.2,SEEN,small stone hut with pyramidal slate roof and windows facing road; low dark wall/parapet and white post at road side
+47075,47095,L,edge,open_grass,,0,,med,video_lap360_2025,3022.2,3023.2,SEEN,tarmac track mouth beside the hut
+47095,47190,L,edge,rock_cutting,low,1,,med,video_lap360_2025,3023.2,3027.8,SEEN,loose stone/rubble slope behind black-white painted kerb
+47190,47440,L,edge,sod_bank,low,1,,high,video_lap360_2025,3027.8,3039.9,SEEN,"low grass bank, open moor behind; posts and wire 5+ m back"
+47440,47480,L,edge,open_grass,,1,,med,video_lap360_2025,3039.9,3041.9,SEEN,verge with white padded boards and timber gate/stile near 47460
+47480,47950,L,edge,fence_post_wire,low,3-5,,high,video_lap360_2025,3041.9,3064.7,SEEN,verge falls away; timber posts and wire 3-5 m back
+47950,48060,L,edge,open_grass,,3-5,,high,video_lap360_2025,3064.7,3070.0,SEEN,"tarmac lay-by along the road, grass strip and verge beyond"
+48060,48680,L,edge,open_grass,,5+,,high,video_lap360_2025,3070.0,3099.8,SEEN,grass verge falling away; concrete kerb from ~48190; fence far
+48680,48730,L,edge,stone_wall,low,3-5,,med,video_lap360_2025,3099.8,3102.3,SEEN,short curved dry-stone wall set back on the verge
+48730,49100,L,edge,open_grass,,5+,,high,video_lap360_2025,3102.3,3120.1,SEEN,"grass verge falling away, kerb; posts and wire 5+ m back downhill"
+49100,49460,L,edge,fence_post_wire,low,3-5,,med,video_lap360_2025,3120.1,3137.4,SEEN,open moor verge falling away; timber posts and plain wire ~3-4 m back
+49460,49600,L,edge,open_grass,low,1,,med,video_lap360_2025,3137.4,3144.2,SEEN,grass verge rising gently behind a black-white painted kerb (Bungalow approach)
+49600,49650,L,edge,railings,mid,3-5,,low,video_lap360_2025,3144.2,3146.8,SEEN,"tram crossing: red-white gate and railings each side of the tramway, signal lights at ~49605"
+49650,49740,L,edge,open_grass,low,3-5,,med,video_lap360_2025,3146.8,3153.7,SEEN,"wide tarmac shoulder beside the tramway after the crossing, grass beyond"
+49740,49890,L,edge,sod_bank,low,1,,med,video_lap360_2025,3153.7,3162.0,SEEN,low earth/grass bank behind a ditch; tramway slope beyond
+49890,50615,L,edge,sod_bank,low,1,,high,video_lap360_2025,3162.0,3201.6,SEEN,"low peat/grass bank behind a ditch, post-and-wire fence (timber posts, plain wire) on top ~2 m back"
+50615,50640,L,edge,open_grass,low,1,,med,video_lap360_2025,3201.6,3203.0,SEEN,gravel/tarmac track mouth to the left
+50640,50730,L,edge,sod_bank,low,1,,med,video_lap360_2025,3203.0,3207.9,SEEN,"low grass bank, post-and-wire fence ~3 m back"
+50730,50895,L,edge,sod_bank,low,1,,high,video_lap360_2025,3207.9,3216.6,SEEN,low rocky grass bank behind black-white painted kerb (Brandywell bend)
+50895,51470,L,edge,sod_bank,mid,1,,high,video_lap360_2025,3216.6,3245.9,SEEN,peat cutting bank ~1-1.5 m with stone-lined drain (white rock channel) at its foot; post-and-wire fence on top
+51470,51500,L,edge,open_grass,low,2,,med,video_lap360_2025,3245.9,3247.4,SEEN,"tarmac apron / lay-by mouth on the left, black marshal hut ~51485"
+51500,51600,L,edge,sod_bank,low,2,,med,video_lap360_2025,3247.4,3252.5,SEEN,low bank behind a wide wet gravel/tarmac shoulder (~2 m); post-and-wire fence on top
+51600,51615,L,edge,building_front,high,3-5,,med,video_lap360_2025,3252.5,3253.2,SEEN,stone shelter hut with pyramid slate roof
+51615,51720,L,edge,sod_bank,low,1,,med,video_lap360_2025,3253.2,3258.8,SEEN,"low bank, post-and-wire fence; timber ramp/stile ~51625"
+51720,51790,L,edge,sod_bank,low,2,,med,video_lap360_2025,3258.8,3262.5,SEEN,tarmac shoulder/lay-by ~2 m in front of a low bank; fence with timber rail
+51790,52120,L,edge,sod_bank,low,1,,high,video_lap360_2025,3262.5,3280.0,SEEN,low grass bank with ditch; post-and-wire fence ~2-3 m back
+52120,52305,L,edge,open_grass,low,5+,,high,video_lap360_2025,3280.0,3289.3,SEEN,"Windy Corner: wide tarmac run-off apron on the left, grass beyond; blue padding/netting (pre-TT kit) ~10 m back; stone shelter + chevron board ~52190"
+52305,52480,L,edge,sod_bank,low,1,,med,video_lap360_2025,3289.3,3297.3,SEEN,"low peat bank, drystone wall ~10-15 m back up the slope; track mouth 52410-52440"
+52480,52590,L,edge,sod_bank,high,1,,high,video_lap360_2025,3297.3,3302.4,SEEN,high grass/heather hillside cutting
+52590,52660,L,edge,sod_bank,mid,3-5,,med,video_lap360_2025,3302.4,3305.6,SEEN,tarmac lay-by in front of the bank
+52660,52720,L,edge,sod_bank,mid,1,,med,video_lap360_2025,3305.6,3308.3,SEEN,grass/heather bank; black marshal hut ~52705 on top
+52720,52760,L,edge,stone_wall,low,1,,med,video_lap360_2025,3308.3,3310.2,SEEN,drystone revetment in the face of the bank
+52760,52950,L,edge,sod_bank,low,1,,med,video_lap360_2025,3310.2,3318.9,SEEN,"low peat/heather bank, drystone wall 5-15 m back"
+52950,52990,L,edge,sod_bank,low,3-5,,med,video_lap360_2025,3318.9,3320.8,SEEN,tarmac lay-by in front of the bank
+52990,53320,L,edge,sod_bank,low,1,,med,video_lap360_2025,3320.8,3335.9,SEEN,low peat bank with gutter; drystone wall 5-15 m back on the rise
+53320,53345,L,edge,open_grass,low,2,,low,video_lap360_2025,3335.9,3337.1,SEEN,track mouth / lay-by left
+53345,53650,L,edge,sod_bank,high,1,,high,video_lap360_2025,3337.1,3351.1,SEEN,high heather/peat cutting; stone shelter (pyramid roof) ~53545 on top
+53650,53750,L,edge,sod_bank,mid,3-5,,med,video_lap360_2025,3351.1,3355.7,SEEN,wide tarmac lay-by in front of the heather bank
+53750,54095,L,edge,sod_bank,mid,1,,med,video_lap360_2025,3355.7,3371.6,SEEN,heather/peat bank with gutter
+54095,54110,L,edge,open_grass,low,1,,low,video_lap360_2025,3371.6,3372.3,SEEN,gravel track mouth
+54110,54140,L,edge,sod_bank,low,1,,med,video_lap360_2025,3372.3,3373.6,SEEN,low heather bank
+54140,54205,L,edge,open_grass,low,5+,,med,video_lap360_2025,3373.6,3376.6,SEEN,"Keppel Gate: wide tarmac area/old road to the left, drystone wall ~10 m back"
+54205,54500,L,edge,sod_bank,mid,1,,med,video_lap360_2025,3376.6,3393.3,SEEN,"heather/grass bank with gutter, dense red-band marker posts on the bend"
+54500,54580,L,edge,sod_bank,mid,1,,med,video_lap360_2025,3393.3,3397.9,SEEN,"heather/gorse earth bank, gravel/tarmac gutter strip"
+54580,54605,L,edge,stone_wall,low,1,,low,video_lap360_2025,3397.9,3399.3,SEEN,stone-faced bank (revetment) opposite Kate's Cottage
+54605,54800,L,edge,sod_bank,mid,1,,med,video_lap360_2025,3399.3,3409.3,SEEN,"heather/gorse earth bank, concrete gutter strip at foot"
+43400,43500,R,edge,open_moor,,5+,,high,video_lap360_2025,2849.4,2854.9,SEEN,moor verge; marker posts; posts and wire 5-10 m back
+43500,43640,R,edge,fence_post_wire,low,3-5,,high,video_lap360_2025,2854.9,2862.7,SEEN,timber posts and wire 3-5 m back on grass verge
+43640,43820,R,edge,open_moor,,5+,,high,video_lap360_2025,2862.7,2870.6,SEEN,moor verge with marker posts; P sign and red board ~43800-43820
+43820,44160,R,edge,fence_post_wire,low,3-5,,high,video_lap360_2025,2870.6,2885.6,SEEN,timber posts and wire 3-5 m back
+44160,44180,R,edge,open_grass,,3-5,,med,video_lap360_2025,2885.6,2886.5,SEEN,gravel track/lay-by entrance with timber post-and-rail and a dark cabinet
+44180,44300,R,edge,open_moor,,5+,,med,video_lap360_2025,2886.5,2891.8,SEEN,"grass verge, fence far"
+44300,44600,R,edge,fence_post_wire,low,3-5,,high,video_lap360_2025,2891.8,2905.0,SEEN,timber posts and wire 2-5 m back
+44600,44630,R,edge,open_grass,,3-5,,high,video_lap360_2025,2905.0,2906.3,SEEN,hardstanding with green marshal cabin and dark tank
+44630,46090,R,edge,open_moor,,5+,,high,video_lap360_2025,2906.3,2974.0,SEEN,moor verge with marker posts; fence 5+ m where seen
+46090,46190,R,edge,open_grass,,5+,,high,video_lap360_2025,2974.0,2979.6,SEEN,Mountain Box: tarmac apron/lay-by with stone hut ~46170 set back ~10 m
+46190,46500,R,edge,open_moor,,5+,,high,video_lap360_2025,2979.6,2994.5,SEEN,moor verge with marker posts
+46500,47330,R,edge,fence_post_wire,low,3-5,,high,video_lap360_2025,2994.5,3034.5,SEEN,timber posts and wire 3-5 m back; field gate ~46630
+47330,47460,R,edge,open_moor,,5+,,high,video_lap360_2025,3034.5,3040.8,SEEN,moor verge with marker posts
+47460,47515,R,edge,open_grass,,5+,,high,video_lap360_2025,3040.8,3043.7,SEEN,Black Hut: hut ~47470 set back ~10 m; tarmac track/lay-by 47480-47510 with portable toilet
+47515,48190,R,edge,stone_wall,mid,0,,high,video_lap360_2025,3043.7,3076.2,SEEN,"dry-stone retaining wall ~0.8-1 m at the road edge, hillside above; posts and wire on the slope"
+48190,48200,R,edge,open_grass,,1,,med,video_lap360_2025,3076.2,3076.7,SEEN,"end of wall; small hut ~48165 behind wall end, black bins"
+48200,49100,R,edge,open_moor,,1,,high,video_lap360_2025,3076.7,3120.1,SEEN,concrete kerb then grass/heather/gorse slope rising; posts and wire 5+ m up
+49100,49440,R,edge,open_moor,,1,,high,video_lap360_2025,3120.1,3136.5,SEEN,rough grass hillside rising from the edge; low dark kerb with drain slots 49270-49400
+49440,49500,R,edge,open_grass,low,3-5,,med,video_lap360_2025,3136.5,3139.4,SEEN,wide gravel verge; pre-TT kit (yellow barriers) and parked van
+49500,49580,R,edge,building_front,high,5+,,low,video_lap360_2025,3139.4,3143.2,SEEN,"Bungalow: tarmac car-park apron open to the road, Bungalow building ~15 m back; blue padding, tyre stacks, portable toilet (pre-TT kit)"
+49580,49660,R,edge,open_grass,low,3-5,,low,video_lap360_2025,3143.2,3147.5,SEEN,"tram crossing area: yellow criss-cross markings, grass island"
+49660,49740,R,edge,open_grass,low,3-5,,med,video_lap360_2025,3147.5,3153.7,SEEN,side-road mouth to the right with give-way and hatched ghost islands; footbridge 49741 overhead
+49740,50780,R,edge,open_moor,,1,,high,video_lap360_2025,3153.7,3210.6,SEEN,open moor falling away; field fence 5+ m back; small tarmac lay-by ~50260-50280
+50780,50815,R,edge,open_grass,low,3-5,,high,video_lap360_2025,3210.6,3212.5,SEEN,Brandywell road mouth to the right (give-way); stone pillar/shelter and blue padding at ~50770
+50815,53420,R,edge,open_moor,,1,,high,video_lap360_2025,3212.5,3340.5,SEEN,open moor falling away to the valley; post-and-wire fence 5-15 m back; dark lay-by 51305-51330
+53420,53480,R,edge,open_moor,,3-5,,med,video_lap360_2025,3340.5,3343.3,SEEN,tarmac lay-by on the right; marshal hut + blue padding (pre-TT kit) ~53420
+53480,53620,R,edge,open_moor,,1,,high,video_lap360_2025,3343.3,3349.7,SEEN,heather moor falling away
+53620,53690,R,edge,open_grass,low,3-5,,med,video_lap360_2025,3349.7,3352.9,SEEN,track/side-road mouth to the right (tarmac)
+53690,54200,R,edge,open_moor,,1,,high,video_lap360_2025,3352.9,3376.4,SEEN,heather moor; fence 10+ m back
+54200,54310,R,edge,open_grass,low,5+,,high,video_lap360_2025,3376.4,3382.4,SEEN,"Keppel Gate: wide tarmac apron, stone shelter hut ~54235, double chevron board ~54260, red-white blocks (pre-TT kit) along the edge"
+54310,54440,R,edge,sod_bank,mid,1,,med,video_lap360_2025,3382.4,3389.8,SEEN,"grass/heather bank, post-and-wire fence on top ~3 m back"
+54440,54478,R,edge,stone_wall,mid,1,,high,video_lap360_2025,3389.8,3392.0,SEEN,drystone wall ~1.2 m
+54478,54500,R,edge,fence_timber,mid,1,,high,video_lap360_2025,3392.0,3393.3,SEEN,timber post-and-rail fence (3 rails)
+54500,54603,R,edge,stone_wall,mid,1,,high,video_lap360_2025,3393.3,3399.2,SEEN,drystone wall ~1.2 m
+54603,54625,R,edge,building_front,high,1,,high,video_lap360_2025,3399.2,3400.4,SEEN,"Kate's Cottage: white rendered gable end at the road, metal field gate"
+54625,54645,R,edge,stone_wall,low,1,,med,video_lap360_2025,3400.4,3401.4,SEEN,short drystone wall then yard/drive mouth ~54635-54645
+54645,54800,R,edge,sod_bank,low,1,,med,video_lap360_2025,3401.4,3409.3,SEEN,"low grass bank with gorse; fields falling away, fence beyond"
+45885,45895,L,furniture,road_sign,,1,,med,video_lap360_2025,2962.6,2963.1,SEEN,yellow warning sign on red-white post
+45895,45905,L,furniture,other,,3-5,,low,video_lap360_2025,2963.1,2963.6,SEEN,tall red-white banded pole
+46125,46135,L,furniture,road_sign,,1,,med,video_lap360_2025,2976.0,2976.6,SEEN,white sign (back seen)
+46520,46530,L,furniture,other,,3-5,,high,video_lap360_2025,2995.5,2996.0,SEEN,scaffold platform with pink banner (pre-TT)
+47060,47075,L,furniture,marshal_hut,,3-5,,high,video_lap360_2025,3021.5,3022.2,SEEN,"stone hut, pyramidal slate roof (landmark: this is on the LEFT at 47065)"
+47230,47240,L,furniture,road_sign,,1,,high,video_lap360_2025,3029.7,3030.2,SEEN,red board with white chevron arrow and TT logo
+47935,47945,L,furniture,road_sign,,1,,high,video_lap360_2025,3063.9,3064.4,SEEN,blue P sign
+48370,48380,L,furniture,other,,3-5,,med,video_lap360_2025,3084.9,3085.4,SEEN,small notice on post
+48390,48400,L,furniture,road_sign,,1,,med,video_lap360_2025,3085.9,3086.3,SEEN,white rectangular sign (text not read)
+48620,48630,L,furniture,road_sign,,1,,low,video_lap360_2025,3097.0,3097.4,SEEN,"sign on post, dark face"
+49060,49100,L,furniture,road_sign,,1,,med,video_lap360_2025,3118.2,3120.1,SEEN,red-white chevron board ahead on left
+49120,49130,L,furniture,road_sign,,,,med,video_lap360_2025,3121.0,3121.5,SEEN,"TT corner board (red, white bend arrow)"
+49200,49210,L,furniture,marshal_hut,,,,med,video_lap360_2025,3124.9,3125.4,SEEN,brown timber hut
+49355,49365,L,furniture,road_sign,,,,med,video_lap360_2025,3132.4,3132.9,SEEN,two warning triangles (double bend + another) on yellow backing
+49430,49440,L,furniture,road_sign,,,,med,video_lap360_2025,3136.0,3136.5,SEEN,"tram crossing 50 m ahead + max height 4.3 m warnings, blue padding on post"
+49600,49610,L,furniture,other,,,,med,video_lap360_2025,3144.2,3144.7,SEEN,"tram crossing signal lights on post, blue padding"
+49736,49746,L,furniture,other,,,,med,video_lap360_2025,3153.4,3154.1,SEEN,"footbridge over the road (Monster Energy branded), steel stairs both sides"
+50115,50125,L,furniture,road_sign,,,,med,video_lap360_2025,3174.3,3174.8,SEEN,white rectangular board
+50240,50250,L,furniture,road_sign,,,,med,video_lap360_2025,3181.1,3181.6,SEEN,"slippery road triangle, For 3 miles, Max speed 50 (yellow backing)"
+50365,50375,L,furniture,road_sign,,,,med,video_lap360_2025,3187.9,3188.5,SEEN,white board
+50505,50515,L,furniture,road_sign,,,,med,video_lap360_2025,3195.6,3196.1,SEEN,"double bend warning, padded post"
+50560,50570,L,furniture,marshal_hut,,,,med,video_lap360_2025,3198.6,3199.2,SEEN,brown timber hut
+50565,50575,L,furniture,road_sign,,,,med,video_lap360_2025,3198.9,3199.4,SEEN,"warning triangle, Turning traffic"
+50595,50605,L,furniture,road_sign,,,,med,video_lap360_2025,3200.5,3201.1,SEEN,green direction sign
+51420,51430,L,furniture,road_sign,,,,med,video_lap360_2025,3243.3,3243.8,SEEN,bend right warning
+51480,51490,L,furniture,marshal_hut,,,,med,video_lap360_2025,3246.4,3246.9,SEEN,black hut
+51600,51610,L,furniture,marshal_hut,,,,med,video_lap360_2025,3252.5,3253.0,SEEN,"stone shelter, pyramid roof"
+51760,51770,L,furniture,road_sign,,,,med,video_lap360_2025,3260.9,3261.5,SEEN,dark board
+51875,51885,L,furniture,road_sign,,,,med,video_lap360_2025,3267.0,3267.6,SEEN,two warning signs on yellow backing
+51950,51960,L,furniture,road_sign,,,,med,video_lap360_2025,3271.0,3271.5,SEEN,TT corner board (red/white)
+52025,52035,L,furniture,road_sign,,,,med,video_lap360_2025,3275.0,3275.5,SEEN,bend right warning on yellow backing
+52080,52090,L,furniture,marshal_hut,,,,med,video_lap360_2025,3277.9,3278.4,SEEN,black box hut
+52120,52130,L,furniture,road_sign,,,,med,video_lap360_2025,3280.0,3280.6,SEEN,yellow board with red diagonal
+52185,52195,L,furniture,marshal_hut,,,,med,video_lap360_2025,3283.5,3284.0,SEEN,"Windy Corner stone shelter, black/yellow chevron board in front"
+52700,52710,L,furniture,marshal_hut,,,,med,video_lap360_2025,3307.4,3307.9,SEEN,black box hut
+53045,53055,L,furniture,road_sign,,,,med,video_lap360_2025,3323.3,3323.7,SEEN,dark board
+53160,53170,L,furniture,road_sign,,,,med,video_lap360_2025,3328.6,3329.0,SEEN,white board
+53185,53195,L,furniture,road_sign,,,,med,video_lap360_2025,3329.7,3330.2,SEEN,TT corner board (red/white)
+53300,53310,L,furniture,road_sign,,,,med,video_lap360_2025,3335.0,3335.5,SEEN,small sign
+53440,53450,L,furniture,road_sign,,,,med,video_lap360_2025,3341.4,3341.9,SEEN,black board on post
+53540,53550,L,furniture,marshal_hut,,,,med,video_lap360_2025,3346.0,3346.5,SEEN,"stone shelter, pyramid roof"
+53900,53910,L,furniture,road_sign,,,,med,video_lap360_2025,3362.6,3363.1,SEEN,TT corner board (red/white)
+54010,54020,L,furniture,road_sign,,,,med,video_lap360_2025,3367.7,3368.1,SEEN,warning triangle
+54100,54110,L,furniture,road_sign,,,,med,video_lap360_2025,3371.8,3372.3,SEEN,warning triangle on yellow backing
+54280,54290,L,furniture,other,,,,med,video_lap360_2025,3380.6,3381.2,SEEN,two black signal/light boxes on poles ~54275 and ~54300
+54520,54530,L,furniture,road_sign,,,,med,video_lap360_2025,3394.4,3395.0,SEEN,bend warning on yellow backing
+43790,43825,R,furniture,road_sign,,1,,med,video_lap360_2025,2869.3,2870.8,SEEN,blue P (parking) sign and a red-white board
+44165,44175,R,furniture,other,,3-5,,med,video_lap360_2025,2885.8,2886.2,SEEN,dark cabinet/bin at track entrance
+44610,44625,R,furniture,marshal_hut,,3-5,,high,video_lap360_2025,2905.4,2906.1,SEEN,"green portable cabin on hardstanding, dark tank beside"
+45300,45305,R,furniture,road_sign,,1,,med,video_lap360_2025,2935.8,2936.0,SEEN,"blue P sign, leaning"
+45400,45410,R,furniture,other,,3-5,,med,video_lap360_2025,2940.2,2940.6,SEEN,brown/dark cabinet ~1.5 m on gravel patch
+46025,46035,R,furniture,other,,5+,,high,video_lap360_2025,2970.3,2970.9,SEEN,red windsock on pole
+46165,46175,R,furniture,marshal_hut,,5+,,high,video_lap360_2025,2978.3,2978.8,SEEN,"Mountain Box: stone hut with pyramidal roof, aerial"
+46625,46645,R,furniture,other,,3-5,,low,video_lap360_2025,3000.5,3001.5,SEEN,"field gate, small sign and a red box on a post"
+46985,46995,R,furniture,road_sign,,1,,med,video_lap360_2025,3017.9,3018.4,SEEN,blue sign on pole
+47465,47475,R,furniture,marshal_hut,,5+,,high,video_lap360_2025,3041.1,3041.6,SEEN,Black Hut: small hut with pyramidal roof
+47490,47500,R,furniture,other,,5+,,high,video_lap360_2025,3042.5,3043.0,SEEN,blue portable toilet (pre-TT)
+47520,47530,R,furniture,road_sign,,1,,med,video_lap360_2025,3043.9,3044.4,SEEN,black sign board on red-white post
+47635,47645,R,furniture,road_sign,,1,,high,video_lap360_2025,3049.5,3050.0,SEEN,red board with white chevron arrow and TT logo
+48160,48185,R,furniture,other,,3-5,,med,video_lap360_2025,3074.8,3076.0,SEEN,"small stone shed behind wall end, black wheelie bins at road"
+48390,48400,R,furniture,road_sign,,1,,med,video_lap360_2025,3085.9,3086.3,SEEN,white rectangular sign (text not read)
+48595,48605,R,furniture,marshal_hut,,5+,,med,video_lap360_2025,3095.7,3096.2,SEEN,green cabin on the hillside
+48625,48635,R,furniture,road_sign,,1,,med,video_lap360_2025,3097.2,3097.7,SEEN,white rectangular sign
+48710,48720,R,furniture,other,,5+,,med,video_lap360_2025,3101.3,3101.8,SEEN,dark angular sheet structure (sculpture/memorial?) with small blue sign below
+49135,49145,R,furniture,road_sign,,,,med,video_lap360_2025,3121.8,3122.3,SEEN,back of a sign
+49440,49450,R,furniture,road_sign,,,,med,video_lap360_2025,3136.5,3137.0,SEEN,backs of white boards
+49785,49795,R,furniture,road_sign,,,,med,video_lap360_2025,3156.2,3156.8,SEEN,sign stack with blue padding at base
+49795,49805,R,furniture,marshal_hut,,,,med,video_lap360_2025,3156.8,3157.3,SEEN,timber hut
+50125,50135,R,furniture,road_sign,,,,med,video_lap360_2025,3174.8,3175.4,SEEN,white rectangular board
+50380,50390,R,furniture,road_sign,,,,med,video_lap360_2025,3188.8,3189.3,SEEN,white board
+50765,50775,R,furniture,marshal_hut,,,,med,video_lap360_2025,3209.8,3210.4,SEEN,Brandywell stone shelter with conical slate roof
+50795,50805,R,furniture,road_sign,,,,med,video_lap360_2025,3211.5,3212.0,SEEN,yellow/black chevron board
+51450,51460,R,furniture,road_sign,,,,med,video_lap360_2025,3244.8,3245.4,SEEN,TT corner board (red/white)
+52535,52545,R,furniture,road_sign,,,,med,video_lap360_2025,3299.8,3300.3,SEEN,large sign (back)
+54015,54025,R,furniture,marshal_hut,,,,med,video_lap360_2025,3367.9,3368.3,SEEN,white hut
+54230,54240,R,furniture,marshal_hut,,,,med,video_lap360_2025,3377.8,3378.2,SEEN,"Keppel Gate stone shelter, pyramid roof"
+54255,54265,R,furniture,road_sign,,,,med,video_lap360_2025,3379.0,3379.7,SEEN,yellow/black double chevron board
+54460,54470,R,furniture,road_sign,,,,med,video_lap360_2025,3391.0,3391.5,SEEN,TT corner board (red/white)
+43400,45490,C,paint_centre,lane_dashes,,,white,high,video_lap360_2025,2849.4,2944.1,SEEN,short dash long gap; some ghost of old paint beside dashes ~44750
+45490,45530,C,paint_centre,warning_dashes,,,white,high,video_lap360_2025,2944.1,2945.9,SEEN,long dash short gap into left-hand bend
+45530,49100,C,paint_centre,lane_dashes,,,white,med,video_lap360_2025,2945.9,3120.1,SEEN,short dash long gap throughout
+49100,49350,C,paint_centre,lane_dashes,,,white,high,video_lap360_2025,3120.1,3132.1,SEEN,
+49350,49600,C,paint_centre,warning_dashes,,,white,med,video_lap360_2025,3132.1,3144.2,SEEN,long dashes short gaps on the Bungalow approach
+49600,49685,C,paint_centre,double_solid,,,white,high,video_lap360_2025,3144.2,3149.4,SEEN,
+49685,52155,C,paint_centre,lane_dashes,,,white,high,video_lap360_2025,3149.4,3281.9,SEEN,
+52155,52300,C,paint_centre,hatch,,,white,high,video_lap360_2025,3281.9,3289.0,SEEN,"Windy Corner centre hatching (chevron/diagonal), tapering in and out"
+52300,52480,C,paint_centre,lane_dashes,,,white,med,video_lap360_2025,3289.0,3297.3,SEEN,
+52480,52640,C,paint_centre,solid_L_broken_R,,,white,high,video_lap360_2025,3297.3,3304.7,SEEN,
+52640,52790,C,paint_centre,double_solid,,,white,high,video_lap360_2025,3304.7,3311.6,SEEN,
+52790,52935,C,paint_centre,broken_L_solid_R,,,white,med,video_lap360_2025,3311.6,3318.2,SEEN,
+52935,53235,C,paint_centre,lane_dashes,,,white,high,video_lap360_2025,3318.2,3332.0,SEEN,
+53235,53420,C,paint_centre,solid_L_broken_R,,,white,med,video_lap360_2025,3332.0,3340.5,SEEN,
+53420,53615,C,paint_centre,double_solid,,,white,high,video_lap360_2025,3340.5,3349.5,SEEN,
+53615,53790,C,paint_centre,broken_L_solid_R,,,white,med,video_lap360_2025,3349.5,3357.5,SEEN,
+53790,54070,C,paint_centre,lane_dashes,,,white,high,video_lap360_2025,3357.5,3370.4,SEEN,
+54070,54200,C,paint_centre,solid_L_broken_R,,,white,med,video_lap360_2025,3370.4,3376.4,SEEN,
+54200,54800,C,paint_centre,double_solid,,,white,high,video_lap360_2025,3376.4,3409.3,SEEN,
+43400,47070,L,paint_edge,solid,,,white,high,video_lap360_2025,2849.4,3022.0,SEEN,
+47070,47095,L,paint_edge,broken,,,white,low,video_lap360_2025,3022.0,3023.2,SEEN,across the track mouth by the hut
+47095,47190,L,paint_edge,solid,,,white,high,video_lap360_2025,3023.2,3027.8,SEEN,
+47190,47310,L,paint_edge,worn,,,white,med,video_lap360_2025,3027.8,3033.6,SEEN,"patchy/broken-looking, worn"
+47310,49100,L,paint_edge,solid,,,white,high,video_lap360_2025,3033.6,3120.1,SEEN,
+49100,54800,L,paint_edge,solid,,,white,high,video_lap360_2025,3120.1,3409.3,SEEN,continuous; no breaks seen at the small track mouths
+43400,49100,R,paint_edge,solid,,,white,high,video_lap360_2025,2849.4,3120.1,SEEN,
+49100,49480,R,paint_edge,solid,,,white,high,video_lap360_2025,3120.1,3138.4,SEEN,
+49480,49600,R,paint_edge,broken,,,white,med,video_lap360_2025,3138.4,3144.2,SEEN,across the Bungalow apron
+49600,49660,R,paint_edge,solid,,,white,high,video_lap360_2025,3144.2,3147.5,SEEN,
+49660,49730,R,paint_edge,broken,,,white,med,video_lap360_2025,3147.5,3152.9,SEEN,across the side-road mouth
+49730,50780,R,paint_edge,solid,,,white,high,video_lap360_2025,3152.9,3210.6,SEEN,
+50780,50815,R,paint_edge,broken,,,white,med,video_lap360_2025,3210.6,3212.5,SEEN,across the Brandywell road mouth
+50815,54800,R,paint_edge,solid,,,white,high,video_lap360_2025,3212.5,3409.3,SEEN,
+48900,49000,C,paint_other,other,,,yellow,med,video_lap360_2025,3110.4,3115.3,SEEN,line of small pale yellow-green spots/crosses in the right lane (temporary survey marks?)
+52395,52405,C,paint_other,arrow_deflection,,,white,med,video_lap360_2025,3293.4,3293.9,SEEN,
+52455,52465,C,paint_other,arrow_deflection,,,white,med,video_lap360_2025,3296.2,3296.6,SEEN,
+52970,52980,C,paint_other,arrow_deflection,,,white,med,video_lap360_2025,3319.8,3320.3,SEEN,large curved arrow
+53005,53015,C,paint_other,arrow_deflection,,,white,med,video_lap360_2025,3321.4,3321.9,SEEN,
+53160,53170,C,paint_other,arrow_deflection,,,white,med,video_lap360_2025,3328.6,3329.0,SEEN,
+53210,53220,C,paint_other,arrow_deflection,,,white,med,video_lap360_2025,3330.9,3331.3,SEEN,
+53795,53805,C,paint_other,arrow_deflection,,,white,med,video_lap360_2025,3357.8,3358.2,SEEN,
+53970,53980,C,paint_other,arrow_deflection,,,white,med,video_lap360_2025,3365.8,3366.3,SEEN,
+54025,54035,C,paint_other,arrow_deflection,,,white,med,video_lap360_2025,3368.3,3368.8,SEEN,
+47095,47185,L,paint_other,painted_kerb,,,white,high,video_lap360_2025,3023.2,3027.6,SEEN,black and white painted kerb blocks ~90 m
+49465,49655,L,paint_other,painted_kerb,,,,med,video_lap360_2025,3137.7,3147.1,SEEN,black-white painted kerb
+49610,49620,L,paint_other,stop_line,,,white,med,video_lap360_2025,3144.7,3145.1,SEEN,transverse line across the left lane before the tram crossing
+50730,50895,L,paint_other,painted_kerb,,,,med,video_lap360_2025,3207.9,3216.6,SEEN,black-white painted kerb
+49580,49640,R,paint_other,other,,,yellow,med,video_lap360_2025,3143.2,3146.1,SEEN,yellow criss-cross box markings at Bungalow tram/car-park area
+49630,49730,R,paint_other,ghost_island,,,white,med,video_lap360_2025,3145.6,3152.9,SEEN,hatched ghost islands either side of the grass island at the side-road mouth
+49670,49680,R,paint_other,stop_line,,,white,med,video_lap360_2025,3148.3,3149.0,SEEN,transverse line across the opposite lane after the tram crossing
+49695,49705,R,paint_other,give_way_line,,,white,med,video_lap360_2025,3150.1,3150.9,SEEN,give-way across the side road
+50790,50805,R,paint_other,give_way_line,,,white,med,video_lap360_2025,3211.2,3212.0,SEEN,give-way across Brandywell road
+53755,54040,R,paint_other,other,,,white,med,video_lap360_2025,3355.9,3369.0,SEEN,"small white crosses (+) every ~2-3 m in a line ~1.5 m inside the right edge line, opposite lane; survey-type marks"
+43595,43605,L,posts,marker_posts,mid,1,red,med,video_lap360_2025,2860.1,2860.7,SEEN,"white post, red band near top; 1"
+45680,45800,L,posts,marker_posts,mid,1,red,high,video_lap360_2025,2952.8,2958.6,SEEN,"white posts, red band near top; ~20-25 m spacing; ~5"
+46555,46565,L,posts,marker_posts,mid,1,red,med,video_lap360_2025,2997.2,2997.6,SEEN,"white post, red band near top; 1"
+47040,47060,L,posts,marker_posts,mid,1,red,high,video_lap360_2025,3020.6,3021.5,SEEN,"white post, red band near top; 1-2 by the hut"
+49330,49470,L,posts,marker_posts,low,3-5,,low,video_lap360_2025,3131.2,3137.9,SEEN,two small plain white posts ~49330 and ~49465
+50620,50870,L,posts,marker_posts,low,1,red,med,video_lap360_2025,3201.9,3215.3,SEEN,"white posts, red band at top, black base; 8 in run; spacing ~15-25 m"
+51500,51640,L,posts,marker_posts,low,1,red,med,video_lap360_2025,3247.4,3254.6,SEEN,"white posts, red band at top, black base; 5 in run; spacing ~15-25 m"
+52080,52250,L,posts,marker_posts,low,1,red,high,video_lap360_2025,3277.9,3286.7,SEEN,"white posts, red band at top, black base; 8 in run; spacing ~15-25 m"
+52440,52480,L,posts,marker_posts,low,1,red,med,video_lap360_2025,3295.5,3297.3,SEEN,"white posts, red band at top, black base; 3 in run; spacing ~15-25 m"
+54110,54330,L,posts,marker_posts,low,1,red,med,video_lap360_2025,3372.3,3383.5,SEEN,"white posts, red band at top, black base; 12 in run; spacing ~15-25 m"
+43400,43820,R,posts,marker_posts,mid,1,black,med,video_lap360_2025,2849.4,2870.6,SEEN,"white posts, one black band near top; ~25 m spacing; ~17 in run"
+44620,46650,R,posts,marker_posts,mid,1,black,med,video_lap360_2025,2905.8,3001.7,SEEN,"white posts, one black band near top; ~25 m spacing (26 m measured on strip at 44800 and 44890); ~80 in run"
+47320,47470,R,posts,marker_posts,mid,1,black,med,video_lap360_2025,3034.1,3041.3,SEEN,"white posts, one black band near top; ~25 m spacing; ~6 in run"
+49740,50020,R,posts,marker_posts,low,1,black,high,video_lap360_2025,3153.7,3169.1,SEEN,"white posts, black band near top and black base; 8 in run; spacing ~20-40 m, closer (~15 m) on bends"
+50020,50250,R,posts,marker_posts,low,1,black,med,video_lap360_2025,3169.1,3181.6,SEEN,"white posts, black band near top and black base; 11 in run; spacing ~20-40 m, closer (~15 m) on bends"
+50250,50780,R,posts,marker_posts,low,1,black,med,video_lap360_2025,3181.6,3210.6,SEEN,"white posts, black band near top and black base; 13 in run; spacing ~20-40 m, closer (~15 m) on bends"
+50815,51500,R,posts,marker_posts,low,1,black,med,video_lap360_2025,3212.5,3247.4,SEEN,"white posts, black band near top and black base; 20 in run; spacing ~20-40 m, closer (~15 m) on bends"
+51500,52000,R,posts,marker_posts,low,1,black,med,video_lap360_2025,3247.4,3273.7,SEEN,"white posts, black band near top and black base; 12 in run; spacing ~20-40 m, closer (~15 m) on bends"
+52000,52500,R,posts,marker_posts,low,1,black,high,video_lap360_2025,3273.7,3298.2,SEEN,"white posts, black band near top and black base; 14 in run; spacing ~20-40 m, closer (~15 m) on bends"
+52500,53000,R,posts,marker_posts,low,1,black,med,video_lap360_2025,3298.2,3321.2,SEEN,"white posts, black band near top and black base; 13 in run; spacing ~20-40 m, closer (~15 m) on bends"
+53000,53500,R,posts,marker_posts,low,1,black,med,video_lap360_2025,3321.2,3344.2,SEEN,"white posts, black band near top and black base; 12 in run; spacing ~20-40 m, closer (~15 m) on bends"
+53500,54000,R,posts,marker_posts,low,1,black,med,video_lap360_2025,3344.2,3367.2,SEEN,"white posts, black band near top and black base; 14 in run; spacing ~20-40 m, closer (~15 m) on bends"
+54000,54310,R,posts,marker_posts,low,1,black,high,video_lap360_2025,3367.2,3382.4,SEEN,"white posts, black band near top and black base; 12 in run; spacing ~20-40 m, closer (~15 m) on bends"

@@ -1,0 +1,52 @@
+# Where each piece of footage is on the course. Times are seconds from the start of that part.
+# Footage: purchased Subaru WRX STI Mountain Course lap film (Mark Higgins), 720p parts part_00...
+#
+part_length_s: 600.023        # every part is cut to this length
+
+# lap:   the edit follows one lap in real time, with the lap timer burned in (bottom right).
+#        segments give lap time = video time + offset; anchors map lap time to course stations.
+# runs:  other continuous onboard stretches, anchored in video time.
+# spots: trackside / off-board shots pinned to one station.
+
+lap:
+  id: lap
+  segments:
+    - {part: part_00, from_t: 199.6, to_t: 600, offset: -202.9}
+    - {part: part_01, from_t: 0, to_t: 600, offset: 397.1}
+    - {part: part_02, from_t: 0, to_t: 178, offset: 999.3}   # clock steps by about 2 s at the cut into part_02
+  anchors:
+    - {lap_s: 0, at: Start line}
+    - {lap_s: 41, at: Quarterbridge}        # aerial of the roundabout, onboard slows
+    - {lap_s: 61, at: Braddan Bridge}       # aerial of the left-right by the church
+    - {lap_s: 228, at: Ballacraine}         # wheel cam: crowds, white hotel, sponsor barrier, sharp right
+    - {lap_s: 515, at: Ballaugh Bridge}     # trackside: the car airborne over the hump bridge
+    - {lap_s: 714, at: Parliament Square}   # mirror cam: right turn in the square, double yellows
+    - {lap_s: 749, at: Ramsey Hairpin}      # wheel cam: tight left, red and white barrier
+    - {lap_s: 1177.5, at: Finish line}      # chequered flag; the clock freezes at 19:37.47
+# Note: the end card gives the official lap as 19:56.7, about 19 s more than the burned-in clock.
+# The clock is internally consistent with the footage, so it is used as the time base.
+
+spots:  # Lap 2 (edited: aerials, chase and bumper cam, no clock): only clearly recognised shots
+  - {id: lap2_grandstand_aerial, part: part_04, from_t: 365, to_t: 385, at: Start line, side: B, note: aerial, cemetery left, paddock right}
+  - {id: lap2_quarterbridge_aerial, part: part_04, from_t: 405, to_t: 422, at: Quarterbridge, side: B, note: aerial of roundabout, red-white barriers}
+  - {id: lap2_braddan_aerial, part: part_04, from_t: 425, to_t: 436, at: Braddan Bridge, side: B, note: aerial, likely Braddan}
+  - {id: lap2_parliament_sq, part: part_05, from_t: 510, to_t: 535, at: Parliament Square, side: B, note: chase cam, crowd and bales}
+  - {id: lap2_finish_aerial, part: part_06, from_t: 405, to_t: 418, at: Finish line, side: B, note: aerial of grandstand and paddock}
+  - {id: lap2_hairpin, part: part_05, from_t: 585, to_t: 600, at: Ramsey Hairpin, side: B, note: trackside, stone wall on outside}
+
+# In-car lap (extra feature, Lap 1 06/06/2011, uncut, no timer): part_02 5:32 to part_04 5:33.
+# Same lap as the edited film; its anchors are the film's lap-clock anchors scaled to this run's length
+# (1201.0 s vs the clock's 1177.5 s). Ballaugh Bridge checked by eye (village and bridge at part_03 4:17).
+runs:
+  - id: incar_lap1
+    from: {part: part_02, t: 332.0}
+    to: {part: part_04, t: 333.0}
+    anchors:
+      - {part: part_02, t: 332.0, at: Start line}
+      - {part: part_02, t: 373.8, at: Quarterbridge}
+      - {part: part_02, t: 394.2, at: Braddan Bridge}
+      - {part: part_02, t: 564.6, at: Ballacraine}
+      - {part: part_03, t: 257.3, at: Ballaugh Bridge}
+      - {part: part_03, t: 460.3, at: Parliament Square}
+      - {part: part_03, t: 496.0, at: Ramsey Hairpin}
+      - {part: part_04, t: 333.0, at: Finish line}

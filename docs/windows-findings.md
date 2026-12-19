@@ -1,7 +1,53 @@
-# Windows stage: findings from the first runs
+# Findings: every run in the game, and the reason for each change to the road
 
-What happened when `docs/windows-toolchain.md` was first run on a Windows PC with rFactor 2. Read
-this with that page. Update it after each in-game test.
+**How to use this file** (added 15 Dec 2026). Append only: one dated section per run in the game or per patch build,
+and a dated entry for every change to the road paint, the road surface or the driving line with its reason
+(CLAUDE.md rule). Newest sections are at the end, just before "Not done yet". The to-do list is `docs/tasks/`,
+not this file. The file began as the record of the first Windows runs (`docs/windows-toolchain.md`), which is why
+it opens with tool versions.
+
+Sections, oldest first:
+
+- Tool versions
+- Input
+- Commands
+- In the game
+- Fixes, and why
+- Corrections to docs/windows-toolchain.md
+- full-lap-v4 on grip-and-events (PR 8)
+- Run 11 (full-lap-v11 on grip-and-events, 8 Dec)
+- Run 12 (full-lap-v12 on grip-and-events, 8 Dec), interim
+- Run 13 / v14 (8 Dec, Windows owns the project; built locally)
+- Run 14 (8 Dec evening, v14, race-start tests with Chris at the PC)
+- v15 (10 Dec, in ModDev; layout files and road textures only, meshes as v14)
+- v16a (10 Dec, full rebuild; from `docs/reviews/review-v15.md` 2.4 and 4.3)
+- Lap distance 0: the timing gates (10 Dec, from the v15.1 drive and two Fable reports)
+- Reference: the Jim Pearson / Xiang rF2 conversion (Workshop 2261065561), 10 Dec
+- v16b (11 Dec, full rebuild overnight; 2025 dressing and the object budget; `build/lap/CHANGES.md`)
+- 11 Dec: films against the build (reason for the colour and road-data changes)
+- v16q full lap (11 Dec evening, Chris driving; captures `out/capture/drive_20261211_2129_*`, 571 frames)
+- 12 Dec: pit boxes against the pit wall (Chris; not yet run in the game)
+- 0.19.2 full lap (13 Dec evening, Chris driving; captures `out/capture/drive_20261213_2007_*`, 990 stills, 88 sheets in `out/sheets`)
+- 14 Dec: Governor's Bridge, outside of the hairpin and the Nook mouth (Chris: "looks like you could just drive straight and off the edge of the earth")
+- 14 Dec: rule-made signs against the films; side-road stop lines (docs/sign-audit.md)
+- 14 Dec: review-v0.25.0 plan items 3, 4, 6 and 7 (Governor's wall, the Nook blocks, Kate's, Grandstand run-in)
+- 14 Dec: Bray Hill houses, Braddan Bridge railings, painted kerbs (landmarks-top20 items 6, 13, 12)
+- 14 Dec: filling stations, one per site, with their brands; the Spar at Union Mills
+- 14 Dec: review-v0.27.0 findings 4, 7, 8 and 9 (sign pads, Ballacraine stack, the Nook, corner board sketches)
+- 14 Dec: the signs under the lone pads, and the Nook mouth (0.29)
+- 15 Dec: pit exit, timber staging, Braddan and Bray Hill (review-v0.28.0 findings 3, 4, 6, 7, 8; 0.29)
+- 14 Dec: sheet heights, film-clear boards, weak-evidence crowds, banner print (review-v0.29.0 findings 1 and 3; 0.30)
+- 15 Dec: 0.34.1 patch (hedgerow plant card UVs; no full review)
+- 15 Dec: 0.35.1 patch (0.35.0 film-check regressions; no full review)
+- 15 Dec evening: load crash was the audio device, not the track
+- Not done yet
+- For the Python pipeline
+- 15 Dec night: crossfall and banking from the 13 Dec car runs (reason for the road-surface change; test build, branch crossfall)
+
+- 0.36.0 full lap (17 Dec evening, Chris driving)
+
+Chris's full laps: v16q (11 Dec), 0.19.2 (13 Dec), 0.35.1 (15 Dec), 0.36.0 (17 Dec; his notes on the last two are still to be
+written down: task T-001).
 
 ## Tool versions
 
@@ -43,7 +89,7 @@ python windows/build_mod.py --moddev --mas
 | Run | Result |
 | --- | --- |
 | 1 | Track in the list. Scene, `.tdf`, all meshes and the car loaded in about 60 s. A warning box listed missing car sounds (`Skip_TC_in.wav`, `Caterham_*.wav`): that is the ModDev Skip Barber car, not the track. After it was dismissed the session started, but **the cars spawned in the air and fell**. Cause and fix below (fix 4). |
-| 2 | Not run yet (axis fix). |
+| 2 | Not run (superseded by the v4 build below, which has the axis fix). |
 
 No `.scn`, `.gdb` or `.aiw` error appeared in `trace.txt`. Expected noise: `Could not find
 SnaefellMountain_Lap.svm` (no default setup; harmless), `AIW PATH LOGGING: less than 3 paths
@@ -68,6 +114,15 @@ All in `windows/`; no generated file (`.scn`, `.gdb`, `.aiw`, OBJ) was edited by
    fixes it. Checked: road vertex near the start is now (1277.8, 77.9, -8021.8), grid spot 0 is
    (1286.8, 77.9, -8017.1).
 
+5. **Meshes with more than one material (found on v5's `track_lights.obj`).** The first two
+   lights exported with only `gantry`: the lamp materials `RDLTA`/`RDLTB` were missing from the
+   GMT. Three causes, all fixed in `windows/export_gmt.py`: `me.materials.clear()` resets every
+   face to material 0, so slots are now replaced in place; the importer's own materials clashed
+   by name with the rF2 template copies (now renamed `_obj_*` first); and the exporter writes only
+   the first material of each mesh object, so a multi-material mesh is split into one child mesh
+   per material under the same empty, which still exports as one GMT. None of the 3,901 lap meshes
+   has more than one material, so they are unaffected.
+
 ## Corrections to docs/windows-toolchain.md
 
 - **Axes.** "Import with Blender's default axes ... after import Blender has x east, y north, z up"
@@ -88,21 +143,2614 @@ All in `windows/`; no generated file (`.scn`, `.gdb`, `.aiw`, OBJ) was edited by
   game exits, and the dated file is only flushed then too. `+trace=3` on the command line works,
   so `player.JSON` need not be edited.
 
-## .tdf
+## full-lap-v4 on grip-and-events (PR 8)
 
-A copy of the stock `ModDev\Locations\Joesville\Joesville_Speedway.tdf`, with our material names
-added to the `Materials=` line of stock surfaces (`SURFACES` in `windows/build_mod.py`): roads
-(`road_*`, `carpark`, `hardstanding`), painted kerb (`kerb`, `pavement`), grass (`field`, `lawn`,
-`grass_terrain`, `water`), rough grass (`woodland`, `scrub`), gravel (`sand`), concrete walls
-(walls, `hedge`, `bank`, `rock`), hay bales (`straw`), tyre wall (`air_fence`), guardrail
-(fences, barriers, banners). Grip is stock; nothing tuned.
+`build/lap/` emptied and replaced with `full-lap-v4.zip` (logged drives, 99.7 %, 20 road events
+used, 3,901 meshes). `python windows/build_mod.py --moddev`: 3,901 GMTs, 42 materials, none over
+the triangle limit, new `.wet` copied.
+
+### 4a. .tdf (`pipeline/tdf.py`)
+
+`note:` lines, all of them:
+
+```
+note: material road_asphalt (surface road) also contains the stock token 'asph'
+note: material road_pitlane (surface road_pit) also contains the stock token 'road'
+```
+
+- No "stock block has no <key>=" note: every key in `config/surfaces.yaml` (`Dry`, `Wet`,
+  `BumpAmp`, `BumpWavelen`, `Resistance`) exists in the stock Joesville blocks and was written.
+- No trackvars note: the stock `[TRACKVARS]` has `RoadDryGrip`, `RoadBumpAmp`, `RoadBumpLen`
+  (also `RoadWetGrip`, `RumbleDryGrip` and others); ours are written (1.0, 0.002, 5.7).
+- Block order in the written file: our own blocks (`road_pit`, `road_bumpy`, `road_highgrip`,
+  `road_shaded`, `kerb`, `pavement`) first, then the stock `road` block carrying `road_asphalt`,
+  then stock `asph`. So with first-match, `road_pitlane` gets `road_pit` and `road_asphalt` gets
+  `road`. **Whether the game takes the first matching block is not confirmed**: nothing in the
+  log shows which block a material got, and the grip difference (1.00 vs 1.02) is too small to feel.
+  A test would be a throwaway build with `road_pit` set to `Dry: 0.3` and a drive down the pit lane.
+
+### 4b. .gdb and .wet keys, checked against the stock ModDev tracks before the game run
+
+| Key | In a stock `.gdb`? |
+| --- | --- |
+| `RacePitKPH`, `NormalPitKPH`, `FormationAndStart` | Yes, Joesville |
+| `RaceDate`, `TimezoneRelativeGMT`, `DSTRange` | Yes, Joesville and LochDrummond |
+| `AirPollution`, `NightLightPollution`, `Haze*Scale` | Yes, LochDrummond, written without brackets (`AirPollution=0.1`); ours have brackets |
+| `Cut*` (all) | Not in any stock ModDev file; only the game can tell |
+
+**`.wet` Real Road presets are probably wrong.** We write `RealRoadTD=preset:Light.rrbin`. The stock
+tracks ship their own preset files in the layout folder (`LochDrummond_Long\Light.rrbin`,
+`Joesville\...\TestTeam_Light.rrbin`) and quote the value (`"preset:TestTeam_Medium.rrbin"`), and
+use `"natural"` for no preset. Our layout folder has no `.rrbin`. If the log confirms the game can't
+find it, the fix is in `pipeline/rf2_files.py` (allow `natural`, quote the value) or shipping our
+own `.rrbin` made in ModDev; `config/track.yaml` alone can't produce `natural`.
+
+### Run 3 (v4, 7 Dec 16:21): what the log and the driver saw
+
+Practice session, 9 AI cars, about 3 minutes on track. Log `ModDev\UserData\Log\trace_2026_12_07_16_21_41-34.txt`.
+
+- **Loads and drives.** Scene, `.tdf`, `.aiw` and `.wet` loaded; no crash. The car sits on the road
+  (the axis fix works) and the first part of the lap drives "like the TT course".
+- **4b keys.** No `.gdb` or `.wet` key was rejected or reported as unknown. Evidence that some are
+  read: a "Speeding In Pitlane" penalty was given in the pit lane (`RacePitKPH`/`NormalPitKPH` or
+  the game default), and track-limit scoring ran (see 4f). No log line confirms or denies `Cut*`,
+  `DSTRange` or the haze keys individually.
+- **Real Road: confirmed broken.** `RF2 Warning : RRBIN file not found: "...\SnaefellMountain_Lap\LIGHT.RRBIN"`.
+  The game looks for the preset in the track's own layout folder. Fix in the pipeline (below).
+- **Pits and garages.** All 10 cars got a pit box (0 to 4) and a garage spot; pit lap distance
+  60,636 to 60,708 m, i.e. just before the line. No "invalid garage location" errors.
+- **4e AI.** The AI cars did not leave the garage. Not yet conclusive: in a short practice session
+  rFactor 2 AI often stay in. Next test: a race session (standing start) or the player car under
+  AI control.
+- **4f Track limits.** Running wide gave `Off Track WP: 106 ... LeftTrack: -3.99 WallRiding: 1`,
+  then `Track Limits Back On Track` and `No Track Cut`: detection works, no penalty, as intended by
+  the loose `Cut*` settings (or the defaults; the log can't tell which).
+- **Frame rate.** `RealTimeLogging_PT.csv`: main-thread frame time median 3.4 ms, 99th percentile
+  4.1 ms (CPU side; about 290 fps), physics 2.5 ms. 3,901 meshes are not a problem at this point
+  of the lap.
+- **Noise, not ours.** Car files: `FrontWheelTrackRange` argument errors, missing livery
+  materials, missing car sounds; `Could not find SnaefellMountain_Lap.svm` (no default setup).
+
+Still to check by eye: 4c start area, 4d sun and sectors, 4e AI line, 4g Ballaugh, Bray Hill,
+Creg-ny-Baa and Glen Helen in the wet.
+
+### Run 4 (new .gdb/.wet from 001d3b7, race session, 7 Dec 16:46)
+
+Log `trace_2026_12_07_16_46_37-68.txt`.
+
+- **Real Road fixed.** No `RRBIN file not found` warning with `RealRoadXX="natural"`.
+- **AI do not drive.** The race started; 30 s later every AI car was retired with
+  `Setting Network DNF status because driver ... exceeded stationary time. 30.000078 > 30.000000`.
+  No AIW error is logged.
+- **Cause, almost certainly: no path speed in the .aiw.** In `wp_pathinfo2=(path, offset, A, B)`
+  the stock LochDrummond file has, on every racing-line waypoint, B = target speed on that path in
+  m/s (21 to 61 m/s round the lap; on the path that `wp_test_speed` came from, B equals it) and
+  A = time to the next waypoint in seconds (= spacing / B, e.g. 5.00 m / 58.73 = 0.085; stock
+  0.0665 to 0.248). Stock uses `-1` only on pit-lane waypoints. Ours has `-1.0000,-1.0000` on all
+  12,226 waypoints, so the AI has no speed to drive at. Fix in `pipeline/aiw.py` (below).
+- **Checked and matching the stock file:** heading `wp_oriantation` y = atan2(-dx, -dz) of the
+  direction of travel, `wp_perp` = (dz, 0, -dx), grid spot 0 about 10 m behind the line, rows
+  stepping back. Stock has five paths (FASTEST, LEFT, RIGHT, BLOCK, 60S_FAST); ours three. The log
+  line `less than 3 paths defined in AIW, setting 3 paths a default` appears before the AIW is read
+  and is followed by three `Adding a new AI path time` lines, so three is accepted.
+- **Grid.** Cars line up in two lanes on the grid; the player drove off. 4c, 4d, 4g still to be
+  checked by eye.
+- **Controls.** ModDev has its own `ModDev\UserData\player\Controller.JSON`, separate from the
+  game's `UserData\player\Controller.JSON`, so a wheel set up in the game is keyboard-only in
+  ModDev until bound there (or the file copied over).
+
+### Run 5 (.aiw from c82894d with path speeds, race session, 7 Dec 17:11)
+
+Log `trace_2026_12_07_17_11_02-78.txt`. Wheel and pedals: the game's `UserData\player\Controller.JSON`
+copied over ModDev's (backup `Controller.JSON.bak-20261207` beside it).
+
+- **The `.aiw` now has time and speed** on every racing-line waypoint (`(0,0.3332,0.0842,59.4240)`);
+  201 entries keep `-1,-1` = 67 pit-lane waypoints x 3 paths, as in the stock file.
+- **The start never happens.** All cars on the grid correctly; no start lights. At et 11.4 the
+  steward lines the field up in two lanes (`After plugin: yfs=0 SC=0 laps=0 ld=3069.0`, then
+  `lane=0` / `lane=4`, `reldist` -2 to +2 m, 1 m apart); the driver saw "FCY, pit lane open". At
+  et 41 every AI car is retired: `exceeded stationary time. 30.000078 > 30.000000`, then towed to
+  the garage. No AIW or GDB error is logged. Same sequence as run 4.
+- **Start settings in play:** ModDev `player.JSON` has `Formation Lap: 3` (use track default) for
+  every series, so the `.gdb`'s `FormationAndStart = 0` (standing start) applies.
+- **Checked and like stock:** lap distance across the line (ours: wp 0 at 0.00 m, last wp at
+  60,790.9 m; stock: first wp at the lap length, next at 4.95 m), grid spots 1.8 to 2.1 m from a
+  racing-line waypoint at 5 m steps back from the line (stock 3.9 to 4.2 m).
+- **Differences from the stock files still open:** `autogengridf=(0.0,11.00)` and
+  `autogenaltgridf=(1.0,8.00)` (stock `(-1.0,15.00)` both: -1 presumably "use the [GRID] spots, don't
+  generate"); `StartingStretch=40` (stock 20); 3 paths (stock 5); no `.cam` file of ours (the game
+  loads `SnaefellMountain_Lap.CAM` if present). Not yet known whether any of these stops the start.
+- **Next test:** a Practice session, where there is no start procedure. If the AI leave the garage
+
+### Run 7 (v5: StartLight, PITLIGHTIN, PITLIGHTOUT; race, 7 Dec 17:59)
+
+Log `trace_2026_12_07_17_59_18-34.txt`.
+
+- `Could not find light "STARTLIGHT"` is **gone**; the gantry is visible. Left: `Could not find glow
+  "STARTGLOW"`, `"PITGLOWIN"`, `"PITGLOWOUT"` (no stock scene has these; probably optional).
+- **Still no start.** `After plugin: yfs=0 SC=0 laps=0 ld=0.0` every 5 s, no lights sequence; at
+  et 40 every AI car is retired as stationary and towed to the garage.
+- **`.aiw` compared value by value** with two working files (Bathurst mod and the old IoM mod). The
+  waypoint keys are identical and in the same order. Where ours differs from both:
+
+| | Bathurst | old IoM mod | ours |
+| --- | --- | --- | --- |
+| `trackstate` | 395 | 499 | 4507 (bit 4096 set, which neither has) |
+| `pitlanepaths` | (2,3) | (2,3) | (1,1) |
+| `wp_pitlane` on racing-line waypoints | 1 on all 1,668 | 1 on all 10,427 | 0 (1 only on the 68 pit waypoints) |
+| `wp_wpse=(1,<n>)` special events | 2 waypoints | 2 waypoints | none |
+| `wp_pathflags=(0,1)` on path 0 | 1 waypoint | 3,293 waypoints | none |
+| last pit waypoint's next pointer | another pit waypoint | another pit waypoint (10375) | itself (12225 to 12225) |
+| `[AUX]` section | yes | yes | no (`auxspots=0`) |
+| header `DelayPitCrewLoad`, `ultracarefulyellow`, `SafetyCarReleaseDist`, `AIDraftStickiness` | yes | yes | no |
+
+  Which of these keeps the AI still is not known from the files alone.
+
+### Settings learned from a working 60 km rF2 track mod
+
+Compared, for settings only (no content copied), with the full-lap layout of an older third-party
+Isle of Man mod installed on this PC (its `.gdb` and `.aiw`, extracted to a scratch folder with
+`ModMgr -x`). Its AI start and lap, so where it differs from ours it is the first suspect:
+
+| Setting | That mod | Stock (LochDrummond) | Ours |
+| --- | --- | --- | --- |
+| `.aiw` `autogengridf` / `autogenaltgridf` | `(-1.0,9.00)` both | `(-1.0,15.00)` both | `(0.0,11.00)` / `(1.0,8.00)` |
+| `.aiw` paths | 4: FASTEST, LEFT, RIGHT, BLOCK; time and speed on all 4 on every waypoint | 5 (adds 60S_FAST) | 3: FASTEST, LEFT, RIGHT |
+| `.aiw` `StartingStretch` | 20 | 20 | 40 |
+| `.aiw` `teleportwp` | -1 | 604 | 12156 |
+| `.aiw` `LaneSpacing` | 4.50 | 4.50 | 3.00 |
+| `.aiw` `startinggrid` / `auxspots` | 104 / 8 | 104 / 8 | 32 / 0 |
+| `.gdb` `FormationAndStart` | not set (game default) | not set | 0 |
+| `.gdb` `SafetyCarAvailable` | 0 | not set | now 0 (below) |
+| `.gdb` `Cut*` | not set | not set | set |
+| pathtime FASTEST | 853 s for 60.77 km | | |
+
+Most likely cause of the start that never comes (run 5): `autogengridf` not -1, which as far as
+can be told makes the game generate its own grid from the path instead of using `[GRID]`; and the
+missing BLOCK path (the steward lined half the field up in `lane=4`, a path we do not have).
+
+**Changed here (config only):** `gdb_extra: {SafetyCarAvailable: 0}` in `config/track.yaml`, so a
+stopped car on a 60 km lap does not bring out a full-course yellow. `.gdb` regenerated with
+`python pipeline/rf2_files.py lap` on this PC; diffed against the cloud build: only that line
+differs (`.scn`, `.wet`, `objects.csv` byte-identical).
+
+### Run 6 (.aiw from a0e6d3d: our grid, BLOCK path, stretch 20; SafetyCarAvailable=0; race, 7 Dec 17:36)
+
+Log `trace_2026_12_07_17_36_16-78.txt`. Still nobody moves; no lights.
+
+- **Cause found: no start lights in the scene.** At load:
+  `steward.cpp 2658: Could not find light "STARTLIGHT"` and `steward.cpp 2680: Could not find glow "STARTGLOW"`.
+  In the race the steward then logs `After plugin: yfs=0 SC=0 laps=0 ld=0.0` every 5 s and never
+  starts; at et 40 every AI car is retired as stationary. (The same two lines are in the earlier
+  runs; they were filtered out of the reading then.)
+- **What the game expects**, from tracks whose start works:
+  - an instance named `StartLight` in the `.scn` (Joesville: `MeshFile=SFTower.gmt`; LochDrummond:
+    `MeshFile=StartLight.gmt`; Bathurst mod: `Instance=startlight`, `MeshFile=startlight.gmt`, next to
+    `PITLIGHTIN` and `PITLIGHTOUT` instances), `CollTarget=False HATTarget=False`;
+  - inside that GMT, one material per light named `RDLTA`, `RDLTB`, ... (Joesville 2, matching its
+    `NumStartingLights = 2`; LochDrummond 5), textured with a red-light map (`rdlt.tga`/`rdlt.dds`;
+    Joesville also has `grlt.bmp`, green).
+  - `STARTGLOW` appears to be optional (no stock scene names it; the warning is logged anyway).
+- The old third-party IoM mod has no `StartLight` either, which fits it being made for time trials.
+- **Bathurst mod `.aiw`, for reference:** 4 paths, unused LEFT/RIGHT with `pathtime=999999.8750`;
+  `autogengridf=(-1.0,12.10)`, `autogenaltgridf=(0.0,13.50)`, so `0.0` there is not fatal on its own;
+  `StartingStretch=20`; `garagespots=2`. `.gdb`: `NumStartingLights = 6`, `FormationAndStart` commented out.
+
+
+  and lap, the path is fine and the problem is in the start (grid or formation settings).
+
+
+
+## Run 11 (full-lap-v11 on grip-and-events, 8 Dec)
+
+v11 replaces v8, v9 and v10. None of those was ever run on this PC, so there are no findings of
+theirs to keep. `build/lap` was emptied and `full-lap-v11.zip` unpacked into it: 13 track and 13
+scenery OBJ files, the layout folder, objects, draw budget, cameras, packaging and textures.
+
+**This run did the set-up, the file checks, the textures and the export. Nobody drove it.** Every
+in-game check below is "not checked". Where the files could stand in for a check, the result is a
+prediction from the build's own geometry, and it says so.
+
+### PC
+
+| | |
+| --- | --- |
+| Graphics card | AMD Radeon RX 7900 XTX (driver 32.0.32029.2010); CPU Ryzen 7 9800X3D; 31 GB RAM |
+| Screens | **Three 2560 x 1440 at 165 Hz** side by side (7680 x 1440 in all), so a real triple-screen test is possible here |
+| ModDev before | One screen: `VideoResW=2560`, `VideoResH=1440`, MSAA 1, no FXAA, `Track Detail` 2, `Shadows` 3, `Shadow Blur` 2, `Texture Detail` 3, `Vertical FOV Degrees` 9 (default) |
+| ModDev now (set for the fps test) | Triple screens copied from the main game's own set-up: `VideoResW=7680`, `VideoResH=1440`, `CustomVidRes=(7680, 1440)`, borderless window (`WindowedMode=1`), 165 Hz, MSAA 4. `ViewParams`, `LeftView` and `RightView` are `(0.597, 0.341, 0.690, 48.000, 0.007)`: screen 0.597 x 0.341 m, eye 0.69 m, side angle 48 degrees, bezel 7 mm |
+| Graphics, from the main game's `player.JSON` | `Track Detail` 3 (Full), `Shadows` 2, `Environment Reflections` 1, `Road Reflections` 1, `Opponent Detail` 3, `Rain FX Quality` 2, `Special FX` 1, `Texture Filter` 5, `Vertical FOV Degrees` 28, `Live TV Displays` 0, `Rearview Driving` 2, `Rearview Cull` false, `Virtual Rearview In Cockpit` true. HUD, seat and steering-wheel settings were left as they were |
+
+The ModDev files from before are kept as `Config_DX11.ini.bak-run11` and `player\player.JSON.bak-run11`.
+
+### Step 4: our layout files against the stock Studio-397 ones
+
+**a. `.cam`: fixed.** One `TrackingCam` block compared key by key with `LochDrummond_Long.cam` and
+`Joesville_Speedway.cam`. Our key names and their order were already the same as LochDrummond's
+(`Fov` ... `MinimumFOV`, including `mPostProcessPresetIndex` and the eight `ShadowParams`). Two differences:
+- Both stock files start with the line `//[[gMa1.002f (c)2016    ]] [[            ]]`. Ours had none.
+- LochDrummond ends each block with `MaximumZoomFactor=(0.010000)`. Ours had none (Joesville has none either).
+
+Both were added in the `BLOCK` template in `pipeline/cameras.py`; the file was regenerated with `python pipeline/cameras.py lap`.
+Values that differ but were not changed, for the record: ours `Flags2=(1)`, stock `(0)`; ours
+`MaxShadowRange=(1500)`, stock 450 to 500; ours `TrackingRate=(20)`, stock 0 to 10. Stock `.cam`
+files also hold `StaticCam` and `AMBIENTSOUND` blocks; ours has only `TrackingCam`s.
+
+**b. Loading screen, thumbnail, map: names were wrong, fixed.** A stock layout folder holds:
+
+| File | Size | Ours before | Ours now |
+| --- | --- | --- | --- |
+| `<layout>_loading.jpg` | 1920 x 1080 | same name | unchanged |
+| `<layout>Thmb.tga` (not `Thumb`) | 190 x 128, track outline on transparent | `<layout>Thumb.jpg` | `SnaefellMountain_LapThmb.tga` |
+| `<layout>icon.tga` | 102 x 87 | none | `SnaefellMountain_Lapicon.tga` |
+| `<layout>SMicon.dds` | 512 x 512 | none | `SnaefellMountain_LapSMicon.dds` |
+| `<venue>Icon.dds`, beside the layout folder | 512 x 512 | none | `SnaefellMountainIcon.dds` |
+| `swheel_trackmap.dds` | 128 x 256, map for steering-wheel displays | none | none (optional) |
+
+No stock track has a `mini` file: `SnaefellMountain_Lapmini.tga` is no longer written. Our new files
+are the same size in bytes as the stock ones. Fixed in `pipeline/package_files.py` and re-run.
+`windows/build_mod.py` now also copies the venue-level `.dds` into the venue folder.
+
+**c. VisGroups: ours are different. Not edited; the right numbers are:**
+
+| Detail | Ours (`VIS` in `pipeline/rf2_files.py`) | Stock pattern |
+| --- | --- | --- |
+| Always | none | `32`, or none (race surfaces, walls) |
+| Hidden at Low | `1` | `32 + 4 = 36` |
+| Hidden at Low and Medium (High and Full) | `3` | `32 + 2 = 34` |
+| Full only | `7` | `32 + 1 = 33` |
+
+Evidence: LochDrummond, Joesville, the Bathurst mod and the old IoM mod give almost every scenery
+object `VisGroups=(32)`. Objects that depend on the detail setting add exactly one of 1, 2 or 4:
+- 33: pit-box props "LOD0", tents (the finest detail);
+- 34: pit-box interiors, paddock props, the castle;
+- 36: parked vehicles, ambulances, a tree wall.
+
+Joesville has one 38 (2 + 4); no file has 3 or 7. Bits from 64 up hide an object in a session. For
+example, LochDrummond's race crowd is 96 (64 + 32) and its practice crowd 416 (256 + 128 + 32).
+Which detail level each of 1, 2 and 4 cuts in at is inferred from what the stock objects are, not
+seen in the game. Confirm by switching Track Detail with a 33 object and a 36 object in view. The pipeline fix: `VIS = {"low": 32, "medium": 36,
+"high": 34, "full": 33}`, plus 32 on every other visual object.
+
+### Step 5: photo textures
+
+`textures.py fetch`: 14 photo sets from Poly Haven and ambientCG in 32 s. `textures.py lap --photo`
+first stopped with `ModuleNotFoundError: No module named 'shapely'`. `styles.py` needs it; it is in
+`requirements.txt` but not in the install list for this run. After `pip install shapely` it worked:
+206 DDS files, **97.1 MB** of video memory, 112 materials, in 85 s. The run rewrote the five house
+boards in `assets/hoardings/`; they were put back from git, as they are not config or data. Logos for
+the 11 partner brands are not on this PC, so those boards are plain placeholders, as expected.
+
+### Step 6: export and install
+
+`python windows/build_mod.py --moddev`: exit 0, **18 min 5 s** for export and install together (about
+8 min for v4's 3,901 meshes). The GMT step took about 18 min, the copy under a minute.
+
+| | |
+| --- | --- |
+| GMTs | 6,313 meshes, 100 materials, none over the triangle limit. Per file: 7 to 110 s, slowest `scenery_s01` (558 meshes) |
+| `TEX ... plain shader instead` | **None** |
+| `TEX L2BUMPSPECMAPT0XT1: template ready ['sBase', 'sBase1', 'sSpec', 'sBump']` | **Yes**, and `L2BUMPSPECMAPT0` ready too |
+| Cut-outs (`veg_crowns`, `veg_clusters`, `veg_shrubs`, `fence_wire`, and `hedge_edge`) | Exported with ColorKey and `Alpha_Reference` 191: no `TEX <mat>: cannot set ColorKey` line, which `export_gmt.py` prints on failure. That it survives into the game is check C |
+| `.tdf` notes | Only the two known ones (`road_asphalt` also matches `asph`, `road_pitlane` also matches `road`) |
+| Installed | `ModDev\Locations\SnaefellMountain`, 2.2 GB, with the new `.cam` and image names |
+
+`out/SnaefellMountain/Assets/GMTs` holds 7,908 files for 6,313 meshes: GMTs from earlier builds are
+never cleared, and they are copied to ModDev too. The `.scn` does not name them, so they are only
+dead weight (and would go into a MAS). `build_mod.py` should empty the GMT folder before the export.
+
+The track has not been loaded in this run. If it does not load, take the `.cam` out of the layout
+folder first, as the steps say.
+
+### Checks in ModDev
+
+| Check | Result |
+| --- | --- |
+| A. Frame rate | **Not checked** (not driven). Prediction below |
+| B. AI start, lap, line | **Not checked** in the game. File comparison below |
+| C. Cut-out trees, shrubs, fences | **Not checked** in the game. See the export notes for ColorKey |
+| D. Buildings, textures, brightness | **Not checked**. Texture memory 97.1 MB (budget 256 MB) |
+| E. Road paint | **Not checked** in the game. Every item asked for is in `road_paint_items.csv` at the right place (below) |
+| F. Yellow barriers | **Not checked** in the game. Long runs found in the geometry (below) |
+| G. Replay cameras | **Not checked** in the game. Sight lines tested on the geometry; 14 cameras moved (below) |
+| H. Scenery | **Not checked**. All 62 landmarks have the status "placed", including six footbridges, the tram car, the Bungalow station and the Grandstand |
+| I. Drive | **Not checked** |
+| J. Start area and menus | **Not checked**. Files: `RaceStart = 10:45` on 6 June 2026; sectors at 15,300 m (Glen Helen) and 38,169 m (Ramsey); new file names in 4b |
+| K. Wet | **Not checked** |
+| L. Track limits | **Not checked** |
+| M. TDF | Surface swap test **not checked**. Stock blocks pasted below |
+| N. Real Road | **Not checked** in the game. What the export would need is below |
+| O. Install file | **Not built** (below) |
+
+**A, predicted.** From `draw_budget.csv`, an object counts when its nearest part is in range and not
+behind the car. The worst point is 2,250 m, between Bray Hill and Quarterbridge: 962,769 triangles and
+900 objects at Full. Terrain alone is 463,468 of those triangles. At 41,000 m (the Gooseneck) the
+estimate is 961,045 triangles and 736 objects. Low, Medium and High change the worst point by under
+1 %, because only small things depend on the detail setting. `tools/view_budget.py` counts an object
+by its centre instead: median 201 objects and 179 k triangles per view, peaks 505 objects (2,000 m)
+and 373 k triangles (41,000 m). Both are within the guide budget (1.5 M, 1,200). If the game is short
+of 90 fps, terrain is the first suspect.
+
+**B, the `.aiw` against working files.** v11 has now taken up most of the run 7 list: `trackstate=395`,
+`pitlanepaths=(2,3)`, `wp_pitlane=(1)` on all 12,226 waypoints, `wp_wpse` and `wp_pathflags` on every
+waypoint, 4 paths, `autogengridf=(-1.0,11.00)`, `StartingStretch=20`. The predicted lap, `pathtime=1158.1`,
+is 19:18.
+- **Where the two keys live:** `DelayPitCrewLoad`, `ultracarefulyellow`, `SafetyCarReleaseDist` and
+  `AIDraftStickiness` are in the `[Waypoint]` section header, after the `[AUX]` section and before the
+  first waypoint: Bathurst lines 1094 to 1103 (`AIDraftStickiness=(3.0000)`), old IoM mod lines 363 to
+  372, LochDrummond 850 to 859 (`(4.0000)`). Ours now has them in the same place, lines 429 to 433.
+- **Still missing from ours:**
+  - `wp_wpse=(1,<n>)`: two waypoints in Bathurst and the IoM mod, one in LochDrummond. All are on the
+    pit-lane branch (`wp_branchID=(1)`, `wp_pitlane=(1)`), in the middle of the pit lane. Examples:
+    `wp_wpse=(1,2096472812)` in the IoM mod, `wp_wpse=(1,2111685596)` in LochDrummond. Ours has `(0,0)`
+    on every waypoint.
+  - The `[AUX]` section with `LocationIndex=0`/`1`, `Pos` and `Ori` (two aux spots in every working
+    file, with `auxspots=8`). Ours has `auxspots=0` and no section.
+  - `wp_pathflags=(0,1)`: 1 waypoint in Bathurst, 3,298 in the IoM mod, none in LochDrummond. So it
+    cannot be what the start needs.
+- Other values that differ: `AIBrakingStiffness=(0.85,0.85,0.80)` (stock 1.0,1.0,0.9),
+  `BestAdjust=1.16` and `MidAdjust=0.98` (stock 1.2 and 1.0), `pitspots=11` (stock 52), `startinggrid=32`.
+
+**C/D, export side.** See Step 6 for the shaders and the ColorKey result. Brightness and repeat need the game.
+
+**E, in the data** (`road_paint_items.csv`):
+- roundels at 2,038 and 2,054 m and at 7,798 and 7,814 m (30 and 40, one each way);
+- give-way at Quarterbridge, 1,933 m;
+- mini-roundabouts at 2,700 and 58,920 m;
+- zebras at 23,119 and 23,719 m;
+- yellow box at 49,774 m.
+
+Which way up and which way they point needs the game.
+
+**F, barrier runs in the geometry.** The yellow blocks were chained into runs wherever pieces are
+within 1 m of each other. That gives 227 runs: median 11 m, 90 % under 25.4 m, set 3.7 m and more
+from the centre line. These runs are longer than a side-road mouth would need and are the first
+places to look:
+- 38,185 to 38,249 m (64 m) and 38,294 to 38,372 m (78 m), Ramsey;
+- 32,430 to 32,482 m (52 m);
+- 40,723 to 40,773 m (50 m), before the Gooseneck;
+- 12,243 to 12,286 m (43 m), Ballacraine;
+- 49,560 to 49,598 m and 50,000 to 50,037 m, the Bungalow;
+- 54,210 to 54,246 m, Keppel Gate / Kate's.
+
+**G, camera sight lines (geometry, not the game).** From every camera, a line was drawn to each of
+its trigger points, 1 m above the road, and tested against the build's triangles: buildings, roofs,
+walls, hedges, terrain, verges, bridges and side roads. Trees were counted apart, because leaf cards
+have holes, so the tree figures are a worst case. No camera is under the ground (all are 0.2 to 9.7 m
+above it). Before this run, 18 of the 39 named cameras had a solid object in the way of half or more
+of their sight lines. These 14 were moved in `config/cameras.yaml` (comment `run 11`):
+
+| Camera | Was | Now | Blocked by solid, before -> after |
+| --- | --- | --- | --- |
+| BrayHillBottom | L, 2 m high | R, 2 m out, 15 m high | houses 0.91 -> 0.18 |
+| Quarterbridge | L, 3 m | L, 10 m out, 15 m | walls, houses 0.57 -> 0.00 |
+| UnionMills | outside (L), 3 m | L, 2 m out, 10 m | houses 1.00 -> 0.14 |
+| Ballacraine | L, 3 m | L, 5 m out, 15 m | houses 0.83 -> 0.00 |
+| BarregarrowBottom | L, 1.5 m | R, 20 m out, 3 m | houses, hedge 1.00 -> 0.00 |
+| KirkMichael | R, 4 m | L, 10 m out, 10 m | houses 1.00 -> 0.14 |
+| Rhencullen | outside (R), 1.5 m | R, 20 m out, 15 m | houses 0.62 -> 0.25 |
+| Ballacrye | L, 1.5 m | R, 2 m out, 15 m | houses, hedge 0.50 -> 0.00 |
+| ParliamentSquare | L, 4 m | L, 10 m out, 15 m | houses 0.86 -> 0.43 |
+| RamseyHairpin | R, 3 m | L, 20 m out, 3 m | bank, wall 0.80 -> 0.00 |
+| Waterworks | outside (L), 3.5 m | L, 2 m out, 15 m | bank 0.71 -> 0.29 |
+| GuthrieSMemorial | outside (L), 4 m | L, 2 m out, 3 m | wall 0.43 -> 0.00 |
+| KateSCottage | L, 3 m | R, 2 m out, 3 m | wall 1.00 -> 0.00 |
+| SignpostCorner | L, 3 m | R, 2 m out, 15 m | hedge 0.67 -> 0.00 |
+
+Left as they were, because no side, distance or height tried was clearly better:
+- BraddanBridge (walls 0.50; every clear spot is in trees);
+- GlenHelen (0.50, a wooded glen);
+- SarahSCottage (hedge 0.57; the clear spots are in trees);
+- SulbyBridge (houses 0.50 everywhere tried);
+- Verandah (bank 0.67 everywhere tried).
+
+Named cameras with half or more blocked: 18 -> 5. The automatic cameras that are still blocked share
+one height and distance (`auto` in the yaml), so they cannot be moved one by one:
+
+| Camera | Station | Blocked |
+| --- | --- | --- |
+| Auto024 | 10,718 | 0.86 |
+| Auto057 | 23,959 | 0.86 |
+| Auto091 | 37,931 | 0.86 |
+| Auto073 | 31,638 | 0.75 |
+| Auto029 | 12,655 | 0.71 |
+| Auto011, Auto049, Auto090 | 5,613, 20,614, 37,620 | 0.57 |
+| Auto067, Auto140, Auto141 | 27,931, 58,660, 59,351 | 0.50 |
+
+Every 50 m of road triggers a camera, so in the file there is always one on the car. Whether the car
+can be seen is what the replay has to show. 15 m is a tall camera; if it looks wrong, 10 m is the next choice.
+
+**M, stock TDF** (`ModDev\Locations\Joesville\Joesville_Speedway.tdf`). The whole stock `[TRACKVARS]`:
+
+```
+[TRACKVARS]
+RoadDryGrip=1.00
+RoadWetGrip=0.85
+RoadmetalGrip=0.80
+RoadDustGrip=0.90
+RoadBumpAmp=0.001
+RoadBumpLen=3.0
+RumbleDryGrip=0.96
+RumbleWetGrip=0.60
+RumbleBumpAmp=0.003
+RumbleBumpLen=2.0
+HATFilterMaxOffset=0.003
+```
+
+The stock road `[FEEDBACK]` block:
+
+```
+// Roads
+[FEEDBACK]
+Wear=1.00 Dry=1.00 Wet=0.84 Roughness=(0.50,0.25) Resistance=0 BumpAmp=RoadBumpAmp BumpWavelen=RoadBumpLen Legal=true Spring=0 Damper=0 CollFrict=0.4 Sparks=1 Scraping=1 Sound=dry
+Reaction=tiresmoke Tex=SMOKETire.tga Max=1024 Scale=(0.5,0.5,0.5) Growth=(2.5,2.0,2.0) ASDEnvelope=(0.1,0.7,3.8) Suspension=0.98 DestBlend=InvSrcAlpha SrcBlend=SrcAlpha
+Reaction=skid Tex=skidhard.tga Max=2500 Pixel=NoReduceDetail Particle=Plane+Deformable+SingleSided DestBlend=InvSrcAlpha SrcBlend=SrcAlpha
+Reaction=wetskid Tex=skidwet.tga Max=1024 Duration=0.40 Pixel=NoReduceDetail Particle=Plane+Deformable+SingleSided DestBlend=One SrcBlend=SrcAlpha
+Reaction=spray Tex=rainspray.tga Max=1024 Scale=(1.3,0.02,0.02) Growth=(2.0,0.19,0.19) GrowthVel=(0.17,0.13,0.13) Power=0.41 RampSpeed=90 OffsetVel=0.10 ASDEnvelope=(0.01,3.0,2.0) DestBlend=InvSrcAlpha SrcBlend=SrcAlpha
+Materials=road
+```
+
+Keys that mention wet, dry rate, drainage, puddle or groove, searched in the stock `.tdf`s (Joesville,
+LochDrummond, `terrain.tdf`), the stock `.gdb`s and the stock `.wet`s:
+- the `.tdf` has only `RoadWetGrip`, `RumbleWetGrip`, `Wet=` in each `[FEEDBACK]` line, and the `wetskid`
+  and `spray` reactions;
+- the `.wet` has only the `RealRoad*` presets and the per-session weather;
+- **no key for drainage, puddles, grooves or a drying rate exists** in any stock file. The game's
+  drying and puddles come from Real Road, not from these files.
+
+**N, Real Road.** The race surface is exported with `L2BUMPSPECMAPT0XT1` and no Deform flag. To show
+rubber and a wet sheen, the road GMTs need:
+- the *Deform* flag (Real Road deforms the road mesh to store grip and water);
+- a Real Road road shader (`L2IBLROAD` family) with its maps, set up in the ModDev Material Editor.
+
+That is an export change (`windows/export_gmt.py` plus a material JSON), not a config one.
+
+**O, `.rfcmp`.** The MAS files are built; the `.rfcmp` is not.
+- `python windows/build_mod.py --skip-gmt --mas` made three MAS files in `out/mas`:
+  `SnaefellMountain_GMT.mas` (551 MiB, the 6,313 GMTs named in the `.scn`),
+  `SnaefellMountain_MAPS.mas` (48 MiB) and `SnaefellMountain_Lap.mas` (1 MiB). The layout MAS holds
+  the layout files, `CREDITS.txt`, the new images, the `.tdf` and, after a change to `build_mod.py`, `SnaefellMountainIcon.dds`.
+- Before that, the 1,595 old GMTs in `out/` that the `.scn` does not name were deleted, so they are
+  not in the MAS. The copy in ModDev still has them.
+- `ModMgr.exe` does have a command-line build, `-b[DatFile] [index]`, which builds a component from
+  MAS2's package file (`cmpinfo.dat`: `[Component]`/`[Package]` blocks with `BaseVersion`,
+  `CurLocation`, `NumLocations`, `Location`, `NumMASFiles`, `MASFile`, `IconFile`, `SmallIconFile`).
+  It was tried with two layouts of that file and indices 0 and 1. Each time it exited with code 0
+  and wrote nothing. ModMgr prints nothing to a console, not even for `-h`, so the reason can't be
+  seen. A `cmpinfo.dat` that MAS2 itself saves would show the exact layout, and after that `-b`
+  could be scripted.
+- Values for the MAS2 form: name, version, author and description from
+  `build/lap/packaging/package.txt`, the icon `packaging/icon.png`, type Location, and the three MAS
+  files above. Installed track manifests on this PC use `Type=1`, `Origin=0`, `Category=0`.
+
+One thing to correct: `CREDITS.txt` still says "Adverts:
+Fictional brands made for this project". Since 8 Dec the boards carry partner brands, so that line
+in `pipeline/package_files.py` needs rewording in the cloud build.
+
+### In the game (8 Dec, after the export)
+
+Launched with `Bin64\rFactor2 Mod Mode.exe +path=".\ModDev" +trace=3` at 7680 x 1440, Full detail.
+The rF2 Steam update installed at 11:19, just before the first launch.
+
+| Attempt | Result |
+| --- | --- |
+| 1. Race, with AI (the log shows 9 AI cars being loaded), with the `.cam` | The bar filled in about 75 s, including the first build of the collision cache: `SnaefellMountain_Lap.cbash`, **199 MB** (LochDrummond's is 8 MB), and `.rrshd` 1.2 MB, both done 70 s into the load. Then it hung: not responding, one CPU core at 100 %, memory flat at 3.3 GB for 5+ minutes. Ended from Task Manager. The trace stops at 77 s while the AI liveries load, because the log is only written in pieces and the last part was never saved. No track error in what was written |
+| 2. Same, `.cam` parked in `ModDev\_run11_parked` | **Same hang.** The `.cam` is not the cause |
+| 3. Stock LochDrummond, same settings | **Loads and drives.** So the triple-screen settings and the rF2 update are not the cause |
+| 4. Our track, **0 AI** | **Loads and drives** |
+
+**The hang is in the AI or grid setup with AI cars on our track.** The v11 `.aiw` is the prime suspect
+(it changed most since the last build that loaded with AI, v5). The pit branch was checked offline and is
+sound (45 waypoints, rejoins the racing line, no loop; the racing line closes after 12,159 waypoints).
+Load time is a pass/fail requirement: this PC is faster than the Sim Centre rigs.
+
+**Driver's first impressions** (Chris, 0 AI):
+- The flow of the track is very good. The road paint is exceptionally good.
+- **Everything is very green, the tarmac most of all.** The texture files are neutral (`road_asphalt`
+  base 123,123,120; grain 185,185,184) and so are the road's vertex colours (0.90 grey), so the tint
+  comes from the material in the game. The rear-view mirror, which draws without reflections, shows
+  grey tarmac. The trace names the shader as `ps30_blinnBumpCmapSpecMapAddAlphaReflectT0lerpT1VertexAlpha`:
+  it adds a cube-map reflection scaled by the base map's alpha. Our base maps are DXT1 (alpha 1
+  everywhere), so the road probably reflects 100 % of the green environment map. Test: Environment
+  and Road Reflections off. Fix in the export or textures: give the base maps an alpha that sets the
+  reflection amount (low for tarmac, about 0 for walls and grass), or turn the reflection off.
+- **Bumps are far too sharp**, like speed bumps: the car is launched.
+- Scenery is underwhelming:
+  - tree trunks have no texture;
+  - too little trackside furniture and environment: you see through the tree line into the void;
+  - every road sign is the same post with a blue square;
+  - some junctions are missing, such as the crossroads at the bottom of Bray Hill.
+
+### What run 11 changed
+
+- `pipeline/cameras.py`: `.cam` header line and `MaximumZoomFactor` (4a; the user asked for this template fix).
+- `pipeline/package_files.py`: stock file names and sizes (4b; the user asked for this).
+- `windows/build_mod.py`: copies `<venue>Icon.dds`.
+- `config/cameras.yaml`: 14 named cameras moved (G).
+- Nothing generated was edited by hand.
+
+### Real Road on the meshes: not done
+
+`docs/track-settings.md` says Real Road needs the road GMTs exported with *Deform* and a Real Road
+shader. `windows/export_gmt.py` still uses the template's `L2DIFFUSET0` shader with no Deform flag.
+
+## Run 12 (full-lap-v12 on grip-and-events, 8 Dec), interim
+
+Same PC and ModDev settings as Run 11 (triple 7680 x 1440, Track Detail Full). Interim: the race
+start (A), load times (B), fps at the listed places (C) and checks D to L are still to drive.
+
+### Setup and export
+
+- `hoardings.py`: logos missing: none. `textures.py lap --photo`: 225 DDS, 186.4 MB; alpha is the
+  reflect amount (road 0.04, grass 0, water 0.5).
+- Export and install 30 min 53 s: 9,855 meshes, 103 materials, 0 plain-shader lines, 0 cannot-set,
+  0 over-limit; `road_signs` exported as a cut-out. Install 2.2 GB.
+
+### A. AI (Practice sessions so far, not a race)
+
+| .aiw | Loads with 9 AI | Pit box warning |
+| --- | --- | --- |
+| v12 as built | yes, 8 min and a clean exit: **the Run 11 hang is cured** | "No pit box waypoints found! AI Cars will be unable to pit" |
+| `aiw_variants/box_stubs_v5_selfloop.aiw` | yes | **gone** |
+
+Both sessions were Practice, so lights and the race start are still untested. Still logged in both:
+"Could not find glow STARTGLOW/PITGLOWIN/PITGLOWOUT" and "less than 3 paths". New: a
+**"Speeding In Pitlane" stop-go on the open road at 166 km/h**, so some racing-line waypoints (or
+the pit-lane boundary) still count as pit lane. ModDev now holds the v5_selfloop file under the
+layout's name.
+
+### C. Frame rate (Practice, 9 AI, triple screens, Full; RealTimeLogging_PT.csv)
+
+| Measure | Value |
+| --- | --- |
+| Median | 234 fps |
+| 5 % of seconds below | 167 fps |
+| Worst minute (420-480 s) | about 159 fps |
+| Worst single second | 64 fps (a hitch) |
+| Main-thread frame time | median 4.1 ms, p99 7.7 ms |
+
+### Offline: things on the carriageway (vertices more than 1 m inside the road edge, 0.05-3 m up)
+
+- RaceDay kit at 59,830-59,860 m (Governor's Bridge), about 300 vertices within 0.3 m of the centre line.
+- Shrubs at 39,360-39,480 m (Ramsey Hairpin); Furniture at 14,300 and 60,540 m; Signs at 23,550 and 38,300 m.
+- 254 stretches where tree leaf cards overhang the road 0.1-3 m up.
+
+### E (offline). Bumps as built (`road_events_built.csv`)
+
+Bottom of Bray Hill and the Glen Duff crest were built at 0.00 m height (the event did nothing);
+Ballaugh peaks at 1.5 g. The driven verdict is still to come.
+
+### Lap stills (`windows/capture_lap.ps1`, 510 stills every 2 s, 51 reviewed)
+
+Windows HDR was on, so the stills are washed out and yellow-green: the colours below are not
+evidence (the road looked grey to the driver, not yellow). Shapes, sizes and layout are reliable.
+In order of how much they hurt the look:
+
+1. **Hedges are flat green boxes**: vertical walls 3-4 m high with sharp square tops and ends, one
+   tiled leaf texture, on nearly every rural stretch, often both sides. The Manx hedge is a sod or
+   stone bank (1-1.5 m) with grass, gorse, ferns and an uneven top, and often a hawthorn line above.
+   This is the biggest single realism gap.
+2. **Untextured solid blocks**: plain pale yellow or lime cubes 1-2 m across in verges and gateways,
+   many per km (seen at 220, 240, 640, 660, 680, 780 and 860 s). A material with no texture, or
+   placeholder furniture (bins, boxes, pillars?).
+   Probably most are the race-day padding round poles (`bale_wrap`: one 1.3 x 1.1 x 1.8 m block in the
+   `pot_buff` atlas cell, placed beside every pole within 3-4 m of the edge). v14 replaces it with a
+   red-white padded sleeve round the pole, as the films show.
+3. **Buildings are plain boxes**: flat walls, a few small windows, few doors; no sills, gutters,
+   chimneys, porches or shop fronts (one shop front seen). Terraces repeat the same face. Some stone
+   faces are good.
+4. **Trees**: trunks are straight columns with no taper or branches, some very pale and wide;
+   evenly spaced rows look planted; many trunks or posts are bright orange-red (280, 640, 660, 820,
+   880 s). Leaf cards close up show big flat leaves.
+5. **Stone texture too large** on some walls and rock cuttings: stones about 1 m across in a
+   crazy-paving pattern (260, 280, 880 s). Walls with the smaller stones (560, 640 s) look right.
+6. **Ground**: banks with stretched, smeared textures (380, 740 s); faceted low-poly hills beyond the
+   hedges (640, 860 s); the moorland above 230 m reads as beige gravel, not heather and grass (1000 s).
+7. **Railings and kerbs**: pedestrian railings bright yellow everywhere, kerbs cyan and black,
+   post-and-rail cyan. Partly HDR, but the railings should be grey or galvanised, the kerbs black and
+   white.
+   CORRECTION (8 Dec, after the knowledge review): the yellow "railings" are the race-day crowd
+   barriers, yellow by Chris's decision (final). Not a fault. Kerb and post-and-rail colours are HDR.
+8. **A dark crack along the centre line** on almost every stretch, the same each time. (Road paint
+   itself: unchanged and good.)
+
+What reads well: signs now vary (triangles, give way, 40 roundels, chevrons, street plates such as
+"GLEN VINE ROAD"), telegraph poles and wires, junction mouths with arrows, the open mountain with
+wire fences and walls, the Grandstand hoardings.
+
+## Run 13 / v14 (8 Dec, Windows owns the project; built locally)
+
+### What was done without the driver
+
+- **v13 export** into ModDev: 12,728 meshes, 112 materials, 0 plain-shader / cannot-set / over-limit
+  lines, 34 min. Not yet driven.
+- **Race start, desk checks.** The cloud's first guess is ruled out: the stock Loch Drummond and
+  Joesville `.AIW` files in ModDev also set `wp_pitlane=(1)` on every waypoint. Our grid order matches
+  stock (pole nearest the line). Still differing from stock: `pitspots` 11 (stock 52), 4 paths (stock 5),
+  first waypoint score 0.0 (stock: the lap length).
+- **`windows/race_test.py`**: drives the game's own menu service (REST on localhost:5397, paths read
+  from `Bin/Bundles/*.jar`): pick track, set AI count, start, skip to the Race, get in the car, log phase
+  / lights / cars moving from shared memory, then `quitGame` for a clean exit and full trace.
+  `--aiw` swaps in a variant for one run. **The unattended launch stopped before the game window**:
+  no process, no crash event; most likely Steam's "launch with arguments" prompt, which needs a click.
+  So the control race (stock track) has still not been run.
+- **v14 build** (all generators run locally on this PC, about 15 min, then textures):
+
+| | v14 | v13 |
+| --- | --- | --- |
+| Meshes / triangles | 13,309 / 7.76 M | 12,728 / 6.72 M |
+| Worst 180-degree view, Full | 1.26 M triangles, 1,310 objects | 1.08 M, 1,281 |
+| Textures | 251 files, 199.8 MB | 243, 197 MB |
+| Collision | 1.04 M triangles, `.cbash` about 63 MB | 1.03 M, 62 MB |
+
+  A first try with the fine terrain out to 400 m put 722,000 terrain triangles in one view; 250 m
+  with the cubic elevation reading is the compromise. The object count is 9 % over the 1,200 guide
+  (v13 was 7 % over; v12 ran at 234 fps median).
+
+### v14 changes (from the Run 12 stills and the film log; all ESTIMATED unless said)
+
+1. Hedges: on a 0.7-1.3 m grassed sod bank where the stretch has sod hedges (`sod_hedges`, 522
+   hedges), tops swelling and dipping by a quarter over 20-40 m (`hedge_top_vary`), and 893 hawthorn,
+   ash and elder trees standing out of them every 20-70 m.
+2. Road: the centre joint shows on about a third of resurfacing runs, at a slightly different
+   offset each, and the cracks are fainter and rarer; the 512 m macro tile no longer repeats one crack.
+3. Moorland: greener procedural grain (moor grass, rush tussocks, dark heather); the
+   mud-and-leaves photo is off the list; `scrub` lum 82 -> 74.
+4. Terrain: elevation read with a cubic spline (`elevation.dem_order: 3`), fine 10 m grid out to
+   250 m (was 200).
+5. Houses: sills and gutters; 451 gabled porches; shop fronts on some village terraces
+   (`shop_share`: Kirk Michael, Ballaugh 0.15, Ramsey 0.3); each 4.5-6.5 m of a terrace front its own
+   paint colour.
+6. Roadside corridor UVs measured along the slope, so banks and cuttings are not stretched.
+7. Race kit in the film colours (`race_colour` in `scenery.py`): blue air fences at Braddan and Sulby
+   Bridge, white on the Mountain, red-white at Keppel Gate; white-, orange- and red-white-wrapped
+   bales where the log says so; poles padded red-white instead of the pale 1.3 m block.
+8. Junction mouths: 439 gate piers at farm and private entrances (whitewashed or stone), 224 splayed
+   stone wall returns at side roads.
+9. Railings: galvanised grey unless the log says black or white (the logged ones are white, as
+   filmed). The yellow "railings" in the Run 12 stills are the crowd barriers: yellow by decision.
+10. `windows/lap_sheets.py`: one sheet per named corner with the slow-lap and Hickman frames (from
+    the placed frame times) and our still at the same place (needs a lap captured with
+    `rf2_state.py` running). Sheets go to `out/sheets` (private).
+
+Also: trees with flared five-sided trunks and jittered positions, rock-face texture at half size.
+
+### To do with the driver
+
+1. Click OK on Steam's prompt and run `python windows/race_test.py --track Drummond` (control),
+   then `--track Snaefell`, then the variants with `--aiw build/lap/aiw_variants/<file>`.
+2. Drive v14 with `capture_lap.ps1` and `rf2_state.py` running, then `lap_sheets.py --capture`.
+3. Load time and `.cbash` size.
+
+## Run 14 (8 Dec evening, v14, race-start tests with Chris at the PC)
+
+### Race start
+- **Control passed**: Loch Drummond Long, 5 AI, same ModDev and `player.JSON`: grid walk, countdown, 5 red
+  lights, green at 11.6 s, AI drive off. Grid lap distances -10, -17, -24, -32, -39, -47 m (7 m stagger).
+  So ModDev is fine; the fault is in our track.
+- **Snaefell (v14) reaches green now**: grid walk, countdown, 1 light, green, but **no AI moves** and all
+  are retired at 30 s ("exceeded stationary time"), as in every run since Run 5. The countdown only starts
+  once the player is in the car (`/rest/garage/drive`); earlier runs may never have got that far.
+- Steward line-up on Snaefell: all six cars at lap distance **-2.4 to +0.1 m**, about 1 m apart, the
+  cars further back scored *higher*. Our `[GRID]` spots are fine in 3D (rows ~9 m, lanes 5.8 m, heading right).
+- Tried and **ruled out**: waypoint 0 scored `(2, lap length)` as stock (ours was `(0, 0.000)`).
+  Generator changed (`aiw.py score()`, kept: it matches stock), installed; line-up identical to the decimal.
+- The paths warning, `After plugin` and `lane=` lines also appear on the stock track: not a symptom.
+- Chris saw the grid formed properly on the boxes (gantry out of view), then every AI went back to the
+  garage. So the cars are placed right and the game *measures* them wrongly: its lap distances are about
+  -2.9 + 0.1 x (metres behind the line) in one lane and -3.9 + 0.1 x in the other (real: -10 to -35 m).
+- **`v5_like_should_load.aiw` (19:14): no change.** Same line-up to the decimal, green, no car moved,
+  5 retired. It changes main `wp_pitlane` 0, `pitlanepaths` (1,1), trackstate 4507, no `[AUX]`, no extra
+  header keys, near pit branch pointer: none of these is the cause. The other 7 variants were not run.
+- Next ideas (not tried): the `[GRID]` / `[ALTGRID]` / `[TELEPORT]` sections against stock (counts, order,
+  `startinggrid=32`, ALTGRID empty in stock Drummond); `wp_pathinfo2` time/speed values on the last
+  waypoints before the line; a race with the grid moved 100 m back (`config/track.yaml` `session.grid`).
+
+### Tools (all in `windows/`)
+- `race_test.py`: track id must be posted unquoted (the menu's axios sends it as a form body); closes Steam
+  first (with Steam already open the game never appears; with it closed it starts Steam itself, menu in 13 s).
+  Its "STARTED / cars that moved" verdict is wrong: it counts cars placed on the grid. To fix.
+  `quitGame` waits for the race to end; Chris closed the game by hand once.
+- `rf2_state.py`: scoring buffer is 12 + 548 + 128 x 584 bytes; asking for more gives "Access is denied".
+- `build_mod.py --moddev` now also copies `SMC_amb_*.wav` into `ModDev\Sounds\Ambient`: the game reads
+  `AMBIENTSOUND FILE=` there, not in the layout (trace: "Could not find audio file"). Releases will need
+  the same (sound files in a component the game searches). Caterham and commentary wav warnings are stock.
+- `lap_sheets.py` films-only works (`--only Ballaugh`); the Hickman frame there is off by some 100 m.
+
+### Look (Chris, 8 Dec): "the track still looks terrible", tarmac still green
+- Road colour textures are neutral grey (mean RGB ~125): the green comes from shading, material or
+  lighting, not the texture. Not yet diagnosed.
+- Agreed: a comparison loop, game against film. Claude prepares capture (`capture_lap.ps1`,
+  `rf2_state.py`), Chris drives a few minutes with HDR off, then `lap_sheets.py --capture` and analysis.
+- Budgets: Chris asked if they hold realism back; partly (1024 px macro textures, 256 MB nearly used,
+  terrain fine zone 250 m), but not the green road or box shapes. Decision: keep the budgets for now.
+
+
+### 10 Dec: test bed and the colours
+- `TestBed.exe` (repo root, `windows/testbed.py`) works end to end. First run: the Mod Mode process exits and
+  Steam relaunches it, so the test bed thought the game had closed after 3 s; fixed (60 s without a process).
+- **Lap distance is broken everywhere**: in a 2-minute drive at up to 146 km/h, shared-memory `mLapDist`
+  stayed -3.4 to +2.8 m (`out/rf2_state_20261210_2009.csv`). Likely the same fault as the race start.
+- Chris: the stills (overexposed, yellow-green) match what he sees. Cause candidate: our `.scn` adds its own
+  white directional sun, `AmbientColor=(100,100,100)` and fog on top of the game's sky lighting; the stock
+  Loch Drummond scene has none of them (its 26 lights are night lamps). New `scene_lighting: game` in
+  `config/track.yaml` (default) leaves them out; `fixed` puts them back. Installed in ModDev; to be seen.
+
+
+## v15 (10 Dec, in ModDev; layout files and road textures only, meshes as v14)
+
+From `docs/reviews/review-v14.md` and Run 14. Not yet driven.
+1. **`.aiw` as stock** (`pipeline/aiw.py`): a two-waypoint branch per grid spot (branches 2-33), its lead-in
+   hung off a racing-line waypoint's third pointer; pit boxes (branches 34 up) tied to the lane both ways;
+   stock header order; wp 0 scored 0.05 m short of the lap. 12,290 waypoints. Variants for bisecting in
+   `build/lap/aiw_variants` (`v14_structure`, `no_grid_branches_v14`, `box_links_none_v14`,
+   `header_order_v14`, `spacing_10m`).
+2. **Pit gates** `xpitin`/`xpitout` respond `PITSTOP` (were `TIMING`).
+3. **Lighting from the game** (`scene_lighting: game`): no own sun, ambient or fog in the `.scn`.
+4. **Shadows** (`performance.shadows` in `config/track.yaml`): 5,149 solid, 716 cut-out casters; mid-distance
+   trees off. Main frame-rate risk of this build: measure.
+5. **Road reflection off** (test): `reflect: 0` on the 7 road materials in `config/materials.yaml`. If the
+   road turns grey, reflection was the green; then tune a small value back.
+Tools: `race_test.py` verdicts LOCALISED / STARTED; `rf2_state.py` logs every car
+(`out/rf2_cars_*.csv`); `tools/aiw_bisect.py` makes stock Loch Drummond variants.
+
+To check: race test on Snaefell (LOCALISED, STARTED); road colour with HDR off; fps with shadows at
+Quarterbridge, Ballaugh, Glen Helen, Creg; "Speeding In Pitlane" gone.
+
+
+### v15.1 (10 Dec, `.scn` only, from `docs/reviews/review-v15.md`)
+- `IRRADIANCE_PROBE=IRRAD_GLOBAL` at the start (every stock scene has one; Studio 397 call it required):
+  the ambient light source, a new suspect for the yellow-green cast. `ReflectPlane` as stock.
+- `race_test.py`: STARTED counts only distance driven on the road (steps under 60 m, out of the pits, not
+  finished/DNF, moving), so a retired car moved to its garage no longer passes; RETIRED reported;
+  LOCALISED also judged at green. `rf2_state.py` logs `finish` and `speed`.
+- Still to do from the review: `ShadowGroups` by kind; `REFLECTEDENV` (wet road); `.aiw` 3D scores and
+  pit-lane-to-lap links if v15.1 is NOT LOCALISED.
+
+## v16a (10 Dec, full rebuild; from `docs/reviews/review-v15.md` 2.4 and 4.3)
+
+Not yet in ModDev (Chris was testing v15.1). All values ESTIMATED until seen in the game.
+1. **First PBR material** (`pipeline/materials_json.py`, `config/materials.yaml` `pbr:`): `road_asphalt` gets
+   `Assets/Materials/road_asphalt.json`, shader `L2IBLROAD`, which the game uses in place of the GMT material
+   of that name. Proof step (i): albedo (colour sRGB 92, roughness 0.84 in alpha), the grain normal and an
+   AO/specular map switched on. Overlay (512 m wear macro), road details (dust at the edges, two wheel tracks
+   per lane, wear, puddles), groove, marble/dust and wet maps are written and named in the file but switched
+   off. Real Road rubber, marbles, dust and rain effects on. Files: `smc_*.dds` in MAPs.
+   `build_mod.py` installs the JSON and maps even with `--skip-gmt`.
+2. **ShadowGroups** by kind (`performance.shadows`): walls, bridges, tree hulls cast at every shadow setting
+   (15); buildings, roofs, hedges Medium up (14); race-day kit, poles, furniture, parked, spectators, rail
+   High up (12); shrubs Max only (8). The player's shadow setting now sheds load.
+3. **Tree shadow hulls** (`TreeShadow_*`, `scenery.tree_shadow_m: 60`): per tree within 60 m of the line an
+   invisible 20-triangle blob and trunk, `ShadowObject=(Static, Solid)`, group 15. `TreesNear` leaf cards no
+   longer cast. Under trees the road should be dappled at every detail level.
+
+To check, one at a time:
+- Road: is `road_asphalt` grey and lit like Loch Drummond's road (HDR off, still at Quarterbridge and the
+  Mountain)? The other six tarmacs still use the old shader: the joins show the difference. Is the material
+  name matched (log line about `road_asphalt.json`, or the Material Editor at
+  `http://localhost:5397/materialeditor/index.html#/` listing it)? Then switch `overlay` and `details` on
+  live in the editor and note what each does.
+- Shadows: tree shade on the road at Glen Helen, Lezayre, Ballaugh at High and Max; fps at shadow Low,
+  Medium, High, Max at Quarterbridge, Ramsey and Glen Helen.
+
+## Lap distance 0: the timing gates (10 Dec, from the v15.1 drive and two Fable reports)
+
+- Seen: in Chris's 21:03 drive the player's lap distance stayed within ±3 m over 8 km; shared memory track
+  length read 0.0 once the session ran; the trace logs `TimeIntoLap: -1.00 ... PredictedLapTime: 0.00` at
+  9.4 km. All 19 Snaefell results XMLs hold `<TrackLength>60795.9` but **no `point=` line in any run**;
+  Loch Drummond's do, and so do the reference IoM mod's (60,768 m, nine AI timed within two minutes, same
+  PC). So: the game never sees a car cross our gates, no lap starts, and the lap distance stays 0.
+- The grid is right (pole 10 m behind the line). The waypoint graph is right (12,159 steps back to wp 0).
+- Gate GMTs: stock `xfinish` is a plane about 137 m across, from 10 m below to 15 m above the road, header
+  flags 0. Ours spanned only the road, 0 to 5 m up, flags `0x04000020` (Lit at night + TriList, as all our
+  GMTs; TriList is in no stock GMT). Fixed in the generator: gates as stock in size, two-sided (`timing.gate`).
+  Flags not yet changed: next suspect if the bigger gates still do not time.
+- The reference mod's v2.03 fixed a "no timing" bug by moving the pit-exit gate further from the finish;
+  ours is 50 m after it. Next suspect after that.
+- Waiting tests, in order: new gates alone (export `--only track_gates`, five GMTs into ModDev);
+  then `out/aiw_tests/spacing_10m.aiw`, `score_3d.aiw`, `score_3d_heights.aiw` (`tools/aiw_rescore.py`).
+- Also seen in the 21:03 trace: a 60.7 s stall then `AIW DEV- reseting Waypoints for grid and pit because
+  they are found to be different than set locations` and `No pit box waypoints found!`: a load-time defect of
+  the v15 `.aiw` to fix separately.
+
+### Result, 21:35 race test: FIXED (seen)
+New gates (five GMTs exported `--only track_gates`, copied into the v15.1 install; `.cbash` moved aside so the
+game rebuilt it; old files in `out/gates_test/v15_backup`). Green at 21:35:16; four AI drove 4.4 to 6.1 km in
+2 min 15 s; LOCALISED (grid read within 3.4 m, no spread); track length now 60,833.4 m in shared memory (the
+game's own 3D sum; was 0.0). One AI retired: it started two rows behind the unattended player car on the same
+side, stopped behind it after 5 m and was retired at 38 s: a test artefact. Chris watched the AI drive away.
+Not yet seen: a timed lap or sector (the results XML was not written: quit hung 4 min and was forced; the
+older XMLs give every AI "DNF Fuel"). The race test should put the player car at the back or in the pits.
+
+## Reference: the Jim Pearson / Xiang rF2 conversion (Workshop 2261065561), 10 Dec
+
+Third-party, encrypted, kept in `reference-files/` (git-ignored; never copy anything from it). From its public
+Workshop description (Steam API, 10 Dec; change notes not yet read):
+- **60.72 km, up to 48 cars, AI race it** (rebuilt fastest, left, right and block paths). So a full-length lap
+  with working AI is possible in rF2: length alone does not explain our lap distance 0 (seen: their claim).
+- **Timing starts at the pit exit** ("out lap timing"); a car that leaves the garage before the pit opens is
+  never timed, and each exit from the garage counts as a lap. Their own workaround for the length; worth
+  knowing for our start and pit gates.
+- **World origin near the Mountain Box** (centre of the course): the game shakes the view further from the
+  origin (float precision). Ours is at one end; to check: where is our origin, how far is Ramsey from it.
+- **Real Road mesh at 0.9 to 1.0 m**, 10 cm crossfall (2.7 %); all materials PBR (IBL shaders); a 120 km
+  collision wall round the whole drivable area; LOD set for the cockpit view (LODMultiplier 1.0).
+- Also a "Rally" layout cut into seven 15 to 19 km stages.
+- Where we can beat it: its road is the pre-2006 road (before Windy Corner and Brandish were widened), from
+  a GPL track begun in 2005; few trees (only some converted to billboards); textures kept from GPL.
+
+## v16b (11 Dec, full rebuild overnight; 2025 dressing and the object budget; `build/lap/CHANGES.md`)
+
+- Installed in ModDev; v16a kept in `out/backup/v16a`. Not yet driven.
+- Worst 180-degree view, full detail: **1,132 objects** (v16a 1,306; budget 1,200), 1.28 M triangles, from
+  `scenery.chunk_merge` (BldBack 4, Roofs 2, Buildings 2).
+- Flag panels: 24 of 41 placed (two targets picked the same corner, or the spot was blocked). Fixed in the code after
+  the build (falls back to the next-nearest free corner); from v16c.
+- **Heights, ICESat-2 (seen, all 47 passes 2022-25, `tools/check_heights.py`)**: laser minus Copernicus on 7,434
+  open-ground points: median +1.28 m, MAD 0.70 m. Most points are below 100 m altitude (+1.44 m there); above 100 m
+  +0.14 to +0.22 m. So our absolute level is about 1 m low near the coast and right on the hills. Only 3 laser points
+  lie on open road: too few to judge the road. No correction: an even offset of a metre does not change how the
+  road drives, and the low-ground figure may be Copernicus reading short crops as ground (estimated). Revisit if a
+  surveyed spot height (OS benchmark, Snaefell summit) disagrees.
+
+## 11 Dec: films against the build (reason for the colour and road-data changes)
+
+Five films logged by Fable (`docs/film-*.md`). Chris: aim for the modern look the films agree on.
+- **Green tarmac, a material cause (seen, `docs/film-2026-explained.md` 3)**: real dry tarmac on the course is neutral
+  to slightly cool grey (drone samples, e.g. Kirk Michael 120,130,128; shade 48,52,53). Every one of our tarmac
+  colours had blue lowest (olive), and `tarmac_shaded` / `tarmac_bshade` had green highest. Changed in
+  `config/materials.yaml` to neutral-cool (e.g. road_asphalt 91,93,96; tarmac_shaded 77,80,84). Lightness unchanged
+  (ours sits in the film's range). This is the reason for touching the road's colour.
+- Grass: Sentinel-2 tints are bluer than the films (blue 68 % of green; films 25-50 %): `tint_mul` 0.8 on blue
+  (moor 0.72). Stone walls darker (100,94,85). Weathered kerb black 52 (was 34).
+- **Course length is right** (seen, `docs/film-2016-higgins.md`): speed-integrated distance agrees with ours within
+  35 m on all 19 stretches between anchors. Leave it.
+- **Start line ~145 m early? (Chris to decide)**: the 2016 timer starts at our 60,600-60,650; the 2025 onboard has the
+  Grandstand tower 70-90 m after the launch, where ours puts the Grandstand before our line. Two films agree; moving
+  the line moves the gates, grid, pits and AIW, so not done without Chris.
+- **Road width (Chris to decide)**: three films agree that 7.3 m everywhere is too wide on the open A3 and the
+  Mountain (about 6.3-6.8 m) and too narrow on Glencrutchery Road (8-12 m). Each film's scale is weak (6-20 %).
+  One tape measurement (4.5 km, or the Mountain Mile) would fix the scale.
+- **Centreline kinks (Chris to feel)**: heading turns sharply over 10 m inside a gentle bend at 9,311; 20,908;
+  27,492 (Ballaugh Bridge, may be real); 33,027 (Kerrowmoar: 31 m radius inside a 71 m bend; the 2016 car is flat
+  there at 109+ mph); 38,567; 51,767 (kink before Windy). Road shape, so not changed without Chris.
+- Pace notes corrected (boards, posts, cameras only): Kate's Cottage 54,620; Cruickshank's 38,450; Glen Duff and
+  Glen Tramman swapped.
+- **AI speed over crests (after v16d, `ai.crest_unload_max` 0.6 -> 0.85)**: on straight crests the AI's speed cap
+  (keep 40 % of the weight) held it to 126-139 mph where the 2016 record car does 160-174 (seen,
+  `docs/film-2016-higgins.md` 3). Now Ago's Leap 151, Crosby 150, Bishopscourt 153; AI lap estimate 19:16.8 -> 19:11.6.
+  The line itself is unchanged. Still slow (racing-line radius, not crests): after Handley's 117 / 157, Barregarrow
+  bottom 121 / 137, Kerrowmoar 86 / 116 (line radius 116 m), 26th Milestone 85 / 125, Verandah 113 / 145, Ballacrye
+  108 / 165 (sharp DEM crest in a bend). Those need the road shape checked, not the speed model.
+- Mile boards counted from station 0 until d80edfc; from v16e they count from the timing line.
+
+### Worst view (Douglas, 2.0 km) by layer, for tonight's fps (11 Dec, computed from v16e objects.csv)
+
+866 drawn-or-collision objects in range ahead (pipeline estimator: 1,139 drawn with its own rules); 295 cast
+shadows. Largest: Trees 99, Roofs 72, BldBack 62, Buildings 60, verges 104 (+104 collision), Walls 40, FarBuildings
+36, Horizon 34, Terrain 27, RaceSurface 26, TreesFar 24, RaceDay 22, Mist 21. Shadows render within 500 m only
+(`MaxShadowRange`). If fps at 2 km is under about 160 on the test PC (TT rig: RTX 3080, 5800X3D, 5760 x 1080 at 120 Hz), cut in this order,
+one at a time, measuring each (`config/track.yaml performance`): (1) Roofs and BldBack shadows to High up (groups 12);
+(2) mid Trees draw range 2,200 -> 1,500 m in town; (3) FarBuildings to High detail; (4) Walls shadows to Medium up.
+
+### Load times so far, from the traces (11 Dec, `windows/load_time.py`; seen)
+
+Scene load (track meshes, textures, collision; no user input in it): **11-12 s warm** (8 and 10 Dec repeat loads),
+**52-112 s cold** (first load after an install: 64 s on 8 Dec, 52 s and 112 s on 10 Dec; likely the collision
+cache being built). AI related-waypoint pass about 1.0 s every time. Whole wait, scene to cars on the grid: 25-30 s
+warm, 66-131 s cold, but the middle phase sometimes takes 33-65 s, which probably includes time in the menus, so
+only the scene phase is a clean number. Pass mark (agreed by Chris, 11 Dec): warm scene load under 20 s
+on the test PC, which allows for the rigs' slower CPU and disks. The test bed now prints this after each run.
+
+### One road shader, ready for after the sRGB A/B (11 Dec, computed)
+
+`pbr.road.materials` in `config/materials.yaml` is a plain list: adding `tarmac_bumpy, tarmac_shaded, tarmac_bshade,
+tarmac_rubbered, tarmac_worn` (and `tarmac_highgrip` if it is used) moves them to the L2IBLROAD shader with marked
+albedo, with no code change. Cost: about 5.6 MB albedo plus overlay each, so textures 215 -> about 250 MB, well inside the
+1 GB budget (Chris, 11 Dec), so no halving needed. Do it only once the A/B
+says which reading of the albedo is right; until then the joins between road_asphalt and the old-shader tarmacs may
+show a brightness step (review-v16e 5).
+
+### GMT size: welding does nothing, packed quads do (11 Dec, tested in Blender; in game not seen)
+
+review-v14 item 9 c asked for welded vertices. Tested with the add-on (`io_rf2_gmt_release`, Blender 3.6) on one
+800-triangle mesh: 275,088 B whether its 441 points are shared or not, with four UV layers or one, with or without the
+colour layers. The add-on writes about 114 B for every triangle corner, so welding and dropping layers save nothing.
+Its one option, `export_packed_quads`, with the quads left whole: 198,288 B (4 points a quad, not 6; 28 % smaller).
+On v16h, 67 % of all triangles are in quads that are convex and flat to 2 degrees, outside any collision mesh:
+about 618 MB off 2.76 GB of GMTs (computed). Collision meshes (`CollTarget=True`: road, verges, side roads, pit lane,
+solids) stay triangulated, so the driving surface does not change. Option `performance.export.packed_quads`, off in
+v16h; on in the next build. To check in the game: nothing missing or folded (trees, walls, verges), folder size,
+cold load.
+
+## v16q full lap (11 Dec evening, Chris driving; captures `out/capture/drive_20261211_2129_*`, 571 frames)
+
+Loads after the flag-frame fix (48 `<name>00NN.dds` copies, now written by the export). Seen by Chris:
+
+- **Invisible wall** under the temporary footbridge at the exit of Parliament Square (Ramsey, 38,404 m): the
+  collision outline of its side panels was extruded into a 6.6 m wall across the road. Fixed (`52aadab`): the
+  carriageway is cut out of every collision outline; lap scan 1 object on the road before, 0 after.
+- Give-way lines protrude into the circuit at junctions.
+- Crowd stands unrealistically close to the road edge; it should always be behind barriers, walls or banks.
+- Lamp-post tops look poor.
+- Drop off the road edge unrealistic in places (Glen Helen).
+- Road lightly bumpy from Glen Helen onwards.
+- Quarterbridge and Braddan junctions look wrong.
+- Low-polygon bushes ("like a gameboy"); tarmac grain repeats quickly.
+- Blue barriers are thin sheets, often without ends or depth; few red-and-white barriers.
+- Footbridges carry no hoardings (Bray Hill).
+- Iconic places not convincing: Grandstand, Ginger Hall, Ballacraine (2023 film: white three-storey building on
+  the outside of the corner, boards on it), the Crosby, Braddan church, Parliament Square, the Curraghs Wildlife
+  Park and car park, the Mitre at Kirk Michael.
+- The sea is visible coming down Bray Hill; it should not be.
+- Earlier the same evening: green tarmac gone, AI pull away from the grid, but the look is "a game from 1997":
+  colours vivid and bright (settings: HDR off, shadows medium, reflections low).
+
+All of these go into v16r (one build, morning of 12 Dec).
+
+## 12 Dec: pit boxes against the pit wall (Chris; not yet run in the game)
+
+Chris, 12 Dec: "move the pit boxes against the pit wall now, as on the real course". Seen in photographs of 2013 to
+2023 and the 2023 onboard at 1266.0-1268.0 s (`docs/model-makeovers.md`): from the road, the pit wall, the stopping
+places beside the refuelling stands, then the fast lane on the paddock side. Up to v16r our driving lane ran beside
+the wall and the stands reached 0.65 m into it.
+
+| Metres from the road edge | Up to v16r (`lane_at_wall`) | Now (`pits.layout: boxes_at_wall`) |
+| --- | --- | --- |
+| Pit wall | 1.65 to 1.95 | same |
+| Refuelling stands | 1.95 to 2.45 | same; moved 1.6 m along so every fifth post stands at a pit box |
+| Pit boxes (PitPos), centre | 8.8 | 3.9: a 2 m car is 0.45 m clear of the stands |
+| Fast lane (pit lane waypoints), centre | 4.1 (2.1 to 6.1) | 7.4 (5.4 to 9.4), still 4 m wide |
+| Garage spots, centre | 11.2 | 11.4, now beyond the fast lane |
+| AUX spots (2), centre | 8.8 | 3.9, against the wall after the last box |
+
+Unchanged: the pit strip (310 m, 14 m wide, 40 m tapers; `config/course.yaml`), the pit wall, the `xpitin` and
+`xpitout` gates (they span the whole strip), the pit lights, 11 boxes every 17 m from -160 to +10 m, 45 lane
+waypoints from -175 to +45 m, the speed limit. All distances are estimated.
+
+Checked on the generated `.aiw` against the one from the same build with the old layout:
+- `[Features]`, `[GRID]`, `[ALTGRID]`, `[TELEPORT]` and the waypoint header (`autogengridf=(-1.0,11.00)`,
+  `teleportwp`, `pitlanepaths=(2,3)`, `trackstate=395`, `number_waypoints=12289`) are identical.
+- All 12,158 lap waypoints are identical: same racing line and speeds. The lane leaves the lap at waypoint
+  12145 (60,575 m, 5 m into the strip) and rejoins at waypoint 47 (85 m), as before.
+- Only `[PITS]`, `[AUX]`, the 45 pit lane waypoints and the 22 pit box waypoints differ.
+- Rules of "For the Python pipeline" 5: `wp_pitlane=(1)` on every waypoint; the last pit waypoint points on to
+  waypoint 47 on the racing line; each of the 11 boxes has a box and an approach waypoint (branches 34 to 44), the box
+  0.100 m above its `PitPos`, linked from a lane waypoint's third pointer; `[AUX]` has two spots.
+- "No pit box waypoints found" (11 Dec trace) cannot be checked offline. The boxes were already defined in that
+  build, so this change alone may not clear it: read the next trace.
+
+To check in the game (Chris):
+1. AI pit stops in a race: cars leave the fast lane, stop beside the wall at a stand, rejoin the lane and the road.
+2. The trace: "No pit box waypoints found" and "reseting Waypoints for grid and pit" present or gone.
+3. Pit limiter zone: 60 km/h from the entry gate to the exit gate; no speeding penalty on the fast lane.
+4. The player's pit box: the marker is against the wall beside a stand, and the car fits between stand and lane.
+5. Leaving the garage: the spots are now on the paddock side of the fast lane; the car joins the lane without
+   crossing a box.
+6. AI starting from the grid: all cars pull away as in v16r (grid and start are unchanged).
+
+## 0.19.2 full lap (13 Dec evening, Chris driving; captures `out/capture/drive_20261213_2007_*`, 990 stills, 88 sheets in `out/sheets`)
+
+**Load crashes first (0.18.0, 19:45; 0.19.1, 20:01).** Both `onFatalError 11`: a null write at `rFactor2 Mod Mode.exe+0x7003cb`
+on the render thread (`ModDev/UserData/rFMini.dmp`, read with a stdlib parser). First crash right after the game first
+compiled `ps30_IBLStandardBlend` (road_mouth, road_side); 0.19.1 put those two on legacy and crashed at the same address right
+after setting up `ps30_IBLStandard`. **0.19.2 (`pbr.scenery.enabled: false`) loads and drives.** So the scenery IBL
+materials (v16r on, never loaded before tonight) crash the game; the road IBL (since v16a) is fine. Root cause not found yet:
+compare our L2IBLSTANDARD JSON with stock (Loch Drummond) before switching it back on.
+
+**Load time: scene 113.0 s** (init 5.4 s, session 10.7 s, total 129.2 s; AIW related-WP 1.0 s). First load after install,
+so cold (collision cache built). The warm figure is not measured yet (no hard pass mark: Chris, 13 Dec, withdrew the 20 s rule). v16q was 96 s cold.
+
+**Chris's notes (13 Dec, after one full lap):**
+1. Road bumpy in parts after Ginger Hall.
+2. Road sign posts need a standard height; they look low.
+3. Metal angular frames that seem to hold up advertising boards stand at the trackside: remove them.
+4. Floating crowd at Kirk Michael.
+5. The crowd looks 2D and has red eyes.
+6. Camper vans, tents, motorbikes and portaloos need better models and textures.
+7. Tyre barriers need ageing: scuffs, wear and rubber marks, above all at the bottom; the same for lamppost wraps and
+   sponsor hoardings. They look too perfect (HDR off makes the colours vivid).
+8. Flags are still rigid.
+9. Shrubbery pops into view on the Mountain.
+10. Governors Bridge looks completely broken: review and reprofile the whole junction (the sheet `87_Governor_s_Bridge.jpg`
+    agrees: our layout, barriers and surroundings differ from both films). Reason enough to change the road there.
+
+Frame rate: not logged; asked of Chris.
+
+## 14 Dec: Governor's Bridge, outside of the hairpin and the Nook mouth (Chris: "looks like you could just drive straight and off the edge of the earth")
+
+Films (frames every 0.2 s, not committed). SEEN:
+- **2023 onboard 1238.0-1242.6 s** (59,810-59,870): the approach splits round a planted island (black-and-white kerb,
+  rhododendrons) with a yellow keep-left bollard on a hatched nose; the left carriageway is closed with cones and a red
+  sign. Past it the junction opens: grass bank on the left with about 7 spectators sitting above a rubble wall, lamp
+  columns, left-turn arrows on the closed lane. **Beyond the hairpin's mouth stands a round raised roundabout island
+  ringed with black-wrapped bales**, a small bollard on top; behind it, along the junction's far edge, a run of blue Arai
+  boards with about 5 orange marshals and white chairs in front, yellow crowd barriers and people towards Governor's
+  Road, trees and the bay beyond. The course turns right round the white pillar before the island; it never goes round it.
+- **2025 onboard 1026.5-1028.3 s**: the dark bales on the island, the Arai boards and marshals beyond (low camera).
+- **2022 slow lap** (`out/video/slow`, open roads, 3244-3253 s): the island is a wide ring of grey setts round a raised
+  centre faced with black-and-white kerb blocks and topped with red brick; a yellow keep-left bollard and two white posts
+  face the approach; a long low rubble wall along the far side with a fingerpost and the Douglas borough sign.
+- **2023 onboard 1228.6-1229.8 s (the Nook, 59,470-59,530 L)**: yellow crowd barriers with spectators along the left,
+  then the road straight on closed by a row of white-wrapped blocks with black chevrons, two marshals and a blue box behind.
+- No painted mini-roundabout circle in any film: the island is raised, so **no road paint changed**.
+
+Built before (section 59.2-60.45 km): beyond the hairpin's outside edge, the ground model falls 5-6 m within 14 m of
+the road (verge slab, open sky), with a give-way sign and a fingerpost; no island, no far barrier.
+
+Modelled (all switchable):
+- `config/landmarks.yaml` "Governor's Bridge roundabout" (`type: roundabout`, new `pipeline/landmarks.py _roundabout`):
+  the island on the map's ring centre, moved 3.9 m away from the course so its kerb clears the built (widened) edge by
+  0.4 m (the road, line and surface are not touched); a level tarmac pad to 13.5 m round it at the road edge's height,
+  a 1 m rubble wall on a skirt round its far rim, 17 black-wrapped bales on the setts, the bollards, and a run of plain
+  blue boards (`board_blue`; no Arai print) along the far edge. Rule signs, furniture and race-day kit within 8 m of
+  the island are left out (`clear_islands` now keeps the island's own materials). ESTIMATED: every size and the shift.
+- `data/raceday_survey.csv` 59,505 L becomes a 59,497-59,513 L run of white-wrapped blocks (was one block);
+  `pipeline/dressing.py` draws "white-wrapped" bales in `bale_white`.
+
+Part 2 (same day), from the 2023 frames 1238.0-1242.2 s, all in the roundabout's entry (`marshals`, `crowd_barrier`,
+`closure`; ESTIMATED spots): 5 marshals in a row in front of the far boards, right of the island as the rider sees it,
+3 white chairs among them (`pipeline/crowds.py` draws the people a landmark lists in `landmark_people`); yellow crowd
+barrier panels with 6 people behind them on the Governor's Road side, left of the island (the boards now stop there);
+4 cones and a red board at 59,836 L for the closed Bemahague Road carriageway (that carriageway is not built, so they
+stand on the verge at the split's nose). The pad now meets the course at the course's own edge height, easing to level
+over 3 m (`join_m`); measured on the meshes, every pad vertex under the road's edge is 2-10 cm below its surface, so
+no step or gap shows from the line at 59,820-59,850 (renders at 59,820, 59,830, 59,845).
+
+Part 3 (landmark review, `docs/reviews/landmarks-top20.md` 11, "the sides do not match" at 59,880): confirmed in the
+2023 frames 1243.2-1244.8 s (59,875-59,905). Left: the Arai boards against dense foliage down to the road, no wall;
+right: a steep grass bank up to the dry-stone wall along the junction. The build had a 1.7-2.2 m stone wall inferred
+behind the left boards and open woodland floor on the right. Two `scenery.survey_edge_fixes` (59,868-59,900): L hedge
+high at 1 m, R sod bank high at the road (the map's wall stands behind it). The survey rows were already right. The bare
+"pole" trunks the review saw are the tree rules and the far woods, left alone here; the left hedge now hides their feet.
+
+Cost (section build, `tools/view_budget.py --step 25`, worst 180-degree view): 536,606 -> 541,492 triangles (+4,886,
+most of it the part 3 hedge and bank), 317 -> 323 objects. Check in the game: the pad's join to the course's edge and to the verge (no step or gap), the
+bales and boards in the game's lighting, and that the far wall does not block the dip's exit line.
+
+## 14 Dec: rule-made signs against the films; side-road stop lines (docs/sign-audit.md)
+
+Chris (card, 14 Dec): only signs an onboard film shows. All 427 rule-made signs of 0.24.0 (speed terminals and repeaters,
+bend and junction triangles, chevrons, give-way and stop, school, Belisha, bus flags) checked in the 2023 film at full
+resolution: 42 kept, 385 removed, 12 added (`data/sign_audit.csv`; `config/signs.yaml` `sign_audit.modes`, `rule` per type
+gives 0.24.0 back). Added from review-v0.24.0: the Braddan mini-roundabout signs (2,628 L at 75.8 s; give-way over the
+blue disc at 2,785 L and the disc at 2,790 R at 81.45 s).
+
+**Road paint (reason, as the rules ask):** review-v0.24.0 found 16 of the 18 side roads with a stop sign painted with
+give-way dashes. In film mode the stop signs the films do not show are dropped (all but one: the films show give-way
+dashes or nothing there), so dashes and signs agree. Where a film shows a STOP sign or the STOP word the mouth now gets the
+single solid stop line (diagram 1002.1) and the STOP word on its approach half (diagram 1022, new
+`markings.text_across`; `stop_word_at_side_roads`, default on): Ballaleigh Road 20,334 L (2023 film 421.5 s, the word
+plain; the survey row was a give-way line) and Alexander Drive 1,705 L (STOP sign at 45.3 s; line ESTIMATED), plus the
+survey's existing stop-line rows (1,282 L, 27,513 R, 30,934 L, 30,937 R, 38,586 R, 38,833 L), which had the line but no
+word. Section build `sa_ballaleigh` (20.0-20.7 km): one stop line with its word. Check in the game: the word reads the
+right way for traffic leaving the side road (not rendered offline: the section texture build ran too long).
+
+## 14 Dec: review-v0.25.0 plan items 3, 4, 6 and 7 (Governor's wall, the Nook blocks, Kate's, Grandstand run-in)
+
+Checked against the 2023 onboard (frames in the scratchpad, not committed). Each has its own switch; off = 0.25.0.
+House brands stay on the boards (Chris's card): no Arai or Carole Nash boards.
+
+1. **Governor's Dip entry, 59,868-59,900 R** (regression 59,890 R). SEEN 1243.2 and 1244.2 s: grass verge, a grass bank
+   rising to a dry-stone wall along its top, the blue boards of the road above on the wall's top at the hairpin end only.
+   The 0.25.0 fix (`sod_bank`) drew the bank alone; its note "the wall behind is the map's" was wrong, no map wall stands
+   there. New `wall_behind` on the fix: a 1.3 m stone wall on the bank's top (at 0.6 of its half width back, 0.8 of its
+   height up) and `board_blue` boards on it to 59,885. Switch `scenery.survey_edge_wall_behind`. ESTIMATED: heights, the
+   boards' end. Section build: 40 m of wall, 26 m of boards.
+2. **The Nook blocks, 59,497-59,513 L.** SEEN 1229.0 s (zoomed): a white-wrapped block with grey diagonal wrap bands,
+   black-wrapped bales behind it, a pale block with one black chevron pointing right; red-and-white barriers beyond.
+   The row is now drawn thing by thing (`dressing._wrapped_blocks`, `street_furniture.wrapped_block`): a 2.4 x 1.0 x 1.0 m
+   block in `block_white_wrap` (pattern `wrap_diagonal`), two `bale_black_wrap` round bales, a 2.0 m block in
+   `block_chevron` (pattern `chevron_right`, the chevron points along the road on the face toward it). Switch
+   `config/dressing.yaml` `race_day.survey_barriers.wrapped_blocks` (match on "white-wrapped blocks"). ESTIMATED: sizes,
+   gaps, two bales. +2 small textures (vinyl bump, about 0.7 MB).
+3. **Kate's.** (a) The turn-right / One way sign: SEEN 1127.1 s, a blue disc with a white arrow over a white "One way"
+   plate on one yellow board, on the bank on the left; row `mandatory_signs,turn_right,54618` in `data/sign_audit.csv`
+   (verdict add), face `backed_disc` from the existing disc and plate drawers; switch `sign_audit.modes.mandatory_signs`
+   (`docs/sign-audit.md`). ESTIMATED: station (about 10 m ahead of the camera at 1127.1 s), board size 0.75 x 1.05 m.
+   (b) 54,680 R (regression): SEEN 1128.20-1128.56 s, open grass falling to the fields up to about 54,688, then the low
+   bank with its hedge top. A `survey_edge_fixes` entry `open_grass` 54,680-54,688 R (cell 54,680-54,690).
+4. **Grandstand run-in.** (a) 60,553 R: the 1,107 m2 mapped outline (64 x 35 m, 35 corners) drew one blank white
+   two-storey box with a flat roof. SEEN 1264.5 s: a two-storey house behind tall clipped hedges, upper storey and gable
+   dark navy over a white ground floor, slate gabled roof. `data/building_fronts.csv`: `remove a5072edd`, `add` a 12 x 8 m
+   house 21 m back, two storeys, new look `render_navy` (one colour per house: the white ground floor is not drawn),
+   slate, gabled, with windows. New column `enabled` (false = the row is left out; empty = on). ESTIMATED: size,
+   set-back, what stands behind in the rest of the outline (hidden by the hedges; not drawn). (b) The paddock: SEEN
+   1264.5 s, a row of white marquees with peaked roofs. `scenery.marquees` cuts the two mapped outlines (5aba0f7c,
+   87ee44cf) into 5.5 m modules, each its own marquee: one storey, no windows, `canvas_white` roof (new flat atlas cell in
+   bld_roof), pyramid on a near-square module, gabled across the row on a deep one, 32 degrees; 20 modules.
+
+Check in the game: the wall on the bank at Governor's against the film from the hairpin; the Nook chevron's way round;
+the sign's height on the bank at Kate's; the navy house and the marquee row from the run-in.
+
+## 14 Dec: Bray Hill houses, Braddan Bridge railings, painted kerbs (landmarks-top20 items 6, 13, 12)
+
+Checked against the 2023 onboard, Harrison 2025 and (reference only) Higgins 2016; frames in the scratchpad, not
+committed. Each has its own switch; off = 0.26.0.
+
+1. **Bray Hill as 1930s suburbia, 420-1,240 m** (`scenery.house_types.semi_1930s`, `pipeline/house_types.py`). SEEN
+   (2023 s_00620-s_01240, Harrison s_00720): pairs of semis and bungalows, hipped roofs of brown and terracotta tile,
+   two-storey canted bays, brown pebble-dash, cream and grey render, red brick, mock-Tudor gables at about 915 R. 0.26.0
+   drew grey pebble-dash and grey tile (film_buildings reads "pebble-dash" as grey and a bare "tile" as grey tile), red
+   tile-hung aprons on every bay, the rule's pastels and Manx stone on the houses behind, three-storey semis and
+   two-storey "villas" with tall sashes where the film has bungalows. Now: brown pebble-dash where a row says
+   pebble-dash without grey; the street's palette where no film colour reached the house; tile from the street's mix
+   unless the row names slate, red or grey tile; hipped; at most two storeys; 0.9 m canted bays on semis, detached
+   houses and bungalows, 40 % of the bays tile-hung between floors; a detached house, not a villa, unless the row says
+   villa, Victorian or large; two houses re-typed by hand from s_00880 (about 900 L bungalow, 923 R mock-Tudor). ESTIMATED: the
+   palette weights, bay depth, which house gets which colour.
+2. **Braddan Bridge railings** (`scenery.railing_bars`). SEEN 74.7 s (s_02600): white railings of close upright bars on
+   a low wall on the left before the roundabout; 0.26.0 drew posts and two rails, which read as timber post-and-rail.
+   Now bars every 0.12 m between a bottom and a top rail on the runs 2,590-2,670 L. SEEN 79.2 s (s_02700): the bridge's
+   rubble parapet on the right is topped with a white steel mesh railing, which 0.26.0 left off (a railing on top was
+   only read on garden walls); `parapet_rails` puts it on (mesh as uprights 0.08 m apart, 0.6 m), and on the Union Mills
+   parapet (4,141-4,165 L, "dark steel railing on top" in the 2023 row).
+3. **Painted kerbs** (`markings.kerb_pass_14dec`; rows tagged `[kerb pass 14 Dec]` in `data/road_paint_survey.csv` and
+   `data/paint_survey_additions.csv`). **Reason for the road-paint change:** the 2023 frames show black-and-white
+   painted kerb blocks, between the double yellows and the pavement, on Bray Hill's left at 730-865 m (s_00740-s_00840,
+   27.2-29.6 s; none at 560-720 or 860-900) and on its right at 939-963 m before the crossroads (s_00920, 31.0 s). The
+   survey had logged them as "bold white dashes along kerb" (edge, broken), which drew a white dashed edge line; there
+   they are now a painted kerb and no separate edge line. ESTIMATED: the ends (+-10 m). Checked and left as they are:
+   Quarterbridge (2,000-2,040 L already painted; none on the approach, s_01920-s_01980), Braddan (2,700-2,745 R already;
+   none at the left-hander, s_02600), Ballacraine (none, s_12180-s_12280), Parliament Square (38,103-38,164 R already;
+   the left before the square, s_38080-s_38100, reads as the survey's "thick white dashes ~1 m in from kerb", not
+   certain enough to change), Governor's (59,806-59,828 L and 59,842-59,888 L already).
+
+Section build 0.30-2.95 km, switches off against on (`tools/view_budget.py` method, per 180-degree view every 100 m):
+the houses cost less (-1.0 to -2.2 k triangles from 300 to 1,300 m: bays replace the villas' trim); the railings add
+one Walls object's +5.9 k triangles in the views from 900 to 2,700 m (most of it the mesh on the Braddan parapet, 100 m
+of uprights 0.08 m apart); objects +0 to +2. Worst view of the section (2,000 m): 806,331 -> 811,870 triangles,
+578 -> 577 objects. Houses at 420-1,240 m (175): grey tile roofs 62 -> 17, brown and red tile 54 -> 147, slate 58 -> 10,
+grey pebble-dash walls 45 -> 14, villas 31 -> 17, three-storey 14 -> 10 (rows that count three).
+
+Check in the game: the house colours and roofs at 700, 900 and 1,100 m against the film (the offline render grades
+saturation x1.5); the bars at Braddan from the approach; the kerb blocks on Bray Hill at speed.
+
+## 14 Dec: filling stations, one per site, with their brands; the Spar at Union Mills
+
+Chris (14 Dec): the Union Mills petrol station rendered twice, and a Spar stands opposite. He has the permission of
+Spar, EVF and Manx Petroleum. Checked against the 2023 onboard, Harrison 2025 and (reference only) Higgins 2016;
+frames in the scratchpad, not committed. Each change has its own switch; off = 0.27.0.
+
+1. **The double** (`config/dressing.yaml petrol_one_per_site`). Three generators draw forecourts: film_buildings turns
+   the mapped canopy footprint ("roof") beside a 2023 `petrol_station` row into a canopy on posts (4 on the lap),
+   landmarks draw Parliament Square's (`model: forecourt`), and `dressing.petrol` adds a canopy by rule at each map
+   gas-station place and each film sighting more than 150 m from its own. It never looked at the other two. At Union
+   Mills it put a second canopy at 4,227 L from the 2023 row (112.8 s), in front of the grey terrace, 45 m before the
+   film canopy on the mapped footprint at about 4,270 L, which is where the films have it (after the terrace, 112.8-113.5 s;
+   Harrison 94.9-95.4 s). Now dressing.petrol stands back within 150 m (either side) of a film or landmark forecourt,
+   and drops a map place where the films cover both sides and log no filling station within 200 m. In 0.27.0 that
+   removes 4 of 4 rule forecourts: Union Mills 4,227 L; Kirk Michael 24,002 R and Ramsey 38,186 R (map points on the
+   wrong side; the films show both forecourts on the left, 499.6 s and 772.9 s, and Ramsey's sat on Parliament Square's
+   landmark forecourt at 38,224 R); Ellan Vannin Fuels 23,510 L (houses only in the 2023 onboard at 489.5-492.5 s).
+2. **Brands** (`config/course.yaml scenery.petrol_brands`; panels in `config/branding.yaml`, drawn by us, no logo files).
+   SEEN: St Ninian's 415 R EVF (21.2 s), Union Mills 4,250 L Kaneens with Manx Petroleum's red emblem (112.8-113.2 s;
+   Harrison 95.0 s), Kirk Michael 24,025 L EVF (499.6 s), Ramsey 38,100 L EVF (772.9 s). EVF: the fascia all red, the
+   white EVF board (chevron, EVF in blue) on its approach end and road face, an orange EVF totem by the road past the
+   forecourt. Kaneens: white canopy with the red stripe (as before), the emblem board on the fascia, the white totem
+   with the emblem, KANEENS, three price windows and the red "Thank you for keeping it local!" panel. ESTIMATED: sizes,
+   places, the emblems' exact curves. Parliament Square keeps its plain white canopy with the red band (a Spar shop under
+   its back, 779.3 s; its emblem too small to read).
+3. **Spar, Union Mills 4,200-4,212 R** (`scenery.brand_fascias`; `fascia_image: spar_fascia` on the landmark). SEEN 2023
+   111.3-111.8 s: white two-storey shop, a red SPAR board and the green tree on white over the door. 0.27.0 drew the
+   whole ground-floor front red with strokes; now a white front with the Spar board.
+
+Check in the game: one forecourt at Union Mills, its totem by the wall at the far end; the EVF fascias at St Ninian's,
+Kirk Michael and Ramsey; the Spar board from the approach.
+
+## 14 Dec: review-v0.27.0 findings 4, 7, 8 and 9 (sign pads, Ballacraine stack, the Nook, corner board sketches)
+
+Checked on section builds (59.1-59.8, 11.85-12.45, 49.25-49.8 km) and offline renders against the 2023 onboard (full
+frames; frames in the scratchpad, not committed). Every change has a switch; "as 0.27.0" is the value given.
+
+- **Sign pads (finding 4).** `config/dressing.yaml` `race_day.sign_pads` (tie_to_signs: false = 0.27.0). A film pad
+  "round a sign post" is no longer drawn on a 2.6 m grey post of its own: `pipeline/dressing.py` queues it and
+  `pipeline/signs.py` `sign_pads` wraps the post of a sign the build draws within 15 m on that side (road sign,
+  direction sign, bus stop flag or TT corner board), stopping under the lowest plate; no sign there, no pad. SEEN in the
+  2023 frames of the 13 lone pads: every one that a frame shows clearly stands on a real sign post (the Douglas Rugby Club
+  board with a red MOTUL pad 1,999 R at 59 s; a chevron 14,102 L at 293 s; a round limit sign 34,938 L at 706 s; an
+  orange-and-white plate 11,090 L at 226.6 s), signs the audit could not draw, so no pad either. One pad stands on a pole
+  of its own: 13,509 R, a tall slim galvanised pole by the bridge wall with a red-and-white pad (276.3 s): `own_pole`,
+  drawn as before on a 5 m pole (height ESTIMATED). Bungalow section: 2 pads queued, 1 drawn on the Sulby Glen Road
+  warning post (49,523 L), the 49,555 L slab gone (the frame at 1026.5-1027.2 s shows no padded post there).
+  Not done: the audit misses the chevron at 14,102 L and the rugby club board at 1,999 R (both SEEN).
+- **Ballacraine stack (finding 7).** `config/signs.yaml` `stack_under` (enabled: false = 0.27.0). SEEN 2023 film 244.7 s
+  (full frame, the clearest): under the green stack on the same two posts a brown panel (white border, heritage V left,
+  white arrow right, two lines not readable) and a blue panel ("POLICE" at the top, a pale bar and two lines not
+  readable). Drawn as plain panels with only what is legible (`sign_faces.draw_under_panel`); sizes scaled from the 1.76 m
+  stack in the frame and the lower edge 1.0 m ESTIMATED.
+- **The Nook bales (finding 8).** `race_day.survey_barriers.wrapped_blocks`: `round_bale` (16 sides, a shading normal per
+  corner so the barrel is lit as a cylinder, material `bale_wrap_gloss`: detail `wrap_smooth`, normal 0.06, broad soft
+  sheen) and `after_panels` / `clear_of_panels_m`. The "rock" look was the vinyl grain's normal map (0.8) under a sharp
+  specular. The things are placed after the crowd barriers and moved clear of them (0.15 m) and of the carriageway (0.3 m):
+  toward the road where there is room, else behind the panel line. First try moved them toward the road only and put the
+  bales half in the road (`clear_carriageway` cut them open: `carriageway_cleared.csv`). Now: the chevron block in front,
+  the white block and both bales behind the barrier (there is about 1 m between barrier and road edge). The film has them
+  in the mouth of the closed main road in front of the barriers (1229.0 s): a better spot needs the run itself moved
+  (next). `bale_wrap_gloss` needs its maps from `pipeline/textures.py` in the next lap build (checked offline with maps
+  made the same way).
+- **The Nook painted kerb (finding 8; road paint, reason).** The survey already had a black-and-white painted kerb at
+  59,452-59,500 L (med) and, on the same stretch, a broken white edge line whose note says "white blocks along the kerb;
+  may be painted kerb". The 2023 full frames (1228.3-1229.0 s) show one thing: black-and-white kerb blocks about 1 m long
+  from the start of the yellow barriers to the mouth of the closed main road, and no separate edge line. So the kerb row
+  is high confidence and the edge row is `none` there (rows tagged "[Nook kerb 0.29]"; `config/track.yaml`
+  `markings.nook_kerb_029`, false = 0.27.0). The kerb is still drawn as flat paint at the road edge, as at Bray Hill; the
+  film shows a raised kerb painted on its face (ESTIMATED to read the same from the bike).
+- **Nook block materials.** `block_white_wrap` and `block_chevron` are in `tools/material_classes.py` `NONEDGE_MATS`
+  (confirmed on this branch); `bale_wrap_gloss` is classed by its `bale_` prefix.
+- **Corner board sketches (finding 9).** `config/signs.yaml` `tt_corner_boards.schematic` (enabled: false = 0.27.0's raw
+  centre line). The 36 boards without a shop sketch draw a simplified bend (`corner_boards.schematic_sketch`): a lead up
+  from the foot, each bend one arc in its own direction and angle (at least 30 degrees, at most 150), tighter for a
+  tighter corner, centred in the panel. The bends come from our centre line smoothed over 30 m (`corner_turns`), or from
+  the audit row's new `sketch_turns` where a 2023 frame shows the face: Quarterbridge `R180/20` (an arch up the panel,
+  47.4 s; 0.27.0 hooked back in the bottom 40 %), Ballacraine `R90/20` (245.5 s), Governor's Bridge `R170/12 L80/25`
+  (1237.2 s), Braddan Bridge `L45/30 R45/30` (67.9 s; the audit note's S). SEEN in outline for those four; the rest
+  ESTIMATED. Gorse Lea's face (226.8 s) reads as a '7' sharper than our fast right; left to the centre line.
+
+## 14 Dec: the signs under the lone pads, and the Nook mouth (0.29)
+
+- **Signs under the film pads** (`docs/sign-audit.md` "film pads round sign posts"): the 13 lone pads of 0.27.0 now each
+  have their sign or a reason. Added: the Douglas Rugby Club board 1,999 R, a plain plate 3,322 R, a plain brown board
+  29,015 R (`other_boards`, new face `board`), a roundel pair 34,938 L/R (number ESTIMATED 40); two triangles moved onto
+  their pad's post (11,692 L, 45,936 L); 532 R and 1,192 L re-read as pads on a timber pole and a lamp column. The
+  reverse check now lists lone pads (`sign_reverse.py --pads`). Section build 1.75-2.35 km: `sign_pads_drawn 2` (the
+  Quarterbridge board and the rugby club board). The new board faces need the sign atlas from the next lap build
+  (`textures.py`); the offline render with 0.27.0's textures shows the old atlas on them.
+- **The Nook mouth (finding 8)**: the 2023 film (1228.6-1229.4 s) has the yellow barriers along the left edge only up
+  to the near corner of the closed old road's mouth, turning back into it; the white block, two black bales and the
+  chevron block stand across the mouth at the line of the road edge, marshals and the blue box behind. The survey row
+  "yellow barriers across junction mouth" drew the panels across the mouth, about 1 m from the edge, with the blocks
+  behind. `race_day.survey_barriers.clip` 59,495-59,518 L, kinds `[panels]` (enabled: false = as 0.28): section build
+  59.1-59.8 km renders the barrier ending at the mouth and the four things in front at the road edge. Still open: the
+  mouth itself is not drawn as an opening (the hedge runs on behind the blocks), and the bales show white offline until
+  `bale_wrap_gloss` gets its maps in the lap build.
+
+## 15 Dec: pit exit, timber staging, Braddan and Bray Hill (review-v0.28.0 findings 3, 4, 6, 7, 8; 0.29)
+
+Section build `pkstart` (0-2.95 km with the pit and grandstand), offline renders against the 2023 onboard. Every change
+has a switch (as 0.28.0 when off).
+- **Pit exit (finding 4)**: past the line the strip was drawn about 14 m wide in pale concrete; the 2023 film (11.3,
+  12.5, 14.06, 15.1 s) shows one grey lane of 3-4 m between the road and the stone wall. `sections.lap.pit.exit_lane`
+  (course.yaml): from 0 m past the line the strip narrows to 4.0 m in `road_asphalt` (object `PitLane_*_exit`), the pit
+  wall, fuel stands and hut end at the line, xpitout and PITLIGHTOUT move to the narrowing, and the garages close up
+  to 15 m spacing (boxes -160 to -10). AIW check on the 0.28.0 centreline: OK, lane waypoints 7.4 m out to +5 m, then
+  1.7 m to +45, rejoining at +85; lap 18:55.2. SEEN: the lane's width and colour; ESTIMATED: where it narrows.
+  The race boards on that stretch (Harrison film row -2-30 L) stood at the road edge across the lane's mouth;
+  `race_day.survey_barriers.clip` 0-30 L `[boards]` (2023 12.5-14.06 s: no boards, stone wall and crowd). SEEN.
+- **Start crowd (finding 3)**: `film.cap.heads_fixes` 30-70 L = 100 heads (2023 13.9-14.06 s; the note said 30). With the
+  wall now 4 m off, the step left heads 0.01-0.03 m under the wall (22 of 172 seen). `start_finish.step` raise_max_m
+  0.9 (was 0.5), `test_back: true`, `clear_m: 0.2` (new): 100 people at 30-69 L, all 100 seen, step up to 0.72 m.
+  ESTIMATED: the step.
+- **Timber staging (finding 7)**: `edges.support.staging.min_people: 3`: a staging run under 3 people becomes a bank
+  (9 runs here, 143 m); 0-2.95 km staging 19 runs (8 under 3 people) -> 12 (none). `cap.top_up.min_heads` 1.0 (was
+  3.0) tops up the one- and two-head stretches: stretches under 0.9 seen 11 (5 under 3 heads) -> 10 (2).
+- **Braddan (finding 6)**: right parapet 2,670-2,690 `bridge_parapet` mid; 2,690-2,762 low grey wall with galvanised
+  tubular rails and mesh uprights (`survey_edge_fixes` new `rail: "metal_grey+V|TOP"`). The Harrison boards 2,690-2,714 R
+  clipped (2023 79.7-80.6 s: air fence ends at 2,690, then the bare parapet). The low wall fix ends at 2,830 (was 2,850;
+  the 2,840 L regression). Seated rows use white plastic chairs (`film.busy.seated.white_chairs`, 2023 82.28 s SEEN):
+  **needs `textures.py` in the next lap build** (the crowd atlas; the offline render with 0.28.0's atlas shows the old
+  colours). The campsite field 2,650-2,780 L: `spot_vehicle_fixes` moves the vans 45 m in, 30 m deep (ESTIMATED).
+- **Bray Hill (finding 8)**: `front_garden_walls` 690-737 L Manx rubble 1.0 m with piers and two gates (2023 26.77 s);
+  726-803 R low dark grey rendered walls with square piers (new look `render_dark_grey`, 0.47; 2023 28.11 s). The cream
+  two-storey block at 918 L (map 3923520e) is a grey single-storey hipped hut 3 m back (`data/building_fronts.csv`; 2023
+  30.9-31.0 s), so the crowd on its lawn is gone; 914-960 L `pavement_only`; the film stretch 920-969 L draws 48 people
+  for its 30 heads, 25 seen. ESTIMATED: gate places, heights, the hut's size.
+- Budget: support triangles 5,034 -> 4,828; scenery objects 634, faces 531 k for the section (flat).
+  Renders (scratchpad, not committed): v2_40, v2_760, v2_900, v2_2700 against 0.28.0's r_40, r_740, r_900, r_2680.
+  Still open: the Braddan rails read pale at distance (check in the game); the hut keeps the map's 136 m2 footprint.
+
+## 14 Dec: sheet heights, film-clear boards, weak-evidence crowds, banner print (review-v0.29.0 findings 1 and 3; 0.30)
+
+Each change has its own switch in `config/`; with all of them off the build matches 0.30.0.
+- **Sheets at the film height** (`dressing.yaml` `survey_barriers.sheet_heights`): a sheeted fence takes the height its survey note states, then "over the barriers" (1.1 m), then its class (low 0.7, mid 1.1, high 1.8). SEEN: Union Mills Spar, 2023 111.5 s, about 1.1 m, so the shop front shows over it; also 603 s.
+- **Boards where both films show none** (`race_day.boards_by_film`): bridge parapet boards are dropped on cells where both films have barrier rows and every row says none at med/high. Strict count 170 m lap-wide, not the review's 0.58 km. Added: Union Mills bridge 4,100-4,166 R (2023 110.15 s, bare stone parapet; Harrison out of frame). Kept: Sulby Bridge 32,240-32,290 R, where 2023 648.7 s shows boards and the survey row is wrong; the TT Shop footbridge and the Glen Helen stand fascia are not parapet boards. Kept as weak evidence: 2,000 L, 2,670 L and 59,950-59,960 R.
+- **Rule crowds at 0.5 where "empty" rests on weak Harrison rows** (`crowds.yaml` `film.weak_empty`): out of frame, camera roll, blur. 34.9 side-km lap-wide (27.7 off the Mountain). About +880 people estimated lap-wide; sections gave +26 at Union Mills and +18 at Ballacraine.
+- **Film floor** (`film.cap.top_up.floor`): a film stretch with 1 or more heads that places nobody gets up to 3 people within 10 m. **Wall-top supports** (`edges.support.wall_top`): Handley's 19,120 R places 4 people on the raised wall top (2023 399.4 s); before this the sight test hid them all.
+- **Banner print** (`banner_boards.print`): the white lettering on the blue race-day banners (2023 30.3 s, 656-660 s, 763.4 s). The art is drawn by hand and lives only in `private/`; without it the build uses a plain board colour. The material `af_banner_print` keeps the crowd behind it the same.
+- To check in the game: the Union Mills Spar crowd stands about 1.6 m up on supports (the film shows nobody there). The Handley's people are not visible from road level, because the model draws a tall wall where the film shows a grass bank.
+
+## 15 Dec: 0.34.1 patch (hedgerow plant card UVs; no full review)
+
+review-v0.34.0 finding 1: `veg_hedge` was missing from write_obj's atlas UV keep list (`pipeline/scenery.py`), so the
+~152,000 hedgerow plant cards took metre UVs and each showed a 3 x 3 block of the 4 x 4 plant atlas: the dark squares
+and "stickers" on banks and walls, seen in 0.33.0 and 0.34.0 renders. 0.34.1 adds it (test `test_hedge_atlas_uv.py`).
+Film check identical to 0.34.0 (97.3 / 92.1 / 19, 0 regressions); pre-flight GO. To see in game: single plants on
+bank faces, no grids of different plants in one card.
+
+## 15 Dec: 0.35.1 patch (0.35.0 film-check regressions; no full review)
+
+review-v0.35.0: 12 race barriers lost behind backing edges (`barrier_backing_from_film` at Laurel Bank exit; the
+neighbour fallback copying 2022 fence set-backs at the Bungalow and Kate's car park). 0.35.1 floors any backing edge
+at the barrier's set-back + 0.5 m, joins short edge pieces at mouths, re-anchors the 2023 film at the Laurel Bank
+cottage (it ran ~48 m late), and draws the Crosby bus bay along the road. Film check like for like vs 0.35.0: 22 fixed,
+0 regressed (97.4 / 88.6 / 20). In game: barriers at 14,110 L, 49,560 R and 54,300 R stand in front of the fences.
+
+## 15 Dec evening: load crash was the audio device, not the track
+
+0.35.1 crashed on load four times with `onFatalError 11` (access violation at `rFactor2 Mod Mode.exe+0x7003cb`), always
+right after the car's sound init; so did a core-only scene, everything on legacy materials, and stock Loch Drummond.
+The trace says `Failed to initialise audio device for OpenAL!` (13 Dec's good run: "Using default device: Headphones
+(2- Arctis 7 Game)"). rF2 crashes loading the car's sounds when Windows has no working default playback device.
+**Check the headset is on (or pick a connected default output) before blaming a build.** The 13 Dec crashes of 0.18.0
+and 0.19.1 hit the same address: the scenery-IBL diagnosis of that night may have been this too (unproven). Bisect
+helpers in `out/scn_bisect/` (not committed). 0.35.1 restored as installed afterwards (92 JSONs, original .scn).
+
+## 15 Dec night: crossfall and banking from the 13 Dec car runs (reason for the road-surface change; test build, branch crossfall)
+
+**The change.** The generator can now bank a bend and set the crown per station (`pipeline/road_crossfall.py`,
+`data/crossfall.csv`, switch `road.crossfall_table`, on; `docs/crossfall.md` has the gates and results). Where no
+`use` row acts the road is bit-identical to `grip-and-events` (MEASURED: the profile-only lap's zc, Z, E, N, off2,
+width and line are identical with the switch off, and with it on everything outside the three places below).
+
+**The reason (CLAUDE.md road-surface rule): new real-world data.** Chris's phone-logger runs of 13 Dec
+(`work/car_runs`, private), read by `tools/car_run_crossfall.py` from the accelerometer and gyro. Half the difference
+of the race and reverse passes is the tilt free of the phone's mount angle and the crown. Only rows that passed the
+gate fixed before the results were seen act: driven both ways and |tilt| > 2 sigma (sigma 0.8-1.0 %). The film
+channel (2022 car film) and a curvature rule for unmeasured bends both **failed** their gates and are off
+(`road.crossfall_film: false`, `road.crossfall_rule: false`). The guides' adverse rows act as in 0.35.1.
+
+**Where the road changed (MEASURED on the built profile; edges relative to the centre line, 0.35.1 in brackets):**
+
+| Map m (with eases) | Place | Peak tilt | Crown | Left / right edge at the peak | Largest height change |
+| --- | --- | --- | --- | --- | --- |
+| 916-994 | bottom of Bray Hill, right-hand sweep | +2.27 % at 965 (falls right) | 2.5 % | -0.008 / -0.174 m (-0.091 / -0.091) | 8.3 cm |
+| 1,785-1,845 | between Selborne Drive and the Quarterbridge braking | +1.94 % at 1,815 (falls right) | 1.74 % | +0.007 / -0.136 m (-0.092 / -0.092) | 10.0 cm |
+| 2,466-2,574 | approach to Braddan Bridge, left-hander | -2.14 % at 2,535 (falls left) | 1.33 % | -0.132 / +0.031 m (-0.095 / -0.095) | 12.7 cm |
+
+- Tilt changes at most 0.114 %/m in these runs (limit 0.15 %/m, ESTIMATED from highway practice). The lap's
+  largest twist, 2.25 %/m, is the existing guide row at the Quarterbridge exit (1,965-1,980), unchanged.
+- The centre line does not move; the lap closes exactly (0 mm); 249 stations of 60,799 change; plan positions,
+  width and line are identical.
+- Vertical load in the lane centres (+/-1.75 m): the right lane at Bray Hill bottom (966 m) +0.075 g (1.29 to
+  1.37 g), the left lane -0.075 g; the lap's extremes are unchanged (-1.39 / 2.53 g). MEASURED on the profile.
+- **Weak result, stated plainly:** 10 of 299 both-way bins passed, no more than chance gives at 2 sigma (4.6 %).
+  Bray Hill (3 bins) and Braddan (6 bins) agree in sign in both directions and are probably real; the single bin at
+  1,815 m is probably noise. The measurement attenuates features under 80 m, so these tilts are lower bounds.
+- The crown at the use rows comes from the two lanes against an assumed 2.5 % mean (ESTIMATED absolute) and has no
+  gate of its own: Braddan's 1.3-1.8 % and 1,815 m's 1.7 % act; Bray Hill's 2.8-3.0 % is clipped to 2.5 % because
+  the generator only lowers the crown.
+
+**The AI file** (same switch): the racing line, grid, pit boxes, garages and aux spots now sit on the true plane,
+including the guides' adverse tilt that 0.35.1 ignored; `wp_normal` leans with the bank. Pit boxes come down 9.8 cm
+and garages 28.5 cm onto the strip (0.35.1 floated them). AI lap 18:55.6 against 18:55.2, all at the guide rows
+(up to 7.6 km/h slower at Sky Hill). Off restores the 0.35.1 `.aiw` byte for byte (MEASURED by the generator step).
+
+**Checks on the built test lap** (worktree `build/lap`, not numbered, not exported; section 1 OBJs against the
+main checkout's 0.35.1, changed stretch 880-2,620 m and a control stretch 3,000-4,500 m; `out/crossfall/geom_*.json`):
+- Road vertices moved only at 916-2,574 m, at most 12.7 cm; no vertex moved in plan; none elsewhere in section 1.
+- Paint sits 8.0 mm above the road (1st-99th percentile 7.49-8.51 mm on the changed stretch; 0.35.1 7.49-8.50).
+- Road edge against the verge, kerb and mouth meshes: every matched boundary vertex has a 0.0 mm step before and
+  after; unmatched boundary vertices 126 before and after (the same junction mouths). Kerbs and pavements keep their
+  118.8 mm upstand (the largest moves by 1.7 mm with the bank). Side-road vertices next to the road: unchanged.
+- AI waypoints on the road surface: within 0.53 mm before and after.
+- Budgets: RaceSurface and Markings triangles in the worst view are unchanged (76,256 and 7,004). Worst view
+  1,249,967 triangles and 883 objects against 1,274,643 and 911 in 0.35.1: that drop is race-day life off on
+  `grip-and-events`, not crossfall. Textures were not built. Warnings as before.
+
+**What Chris should feel** (drive these, not the whole lap):
+1. **Bray Hill bottom, 920-990 m:** the road falls a little to the right through the right-hand sweep at the
+   bottom; the compression feels slightly heavier on the right side of the road, lighter on the left.
+2. **About 1,815 m, before the Quarterbridge braking:** a slight fall to the right for about 60 m. If it feels like
+   a twitch with no reason, that is the probably-noise bin: say so and it is held.
+3. **Approach to Braddan Bridge, 2,470-2,570 m:** the road falls to the left into the left-hander, with less crown;
+   the right edge sits about 13 cm higher than in 0.35.1.
+4. AI cars a little slower through the guides' off-camber places (Sky Hill most), and the pit and garage spots on
+   the ground.
+
+## 15-16 Dec night: crossfall review findings settled (reason for the road-surface change; test build, branch crossfall)
+
+The review of the crossfall branch found that none of its three banked places is safe to apply, and a twist in the
+guides' tilt that 0.35.1 already had. Settled the same night; details and numbers in `docs/crossfall.md`,
+"Post-hoc holds" and "Results".
+
+**The measured banking is withdrawn from the road: every `data/crossfall.csv` row is now `held`.** Reasons, each
+written in the row's note and marked post-hoc:
+- Bray Hill bottom (935-975 m): a race pass restarted there after a stop; the race contribution spikes in the
+  two bins after the restart and the at-rest reading disagrees by about 2 %. Bins within 100 m of an on-course stop
+  are now held.
+- 1,815 m: the tail of the held Selborne plateau, on a straight. The Selborne hold now runs to 1,840 m, and a lone
+  10 m departure is held.
+- Braddan approach (2,495-2,555 m): the race car drove within 1 m of the map line, on the crown, so the crown reading
+  (1.3 %) was a lane artefact and the tilt carries a lane term (sigma 1.56-1.73 % against -2.1 %). Held.
+- Body roll: every first-run use row needed k >= 0 %/g, and the estimators span -7.7 to +7.5 %/g; sigma_k is now 5.89.
+
+**Reason for the one road-surface change that does act (CLAUDE.md road-surface rule): a defect in the generator,
+MEASURED on the built lap, not new real-world data.** The guides' adverse tilt follows its bend through
+tanh(curvature x 300 m), so where a bend changes hand under a guide row the tilt flipped within a few metres:
+Quarterbridge exit -2.94 % at 1,964 m to +2.47 % at 1,968 m, and back from +2.34 % at 1,978 m to -2.24 % at 1,982 m
+(2.25 %/m, about 34 cm of opposite edge lift in 4 m, edge-height second difference 79 mm/m2, the lap's largest; the
+same in 0.35.1). New switch `road.guide_tilt_rate_limit` (on; false restores the flip) limits the guides' tilt to
+0.15 %/m, the table's own limit. It only ever cuts a peak, never raises one.
+
+**Where the road changed against 0.35.1** (MEASURED: RaceSurface vertices of all 13 sections of the test build against
+the main checkout's 0.35.1; every vertex matched in plan within 1 cm; `out/crossfall/road_vs_0351.json`):
+
+| Map m | Place | Before (0.35.1) | Now | Largest height change |
+| --- | --- | --- | --- | --- |
+| 1,900-2,099 | Quarterbridge exit (guide row 1,960-2,060) | flip -2.9 / +3.0 / -3.0 % in 4 m steps | ramp through zero, +1.0 % at most between the two adverse stretches; -2.8 % kept before, -2.9 % after | 15.8 cm (320 vertices) |
+| 38,800-38,999 | Whitegates (guide row 38,800-38,900) | -2.2 to +3.0 %, 0.48 %/m | -0.8 to +2.9 %, 0.15 %/m | 5.3 cm (136 vertices) |
+| 54,200-54,399 | Keppel Gate (guide row 54,220-54,300) | 0.17-0.18 %/m | 0.15 %/m | 0.5 cm (67 vertices) |
+
+Everything else: under 1 mm. Centre line, plan, width and the start-line closure: unchanged (MEASURED,
+`build/lap/centreline.csv` x, y, z, width and map station identical to 0.35.1). The lap's largest tilt rate is now
+0.15 %/m (was 2.25). The first branch build's changes at Bray Hill, 1,815 m and Braddan are gone.
+
+**The AI file:** pit, garage and aux spots on the strip now have their own switch, `road.pit_spots_on_plane` (on;
+false = 0.35.1 heights, 10-29 cm above the strip), so `crossfall_table` off/on compares only the crossfall.
+MEASURED against the first branch build: lap waypoint positions, pit, garage, grid and aux spots identical; 73
+`wp_normal` change (the withdrawn banking and the Quarterbridge, Whitegates and Keppel Gate ramps). Against 0.35.1:
+PitPos 11 of 11 lower by up to 9.8 cm, GarPos 33 of 33 by up to 28.5 cm, 2 aux spots by 9.8 cm, onto the strip;
+524 `wp_normal` lean with the guides' tilt and the crown. AI lap 18:55.6 (0.35.1 18:55.2).
+Build checks: worst 180-degree view 1,249,963 triangles, 883 objects (first branch build 1,249,967 and 883);
+collision 1,414,938 triangles in 3,153 objects; warnings as before. `python -m pytest -q tests`: 329 passed, 1 skipped.
+
+**What Chris should feel** (drive these, not the whole lap):
+1. **Quarterbridge exit, 1,960-1,990 m:** no sideways jolt as you leave the roundabout; the off-camber is still there
+   before and after. If the exit felt like a jolt in 0.35.1, this is the fix: say whether it is gone.
+2. **Whitegates, 38,800-38,900 m:** the change of camber through the bend is smoother.
+3. Bray Hill bottom, 1,815 m and the Braddan approach are as in 0.35.1 again (the first branch build banked them).
+
+## 17 Dec: the road from Chris's 16 Dec lap both ways (reason for the surface, banking and line changes; test build, not exported)
+
+**Reason (CLAUDE.md road-surface rule): new real-world data.** A whole lap in each direction with the phone logger. Record,
+tests and limits: `docs/car-run-20261216.md`. Chris approved the crests, the banking and the bend below Kate's on cards,
+17 Dec.
+
+- **Heights:** crests and dips from the accelerometer; 29 guessed ones dropped. Lap-wide height change 0.35 m RMS, 1.53 m at
+  most (47,970 m). Vertical g at the build's speed: 0.136 RMS, was 0.164 with the guesses on top of the measured road.
+- **A step at the start line**, found and fixed before the build: the new solve treated the lap as open-ended and left 0.6 m
+  between its ends (3 g at 240 km/h). It now solves the lap as a loop.
+- **Banking:** 25 bends, 3.84 km including ramps, 5.9 % at most, never faster than 0.15 %/m.
+- **Line:** two places moved, nothing else (MEASURED against 0.35.1): Ginger Hall 32,435-32,669 m by up to 1.25 m, below
+  Kate's 54,565-54,709 m by up to 1.34 m.
+- **Surface:** Waterworks, Whitegates approach and 13th Milestone approach are plain (measured smooth); 20,800-21,200 m bumpy.
+- **AI:** lap 18:45.1 (the 15 Dec branch build 18:55.6): banking and gentler crests. Its flat-out zone at Ballacrye moved to
+  the measured crest; without that it lifted by 12 km/h there.
+- **Test build** (main code of 17 Dec, own worktree, no textures or packaging): worst 180-degree view 1,271,430 triangles and
+  886 objects (2,250 m); film check 97.4 / 88.4 / 20 runs (0.35.1: 97.4 / 88.6 / 20); nothing new stands in the road
+  (`tools/road_clear_check.py`: the same 7 small overlaps as 0.35.1).
+- **Film check fix:** it read 501 of the new stone-topped walls at half their height, because the stones crowd the top with
+  vertices. Fixed in `tools/film_check.py`. About 110 of those walls still read short of the film's class: open.
+
+**What Chris should feel** when this is exported: Ballacrye's crest 150 m later; no jump at Black Dub (say if that is wrong);
+Barregarrow with one clean dip; gentler crests almost everywhere; support from the road in Creg-ny-Baa, Windy Corner,
+Brandish, Hillberry and the Verandah; a tighter left below Kate's.
+
+## 17 Dec, later: measurement before driver notes (reason for more surface and camber changes; not exported)
+
+**Reason: Chris's rule** (`CLAUDE.md`, `docs/decisions.md`): the notes are mostly from bikers, and the rigs race four-wheeled
+cars of every type and speed, so they are not valid for road design. What still rested on them after the entry above:
+
+- **Short bumps:** 13 the car crossed both ways without a trace and 2 felt in one direction only are gone. Eight stand where
+  the car felt them (sizes ESTIMATED). Ballaugh Bridge stays: its jump is sized from film of a car.
+- **Adverse camber:** every guide row is off (`config/track.yaml` `camber.guide_rows`; `all` restores them) but Selborne Drive,
+  which the 13 Dec runs measured. The Quarterbridge exit, Appledene, Black Dub, Sarah's Cottage, Douglas Road Corner, Glen
+  Tramman, Sky Hill and Whitegates are on the plain crown. No reading at Glen Tramman: plain because nothing is measured.
+- **Bumpy surface:** only the nine stretches (6.6 km) the car measured as the roughest fifth of the lap. New against 0.35.1:
+  Westwood, Kirk Michael, Ballaugh, before and after Ballacrye, Parliament Square to May Hill.
+- **Not changed:** grip, which nothing has measured (Chris, 17 Dec: keep all the zones). The high-grip, polished and damp stretches still come from the
+  films and guides.
+
+Test build again (own worktree): worst view 1,271,442 triangles and 882 objects;
+AI lap 18:44.1. Frame rate not measured.
+
+## 17 Dec, later still: short bumps with their own size (reason for a surface change; test build, not exported)
+
+Chris: "Why would we add a fixed size to bumps?" The eight short bumps built that morning were sized from the g a car felt
+at an assumed speed. Reason for the change: a bump is a shape in the road, and the recording can give it.
+
+- **MEASURED**: 29 bumps, 6 to 38 mm, worked back from the jolts of both lanes through the car's own springs and wheelbase
+  (`tools/car_run_bumps.py`, `data/measured_bump_shapes.csv`, switch `elevation.measured_bumps`). No speed in them.
+- **Gone**: the eight speed-sized lips. Ballaugh Bridge stays, sized from film (ESTIMATED).
+- **Not built**: 11 places where the two lanes differ, 8 felt in one direction only.
+- **Not a clean pass**: two of the four marks set beforehand were missed, and the method was adjusted after that.
+  Chris chose "on, marked provisional". Table and limits: `docs/car-run-20261216.md` 1b.
+- **Test build**: all 29 stand in the built road at 92 to 102 % of their size; worst view 1,271,442 triangles / 882 objects;
+  AI lap 18:44.0; `road_clear_check.py` finds 3 overlaps of 0.10 m, all yellow barriers. Frame rate not measured.
+- **To check in the game**: 18,725 m, 42,065 m, 42,400 m and the Bungalow tram crossing (49,648 m) should be felt, not jumped.
+
+## 17 Dec: 0.36.0 built and reviewed (export and install approved by Chris)
+
+- **Bumps are not counted twice.** The review read them x1.26 too large by comparing the built road with the added short
+  part alone. Against the whole road from the jolts (8-30 m band): 0.94, r 0.96 (medians). 36,400 m stands out at x1.38.
+- **The profile's own short crests are about a fifth too strong** (slope 1.2 in that band, MEASURED): the shape fuse takes the car
+  as following the road, but at 18 m/s it rides a 26 m wave at x1.16 and a 20 m wave at x1.29. It offsets the shapes' loss
+  at the bumps; away from them short crests may be a little high. To do with the 9-26 m waves: divide by the car's response there too.
+- **Banking is mild**: the tilt ramps inside each bend, so its mean is 64 % of the measured figure (median of 25). Next: start the
+  ramp before the bend.
+- **Stone walls "reading low" is the film check's fault**: 36,880 L checks at 0.60 m and stands 1.14 m; 54,500 R 0.61 and 1.47.
+
+## 0.36.0 full lap (17 Dec evening, Chris driving; captures `out/capture/drive_20261217_1952_20261217_1952`, 934 stills)
+
+**Chris's verdict (17 Dec): "the track felt very good after our recent modelling work"**, nothing immediate to do on the road itself.
+So the measured crests, dips and banking of 0.36.0 stand. The 29 short bumps stay on; he did not name any of them.
+
+His list, each with its task. SEEN = checked the same evening in his stills, most beside the 2023 film:
+
+| Chris | Seen | Task |
+| --- | --- | --- |
+| Junctions feel like race-track corners: Quarterbridge, Braddan, Ballacraine, Parliament Square, Signpost, the Nook | SEEN at Ballacraine, Parliament Square, the Nook | T-009, T-033 to T-037 |
+| Trackside trees, hedges and foliage need an upgrade, as the stone walls had | SEEN: bare trunks and pine-like crowns where the film has broadleaf trees full to the ground | T-015, T-014, T-012 |
+| Distant views from the Mountain far too basic: must be prioritised | SEEN: one smooth grey-brown, tile grid at 49,558 m, pale sea | T-029 |
+| Shrubs popping in over the Mountain | Draw distances 80 to 240 m | T-039 |
+| Trees flashing | Cannot show in stills; cause not known | T-038 |
+| Tarmac grain a little repetitive, worst with HDR off | SEEN: even white speckle | T-040 (**reason for a road-surface change**) |
+| Line paint too perfect | SEEN | T-041 (**reason for a road-paint change**) |
+| Cube tops on Kirk Michael's zebra beacons; bus stop lettering the wrong way round; signal head missing at Glen Vine; grass through boards after Sarah's Cottage | Cubes 22,944 m and grass 15,841 m SEEN | T-042 |
+| House before milestone 7 sticks out: realistic? | **No.** The film at 11,215 m has a low wall and a house set back, no porch | T-042 |
+| Are lamp posts too frequent? | 180 drawn, 118 confirmed by film (build log) | T-043 |
+| St Ninian's school; Black Dub building; Glen Helen car park drops away; Milntown entrance missing; pit lane exit | School, Black Dub and car park SEEN | T-044 to T-048 |
+
+Found on the way: the Parliament Square shop sign reads "Kestrel Insuraurance" though the config spells it right (T-042).
+
+From the logs:
+
+- **Loaded and exited cleanly**: the trace ends in the normal shutdown, with no error from the track. One full lap, 19:55 to 20:27.
+- **fps** (detail setting not logged, taken as Full, as the 0.35.1 run): whole lap 225 average, 1 % low 140, 0.1 % low 76 (0.35.1: 232,
+  142, 86). All seven named places pass.
+- **Under the 110 floor (1 % low; 0.35.1 in brackets):** 13.5-14.0 km 93 (83), 2.0-2.5 km 95 (101), 13.0-13.5 km 106 (121),
+  57.5-58.0 km 108. The review expected 13.5-14.0 km to gain and stay short. 2.0-2.5 km holds the build's worst view for triangles
+  (2,250 m, 1,410,714). One run each, so differences of a few fps may be chance. Task T-002.
 
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
-- Driving checks: pit strip on the driver's right, timing gates in order, frame rate, shaking far
-  from the origin, AI.
+- Driving checks 4c to 4g on the v4 build.
 
 ## For the Python pipeline
 
-Nothing yet: no generated file needed a hand edit.
+Dated reasons for changes to the road paint and layout, newest last, then the historical list.
+
+12 Dec: road paint re-stationed with the film survey (reason: s2/s3 paint rows sat 72-185 m from the film's place;
+give-ways re-snapped). 414 paint rows moved more than 3 m (s1 69, s2 275, s3 66, s4 4; most 186 m, at Barregarrow):
+the s1 rows follow seven new map-checked anchors for the 2023 film between the Highlander and Greeba Bridge
+(8.7-10.3 km, up to 110 m). Check in the car: centre lines and give-ways at Glen Helen, Barregarrow, Kirk Michael
+(Station Road, Slieau Curn Park, Orrisdale), Sulby, and Greeba Castle.
+
+14 Dec: **Governor's dip exit centre line moved to the films (Chris 14 Dec card: move to the films).** Reason: the
+solid line with the broken line on its right, where the dip joins Glencrutchery Road, started at 60,090 m, about 85-90 m
+later than both films show. SEEN: 2023 onboard 1251.5-1252.0 s (the dip's right-hand line turns into the solid line and
+the broken line opens on its right, beside the bike at 1252.0 s = 60,000 m by the checked anchors 1247.1 s = 59,918 and
+1252.7 s = 60,009) and Harrison 2025 onboard 1036-1037 s (60,030-60,050 m: the pair already under and to the right of
+the bike). Only that row's start moves, 60,090 -> 60,000 (its end, 60,130, and every other paint row stay; the dip's
+left edge line and the no-centre-line run are still held). Kept by a row in `data/paint_survey_additions.csv` so a
+`film_survey.py merge` leaves it; the hold at 1252.32 s in `data/paint_survey_holds.csv` stays for the other rows.
+ESTIMATED: the start +-10 m. Check in the car: the double line begins at the Victoria Road mouth, not 90 m on.
+Held, unchanged (Chris: hold): the unpainted left edge run at 2,856-3,517 m; its rows stay in the held list.
+
+14 Dec: **Kirk Michael, 23.9 km R: the blue house (Chris 14 Dec card).** The first house of the terrace after the
+village (map 312edf9d, 23,889-23,918 R) was `stone_manx`; the 2023 onboard at 497.0-497.4 s shows its front painted a
+mid blue with white bays and a blue front wall (SEEN). `data/building_fronts.csv` now gives it `render_blue`, a new
+textured-family look (`pipeline/styles.py` FAMILY_ONLY, 0.44, 0.53, 0.71, from the film's sunlit front about 112, 136,
+180; ESTIMATED value). The machine-traced footprint ran about 16 m on past the blue house into the darker stone house
+with red window surrounds, so it is split: a `remove` row drops 312edf9d and two `add` rows put back the blue house
+(23,889-23,902 R, 3.5 m back, `render_blue`) and the stone house (23,902-23,918 R, 6.5 m back where the outline steps
+back 3.4 m, `stone_manx`), both two storeys, slate, SEEN at 497.0-497.7 s; depths (8 m) and set-backs ESTIMATED.
+`pipeline/scenery.py` lets an add stand where a footprint named by a `remove` row was (the room check skipped it).
+Section build 23.3-24.5 km: blue house 104 m2 at 3.6 m, stone house 128 m2 at 6.7 m; no other building changed.
+14 Dec: **side-road give-way lines now cover the approach half only** (reason: Chris, 14 Dec: "the double dashed
+white painted line runs all the way across the junction in many places; a typical junction would only use this half
+way across"). Cause: `pipeline/markings.py` drew the two broken lines (diagram 1003) along the whole mouth that
+`scenery.junctions()` builds, which is the side road's width plus a bellmouth splay each side, so they ran kerb to
+kerb and past both kerbs. The course itself has no give-way across it: the course-lane ones (Quarterbridge, Braddan,
+Ballacraine, Signpost) were already one lane wide. Now (TSM chapter 5): the lines run from the side road's centre to
+its kerb on the approach half (left-hand roads: the half further along the lap; right-hand roads: the half before),
+with a 2 m, 100 mm centre line back from them (length ESTIMATED); the exit half is bare. Stop lines (diagram 1002.1)
+are unchanged. Exceptions a film shows painted the whole way across are in `data/give_way_width.csv` (SEEN: Crosby
+right arm 165.9 s, the Bungalow's Sulby Glen Road 1029.5 s). Switches: `markings.give_way_half_width` (false = as
+0.22.0), `markings.give_way_centre_m` (0 = no centre line). No triangle (diagram 1023) is drawn on side roads (none
+ever was); the course-lane give-ways keep theirs on the entry side. Film check (2023 onboard, full-resolution
+frames; not committed): the table is in `docs/road-paint.md`. Check in the car: Snugborough
+(3,619 R), Ashlar Drive (3,752 L), Crosby (7,664 R), Kirk Michael (22,694 R), the Bungalow (49,697 R).
+Checked on the `pilot` section (2.8-7.8 km): 20 side-road give-ways half width, 1 full (Crosby), paint
+14,774 -> 14,098 triangles; top-down plots of the built paint at 3,622 R, 3,756 L, 6,648 R and 7,668 R show the
+lines on the correct half (left roads: the half further along; right roads: the half before) with the centre line
+at the mouth's centre. Not checked with `tools/render_offline.py`: the pilot texture build ran out of memory.
+
+15 Dec: **survey and check tools made reliable (no content change).** (a) The committed survey is the source:
+`merge` never moves a locked row (`placed` hand/kept; 154 rows locked on staging-0.36, the ~150 a plain merge would
+have moved, up to 212 m) and `ingest` reads each `work/` stretch file once (`data/survey_ingested.csv`); a `merge
+--dry-run` now moves 0 rows (docs/film-survey.md "The committed survey is the source"). Kept rows to release in a
+build that checks them: 2025 race-day rows Hawthorn-Ballacraine (184-208 s, 69-212 m ahead of the film) and 2023
+race-day/paint rows Keppel Gate-Creg and the Nook. (b) `merge --dry-run` no longer writes
+`build/lap/survey_alignment.csv` (it wrote into the build being exported). (c) `texgen.strokes` blades are lines, not
+dots (`settings.strokes_solid`; in the build only the straw grain changes). (d) `film_check.py` finds the previous
+build in the main checkout and other worktrees, skips tags whose accuracy.csv is gone, takes `--prev`, and stops
+without a history row when accuracy_check fails.
+
+Items 1-5 below are all in the pipeline (checked 15 Dec: `RealRoadTD="natural"`, `wp_pathinfo2` with time and speed,
+`autogengridf=(-1.0, ...)` and the BLOCK path, the RDLT start lights, the stock header keys and `[AUX]`); kept for the
+record.
+
+### Historical: the list from Runs 5 to 7 (8 Dec)
+
+Kept for the record. Items 2 to 5 were built in v6 to v12 (see the race-start notes in
+`docs/history/handoff-log-to-20261215.md`); item 1 (`.wet` presets) was not checked on 15 Dec.
+New generator work goes in `docs/tasks/`, not here.
+
+No generated file was edited by hand. Needed from the cloud build:
+
+1. **`.wet` Real Road presets** (`pipeline/rf2_files.py`): the game looks for `preset:Light.rrbin`
+   in the layout folder and does not find it. Allow `natural` (no preset; the public-road case) and
+   quote the value as the stock files do (`RealRoadTD="natural"`). A real preset needs an `.rrbin`
+   saved from a ModDev session on this track and shipped in the layout folder.
+2. **`.aiw` path speed and time** (`pipeline/aiw.py`): write `wp_pathinfo2=(path, offset, time_to_next_s,
+   speed_mps)` on every racing-line waypoint for every path, instead of `-1,-1`. Speed from the
+   speed profile (`ai_line.csv`; LEFT/RIGHT can take the same speed), time = distance to the next
+   waypoint on that path / speed. Keep `-1,-1` only on pit-lane waypoints, as the stock files do.
+3. **`.aiw` start settings** (`pipeline/aiw.py`), to match the stock and working files: `autogengridf=(-1.0,
+   ...)` and `autogenaltgridf=(-1.0, ...)` so the game uses our `[GRID]` spots; a fourth path
+   `definepath=BLOCK` (its own `pathtime`, and `wp_pathinfo2`/`wp_oriantation`/`wp_pathflags` for
+   path 3 on every waypoint; the racing line itself will do); `StartingStretch=20`;
+   `LaneSpacing=4.50`. Possibly `teleportwp=(-1)`.
+4. **Start lights** (`pipeline/build_track.py` / `rf2_files.py`): a `StartLight` object over the start
+   line (a gantry, out of the car's way), written to an OBJ with one material per light named
+   `RDLTA`, `RDLTB`, ... (as many as `NumStartingLights`, now 2), and an `Instance=StartLight` in the
+   `.scn` with `MeshFile=StartLight.gmt CollTarget=False HATTarget=False`. `windows/export_gmt.py`
+   gives each material a flat texture named after it (`RDLTA.tga`), dark red. Optional: `PITLIGHTIN`
+   / `PITLIGHTOUT` at the pit lane ends, same idea.
+5. **`.aiw` values that differ from every working file** (run 7 table): `wp_pitlane=(1)` on every
+   waypoint, `pitlanepaths=(2,3)`, a `trackstate` like the stock ones (395), the last pit waypoint
+   pointing on to another pit waypoint or back to the racing line rather than to itself, an `[AUX]`
+   section, and the four missing header keys (`DelayPitCrewLoad=0`, `ultracarefulyellow=0`,
+   `SafetyCarReleaseDist=(0.8500, 0.9500)`, `AIDraftStickiness=(4.0000)`).
+
+## 17 Dec, Ballacraine (T-009): junction layout (reason for road paint changes; test section only, not exported)
+
+Chris after driving 0.36.0: Ballacraine should be "a proper 4-way signalled junction"; the side roads "drop away
+dramatically" and the markings are wrong for the type of junction. New `pipeline/junction_layouts.py` from
+`data/junction_layouts.yaml`, switch `scenery.junction_layouts` (method `docs/junction-layouts.md`, plan
+`docs/junctions/ballacraine.md`). The course's line, heights and camber are not changed.
+
+Paint changes and their reasons:
+
+- **Course signal stop line moved 12,213-12,219 m to 12,228-12,234 m** (`data/road_paint_survey.csv`,
+  `data/paint_survey_additions.csv` row 102). New real-world evidence: the 2022 car film frame at 755.17 s, matched to
+  the build at 12,219 m by the former hotel's size in frame, shows the stop line 9 to 10 m ahead of the car; the
+  OpenStreetMap signal node stands at 12,231 m. The old row came from the film's time placement, which lags here.
+- **Rule give-way line across the Curragh Road mouth (12,262 m) removed**: the junction is signalled (SEEN 2022 car
+  film 754-759 s; photos 2011 and 2023). `markings.py` drops rule give-way lines at mouths a layout owns.
+- **New side-road paint** (drawn by the layout, not on the course): signal stop lines on the approach halves of the
+  St John's and Curragh arms, centre lines on both, the white edge line along the hotel forecourt (SEEN photo 2011).
+  The crossing itself stays unmarked (SEEN 2022 755.5-758.1 s).
+
+Checked in a section build (11.6-13.0 km) beside the 2022 and 2023 films at three points on the approach; budget
++2 objects and about +5,000 triangles per 180-degree view. To check in the game: the open, level junction, no drop
+down St John's or Curragh Road, signals on every approach, the moved stop line.
+
+## 18 Dec, six small faults from Chris's 17 Dec drive of 0.36.0 (T-042; test sections only, not exported)
+
+Reason for the one road paint change, and what was found for the others. The course's line, heights, camber and
+stations are not changed.
+
+- **BUS STOP lettering turned to read from the driver's seat** (`pipeline/markings.py`, switch
+  `markings.bus_bay_driver_text` in `config/track.yaml`; false = as 0.35.1-0.36.0). Chris: "bus stop text needs
+  rotating to read from driver's view". New real-world evidence: the 2022 car film at 496.7 s (Crosby, 7,560 m L) shows
+  each word across the bay, upright to the driver, BUS the farther word and STOP the nearer, both reading left to right
+  from the seat (SEEN); the 2023 film is not sharp enough there to read. 0.35.1 had read the words along the bay from the
+  footway. Drawn bays: 4,191 m L, 7,555 m L, 60,477 m R (the right-hand bay reads for traffic going against the lap, as
+  the real one does). ESTIMATED: letter size (0.42 m wide, 1.6 m long) and 2.2 m between word centres.
+- **Belisha beacons**: the amber lamp is a globe (144 triangles), not the 0.30 m box (`config/signs.yaml`
+  `belisha_globe`). 2022 car film notes "amber globe" (data/signs_manual.csv, 22,980 m).
+- **Glen Vine signals (5,969 m L)**: a film padding row for a traffic light pole with no mapped signal head within 8 m
+  drew a bare 3.2 m grey post. Now such a row draws the full signal pole and head (`config/dressing.yaml`
+  `race_day.signal_pad_heads`). SEEN 2023 film 140.0 s and 2022 car film 381 s: heads on both left poles.
+- **Kennaa cottages (11,200-11,228 m L)**: the white "porch" was the generic gabled porch, 1.5 m proud, on a building
+  whose front is at the road's edge, so it stood on the footway. A porch now needs 2.2 m to the road edge
+  (`scenery.porch_room_m`); the two buildings are styled from the 2023 film 230.1-230.2 s (white gabled cottage at the
+  road, grey render house set back, `data/building_fronts.csv`), and the low white wall with piers in front of the grey
+  house is a `front_garden_walls` run (switch `scenery.kennaa_cottages`).
+- **Grass through the boards after Sarah's Cottage (15,832-15,865 m L)**: hedge, shrub and tuft cards stood in front of
+  and through the boards set against the hedge. The build now removes plant faces in front of or through any race
+  board, barrier or air fence face above 0.3 m from its foot (`scenery.keep_barriers_clear`; trees are left, a cut
+  trunk would float). `tools/barrier_clear_check.py` on the 0.36.0 lap: 224 places, 683 m along 6,070 m of boards and
+  barriers. Section 15.4-16.2 km: 10 places, 65 m without the guard; 0 with it.
+- **"Kestrel Insuraurance" at Parliament Square (38,174 m)**: not a model fault. The panel, the atlas, the game's DDS
+  and the exported face all read Kestrel Insurance, and offline renders read it correctly. The drive still (c026_006)
+  puts the seam between the left and centre screens across the sign: each screen is its own camera, and the board
+  is drawn twice where they meet. `tools/sign_lettering_check.py` on the 0.36.0 lap: 43 of 47 panels compared with
+  config/branding.yaml, 0 differ (the 4 Ginger Hall blackletter panels need BRANDING_FONTS to compare); 178 bld_brand
+  triangles, 0 across two panels, upside down, mirrored or squeezed.
+
+## 18 Dec, Quarterbridge (T-033): junction layouts for both mini-roundabouts (reason for road paint changes; test section only, not exported)
+
+Chris after driving 0.36.0: "Quarterbridge roundabouts not aligned properly". Two new layouts in
+`data/junction_layouts.yaml` (Quarterbridge (Peel Road) and Quarterbridge (New Castletown Road)), behind the existing
+switch `scenery.junction_layouts`; plan `docs/junctions/quarterbridge.md`. The course's line, heights, camber and
+stations are not changed. An overlay of the 0.36.0 build on OpenStreetMap registers to about 1 m here; the course
+line runs about 2 m smoother than the mapped line between 1,955 and 2,000 m (the map is the line's source); no error
+to correct.
+
+Paint changes and their reasons:
+
+- **Second disc moved from 1,989 m, 3.5 m left, 3.0 m across, to 1,993.5 m, 4.0 m left, 3.8 m across** (the course
+  is 12 m wide here, so it stays on the course; a disc that crossed the edge would be clipped there and its outer part
+  painted on the layout's pad). New evidence: Chris's aerial of 13 Dec read against the mapped pub and our stations (+-3 m)
+  puts its centre about 4.3 m left at 1,993.5 m and its size about 4 m against the aerial's 5 m scale bar; the 2023
+  onboard shows it about 10 m ahead at 58.06 s (1,985 m) and beside the rider at 58.57 s (1,995 m); the map's
+  mini-roundabout node lies on our line at 1,993.0 m. In 0.36.0 it was drawn 4.5 m short of that and 1 m smaller.
+- **First disc unchanged** (1,950 m on the line, 3.5 m; map node at 1,947.7 m; aerial 13 Dec; 2022 car film
+  153-155 s); it is now drawn by the layout's hand-off, clipped at the course's edge.
+- **New side-road paint** (drawn by the layouts, not on the course): give-way lines (two broken lines, TSRGD 1003) and
+  a give-way triangle (1023) on the Peel Road (south) arm 9 m out; give-way lines on New Castletown Road 10 m out
+  (SEEN aerial 13 Dec: across two entry lanes); the pelican crossing's two rows of studs and both stop lines 51.5 m
+  along New Castletown Road (MAP node 9895780118 and its two signals); centre lines on both arms.
+- **Not changed**: the hatched area and the course's give-way lines and triangles between the two discs
+  (1,962-1,982 m, from the 13 Dec aerial). The refuge island they surround (MAP crossing island at 1,964 m) and its
+  bollards are present in the 2022 car film (157.5-160.2 s, open roads) and absent in the 2023 onboard (56.8-58.1 s,
+  race day): it is recorded in the layout as lifted for racing and not drawn.
+
+Checked in a section build (1.25-3.45 km) beside the 2022 car film and the 2023 onboard at five points on the
+approach and from above beside the map; budget +4 objects and about +4,000 triangles in the busiest 180-degree view
+of the section. To check in the game: both discs where the films have them, the two side roads open and level at
+their mouths with kerbs, footways and give-way lines, the crossing signals on New Castletown Road.
+
+## 18 Dec, Braddan Bridge and Kirk Braddan (T-034): junction layouts (reason for road paint changes; test section only, not exported)
+
+Chris after driving 0.36.0: "Wall at Jubilee Oak roundabout is incorrect" and "Braddan mini roundabout not properly
+aligned with junction". Two new layouts in `data/junction_layouts.yaml` (Braddan Bridge (Jubilee Oak) and Kirk Braddan
+(Saddle Road)), behind `scenery.junction_layouts`; plan `docs/junctions/braddan.md`. The course's line, heights,
+camber, stations and the Jubilee Oak island (`road.islands`) are not changed.
+
+What was wrong: at Braddan Bridge the survey's stone wall on the right ran along the course's edge across the mouth of
+Braddan Road and round to the island, and there was no Braddan Road at the ring; the films show the road opening wide
+to the right with the wall turning up Braddan Road behind its east footway (SEEN 2022 car film 196.0-197.9 s, 2023
+onboard 74.6-75.5 s). At Kirk Braddan the disc was painted at 2,813 m, 36 m past the map's mini-roundabout node
+(2,776.9 m), with the course's give-way line at 2,786 m, 9 m past the node.
+
+Paint changes and their reasons:
+
+- **Kirk Braddan disc moved from 2,813 m to 2,776.5 m** (on the line, 3.0 m), drawn by the layout (the
+  `markings.mini_roundabouts` entry at 2,813 m is replaced inside the layout's radius; the switch's false restores it).
+  Evidence: the map node at 2,776.9 m; the 2022 car film's rows (paint survey) put the give-way line at 2,770 m and
+  the disc at 2,770-2,782 m (211.1-211.9 s); the 2023 onboard's rows here are placed about 16 m late (its give-way at
+  82.2 s placed 2,786 m, its triangles at 82.3 s placed 2,792 m, after the line).
+- **Course give-way line moved 2,786 m to 2,770 m and its triangles 2,792 m to 2,766 m** (`data/road_paint_survey.csv`,
+  the two video_2023 rows at 82.2 s and 82.3 s; held there by four rows in `data/paint_survey_holds.csv` so that a
+  re-run of the survey placement gives the same). Evidence as above: a give-way line must lie before the disc it
+  serves, and the 2022 car film's rows put them at 2,770 and 2,766 m.
+- **New side-road paint** (drawn by the layouts): give-way lines at Braddan Road's ring entry and on Saddle Road
+  (with a triangle), centre lines on both (Braddan Road's from 13 m, past its splitter island).
+- **Not changed**: the course paint at Braddan Bridge.
+
+Not paint: the Braddan Road east retaining wall (stone, 2.2 m, behind the east footway from 2,597 m and 70 m up
+Braddan Road); Braddan Road's splitter island with a yellow keep-left bollard and a white bollard (SEEN 2022 car film
+196.0-197.9 s, MAP crossing island); the Kirk Braddan approach island recorded as lifted for racing (SEEN 2022
+208.9-211.1 s, gone in the 2023 onboard 81.2-81.6 s).
+
+Checked in the section build beside the 2022 car film and the 2023 onboard (2,576-2,621 m and 2,746-2,761 m) and from
+above beside the map; budget for the four layouts together +6 objects and about +4,800 triangles in the busiest
+180-degree view of the section. To check in the game: Braddan Road open and climbing to the right with the wall up its
+east side, the island with its bollards, the Kirk Braddan disc where the junction is and the give-way line before it.
+
+## 18 Dec, Signpost Corner (T-036): junction layout (reason for road paint changes; test section only, not exported)
+
+What was wrong (Chris's still c035_004 of 17 Dec, 0.36.0; section build of 0.37.0's code at 58.30-59.35 km): the A39
+straight on was the map's ribbon with a 21 m rule bellmouth, stone wall returns at its mouth, a rule stone wall 0.8 m
+behind each kerb and no island; the rule bellmouth paved a fan of the course's verge north of the mouth; a green-roofed
+stone barn (rule) and a two-storey white house (rule) stood on the left where the 2022 car film shows bungalows.
+
+Paint changes and their reasons:
+
+- **The A39's give-way line** is now drawn by the layout across the A39's approach half, 6 m out from the map node at
+  the A39's splitter island (TSRGD 1003), in place of the survey row's side-road give-way line along the course's left
+  edge across the mouth (`give_way_side_road_half` at 58,902, drawn by markings.py; the layout owns the mouth, as at
+  Quarterbridge and Braddan). Evidence: SEEN 2022 car film 3,189.0 s (frame 58,890), the double broken line runs from
+  the A39's island to its north kerb, at the A39's own mouth, not along the course.
+- **New side-road paint**: a centre line on the A39 from 12.5 m (past its island) to 200 m; the studs and stop lines of
+  the A39's pelican crossing 145 m out (MAP).
+- **Not changed**: the course's own paint (the give-way line and triangle at 58,890-58,902, the disc at 58,905 on the
+  line 3.0 m, the hatch, the ghost island, the painted kerb), its line, heights and camber.
+
+Not paint: the A39 as a level 7 m arm (held at the corner's level for 30 m, then the ground, 0.36 m down at 60 m), kerbed
+both sides with grass verges, its line moved 2 m north from 40 m out (the map's own south footway and hedge lay inside
+a 7 m road on the mapped line); kerb radii 40 m (the north kerb flowing on from Hillberry Road) and 8 m (round the grass
+triangle); the A39's splitter island with a white bollard (SEEN 2022 3,188.3-3,189.0 s); the approach splitter island
+on the course recorded as lifted for racing (SEEN 2022 3,187.1-3,189.0 s, gone in the 2023 onboard 1,208.3-1,210.3 s);
+a low dry-stone wall in the grass triangle (SEEN photo 2014, 2022 3,189.0-3,189.9 s); a lamp column and a grit bin
+(SEEN 2022 3,189.0 s); the blue mini-roundabout disc (611.1) on a post at 58,893 L (SEEN 2022 3,185.8 s, 2023 1,210.3 s);
+the left-hand houses as bungalows (`data/roadside_survey.csv`, SEEN 2022 3,187.1-3,189.3 s). Plan and table:
+`docs/junctions/signpost.md`.
+
+To check in the game: the A39 straight ahead from the approach (level, verges, island and white bollard, lamp, grit
+bin), no paved block beyond the corners, the blue disc on the left before the junction, the course line and paint as
+on 17 Dec.
+
+## 18 Dec, Parliament Square (T-035): junction layout (reason for road paint changes; test section only, not exported)
+
+What was wrong (section build of 0.37.0's code at 37.60-38.70 km; brief `work/junction_briefs/parliament-square.md`):
+Bowring Road and Parliament Street were the map's ribbons with rule bellmouths; a rule give-way line ran along the
+course's left edge across Bowring Road's mouth at a signalled junction; two signal heads where the films show four or
+more poles; no lamp island or blue bollards in the square (the landmark lamp stood 13.7 m right of the course, on the
+Swan's side, where the films and the map have it left, in the square).
+
+Paint changes and their reasons:
+
+- **Removed: the rule give-way line along the course's edge at Bowring Road** (`give_way_side_road_half` at 38,142,
+  basis `rule`, drawn by markings.py). Parliament Square is signalled (MAP signal nodes 1732876913, 10867731362,
+  1747483681; SEEN 2022 car film frames 38,110-38,150, signal heads left and right), so Bowring Road traffic stops at
+  its own signal stop line, not at a give-way line along the course. The layout owns the mouth, as at Ballacraine.
+- **New side-road paint**: on Bowring Road the pelican crossing's studs at 14.7 m (MAP crossing node 10867731363) and
+  its two stop lines, the approach one (17.8 m) doubling as the junction's signal stop line; a centre line from it to
+  200 m. Parliament Street (one-way away from the square, MAP) gets no stop, give-way or centre line.
+- **Not changed**: the course's own paint (centre dashes, the double yellow lines both sides, the painted kerb at the
+  Swan), its line, heights and camber. Noted, not changed: the survey reads no yellow lines on the left from 38,140
+  (car2022, med) where the build draws them through the square; the course's own crossing studs at 38,133 and 38,155
+  (MAP) and the stop line at 38,140 (survey, high) are not drawn in the section (course paint, for the road lane).
+
+Not paint: Bowring Road and Parliament Street as level arms with kerbs and footways (both within 0.4 m of the course's
+level over 60 m); the square's open tarmac as one sheet with the pad; the lamp island (kerbed, paved, 55 m2) with a
+blue three-armed lamp standard on the MAP point; nine blue bollards with chains along the exit's left; six signal poles
+(MAP points and SEEN poles). Plan: `docs/junctions/parliament-square.md`.
+
+Coordinator's review (same night): the race barrier panels along the square's front (data/raceday_survey.csv,
+SEEN 2023 onboard 772.9-778.3 s), which the layout's mouth had cut from 38,145 to 38,186, are kept across it, and blue
+padded covers stand round the lamp (SEEN 2023 776-777 s); switch scenery.parliament_square_race_barriers (false = the
+open square). Not paint.
+
+To check in the game: the yellow panels along the square's front with the covered lamp island behind them, the blue
+bollards and chains on the left of the exit, signal heads on both sides, Bowring Road level with its crossing; the
+course line and paint as before.
+
+## 18 Dec, worn and discoloured road paint (T-041; reason for a road paint change; test sections only, not exported)
+
+**Reason.** Chris, 17 Dec, after driving 0.36.0: "Line paintings are too perfect: we need to add some general wear and
+discolouration to them." The places, shapes and widths of the paint do not change; only how it looks.
+
+**Film evidence** (full frames, `work/worn_paint_t041/frames/`; table in `docs/road-paint.md` "Wear and
+discolouration"): town and village paint is greyed, thinned and broken, yellows bleached pale (Bray Hill 2023 27.8 s;
+Glen Vine 2022 382.4 s; Ballaugh Bridge 2022 1587.6 s, the centre line nearly gone; Ramsey 2022 2171.0 s). The Mountain
+and the junctions repainted for the races are bright and crisp (2022 2547.2, 2746.0, 2859.4, 3189.0 s; 2023 55.4,
+947.5, 1080.0 s). Kirk Michael's yellows are faint in April 2022 (1327.8 s) and fresh in race week 2023 (479.8 s):
+much of the paint is repainted before the races. The 0.37.0 paint in the offline render: every line pure white
+(255) and the yellows neon, wherever it is.
+
+**What changed** (switch `config/track.yaml` `markings.worn`, on; false = the clean paint of 0.36.0-0.37.0):
+- `line_white` and `line_yellow` get a worn base map (`config/materials.yaml` `macro_worn`, `texgen.macro_paint_wear`):
+  grime mottle, blotches worn to the asphalt, chips, cracks, and broad pale patches on the yellow. 2048 px over a
+  16 m tile in place of 1024 px: +4.2 MB per map, +8.4 MB in all (budget 3 GB, 2,064 MB used before).
+- `data/paint_wear.csv`: wear by stretch from the films (11 SEEN rows, 10 ESTIMATED), drawn by `pipeline/markings.py` as
+  vertex colour on the paint, patch by patch, deeper where wheel tracks cross a marking. No triangle added.
+- Found on the way: the paint is stored at twice its colour (`two_stage_keep`), i.e. 1.0 in the map, and drawn far above
+  the exposure's white (offline render: only marks darker than about 0.45 of it read as anything but white). So the
+  worn levels are deep (worn blotches 0.25-0.3, a fully worn patch 0.25) and a patch has to be well worn before it
+  shows: as in the films, where worn paint reads as grey breaks in a white line.
+
+**In the game:** the paint is on the legacy two-stage shader (`L2BUMPSPECMAPT0XT1`). The base map is drawn today, so the
+texture wear is certain to show. The stretch wear is vertex colour: the same shader drew the moor's vertex colour in
+0.19.2 (SEEN), never yet checked on the paint (ESTIMATED, likely). Needs `textures.py --only line_` (the lap texture
+build does it).
+
+**To check in the game:** Bray Hill, Ballaugh Bridge and Ramsey: grey, broken patches in the white lines, the double
+yellows duller and paler in places; the Mountain and Quarterbridge: lines still crisp and white; no line looks dirty
+from a distance on the Mountain.
+
+## 18 Dec, lowland verges and hedges round 2 (T-058; reason for a change to the verge surface; test sections only, not exported)
+
+**The road itself is not changed:** no change to the line, heights, camber, paint or the road's surface.
+
+**What changed off the road.** Below the moor line the land-cover map put "scrub" (the moor's ochre rough-grass mosaic)
+into the strip beside the road at some places, for example Handley's (18,470 m) and Cronk y Voddy. SEEN in the 2023
+onboard and the 2022 car film: green grass verges there. With `scenery.hedges_r2.lowland_verge` on, scrub within 4.9 m
+of the road edge below the moor line is drawn, and driven, as the grass verge (rough grass -> grass). `false` restores
+the scrub. ESTIMATED: the 4.9 m.
+
+**Also in T-058 (look only):** grouped growth on banks and hedge faces, tall hedges at 3.0 m where the survey note says
+tall, overgrown, dense or trees, garden shrubs behind low village walls, and Handley's left opened to grass up to
+18,545 m (SEEN, both films). Details: `docs/hedges.md`, "Round 2".
+
+**To check in the game:** a wheel on the verge at Handley's and Cronk y Voddy should feel like the other grass verges,
+not like the rough moor.
+
+## 18 Dec, tarmac grain (T-040; reason for a road surface change, look only; offline renders, not exported)
+
+**Reason:** Chris, 17 Dec, after driving 0.36.0: "Tarmac grain needs slightly smoothing; it's a little repetitive on the
+eyes, especially with HDR off." SEEN in his stills (drive 17 Dec, `c030_025.jpg`, the Mountain): an even white speckle
+over the whole road, the near lane most of all.
+
+**Not changed:** the line, heights, camber, grip (`config/surfaces.yaml`), the paint (its own `paint` grain), the road's
+tone and colour, the 512 m wear macro (wheel tracks, patches, joints, edge grime), the RoadAge patches and the Real Road
+maps. Map sizes unchanged: +0 MB.
+
+**Cause (measured, texture space, `work/tarmac_t040`):** the 2 m grain tile (`texgen.tarmac_grain`, 2048 px) makes 6 % of
+its chips 1.7x brighter, so the stored albedo reached 2.03x its mean at the 99th percentile and 2.41x at the 99.9th: on
+the road colour, near white. That is the speckle. And on plain road (the Mountain, most of the country) nothing varies
+the surface between the grain's 15 cm (`even_m`) and the wheel tracks, so the same chips come back every 2 m: two
+neighbouring 2 m stretches of a lane correlate 0.97 at an 8 mm footprint (3-8 m ahead) and 0.72 at 6 cm (30 m on).
+
+**Change** (switch `texture_budget.items.tarmac_grain_t040` in `config/materials.yaml`, on; `on: false` restores
+0.36.0's grain, checked byte for byte on the road maps):
+- the chips: brightness spread 0.13 -> 0.11, light chips 1.7x -> 1.35x (same chips in the same places, mean unchanged);
+- the grain's normal map strength 1.0 -> 0.8 (fewer glints off chip edges);
+- a soft brightness mottle, std 5 %, 0.7-8 m, through the road overlay (`smc_*_Ova`, which runs 512 m before it repeats;
+  `pbr.road.grain_mottle`), the same on every road material so it runs on across their joins.
+ESTIMATED: every value, chosen against the renders below, not measured on the real road.
+
+**Measurements, before -> after.** Texture (stored albedo, luminance against its mean): std 0.290 -> 0.247 (1 mm),
+0.142 -> 0.105 (16 mm); p99 2.03 -> 1.63, p99.9 2.41 -> 1.90; texels over 1.4x 5.9 % -> 4.4 %. Repeat (one lane over
+200 m, correlation of each 2 m stretch with the next): 8 mm 0.97 -> 0.87; 3 cm 0.88 -> 0.59; 6 cm 0.72 -> 0.33.
+Offline renders (driver's eye, 1.15 m, local contrast of the right lane): near (3-8 m) std 0.110 -> 0.080 (Bray Hill),
+0.104 -> 0.076 (47,000 m), p99 1.44 -> 1.26 and 1.43 -> 1.28; at 16,000 m the tree shadows dominate (0.221 -> 0.206).
+At 30 m the offline renderer averages the grain away (std 0.012-0.015 before and after), so it cannot show the far
+repeat: the texture-space figures stand for it.
+
+**What the offline render cannot show:** HDR, the game's tone mapping, its mip filtering and anisotropy (Blender
+supersamples 32 times a pixel, so the far grain is smoother offline than in the game), and the game's specular on the
+chips.
+
+**To check in the game, HDR off and then on:** the near road on the Mountain (Mountain Box to the Bungalow) and a
+village (Bray Hill): fewer white flecks, the grain still visible as stone chips, the same grey as 0.36.0. At 20-60 m
+the road should no longer shimmer in one even pattern; a soft, faint unevenness along the lane is the new mottle. If
+it looks too smooth or blotchy, set `on: false` and rebuild the road textures
+(`python pipeline/textures.py lap --only tarmac,road_`).
+
+## 18 Dec, the Nook to Governor's: the course moves onto the lane (T-037)
+
+Reason for a change to the **driving line, the road width and the road heights** over about 59,524-59,928 m (section
+build only, not exported). **New real-world data:** the 2023 onboard (1,228.4-1,241.6 s) and the 2022 road-car film
+(3,224.8-3,228.5 s) frames in the research brief (work/junction_briefs/nook-governors.md, private), and the OSM lane
+(way 160422203, "Old Bemahague Road"; OpenStreetMap contributors, ODbL). SEEN: the rider turns right off the wide road at
+the Nook onto a narrower lane with edge lines both sides and no centre line; the A18 runs on beside it on the left,
+beyond a kerbed grass strip, and rejoins at the roundabout. The 2022 car stays on the A18 with the lane's kerbed nose on
+its right. Every build up to 0.37 drew the course on the A18. **Decision:** Chris, on a card, 18 Dec ("move onto the
+lane"). His car laps of 13 and 16 Dec drove the A18 here, so their heights and camber are not the lane's.
+
+What changed (switch `scenery.nook_lane` in config/course.yaml, on; `false` restores the 0.37 line, heights and
+widths exactly, since the map line itself is not edited):
+- **Line** (`road.reroutes`, `pipeline/build_track.py splice_reroutes`): the lane's 15 OSM nodes from the Nook node
+  (map 59,563.78) to the ring node (59,853.83), fitted on their own and blended into the lap's line over 40 m before
+  and the last 25 m before the ring. Outside 59,524-59,928 the built line is the 0.37 line to the bit. Largest offset
+  from the old line: 25.3 m west, at 59,638. Tightest radius at the hairpin 7.9 m against 0.37's 8.0 m; the
+  hairpin moves up to 1.7 m. ESTIMATED: the joins.
+- **Stations** (`keep_stations`): measured along the old line, so the lap stays 60,790.103 m and every station-keyed
+  file lands where it did beyond the span; inside it the rows are about 2.4 % further apart (the lane's true path is
+  7.07 m longer). No data file was re-stationed.
+- **Width**: 6.0 m on the lane (ESTIMATED from the 2023 frames against the edge lines, 5.5-6.5 m), eased over 25 m;
+  edge lines both sides, no centre line (the paint rules for a narrow road).
+- **Heights**: the logged heights (data/road_profile.csv) at 59,566-59,829 are the A18's and are left out; the lane
+  is bridged straight between the measured heights at its ends (the height model there is a surface model, and its
+  faded version put the lane 2 m above the A18, which the 2023 banks contradict). Result: the lane 0 to 1.5 m below
+  the A18 (lowest at 59,748). ESTIMATED; a recorded pass is wanted (docs/real-world-data-plan.md).
+- **Camber**: the 19 measured crossfall rows inside the span (A18) are left out; the lane takes the crossfall rule.
+- **The A18** is drawn as the main road beside it (data/junction_layouts.yaml "The Nook and Bemahague Road"): 7.3 m,
+  centre dashes, kerbs, footway on the east side, eight lamp columns, heights from the height model plus the A18's own
+  logged heights (within 0.1-0.4 m of them). It never touches the ground under the course.
+- **Race-day closure**: the 2023 rows of the Nook's closure move on 27 m (config/dressing.yaml race_day.mouth_fixes,
+  same switch) to the A18's mouth, 59,530-59,577 L. ESTIMATED: the 27 m (from where the split falls in the frames).
+
+To check in the game: the turn at the Nook onto a narrower lane with the A18 running on to the left; the lane's
+gradient (no measured heights); the hairpin entry, which should feel as 0.37's.
+
+## 18 Dec, the Nook: a gentler turn onto the lane, and the hairpin put back (0.39.1; reason for a change to the driving line)
+
+Found by the review of 0.39.0 (`docs/reviews/review-v0.39.0.md`, finding 1) and measured by the coordinator on the lap's
+built line. Not seen in the game: 0.39.0 was never exported.
+
+- **What was wrong.** 0.39.0 left the A18 at the map's Nook node and followed the lane's first two mapped nodes. A map joins
+  a side road to the centre line of the main road, so the course turned 45 degrees within 20 m: tightest 5 m radius 18.7 m
+  at 59,557 m, where the A18 has 122 m. The AI braked from about 200 to 90 km/h (0.38.0: 174 through there).
+- **New data (the reason).** SEEN, 2023 onboard 1,227.6-1,231 s: the rider peels right across the mouth without a hard
+  brake. By the film's timing (anchors at 59,487 m and 59,847 m; the one at the Nook is +-10 m and looks 25-30 m early) the
+  bike passes at about 125 km/h: ESTIMATED. A 45 degree turn at that speed needs a centre line of roughly 45-60 m radius
+  on a road this wide.
+- **What changed** (`config/course.yaml` `road.reroutes`): the course leaves the map line 17 m earlier, at its row
+  59,546.66, and meets the lane at its third node. Tightest radius 46 m at 59,549 m. The road's inside edge runs up to
+  3.7 m beyond the lane as mapped over about 70 m: that is the mouth's flare, and its real shape is ESTIMATED (no
+  measurement, no aerial source we may use). A recorded pass on the lane, or the large-scale map (T-027), settles it.
+  The A18 arm now starts at the same row, so the two roads part as a fork (`data/junction_layouts.yaml`).
+- **The hairpin.** The corner ease re-solves Governor's hairpin from whatever arrives, and 0.39.0's came out up to 1.5 m
+  right of the line Chris drove, with the pillar island narrowing the road to 5.25 m (0.38.0: 5.68 m). `rejoin_before_m`
+  32 (was 25) gives the nearest to 0.38.0: within 0.45 m sideways from 59,845 m on, the road 5.81 m at the island. The
+  result jumps about with that number (22 to 50 m tried), so a test now holds it (`tests/test_t037_nook_lane.py`).
+- **Also:** the A18 arm ended 14 m beyond the course and left a patch of tarmac inside the hairpin beside the pillar
+  island (8.5 m2 in 0.39.0); it now ends at the course (`run_m: 288`).
+- **Unchanged:** every row of the lap outside 59,490-59,940 m; the lane's width (6.0 m), heights and camber, all
+  ESTIMATED as before. Rows keyed by station inside the span slide up to 2 m along the road.
+- **To check in the game:** the turn onto the lane should be a fast bend, not a flick; the hairpin as it felt in 0.36.0.
+
+## 18 Dec, evening: the Nook lane and Governor's Bridge cannot be recorded by car
+
+Chris, 18 Dec 2026: "I can't drive the Nook or Governor's Bridge. It's closed to the public." So the request for a recorded
+pass on the lane (the sections above, CHANGES 0.39.0 and 0.39.1, `config/course.yaml` comments) cannot be met. The lane's
+width (6.0 m), heights (joined between the measured ends), camber (rule) and the mouth's flare at the Nook stay ESTIMATED
+from the 2023 onboard, the 2022 car film and the height model. The measured heights and camber of his laps there are the
+A18's, as already recorded. Next source: the large-scale map with aerial photos (T-027). `docs/real-world-data-plan.md` B5.
+
+## 18 Dec, evening: Chris's drive of 0.39.1 (full lap, the gaming PC)
+
+0.39.1 was exported and installed at 20:36; Chris drove a full lap from 20:56. Capture: `out/capture/drive_20261218_2056_20261218_2056`
+(1,118 stills, PresentMon), lap trace `out/rf2_state_20261218_2056.csv`. All of this is SEEN by him in the game unless marked.
+No background build ran during the lap (the element session was stopped first).
+
+**Frame rate (MEASURED, test PC, Track Detail as he runs it; `fps_report.md` in the capture, 500 m bins).** Lap 238 fps average,
+1 % low 144 (0.36.0 on 17 Dec: 225 and 140). 13.5-14.0 km: 112 (was 93). 13.0-13.5 km: 112 (was 106). 57.5-58.0 km: 140 (was
+108). **2.0-2.5 km: 99 (was 95): still short of the 110 floor, the only half-kilometre under it.** Next lowest: 34.5-35.0 and
+35.5-36.0 km at 111. The rig figures stay ESTIMATED (test PC / 1.67-1.83).
+
+**Good (his words):** "Road texture is good" (T-040, validated). "Aged road paints are good" (T-041, validated). "Sea colour and
+horizon looks brilliant on drive into Kirk Michael" (T-052, T-064).
+
+**His 33 points, in his order, and where each went:**
+
+| # | Chris | Task |
+| --- | --- | --- |
+| 1 | Wall sticking out at Jubilee Oak | T-087 |
+| 2 | Shrubs popping in too much around course | T-076 |
+| 3 | 40 mph signs are different heights at Union Mills | T-075 |
+| 4 | Distant scenery after Ballagarey builds too late, then pops in | T-078 |
+| 5 | Crosby pub needs building properly | T-086 |
+| 6 | Shade on trees still flickering | T-038 (needs his test with shadows at Low) |
+| 7 | Road texture is good | T-040 validated |
+| 8 | Aged road paints are good | T-041 validated |
+| 9 | Random brown roadside gates need reviewing | T-083 |
+| 10 | Windy road sign before Greeba doesn't accurately match the Highway Code variant | T-075 |
+| 11 | Barriers are sunk into ground at Ballacraine junction | T-082 |
+| 12 | Still no branding at Black Dub building in Glen Helen | T-045 (with T-086) |
+| 13 | Random stone wall columns at side road entrances throughout course not connected to a wall | T-083 |
+| 14 | Some isolated speed limit signs (typically they'd exist on both sides of the road) | T-075 |
+| 15 | Unlevel 50 mph signs at start of Cronk-y-Voddy | T-075 |
+| 16 | Trees look like interlocking slats now | T-074 |
+| 17 | Sea colour and horizon looks brilliant on drive into Kirk Michael | kept; T-064 |
+| 18 | Hedges generally look too blocky and underdeveloped, especially vs road | T-063, now priority 1 |
+| 19 | Hedge collisions are too strong | T-079 |
+| 20 | Famous house missing on way to Ramsey | T-086 (which house: asked) |
+| 21 | Ramsey school is underdeveloped | T-086 |
+| 22 | Bump on exit of Parliament Square needs removing | T-080 |
+| 23 | Petrol station after Parliament Square needs improving | T-086 |
+| 24 | Inside of Gooseneck landscape is see-through / textures are late to draw | T-077 |
+| 25 | Review road signage over Mountain: one way signs etc seemingly placed at random | T-075 |
+| 26 | Right hand edge of the Mountain road has more regularly spaced white posts with black and red tops; review their placement | T-084 |
+| 27 | Two layers of wired fencing in some places along the Mountain, and some gaps too | T-084 |
+| 28 | Remove shrubs over the Mountain: they're popping in too much and not adding much value | T-076; `docs/decisions.md` |
+| 29 | Review gate on inside of left hand bend at Black Hut | T-083 |
+| 30 | Buildings look like they're floating on water in distant view from Kate's Cottage | T-078 |
+| 31 | Review stone walls in front of Creg-ny-Baa, the back road junction and the other building on the left just before the Creg | T-085 |
+| 32 | Review junction at the top of Johnny Watterson's with the TT course, just before Signpost Corner | T-081 |
+| 33 | Review give-way triangle and line markings at Signpost roundabout; lots of overlap, give-way line is too late | T-081 |
+
+**Not remarked on, so not validated:** the Nook as a bend onto the lane and the hairpin (T-037), the blue strips from the
+Mountain (T-059), the scenery's colours with vertex colour on (T-053), the junction layouts as junctions (T-009, T-033 to T-036),
+the cypresses (T-060). To ask him.
+
+**Read by the coordinator (ESTIMATED until looked at in the stills):** points 2, 4, 24, 28 and 30 are all things appearing late
+or missing at a distance, and 16 and 18 are the cut-out foliage read up close: the two themes are draw distance and foliage
+form. The road itself drew one fault (22), not found on 17 Dec in 0.36.0, and the road was proved unchanged outside the Nook:
+so look first at what 0.38.0 added at Parliament Square (pad, kerbs, collision), not at the heights.
+
+## 18 Dec, late: the bump leaving Parliament Square was a footway corner on the road (T-080)
+
+Chris's point 22 ("Bump on exit of parliament square need removing"). MEASURED in the 0.39.1 lap's meshes
+(`tools/pad_on_road.py`): the junction layout's footway (`SideRoads_153_pavement`, added in 0.38.0) had a corner standing up
+to 8.0 cm above the road at 38,180-38,181 m, 1.94-3.13 m left of the centre line, 1.71 m inside the left edge. 0.36.0 does
+not have it, and the road's own heights, width and camber there are identical in both builds: the road was not at fault and
+is not changed. Cause: a kerb line that ends beside the course and turns towards it; its 2 m footway ran on into the
+carriageway. The same at Braddan Bridge 2,645 R (9.4 cm, 0.59 m inside), the Nook 59,566 L (10 cm) and 59,823 L (6.4 cm).
+Fix: every layout's kerbs, footways and verges stop 0.05 m short of the course (`scenery.junction_layouts.kerbs_clear_of_course`;
+`false` = as 0.39.1). On the lap's own course arrays: 7 footway points inside the course before (deepest 1.72 m), none after.
+Not yet in a lap build. Older, smaller and left for T-010: side-road tarmac 2-4 cm proud of the course at 806-894 R,
+1,692 L, 33,029 L and 55,428 L (in 0.36.0 too).
+
+## 18 Dec, night: Signpost Corner's give-way line and markings (T-081; reason for the road-paint change)
+
+Chris's point 33 ("lots of overlap at the moment, give way line is too late"). **Reason for the change: the 2022 car
+film, looked at again beside his still `c041_005`**, and a plan of the 0.39.1 lap's paint.
+
+What 0.39.1 drew (MEASURED in the lap's `Markings_236` meshes; lap stations): a double white line down the middle from
+58,863 to 58,901, a give-way triangle at 58,895-58,899, the disc at 58,899.2 (3.0 m), and a double broken give-way line
+at 58,901.5-58,902, which is 2.5 m BEYOND the disc's centre and over its far half. So the triangle ran into the disc and
+the line lay on it. Cause: the course's give-way row came from the 2023 race film (low confidence, logged where the bike
+was when the line was seen), and the "pairs of parallel lines" that film logged on the approach were drawn as a double
+white line.
+
+What the films show (SEEN 2022 car film 3,187.1 s and 3,189.0 s, frames at 58,870 and 58,890; 2023 onboard 1,210.3 s):
+one row of thick white blocks across the approach lane, from the left kerb to the splitter island, with a clear gap of
+about one disc width before the disc; no triangle on the approach in either frame; the "parallel lines" are the two
+borders of the splitter hatch that opens from the centre line to the island (the island is lifted for racing, the hatch
+stays); beyond the roundabout a square-ended hatched strip starts at once (frames at 58,905 and 58,920).
+
+Drawn now (five rows tagged `[Signpost 0.40]` in `data/road_paint_survey.csv` and `data/paint_survey_additions.csv`,
+switch `markings.signpost_040`, `false` = the paint of 0.39.1):
+
+| Item | Lap station | Basis |
+| --- | --- | --- |
+| Splitter hatch, opening from the centre line, square end | 58,863-58,895 | SEEN both films; ends +-3 m, width 1.3 m and bars ESTIMATED |
+| Give-way line, one row of blocks 0.7 x 0.35 m, no triangle | 58,895 (2.7 m before the disc's edge) | SEEN 2022 3,189.0 s; station from the frame's perspective, +-1.5 m; block sizes ESTIMATED |
+| No centre line across the roundabout | 58,895-58,905 | SEEN 2022 3,189.0-3,189.9 s |
+| Give-way line of the oncoming entry (Bemahague Road) | 58,904 | ESTIMATED by rule: out of frame in both films |
+| Splitter after the roundabout, square end at it, closing to the centre line | 58,905-58,971 | SEEN 2022 3,189.6 s, 3,190.8 s; 2023 58,916-58,971; far end and width ESTIMATED |
+
+The disc is not moved (it is the junction layout's, at the map node). Not drawn: the three arrows round the disc.
+New in `pipeline/markings.py`: survey values `mini_give_way_line`, `splitter`, `splitter_rev`. Checked on a section
+build (58.30-59.35 km) in plan; **in a section build the survey's paint sits 5.8 m early here** against the layout's
+disc and arm (the survey is in lap stations, a section runs in map stations: lap 58,899.1 = map 58,904.9 in
+`build/lap/centreline.csv`), so the proof is the plan of the next lap build. Not yet in a lap build.
+
+## 19 Dec, night: Johnny Watterson's Lane at Cronk-ny-Mona (T-081; reason for the road-paint change)
+
+Chris's point 32 ("Review junction at the top of Johnny Watterson's with the TT course, just before Signpost Corner"; he
+stopped at lap 58,428, stills `c040_012`-`c040_019`). **Reason for the change: the 2022 car film** (open roads, slow;
+frames every 15-20 m at lap 58,300-58,470, 3,151.5-3,162.1 s, in `work/cronk_ny_mona_t081/car22`, private) **and the map
+plan** (OSM: the lane's node on our line at map 58,370 = lap 58,364; its footways, the refuge crossing 11104970429 and the
+give-way node), against a section build of the current code and the 0.39.1 lap's tables.
+
+**The 2023 onboard runs about 50 m late here.** Its frame at "58,440" is the 2022 film's 58,390 (the conifer clump, the
+second hatched island), "58,470" is 58,420 (the left gate pier with the ball finial, the hedge and bungalows on the
+right), "58,400" is about 58,300. The build's own survey alignment says the same: "video_2023 junction 58442 R +71 m".
+So every 2023 row from about 58,250 to 58,520 describes the place 50 m before it: its "right-hand junction mouth"
+(58,407-58,447 R), the give-way line on the course's right edge at 58,442, the second island at 58,427-58,457, the
+"small hatched diamond" at 58,482-58,517 (the island's tail) and the stone shelter at 58,474 R.
+
+What 0.39.1 drew (lap stations): the lane as the map's ribbon with a 21 m rule bellmouth, no kerbs, no give-way line of its
+own, rule wall returns at both corners; a hedge bank across the mouth (2023 row 58,337-58,428 R); a give-way line on the
+right edge and a gap in the edge line at 58,407-58,447 where there is no road; the first hatched island running on to
+58,348 over what is the right-turn lane; the second island 30 m late; a two-storey pebble-dash house 3.5 m from the edge
+at 58,429 R and another at 58,445 R where the film shows bungalows behind a clipped hedge; and a stone bus shelter alone in
+front of the hedge at 58,470 R (the road-car pass's row, given the 2023 station): the "lone pier" of his still.
+
+Drawn now:
+
+| Item | Where | Basis | Switch (`false` = 0.39.1) |
+| --- | --- | --- | --- |
+| The lane as a layout: widened mouth (10 m to 20 m out), 9 m corners, kerbs and footways, give-way line, refuge island with a lit keep-left bollard, lamp column, no rule wall returns | map 58,360-58,384 (lap 58,354-58,378) | MAP footways, crossing:island, give-way node; SEEN 2022 3,153.2-3,155.4 s; sizes ESTIMATED | `scenery.cronk_ny_mona_layout` |
+| Course paint: chevron island ends at 58,270; right-turn lane (lane line) to the mouth with an ahead and a turn-right arrow at 58,320; centre dashes across the mouth; second island 58,395-58,440; warning dashes to 58,500; right edge line and painted kerb from the south corner (58,380) | lap 58,251-58,500 | SEEN 2022 3,148.7-3,164.0 s (rows tagged `[car2022 paint] [Cronk-ny-Mona 0.40]`, also in `paint_survey_additions.csv`); the turn arrow's head and the ends +-5 m ESTIMATED | `markings.cronk_ny_mona_040` |
+| The ten 2023 rows they replace (tagged `[before Cronk-ny-Mona 0.40]`): drawn only with the switch off | lap 58,251-58,517 | the 50 m lag above | `markings.cronk_ny_mona_040` |
+| Right side: grass round the mouth; a low stone wall behind the verge under the conifers; a clipped hedge behind the footway | lap 58,330-58,380, 58,380-58,396, 58,396-58,470 | SEEN 2022 3,153.2-3,158.9 s; ends +-5 m ESTIMATED | `scenery.cronk_ny_mona_layout` (survey_edge_fixes) |
+| The 2023 row's late mouth at 58,442 R not cut (no gap, no piers) | lap 58,442 R | as above | same (survey_opening_drops) |
+| The misplaced stone shelter at 58,460-58,480 R not drawn (the real one is the map's building on the lane's corner) | lap 58,470 R | SEEN 2022 3,154.5-3,155.4 s | same (log_skip_rows) |
+| Houses on the right past the lane as white bungalows with grey roofs | lap 58,370-58,470 R | SEEN 2022 3,157.6-3,158.9 s, 2023 at its "58,470" | same (a forms_v031 range and two types) |
+
+The road's line, heights, camber and width are not touched. The left side (the lay-by, the drives and the gate pier at
+about 58,415 L, the houses the 2023 rows placed late) is not changed: open. Not yet in a lap build; checked on a section
+build (57.70-59.10 km, map stations): `docs/junctions/cronk-ny-mona.md`.
+
+## 19 Dec, night: build 0.40.0 (three laps, checks; not exported, not seen in the game)
+
+Everything here is MEASURED by a tool on the built lap or SEEN in an offline render; nothing was seen in the game.
+Detail: `docs/changes/CHANGES_v0.40.0.md`. Logs: `out/logs/build_v0.40.0/` (top level = first trial, `trial2/`,
+`final/`; `ref_*.log` = the same tools on 0.39.1's backup).
+
+- **Three laps.** A trial at 23:43-00:40 (commit 7342a3e), a second at 01:11-02:06 (0162b00, with the piers, the
+  buildings and the Mountain's edge), the build itself at 02:11-03:05 (51176c5, with Creg-ny-Baa). Each about 55 min.
+- **Faults the trials found, fixed before the build.** (1) `rf2_files.py` stopped on every lap after the far-views
+  merge: a local named `reach` hid the function of that name; renamed, with a test that no local of `main` carries a
+  module function's name. (2) Hedges round 3 took the collision solids from 217,153 to 276,670 triangles: hedge leaves
+  now get an outline 0.3 m inside the leaves, simplified to 0.4 m (`collision.hedge_leaf_inset_m`, `hedge_leaf_tol_m`;
+  0 restores 0.39.1's rule); 220,999 in the build. (3) The Nook's east fence crossed the mouth of the side lane at
+  59,549-59,552 m (`walls_on_pad.py`): its start moved from 5 m to 16 m along its line.
+- **The road was not changed.** AI lap 18:46.8 in 0.39.1 and here. Road paint changed only at Signpost Corner and
+  Cronk-ny-Mona, with their reasons in the two sections above this one.
+- **Parliament Square's lip (T-080) is gone:** `pad_on_road.py` 9 objects to 5; the five left are in 0.39.1 too
+  (806-894 R 3.9 cm, 1,692 L 2 cm, 2,644 R 10 cm of pavement 0.34 m inside the edge, 33,029 L 4.1 cm). The lips at the
+  Creg's Back Road (55,428) and the Nook (59,566, 59,823) went with the new layouts.
+- **Stray piers (T-083):** 336 of 639 gate piers stood without a wall in 0.39.1's rules; 2 of 286 here.
+- **With the piers gone the film check shows walls drawn too far back.** About 20 cells lost their "agree" because a
+  pier 0.6 m from the kerb had been counted as the film's wall; the wall itself is 5.6-9.9 m back. T-090.
+- **The Mountain (T-084):** 184 marker posts on the right at a median 40 m; doubled wire fence on the right 4,526 m to
+  114 m. The edge-coverage figure for the right side moved 4.5 points from "film" to "open on film" for that reason
+  (the mapped fence is kept, the film's duplicate is not drawn); the fence still runs 13,340 m with 136 m of open gaps.
+- **Budgets:** worst view 1,033,079 triangles and 728 objects at 2,250 m (0.39.1: 1,010,862 and 715 at 2,000 m);
+  textures 2,090 MB. The 2.0-2.5 km stretch, the only one short of the frame-rate mark in 0.39.1, carries about 2 %
+  more triangles. ESTIMATED effect on frame rate: small; to measure on the next drive.
+- **Seen in the renders and not right:** the filling station after Parliament Square stands on grass (as in 0.39.1)
+  and its SPAR fascia hangs clear of the shop. To fix in 0.40.1.
+- **Film anchors.** The 2023 onboard runs about 50 m late at 58,250-58,520 m (T-089); at Creg-ny-Baa the 2022 car
+  film's frames sit 10-20 m beyond their labels and the 2023 onboard about 40 m later still. Survey rows there are
+  late by those amounts; the layouts follow the 2022 car film.
+
+## 19 Dec, 04:35: build 0.40.1 (patch; not exported, not seen in the game)
+
+Built 03:32-04:28 at `f3515f4`; backup `out/backup/build_lap_v0.40.1`; `docs/changes/CHANGES_v0.40.1.md`.
+
+- **Why.** The lap render of 0.40.0 at 38,205 m showed the filling station after Parliament Square on grass with its SPAR
+  fascia hanging in the air (as the canopy stood in 0.39.1), and the review of 0.40.0 found the Crosby's red tree green.
+- **The filling station's cause, found in a section build:** the old garage's footprint is 29.8 x 25.9 m with its longer
+  side at right angles to the road, and the canopy took the longer side as its length. So it stood end-on, and the shop
+  fascia "at the back" faced along the road. `along_road` on the landmark now turns the long side to the road.
+- **MEASURED:** every check on the lap is identical to 0.40.0 line for line (edges and footways on tarmac, feet on pads,
+  sign levels, pop-in, piers and gates, Mountain posts and fences, alpha cover); film check 0 cells fixed, 0 lost; worst
+  view and textures unchanged; AI lap 18:46.8. 675 tests.
+- **SEEN (offline renders of the lap):** the forecourt paved, the red band to the road, SPAR over dark glazing, the pole
+  sign at the approach corner; the red-leaved tree in the Crosby's garden.
+- **The road, its paint and the collision settings are unchanged.**
+- **Found the same night, not in this build:** the Braddan Bridge wall "sticking out" is the bridge's left parapet standing
+  in a mouth the side-road rule opened for a road that passes under the bridge (T-093, merged for the next build); the
+  straight-edged panels in tree crowns at 2.2-2.3 km are the shadows of neighbouring trees' shade sheets (T-092, cause
+  found, no fix merged: to test in the game with Shadows on Low).
+
+## 19 Dec, 05:50: build 0.40.2 (patch; not exported, not seen in the game; 0.40.3 replaces it)
+
+Built 04:34-05:32 at `08593a5`; backup `out/backup/build_lap_v0.40.2`; `docs/changes/CHANGES_v0.40.2.md`.
+
+- **What it holds:** 0.40.1 plus Braddan Bridge without the two mouths of the TT Access Road, which passes under the
+  bridge (T-093), and hedges round 4's first part (T-091: leaves kept off the edge line, the banks' seam made ragged).
+- **MEASURED on the lap:** no wall on tarmac between 2,300 and 3,000 m (0.40.1: 98 vertices at 2,654-2,657); edges on
+  tarmac 126 -> 116 objects; hedge objects on tarmac 23 -> 15; worst view 1,033,079 -> 1,031,127 triangles; film check
+  97.22 % both, 0 fixed, 0 lost; hedge height misses 16 -> 13 (Kerrowmoar's hedge now reads 2.7 m, the foot rule);
+  collision solids 220,569 triangles; AI lap 18:46.8; textures unchanged. Feet on pads, sign levels, piers, marker
+  posts identical to 0.40.1.
+- **MEASURED, and wrong:** `tools/alpha_cost.py` (leaf cover in view) rose at 2,000 m from 10.25 to 11.30 and at 2,250 m
+  from 9.96 to 12.12: with the access road's ribbon gone, the woods were planted over its 840 m line (Trees and
+  TreesNear +14,400 triangles in view at 2,000 m). That stretch was the only one under the frame-rate floor on the
+  0.39.1 drive (99 against 110). The section builds of T-093 showed fewer triangles and did not run the leaf check.
+  **Fix (for 0.40.3):** `scenery.dropped_road_keep_clear`: a dropped road marked `keep_clear` keeps its line clear of
+  planting, as while the ribbon was drawn. On a section build 1.6-3.0 km: 10.13 / 9.93 with it, 11.27 / 11.94 without.
+  The road is real and only lower than the course, so no tree stands on it. **Lesson: run `alpha_cost.py` on any
+  section change at 2.0-2.5 km.**
+- **SEEN (offline lap renders, `work/review_v0.40.0/p2/`):** Braddan Bridge clean on both sides; hedges at 9,594, 33,300
+  and 34,106 clear of the edge line but still hard faceted masses with dark triangular patches (T-091 part 1); the
+  growth over the bank seam looks natural at 14,900 and like dark flat clumps on the Nook lane's bank at 59,610.
+  ESTIMATED until driven; switch `scenery.hedges_r4.bank_seam`.
+- **The road, its paint and the collision settings are unchanged.**
+
+## 19 Dec, 07:00: build 0.40.3 (patch; not exported, not seen in the game; 0.40.4 replaces it)
+
+Built 05:49-06:48 at `ce7275a`; backup `out/backup/build_lap_v0.40.3`; `docs/changes/CHANGES_v0.40.3.md`.
+
+- **What it holds:** 0.40.2 plus the kept-clear line of Braddan's access road, T-094 (Ramsey school, the Black Dub, the
+  Crosby's corner, the pier check, the open roof behind the Swan), T-097 (Braddan Bridge's railing), T-095 (the single
+  speed signs), T-098 (hedges cut at junction tarmac).
+- **MEASURED on the lap:** leaf cost at 2,000 / 2,250 m 10.25 / 9.95 (0.40.2: 11.30 / 12.12; 0.40.1: 10.25 / 9.96), so
+  the fix holds; worst view 1,018,963 triangles (0.40.2: 1,031,127; 0.40.0: 1,033,079); speed signs 24 pairs level, 0
+  single faults, 6 single that the films show single; edges on tarmac 116 -> 113 (the Crosby's palisade and Governor's
+  pad clear); `hedges_r4_mouth_cut_lines` 1, 12.8 m: the rule cut nothing but Governor's; collision solids 220,528
+  triangles, 0 without outline; AI lap 18:46.8; textures unchanged.
+- **MEASURED, and wrong:** `piers_gates.final_check` pruned 22 piers, not about 2: `tools/lone_piers.py` counts 264
+  piers (286) and its "film piers" fell from 21 to 0. The check keeps a pier only for a masonry face within reach; a
+  gatepost a film names at a hedge has none. The two it was written for: 38,859 L is gone; 19,995 L still stands alone
+  (something holds it at build time that the check on the finished lap does not see). **Fix for 0.40.4:**
+  `final_check_spares_film` spares a pier held as a film's or with a survey opening row within 15 m naming piers (the
+  check's own test), and `piers_final_check.csv` in the build records what held each pier. The section builds could
+  not show either fault. **Lesson: compare the pier total, not only the lone count.**
+- **Film check:** 97.22 -> 97.20 %, two cells lost at 37,650-37,660 R, where the 2023 row has a white rendered wall
+  with railings and Ramsey school's new corner has a low stone wall and a hedge (the row read as about 40 m late by the
+  T-094 session: to settle against the 2022 car film, T-069).
+- **SEEN (offline lap renders, `work/review_v0.40.0/p3/`):** each change above at its place; nothing looked wrong.
+- **HDR stills test (T-088), 06:45, on Chris's word:** `windows/hdr_capture_test.py` got no frame in 25 s from either
+  grab: the screens were asleep (HDR on for 3 of 3 screens, SDR white 240 nits). No result; to repeat with the screens
+  awake.
+- **The road, its paint and the collision settings are unchanged.**
+
+## 19 Dec, 08:20: build 0.40.4 (patch; not exported, not seen in the game)
+
+Lap built 07:01-08:00 from `57af91c`; backed up `out/backup/build_lap_v0.40.4`; `docs/changes/CHANGES_v0.40.4.md`.
+No change to the road, its paint, surface or line. Read with `tools/build_compare.py` against 0.40.3 for the first time.
+
+- **MEASURED, better:** piers 264 -> 283 with the 21 film piers back and 38,859 L gone; worst view 1,016,347 triangles /
+  726 objects; leaf cost at the five places unchanged (10.25 / 9.95 / 14.50 / 12.97 / 17.52); film check 97.20 -> 97.25 %,
+  6 cells fixed, 0 lost; hedge objects on tarmac 15 -> 11; collision 219,842 triangles, 0 objects without an outline.
+- **MEASURED, not as the sections said:** three of T-090's walls are still 6-7 m back on the lap (13,760 R, 17,750 L,
+  24,610 L). A section build is not proof for a wall cell.
+- **FOUND:** the lone pier at 19,995 L is not in `piers_final_check.csv`: it is not made by the piers-and-gates rule
+  (`Walls_079_bld_stone`), so the rule's checks never see it. Its maker is still to find (T-094).
+- **SEEN offline:** St Ninian's brick is mauve, the films' is brown (T-044); Kate's outcrop is a flat grey slab (T-013);
+  a green strip at the foot of Parliament Square's corner building where the films have pavement.
+- **Chris, 08:05, on pavements** ("flat green patches between the kerbs and hedges in lots of places"): the films were
+  never asked about the ground in front of the wall or hedge. `scenery.pavements()` uses the map alone (mapped sidewalks,
+  buildings within 20 m), 18.3 km of side, always 2.0 m wide; the rest is grass. T-011 raised to priority 1 and started.
+- **Chris, 07:40, on Milntown:** the entrance is the estate's own access at 37,179 R (his pin and two 2010 Street View
+  screenshots, private), not Glen Auldyn Road at 36,890 where T-047 had put a board. T-047 reopened and started.
+- **Chris, 07:30, the 2018 official game's lap video:** what it teaches, as technique only: `docs/game-video-2018-technique.md`.
+- **HDR stills test** (T-088): ran 06:45 with the screens asleep, no frame; to repeat with the screens awake.
+
+## 19 Dec, 08:30: yellow lines audited (T-101; the reason for the paint changes that follow)
+
+Chris, about 08:15: "Also review our placement of yellow lines". A research session read the 2022 car film, the 2023
+onboard and Harrison 2025 over the built-up 19.0 km of each side and measured the 0.40.4 meshes: `docs/yellow-lines.md`,
+`data/yellow_line_audit.csv` (the audit took 12 minutes of machine time: its "none seen" verdicts in the villages rest
+on sampled frames, not on every metre; 41.75 km of open road per side was not reached and is listed).
+
+- **Where they run is nearly right** (MEASURED against the films): 18.8-18.9 km of each side agree; remove 48 m and move
+  the ends of 153 m on the left; 142 m on the right still unclear. No yellow lines SEEN at Union Mills, Glen Vine, Crosby,
+  Ballacraine, Ballaugh, Milntown or from Cronk-ny-Mona to Glencrutchery Road (cars park at the kerb in Ballaugh).
+- **How they are drawn is wrong** (the reasons for changing the paint):
+  1. White dashes drawn on the road inside the yellows are really the kerb's black-and-white paint: 26 runs, 1,524 m left
+     and 782 m right (Kirk Michael 22,998-24,001 L and 23,053-23,218 R; Ramsey 37,834-38,122 L and 38,258-38,348 R; Sulby).
+     The model shows a white, yellow, yellow stack about 0.5 m wide. The same mistake was fixed on Bray Hill on 14 Dec.
+  2. The lines stop dead at 35 public side-road mouths; in both films they carry round the kerb into the side road.
+  3. They sit too far out: the near line 0.23 m from the road edge, the pair reaching 0.46 m (MEASURED in the mesh); the
+     films show the near line about 0.10-0.15 m from the kerb (ESTIMATED from frames).
+  4. Union Mills, 4,176-4,224 L: a 48 m single yellow at the kerb where the 2023 film shows a yellow bus-stop bay.
+  5. Colour: saturated lemon offline against pale cream (2022) or mustard (2023): ESTIMATED, to judge in the game first.
+- **The films disagree** (2022 before the repaint, 2023 after): Bray Hill right 447-963 m (none in 2022, double in 2023,
+  the 2023 version is drawn); Kirk Michael right 23,295-23,864 (the same); Ramsey 38,231-38,384 L (45 m apart). A photo of
+  each from Chris would settle them: the six places are listed in `docs/yellow-lines.md`.
+
+## 19 Dec, 09:20: three cards answered; junction-pads merged; a clean-up alarm checked
+
+- **Governor's, paint on the course's own tarmac (the reason for the paint change that follows; T-071).** Chris, card,
+  about 09:15: "Draw both". SEEN 2023 onboard 1,240.5-1,241.5 s (frames private, `work/junction_pads/f23_gov_a.jpg`): the
+  A18's give-way dashes where it meets the ring (map 59,855), and a wide white hatched nose with a left-turn arrow between
+  the course's lane and the A18. Neither is drawn in 0.40.5. To be added behind a switch (false = the paint as driven in
+  0.39.1); the road's line, heights and surface are not touched. ESTIMATED until a full-resolution grab: the dash pattern,
+  the nose's outline and the arrow's place.
+- **Race furniture at four mouths (T-056).** Chris, card: "Race week, done properly". Ballacraine (A1 and A3), Ballaugh
+  Bridge (the Raven's corner), Sulby and the Bungalow (49,640-49,670 R) stay closed as in race week; the rows of yellow
+  crowd barriers and blue bales are to be replaced by what the race film shows at each place. Row in `docs/decisions.md`.
+- **Clean-up (T-024).** Chris, card: remove the four old `agent-*` worktrees. Each branch was merged; the one changed file
+  in each was temporary test sections in `config/course.yaml`, discarded. Three removed with the tool. **The tool raised
+  "A PRIVATE FOLDER LOST FILES" (work 54,666 to 54,373) on `agent-a77b...` and stopped on `agent-a935...`.** CHECKED at
+  09:20: three sessions were writing and deleting scratch frames in `work/` at the time (the total moved by 16 files in
+  20 s with no tool running); the only folders in `work/` changed in the 25 minutes before were those sessions' own
+  (`pavements_t011/part2`, `yellow_lines_t101/recheck`, `tarmac_triage_t096`) and the lap's renders; `work/refpack` 394,
+  `work/car_runs` 22, `data/raw` 243, `data/drives` 8, `private` 197 as before. So the count is not a safe check while
+  sessions are at work: remove worktrees when no session is writing to `work/`. `agent-a935...` is left for then.
+- **junction-pads merged** (09:06, 780 tests): Milntown's flush tarmac apron under `milntown_gate`, and Glencrutchery Road
+  from Governor's ring to the mini roundabout (T-071, second part; `course_contact: false` keeps the course's paint as
+  0.40.4). Section evidence only; the lap is 0.40.6.
+
+## 19 Dec, 09:30: build 0.40.5 (patch; not exported); race-week dressing decided
+
+- **Chris, about 09:22** (`docs/decisions.md`, `CLAUDE.md` Priority 5, T-105): "let's add race-week dressing everywhere
+  films confirm it exists. The only thing I don't want at the moment are crowds, campsites and cars etc. but we should add
+  barriers, marshall huts, tyre walls, and bales (not an exhaustive list) wherever we're confident they exist". Today
+  `race_day.life: false` switches off fixed dressing (marshal posts, huts, towers, stands) together with people, tents and
+  vans; T-105 splits it. A research session is logging huts, tyre walls and bales from the two race films
+  (`data/race_dressing_audit.csv`). Coordinator's reading, not yet confirmed: marshal figures, flags, bunting stay off.
+- **0.40.5** (08:12-09:11 at `a3431c1`, checks to 09:21; `docs/changes/CHANGES_v0.40.5.md`; backed up). MEASURED against
+  0.40.4 with `tools/build_compare.py`: worst view 1,025,877 triangles / 726 objects (+9,530 at 2,250 m); textures,
+  AI lap, leaf overdraw at all five stations, piers (283, 21 film, 1 lone) and film coverage unchanged; collision
+  219,321 triangles, 595 objects, 0 without outline; edges on side-road tarmac 107 to 102 (0 new; gone: Bray Hill's
+  garden hedge and walls at 563-737 m, a brick wall at 38,416 R).
+- **Its three marked lines, traced.** (1) 560 R and 670 R left "agree": both rows lie in the mouths of High View Road
+  and Inner Circle, where the garden wall now stops as intended; accepted. (2) Height misses 14 to 20: six hedge banks
+  already 0.5-0.6 m over the film's stated height rose 0.04-0.25 m with `hedges_r4.bush_form` (1,820 L, 2,920 L,
+  2,980 L, 3,900 L, 36,660 R, 59,990 R): the new face should not raise a top (T-091). (3) Agreement 97.25 to 97.23 %:
+  the same two rows.
+- **Open:** `feet_on_pad` reads Governor's pillar (`Furniture_240`, 59,845) 4.6 m above the pad under it, though the
+  renders at 59,825 and 59,850 show it standing on its island (T-071, to explain before an export); from 59,825 a blue
+  band of sea shows beyond the roundabout (T-064); at 18,500 R the hedge's skyline is still straight and one flat
+  grey-green panel shows low in the face (T-091). SEEN in renders only; nothing since 0.39.1 has been in the game.
+- **Housekeeping:** `build_lap_v0.40.0` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.1 to 0.40.5 kept).
+
+## 19 Dec, 10:20: yellow lines redrawn at the kerb (T-101, road lane; the reason for these paint changes)
+
+Reason: Chris's request of 19 Dec ("Also review our placement of yellow lines") and the audit of 08:30 above, checked
+again run by run in full-resolution frames (2023 onboard, 2022 car film; `work/yellow_lines_t101/t101/`, not committed).
+Not seen in the game yet. Four switches in `config/track.yaml` `markings`, all on, each `false` = 0.40.4
+(`docs/yellow-lines.md` "Drawing fixes made", `docs/road-paint.md`):
+
+- **Road paint changed:** the white dashes logged inside yellow lines (20 runs, 1,606 m L, 777 m R) are no longer drawn on
+  the tarmac. They are the kerb's black-and-white paint (SEEN at each run, e.g. Kirk Michael 2023 482.9 s, Sulby 639.2 s,
+  Ramsey 770.0 and 781.3 s, Bray Hill 24.4 s), now drawn as kerb blocks (1,646 m), or nothing where the frames show a
+  plain kerb (353 m, 5 runs). One run is a real edge line and is kept (Kirk Michael 22,998-23,020 R, 481.3 s). No other
+  white paint changed (face for face on five section builds).
+- **Yellow lines:** 0.12 m from the edge (0.20 m beside kerb paint), was 0.25 m (ESTIMATED from the 75 mm lines in the car
+  film); carried round the kerb about 10 m into the side road at 35 public mouths, 56 corners (SEEN at Kella Road, car
+  film 1,818 s, and Kirk Michael 1,335 s; elsewhere by rule); the Union Mills bus stop's 48 m kerb yellow removed (2023
+  111.5-112.1 s: the bay's broken border out in the lane, drawn by the bay row).
+- **Road surface, line, heights, camber, width:** unchanged. Every RaceSurface object identical vertex for vertex on the
+  five section builds, and with the four switches off the paint is identical face for face to 0.40.4's.
+- **The "none seen" villages** were read again frame by frame (car film at 20 m, every frame through a detector): no
+  yellow kerb lines at Union Mills, Glen Vine, Crosby, Ballacraine, Ballaugh, Hillberry, Signpost, Governor's or
+  Glencrutchery Road. The audit stands.
+- **To check in the game:** the black-and-white kerb blocks beside the yellows (Kirk Michael, Ramsey, Sulby, Bray Hill),
+  the returns into the side roads at Kirk Michael and Ramsey, and the yellow's colour (still lemon offline).
+
+## 19 Dec, 10:55: race-week dressing (T-105, section builds, no game run)
+
+No road paint, surface or line changed. Race-week dressing drawn where the race films show it (Chris, 19 Dec; card
+"Race week, done properly" for the four mouths): `race_day.life` stays false (people, figures, tents, toilets, vans,
+campsites, the rule-placed posts, towers and enclosures); the film's posts (board only), huts, scaffold platforms and
+camera towers come back under `race_day.fixed`; the audit's med/high rows nothing drew under `race_day.audit`; better
+tyre, bale, air fence, pole pad and scaffold models under `race_day.models`. Proofs on 12 section builds:
+RaceSurface identical; every new switch false = byte-identical output; zero people, vehicles, tents. Details,
+weak spots and what is left: `docs/race-dressing.md`. To check in the game: Gooseneck tyre wall, the Raven's blue
+corner padding, the Bungalow's shortened blue run, Governor's bale ring, bales looking chrome-glossy.
+
+## 19 Dec, 11:25: build 0.40.6 (patch; not exported); kerbs verified raised; two films read
+
+- **0.40.6** (09:41 to 10:56, checks to 11:10, at `7ca2cff`): Milntown's gate, the pavements from the films, Glencrutchery
+  Road at Governor's. Detail and the table: `docs/changes/CHANGES_v0.40.6.md`. No road paint, surface or line changed.
+- **A fault found by the film check and fixed for 0.40.7:** 37 station-sides left "agree". 31 are walls and hedges moved
+  back to 4.1 m by `forecourt_paving`: a med or low `forecourt` row is one frame's reading of a drive or side-road mouth
+  about 10 m long, spread over a 20-90 m cell (SEEN 2023 onboard 19.0 s at 260-300 R, 137.2 s at 5,750-5,806 L, 417.5 s
+  at 20,110-20,160 L; a true apron at 9,846-9,884 R, 203.8 s). Now `scenery.pavements_film.forecourt_min_confidence:
+  high` (7 rows, 370 m, two films agree); `low` = 0.40.6. Lesson: a survey cell's one reading is not its whole length.
+- **Four race-week barriers follow the pavement, not their film row** (gone at 31,650 L, 55,370 L, 57,780 L; one new at
+  7,530 L where the film has open verge): with the dressing session (T-105).
+- **Seen in renders only:** Milntown's board, gate and apron at 37,176 R; the school's footway at 31,105-31,178 R and
+  the right side at 2,400-2,560 paved to the hedge; Glencrutchery Road leaving Governor's ring. Still open at Governor's
+  (T-071): `feet_on_pad` reads the pillar and the island's bales about 4 m above a pad; a blue board on end at the ring.
+- **Kerbs (Chris, 19 Dec: "Lots of the black and white kerbs show flat in our renderings but they're actually painted
+  raised kerbs in real life, so we need to verify that"):** verified. MEASURED in the build: 13,033 m of kerb paint is a
+  flat band on the tarmac, 426 m raised blocks. SEEN in three films (`docs/kerb-form.md`): 13,461 m of 14,642 m is a
+  raised kerbstone painted on face and top; 208 m is flush; 629 m has no kerb paint (survey or T-101 mistakes). This is
+  the reason for the paint change to come in T-109 step 2: the blocks move from the tarmac onto a raised kerb.
+- **Two films read** (T-108, `docs/film-mountain2025-hickman2023.md`): the race-week 2025 Mountain drive (218 dressing
+  rows; Guthrie's white tops are whitewashed coping; the Gooseneck's black row is wrapped bales; marker posts differ
+  from `mountain-edge.md` on four stretches) and Hickman's 2023 lap (a third witness for dressing and edges only).
+- **Housekeeping:** `build_lap_v0.40.1` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.2 to 0.40.6 kept); 366 GB free.
+
+
+## 19 Dec, 11:30: T-106, walls and hedges out of side-road mouths (no game run)
+
+No change to the road paint, surface or line: every RaceSurface object is identical before and after on ten section
+builds. Reason for the edge changes: the onboard films (car2022, 2023), frame by frame at each place in
+`docs/walls-on-pad-triage.md` ("What T-106 did"), show the openings at 13,437 L, 12,239 R, 38,849 R, 32,534 R,
+52,470 L and the absence of mapped mouths at 14,309 L and 30,885/30,896 L; 1,193 R and 58,324 L are a gateway and an
+apron, kept as short mouths. Switch `scenery.mouths_clear_t106` (false restores 0.40.5). Kirk Michael 21,949 R needs
+the bridge parapet's `runs` shortened (objects lane). Not yet driven or built on the lap.
+
+
+## 19 Dec, 12:25: T-109 step 2, raised black-and-white kerbs (section builds, no game run)
+
+**Reason for the road-paint change** (the rule in CLAUDE.md): Chris, 19 Dec 2026: "Lots of the black and white kerbs show
+flat in our renderings but they're actually painted raised kerbs in real life, so we need to verify that", and then
+"Make the raised kerbs solid at real height". Step 1 (`docs/kerb-form.md`, `data/kerb_form_survey.csv`, SEEN in the
+2023 race film, the 2022 car film and the 2025 360 lap) read 13,461 m of the 14,642 m of kerb paint as raised
+kerbstones painted on face and top, 629 m as no kerb paint, 247 m dropped, 208 m flush.
+
+**What changed** (switch `scenery.raised_kerbs_t109`, on; false = the flat paint exactly as 0.40.7, every pavement
+kerb 0.12 m): the band on the tarmac goes where the survey reads raised, none or dropped (`markings.py`); the paint goes
+onto the pavement's own kerb, which stands at the row's height, or onto a lone kerbstone of the row's height where no
+pavement is built (`pipeline/kerbstones.py`, `scenery.kerb_raise`); dropped rows lower a pavement kerb to a crossover;
+the yellows beside a moved kerb sit at their own 0.12 m inset. Flush and unread rows keep the band. The stones are the
+corridor's drivable ground and its CollVerge mesh (MEASURED: CollVergeR at Sulby 30,000 R carries the 0.13 m top),
+so a car meets them as it meets a pavement kerb. In a bend tight enough to squeeze the corridor's first verge column
+inside 0.05 m (Signpost 58,885 R: 0.015 m) a surveyed kerb was a ramp; its top now stands on that column.
+
+**Proof (seven section builds, before = the 0.40.7 code, worktree `raised-kerbs`):** RaceSurface identical vertex for
+vertex on all seven; switch off byte-identical to before (apart from `build_info` `git_commit`) on all seven;
+`pad_on_road`, `walls_on_pad`, `feet_on_pad` unchanged (one building's height above the tarmac 14.24 -> 14.25 m at
+Ramsey, the pavement now 0.13 m). Per section (metres; triangles net of the removed band):
+
+| Section | Pavement kerb painted | Lone stone | Dropped | None | In a mouth | Triangles | Objects |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bray Hill 0.3-1.1 km | 455 | 0 | 59 | 0 | 73 | +4,196 | +1 |
+| Kirk Michael 22.8-24.1 | 925 | 4 | 40 | 188 | 78 | +515 | -2 |
+| Sulby Straight 29.7-30.4 | 502 | 426 | 35 | 0 | 21 | +4,499 | +4 |
+| Ramsey 38.0-38.5 | 362 | 12 | 16 | 0 | 79 | +790 | +2 |
+| Hairpin to Waterworks 39.3-40.1 | 29 | 643 | 0 | 0 | 18 | +4,035 | +6 |
+| Gooseneck 40.8-41.1 | 0 | 86 | 0 | 0 | 0 | +514 | +2 |
+| Signpost to Governor's 58.8-60.1 | 155 | 175 | 0 | 0 | 43 | +772 | +6 |
+
+Cost: 6.7 triangles a metre of painted kerb (skin), 4.1 net of the band. ESTIMATED for the lap: about 84,000 skin
+triangles, about +51,000 net; drawn to 350 m (Markings), so a 180-degree view through Kirk Michael or Ramsey gains under
+1,000 triangles and 2-4 objects. Renders beside film frames: `work/raised_kerbs_t109/sheet_*.jpg` (private).
+Not yet built on the lap or driven: the lap must show its `raised_kerbs` totals, no stone across a mouth, and Chris's
+drive must check a car clipping the Gooseneck (0.15 m) or Governor's (0.15-0.17 m) kerb is not launched.
+
+## 19 Dec, 12:35: build 0.40.7 (patch; not exported); film anchors read twice; the 360-degree lap
+
+- **0.40.7** (11:23 to 12:24, checks to 12:33, at `51b2244`): yellow lines at the kerb (T-101), race-week dressing first
+  slice (T-105), forecourts paved only where two films agree. Table and traces: `docs/changes/CHANGES_v0.40.7.md`.
+  The forecourt fault of 0.40.6 is gone (30 station-sides fixed, agreement 96.95 to 97.19 %). One row left "agree":
+  49,630 R, the Bungalow's blue run ending 5 m short (slice 2). Two Glen Helen car park walls back on side-road tarmac,
+  as 0.40.5. Race-week objects 497 to 614, none of them people, vehicles, tents, toilets, flags or bunting.
+- **Seen in renders only:** double yellows tight to the kerb and turned into the side roads at Kirk Michael and Ramsey;
+  the Gooseneck's tyre row and scaffold tower. The black-and-white kerbs are still flat in this build (raised in 0.40.8).
+- **Merged after it started, for 0.40.8:** side-road mouths cleared at ten places (T-106, section above) and the raised
+  painted kerbs (T-109 step 2, section above; Chris, 11:45: "Make the raised kerbs solid at real height").
+- **Film placements (T-108), nothing applied:** a blind second reading supports 51 of the audit's 68 proposed anchors
+  (`docs/film-anchor-second-reading.md`); a direct count of Glencrutchery Road's side roads in three films shows the
+  checked 2023 anchor 1258.9 s = 60,358 is one junction early, so 2023 rows at about 60,040-60,460 are up to 150 m out
+  (`docs/film-glencrutchery-count.md`). The anchors go in as one change once no session is placing from film rows.
+- **The April 2025 360-degree lap** (`docs/film-lap360-2025.md`): aligned from map points; ground strip of both sides
+  every 10 m (it and the map's tags agree on 94 % L, 86 % R; it sees a footway where our survey says none on 7.8 km L and
+  11.1 km R); Mountain posts about 26 m apart on the right where consecutive (we draw 50-60 m; T-084 reopened); about
+  1.2 km of 2023's "warning dashes" on the Mountain are lane dashes in both open-road films (no paint changed yet).
+- **Housekeeping:** `build_lap_v0.40.2` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.3 to 0.40.7 kept); 361 GB free.
+
+
+
+## 19 Dec, 13:05: T-011 part 3, pavements from three witnesses (no game run; section builds only)
+
+No change to the road paint, surface or line: RaceSurface has the same triangles, UVs and materials before and after on
+eight section builds (4.4-5.8, 13.0-14.2, 14.5-15.4, 16.3-17.1, 19.1-20.4, 22.8-24.0, 26.5-27.0, 33.5-34.0 km). The road's
+built-up test (wear layer, road age) keeps 0.40.8's pavements on purpose: the first try put the patched overlay on 1.1 km
+of 4.4-5.8 km because the new footways made it "built-up".
+
+- **Reason for the ground-strip change (new real-world data):** the April 2025 360-degree lap's ground strip
+  (`data/ground_strip_lap360_2025.csv`, SEEN both sides every 10 m) and the course's own OpenStreetMap sidewalk tags
+  (`data/map_sidewalk_tags.csv`, new, ODbL). Two agreeing sources with at least one film decide; a two-film survey row
+  falls only to both (`scenery.pavements_film.witnesses`, `contested_strip`, `narrow_strips`; rule in
+  `docs/pavements.md` "Part 3").
+- **Lap estimate (COMPUTED, mouths not dropped):** pavement L 14.3 to 18.0 km, R 13.1 to 22.2 km; the lap build should
+  show about L 16.7, R 20.6 km (0.40.7: 13.3, 12.1). Most of the gain is the contested 1.0-1.3 m kerbed tarmac strip in
+  the country (L 3.5, R 8.8 km) and T-107's right-side runs (13,090-14,150, 14,570-15,360, 16,400-17,150, 4,470-5,750,
+  17,200-18,750, 19,190-20,330 R), now kerbed footways where the films show them.
+- **Walls:** a footway the 0.40.8 build did not draw is narrowed to stand in front of the roadside survey's wall, hedge or
+  bank, never pushing it (the 0.40.6 lesson). `accuracy_check` on all eight sections: no station-side lost "agree".
+- **Raised kerbs (T-109):** where a footway is added, the lone painted kerbstone becomes the footway's own painted kerb
+  (e.g. 13.0-14.2 km: lone 649 to 92 m, pavement kerb 36 to 593 m); no stone inside a pavement (renders at 26,750 L and
+  Kirk Michael 23,300 L).
+- **To see in the lap and the game:** the right side from Ballacraine to Barregarrow and the left from Ballaugh to Ramsey
+  should show a narrow grey kerbed strip where 0.40.8 had grass behind a painted kerb; Kirk Michael unchanged.
+
+## 19 Dec, ~13:40: T-094, buildings and parapets off side-road tarmac (section builds, no game run)
+
+No change to the road paint, the road surface or the driving line: RaceSurface identical vertex for vertex on every
+section built. One switch, `objects_off_roads_t094: true` (config/course.yaml scenery block); `false` = exactly lap
+0.40.8 (proved byte-identical on 9 sections, `build_info.yaml` apart). Each place checked against the films first
+(SEEN, times in `docs/walls-on-pad-triage.md` "What T-094 did"):
+
+- Ballaugh Bridge: the left railing ends where Station Road opens (27,505 lap) with no flare; the right one ends at
+  27,505 and turns 100 degrees round the corner of Glen Road (2023 onboard 563.5-565.0 s, 2022 car film 1586.4-1588.5 s).
+- Kirk Michael, Douglas Road bridge: the right parapet ends at 21,945 (car film 1271.5-1272.4 s, 2023 458.2-458.6 s).
+- Parliament Square: the corner building is squared to the pavement only up to 38,230, where the one-way street
+  leaves on the left (`data/building_fronts.csv`; car film 2176.9-2179.1 s, 2023 779.4-779.7 s).
+- Start straight: the dark sponsor structure on the right moves from the lap's end (60,782) to station 10, off the
+  service road's mouth (Harrison 2025 15.5-17.5 s; ESTIMATED +-20 m along the road).
+
+Side-road tarmac under these objects on the lap's geometry, before -> after: 3.8 -> 0, 3.1 -> 0, 1.7 -> 0,
+12.6 -> 0 and 2.3 -> 0 m2. pad_on_road and feet_on_pad unchanged. The lap must show no walls_on_pad row at
+27,507-27,517 L or R, 21,947-21,950 R, 38,229-38,238 L or 60,782-60,789 R, and no new row. Still to check in the game:
+Ballaugh's right railing turning into Glen Road (the map's mouth may be 2-3 m early), and the tower beside the big screen.
+
+## 19 Dec, 13:45: build 0.40.8 (patch; not exported); objects off side roads merged
+
+- **0.40.8** (12:35 to 13:33, checks to 13:42, at `25dc6f8`): the raised painted kerbs (T-109) and the ten cleared
+  mouths (T-106) on a lap. Table and traces: `docs/changes/CHANGES_v0.40.8.md`.
+- **Kerbs, MEASURED on the lap:** 12,876 m raised and painted (5,838 m pavement kerb, 7,038 m lone stone), 583 m of the
+  films' raised kerb inside mouths and not drawn, flat kerb paint 14,581 to 1,750 m, 104,024 triangles of skin over the
+  lap, worst view +1,085, collision 218,581 to 218,091 triangles. **Reason for the paint change:** Chris, 19 Dec ("Make
+  the raised kerbs solid at real height"), after `docs/kerb-form.md` found 13,461 m of 14,642 m raised in three films.
+  The blocks moved from the tarmac's outer 0.15 m to the stone; nothing else on the road changed.
+- **Mouths:** edges on side-road tarmac 101 to 76, none new. Left at 32,534 R: the map's building wall (not an edge).
+- **Film check 97.19 to 97.15 %, five rows left "agree", all traced:** 13,430-13,450 L and 12,240 R are the banks and
+  hedge taken out of two mouths (the film rows read the bank beside the opening; the opening at 13,432 L is about 27 m
+  on the lap, to be checked against the films, T-010); 58,920 R is a fence the films show 5.5 m back that was never
+  built, hidden until now because the old kerb object counted as a fence. Height miss 9,420 R: the check's foot is now
+  the kerb top (1.11 to 0.93 m; the wall was already low).
+- **Seen in renders only:** kerbstones proud of the road at Bray Hill, Kirk Michael, Ramsey, Signpost, the Governor's
+  dip and the Gooseneck; the side roads open at 13,415 L, 38,825 R and 32,520 R. Not seen in the game.
+- **Merged for 0.40.9:** objects off side-road tarmac (T-094; section above), with dressing slice 2 and pavements part 3.
+- **Housekeeping:** `build_lap_v0.40.3` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.4 to 0.40.8 kept).
+
+## 19 Dec, afternoon: film anchors applied (T-108; branch film-anchors, not built as a lap)
+
+**Reason for the road paint moves:** new real-world data, the 51 film anchors that two blind readings support
+(`docs/film-anchor-second-reading.md`), applied as `docs/film-anchors-applied.md` records. The paint rows are placed
+from the films' times, so they move with the anchors; nothing else about the paint, the surface or the line changed.
+RaceSurface is identical before and after in all seven section builds.
+
+- **Paint rows moved more than 10 m:** 635 (2023 film 365, car film 270). At the start of the row, by section:
+  1A 52 (largest +67 m, 2,315 C), 1B 108 (+69, 5,394 C car), 1C 44 (-70, 10,812 L), 2A 31 (+68, 12,820 L), 2B 27
+  (+17), 2C 28 (-46, 23,160 C car), 3A 93 (+82, 29,013 L), 3B 90 (-107, 35,032 L, Garey Road), 4A 21 (-101,
+  38,737 L, Seamount Road), 4B 4 (-47), 4C 0, 4D 25 (-155, 60,349 R, Glencrutchery Road).
+- **Kept where they were (locked `hand`):** 37 rows governed by `data/paint_survey_holds.csv` (the hold and the new
+  anchors would shift them twice), the Strang Road give-way (4,182 R), the Lheaney Road stop line (38,833 L) and the
+  Jubilee Oak give-way with its centre row (2,623 C).
+- **Give-way lines on a different mouth:** Glencrutchery Road 1259.0 s R, First Avenue -> Second Avenue (60,194; the
+  anchors put the bike level with Second Avenue at 1258.6 s). First Avenue (60,349) has no survey line now; the 1261.8 s
+  line snaps to the service mouth at 60,404 (was 60,462). The Cronk-ny-Mona 2023 line (off with the layout on) now
+  snaps to Johnny Watterson's Lane (58,365). Lines lost: none drawn (34,655 L is a `none` row).
+- **Peel Road lane line** (`config/track.yaml` markings.lanes) 2,420-2,566 -> 2,479-2,608, with the survey row it was
+  read from.
+- **Frames looked at (SEEN):** May Hill 791.9 s, a side road on the left with yellow barriers and a white mouth marking
+  alongside, 1.2 s after Vernon Road: Seamount Road, as the new anchor says. Garey Road 708.3 s: a broken left edge
+  line and a sign ahead on the left, consistent with Garey Road's mouth (34,914). Glencrutchery Road 1259.0 and
+  1261.8 s: no mouth visible at the bike (chase camera); the direct count decides.
+- **To check in the game:** Glencrutchery Road give-way lines (Second Avenue gains one, First Avenue loses one; the held
+  line at 60,266 R stands where no mouth is mapped, as before), Seamount Road and Garey Road paint.
+
+## 19 Dec, 14:55: build 0.40.9 (patch; not exported); a speed-sign pair out of level
+
+- **0.40.9** (13:43 to 14:41, checks to 14:50, at `5b8c462`): pavements part 3, dressing slice 2 and the objects off side
+  roads on a lap. Table and traces: `docs/changes/CHANGES_v0.40.9.md`.
+- **Pavements, MEASURED on the lap:** 38.05 km of side (left 16.9, right 21.1; 0.40.8: 25.4); contested narrow strip
+  3.5 km left, 8.8 km right; 1.6 km with no room before the edge, not drawn. No agreeing film row lost because a wall
+  moved. Chris, 14:00: "Keep the narrow kerbed strip as a footway" (`docs/decisions.md`).
+- **Fault found and fixed for 0.40.10:** the 50 pair leaving Crosby (8,796 L / 8,799 R) 0.20 m out of level. A footway
+  under the right sign took the pair's common height to 2.1 m; levelling then needed a 0.83 m lift of the left plate,
+  past `pair_level.max_raise_m` 0.8, so the rule left each on its own edge. Limit now 1.0 m (also levels Ballacraine's
+  pair, unlevel since T-075). **Lesson: a new footway changes sign heights (1.5 to 2.1 m at eight pairs here); read
+  `chk_sign_level.log` after every pavement change.**
+- **Objects off side roads:** rows gone at Ballaugh (both railings), Kirk Michael, Parliament Square and the start
+  tower; left at Ballaugh the rubble wall 27,507-27,508 L (edge lane). One film row left "agree", 27,510 L: the left
+  railing's new end at 27,505 against a film cell that reads railings (the end is good to 3-4 m).
+- **Dressing:** 661 race-week objects, by material no people, vehicles, tents, toilets, flags or bunting. **Still wrong:
+  a blue board on end on Governor's island** (`RaceDay_240_board_blue`); slice 2's section build did not show it.
+- **Seen in renders only:** the narrow grey strip behind the painted kerb at 26,750 L; the Bungalow's blue block run.
+- **Housekeeping:** `build_lap_v0.40.4` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.5 to 0.40.9 kept); 350 GB free.
+
+## 19 Dec, ~15:00: T-091 part 3, hedge skyline and foot fixes (section builds only, no game run)
+
+No change to the road paint, the road surface or the driving line: RaceSurface (`track.obj`) byte-identical on ten
+section builds. Three switches under `scenery.hedges_r4`, all on, each `false` = exactly lap 0.40.8 (byte-identical
+`scenery.obj`, `track.obj`, `lod1.obj` on seven sections): `skyline` (rounded tops on uncut hedges, a ridge point every
+metre, the far side merged into one slope; Hedges triangles down 2-6 %, alpha unchanged), `foot_ground` (bush_form's foot
+no longer sinks on slopes, the cause of 0.40.5's "raised" banks at 1,820, 2,920, 2,980, 3,900 L, 36,660 and 59,990 R)
+and `foot_clear` (the hedge foot no longer buried in its bank: the grey-green panel at 18,500 R). Details, measurements
+and the two heights to fix in the data (Signpost 58,870 L, Ballacraine 12,235 R, 2022 car film times): `docs/hedges.md`
+"Round 4, third part". To see in the game: the tops of banked hedges at 15-60 m should rise and fall like separate bushes.

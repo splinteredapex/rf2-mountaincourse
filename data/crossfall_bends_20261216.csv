@@ -1,0 +1,59 @@
+from_m,to_m,name,tier,tilt_pct,sigma_pct,status
+3731,3766,unnamed bend,B,3.88,1.58,held
+3837,3898,Snugborough,B,-3.85,1.46,held
+5914,5972,Ballagarey,B,3.35,1.49,held
+9060,9118,unnamed bend,A,-3.14,0.9,use
+9252,9329,Greeba Castle,B,-3.94,1.46,held
+9380,9460,Greeba Castle (right),G,1.6,0.82,use
+10503,10593,Greeba Bridge,B,-4.31,1.44,held
+13206,13302,unnamed bend,B,-3.26,1.46,held
+13640,13815,Doran's Bend,A,3.02,0.97,use
+14004,14178,Black Dub,B,3.31,1.28,held
+15448,15577,Glen Helen,A,-3.25,0.83,use
+15598,15629,unnamed bend,B,-3.87,1.58,held
+15907,15948,unnamed bend,B,-2.41,0.92,held
+16127,16190,Creg Willey's Hill,B,-3.24,1.52,held
+18435,18495,unnamed bend,B,-4.1,1.52,held
+20892,20940,Barregarrow Bottom,A,-4.9,1.55,use
+21624,21717,13th Milestone,B,4.13,1.5,held
+21893,21966,unnamed bend,B,-3.5,1.5,held
+29533,29606,unnamed bend,B,2.46,0.84,held
+30050,30100,unnamed bend,B,-2.4,0.96,held
+30226,30280,unnamed bend,B,1.84,0.89,held
+35013,35100,unnamed bend,A,-4.6,1.49,use
+36328,36399,unnamed bend,B,-4.36,1.5,held
+39058,39154,Stella Maris,A,3.87,1.19,use
+39810,39897,unnamed bend,A,5.92,1.49,use
+39935,40045,Waterworks,A,4.42,0.97,use
+40188,40244,unnamed bend,B,2.49,1.12,held
+40255,40359,Tower Bends,A,-4.32,1.02,use
+40735,40837,unnamed bend,B,-3.52,1.46,held
+40905,40995,Gooseneck,B,4.2,1.49,held
+42679,42739,unnamed bend,B,-2.19,0.88,held
+42759,42803,unnamed bend,B,-3.44,1.22,held
+43028,43135,Guthrie's Memorial,B,3.0,1.46,held
+43267,43361,unnamed bend,B,-3.16,1.46,held
+43596,43653,unnamed bend,A,7.79,1.02,use
+47073,47130,George's Folly,A,3.76,0.99,use
+47429,47516,Black Hut,B,-4.16,1.48,held
+47569,47626,unnamed bend,B,-3.99,1.52,held
+47861,47910,Verandah,A,5.64,1.55,use
+47948,48009,Verandah,A,5.48,1.52,use
+48057,48114,unnamed bend,B,4.55,1.52,held
+48780,48928,Bungalow Bridge,A,-3.96,1.14,use
+49134,49189,unnamed bend,B,4.19,1.54,held
+49284,49319,unnamed bend,B,4.64,1.58,held
+49361,49446,unnamed bend,A,4.88,1.16,use
+49538,49643,Bungalow,A,-4.95,0.97,use
+51286,51336,unnamed bend,B,3.24,1.54,held
+52149,52291,Windy Corner,A,4.23,0.77,use
+54220,54300,Keppel Gate,G,-4.3,1.5,use
+54388,54435,unnamed bend,B,-4.22,1.54,held
+55394,55502,Creg-ny-Baa,A,4.01,1.12,use
+56876,57069,Brandish,A,-5.16,0.62,use
+57783,57878,Hillberry,A,5.74,0.79,use
+58051,58083,unnamed bend,B,-3.31,1.58,held
+58850,58939,Signpost Corner,A,4.86,1.07,use
+59060,59214,Bedstead,B,-1.86,0.86,held
+59527,59631,The Nook,A,3.18,0.74,use
+59679,59735,unnamed bend,A,-4.03,0.92,use

@@ -1,0 +1,20 @@
+{
+ "asset": "Grass004",
+ "name": "Grass 004",
+ "source": "ambientCG",
+ "authors": [
+  "ambientCG (Lennart Demes)"
+ ],
+ "url": "https://ambientcg.com/view?id=Grass004",
+ "licence": "CC0 1.0 (public domain dedication)",
+ "fetched": "2026-12-13",
+ "real_m": 1.4,
+ "tile_m": 2.0,
+ "size": 2048,
+ "maps": {
+  "albedo": "albedo.jpg",
+  "normal_dx": "normal.jpg",
+  "rough_ao_height": "rah.jpg"
+ },
+ "processed": "resized (Lanczos), non-square scans cropped to the top square, normals renormalised; tools/cc0_import.py"
+}

@@ -1,0 +1,506 @@
+"""Hedges round 4, second part (T-091, 19 Dec 2026): the road face and top of a hedge as bushes with their own form.
+
+Chris, driving 0.39.1: "Hedges generally look too blocky and underdeveloped, especially Vs road". After rounds 3 and 4
+(first part) offline renders still read as big faceted lumps with straight ridges and dark triangles at the foot
+(docs/hedges.md "Round 4, second part"). The causes, SEEN in section renders beside the 2022 car film and the 2023
+onboard at 9,590, 18,500, 33,300 and 59,580 m:
+
+  - the road face is four rows of points 2 m apart (foot, bulge at 0.45 of the height, shoulder at 0.78, top edge) and
+    a crown, each row level along the hedge, so every 2 m x 0.5-0.8 m quad is one flat plane: the rows read as straight
+    level creases and the shoulder-to-top quads (tilted up) as pale flat bevels on every mass;
+  - the in-and-out of rounds 2-3 (masses 0.35 m out, hollows up to 0.5 m in) is done with those same 2 m points, so a
+    mass is a faceted wedge, not a rounded bush, and the smoothed normals (normals.py) follow the wedge;
+  - on a hedge over its bank the foot hangs further at masses than at hollows (hedges_r3.soft_foot), and the bank's
+    face shows between them as grey-green triangles;
+  - one brightness from foot to top (no shade at the foot), and leaves drawn a little large on the face.
+
+What this does (normals, colours, UVs and the foot's height only; no new faces, no alpha, the plan unchanged), on the
+road face and road-side crown of a film-styled hedge, `form: rows` (the default, the cheap route):
+
+  - the shading normals: one per point and row, shared by the quads that meet there, the surface's own normal (geo)
+    blended with the face's outward direction (face) and up (up, more toward the top), so the face is lit smoothly and
+    from above, as leaf masses are, and its 2 m facets and level creases do not show in the light;
+  - vertex colour: the foot darker (foot_dark) and the low bulge a little (low_dark), over the rows' existing shading;
+  - on a hanging foot every point hangs as low as its lowest neighbour (foot_fill: no bank triangles), in the same plan;
+  - the face's UVs scaled by uv_scale (smaller leaves, as the films show at arm's length; the leaf texture unchanged).
+  Every point stands where it stood, so the plan outline the collision is built from (collision.py) is the same.
+
+`form: lattice` (tried first, 19 Dec; kept behind the key, not used): a staggered lattice of bush centres about 1 m
+apart (lower ones at the midpoints at low_h, upper ones at the points at up_h on the old outline, gaps at the top edge),
+each triangle's normals radiating from its nearest bush's centre core_m inside the hedge, the same 8n - 8 triangles.
+Offline it read worse: a sawtooth top and every triangle visible as a lit or shaded facet (the normals change at each
+bush's edge), so it is not the default.
+
+Config: scenery.hedges_r4.bush_form (config/course.yaml). false = the road face as 0.40.4.
+SEEN: the films at the stations above. ESTIMATED: every size, share and tint here.
+
+`skyline` (T-091 third part, 19 Dec; scenery.hedges_r4.skyline, on top of bush_form rows): the outline of an uncut hedge
+against the sky as separate rounded bushes. After bush_form the renders (18,500 R, 33,300 R, 12,235 R, 58,870 L) still
+showed the top as straight 2-6 m lines: the top edge and the crown ridge had a point every 2 m, so every metre of
+skyline was a straight chord. The films show crowns 1-3 m across that rise and fall 0.3-1 m (2022 car film 1,094.0 s at
+18,500 R; 2023 onboard 388.0 s). Now the top edge and the crown ridge have a point every step_m (1 m), and a row of
+bushes (domes spacing_m apart, each rounded, the dips between them sharp, as where two bushes meet) raises and lowers
+them by up to amp_share of the hedge's height. The bushes' mean is taken out over every mean_win_m, so the hedge's mean
+height (the survey's class height) is where it was: the skyline varies around it, not above it. The shoulder, bulge and
+foot rows keep their 2 m points (the shoulder to the top edge is a fan). Paid for on the far side, which the rider does
+not see: its face and its half of the crown (two quads a segment) become one slope from the far foot to the ridge
+(far_merge). Net cost about +1 triangle per 2 m of uncut hedge (MEASURED in docs/hedges.md). No alpha; every new point is
+inside the old outline in plan (dips drawn back dip_in_m from the road), so the collision outline does not grow.
+"""
+import numpy as np
+
+from styles import rng_for
+
+DEFAULTS = {"enabled": False, "form": "rows", "geo": 0.35, "clipped_k": 0.3, "low_h": 0.42, "up_h": 0.76, "top_h": 0.97, "jitter_h": 0.06,
+            "fullness": [0.45, 1.0], "gap_in": 0.35, "dip": 0.07, "core_m": 0.55, "radial": 0.8, "face": 0.45,
+            "up": 0.25, "edge_dark": 0.22, "foot_dark": 0.72, "low_dark": 0.9, "uv_scale": 1.4, "foot_fill": True}
+
+
+def part(c):
+    """scenery.hedges_r4.bush_form over DEFAULTS, or None when it (or hedges_r4) is off."""
+    v = (c or {}).get("hedges_r4")
+    if v is None or v is False or (isinstance(v, dict) and not v.get("enabled", True)):
+        return None
+    p = (v if isinstance(v, dict) else {}).get("bush_form")
+    if p is None or p is False:
+        return None
+    p = {**DEFAULTS, **(p if isinstance(p, dict) else {"enabled": bool(p)})}
+    return p if p.get("enabled", False) else None
+
+
+SKY_DEFAULTS = {"enabled": False, "step_m": 1.0, "spacing_m": [1.5, 2.8], "radius_k": 0.6, "crest": [0.7, 1.0],
+                "amp_share": 0.2, "amp_min_m": 0.15, "amp_max_m": 0.6, "top_k": 0.8, "top_fine": False, "mean_win_m": 6.0,
+                "dip_in_m": 0.12, "dip_dark": 0.2, "geo": 0.6, "far_merge": True, "end_m": 1.2, "fringe": "points"}
+
+
+def sky_part(c):
+    """scenery.hedges_r4.skyline over SKY_DEFAULTS, or None when it (or hedges_r4) is off. Needs bush_form (rows)."""
+    v = (c or {}).get("hedges_r4")
+    if v is None or v is False or (isinstance(v, dict) and not v.get("enabled", True)):
+        return None
+    p = (v if isinstance(v, dict) else {}).get("skyline")
+    if p is None or p is False:
+        return None
+    p = {**SKY_DEFAULTS, **(p if isinstance(p, dict) else {"enabled": bool(p)})}
+    return p if p.get("enabled", False) else None
+
+
+def _box_mean(y, w):
+    """moving mean of y over w samples (odd), the ends by the samples there are"""
+    w = max(int(w) | 1, 1)
+    if w > len(y):                                   # a hedge shorter than the window: its own mean
+        w = max(len(y) - (1 - len(y) % 2), 1)
+    k = np.ones(w)
+    num = np.convolve(y, k, mode="same")
+    den = np.convolve(np.ones(len(y)), k, mode="same")
+    return num / den
+
+
+def skyline_bump(s_q, s_end, h_q, seed, p, dx=0.05):
+    """The skyline's rise (+) and fall (-) in metres at stations s_q (metres along one hedge, 0..s_end), h_q the hedge's
+    height there. A row of rounded bushes (domes) spacing_m apart; between two the lower dome's flank meets the next in a
+    sharp dip. Its moving mean over mean_win_m is taken out, so over any 10 m the mean is (nearly) nothing; faded to
+    nothing over end_m at each end. Repeatable per hedge (seed)."""
+    rng = rng_for(("hedge_skyline", *seed))
+    s_end = max(float(s_end), dx)
+    x = np.arange(0.0, s_end + dx, dx)
+    lo_, hi_ = (float(v) for v in p["spacing_m"])
+    raw = np.zeros(len(x))
+    c = -rng.uniform(0.0, hi_)
+    while c < s_end + hi_:
+        sp = rng.uniform(lo_, hi_)
+        r = float(p["radius_k"]) * sp * rng.uniform(0.9, 1.25)
+        a = rng.uniform(*(float(v) for v in p.get("crest", (0.55, 1.0))))
+        dome = a * np.sqrt(np.clip(1.0 - ((x - c) / r) ** 2, 0.0, None))
+        raw = np.maximum(raw, dome)
+        c += sp
+    raw = raw - _box_mean(raw, float(p["mean_win_m"]) / dx)
+    fade = np.clip(np.minimum(x, s_end - x) / max(float(p["end_m"]), 1e-6), 0.0, 1.0)
+    unit = np.interp(np.asarray(s_q, float), x, raw * fade)
+    amp = np.clip(float(p["amp_share"]) * np.asarray(h_q, float), float(p["amp_min_m"]), float(p["amp_max_m"]))
+    return unit * amp, amp
+
+
+def _unit(a):
+    a = np.asarray(a, float)
+    return a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
+
+
+def lattice(d, z, hk, rows, crown_z, foot_z, out_u, seed, p, clipped):
+    """The bush lattice of one hedge's road face. d (n x 2) the hedge's line; z ground, hk height (n); rows: dict of
+    n x 2 plan points foot, bulge, shoulder, top, crown (after every earlier round); crown_z, foot_z (n): the crown's and
+    the foot's heights; out_u (n x 2) unit vectors toward the road. Returns dict of rows, each (xyz (m x 3), s index
+    float (m)): F, B, S, T, C (F, S, C at the points, B and T at the midpoints) and the bushes (centre xyz, s, z)."""
+    d = np.asarray(d, float)
+    n = len(d)
+    k_ = float(p["clipped_k"]) if clipped else 1.0
+    rng = rng_for(("hedge_bushes", *seed))
+
+    def off(a):
+        return np.einsum("ij,ij->i", np.asarray(a, float) - d, out_u)
+    o = {r: off(rows[r]) for r in ("foot", "bulge", "shoulder", "top")}
+    env = np.maximum.reduce([o["foot"], o["bulge"], o["shoulder"], o["top"]])
+    # the foot: on a hanging foot every point as low and as far out as its furthest neighbour (no bank triangles),
+    # never past the old outline
+    fz = np.asarray(foot_z, float).copy()
+    fo = o["foot"].copy()
+    if p.get("foot_fill", True) and n > 2:
+        fz = np.minimum.reduce([fz, np.r_[fz[:1], fz[:-1]], np.r_[fz[1:], fz[-1:]]])
+    F = np.c_[rows["foot"] + out_u * (fo - o["foot"])[:, None], fz]
+    # upper bush centres at the points: exactly on the old outline
+    zS = z + hk * (float(p["up_h"]) + k_ * float(p["jitter_h"]) * rng.uniform(-1, 1, n))
+    S = np.c_[rows["shoulder"] + out_u * (env - o["shoulder"])[:, None], zS]
+    C = np.c_[rows["crown"], crown_z]
+    # midpoints
+    um = _unit(out_u[:-1] + out_u[1:])
+    zm, hm = 0.5 * (z[:-1] + z[1:]), 0.5 * (hk[:-1] + hk[1:])
+    envm = 0.5 * (env[:-1] + env[1:])
+    bm = 0.5 * (rows["bulge"][:-1] + rows["bulge"][1:])
+    obm = 0.5 * (o["bulge"][:-1] + o["bulge"][1:])
+    lo_, hi_ = (float(x) for x in p["fullness"])
+    full = rng.uniform(lo_ + (1.0 - k_) * (hi_ - lo_), hi_, n - 1)
+    oB = np.minimum(obm + full * (envm - obm), envm)
+    zB = zm + hm * (float(p["low_h"]) + k_ * float(p["jitter_h"]) * rng.uniform(-1, 1, n - 1))
+    B = np.c_[bm + um * (oB - obm)[:, None], zB]
+    tm = 0.5 * (rows["top"][:-1] + rows["top"][1:])
+    otm = 0.5 * (o["top"][:-1] + o["top"][1:])
+    hw_m = np.maximum(envm - 0.5 * (off(rows["crown"])[:-1] + off(rows["crown"])[1:]), 0.05)
+    g = k_ * rng.uniform(0.4, 1.0, n - 1)
+    oT = np.minimum(otm - float(p["gap_in"]) * hw_m * g, envm)
+    zT = zm + hm * (float(p["top_h"]) - float(p["dip"]) * g)
+    zT = np.minimum(zT, 0.5 * (crown_z[:-1] + crown_z[1:]) - 0.02)
+    T = np.c_[tm + um * (oT - otm)[:, None], zT]
+    si, sm = np.arange(n, dtype=float), np.arange(n - 1, dtype=float) + 0.5
+    core = float(p["core_m"])
+    bushes = [(B - np.c_[um * core, np.zeros(n - 1)], sm, zB), (S - np.c_[out_u * core, np.zeros(n)], si, zS)]
+    return {"F": (F, si), "B": (B, sm), "S": (S, si), "T": (T, sm), "C": (C, si), "bushes": bushes, "env": env}
+
+
+def triangles(n):
+    """The lattice's triangles for n points: (row, index) corners, counter-clockwise seen from the road with the rows
+    going up F, B, S, T, C. 8n - 8 of them."""
+    order = ["F", "B", "S", "T", "C"]
+    tris = []
+    for a, b in zip(order[:-1], order[1:]):
+        pts_low = a in ("F", "S", "C")                 # the lower row is at the points (n), the upper at the mids
+        for k in range(n - 1):
+            if pts_low:
+                tris.append(((a, k), (a, k + 1), (b, k)))
+            else:
+                tris.append(((a, k), (b, k + 1), (b, k)))
+        for k in range(1, n - 1):
+            if pts_low:
+                tris.append(((b, k - 1), (a, k), (b, k)))
+            else:
+                tris.append(((a, k - 1), (a, k), (b, k)))
+    # close the two ends (the points rows step past the midpoint rows)
+    for k, j in ((0, 0), (n - 1, n - 2)):
+        tris.append((("F", k), ("B", j), ("S", k)))
+        tris.append((("S", k), ("T", j), ("C", k)))
+    return tris
+
+
+ROW_N = {"F": 0, "B": 1, "S": 2, "T": 3, "C": 4}
+
+
+def draw(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, seed, p, clipped, stats=None, ground=None,
+         floor=None, sky=None, far=None):
+    """Draw the road face and road-side crown of one hedge into mesh m (in place of the four quads a segment).
+    cols: n x 5 x 3 vertex colours at the points for the rows foot, bulge, shoulder, top edge, crown (None = white).
+    ground (hedges_r4.foot_ground): n heights the foot is sunk from (z - 0.2): foot_fill then takes the neighbours'
+    drop below their own ground. floor (hedges_r4.foot_clear): n lowest heights of the foot and bulge (the bank's
+    surface), -inf where free. sky (hedges_r4.skyline) with far = {"foot": n x 2 far foot, "tint": n x 3 or None,
+    "u0": far u offset}: the skyline and the merged far side (see the module's docstring); also draws the two ends.
+    Returns the number of triangles drawn."""
+    d = np.asarray(d, float)
+    n = len(d)
+    if n < 3:
+        return 0
+    z, hk = np.asarray(z, float), np.asarray(hk, float)
+    if str(p.get("form", "rows")) == "rows":
+        return draw_rows(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, p, clipped, stats,
+                         ground=ground, floor=floor, sky=sky, far=far, seed=seed)
+    L = lattice(d, z, hk, rows, np.asarray(crown_z, float), np.asarray(foot_z, float), out_u, seed, p, clipped)
+    k_ = float(p["clipped_k"]) if clipped else 1.0
+    s_all = np.asarray(s_all, float)
+    uvk = float(p["uv_scale"])
+    cols = np.ones((n, 5, 3)) if cols is None else np.asarray(cols, float)
+    grad = np.array([float(p["foot_dark"]), float(p["low_dark"]), 1.0, 1.0, 1.0])
+    # bush centres for the nearest-bush choice: (s index, height share)
+    bc = np.r_[L["bushes"][0][0], L["bushes"][1][0]]
+    bs = np.r_[L["bushes"][0][1], L["bushes"][1][1]]
+    bz = np.r_[L["bushes"][0][2], L["bushes"][1][2]]
+    bo = np.r_[_unit(out_u[:-1] + out_u[1:]), out_u]
+    up = np.array([0.0, 0.0, 1.0])
+    rad_k, face_k, up_k = float(p["radial"]) * (0.4 + 0.6 * k_), float(p["face"]), float(p["up"])
+    edge_dark = float(p["edge_dark"]) * k_
+    core = float(p["core_m"])
+    zF_ = z - 0.2
+
+    def s_of(idx):
+        return float(np.interp(idx, np.arange(n), s_all))
+
+    def vert(row, i):
+        xyz, si = L[row]
+        q = xyz[i]
+        sv = si[i]
+        a = int(np.floor(sv))
+        b = min(a + 1, n - 1)
+        f = sv - a
+        zg = (1 - f) * zF_[a] + f * zF_[b]
+        v = 0.2 + (q[2] - zg)
+        if row == "C":
+            v = v + 0.3
+        col = (1 - f) * cols[a, ROW_N[row]] + f * cols[b, ROW_N[row]]
+        return q, s_of(sv), v, col, sv
+    drawn = 0
+    for tri in triangles(n):
+        cs = [vert(r, i) for r, i in tri]
+        cen_s = np.mean([c[4] for c in cs])
+        cen_z = np.mean([c[0][2] for c in cs])
+        hh = max(float(np.interp(cen_s, np.arange(n), hk)), 0.4)
+        j = int(np.argmin((bs - cen_s) ** 2 * 0.6 + ((bz - cen_z) / hh) ** 2 * 1.6))
+        centre = bc[j]
+        o3 = np.array([*bo[j], 0.0])
+        pts, vn, uv, tint = [], [], [], []
+        for (row_, _i), (q, s_m, v, col, _sv) in zip(tri, cs):
+            r = q - centre
+            ln = float(np.linalg.norm(r))
+            ru = r / ln if ln > 1e-6 else o3
+            nv = face_k * o3 + rad_k * ru + up_k * up
+            vn.append(nv / max(float(np.linalg.norm(nv)), 1e-9))
+            pts.append(P(*q))
+            uv.append(((s_m + u0) * uvk, v * uvk))
+            dist = float(np.clip((ln - core) / max(0.6 * hh, 0.3), 0.0, 1.0))
+            fac = (1.0 - edge_dark * dist ** 1.5) * grad[ROW_N[row_]]
+            tint.append(tuple(float(np.clip(cc * fac, 0.0, 1.0)) for cc in col))
+        m.face(pts, (o3 + 0.3 * up), uv, tint=tint, vn=vn)
+        drawn += 1
+    if stats is not None:
+        stats["hedges_r4_bush_form_m"] = stats.get("hedges_r4_bush_form_m", 0) + int(s_all[-1])
+        stats["hedges_r4_bush_form_tris"] = stats.get("hedges_r4_bush_form_tris", 0) + drawn
+    return drawn
+
+
+
+def foot_filled(fz, fo, env, on=True, ground=None):
+    """The foot's heights with every point hanging as low as its lowest neighbour (no bank triangles between the
+    hanging masses). The offsets stay as they were (a first try also moved the foot out to its neighbours' within env:
+    the plan outline then grew by 1-2 cm slivers, 1.5-3.5 m2 a section; now the outline the collision is built from is
+    the same). env is kept for the signature.
+    ground (hedges_r4.foot_ground, T-091 third part): each point's own sunk ground (z - 0.2); the neighbours' drop below
+    theirs is taken, not their height (on a slope the lowest neighbour's height sank the foot 0.04-0.25 m deeper)."""
+    fz, fo = np.asarray(fz, float).copy(), np.asarray(fo, float).copy()
+    if not on or len(fz) < 3:
+        return fz, fo
+    if ground is not None:
+        g = np.asarray(ground, float)
+        dz = fz - g
+        dz = np.minimum.reduce([dz, np.r_[dz[:1], dz[:-1]], np.r_[dz[1:], dz[-1:]]])
+        return g + dz, fo
+    fz = np.minimum.reduce([fz, np.r_[fz[:1], fz[:-1]], np.r_[fz[1:], fz[-1:]]])
+    return fz, fo
+
+
+def row_normals(R3, out3, p):
+    """Shading normals of the face's rows (list of n x 3 rows, foot to crown): the surface's own normal (geo) blended
+    with the face's outward direction (face) and up (up), one per point and row, shared by the quads that meet there,
+    so the face is lit smoothly and up-biased (as leaf masses are), not facet by facet."""
+    n = len(R3[0])
+    out = []
+    for j, r in enumerate(R3):
+        t = np.gradient(r, axis=0) if n > 1 else np.tile([1.0, 0, 0], (n, 1))
+        lo, hi = R3[max(j - 1, 0)], R3[min(j + 1, len(R3) - 1)]
+        sec = hi - lo
+        g = _unit(np.cross(t, sec))
+        g = np.where((np.einsum("ij,ij->i", g, out3) < 0)[:, None], -g, g)
+        v = float(p["geo"]) * g + float(p["face"]) * out3 + float(p["up"]) * np.array([0.0, 0.0, 1.0]) * (1.0 + 0.5 * j / max(len(R3) - 1, 1))
+        out.append(_unit(v))
+    return out
+
+
+def draw_rows(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, p, clipped, stats=None, ground=None,
+              floor=None, sky=None, far=None, seed=(0, 0)):
+    """form rows: the road face's geometry as before (foot, bulge 0.45, shoulder 0.78, top edge, crown; four quads a
+    segment), with the foot filled, smooth up-biased normals, the foot-to-top gradient and finer leaves. With sky
+    (hedges_r4.skyline) the top edge and crown at step_m with the bushes' rise and fall, and the far side merged."""
+    d = np.asarray(d, float)
+    n = len(d)
+    z, hk = np.asarray(z, float), np.asarray(hk, float)
+    out3 = np.c_[out_u, np.zeros(n)]
+
+    def off(a):
+        return np.einsum("ij,ij->i", np.asarray(a, float) - d, out_u)
+    o = {r: off(rows[r]) for r in ("foot", "bulge", "shoulder", "top")}
+    env = np.maximum.reduce([o["foot"], o["bulge"], o["shoulder"], o["top"]])
+    fz, fo = foot_filled(foot_z, o["foot"], env, bool(p.get("foot_fill", True)), ground=ground)
+    zb = z + 0.45 * hk
+    if floor is not None:
+        # hedges_r4.foot_clear: no foot or low bulge inside the bank under the hedge (the bank showed through as a panel)
+        fl_ = np.asarray(floor, float)
+        fz = np.maximum(fz, fl_)
+        zb = np.minimum(np.maximum(zb, fl_ + 0.1), np.maximum(z + 0.78 * hk - 0.05, zb))
+    R3 = [np.c_[rows["foot"] + out_u * (fo - o["foot"])[:, None], fz],
+          np.c_[rows["bulge"], zb], np.c_[rows["shoulder"], z + 0.78 * hk],
+          np.c_[rows["top"], z + hk], np.c_[rows["crown"], np.asarray(crown_z, float)]]
+    N = row_normals(R3, out3, p)
+    cols = np.ones((n, 5, 3)) if cols is None else np.asarray(cols, float)
+    grad = [float(p["foot_dark"]), float(p["low_dark"]), 1.0, 1.0, 1.0]
+    uvk = float(p["uv_scale"])
+    vv = [np.full(n, 0.0)]
+    for j in range(1, 5):
+        vv.append(vv[-1] + np.linalg.norm(R3[j] - R3[j - 1], axis=1))
+    s_all = np.asarray(s_all, float)
+    drawn = 0
+    if sky is not None:
+        drawn = _draw_sky(m, P, d, z, hk, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sky, far, seed, stats)
+    for k in range(n - 1):
+        for j in range(2 if sky is not None else 4):
+            a, b = (k, j), (k + 1, j)
+            c_, e_ = (k + 1, j + 1), (k, j + 1)
+            cs = (a, b, c_, e_)
+            pts = [P(*R3[jj][kk]) for kk, jj in cs]
+            uv = [((s_all[kk] + u0) * uvk, (0.2 + vv[jj][kk]) * uvk) for kk, jj in cs]
+            tint = [tuple(float(np.clip(x, 0.0, 1.0)) for x in cols[kk, jj] * grad[jj]) for kk, jj in cs]
+            vn = [N[jj][kk] for kk, jj in cs]
+            nrm_ = out3[k] + (0.2 * j) * np.array([0.0, 0.0, 1.0]) if j < 3 else out3[k] * 0.6 + np.array([0.0, 0.0, 1.0])
+            m.face(pts, nrm_, uv, tint=tint, vn=vn)
+            drawn += 2
+    if stats is not None:
+        stats["hedges_r4_bush_form_m"] = stats.get("hedges_r4_bush_form_m", 0) + int(s_all[-1])
+        stats["hedges_r4_bush_form_tris"] = stats.get("hedges_r4_bush_form_tris", 0) + drawn
+    return drawn
+
+
+def fine_stations(s_all, step):
+    """The skyline's points along one hedge: every original point and step-m points between (a segment of length L
+    gets max(1, round(L / step)) parts). Returns (segment index, share along it, station) arrays and the parts a segment."""
+    s_all = np.asarray(s_all, float)
+    fk, ff, mk = [], [], []
+    for k in range(len(s_all) - 1):
+        m_ = max(1, int(round((s_all[k + 1] - s_all[k]) / max(float(step), 0.2))))
+        mk.append(m_)
+        for j in range(m_):
+            fk.append(k)
+            ff.append(j / m_)
+    fk.append(len(s_all) - 2)
+    ff.append(1.0)
+    fk, ff = np.array(fk), np.array(ff)
+    fs = s_all[fk] * (1 - ff) + s_all[fk + 1] * ff
+    return fk, ff, fs, mk
+
+
+def _strip(lo, hi):
+    """Triangles joining two rows over one segment: quads (as two triangles) when they have the same points, else a fan
+    from the row with two points (its first half to the first, the rest to the second, one between)."""
+    if len(lo) == len(hi):
+        return [(lo[j], lo[j + 1], hi[j + 1], hi[j]) for j in range(len(lo) - 1)]
+    if len(lo) != 2:
+        return _strip(hi, lo)
+    mk = len(hi) - 1
+    mid = sum(1 for j in range(mk) if j + 0.5 <= mk / 2.0)
+    tris = [(lo[0] if j < mid else lo[1], hi[j], hi[j + 1]) for j in range(mk)]
+    tris.append((lo[0], lo[1], hi[mid]))
+    return tris
+
+
+def _draw_sky(m, P, d, z, hk, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sky, far, seed, stats):
+    """hedges_r4.skyline: the top edge, the crown and the far side of one hedge, and its two end caps (module docstring).
+    R3: the five road-face rows (n x 3) foot .. crown after every earlier round; N their normals. Returns triangles."""
+    n = len(d)
+    up = np.array([0.0, 0.0, 1.0])
+    fk, ff, fs, mk = fine_stations(s_all, float(sky["step_m"]))
+    at_pt = np.r_[0, np.cumsum(mk)]                      # the fine index of each original point
+    w0, w1 = (1 - ff)[:, None], ff[:, None]
+
+    def lin(a):
+        a = np.asarray(a, float)
+        return a[fk] * (w0 if a.ndim > 1 else w0[:, 0]) + a[fk + 1] * (w1 if a.ndim > 1 else w1[:, 0])
+    hf = lin(hk)
+    b, amp = skyline_bump(fs, s_all[-1], hf, seed, sky)
+    dip = np.clip(-b / np.maximum(amp, 1e-6), 0.0, 1.0)
+    ou = _unit(lin(out_u))
+    ou3 = np.c_[ou, np.zeros(len(fs))]
+    din = float(sky["dip_in_m"])
+    C = lin(R3[4]) + np.c_[-ou * (0.5 * din * dip)[:, None], b]
+    fine_top = bool(sky.get("top_fine", False))
+    if fine_top:
+        T = lin(R3[3]) + np.c_[-ou * (din * dip)[:, None], float(sky["top_k"]) * b]
+        sT = fs
+    else:
+        # the top edge keeps its 2 m points, raised and lowered with the bushes there (the ridge carries the outline)
+        bi, di = b[at_pt], dip[at_pt]
+        T = R3[3] + np.c_[-out_u * (din * di)[:, None], float(sky["top_k"]) * bi]
+        sT = s_all
+    S = R3[2]
+    geo, fac, upk = float(sky["geo"]), float(p["face"]), float(p["up"])
+
+    def nrm(row, sec, o3):
+        t = np.gradient(row, axis=0)
+        g = _unit(np.cross(t, sec))
+        g = np.where((np.einsum("ij,ij->i", g, o3 + 0.3 * up) < 0)[:, None], -g, g)
+        return _unit(geo * g + fac * o3 + upk * 1.5 * up)
+    Tf = T if fine_top else lin(T)                       # the top edge at the fine points (for the crown's section)
+    o3T = ou3 if fine_top else np.c_[out_u, np.zeros(n)]
+    NT = nrm(T, (C - lin(S)) if fine_top else (C[at_pt] - S), o3T)
+    NC = nrm(C, C - Tf, ou3)
+    shade = 1.0 - float(sky["dip_dark"]) * dip
+    colT = np.clip((lin(cols[:, 3, :]) * shade[:, None] if fine_top else cols[:, 3, :] * (1.0 - float(sky["dip_dark"]) * di)[:, None])
+                   * grad[3], 0.0, 1.0)
+    colC = np.clip(lin(cols[:, 4, :]) * grad[4] * shade[:, None], 0.0, 1.0)
+    vT = (lin(vv[3]) + float(sky["top_k"]) * b) if fine_top else (vv[3] + float(sky["top_k"]) * bi)
+    vC = (vT if fine_top else lin(vT)) + np.linalg.norm(C - Tf, axis=1)
+    F = None
+    merge = far is not None and sky.get("far_merge", True)
+    if merge:
+        F = np.c_[np.asarray(far["foot"], float), z - 0.2]
+        ft = np.ones((n, 3)) if far.get("tint") is None else np.asarray(far["tint"], float)
+        fu0 = float(far.get("u0", 37.3))
+        nF = _unit(-np.c_[out_u, np.zeros(n)] + 0.5 * up)
+        nCf = _unit(-ou3 * 0.5 + up)
+        tF = np.clip(ft, 0, 1)
+        tCf = np.clip(lin(ft) * shade[:, None], 0, 1)
+    drawn = 0
+
+    def corner(rk, far_side=False):
+        r, i = rk
+        if r == "S":
+            return P(*S[i]), ((s_all[i] + u0) * uvk, (0.2 + vv[2][i]) * uvk), cols[i, 2, :] * grad[2], N[2][i]
+        if r == "T":
+            return P(*T[i]), ((sT[i] + u0) * uvk, (0.2 + vT[i]) * uvk), colT[i], NT[i]
+        if r == "C" and not far_side:
+            return P(*C[i]), ((fs[i] + u0) * uvk, (0.2 + vC[i]) * uvk), colC[i], NC[i]
+        if r == "C":
+            j = min(fk[i] + (1 if ff[i] > 0.5 else 0), n - 1)
+            return P(*C[i]), (fs[i] + fu0, float(np.linalg.norm(C[i] - F[j]))), tCf[i], nCf[i]
+        return P(*F[i]), (s_all[i] + fu0, 0.0), tF[i], nF[i]
+
+    def put(poly, hint, far_side=False):
+        cs = [corner(rk, far_side) for rk in poly]
+        m.face([c[0] for c in cs], hint, [c[1] for c in cs], tint=[tuple(float(x) for x in np.clip(c[2], 0, 1)) for c in cs],
+               vn=[c[3] for c in cs])
+        return len(poly) - 2
+    for k in range(n - 1):
+        hiC = [("C", i) for i in range(at_pt[k], at_pt[k + 1] + 1)]
+        rowT = [("T", i) for i in range(at_pt[k], at_pt[k + 1] + 1)] if fine_top else [("T", k), ("T", k + 1)]
+        hint = out_u[k]
+        for poly in _strip([("S", k), ("S", k + 1)], rowT):
+            drawn += put(poly, np.array([*hint, 0.5]))
+        for poly in _strip(rowT, hiC):
+            drawn += put(poly, np.array([*(0.6 * hint), 1.0]))
+        if merge:
+            # the far side: one slope from the far foot to the ridge (was its face and its half of the crown: two quads)
+            for poly in _strip([("F", k), ("F", k + 1)], hiC):
+                drawn += put(poly, np.array([*(-out_u[k]), 0.5]), far_side=True)
+    if merge:
+        # the two ends: road foot, top edge, ridge, far foot (the far top edge is gone, so the old end would stand proud)
+        tng = _unit(np.gradient(d, axis=0))
+        for k, ic, it, sg in ((0, 0, 0, -1.0), (n - 1, len(fs) - 1, len(T) - 1, 1.0)):
+            pts = [P(*R3[0][k]), P(*T[it]), P(*C[ic]), P(*F[k])]
+            m.face(pts, np.array([*(tng[k] * sg), 0.0]), [(0.0, 0.0), (0.0, 1.0), (1.0, 1.0), (1.0, 0.0)],
+                   tint=[tuple(float(x) for x in tF[k])] * 4, vn=[_unit(np.array([*(tng[k] * sg), 0.4]))] * 4)
+            drawn += 2
+    if stats is not None:
+        stats["hedges_r4_skyline_m"] = stats.get("hedges_r4_skyline_m", 0) + int(s_all[-1])
+        stats["hedges_r4_skyline_tris"] = stats.get("hedges_r4_skyline_tris", 0) + drawn
+    return drawn

@@ -1,0 +1,43 @@
+---
+id: T-064
+title: 'Mountain views round 3: sea, far coast and open moor colour'
+lane: far
+sections: [all]
+priority: 2
+status: ready
+depends: []
+owner:
+branch: moor-colour
+needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
+validated_by: Chris's word on Creg-ny-Baa and Windy Corner
+updated: 2026-12-19
+---
+
+## Objective
+
+From the review of 0.38.0: offline the sea is too light and wide and the far coast at Creg-ny-Baa is bright white; the
+open moor right of the road at Kate's is still orange and the hill at Windy Corner should be nearer olive-brown.
+
+## Start from
+
+- `docs/reviews/review-v0.38.0.md` section 4 and plan items 12 and 13; `docs/far-view.md`; `sea_rgb`, `far_land`, `moor_measured` in config
+- Frames: 2023 onboard at 54,200 m and 52,212 m. Wait for Chris's drive before changing the sea: the game's haze differs
+
+## Acceptance
+
+- [ ] Renders 54,200 and 52,212 m beside the 2023 frames: moor and hill colours within the film's range
+- [ ] Sea and far coast changed only on Chris's word after seeing them in the game
+- [ ] Validated by: Chris's word on Creg-ny-Baa and Windy Corner
+
+## Log
+
+- 2026-12-18: opened from the review of 0.38.0
+- 2026-12-18: review-v0.39.0 plan 12 and 13. If Chris sees the land sinking about 3 km away (the fill lies a median 27 m under the old far land, 95 % under 89 m, and near ground drops a piece at a time), try a smaller reach_m or a low percentile in place of the lowest point, and re-run the poke-through set. Sea, far coast and moor colour as before.
+- 2026-12-18: ready. Chris's drive of 0.39.1, 18 Dec - 'Sea colour and horizon looks brilliant on drive into Kirk Michael'. But far buildings float on the sea from Kate's Cottage and far scenery pops in after Ballagarey (T-078), and the inside of the Gooseneck is see-through (T-077).
+- 2026-12-19: review-v0.40.0 plan 8 - the inside of the Gooseneck and the moor beyond are an even lawn green in the render at 41,000 (work/review_v0.40.0/reviewer/v_41000.png), it reads as a park; lower it and check the sea and far coast with it
+- 2026-12-19: claimed by moor-colour (Opus agent)
+- 2026-12-19: ready. Land colours merged 19 Dec 05:58 (3225a6c; in no build yet - 0.40.4). Switch materials.yaml rough_grazing - field faces at 40,800-43,100 whose Sentinel-2 colour is the moor's become moor_grass (same grass surface). Section 41,100 left ground hue 60 to 51, film 50. Hook is 4 lines in build_track.ground_mats. Windy Corner within 5-10 degrees of the film, left. Kate's moor - hue right, saturation high offline, to judge in the game. Far coast white strip is FarCoasts_01 in pastel_blue (a chosen colour) - Chris's word. Other low moor-edge ground (below the Creg) not surveyed.
+- 2026-12-19: ready. From docs/game-video-2018-technique.md (19 Dec) - far ridges each paler and bluer than the one in front, fading into a bright sky with no hard horizon line. Compare with our haze at Kate's and the Gooseneck
+- 2026-12-19: ready. 0.40.4 lap render at 41,000 - the Gooseneck's inside in the moor's straw colour, no step against the fields. Chris's eye next
+- 2026-12-19: ready. review-v0.40.4 (finding 7, plan 7 and 12) - the sea shows where the film shows land - from Kate's (53,720-53,780) a broad sea band crosses the horizon where the 2023 onboard at 1,108 s shows hazy hills; from 54,900 and the Creg the sea band is far wider than the film's thin line. The band's height is geometry - the far land there is too low or missing (Chris's point 30). Raise or extend the far land; renders 53,780, 54,900, 55,390 beside 2023 1,108.4, 1,133.4, 1,143.4 s. Also gorse clumps below the moor line as cheap far shapes, Kate's ridge wall pale grey
+- 2026-12-19: ready. 0.40.5 render at 59,825 - a blue band of sea shows beyond Governor's roundabout where the films show trees and houses

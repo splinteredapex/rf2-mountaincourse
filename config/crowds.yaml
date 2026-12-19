@@ -1,0 +1,647 @@
+# Race-day life (pipeline/crowds.py): spectators, marshals, flags, car parks, campsites, cars on drives,
+# sheep on the Mountain. Where the crowds are and how dense comes from data/viewing_spots.csv (published
+# viewing spots with sources); this file holds the knobs. Every placement is ESTIMATED: the right kind
+# of thing at a published spot, not a surveyed position. build/lap/crowd_spots.csv lists each spot with
+# its build station and head count; build/lap/life_items.csv every group.
+#
+# Performance: one cut-out atlas (material `crowd`), so each 100 m chunk is one object per kind:
+#   Crowds (people, flags, tents, bunting)  High detail up, drawn to 450 m
+#   Parked (cars, vans, motorbikes)         Medium up, 400 m
+#   Livestock (sheep)                       High up, 500 m
+# (config/track.yaml performance.detail and draw_m). Nothing here collides.
+# enabled: false from 0.36.0 (Chris, 15 Dec 2026, after his 0.35.1 lap: crowds, marshals, campsites, flags, cars and
+# bunting "are not adding any immersion due to their low quality"): no people, marshals, campsites, car parks, parked or
+# drive cars, flags, bunting, gazebos or spectator banks anywhere (also the grandstand's seated crowd and flag row,
+# pipeline/landmark_models.py). The sheep go too (sheep.keep_when_off: false, Chris 15 Dec). true = all of it as 0.35.1. With it go
+# config/dressing.yaml race_day.life (marshal posts, TV towers, tents, toilets) and course.yaml house_detail cars.
+enabled: false
+seed: 2026
+density_scale: 1.0            # one knob for every spot's people_per_10m (0.5 = half the crowds)
+
+# Behind the real edge (Chris, v16q lap: "the crowd stands unrealistically close to the circuit's edge; they should
+# always be behind barriers, walls, verges"). People stand behind the nearest wall, hedge, bank, fence or barrier
+# the build has DRAWN at their station (every _wall and barrier panel is logged; pipeline/dressing.py build_edges),
+# not at a nominal boundary. Every build prints the check and writes crowd_edge_check.csv (the offenders).
+edges:
+  behind_edges: true          # false = the v16q rule (nominal boundary; pavement crowds), kept to measure against
+  min_from_road_m: 1.5        # and never nearer the road edge than this, edge or not (capture review v16q, fix 1)
+  see_over_m: 1.25            # behind an edge taller than this, spot crowds stand on higher ground (field or garden
+  show_above_m: 1.15          #   above the road; ESTIMATED), so this much of the edge still hides their legs
+  max_lift_m: 1.3
+  # lift_mode (Chris, 13 Dec 0.19.2 lap: "floating crowd at Kirk Michael"): ground = nobody stands above the ground the
+  # build draws (people behind an edge they cannot see over, on ground that does not rise behind it, are not drawn;
+  # marshals stand there anyway; on a spectator bank, at the bank's own height); lift = as 0.19.2 (the higher field
+  # behind a tall edge was assumed, not drawn, so up to max_lift_m of air under them; background groups 0.35 m, marshals 0.4 m).
+  # Every build writes crowd_float_check.csv: anyone over 0.3 m above the ground without a stand or bank under them.
+  # support (14 Dec, after 0.20.0: ground hid 14,878 people lap-wide, 752 of them people the onboard films show; real
+  # TT crowds stand on banks, walls, field rises, steps, benches and trailers behind the hedges and walls to see over):
+  # as ground, but film-seen people (film_people, and published spots where a film shows people) behind an edge they
+  # cannot see over stand on a support drawn for them (Life.support_at, draw_supports): the drawn ground raised behind
+  # the edge as an earth bank (film place bank top, field, verge, hillside) or timber staging (wall, garden, building,
+  # pavement), its top show_above_m below the edge's top. Rule-placed people the films do not show stay hidden there.
+  # The float check counts them by support and checks each stands on a support actually drawn, at its height.
+  lift_mode: support
+  support:
+    max_m: {bank: 1.8, staging: 1.4}   # the highest support of each kind (ESTIMATED); taller: they stay hidden
+    # wall_top (0.31, review-v0.29.0 finding 3): where a film row says the people are ON the wall top (Handley's 19,120-19,149
+    # R, 2023 399.4 s: "2-3 seated on raised wall top behind steel railing", the raised garden level with the top of the
+    # 3.3-3.6 m slate wall), and the wall is too tall for an ordinary support (its top over max_m), the support behind it
+    # is raised to the wall's own top (below_top_m under it), as an earth bank (the raised ground). Elsewhere as 0.30.0. 0.30.0 hid them behind the wall. SEEN: where and that they sit on top;
+    # ESTIMATED: the support's depth. enabled: false = as 0.30.0.
+    wall_top: {enabled: true, match: "wall top|top of (?:the )?(?:low |stone |raised )*wall|on (?:the |a )?(?:low |stone |raised )*wall\\b", style: bank, below_top_m: 0.05}
+    depth_m: 3.0              # top's depth behind the edge (less where the room or a building stops it)
+    min_depth_m: 1.3          # no support shallower than this
+    join_m: 12.0              # gaps up to this between people on one side are one support where it fits along them
+    pad_m: 1.5                # and it runs on this far past the last person
+    # the Mountain's spectators are being reworked separately (14 Dec): no supports there until that is merged
+    # 14 Dec (edges.sight): the Gooseneck's outside (40,800-41,100) is open to supports: the film (2023 858.5 s) shows the
+    # crowd on a grass strip at about road level between the low wall and the rail, where the drawn wall hides them.
+    skip_data_m: [[39300, 40800], [41100, 55400]]
+    # Review-v0.22.0 finding 1 / item 2 (14 Dec): the supports stood about 2.8 times the films' people, mostly as standing
+    # heads on plinth-like banks behind hedges where the films show people seated on the verge in front of them, and as
+    # 56-98 m timber decks in the country. Each part below has its own switch (enabled: false = as 0.22.0).
+    # (b) Seated on the verge: where the film's place is `verge` with setback class 0-2 m (SEEN, data/raceday_survey.csv:
+    # e.g. Crosby 2023 166 s "5-6 sitting or lying on grass bank", Cronk-y-Voddy "seated in twos and threes on verge bank",
+    # Sulby 2023 643 s "2 seated at hedge foot"), film-seen people sit on the drawn verge in front of the first edge,
+    # min_from_road_m to max_from_road_m beyond the road edge and gap_m clear of the edge's near face, seated cards only, no
+    # support and no lift. Where the verge is narrower (or padding, a pavement or a spectator bank is in front) they
+    # stand as before. The edge check reports them apart, as `verge_seated` (in front of the edge by design).
+    # The drawn verge is narrow: first lap build with min_from_road_m 1.0 seated 77 and refused 253 as too narrow, the
+    # edge's near face at a median 1.0 m beyond the road edge (where the films show 1-2 m of grass, e.g. Cronk-y-Voddy
+    # 2023 366.7 s). So people sit at the hedge foot, min_from_road_m 0.6 (a seated figure; standing crowds keep
+    # edges.min_from_road_m 1.5, Chris v16q). ESTIMATED: the spot on the verge.
+    verge_seated: {enabled: true, places: [verge], setbacks: ["0", "1", "2"], min_from_road_m: 0.6, max_from_road_m: 2.5, gap_m: 0.3}
+    # (c) Timber staging only where the film's place is a wall, garden, pavement or grandstand (was also building,
+    # junction, and by the spot's kind: pub, perch, pavement, e.g. Crosby's 56 m deck on a `group@verge` stretch); an
+    # earth bank elsewhere. A staging run longer than max_run_m keeps timber along its busiest max_run_m, the rest is an
+    # earth bank at the same top. ESTIMATED: a garden step, a trailer bed or a bench is plausible over a few metres.
+    # min_people (15 Dec, review-v0.28.0 finding 6): the sight fallback raised 62 staging runs for two people or fewer,
+    # plain brown blocks up to 2.2 m; timber only where three or more stand on it, an earth bank at the same top for
+    # fewer (the films show such people on banks, gardens and field edges). 0 = as 0.28.0.
+    # open (0.30.0, review-v0.28.0 finding 6 / plan 5, "planks and a rail, not a solid block"): a deck deck_m thick on
+    # legs every leg_every_m (front and back), with a hand rail rail_h_m high along its back (posts, top and mid bar), the
+    # ground showing underneath; all in the deck's mesh, so no extra object. ESTIMATED: every size (scaffold-board
+    # staging). enabled: false = the solid block of 0.29.0.
+    staging: {enabled: true, places: [wall, garden, pavement, grandstand], max_run_m: 15.0, min_people: 3,
+              open: {enabled: true, deck_m: 0.12, leg_every_m: 2.0, leg_m: 0.09, rail_h_m: 1.0, rail_m: 0.06, rail: true}}
+    # (d) Bank form: the ends ease to the ground over taper_m past the last person (smoothstep, taper_steps samples,
+    # stopped short where a building or side road is in the way) instead of a vertical cut, and every face is grass
+    # (`grass_verge`; was a bare `bank` back slope and ends), so a bank reads as a Manx earth bank, not a plinth
+    # (SEEN: render 32,080 L, 0.22.0; the 2023 frame at 643.8 s shows grass banks). ESTIMATED: the form.
+    bank_form: {enabled: true, taper_m: 2.0, taper_steps: 2, grass: true}
+  # Seen from the saddle (review-v0.24.0 finding 2 and plan item 3, 14 Dec): the 72 film-seen people at the Gooseneck
+  # (40,840-41,060 L) stood 5-13 m back on ground falling up to 3 m below the road, behind the 1 m wall and rail, so none
+  # showed (the film, 2023 858.5 s, shows about 10 at road level behind the rail); lap-wide 8.8 % of the crowd mesh topped
+  # out under road + 0.9 m. The old test only hid people behind an edge taller than see_over_m. With sight, a person
+  # counts as seen when the line from a rider's eye (eye_m above the road, eye_across x the half-width in from the edge,
+  # look_along_m back along the road) to their shoulders, head_m above their feet (0.95 m seated; the figure is 1.6-1.75 m) clears by min_clear_m the top of every edge
+  # drawn in front of them and the drawn ground between (sampled every ground_step_m). Where it does not: film-seen
+  # people step nearer the edge (to behind_edge_m behind its far face) to the first spot a rider sees them from
+  # (step_forward), else stand on a support as lift_mode support does (support), else nobody is drawn; rule-placed
+  # people are not drawn; marshals at their post stay. Every build prints the measure and writes head_clear_m and
+  # top_above_road_m per person into crowd_people.csv. ESTIMATED: the eye, head and look distance.
+  # Hidden or not is decided by the head (seen_head_m, no margin; seated 1.2 m); head_m + min_clear_m is only the target
+  # for placing film-seen people who would be hidden (a full lap with it as the hiding test kept 6,189 of 14,642).
+  # Edge heights count edge_scale x the logged height + edge_add_m (drawn walls wander up to 19 % higher, turf caps).
+  # enabled: false (or CROWD_SIGHT=0 in the environment) = as 0.24.0.
+  sight: {enabled: true, eye_m: 1.1, eye_across: 1.0, look_along_m: 20.0, head_m: 1.35, min_clear_m: 0.45, seen_head_m: 1.6, edge_scale: 1.2, edge_add_m: 0.2, ground_step_m: 1.0,
+          behind_edge_m: 0.45, step_forward: true, support: true,
+          # film_fallback (review-v0.26.0 finding 1: the test hid 24 film stretches, 184 heads, none seen; Brandish inside
+          # 57,830 R 33 -> 0 where the 2025 film, 981 s, shows 30+ on the bank top under the trees): a film-seen person
+          # the steps above leave hidden stands on a support raised past its kind's support.max_m up to max_m here, or
+          # nearer the edge, wherever a rider sees their head (head_m seen_head_m, no margin). Rule-placed people are
+          # unchanged. ESTIMATED: the heights. enabled: false (or CROWD_SIGHT_FALLBACK=0) = as 0.26.0.
+          film_fallback: {enabled: true, max_m: {bank: 3.0, staging: 2.2}}}
+  background_max_lift_m: 0.35 # background groups are not lifted: none behind an edge they could not see over
+  open_back_m: [5.0, 9.0]     # no edge at all (open moor, unfenced field): groups and marshals sit this far back
+  spot_fence: true            # a published spot with nothing drawn in front of it gets its race-day line:
+  kerb_barrier_m: 0.35        #   crowd barriers at the kerb where there is a pavement (film 2025, Bray Hill)
+  open_fence_m: 3.0           #   stakes and red-and-white tape this far off the road elsewhere (ESTIMATED)
+  # The films decide the spot's line (0.21.0): where a race-day film covers the barrier cell (data/raceday_survey.csv,
+  # any value, `none` included), the rule draws neither kerb panels nor tape; the typed film rows (pipeline/dressing.py
+  # survey_barriers) draw what the films show. Checked one by one at true stations in both films (docs/crowds.md): of
+  # the 30 yellow rule panels of the 0.20.0 lap, 23 stood where both films show no barrier (e.g. 2,020 L Quarterbridge
+  # exit: grass and Motul pole pads, 2023 film 58-59 s; 9,210 L, 10,686 L: hedge and verge), 7 where the films show yellow
+  # barriers that the film rows draw already (Kirk Michael 23,319 R, Ballaugh 27,552-27,577 R, Sulby 32,054 R,
+  # Parliament Square 38,214-38,246). SEEN. false = the rule at every bare spot, as 0.20.0.
+  spot_fence_film: true
+
+# The films first (Chris, 12 Dec; data/raceday_survey.csv, pipeline/raceday.py): every 10 m of each side the 2023 and
+# 2025 onboard films say nobody / few / group / crowd and where they stand (SEEN). People are placed from that; the
+# published spots (data/viewing_spots.csv) and the background rule fill only cells no film covers.
+# RACEDAY_FROM_FILM=0 in the environment builds with the old rules, to measure against.
+film:
+  enabled: true
+  # cell_share (fix32, 15 Dec; pipeline/raceday.py people): a survey row claims a 10 m cell only where it covers at least
+  # min_m of it (a row ending on 4,230 no longer claims 4,230-4,240), and a med/high "nobody" row of the same film covering none_min_m or
+  # more of a cell, and more of it than the sighting, keeps the cell empty. Union Mills Spar, 4,190-4,195 R: SEEN 2023
+  # onboard 111.5 s, nobody in front of the shop; the build stood three people on 1.6-2.0 m of staging there because the
+  # group row starting at 4,195 took the whole cell from the "none" row 3,858-4,195. enabled: false = as staging-0.31.
+  # short_row_keeps (fix pass 0.33): a short sighting with at least this share of its own length in a cell keeps the cell
+  # on a tie with a nobody row of the same film (Ballaugh 28,125-28,131 L, SEEN 2023 onboard 578.7 s "about 5 seated on
+  # bench behind low stone wall": 5 m of the row and 5 m of the "none" row 28,033-28,125 met in cell 28,120 and the tie
+  # went to nobody, so the film's five were not drawn). Delete = as 0.32.0.
+  cell_share: {enabled: true, min_m: 2.0, none_min_m: 5.0, short_row_keeps: 0.5}
+  density_scale: 1.0          # people per 10 m for few / group / crowd is 1 / 3.5 / 9 (the middle of each class) times this
+  # At a published spot where the film shows people, the spot's published race-day density counts for this share
+  # by what the film saw (the 2023 lap is a quieter session than race day). ESTIMATED.
+  # Race day (Chris, 12 Dec: "race day crowds please"): every published spot at its full race-day density, whatever
+  # the quieter 2023 session showed. The films still decide where people may stand (edges, setbacks, bare openings).
+  spot_share: {few: 1.0, group: 1.0, crowd: 1.0}
+  bare_min_m: 4.0             # people the film saw where the build draws no edge stand at least this far off the road
+                              # (Chris, v16q: never at the road's edge), whatever the surveyed setback
+  # Share of a published spot's crowd kept where the films show nobody (0 = as the film; 1.0 = the 0.27.0 build, the
+  # spots at full race-day density). Chris, 14 Dec 2026 (card, review-v0.27.0 finding 1): "apply the Mountain's 0.2
+  # share lap-wide". 5,207 of 6,918 rule spectators of 0.27.0 stood where the 2023 film and the 2025 race-day film both
+  # logged "people none" (Brandish 252, Rhencullen 145, Greeba Castle 108, Milntown 53 in the renders). Applies where
+  # every film covering the 10 m cell (both, or the only one) logs nobody (no sighting, faint ones included); cells no
+  # film covers keep the rule. Off the Mountain the people are drawn at full density as before and only this share is
+  # kept (a separate random stream), so every other draw of the build is unchanged; the Mountain keeps
+  # mountain.film_empty_share, scaffold stands their tiers, film-seen people and the film.busy top-up are untouched.
+  # ESTIMATED share (the Mountain's race-day sprinkle).
+  spot_when_film_empty: 0.2
+  # weak_empty (0.31, Chris's card 14 Dec, review-v0.29.0 finding 3 card 1): where every row of the race-day film (2025,
+  # Harrison) over a film-empty 10 m cell notes that it did not really see that side ("side partly out of frame in
+  # leans", "camera rolled 37680-37860", "heavy lean/blur", "fairing reflection covers much of right side"), the "nobody"
+  # rests on the quieter 2023 session alone, so the rule spot crowd keeps `share` there instead of spot_when_film_empty.
+  # About 28 side-km off the Mountain (COMPUTED; the review's 28.9). The Mountain keeps mountain.film_empty_share.
+  # SEEN: the caveats in the survey rows; ESTIMATED: the share (Chris's card: 0.5). enabled: false = as 0.30.0.
+  # sure_empty (review-v0.31.0 finding 8, card 1: the recommended option, ON until Chris's card says otherwise): where
+  # both films log nobody over a 10 m cell at a confidence listed (every people row of both films there `none`, the
+  # race-day film's with no weak_empty caveat), the rule spot crowd keeps nobody, not spot_when_film_empty. Brandish
+  # approach right 56,250-56,450 R: 2023 55,670-57,642 R and 2025 55,441-56,761 R "none" high, frames 1165.46 s (2023)
+  # and 962-964 s (2025) empty banks; 0.31.0 drew 45 rule people there. SEEN: the rows. enabled: false (or
+  # CROWD_SURE_EMPTY=0) = as 0.32.0. mountain: the Mountain's film_empty_share and stands' film-empty part too
+  # (false = off the Mountain only).
+  sure_empty: {enabled: true, confidence: [high], mountain: true}
+  weak_empty:
+    enabled: true
+    share: 0.5
+    match: "out of (?:frame|view)|camera roll|rolled|rolls|blur|reflect|hidden by (?:the )?(?:screen|fairing)"
+  # (a) The films' heads hold the film-seen people lap-wide (14 Dec, review-v0.22.0 finding 1: off the Mountain the spots
+  # stood at their full published density where the films show a few, 2,170 people on the supports against 784 film
+  # heads; Crosby 7,635-7,690 L 96 people, film "about 10 seated"). Where a film saw people (med or high rows; the
+  # denser film speaks for a cell, as for the class):
+  #   class_cap: the published spot's people per 10 m by the film's class, as the Mountain's film_class_cap (few 1.5,
+  #     not 2, so a `few` stretch stays within max_ratio of the class's middle, 1 per 10 m);
+  #   rate: film-seen people per head the film shows (pipeline/raceday.py heads_per10: counted from the survey notes,
+  #     "about 10 seated", "12 per 20 m", "2-4 every 20-40 m"; the class's middle where the notes give no count);
+  #   max_ratio: never more people on a surveyed stretch than this times its heads (a budget per stretch, shared by the
+  #     published spots and film_people); every build writes crowd_film_cap.csv (stretch, heads, people, ratio).
+  # skip_mountain: the Mountain keeps its own mountain.film_class_cap (reworked separately, 14 Dec).
+  # SEEN: the classes and counts; ESTIMATED: rate, ratio and the class caps. enabled: false = as 0.22.0.
+  # count_visible (review-v0.24.0 item 3): with edges.sight on, only people a rider sees use up a stretch's budget;
+  # crowd_film_cap.csv adds visible_heads and visible_ratio. false = every placed person counts, as 0.24.0.
+  # top_up (review-v0.25.0 delta 5, review-v0.26.0 finding 1): a surveyed stretch of min_heads+ where a rider sees fewer
+  # than min_ratio times the film's heads gets more film-seen people tried along it (its own class, place, set-back)
+  # until target_ratio times its heads are seen, `passes` rounds at most, within the stretch's budget. ESTIMATED: the
+  # ratios. enabled: false (or CROWD_TOP_UP=0) = as staging-0.28.
+  # top_up.min_heads 1.0 (15 Dec, review-v0.28.0 finding 6: 118 of 397 film stretches under 0.9 x their heads, most of
+  # them one or two heads, which the top-up (3+ heads) never tried). Was 3.0 (as 0.28.0).
+  # top_up.floor (0.31, review-v0.29.0 finding 3): eight film stretches of 1.5-3.3 heads placed nobody in 0.29.0 once the
+  # rule crowd round them was thinned (7,120 R, 12,810 L Ballacraine "about 3 heads behind wall end" 2023 265 s, 19,120 R,
+  # 23,020 R, 24,140 L, 27,390 R, 35,780 R, 57,530 L). After the top-up's passes, a stretch of min_heads+ that a rider
+  # still sees nobody on gets min(max_people, its heads) people tried one by one at every station of the stretch, then
+  # up to reach_m past its ends. SEEN: the stretches and heads; ESTIMATED: the spots. enabled: false = as 0.30.0.
+  # floor.seen_only / obey_cap (review-v0.31.0 finding 3, plan 2: Ballaugh 28,010-28,047 L kept 30 hidden tries for one
+  # film head, "1 standing in hedge gap", 2023 576.9 s; worst stretch 30.00 x): a floor try whose head a rider would not
+  # see is not drawn, and the floor stops once the stretch holds max_ratio x its heads. false = as 0.31.0.
+  # top_up.seen_only (same finding): the top-up's own tries obey the same sight test (Ballaugh 28,020 L: the top-up put
+  # 3 hidden people on the bank for one film head). false = as 0.32.0.
+  # worst_warn (review-v0.31.0 tooling gap 1): a build warning for every stretch placed over this many times its heads.
+  # heads_fixes (15 Dec, review-v0.28.0 finding 4, plan 4): a reviewer's recount of a frame replaces the survey note's
+  # count over [from_m, to_m] on a side (heads in all). The Grandstand wall 30-70 L: the 2023 row 36-66 says "about 30
+  # standing and seated"; the 2023 onboard at 14.06 s (40 m) shows them shoulder to shoulder along the wall, two and
+  # three deep, about three times the build's 41 seen (review: "about a third as dense by eye"). SEEN: the density.
+  # ESTIMATED: the count (100: 40 m at about 2.5 a metre). enabled: false = as 0.28.0.
+  cap: {enabled: true, class_cap: {few: 1.5, group: 5.0, crowd: 12.0}, heads_from_notes: true, rate: 1.0, max_ratio: 1.5, count_visible: true,
+        skip_mountain: true, top_up: {enabled: true, min_heads: 1.0, min_ratio: 0.8, target_ratio: 1.0, passes: 4, seen_only: true,
+                                      floor: {enabled: true, min_heads: 1.0, max_people: 3, reach_m: 10,
+                                              seen_only: true, obey_cap: true}},
+        worst_warn: 5.0,
+        # note_count_first (0.35.0, review-v0.34.0 finding 8, plan 6): lap-wide, where a row's own note gives a count
+        # ("about 30", "3-5") the cap uses it; a heads_fixes entry applies there only with over_note: true. The start wall
+        # 30-69 L: the fix's 100 put 101 people (all seen from the waist up in 0.34.0) where the 2023 row 36-66 L counts
+        # "about 30 standing and seated right behind stone wall" (SEEN 2023 onboard 13.9-15.0 s); the note's 30 over the
+        # row's 30 m gives about 40 heads for the stretch, 1.5 x at most. false = as 0.34.0 (the fix wins).
+        note_count_first: true,
+        # 0.35.1 (review-v0.35.0 finding 8, plan 6): the note's 30 still came out as 40 heads (the 30 m row spans four
+        # cells), so 59 people (1.5 x). The first fix holds the start wall to the note's 30 over 30-69 L (over_note), cap
+        # 45 people; with note_count_first off the 100 after it still wins, as 0.34.0. SEEN: the note; ESTIMATED: spread.
+        heads_fixes: [{from_m: 30, to_m: 70, side: L, film: video_2023, heads: 30, over_note: true, enabled: true},
+                      {from_m: 30, to_m: 70, side: L, film: video_2023, heads: 100, enabled: true}]}
+  # Film-busy stretches the build left thin (review-v0.24.0 finding 2 and plan item 4, 14 Dec): Braddan churchyard tiers
+  # (2,730-2,789 L, film 118 heads, built 20), Sulby Glen Hotel pavement (30,880-30,939 L, 45, 2), Parliament Square
+  # (38,210-38,279 R, 39, 7), Glencrutchery Road (60,640-60,679 L, 36, 0), the Grandstand wall (30-69 L, 40, 0). Each part
+  # has its own switch; CROWD_BUSY=0 in the environment turns them all off (as 0.24.0).
+  #   retries: a film-seen person with no room at their station (a building, a side road) tries this many other stations
+  #     of the same surveyed stretch.
+  #   pavement: film place building or pavement (SEEN: "pub front: about 30-40 standing on pavement along the building"):
+  #     after the spots behind the edge, on the drawn ground min_from_road_m to max_from_road_m beyond the road edge, short
+  #     of the first hard edge (the building itself is not an edge, so the spots behind it fell inside the hotel).
+  #   stands: the tiers of a scaffold stand hold the heads the film counts there (film.cap rate x heads; tier_fill people
+  #     per 10 m of stand per head per 10 m), never under the spot's own figure, counted in the stretch's budget;
+  #     over_mouths: a mapped road within 9 m (d.block) no longer stops a stand the film counts people on (Braddan: the
+  #     stand stopped at 2,717 m); free() still keeps every tier off buildings and roads.
+  #   pit_rows: the film's people in the pit rows (-220 to +90 m; 0.24.0 placed nobody there, either side): on the far
+  #     side as anywhere, on the pit side behind the first edge past the pit lane and apron_m; stands_past_wall lets the
+  #     film's stands stand past pit_wall.to_m (track.yaml; the Grandstand's 66-101 L).
+  #   stand_dedupe_m: film stand rows of the two films within this are one stand (was 80 m, which merged the Grandstand's
+  #     16-36 L and 66-101 L).
+  # SEEN: the stretches, heads and places; ESTIMATED: the spots on the pavement, the tier fill, the apron.
+  busy:
+    retries: 6
+    pavement: {enabled: true, places: [building, pavement], min_from_road_m: 1.5, max_from_road_m: 4.0}
+    stands: {enabled: true, tier_fill: 1.4, over_mouths: true}
+    # apron (15 Dec, review-v0.32.0 finding 1.1): the pit lane's entry is closed to spectators. On the pit side, from
+    # entry_m before the pit strip starts to where it reaches its full width, nobody stands within the strip's full width
+    # plus apron_m of the road edge unless a film row at high confidence shows people in that 10 m cell (film_opens).
+    # SEEN 2023 onboard 1265.6 s: the entry apron at 60,540-60,610 L empty (row 60,547-60,678 L "none", high), the crowd
+    # behind the wall; the 2025 row there ("standing behind railings", med) is the crowd behind the pit, not on the
+    # apron. Marshals are not affected. ESTIMATED: entry_m (the paddock's Pit Lane mouth at 60,544 L, OSM). enabled:
+    # false (or CROWD_APRON=0) = as 0.32.0.
+    pit_rows: {enabled: true, apron_m: 1.5, stands_past_wall: true, apron: {enabled: true, entry_m: 30, film_opens: true}}
+    stand_dedupe_m: 20.0
+    # seated (review-v0.26.0 finding 1 and plan item 5): stretches where the films show the people seated on chairs behind
+    # the barrier: drawn from the seated cells, and seen from the saddle by a seated head (1.2 m). Braddan past the church
+    # 2,787-2,845 L: SEEN 2023 onboard 82.2-83.5 s, about 40 on white plastic chairs in two rows behind the padded barrier
+    # and the low wall (config/dressing.yaml extra, config/course.yaml survey_edge_fixes). enabled: false (or
+    # CROWD_SEATED=0) = as staging-0.28 (standing, on supports behind the wall).
+    # white_chairs (15 Dec, review-v0.28.0 finding 7): the film's chairs are white plastic (SEEN 2023 82.28-83.21 s); four
+    # seated cells get a white chair in the atlas (crowds.WHITE_CHAIR_CELLS) and only they sit in these rows; every other
+    # seated person uses the other eight (camping chairs). false = as 0.28.0 (red and blue camping chairs).
+    # monobloc (15 Dec, review-v0.30.0 finding 1): the white chairs were the camping chairs recoloured, their 1.09 m fabric
+    # back a white board behind each sitter from the saddle. The film's are monobloc garden chairs, backs at the sitters'
+    # shoulder blades, arms, white legs (SEEN 2023 82.28 s): the white chair's back is cut to back_top_m, back_half_w_m
+    # either side, corners rounded (crowds.MONOBLOC; ESTIMATED 0.82 m / 0.24 m). false (or CROWD_MONOBLOC=0) = as 0.30.0.
+    seated: {enabled: true, white_chairs: true, monobloc: {enabled: true, back_top_m: 0.82, back_half_w_m: 0.24, corner_m: 0.08},
+             rows: [{from_m: 2787, to_m: 2845, side: L},
+                    # Ballaugh, the bench behind the low slate wall (fix pass 0.33; SEEN 2023 onboard 578.7-578.8 s "about
+                    # 5 seated on bench behind low stone wall", 2 cars parked beside them). enabled: false = standing
+                    {from_m: 28144, to_m: 28166, side: L, enabled: true}]}
+    # The start/finish crowd follows the films (Chris, 14 Dec 2026). SEEN: Glencrutchery Road 60,640-60,679 L (film 2025
+    # 1047.6-1048.0 s: a line of people behind the low white wall and grey railings across the pit lane from the road,
+    # the pit wall in front; film 2023 1264.8 s: the same white wall and marquees behind the pit-lane entry) and the
+    # Grandstand wall 30-69 L (film 2023 13.9-15.0 s: about 40 standing right behind the rough stone wall with a wire on
+    # top, at the far side of the pit-exit lane). The pit lane itself stays clear: people stand only past the strip.
+    #   enabled: the film's people in the pit rows on the pit side even where a published spot claimed the cells (it
+    #     places nobody in the pit strip, so Glencrutchery Road built 0 of 36); people stand behind the strip as drawn
+    #     at their station (it narrows from +50 m where the exit lane tapers into the road) plus pit_rows.apron_m.
+    #   false (or CROWD_SF=0 in the environment) = as before this change.
+    #   step (14 Dec, after the 0.26.0 lap): the drawn ground behind the strip falls 0.2-0.7 m below the road (elevation
+    #     model), so in 0.26.0 the Glencrutchery Road people stood with their heads under the pit wall's top seen from the
+    #     saddle (crowd_people.csv head_clear_m -0.18 to -0.45, card tops 1.1-1.5 m over the road; the render shows only
+    #     the pit-wall boards) and the Grandstand wall's showed heads only. The films show them on the paved apron at
+    #     about pit-lane level: the white wall at their waist (2023 1265.6 s), heads and shoulders over the pit wall
+    #     (2025 1047.4-1048.0 s), heads 0.6 m over the 1.1 m stone wall (2023 13.9 s). They stand on a level concrete
+    #     step behind the wall at the strip's edge: top at the strip's outer edge plus top_m, raised by up to raise_max_m
+    #     (0.1 m at a time) until a rider sees their heads (edges.sight); front front_beyond_strip_m past the strip,
+    #     depth_m deep (less where the Grandstand stands). SEEN: the people and their level against the walls.
+    #     ESTIMATED: the step, its top and depth. enabled: false (or CROWD_SF_STEP=0) = on the drawn ground, as 0.26.0.
+    #     raise_max_m 0.5 (was 0.3; staging-0.28 section build): behind the start-line wall drawn to +90 m as one wall
+    #     (992ca70) 28 of the Grandstand wall's 47 (30-69 L) stood on the step raised its full 0.3 m with their heads
+    #     0.00-0.03 m short of clearing it from the saddle (head_clear_m), where the film (2023 14.6 s) shows heads and
+    #     shoulders over the wall. ESTIMATED.
+    #     raise_max_m 0.9 (was 0.5; 0.29, review-v0.28.0 3): with the pit strip narrowed to the 4 m exit lane past the
+    #     line, the wall stands about 4 m from the rider instead of 14 m, so the 0.5 m step left the 30-69 L crowd's
+    #     heads 0.01-0.03 m short of clearing it (only 18 of 100+ seen); the 2023 film (13.9-14.06 s) shows heads and
+    #     shoulders over the wall. ESTIMATED (the step height; the heads over the wall are SEEN).
+    #     test_back true, clear_m 0.2 (0.29): the raise stopped once the first person asked for cleared by 0.00 m, so the
+    #     rest, deeper on the step, stayed 0.01-0.03 m hidden (section build: 22 of 172 seen at 30-69 L, step raised to
+    #     0.43 m only). Now raised until someone at the step's back clears by 0.2 m. false / 0.0 = as 0.28.
+    #     behind_wall (15 Dec, review-v0.30.0 finding 2): along the start-line wall (track.yaml grandstand.exit_wall,
+    #     0-90 m) the step's front stood 0.15 m in front of the wall's near face, a 0.6-0.7 m concrete band under the
+    #     wall, and the step rose to 0.58-0.73 m (the sight test counts walls 1.2 x + 0.2 m for a wandering top), showing
+    #     the crowd from the waist up. SEEN 2023 14.06 s: one rubble wall straight down to the lane, the crowd chest-up
+    #     over it in two to three rows shoulder to shoulder. Here the step's front is gap_m behind the wall's back face
+    #     (hidden), people stand in `rows` rows first_row_m + k x row_pitch_m behind it, and the step rises (0.05 m at a
+    #     time, up to raise_max_m) until a rider sees the back row from chest_m above its feet, over the wall at its drawn
+    #     height + edge_add_m (the wall's top is level: track.yaml exit_wall.level_top). ESTIMATED: chest_m, the rows'
+    #     pitch. enabled: false (or CROWD_SF_WALL=0) = as 0.30.0.
+    #     waist_up (0.34; the 0.33.0 lap warned "film stretch 30-69 L (crowd@wall): 100 heads in the film, 58 placed, none
+    #     seen from the saddle"): behind_wall raised the step only until the back row's chest (chest_m 1.25 m over the
+    #     feet) cleared the 1.4 m wall, so the step stayed 0.12-0.2 m and a rider saw heads alone, a few cm over the coping
+    #     (section build: head_clear_m -0.10, render at 25 m: a fringe of heads). SEEN 2023 onboard 13.9-14.4 s: the crowd
+    #     waist-up over the wall, two to three rows. Now raised until the back row shows from show_from_m over its feet.
+    #     ESTIMATED: the waist height. enabled: false (or CROWD_SF_WAIST=0) = as staging-0.34.
+    start_finish: {enabled: true,
+                   step: {enabled: true, top_m: 0.0, raise_max_m: 0.9, test_back: true, clear_m: 0.2, front_beyond_strip_m: 0.6, depth_m: 4.0, look: bld_concrete,
+                          behind_wall: {enabled: true, gap_m: 0.05, rows: 3, first_row_m: 0.35, row_pitch_m: 0.55, chest_m: 1.25, edge_add_m: 0.05,
+                                       waist_up: {enabled: true, show_from_m: 0.95}}}}
+
+# Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
+# outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no
+# spectators, parked cars, campsites, tents, flags, bunting, stands or tape, whatever the films, published spots or
+# rules say; marshals (posts, film sightings, the every_m rule) and sheep stay. `keep` reopens a side for a stretch.
+# Stations are course (data) stations. Ends ESTIMATED: from past the Gooseneck crowd to Keppel Gate; Windy Corner
+# (right-hander, 52,210 m) keeps its outside, the left.
+closed:
+  enabled: true
+  zones:
+    - {from: 41250, to: 54300, note: "the Mountain, Gooseneck to Keppel Gate",
+       # Windy Corner outside (52,050-52,400 L) closed again (Chris, 13 Dec card: the 2023 film shows open moor there);
+       # to reopen add {from: 52050, to: 52400, side: L, note: "outside of Windy Corner"} back to keep
+       keep: [
+              # Chris, 12 Dec: "Bring the Bungalow crowd back as the films show". Both films SEE spectators here: 2023
+              # about 15 behind yellow barriers and a row of 12 along the fence, cars and campers in the field (R);
+              # video_harrison 40-50 on the bank behind a rope; people on the footbridge stairs and slope (L and R)
+              # review-v16s: the films show the left empty moor until the tram crossing (2023 49,302-49,645 L "none"),
+              # people only from there to past the footbridge
+              {from: 49380, to: 49860, side: R, note: "the Bungalow, right side, as the films show"},
+              {from: 49640, to: 49860, side: L, note: "the Bungalow, left from the tram crossing, as the films show"}]}
+    # Governor's Bridge, inside of the hairpin and the dip's entry (0.20.0; Chris, 0.19.2: the junction "looks completely
+    # broken"). SEEN: 2025 onboard 1024.4-1031.3 s "white stone wall and grass bank inside Governor's hairpin", people none
+    # (data/raceday_survey.csv); 2023 onboard 1240.3-1243.3 s (frames by true station): Arai boards, the white pillar on
+    # its kerb island and a handful of orange-clad marshals behind the boards, no spectators. The published spot (both
+    # sides) keeps its left: the lawn outside the hairpin, where both films show people sitting. Map stations; ends
+    # ESTIMATED. enabled: false = as 0.19.2.
+    - {from: 59820, to: 59990, side: R, enabled: true, note: "Governor's Bridge, inside of the hairpin and the right of the dip: marshals only, as the films show (2023 film 1243.3-1249.0 s: grass bank, stone wall, ivy, nobody)"}
+
+# Closed side-road mouths where the films show a crowd standing in the side road behind barriers across its mouth
+# (0.21.0). People may stand on the side road inside the strip from the course edge out to depth_m; elsewhere they are
+# kept off side roads. Course (data) stations. enabled: false = nobody on the side road, as 0.21.0's first pass.
+# The Mountain's spectators as the films show them (14 Dec; review-v0.20.0 6.2: "a continuous line of standing figures
+# along a red-and-white tape, three or four deep up the bank" and "cars stacked up the slope" at the Bungalow, where the
+# 2023 film shows small groups sitting on the grass and one line of cars on the flat). From the Hairpin to the Creg
+# (data stations; the Creg's scaffold stand is left as it is). enabled: false (or MOUNTAIN_SPECTATORS=0) = as 0.21.0.
+# SEEN (data/raceday_survey.csv notes, both films, frames by true station in out/mountain_spect/film): posture and
+# grouping: Bungalow 2023 1023.0-1023.6 s "2 seated on the bank, 1 standing", "seated and lying on grass ... camping
+# chairs, 6-10 per 20 m"; 2025 843.6 s (race day) "about 40-50 on the grass bank behind a rope, several rows, standing
+# and seated" over 49,439-49,518 R (about 6 per 10 m); Kate's to the Creg 2023 1129-1141 s "1 standing, 3 sitting, 1
+# lying", "2 standing, 2 on chairs, 5 sitting", "1 lying, 3 sitting, 1 standing"; Gooseneck "mostly sitting on the
+# wall". About two in three seated, in groups of 2-6 with grass between. Cars: 2023 1023.8 s "about 15 cars, vans and
+# campers parked in the field behind the spectators", one line. The Hairpin's outside (R): nobody in either film (2025 is
+# a race day, 660-666 s). ESTIMATED: the per-spot numbers below within what the films show, group sizes and spread,
+# the cars' distance back, the level test.
+mountain:
+  enabled: true
+  from: 39000
+  to: 55600
+  seated_share: 0.65          # SEEN about two in three (notes above)
+  # one group per equal share of the run, members within ~3 m along and 1 m across; each group 0-12 m further up the
+  # bank than the front row (SEEN 2023 1023-1026 s: seated groups spread over the field from the fence to the cars)
+  groups: {enabled: true, size: [2, 6], spread_m: 3.0, depth_m: [0.0, 12.0]}
+  # where a film covers the spot and saw nobody, this share of the spot's density (was crowds.film.spot_when_film_empty
+  # 1.0 lap-wide: the Hairpin's 18 per 10 m stood where the 2025 race-day film shows nobody)
+  film_empty_share: 0.2
+  # where a film saw people, the spot's density is held to this many per 10 m by the film's class (few 1-3 per 20 m,
+  # group 4-10 per 20 m: SEEN classes, with race-day headroom ESTIMATED)
+  film_class_cap: {few: 2.0, group: 5.0, crowd: 12.0}
+  # people per 10 m per side (replaces data/viewing_spots.csv people_per_10m on the Mountain; car_park spots no longer x 0.6)
+  spots:
+    "Ramsey Hairpin":   {per10: 10.0, rows: 2}   # outside: both films nobody; race-day share 0.2 -> 2 per 10 m
+    "Gooseneck":        {per10: 8.0,  rows: 2}   # 2023 860-862 s: 6 / 29 m, 10 / 37 m, 15-20 / 26 m (about 2-7 per 10 m)
+    # Bungalow depth_m (review-v0.22.0 plan item 3, with the ground shape at 49,380-49,600 R in course.yaml): the groups
+    # spread 0-14 m up the field behind the front row, fence to the car line (cars from 18 m), not 0-12 m along the
+    # crest of the old cut bank. SEEN 2023 1023.6-1026.7 s: seated groups across the field from the fence to the cars.
+    # ESTIMATED: 14. Delete depth_m = the groups' 0-12 m, as 0.22.0.
+    "Bungalow":         {per10: 6.0,  rows: 2, depth_m: [0.0, 14.0]}   # 2025 race day about 6 per 10 m; 2023 3-5 per 10 m
+    "Hailwood's Rise":  {per10: 2.5,  rows: 2}   # 2023 8 / 85 m L, 2025 8-10 / 54 m L, 20 / 130 m L: 1-2 per 10 m
+    "Keppel Gate":      {per10: 3.0,  rows: 1}   # 2023 1117-1118 s: "a few figures among parked cars and campervans"
+  # cars, vans and campers at the Mountain's car-park spots and the film's car rows: one line on level ground behind
+  # the people (rows: 1), and none where the ground under a car rises more than max_rise_m corner to corner
+  # search_m: a car whose place is not level moves back in 3 m steps up to this far to the first level place (14 Dec,
+  # coordinator: the 2023 film at 49,500 shows about 10-15 cars and vans in a line along the top; the first pass drew 2)
+  vehicles: {enabled: true, rows: 1, start_m: 18.0, spacing_m: 3.5, fill: 0.75, bike_share: 0.3, max_rise_m: 0.7, search_m: 15.0}
+
+side_road_crowds:
+  - {from: 12243, to: 12280, side: L, depth_m: 14, enabled: true,
+     why: "Ballacraine (capture review 0.19.2 worst 17: 'the large crowd is missing'). SEEN 2023 onboard 248.8-249.35 s
+           (frames by true station 12,251-12,261 m): yellow crowd barriers across the straight-on road (Curragh Road /
+           St Johns Main Road, mapped mouth about 12,243-12,279 L) with 20-30 standing behind them, two to four deep;
+           race-day row 2023 12,266-12,304 L crowd@behind_barrier. ESTIMATED: the strip's depth"}
+
+people:
+  # chair_back (review-v0.31.0 finding 6: the seated cards' red, blue and grey camping-chair backs, 1.09 m tall and
+  # 0.52 m wide, read from the saddle as coloured boards behind the sitters' heads at St Ninian's 600 L, Rhencullen and
+  # Handley's, not only Braddan): every seated front card that is not a white monobloc has its chair's colour cut above
+  # back_top_m and beyond back_half_w_m (crowds.CHAIR_BACK), a low back hidden by the sitter. ESTIMATED: the sizes.
+  # enabled: false (or CROWD_CHAIR_BACK=0) = as 0.32.0. Needs the crowd atlas rebuilt (textures step).
+  chair_back: {enabled: true, back_top_m: 0.84, back_half_w_m: 0.26, corner_m: 0.07}
+  # edge_clear (15 Dec, review-v0.32.0 finding 1.1: a seated man at 60,600 R cut off at the waist by the hedge top he
+  # sits behind, his legs in the hedge; the 3D bodies show what the flat cards hid). Nobody's body inside an edge: a
+  # seated person's legs reach seat_reach_m towards the road from the feet point and the chair back_m behind it, a
+  # standing person's feet stand_m either way; where a wall, hedge, bank or barrier overlaps that with its top over_m
+  # above the feet, the person moves back until clear of its far face by clear_m (on the ground drawn there; room before
+  # the next edge, no building); if that cannot be done, or a seated head would then be hidden from the saddle, a
+  # seated person stands instead. People on supports are only stood, never moved. ESTIMATED: the distances. enabled:
+  # false (or CROWD_EDGE_CLEAR=0) = as 0.32.0.
+  edge_clear: {enabled: true, seat_reach_m: 0.65, back_m: 0.3, stand_m: 0.15, over_m: 0.3, clear_m: 0.1}
+  side_card: false            # the second, side-on card of front-row figures: off (capture review v16q: seen from the
+                              # front it shows as a white line down every figure, c006_010, c012_006, c016_018)
+  turn_to_traffic_deg: 35     # cards face the road, turned this far towards oncoming cars (never edge-on)
+  # Body (Chris, 13 Dec 0.19.2 lap: "the crowd looks 2D"): each card folded down its middle into a shallow V towards
+  # the road, shading normals rounded across it like a torso, darker at the feet. 8 triangles a person (flat card 4).
+  # enabled: false = the flat card of 0.19.2. ESTIMATED values; judge in the game (the V must not show as a crease).
+  volume: {enabled: true, bend_m: 0.10, round_deg: 50, tilt_up: 0.25, foot_shade: 0.72}
+
+# How each kind of spot in data/viewing_spots.csv is laid out. setback_m: first row beyond the wall or
+# hedge line; row_m: depth between rows; seated_share: tenths of the mix on camping chairs.
+kinds:
+  pavement:  {setback_m: 0.6, row_m: 0.7, seated_share: 0.05}
+  bank:      {setback_m: 1.0, row_m: 0.9, seated_share: 0.20}
+  field:     {setback_m: 1.5, row_m: 1.1, seated_share: 0.30}
+  hedge_top: {setback_m: 0.8, row_m: 1.0, seated_share: 0.10}
+  hillside:  {setback_m: 3.0, row_m: 4.0, seated_share: 0.15}
+  perch:     {setback_m: 1.0, row_m: 1.2, seated_share: 0.10}
+  pub:       {setback_m: 1.0, row_m: 1.0, seated_share: 0.40}
+  seats:     {setback_m: 2.0, tier_depth_m: 0.85, tier_rise_m: 0.42, segment_m: 5.0}   # scaffold grandstand, timber tiers
+  car_park:  {start_m: 7.0, depth_m: 35.0, row_gap_m: 6.5, spacing_m: 3.0, fill: 0.55, bike_share: 0.45}
+  campsite:  {start_m: 8.0, depth_m: 50.0, row_gap_m: 7.0, spacing_m: 5.0, fill: 0.55, tent_share: 0.55, camper_share: 0.25}
+# A published spot's field (car park or campsite) set back by name, where the films show something else between it and
+# the road. Braddan Bridge TT campsite (data/viewing_spots.csv 2,750 L, side and position estimated; review-v0.28.0
+# finding 7): 0.28.0 pitched its motorhomes and tents 8 m behind the boards at 2,650-2,780 L, in plain view; the 2023
+# onboard (79.2, 79.95, 82.28 s) shows the churchyard with its gravestones and trees, the old church, the tiered seats
+# and a few white marquees there, no camp. SEEN: no camp in view. ESTIMATED: the camp kept in the field beyond the
+# churchyard, 45 m back. enabled: false = as 0.28.0.
+spot_vehicle_fixes:
+  - {name: "Braddan Bridge TT campsite", start_m: 45.0, depth_m: 30.0, enabled: true}
+
+# Camp kit (Chris, 13 Dec, 0.19.2 lap: "Camper vans, tents, motorbikes, portaloos need improved modelling and textures";
+# pipeline/camp_kit.py): campers and motorhomes with rounded bodies, windows, wheels, roof line and four plain liveries
+# (white, cream, silver; stripes, no brands); dome, tunnel and bell tents with poles, seams, doors and guy lines drawn;
+# portable toilets with a moulded cabin, door, vent and roof cap, no logos; motorbikes drawn afresh with a solid tank,
+# seat and bars. One opaque material `camp_kit` (2048 x 2048) for all but the bikes (crowd atlas). Each part switches
+# alone; enabled: false = the 0.19.2 models.
+# Parked cars (pipeline/crowds.py vehicle; review-v0.22.0 finding 2: "the cars are dark low-poly boxes"): each side
+# leans in by up to tumblehome_m from the belt line to the roof (vans and campers half), so the glasshouse narrows as on
+# a real car. Same triangles. ESTIMATED 0.16 m (a car's roof is about 0.3 m narrower than its body). enabled: false = the
+# slab-sided boxes of 0.22.0. All parked cars, not only the Mountain's.
+car_shape: {enabled: true, tumblehome_m: 0.16}
+
+camp_kit:
+  enabled: true
+  campers: true
+  tents: true
+  portaloos: true
+  bikes: true
+
+flags:
+  every_m: {pub: 25, campsite: 30, car_park: 60, seats: 30, bank: 70}   # flagpoles (Manx flag mostly) behind the crowd
+  # Flying flags (pipeline/flags.py; Chris 11 Dec: "all flags need to look dynamic"): a looping animated texture.
+  # animated: false = the old still card. ESTIMATED wave; judge in the game (does it move, is the speed right).
+  animated: true
+  anim_frames: 12                  # frames in the loop (flag_anim00..11.dds, 0.7 MB each)
+  anim_fps: 12.0                   # written as the GMT texture animation frequency (unit not documented: if the
+                                   # flag races or crawls, this is the knob)
+  wave_count: 1.6                  # waves along the flag
+  wave_amp_m: 0.24                 # depth of the folds at the fly end
+  ripple_amp_m: 0.05               # faster ripple across the cloth
+  droop_m: 0.09                    # fly end sag (breathes with the wave)
+  # The cloth itself (pipeline/flags.py cloth_quads; Chris 13 Dec 0.19.2: "flags are still rigid"): a still mesh caught
+  # mid-wave, so a flag reads as cloth even if the game does not play the frames. 6 x 2 quads both sides = 48 triangles
+  # a flag (the v16p S-card: 12); about 55 flags on the lap. cloth: false = the S-card. ESTIMATED shape.
+  cloth: true
+  cloth_segments: 8                # 0.22.0: 6 x 2 (48 triangles a flag); 8 x 3 = 96 with the drape (14 Dec)
+  cloth_rows: 3
+  cloth_amp_m: 0.10                # fold depth at the fly end (scaled with the flag)
+  cloth_waves: 1.3
+  cloth_droop_m: 0.06
+  # Manx flags, 14 Dec (Chris: "drastically improve our use of the flag"; docs/crowds.md "Manx flags"; pipeline/flags.py).
+  # Each switch false = as 0.22.0.
+  manx_svg: true                   # the Manx flag from the public-domain Commons SVG (assets/flags/flag_manx.png):
+                                   # red #CF142B, 1:2, legs clockwise, gold spurs, garters and knee pieces (SEEN: the
+                                   # flag's own specification; FOTW, Wikipedia)
+  back_clockwise: true             # the back face shows its own cell, so the legs run clockwise from both sides (the
+                                   # official two-sided flag; a cheap printed flag would show them mirrored)
+  heading: true                    # white canvas heading tape at the hoist
+  drape: true                      # cloth droops from the hoist by droop_deg at the fly, sized by `poles` (ESTIMATED)
+  droop_deg: [12, 38]              # per flag, drawn at random: a 15 to 30 km/h breeze (ESTIMATED)
+  stand_droop_deg: [55, 75]        # the Grandstand's flags: hanging in the light wind (SEEN: 2023 onboard 1266.6 s)
+  bracket_droop_deg: [45, 70]      # flags on lamp-post brackets and house fronts hang more than they fly (ESTIMATED)
+  wind: {enabled: true, to_deg: 45, jitter_deg: 18}   # all flags fly downwind: to the north-east (degrees anticlockwise
+                                   # from east), the Island's prevailing south-westerly; scatter per flag (ESTIMATED)
+  survey: true                     # data/flags.csv: which flag and its mount per film sighting (SEEN / ESTIMATED)
+  # Poles by mount (ESTIMATED from common products, checked against the 2023 and 2025 onboard frames for proportion):
+  # garden: a 6 m aluminium garden pole with a 6 x 3 ft (1.8 x 0.9 m) flag; spectator: a 3-4 m fibreglass pole on a
+  # fence or bank with a 3 x 1.5 ft (0.9 m) flag (2025 onboard 942.9 s, Creg-ny-Baa: small flags on thin poles along the
+  # rail on the bank top); bracket: a 1.5 m pole leaning out from 3 m up a lamp post or a house front, 5 x 2.5 ft
+  # flag (2023 onboard: Ramsey lamp posts, 38,271-38,410 m); stand: the Grandstand's 6-7 m white poles, 5 x 2.5 ft.
+  # enabled: false = the 0.22.0 pole (3.5-5.5 m, 70 mm, the 1.5 m flag everywhere).
+  poles:
+    enabled: true
+    garden: {h_m: [5.6, 6.4], r_base_m: 0.038, r_top_m: 0.024, flag_m: 1.8}
+    spectator: {h_m: [3.0, 4.2], r_base_m: 0.018, r_top_m: 0.012, flag_m: 0.9}
+    bracket: {h_m: [1.4, 1.7], r_base_m: 0.02, r_top_m: 0.02, flag_m: 1.5}
+    stand: {h_m: [6.0, 7.0], flag_m: 1.5}
+  mount_by_kind: {pub: garden, campsite: garden, car_park: spectator, seats: spectator, bank: spectator}
+
+# Spectators away from the published spots: small groups by settlement, people per 10 m of each side.
+background:
+  enabled: true
+  town: 0.8
+  village: 1.2
+  rural: 0.3
+  mountain: 0.12
+  clump_m: 60                 # a group, or nobody, every 60 m
+  clump_share: 0.45           # share of 60 m stretches that have a group
+  chairs_from: 4              # groups this big sometimes have a car parked behind them
+  stretch_scale: []           # e.g. [{from: 41000, to: 46000, scale: 0.5}]
+
+# Course marshals (Chris, 13 Dec: "orange boiler suit outfits, work in clusters ... and also wave flags"; docs/crowds.md
+# "Marshals"). SEEN: where (data/raceday_survey.csv marshal rows, both films: 214 groups, a median 258 m apart, mostly 1-2
+# in view, up to 6), the look (2023 onboard crops: orange overalls top to toe on about half, an orange jacket over dark
+# trousers on the rest) and the flag points (yellow flags in hand at 16,427 R, 19,067 R, 19,993 L, 26,250 L; flags on
+# poles at 26,426 L). ESTIMATED: caps, radios, the rule posts, how many wave and the wave itself.
+marshals:
+  per_post: 2                 # marshals at every race-day marshal post (pipeline/dressing.py)
+  max_group: 6                # a film group's head count is kept up to this many (was 4; the films log up to 6-7)
+  every_m: 320                # posts_rule off: one marshal along each side this often where no film covers (as 0.20.0)
+  # The look (tools/render_marshals.py -> assets/crowd/marshals.png, 8 figures in the crowd atlas's marshal cells):
+  # orange overalls with a reflective band or an orange jacket over dark trousers, caps, a radio; standing, arms folded,
+  # leaning on a wall, a furled yellow flag held down, a radio to the ear. enabled: false = the 0.20.0 marshal renders.
+  look: {enabled: true}
+  # Tabards (14 Dec, review-v0.21.0 item 8; tools/render_marshals.py --tabard -> assets/crowd/marshal_tabards.png): three
+  # marshals in a bright orange tabard over their own clothes (standing, arms folded, leaning on the boards), pasted over
+  # the marshal cells `cells` (indices into the 8: jacket down, jacket folded, boiler lean). At the corners in `at` the
+  # marshal groups are drawn from the tabards only; elsewhere (elsewhere: false) from the other five cells. SEEN 2023
+  # onboard 57.1 s, Quarterbridge 1,970 m L: five marshals in orange tabards over dark trousers and own tops in a row on
+  # the grass behind the Motul boards. Ballacraine: orange figures at the junction corner by the tyre stacks (2023 film
+  # 249.4-249.8 s), too small to tell tabard from overalls: ESTIMATED. enabled: false = the 8 cells everywhere, as 0.21.0.
+  tabards:
+    enabled: true
+    cells: [1, 3, 4]
+    elsewhere: false
+    at:
+      - {from_m: 1850, to_m: 2092, name: Quarterbridge, why: "2023 film 54.8-58.2 s: marshals in orange tabards at the air fence and on the grass behind the boards; SEEN"}
+      - {from_m: 12200, to_m: 12340, name: Ballacraine, why: "2023 film 249.4-251.6 s: orange figures at the junction corner by the tyre stacks; tabards ESTIMATED"}
+  # ESTIMATED posts where no film shows a marshal: the TT has about 600 marshals at 100+ posts, each in sight of the
+  # next. Every gap over max_gap_m between marshals the films show gets posts every ~spacing_m, `cluster` marshals each,
+  # behind the edge. enabled: false = the every_m rule of 0.20.0.
+  posts_rule: {enabled: true, max_gap_m: 600, spacing_m: 450, cluster: [2, 3]}
+  # Flag wavers (flip-book: material marshal_wave, frames marshal_wave00..11.dds, 4 wavers a frame, loops a quarter
+  # apart; windows/gmt_anim_fix.py writes the frame count). At a SEEN flag point (within flag_point_m on that side):
+  # at_flag_points wavers, one more in a group of 4+; elsewhere at_posts_share of the posts and of groups of min_group+ (ESTIMATED)
+  # get one. Each waver replaces one static marshal (the count is the same). fps is the GMT animation frequency, as for
+  # the flags (unit undocumented: if they race or crawl, this is the knob). enabled: false = static marshals only;
+  # MARSHAL_WAVE=0 in the environment does the same for one build.
+  wave: {enabled: true, fps: 12.0, flag_point_m: 40, at_flag_points: 1, at_posts_share: 0.5, min_group: 2, max_per_post: 2}
+
+house_cars:
+  share: 0.65                 # cars on this share of the house drives (pipeline/dressing.py front boundaries)
+
+sheep:
+  keep_when_off: false        # true = the sheep stay when `enabled` (top) is false. false from 0.36.0 (Chris, 15 Dec 2026: drop them too)
+  enabled: true               # open Mountain (dressing settlement.mountain), both sides
+  group_every_m: 140
+  share: 0.6
+  group_size: [2, 9]
+  from_edge_m: [18, 160]
+  skip: [[49200, 49800]]      # the Bungalow: car parks and crowds
+
+# 3D race-day life near the road (15 Dec 2026, pipeline/life3d.py, docs/crowds.md "3D people, marshals, gazebos and
+# bikes"). Our own procedural models in the crowd atlas's `white` cell (vertex colour; no new texture) and the bld_wall /
+# bld_roof looks the old gazebo used. Positions and counts unchanged: only the drawing. Chris (15 Dec, via the
+# coordinator): every part on lap-wide, each with its own switch to dial back after the fps run. enabled: false, or
+# LIFE3D=0 in the environment = as 0.32.0. ESTIMATED: every model, pose share and size not in a film row.
+life3d:
+  enabled: true
+  reach_m: 35            # people within this of the road edge are modelled; the cards beyond stay (both levels)
+  switch_m: 40           # Crowds objects get two levels (performance.lod): the 3D bodies to switch_m + the object's
+                         # radius, the cards beyond (life3d.lod_kinds adds Crowds to performance.lod.kinds)
+  grid_m: 60             # the Crowds objects cut into 60 m cells (scenery.chunk_grid), so the switch acts ~70-80 m out,
+                         # not 160 m (250 m chunks); 0 = whole chunks
+  zones: []              # [[from, to], ...] data stations to limit the 3D people to; [] = lap-wide
+                         # (prototype: [[400, 1000], [2550, 2850]], Bray Hill and Braddan Bridge)
+  colour_gain: 1.0       # on the colours read from the rendered figure the card shows (the same person past the switch)
+  people:                # spectators: 330-430 triangles each (a chair or a phone included)
+    enabled: true
+    lean: 0.5            # share of standing people with a wall, fence or rail 0.2-0.85 m in front, 0.8-1.25 m tall, who
+    lean_min_m: 0.8      # lean on it (forearms on its top, facing the road)
+    lean_max_m: 1.25
+    cap: 0.25            # share in a cap
+    shorts: 0.22         # share of casual and T-shirt wear in shorts (summer, 2023 film at Braddan)
+  detail:                # 15 Dec: the 3D people as people, not mannequins (people and marshals; docs/crowds.md "3D people:
+    enabled: true        # detail"). LIFE3D_DETAIL=0 in the environment = all off, as staging-0.32. Same objects
+    texture:             # detail tiles (pipeline/people_tiles.py) in the crowd atlas's free corners: faces (eyes, brows,
+      enabled: true      # nose, mouth; sunglasses, beard, older), hair, T-shirt / print / jacket / hoodie / check shirt /
+      sunglasses: 0.35   # leathers / fleece, jeans / trousers / leathers, sleeves, skin, shoes, cap; mapped round each part
+      beard: 0.3         # (no new texture: the atlas is drawn by the texture step, pipeline/crowds.py atlas()). Shares of
+                         # adults in sunglasses and of men with a beard: ESTIMATED (2023 onboard, a hot June day)
+    shape:               # stance (weight on one leg, hips over it, feet turned out, one forward), the head turned up
+      enabled: true      # the road (head_yaw_deg, + = towards the bikes coming), women narrower at the shoulders and
+      head_yaw_deg: [-10, 40]   # fuller at the hips, some older men with a belly, loose jackets over the belt, a nose,
+      backpack: 0.12     # bob / long / ponytail hair (the rendered figure's hair), hoods on hoodies, a backpack (share of
+                         # standing adults; SEEN 2023 Bray Hill 27.5 s), soles on the shoes. ~+30-80 triangles a person
+    # form (15 Dec, review-v0.32.0 finding 1.1: "under about 8 m the limbs are square tubes, the hands blocks, the faces
+    # flat"): the near form, same objects and LOD rule (the card LOD1 unchanged). Limbs limb_sides round (6 = as
+    # 0.32.0) with a calf swell on the shin and a shoulder dome on the upper arm; hands a flat mitten (thumb: true adds
+    # a thumb, over the 600 budget with 8-sided limbs); the head head_sides round on the face tile's own rows
+    # (life3d.FACE_ROWS: brow, eyes, nose tip, mouth, chin) with a modelled nose, eye sockets under a brow, cheeks, a
+    # jaw narrower than the cranium and the chin forward; ears. +130 triangles a person (mean 398 -> 528, worst 596,
+    # COMPUTED; grandstand section 47,494 -> 63,300 for 119 people). ESTIMATED: every size. enabled: false = as 0.32.0.
+    form: {enabled: true, limb_sides: 6, calf: true, shoulder: true, thumb: false, head_sides: 12, ears: true}   # LIFE3D_FORM=0 = off
+    ao:                  # darkening baked into the vertex colours: the ground's at the feet (feet: at z 0, to 1 by
+      enabled: true      # 0.55 m), undersides (under: chin, arms, seated thighs), crevices (between the legs, under the
+      feet: 0.6          # arms, inside the arms), the neck under the head. ESTIMATED values
+      under: 0.35
+      crevice: 0.35
+      neck: 0.8
+  marshals:              # orange tabard with a silver band (or orange overalls, by the figure's render); poses stand,
+    enabled: true        # arms folded, hands behind, radio to the ear, a furled flag. The flag wavers keep their
+                         # flip-book card (the wave is the point of them)
+  gazebos: {enabled: true}               # pop-up gazebos (scissor truss, pitched canopy, valance, sandbags), and film
+                                         # rows with a size ("3 x 6 m") at that size
+  marquees: {enabled: true, max_length_m: 30}   # film rows naming a marquee: a frame marquee at the notes' length
+  bikes: {enabled: true}                 # parked motorbikes modelled on the side stand (in place of the side card)
+  vans: {enabled: true}                  # parked vans and cars: bumper, grille, lamps, plate and wing mirrors
