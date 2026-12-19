@@ -2603,6 +2603,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (Governor's hairpin nose: the lone hedge remnant cleared, the blue padded block beside the pillar) and `clipped_row`
   # (Cronk-ny-Mona's clipped conifers behind the wall). false = exactly lap 0.40.10.
   corner_planting_t102: true
+  # k_tree_t111 (T-111, 19 Dec 2026, config/landmarks.yaml "The K tree, Conker Fields", docs/landmarks/k-tree.md): the
+  # K tree at 35,778 L, a 21 m horse chestnut at the back of the footway with our own white K painted on the face the
+  # oncoming riders see (2022 car film 2,023-2,026 s, 2023 onboard 726.0-726.5 s) and its race-week blue board.
+  # false = no K tree, as lap 0.40.16.
+  k_tree_t111: true
+  # conker_trees_t111 (T-111): the Conker Fields' avenue (35,700-35,799 L) and its great trunks at the fence
+  # (35,947-36,008 L) placed tree by tree from the films, the generic trees within 12 m of the left edge there cleared.
+  # false = the generic trees of lap 0.40.16.
+  conker_trees_t111: true
   # Hedges round 3 (T-063, 18 Dec; pipeline/hedges_r3.py, docs/hedges.md "Round 3"). Chris's drive of 0.39.1: "Hedges
   # generally look too blocky and underdeveloped, especially Vs road". His stills beside the 2022 car film and the 2023
   # onboard (Handley's 18,452 R: car 1094 s; 3,137 L: car 233 s; Ballig 13,327 L; Kerrowmoar 32,646 R; Crosby 6,577 R)
@@ -2910,7 +2919,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   corridor), faded_as (April-faded rows painted as race week). ESTIMATED: the profile and the crossover height.
   #   enabled: false = the flat paint exactly as lap 0.40.7 (no stones, no skin, no crossover, every pavement kerb 0.12 m,
   #   the band on the tarmac).
-  raised_kerbs_t109: {enabled: true}
+  #   row_switches (T-111, 19 Dec 2026): survey rows by id prefix; T111 = the Conker Fields' two painted kerb runs and
+  #   the plain stretch between (35,685-35,790 L and 35,862-35,920 L black and white, 35,790-35,862 L none;
+  #   docs/landmarks/k-tree.md). T111: false = the kerb of lap 0.40.16 there (no rows read; the flat band).
+  raised_kerbs_t109: {enabled: true, row_switches: {T111: true}}
   # survey_fix_exact_ends (0.35.0, review-v0.34.0 section 2, Kirk Michael 23,140 L): a hand fix or frame-height row ends
   # to the metre; the rest of a 10 m cell it only touches keeps the survey rows' edge (scenery._survey_edges). false =
   # whole cells, as 0.34.0.

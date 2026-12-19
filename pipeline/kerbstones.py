@@ -112,9 +112,13 @@ class Forms:
         self.dark = np.full((n, 2), float(c["block_default_m"]))
         self.paint = np.full((n, 2), BW, int)
         self.rowid = np.full((n, 2), -1, int)       # which survey row set the paint (blocks are phased per row)
+        # row_switches (T-111, 19 Dec 2026): {id prefix: bool}; a survey row whose id (its notes up to the colon) starts
+        # with a prefix switched false is left out, so a place task's rows come and go with its switch (T111: the
+        # Conker Fields' painted kerbs, docs/landmarks/k-tree.md). Rows with no listed prefix are always read.
+        offs = tuple(str(k_) for k_, v_ in (c.get("row_switches") or {}).items() if v_ is False)
         for f in ORDER:
             for j, r in enumerate(rows):
-                if r["form"] != f:
+                if r["form"] != f or (offs and str(r.get("id", "")).startswith(offs)):
                     continue
                 on = (st >= r["a"]) & (st < r["b"]) if r["b"] - r["a"] >= 1.0 else np.abs(st - (r["a"] + r["b"]) / 2) <= 0.5
                 for col in ([0] if r["side"] == "L" else [1] if r["side"] == "R" else [0, 1]):
