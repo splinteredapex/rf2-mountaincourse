@@ -3635,11 +3635,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     shares: {fern_in_long: 0.22, fern_in_fern: 0.55, nettle: 0.15, umbel: 0.15}
     walls: true
     fern_banks:
-      - {from: 15230, to: 15440, side: L, every_m: 0.35, rows_m: [0.1, 0.45, 0.8, 1.15, 1.5, 1.85, 2.2], batter_m: 0.2,
+      # Glen Helen (accepted at +2.1 screens, 13.0 at 15,300). enabled: false = no fern on this bank.
+      - {enabled: true, from: 15230, to: 15440, side: L, every_m: 0.35, rows_m: [0.1, 0.45, 0.8, 1.15, 1.5, 1.85, 2.2], batter_m: 0.2,
          height_m: [0.6, 1.0], card_w: [0.8, 1.1], shade: 0.8,
          why: "Glen Helen: 2023 onboard 321.0-324.9 s fern and green growth over the whole bank to the white line"}
-      - {from: 59590, to: 59720, side: L, every_m: 0.35, rows_m: [0.1, 0.45, 0.8, 1.15, 1.5, 1.85, 2.2], batter_m: 0.2,
-         height_m: [0.6, 1.0], card_w: [0.8, 1.1], shade: 0.8,
+      # the Nook lane, thinned (coordinator, 19 Dec): 59,700 is the lap's highest leaf overdraw (17.38 screens in the lap;
+      # the build check allows 17.51), and the full bank (every_m 0.35, seven rows to 2.2 m) cost +1.8-2.0 screens there.
+      # Two rows of smaller fronds nearest the kerb every 1.2 m, all fern, and no foot strip under them (replace_strip):
+      # +0.24 / +0.23 / +0.19 screens at 59,610 / 59,650 / 59,700 (section 59.3-59.95; ESTIMATED: every number). It
+      # reads as faint fronds scattered over the lower bank, not the film's full cover. enabled: false = no fern on this bank (the foot strip as elsewhere): +0.23 / +0.15 screens.
+      - {enabled: true, from: 59590, to: 59720, side: L, every_m: 1.2, rows_m: [0.15, 0.7], batter_m: 0.2,
+         height_m: [0.6, 0.9], card_w: [0.8, 1.05], shade: 0.8, replace_strip: true, fern_share: 1.0,
          why: "the Nook lane: 2023 onboard 1231.8-1234.4 s bracken and fern bank to the kerb"}
   # red-earth notes on sod banks below the Mountain (32,703-33,781 R, 41,343-41,581 L, 57,910-57,948 R) were not drawn;
   # mountain_scars covers only the Mountain's cut banks. Rows in data/lowland_scars.csv, each checked against the frames

@@ -306,6 +306,7 @@ def place(sc, lay, surface, P):
         last_front = -1e9
         n_back = 0
         fb_ = [b for b in fern_banks if ek == "bank"]
+        fb_rep = [b for b in fb_ if b.get("replace_strip", False)]
         for k in np.flatnonzero(ok):
             key = (side[k], int(stn[k] // 10))
             if key not in dec:
@@ -328,6 +329,8 @@ def place(sc, lay, surface, P):
             kind_s, wid, hgt, flags, basis = dec[key]
             if kind_s not in ("short", "long", "fern"):
                 continue
+            if fb_rep and any(side[k] == b_.get("side", "L") and float(b_["from"]) <= float(stn[k]) <= float(b_["to"]) for b_ in fb_rep):
+                continue                         # a fern bank with replace_strip: its fronds are the foot's cover there
             sk = float(si[k])
             tw = toward[k]
             f_n = fn[k]
@@ -499,7 +502,7 @@ def _fern_face(sc, lay, surface, P, rng, banks, q, tg, fn, toward, ok, stn, side
                 if lim <= 0.02:
                     continue
                 hh = float(rng.uniform(float(h0), float(h1)))
-                look = "fern_male" if rng.random() < 0.85 else "grass"
+                look = "fern_male" if rng.random() < float(b.get("fern_share", 0.85)) else "grass"
                 ang = float(rng.choice([-1, 1]) * rng.uniform(0.08, 0.35))
                 al = _turned(tg[k], toward[k], ang)
                 cw = float(rng.uniform(float(w0_), float(w1_)))

@@ -42,9 +42,12 @@ texture or object kind.
   (long 0.45-0.9 m, short 0.15-0.3 m, fern 0.5-0.85 m), so the tops and ends are ragged; fern tufts in it (22 % in long,
   55 % in fern rows); a shorter front row every 0.9 m on open ground. Where a bank's foot is at the road edge the back row
   stands on the lower face (0.06-0.16 of its height), 0.1 m clear of the edge.
-- **Fern banks** (`fern_banks`): male-fern cards in rows up the face (0.1-2.2 m, battered 0.2 m a metre), every 0.35 m,
-  shaded x0.8. Glen Helen 15,230-15,440 L (SEEN 2023 321.0-324.9 s) and the Nook lane 59,590-59,720 L (SEEN 2023
-  1231.8-1234.4 s).
+- **Fern banks** (`fern_banks`, each entry with its own `enabled` and numbers): male-fern cards in rows up the face,
+  battered 0.2 m a metre, shaded x0.8. Glen Helen 15,230-15,440 L (SEEN 2023 321.0-324.9 s): seven rows 0.1-2.2 m every
+  0.35 m. The Nook lane 59,590-59,720 L (SEEN 2023 1231.8-1234.4 s), thinned for frame rate (coordinator, 19 Dec: 59,700
+  is the lap's highest leaf overdraw, 17.38 screens, check limit 17.51): two rows (0.15 and 0.7 m) every 1.2 m of smaller
+  fronds (0.8-1.05 m wide, 0.6-0.9 m high), all fern (`fern_share` 1.0), and no foot strip under them (`replace_strip`).
+  It reads as faint fronds scattered over the lower bank, not the film's full cover; the full bank cost +1.8-2.0 screens.
 - **LOD1**: every third back card (fern banks: rows 1-3) to the 160 m draw. A cell this adds to whose LOD0 is not at least
   3 times its LOD1 (or 40 triangles) keeps LOD0 alone, because the race-board plant guard cuts LOD0 and LOD1 apart and can
   flip a small pair (rf2_files refuses it).
@@ -99,15 +102,18 @@ Alpha in screens (`tools/alpha_cost.py`, three 1920 x 1080 screens, all kinds), 
 | 9,050 | 9.65 · 235,142 · 52 | 9.85 · 235,704 · 52 | +0.21 |
 | 9,590 | 3.73 · 122,636 · 28 | 3.75 · 123,180 · 30 | +0.02 |
 | 57,000 | 1.23 · 75,228 · 42 | 0.98 · 75,924 · 43 | -0.25 (ragged: lower cards) |
-| 59,610 Nook | 15.35 · 189,902 · 39 | 17.32 · 193,016 · 40 | +1.97 (fern bank) |
-| 59,700 Nook | 15.94 · 170,360 · 35 | 17.73 · 171,594 · 35 | +1.79 (fern bank) |
-| 59,850 Governor's (lap's worst) | 16.50 · 190,168 · 43 | 16.52 · 190,880 · 43 | +0.02 |
+| 59,610 Nook | 15.35 · 189,902 · 39 | 15.59 · 190,368 · 40 | +0.24 (thinned fern bank; full bank was +1.97) |
+| 59,650 Nook | 14.32 · 188,970 · 39 | 14.55 · 189,390 · 39 | +0.23 |
+| 59,700 Nook | 15.94 · 170,360 · 35 | 16.13 · 170,866 · 35 | +0.19 (thinned; full bank was +1.79) |
+| 59,850 Governor's | 16.50 · 190,168 · 43 | 16.52 · 190,618 · 43 | +0.02 |
 | 2,250 Braddan | 9.68 · 204,096 · 41 | 9.68 · 204,096 · 41 | 0 |
 
 - **The strip alone costs about 0.2 screens** (about 0.04 ms on the rigs, ESTIMATED by performance.md's 0.2 ms a
-  screen). **The fern banks cost about 2 screens** (about 0.4 ms) at the 300 m round each; neither is a worst view of the
-  lap (Governor's 59,850, Laurel Bank 13,850 are unchanged within 0.25). If the fps run asks, raise `every_m` to 0.5 or
-  drop the top two `rows_m`: about half the cost.
+  screen). **Glen Helen's fern bank costs about 2 screens** (about 0.4 ms) over the 300 m round it, accepted (13.0 at
+  15,300, well under the lap's highest). **The Nook's is held to +0.24** (59,700 is the lap's highest leaf overdraw).
+  Nook variants on 59.3-59.95 (rise at 59,610 / 59,700): bank off +0.23 / +0.15 (the strip); strip replaced, no fern
+  +0.01 / +0.01; three rows every 0.9 m +0.49 / +0.53; two rows every 1.2 m +0.25 / +0.24 (with 15 % grass, +0.30 / +0.24 all fern);
+  the same with smaller fronds (shipped) +0.24 / +0.19.
 - **Per view** (`tools/view_budget.py`, 50 m steps): objects in the busiest view unchanged on all nine sections;
   triangles in the busiest view +0 to +3,882 (Glen Helen). Braddan 2,000-2,200 (the lap's busiest) unchanged.
 - **Lap estimate** (ESTIMATED from the nine sections, 8.6 km): build triangles +43,592 (LOD0 and LOD1), objects +30.
@@ -120,7 +126,7 @@ Films above, base and on below (offline renders, 0.9 m eye, centre and side scre
 s_15300L, s_59610L, s_13450L, s_26750L, s_9380R (ivy wall), s_2560L (wall foot), s_57000L, s_9590R.
 
 - **Changed, and closer to the films**: 15,300 L (fern and grass over the bank face; the film's cover is denser),
-  59,610 L (a fern bank to the kerb, as the film; ours darker and the card edges show), 13,450 L (long grass at the rock
+  59,610 L (faint fronds over the lower bank, marginal; the film's bank is fully covered, ours is thinned for frame rate), 13,450 L (long grass at the rock
   foot), 18,500 R (clumps along the hedge foot), 2,560 L (long grass at the wall foot), 57,000 L (the sheets of grass now
   lower, broken and tapered).
 - **Unchanged**: 33,300 R, 9,050 R, 26,750 L, 9,380 R and 9,590 R. Our hedge or wall stands within 0.45 m of the edge

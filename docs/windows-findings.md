@@ -3022,3 +3022,12 @@ Alpha: the strip +0.0-0.25 screens; the fern banks +1.6-2.2 screens at 15,250-15
 fern banks, 13,450 L, 18,500 R, 2,560 L and 57,000 L changed toward the films; 33,300 R, 9,050 R, 26,750 L, 9,590 R
 unchanged (the hedge stands at the kerb, no room). Details: `docs/verges.md`. **To check in the game:** the fern banks
 at Glen Helen and the Nook (colour, see-through cards), the grass at 18,500 R and 57,000 at speed, no lime by sunlit hedges.
+
+## 19 Dec, 20:19: T-012, the Nook lane's fern bank thinned for frame rate (section builds only, no game run)
+
+59,700 is the lap's highest leaf overdraw (17.38 screens in the lap, the build check allows 17.51); the full fern bank
+at 59,590-59,720 L added +1.97 / +1.79 screens at 59,610 / 59,700. Each fern bank now has its own `enabled` and numbers.
+The Nook's is two rows of smaller fronds every 1.2 m, all fern, with no foot strip under them (`replace_strip`): +0.24 /
++0.23 / +0.19 at 59,610 / 59,650 / 59,700, 59,850 +0.02 (section 59.3-59.95). It reads as faint fronds over the lower
+bank, not the film's full cover (SEEN 2023 1231.8-1234.4 s). Glen Helen and the eight other sections byte-identical to
+the first T-012 result; `track.obj` and the collision set unchanged.
