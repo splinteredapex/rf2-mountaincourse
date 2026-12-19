@@ -88,6 +88,31 @@ audit); how they were drawn was not. Four switches in `markings`, each `false` =
 
 The white paint is otherwise unchanged (centre lines, edge lines, give-ways: face for face, MEASURED on section builds).
 
+## The Bungalow tram crossing (T-104, 19 Dec 2026)
+
+Read per 10 m from 49,500 to 49,760 in four films: the April 2025 360 lap and the June 2025 Mountain film (both aligned
+to the map's rails and Sulby Glen Road here), the 2022 car film and the 2023 onboard (whose placement is 20-30 m early
+through the crossing). Table, frames and reasons: `docs/windows-findings.md`, 19 Dec 18:24. As drawn now (lap stations):
+
+| Lap m | Centre | Left edge | Right edge | Across |
+| --- | --- | --- | --- | --- |
+| to 49,610 | warning dashes | solid, black-and-white kerb to about 49,606 | solid | |
+| 49,610-49,650 | double white | solid to 49,619, then broken (the tramway leaves the road) | solid (the station forecourt beyond it) | stop line 49,622 (course's lane); rails 49,641-49,646 |
+| 49,650-49,671 | double white | solid | solid to 49,664, then broken | stop line 49,667 (opposing lane) |
+| 49,671-49,712 | lane dashes | solid | broken along the Sulby Glen Road merge | Sulby give-way 49,698 (full width) |
+| 49,712 on | lane dashes | solid | solid | footbridge 49,747 |
+
+Rows tagged `[Bungalow T-104]` (switch `markings.bungalow_paint_t104`; false = 0.40.12, the six 2023 rows tagged
+`[before Bungalow T-104]`). The rails: each running rail of both mapped tracks has its head between two thin dark lines
+(flangeway groove 40 mm, sealed joint 30 mm, `line_black`), flush paint cut to the carriageway (switch
+`markings.tram_rail_grooves_t104`; false = only the rails of `landmarks.py`, which are in the road's own grey and do
+not read). The road's mesh, heights and grip are not touched (`track.obj` byte-identical in the section builds).
+
+Not drawn, beyond the course's edge (a junction layout for the Bungalow would carry them; none exists yet): the station
+forecourt on the right (its yellow box over the rails, white lettering and its own edge line), the hatched triangle
+between the course and Sulby Glen Road and that road's give-way triangle, the tarmac strip left of the edge line from
+49,650. Where the paint crosses the rails the films show the lines cut by the rails; drawn continuous.
+
 ## Governor's Bridge: the A18 give-way and the nose (T-071, 19 Dec 2026)
 
 Two items drawn round the landmark ring rather than along the course (`markings.ring_paint`, polar points from the

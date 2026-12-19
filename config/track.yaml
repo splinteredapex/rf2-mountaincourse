@@ -450,6 +450,22 @@ markings:
   # no road, the second island at 58,427-58,457) are tagged "[before Cronk-ny-Mona 0.40]". Lap stations.
   # false = the paint of 0.39.1.
   cronk_ny_mona_040: true
+  # The Bungalow tram crossing (T-104, 19 Dec; reason in docs/windows-findings.md, 19 Dec 18:24): the rows tagged
+  # "[Bungalow T-104]" in data/road_paint_survey.csv, read per 10 m in the April 2025 360 lap and the June 2025 Mountain
+  # film (both aligned to the map's rails and Sulby Glen Road): the double white 49,610-49,671 over the crossing (was
+  # 49,600-49,649), the stop line across the course's lane at 49,622 (was 49,606), a stop line across the opposing lane at
+  # 49,667 (new), the left edge broken 49,619-49,650 then solid (was none 49,619-49,672), the right edge solid to 49,664
+  # then broken along the Sulby Glen Road merge to 49,712. The six 2023 rows they replace (20-30 m early here) are tagged
+  # "[before Bungalow T-104]". Lap stations. false = the paint of 0.40.12.
+  bungalow_paint_t104: true
+  # The tramway's rails across the road at the Bungalow (T-104): each running rail of every mapped tramway track crossing
+  # the carriageway within window_m (lap stations; the map's Snaefell Mountain Railway, two tracks) drawn as the 360 lap
+  # shows it (3,146.25-3,146.75 s): its head between two thin dark lines, the flangeway groove (groove_m) on the gauge
+  # side and the sealed joint (field_joint_m) on the field side, line_black. Flush paint, not collidable, cut to the
+  # carriageway: the road's mesh, heights and grip are unchanged. ESTIMATED: the widths, the material.
+  # false = no dark lines, as 0.40.12 (only the rails of landmarks.py, in the road's own grey).
+  tram_rail_grooves_t104: {enabled: true, window_m: [49550, 49750], classes: [light_rail], gauge_m: 1.067,
+                           rail_half_m: 0.035, groove_m: 0.04, field_joint_m: 0.03, material: line_black}
   # The 2022 road-car film (15 Dec 2026, docs/film-2022-car.md "Paint changes applied" has every change, the reason and
   # both films' frame times, as the road-paint rule asks): data/paint_survey_additions.csv rows of video_car2022 tagged
   # "[car2022 paint]" are drawn last, where the slow car resolved paint the 2023 race film did not (or logged as none);
