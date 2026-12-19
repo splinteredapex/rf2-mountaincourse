@@ -4,9 +4,9 @@ title: Buildings finish from the 0.40.0 review - Ramsey school's range, the Blac
 lane: objects
 sections: [1B,2A,3B]
 priority: 2
-status: in-progress
+status: ready
 depends: []
-owner: objects-off-roads (Opus agent)
+owner:
 branch: objects-off-roads
 needs_chris:
 validated_by: Chris's drive
@@ -52,3 +52,4 @@ What the review of 0.40.0 found left over on the buildings Chris named (T-086, T
 - 2026-12-19: ready. 19 Dec triage (docs/walls-on-pad-triage.md group C, objects lane) - Ballaugh Bridge's left parapet runs 7.6 m across Station Road (27,510 L, 0.4 m from the course) and the right parapet's sweep 6 m across Glen Road (27,513 R); a building closes the one-way alley at Parliament Square's exit (38,236 L, open in the 2022 car film 2176.6 s and 2023 778.5 s); the start tower stands on the service road at 0 R (its notes place it 140 m later); Cronk-ny-Mona's drive runs through the house (58,324 L); pieces at 37,663 R, 400 R, 32,722 R
 - 2026-12-19: ready. from T-106 - Kirk Michael, Douglas Road bridge 21,949 R - the landmark parapet stands on the side road (shorten runs R of the bridge at station_ref 21943 to about 21,946); shop fascia panels flagged on tarmac at 407 R and 24,016 L
 - 2026-12-19: claimed by objects-off-roads (Opus agent)
+- 2026-12-19: released: objects-off-roads 5cd9227 handed back - switch scenery.objects_off_roads_t094 (false = lap 0.40.8) - Ballaugh Bridge left railing ends at 27,505 and the right turns into Glen Road, Kirk Michael parapet 21,939-21,945 R, Parliament Square corner house squared only to 38,230 L, start tower moved to station 10 R. Side-road tarmac under each 0 m2 on the lap geometry. LEFT in other lanes - rubble wall 27,510 L, service mouth 21,934 R, arm 37,663 R, phone box row 32,722 R, pier 19,995 L (edge); group D map-building clips and the Ballacraine pad (road or edge); walls_on_pad to skip filling-station loops and print map stations (platform). To prove on a lap - no walls_on_pad row at 27,507-27,517, 21,947-21,950 R, 38,229-38,238 L, 60,782-60,789 R

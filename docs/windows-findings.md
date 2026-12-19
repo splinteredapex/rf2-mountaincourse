@@ -2656,3 +2656,43 @@ of 4.4-5.8 km because the new footways made it "built-up".
   Kirk Michael 23,300 L).
 - **To see in the lap and the game:** the right side from Ballacraine to Barregarrow and the left from Ballaugh to Ramsey
   should show a narrow grey kerbed strip where 0.40.8 had grass behind a painted kerb; Kirk Michael unchanged.
+
+## 19 Dec, ~13:40: T-094, buildings and parapets off side-road tarmac (section builds, no game run)
+
+No change to the road paint, the road surface or the driving line: RaceSurface identical vertex for vertex on every
+section built. One switch, `objects_off_roads_t094: true` (config/course.yaml scenery block); `false` = exactly lap
+0.40.8 (proved byte-identical on 9 sections, `build_info.yaml` apart). Each place checked against the films first
+(SEEN, times in `docs/walls-on-pad-triage.md` "What T-094 did"):
+
+- Ballaugh Bridge: the left railing ends where Station Road opens (27,505 lap) with no flare; the right one ends at
+  27,505 and turns 100 degrees round the corner of Glen Road (2023 onboard 563.5-565.0 s, 2022 car film 1586.4-1588.5 s).
+- Kirk Michael, Douglas Road bridge: the right parapet ends at 21,945 (car film 1271.5-1272.4 s, 2023 458.2-458.6 s).
+- Parliament Square: the corner building is squared to the pavement only up to 38,230, where the one-way street
+  leaves on the left (`data/building_fronts.csv`; car film 2176.9-2179.1 s, 2023 779.4-779.7 s).
+- Start straight: the dark sponsor structure on the right moves from the lap's end (60,782) to station 10, off the
+  service road's mouth (Harrison 2025 15.5-17.5 s; ESTIMATED +-20 m along the road).
+
+Side-road tarmac under these objects on the lap's geometry, before -> after: 3.8 -> 0, 3.1 -> 0, 1.7 -> 0,
+12.6 -> 0 and 2.3 -> 0 m2. pad_on_road and feet_on_pad unchanged. The lap must show no walls_on_pad row at
+27,507-27,517 L or R, 21,947-21,950 R, 38,229-38,238 L or 60,782-60,789 R, and no new row. Still to check in the game:
+Ballaugh's right railing turning into Glen Road (the map's mouth may be 2-3 m early), and the tower beside the big screen.
+
+## 19 Dec, 13:45: build 0.40.8 (patch; not exported); objects off side roads merged
+
+- **0.40.8** (12:35 to 13:33, checks to 13:42, at `25dc6f8`): the raised painted kerbs (T-109) and the ten cleared
+  mouths (T-106) on a lap. Table and traces: `docs/changes/CHANGES_v0.40.8.md`.
+- **Kerbs, MEASURED on the lap:** 12,876 m raised and painted (5,838 m pavement kerb, 7,038 m lone stone), 583 m of the
+  films' raised kerb inside mouths and not drawn, flat kerb paint 14,581 to 1,750 m, 104,024 triangles of skin over the
+  lap, worst view +1,085, collision 218,581 to 218,091 triangles. **Reason for the paint change:** Chris, 19 Dec ("Make
+  the raised kerbs solid at real height"), after `docs/kerb-form.md` found 13,461 m of 14,642 m raised in three films.
+  The blocks moved from the tarmac's outer 0.15 m to the stone; nothing else on the road changed.
+- **Mouths:** edges on side-road tarmac 101 to 76, none new. Left at 32,534 R: the map's building wall (not an edge).
+- **Film check 97.19 to 97.15 %, five rows left "agree", all traced:** 13,430-13,450 L and 12,240 R are the banks and
+  hedge taken out of two mouths (the film rows read the bank beside the opening; the opening at 13,432 L is about 27 m
+  on the lap, to be checked against the films, T-010); 58,920 R is a fence the films show 5.5 m back that was never
+  built, hidden until now because the old kerb object counted as a fence. Height miss 9,420 R: the check's foot is now
+  the kerb top (1.11 to 0.93 m; the wall was already low).
+- **Seen in renders only:** kerbstones proud of the road at Bray Hill, Kirk Michael, Ramsey, Signpost, the Governor's
+  dip and the Gooseneck; the side roads open at 13,415 L, 38,825 R and 32,520 R. Not seen in the game.
+- **Merged for 0.40.9:** objects off side-road tarmac (T-094; section above), with dressing slice 2 and pavements part 3.
+- **Housekeeping:** `build_lap_v0.40.3` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.4 to 0.40.8 kept).

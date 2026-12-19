@@ -4,7 +4,7 @@ title: Black-and-white kerbs built as raised painted kerbs where the films show 
 lane: edge
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: raised-kerbs
@@ -60,3 +60,4 @@ none is built (the Gooseneck's inside, the Nook, Governor's) there is no kerb at
 - 2026-12-19 11:45: Chris decided - "Make the raised kerbs solid at real height" (docs/decisions.md). Passed to the
   session. Step 2 at work (session raised-kerbs, edge lane, with markings.py for the kerb paint).
 - 2026-12-19: merged. step 2 merged; 816 passed, 3 skipped. Switch scenery.raised_kerbs_t109 (false = the flat paint of 0.40.7). Pavement kerb painted at the row's height, lone kerbstone elsewhere (corridor's first verge column raised - in CollVerge), crossovers at dropped rows, none rows lose the band. Sheets read raised at the Gooseneck and Kirk Michael. Left - paint round corner radii, Ballaugh K052, 312 m swallowed by map-rule mouths on the sections, film-log kerb runs still flat (35,700 L, 54,200 L, 46,950 R, 59,950-60,050), stone top 0.05 m deep (film about 0.3 m at the Gooseneck). Lap 0.40.8 must show about 13 km painted and RaceSurface identical
+- 2026-12-19: checked. 0.40.8 lap - 12,876 m raised and painted (5,838 m pavement kerb, 7,038 m lone stone), 583 m of the films' raised kerb inside mouths not drawn, flat kerb paint 14,581 to 1,750 m, worst view +1,085 triangles, collision 218,091. Renders at 700, 23,020, 38,090, 40,905, 58,860, 59,590 show the stones proud of the road. LEFT for a later slice - lone stone top 0.05 m deep, paint stops at mouths, film-log kerb runs and Ballaugh K052 still flat, some plain grey blocks at the Governor's dip

@@ -4,10 +4,10 @@ title: Film reading round 2 - placements fixed, then villages, junctions and cor
 lane: platform
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: film-anchors (Opus agent)
+branch: film-anchors
 needs_chris:
 validated_by: blind spot checks of the new rows against fresh frames, then the lap's film check
 updated: 2026-12-19
@@ -81,3 +81,4 @@ their own data files; the lanes' sessions fold them in.
   from a hedge recess at 1253.6 s read as Hillberry Green; rows between 1255 and 1263 s are up to 150 m out. Retire
   it; PROPOSED 1254.35 = 60,039, 1256.5 = 60,104, 1258.6 = 60,194, 1261.3 = 60,349, 1262.2 = 60,404, 1263.1 = 60,462,
   1265.3 = 60,600 (low-med). Keep 1252.7 = 60,009 and 1264.4 = 60,538. To go in with the 51 in the one platform change.
+- 2026-12-19: claimed by film-anchors (Opus agent)

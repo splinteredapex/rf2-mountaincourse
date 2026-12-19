@@ -32,8 +32,12 @@ def test_switch_on_by_default():
     assert c.get(KEY) is True
 
 
+def _terms(r):
+    return [t.strip().lstrip("!") for t in (r.get("enabled") or "").split("&")]
+
+
 def test_rows_behind_switch():
-    t100 = [r for r in _rows() if (r.get("enabled") or "").strip() == KEY]
+    t100 = [r for r in _rows() if KEY in _terms(r)]   # T-094 splits ea51f461 into two rows, "KEY&..." each
     got = {(r["map_id"], r["action"], r["side"]) for r in t100}
     assert got == {("31309559", "square", "L"), ("a9ff2a3c", "square", "L"), ("ea51f461", "square", "L")}
     for r in t100:
@@ -46,7 +50,7 @@ def test_switch_off_restores_rows():
     on = _kept({KEY: True}, rows)
     off = _kept({KEY: False}, rows)
     base = [r for r in rows if str(r.get("enabled") or "true").strip().lower() != "false"
-            and (r.get("enabled") or "").strip() != KEY]
+            and KEY not in _terms(r)]
     assert len(on) - len(off) == 3
     assert off == base                                 # off: exactly the rows before T-100 (0.40.3)
 
