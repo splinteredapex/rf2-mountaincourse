@@ -94,7 +94,6 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 ## Housekeeping
 
-19 Dec, 17:35: 365 GB free (Chris's card: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
-closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.9` to `v0.40.13`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `verges`, `governors-4`, `film-anchors-3` (at work), `trees-r4`.
-Merged, to remove when no session writes to `work/`: today's nineteen merges, `pavements-2`, one `agent-*`.
+19 Dec, 20:20: 357 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
+closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.9` to `v0.40.13`. Worktrees: `staging-0.40`,
+`staging-0.39`, `trees-r4`; at work `verges`, `governors-4`, `film-anchors-3`. Merged, to remove when no session writes to `work/`: 20.
