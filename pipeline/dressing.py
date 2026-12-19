@@ -1197,7 +1197,14 @@ class Dressing:
         """Rows of wrapped round bales (dressing.race_day.round_bales): each {at_m, side, count, gap_m,
         beyond_m, look}. Seen in the 2026 film (docs/film-2026-explained.md 2.7); stations ESTIMATED."""
         sc = self.sc
+        rows_on = self.race_model("bale_rows")
         for r in (self.c.get("race_day", {}).get("round_bales") or []):
+            # T-105 race_day.models.bale_rows: a row's `film` block (count, place, upright as a frame shows them) speaks
+            # over the row, and rows marked film_only are drawn; false = the rows as 0.40.7
+            if r.get("film_only") and not rows_on:
+                continue
+            if rows_on and r.get("film"):
+                r = {**{k: v for k, v in r.items() if not k.startswith("tyres")}, **r["film"]}
             col = 0 if r.get("side", "L") == "L" else 1
             n, gap = int(r.get("count", 2)), float(r.get("gap_m", 1.3))
             as_tyres = bool(r.get("tyres")) and self.race_model("tyre_stack")
@@ -1222,7 +1229,8 @@ class Dressing:
                     sf.tyre_stack_real(self.lay, x, y, z, self.P, n=5, seed=k)
                     self.log("race_tyre_stack", i, col, r.get("tyres_why", r.get("why", "film")))
                     continue
-                sf.round_bale(self.lay, x, y, z, t, self.P, look=r.get("look", "bale_black_wrap"))
+                sf.round_bale(self.lay, x, y, z, t, self.P, look=r.get("look", "bale_black_wrap"),
+                              upright=bool(r.get("upright", False)))
                 self.log("round_bale", i, col, r.get("why", "film 2026"))
 
     def race_day(self):
@@ -1638,8 +1646,8 @@ class Dressing:
         it there). SEEN: film and time in each entry's why; ESTIMATED: the exact ends and the offset."""
         sc = self.sc
         for e in (self.c.get("race_day") or {}).get("pieces") or []:
-            if not e.get("enabled", True):
-                continue
+            if not e.get("enabled", True) or (e.get("model") and not self.race_model(e["model"])):
+                continue                                    # model: drawn with race_day.models.<model> on
             a, b = float(e["from_m"]), float(e["to_m"])
             ia, ib = self.idx(a), self.idx(b)
             if ia is None or ib is None:
@@ -1660,6 +1668,9 @@ class Dressing:
                              str(e.get("mat", "air_fence_blue")), "RaceDay")
                 sc.__dict__.setdefault("edge_log", []).append((pts, float(e.get("h_m", 1.2)), float(e.get("w_m", 0.7)),
                                                                str(e.get("mat", "air_fence_blue")), "RaceDay", beyond))
+                lt_ = e.get("lettering") or {}
+                if lt_ and e.get("across_m") and self.race_model("lettering"):
+                    self._piece_lettering(pts, int(ks[0]), col, float(e.get("h_m", 1.2)), float(e.get("w_m", 0.7)), lt_)
             elif e["kind"] in ("bales", "tyres"):
                 n_ = int(e.get("count", 3))
                 j = int(ks[len(ks) // 2])
@@ -1677,6 +1688,51 @@ class Dressing:
                 continue
             self.log("piece_" + e["kind"], int(ks[len(ks) // 2]), col, "seen (config pieces): " + str(e.get("why", ""))[:60])
             self.film_stats["pieces_" + e["kind"]] = self.film_stats.get("pieces_" + e["kind"], 0) + 1
+
+    def _mountain2025_rows(self, a_c):
+        """race_day.audit.mountain2025 (T-105 slice 2): the race-week rows of the TT-fortnight 2025 Mountain drive
+        (data/race_dressing_mountain2025.csv, Ramsey Hairpin to the Creg; docs/film-mountain2025-hickman2023.md) as audit
+        rows: a second witness on the Mountain. A row of high confidence, or of medium confidence that confirms a 2023
+        audit row (its audit_2023 column), is drawn as the 2023 rows are (huts and containers, bale groups, scaffold,
+        flag panels), unless one of its kind is already drawn within reach. [] when off or the file is missing."""
+        m_ = a_c.get("mountain2025") or {}
+        if not m_.get("enabled", False):
+            return []
+        p_ = getattr(self.sc, "work", self.sc.root) / str(m_.get("file", "data/race_dressing_mountain2025.csv"))
+        if not p_.exists():
+            return []
+        out = []
+        for r in csv.DictReader(p_.open(encoding="utf-8")):
+            if r.get("category") != "race":
+                continue
+            conf = r.get("confidence", "")
+            if not (conf == "high" or (conf == "med" and str(r.get("audit_2023") or "").strip())):
+                continue
+            k_ = {"container": "marshal_hut"}.get(r.get("kind", ""), r.get("kind", ""))
+            what = (r.get("what") or "") + (" container cabin" if r.get("kind") == "container" else "")
+            out.append({**r, "_m25": True, "kind": k_, "what": what, "covered": "no", "v0404": "", "confidence": "high" if conf == "high" else "med",
+                        "seen": r.get("seen") or f"SEEN {r.get('film', 'video_mountain2025')} {r.get('t_s', '')} s"})
+        self.film_stats["audit_mountain2025_rows"] = len(out)
+        return out
+
+    def _piece_lettering(self, pts, i, col, h, w, lt):
+        """race_day.models.lettering (T-105): real branding on a race piece as our own block letters (landmark_models
+        letters, no image), on the face toward the oncoming riders, in rows (`rows`: the text of each tier, top first),
+        `h_m` high, `ink` (an atlas look). Chris has permission for the course's real branding (13 Dec 2026)."""
+        import landmark_models as lm_
+        _, _, _, t, _ = self.at(i, col, 0.0)
+        out = -np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)          # facing the riders as they come
+        along = np.array([-out[1], out[0]])                                 # left to right for a viewer facing it
+        mid = np.asarray(pts, float).mean(axis=0) + out * (w / 2)
+        z0 = float(self.surface(np.array([mid[0]]), np.array([mid[1]]))[0])
+        hh = float(lt.get("h_m", 0.3))
+        rows = list(lt.get("rows") or [lt.get("text", "")])
+        for r_, (txt, zf) in enumerate(zip(rows, lt.get("z_m") or [0.62, 0.22])):
+            # the cushion's face draws in toward its top: the upper tier sits a little further in
+            off = 0.035 if zf < 0.4 else 0.015
+            lm_.letters(self.lay, mid, mid, along, out, z0 + float(zf), hh, txt, str(lt.get("ink", "score_white")), self.P,
+                        kind="RaceDay", off=off)
+        self.film_stats["piece_lettering"] = self.film_stats.get("piece_lettering", 0) + len(rows)
 
     def audit_pieces(self):
         """race_day.audit (T-105): the fixed, unpeopled pieces the race-dressing audit found in the 2023 and 2025
@@ -1708,7 +1764,7 @@ class Dressing:
         def count(k):
             fs[k] = fs.get(k, 0) + 1
 
-        for r in csv.DictReader(path.open(encoding="utf-8")):
+        for r in list(csv.DictReader(path.open(encoding="utf-8"))) + self._mountain2025_rows(a_c):
             k_ = kind_of.get(r.get("kind", ""))
             if k_ is None or r.get("confidence") not in ("med", "high") or r.get("covered") != "no" or not on[k_]:
                 continue
@@ -1736,23 +1792,26 @@ class Dressing:
             if r["kind"] == "marshal_post_board" and re.search(r"campaign|a-frame|chevron|marker board", what, re.I):
                 count("audit_post_other_board")             # campaign, chevron and TT marker boards: not a post board
                 continue
-            if any(float(q["from_m"]) <= m_ <= float(q["to_m"]) and q.get("side", r["side"]) == r["side"] for q in a_c.get("skip") or []):
+            if any(float(q["from_m"]) <= m_ <= float(q["to_m"]) and q.get("side", r["side"]) == r["side"]
+                   and (not q.get("kinds") or r["kind"] in q["kinds"]) for q in a_c.get("skip") or []):
                 count("audit_skipped_by_config")
                 continue
             src = f"audit: {r.get('seen') or (r.get('film', '') + ' ' + r.get('t_s', '') + ' s')}"
+            # a 2025 Mountain-drive row: one of its kind within its own station error as well is the same piece
+            xr_ = float(r.get("station_err_m") or 0) if r.get("_m25") else 0.0
             for sd in (("L", "R") if r["side"] == "B" else (r["side"],) if r["side"] in ("L", "R") else ()):
                 col = "LR".index(sd)
                 s_d = float(ds[i0])
                 if r["kind"] == "bale_group":
-                    if near(("round_bale", "race_straw_bales", "race_barrier_bales", "race_white_bags", "audit_bale_group"), s_d, sd, 10.0):
+                    if near(("round_bale", "race_straw_bales", "race_barrier_bales", "race_white_bags", "audit_bale_group", "piece_bales"), s_d, sd, 10.0 + xr_):
                         count("audit_bales_already_drawn")
                         continue
                 elif r["kind"] == "marshal_hut":
-                    if near(("marshal_hut", "audit_marshal_hut"), s_d, sd, 30.0) or any(
-                            c2 == col and abs(float(sc.st[i0]) - s2) < 30.0 for s2, c2 in lm_huts):
+                    if near(("marshal_hut", "audit_marshal_hut"), s_d, sd, 30.0 + xr_) or any(
+                            c2 == col and abs(float(sc.st[i0]) - s2) < 30.0 + xr_ for s2, c2 in lm_huts):
                         count("audit_hut_already_drawn")
                         continue
-                elif near(("film_scaffold", "film_tv_tower", "film_camera_platform", "audit_" + r["kind"]), s_d, sd, 15.0):
+                elif near(("film_scaffold", "film_tv_tower", "film_camera_platform", "audit_" + r["kind"]), s_d, sd, 15.0 + xr_):
                     count("audit_scaffold_already_drawn")
                     continue
                 st_a = float(sc.st[i0]) - (b - a) / 2
@@ -2177,7 +2236,14 @@ class Dressing:
                     points.append((value, a, b, side_, sbk, notes, src))        # single things, placed below
                     continue
                 rw = bool(re.search(r"red[ /-]*(and|&)?[ /-]*white|white[ /-]*(and|&)?[ /-]*red|alternat", n_)) and "letter" not in n_
-                kind, mat = {"red_white_blocks": ("blocks", "barrier_red_white"),
+                # T-105 water-filled blocks: their colours from the notes ("(not red-white)" is not a colour), taken in turn
+                nw_ = re.sub(r"\(not [^)]*\)", "", n_)
+                wcol_ = ("bale_orange|bale_white" if "orange" in nw_ and "white" in nw_ else "bale_orange" if "orange" in nw_
+                         else "board_red|bale_white" if re.search(r"\bred\b", nw_) and "white" in nw_ and "one red" not in nw_
+                         else "bale_white" if "white" in nw_ else "board_red" if re.search(r"\bred\b", nw_) else "air_fence_blue")
+                water_ = self.race_model("water_blocks")
+                kind, mat = {"red_white_blocks": ("water", wcol_) if water_ and re.search(r"water[- ]?filled|plastic", n_)
+                             else ("blocks", "barrier_red_white"),
                              # padded modules in alternating red and white read as the red-and-white run they are
                              "air_fence": ("blocks", "barrier_red_white") if rw else ("air", col_),
                              "straw_bales": ("bales", "bale_white" if re.search(r"white[- ]wrapped", n_) else
@@ -2186,18 +2252,21 @@ class Dressing:
                                                "air_fence_white" if "white" in n_ and "blue" not in n_ else "air_fence_blue"),
                              "boards": ("boards", None), "banner": ("boards", None),
                              "crowd_barrier_yellow": ("panels", "barrier_yellow"), "crowd_barrier_grey": ("panels", "barrier_grey"),
-                             "tape": ("tape", None)}[value]
+                             "tape": ("tape", None),
+                             # T-105 race_day.models.water_blocks: segmented water-filled blocks in the colour the notes
+                             # give; false = the padded air-fence run, as 0.40.7
+                             "water_blocks": ("water", "air_fence_blue" if "blue" in n_ else wcol_) if water_ else ("air", col_)}[value]
                 rows.append((q + 0.5, a, b, side_, kind, mat, hcl, sbk, notes, src))
         # typed sightings first, either film (race furniture changes from year to year: what the 2025 film shows and
         # the 2023 film does not is still seen); then the rest by rank, so a `none` overrules only the older untyped
         # rows ranked below it
         rows.sort(key=lambda t_: (not (self.film_on and t_[0] % 1 == 0.5), -t_[0]))
-        layer_of = {"blocks": "safety", "air": "safety", "sheet": "safety", "bales": "safety"}
+        layer_of = {"blocks": "safety", "air": "safety", "sheet": "safety", "bales": "safety", "water": "safety"}
         st0 = sc.st
         cell = (st0 // 10).astype(int)
         taken = set()
         every = max(1, int(round(2.0 / self.step)))
-        dims = {"blocks": (1.05, 0.55), "air": (1.2, 0.7), "sheet": (1.2, 0.45), "boards": (1.0, 0.12), "panels": (1.1, 0.05),
+        dims = {"water": (0.8, 0.55), "blocks": (1.05, 0.55), "air": (1.2, 0.7), "sheet": (1.2, 0.45), "boards": (1.0, 0.12), "panels": (1.1, 0.05),
                 "bales": (0.9, 0.5), "fence": (1.8, 0.06), "tape": (1.0, 0.05)}
         stats = {}
         jm_ = sc.junctions() if hasattr(sc, "junctions") else self.block
@@ -2338,8 +2407,15 @@ class Dressing:
                     if padded:                                  # one printed padded barrier at the air fence's set-back
                         back = back_m.get(air_back.get((sd, int(cell[run[len(run) // 2]])), "0"), 0.25)
                         depth_r = float(c.get("merge_depth_m", 0.45))
-                    if sc.pav[k, col].mean() > 0.5 and back > 0.6:
+                    # T-105 race_day.survey_barriers.film_row_first (0.40.6, pavements from the films: barriers went at
+                    # 31,650 L, 55,370 L and 57,780 L and one came at 7,530 L as footways came and went under them): a
+                    # film row's set-back is measured from the kerb, footway and all, so it is not pushed behind the
+                    # pavement; the barrier follows its film row whatever the pavement does. false = pushed, as 0.40.7
+                    film_first_ = bool(c.get("film_row_first", False)) and str(src).startswith("seen (film")
+                    if sc.pav[k, col].mean() > 0.5 and back > 0.6 and not film_first_:
                         back = max(back, sc.c["pavement_width_m"] + 0.1)        # behind the pavement, or at its kerb
+                    elif film_first_ and sc.pav[k, col].mean() > 0.5 and back > 0.6:
+                        stats["film_row_first_m"] = stats.get("film_row_first_m", 0) + int(len(k) * every * self.step)
                     # in front of the permanent edge at each point, not of the nearest edge along the whole run (review-v16s
                     # 1.4: the stone wall at the end of the Glen Helen run pulled 50 m of barrier off its verge to the line)
                     near = np.array([(self.edges_at(int(j), col, hard=True)[:1] or [(1e9,)])[0][0] for j in k], float)
@@ -2377,6 +2453,9 @@ class Dressing:
                         elif kind == "tape" and as_wire[k[sub]].mean() > 0.5:
                             sc._wall(self.lay, d2, 1.1, 0.06, "fence_wire", self.surface, self.P)   # posts and wire (logs its edge)
                             stats["tape_as_fence_wire"] = stats.get("tape_as_fence_wire", 0) + int(len(sub) * every * self.step)
+                        elif kind == "water":
+                            sf.water_block_run(self.lay, d2, self.surface(d2[:, 0], d2[:, 1]), self.P, look=mat or "air_fence_blue")
+                            sc.__dict__.setdefault("edge_log", []).append((d2, 0.8, 0.55, mat or "air_fence_blue", "RaceDay", 0.0))
                         elif kind == "tape":
                             sf.tape_fence(self.lay, d2, self.surface(d2[:, 0], d2[:, 1]), self.P)
                             sc.__dict__.setdefault("edge_log", []).append((d2, 1.0, 0.05, "tape", "RaceDay", 0.0))

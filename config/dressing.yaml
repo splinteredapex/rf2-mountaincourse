@@ -265,11 +265,26 @@ race_day:
   # block removed = not drawn, as 0.40.5
   pieces:
     - {kind: air_fence, from_m: 27540, to_m: 27540, side: R, beyond_m: 1.2, across_m: 4.6, mat: air_fence_blue, h_m: 1.3, w_m: 0.7,
-       why: "Ballaugh Bridge, the Raven's corner: blue padded barrier with white METZELER lettering two high, where the yellow run ends, facing the riders (2023 onboard 565.2 s, beside the camera 565.9 s; Harrison 461.8 s). SEEN; the lettering is not drawn (plain blue); ends +-4 m and the offset ESTIMATED"}
+       why: "Ballaugh Bridge, the Raven's corner: blue padded barrier with white METZELER lettering two high, where the yellow run ends, facing the riders (2023 onboard 565.2 s, beside the camera 565.9 s; Harrison 461.8 s). SEEN; ends +-4 m and the offset ESTIMATED",
+       # the lettering (models.lettering): white METZELER in two tiers on the face toward the riders, our own block
+       # letters (real branding along the course, Chris 13 Dec 2026), as the 2023 onboard 565.2 s frame shows it; the
+       # tyre logo beside it is not drawn. SEEN: the word, the two tiers, white on blue; ESTIMATED: letter height
+       lettering: {rows: [METZELER, METZELER], h_m: 0.3, z_m: [0.62, 0.22], ink: score_white}}
     - {kind: bales, from_m: 12272, to_m: 12278, side: L, beyond_m: 9.0, count: 4, upright: true,
        why: "Ballacraine, the St John's arm: black wrapped round bales stood on end at the far end of the yellow line (2023 onboard 249.3 s). SEEN; count and offset ESTIMATED (the yellow line's 9 m)"}
+    # the Bungalow: two black wrapped bales lying at the near end of the blue block wall (2023 onboard 1027.6-1028.2 s;
+    # survey row 49,596 R "2 black wrapped bales in the run"). SEEN; the spot ESTIMATED +-3 m
+    - {kind: bales, from_m: 49592, to_m: 49595, side: R, beyond_m: 2.0, count: 2, model: water_blocks,
+       why: "the Bungalow: two black wrapped bales at the near end of the blue water-filled blocks (2023 onboard 1027.6-1028.2 s). SEEN; the spot ESTIMATED"}
+  # mountain2025 (slice 2): the TT-fortnight 2025 Mountain drive's race-week rows (data/race_dressing_mountain2025.csv,
+  # Ramsey Hairpin to the Creg; docs/film-mountain2025-hickman2023.md) read as a second witness: rows of high
+  # confidence, or medium ones confirming a 2023 audit row, drawn as the audit's are (sentry boxes, containers, bale
+  # groups, scaffold, flag panels), never twice. Station error +-5-15 m at Guthrie's, the Mountain Box to Black Hut and
+  # the Bungalow, +-20-50 m elsewhere. enabled: false = the 2023 audit alone, as 0.40.7
   audit: {file: data/race_dressing_audit.csv, bale_groups: true, scaffold: true, huts: true, post_boards: true, flag_panels: true,
-          skip: [{from_m: 46215, to_m: 46285, side: R, why: "Mountain Box bales and panel: the round_bales row at 46,140 R (alignment about 70 m here). SEEN 2023 959.5-960.6 s"}]}
+          mountain2025: {enabled: true, file: data/race_dressing_mountain2025.csv},
+          skip: [{from_m: 46215, to_m: 46285, side: R, why: "Mountain Box bales and panel: the round_bales row at 46,140 R (alignment about 70 m here). SEEN 2023 959.5-960.6 s"},
+                 {from_m: 46150, to_m: 46166, side: R, kinds: [bale_group], why: "Mountain Box bales in the 2025 drive (212.0 s): the round_bales row's film block at 46,160 R draws them"}]}
   # models (T-105, the quality bar: Chris switched life off on 15 Dec for "low quality"): the better model of a piece.
   #   tyre_stack: stacked 12-sided tyres with rolled shoulders, the dark bead hole and a strap, side by side as a wall
   #     (pipeline/street_furniture.py tyre_stack_real). false = one eight-sided drum per stack, 1.3 m apart, as 0.40.5
@@ -285,8 +300,23 @@ race_day:
   #   pole_pad: twelve smooth sides (not six flat). false = as 0.40.5
   #   island_bales: the ring of black-wrapped bales round Governor's island (config/landmarks.yaml, SEEN 2023 onboard
   #     1241.4-1241.8 s) survives the island's clearing (cleared since 0.33: its glossy material was not kept). false = as 0.40.5
+  #   island_sacks (slice 2): that ring as soft black bales slumped against each other like full sacks, as the film shows
+  #     it (2023 onboard 1241.4 s), not drums (street_furniture.bale_sack). false = the round bales, as 0.40.7
+  #   bale_rows (slice 2): a round_bales row's `film` block (count, place, standing on end as a frame shows) speaks over
+  #     the row, and `film_only` rows are drawn (the Mountain Box, 2023 959.5-960.6 s). false = the rows as 0.40.7
+  #   water_blocks (slice 2): segmented plastic water-filled blocks (street_furniture.water_block_run), flat-topped,
+  #     about 0.8 m, in the colours the notes give: the Bungalow's blue mouth wall (1027.4-1028.9 s) and every
+  #     red_white_blocks row the notes call plastic or water-filled (Kirk Michael's orange forecourt sections, the
+  #     Mountain Mile, Verandah, drives). false = the padded air-fence run and the 2.7 m foam modules, as 0.40.7
+  #   lettering (slice 2): a piece's `lettering` (the Raven's METZELER) drawn as our own block letters. false = plain blue
+  #   ring_boards_ground (slice 2): the blue boards round Governor's roundabout (config/landmarks.yaml boards) only where
+  #     the ground under both ends is within 0.3 m of the island's level (a board stood up to 1.9 m above the falling
+  #     ground at the ring's edge, 59,848-59,852). false = every segment at the island's height, as 0.40.7
+  #   The black bale material itself (config/materials.yaml bale_wrap_gloss) went matte in slice 2: not switchable here;
+  #     its comment there gives the 0.40.7 values.
   models: {tyre_stack: true, scaffold_platform: true, post_colour: true, hut_from_notes: true, bale: true, air_fence: true,
-           pole_pad: true, island_bales: true}
+           pole_pad: true, island_bales: true, island_sacks: true, bale_rows: true, water_blocks: true, lettering: true,
+           ring_boards_ground: true}
   # Race barriers where the films show them (v16r; Chris v16q: "I didn't see many red and white barriers"). The rows
   # are data/roadside_survey.csv edge rows of value barrier_temp (SEEN: film and time on each row); the kind is read
   # from the notes: red-and-white padded modules, air fence, sheeting, sponsor hoardings (our own boards), yellow crowd
@@ -313,6 +343,9 @@ race_day:
     # t105 (19 Dec): the entries marked t105 (Ballaugh, the Bungalow, Ballacraine; Chris's card "Race week, done
     # properly"). false = as 0.40.5
     t105: true
+    # t105_2 (slice 2): the entries marked t105_2 (the Gooseneck's tyre row dropped: they are bales; Crosby's barrier
+    # moved onto the Old Church Road mouth; Keppel's blocks are water-filled). false = as 0.40.7
+    t105_2: true
     rows:
       # Quarterbridge, 1,900-2,050 m
       - {film: video_2023, side: L, value: air_fence, from_m: 1904, to_m: 1988, to_to_m: 1973,
@@ -404,8 +437,9 @@ race_day:
       # The Bungalow: the blue barrier closes the car park's mouth in front of the first building only; past it the
       # right is the kerbed grass wedge and the open junction (2023 onboard 1027.4-1028.9 s; review-v0.40.4: the run went
       # on to 49,661 where both films show the open verge). SEEN; the end ESTIMATED +-5 m. The film's blocks are segmented
-      # blue water-filled barriers: drawn as the blue padded run (no block model of that kind yet)
-      - {t105: true, film: video_2023, side: R, value: air_fence, from_m: 49596, to_m: 49661, to_to_m: 49625,
+      # blue water-filled barriers, flat-topped, about 0.8 m: drawn as such with models.water_blocks (to_value), else
+      # as the blue padded run
+      - {t105: true, film: video_2023, side: R, value: air_fence, from_m: 49596, to_m: 49661, to_to_m: 49625, to_value: water_blocks, to_value_model: water_blocks,
          why: "the blue barrier stops at the first Bungalow building; the grass wedge beyond is open (2023 1028.4-1028.9 s). SEEN"}
       # Ballacraine, the St John's arm: the black stack at the far end of the yellow line is three or four black wrapped
       # round bales stood on end (2023 onboard 249.3 s), not a tyre stack: drawn by race_day.pieces (the bales entry)
@@ -413,6 +447,25 @@ race_day:
          why: "the black things at the end of the yellow line are wrapped round bales on end (2023 249.3 s): race_day.pieces draws them. SEEN"}
       - {t105: true, film: video_harrison, side: R, value: boards, from_m: 27532, to_m: 27551, drop: true,
          why: "the same METZELER padding at the Raven's corner: drawn as race_day.pieces (Harrison 461.8 s, 2023 565.2 s). SEEN"}
+      # the Gooseneck's "black tyres stacked at wall end" are the black wrapped bales on end (2023 onboard 860.1 s at full
+      # size; 2025 Mountain drive): drawn by round_bales (models.bale_rows)
+      - {t105: true, t105_2: true, film: video_2023, side: L, value: tyre_stack, from_m: 40986, to_m: 40991, drop: true,
+         why: "the Gooseneck's black row is wrapped round bales on end, not tyres (2023 860.1 s, 2025 Mountain drive). SEEN"}
+      # Crosby crossroads (7,529-7,545 L, "across side road mouth"): the 2023 onboard at 163.9 s shows the yellow barrier
+      # across the Old Church Road mouth only (map: 7,519 L, bellmouth 9 m) and open kerbed verge after it (164.3 s): the
+      # row is moved onto the mouth, not drawn along the verge. SEEN; the ends ESTIMATED +-3 m
+      - {t105_2: true, film: video_2023, side: L, value: crowd_barrier_yellow, from_m: 7529, to_m: 7545, to_from_m: 7514,
+         to_to_m: 7524, why: "Crosby: the barrier stands across the Old Church Road mouth, the verge after it is open (2023 163.9-164.3 s). SEEN"}
+      # and on the right "3-4 panels at junction and pavement" (163.9-164.2 s) were drawn 26 m long along the verge past
+      # the bus shelter, where the film shows marshals and the shelter open to the road: cut to 3-4 panels at the
+      # service road mouth (map 7,519 R, 7 m). SEEN count; the ends ESTIMATED +-3 m
+      - {t105_2: true, film: video_2023, side: R, value: crowd_barrier_yellow, from_m: 7512, to_m: 7538, to_from_m: 7516,
+         to_to_m: 7526, why: "Crosby: 3-4 panels at the service road mouth, not 26 m along the bus-shelter verge (2023 163.9-164.2 s). SEEN"}
+      # Keppel Gate (54,315-54,400 R): the large red and white blocks are plastic water-filled barrier blocks, alternating
+      # (audit 2023 onboard 1120.2-1122.5 s; the 2025 Mountain drive confirms): with models.water_blocks drawn as such
+      - {t105: true, t105_2: true, film: video_2023, side: R, value: red_white_blocks, from_m: 54315, to_m: 54400,
+         notes: "row of large red and white plastic water-filled blocks, alternating, along edge of gravel area inside the bend, road side of parked cars",
+         why: "the blocks are plastic water-filled barriers (2023 1120.2-1122.5 s; 2025 Mountain drive). SEEN"}
       # ---- end T-105 ----
     add:
       # ---- T-007: the short yellow barrier across the lane mouth beside the Swan ----
@@ -479,6 +532,12 @@ race_day:
     # entry with match: overlap gave it (37,692-37,712 R, "at junction corner", set-back 0: the blue tarpaulin barrier
     # along the garden hedge at the kerb, SEEN 2023 onboard 762.95 s, was dropped in 0.34.0). false = as 0.34.0.
     far_setback: {enabled: true, min_back_m: 3.0, min_share: 0.5, own_setback: true}
+    # film_row_first (T-105 slice 2): a film barrier follows its film row, not the pavement. 0.40.6 (pavements from the
+    # films) moved or lost three barriers where a footway now runs under them (31,650 L, 55,370 L, 57,780 L) and drew one
+    # at 7,530 L where it went: every film row more than 0.6 m back was pushed behind the pavement, so a barrier's place
+    # followed the pavement. A film row's set-back is measured from the kerb, footway and all: now it stands there,
+    # whatever the pavement does (config extra rows keep the push). false = pushed behind the pavement, as 0.40.7
+    film_row_first: true
     # ---- T-007 against_buildings (18 Dec; T-056 left it open) ----
     # Stretches where the film shows a run standing at a building's foot, though the mapped footprint reaches the course
     # edge (so the run's points fell inside it and were all dropped as "not clear of buildings"). Within each stretch and
@@ -766,13 +825,22 @@ race_day:
                     colour_from_note: true,
                     upright: [{from_m: 43030, to_m: 43045, side: R, why: "Guthrie's, at the white wall's start (2023 904.6 s)"}]}
   round_bales:
-    # tyres (T-105, with models.tyre_stack): the Gooseneck's row is about six upright tyre stacks about 1 m tall at the
-    # wall end (2023 onboard 860.1-862.4 s; audit docs/race-dressing-audit.md section 4), not four bales; five here, the
-    # survey row 40,986-40,991 L draws the sixth. SEEN; the set-back ESTIMATED. models.tyre_stack false = the four bales
+    # film (T-105 slice 2, models.bale_rows): the Gooseneck's row at the wall end is six black wrapped round bales stood on
+    # end side by side, about 1.2 m tall, five in front and one behind (2023 onboard 860.1 s at full size; the Mountain
+    # drive of 2025 at full resolution: 6-7 black wrapped round bales). Slice 1 read them as tyre stacks: wrong. The
+    # survey's tyre row 40,986-40,991 L is the same bales (mouth_fixes, dropped). The `tyres` keys are slice 1's reading, kept only for bale_rows false. SEEN; the set-back ESTIMATED
     - {at_m: 40950, side: L, count: 4, gap_m: 1.3, beyond_m: 1.2, why: "Gooseneck outside, four (f_0355)",
-       tyres: 5, tyres_beyond_m: 0.6, tyres_why: "Gooseneck wall end: upright tyre stacks (2023 film 860.1-862.4 s)"}
+       tyres: 5, tyres_beyond_m: 0.6, tyres_why: "Gooseneck wall end: upright tyre stacks (2023 film 860.1-862.4 s)",
+       film: {count: 6, gap_m: 1.25, beyond_m: 0.9, upright: true, why: "Gooseneck wall end: six bales on end (2023 860.1 s; 2025 Mountain drive)"}}
     - {at_m: 32244, side: L, count: 2, gap_m: 1.3, beyond_m: 1.0, why: "Sulby Bridge, a pair (f_0464)"}
-    - {at_m: 46140, side: R, count: 5, gap_m: 1.3, beyond_m: 2.0, why: "Mountain, a row by a marshal hut (f_0140, f_0360); placed by our Mountain Box post"}
+    # film (T-105, models.bale_rows): black wrapped bales stood on end just before the Mountain Box (map 46,177 R; the
+    # 2023 onboard 959.5 s shows them nearer the camera than the hut, matte; the TT-fortnight 2025 Mountain drive 212.0-
+    # 212.4 s: at least four at 46,151-46,165 R, two loose and two behind a cream sheet, not drawn), and one lying on the
+    # verge about 30 m past it (2023 960.6 s). SEEN; the spots ESTIMATED +-5 m
+    - {at_m: 46140, side: R, count: 5, gap_m: 1.3, beyond_m: 2.0, why: "Mountain, a row by a marshal hut (f_0140, f_0360); placed by our Mountain Box post",
+       film: {at_m: 46160, count: 4, gap_m: 1.25, beyond_m: 1.6, upright: true, why: "Mountain Box, bales on end before the hut (2023 959.5 s; 2025 212.0 s)"}}
+    - {at_m: 46208, side: R, count: 1, gap_m: 1.3, beyond_m: 1.4, film_only: true,
+       why: "Mountain Box, one bale lying on the verge past the hut (2023 960.6 s)"}
   tv_towers: [Bray Hill, Quarterbridge, Braddan Bridge, Union Mills, Ballacraine, Glen Helen, Ballaugh Bridge,
               Sulby Bridge, Parliament Square, Ramsey Hairpin, Bungalow, Creg-ny-Baa, Signpost Corner, Governor's Bridge]
   tv_tower_setback_m: 9

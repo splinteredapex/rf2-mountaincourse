@@ -851,6 +851,57 @@ def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", k
                [(0.5 + 0.5 * rr_ * math.cos(a_), 0.5 + 0.5 * rr_ * math.sin(a_)) for a_ in (ang if sg > 0 else ang[::-1])])
 
 
+def bale_sack(lay, x, y, z, t, P, length=1.15, width=0.95, h=0.78, lean=None, look="bale_black_wrap", kind="RaceDay",
+              seed=0):
+    """A soft black wrapped bale slumped on the ground (race_day.models.island_sacks, T-105): Governor's island ring as
+    the film shows it, black plastic-wrapped bales sagging against each other like full sacks (2023 onboard 1241.4 s),
+    not drums. A squashed ellipsoid `length` along t, `width` across, `h` high: the foot pressed flat and spread, the
+    top sagging and leaning `lean` (a share of h, toward a seeded side; None = seeded), the skin rippled a few cm.
+    10 x 7 grid, 140 triangles, lit smooth. SEEN: the form and the count (about ten); ESTIMATED: every size."""
+    fm = BALE_FORM if BALE_FORM.get("enabled", False) else {}
+    look = (fm.get("look_map") or {}).get(look, look)
+    rng = np.random.default_rng(int(abs(x * 13.1 + y * 7.7)) % 1000003 + seed)
+    t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
+    s = np.array([-t[1], t[0]])
+    L, W, H = length * rng.uniform(0.92, 1.08), width * rng.uniform(0.92, 1.08), h * rng.uniform(0.9, 1.1)
+    ln_ = float(rng.uniform(0.10, 0.22) if lean is None else lean) * H
+    la = rng.uniform(0, 2 * math.pi)
+    lv = np.array([math.cos(la), math.sin(la)]) * ln_
+    ph = rng.uniform(0, 2 * math.pi, 3)
+    nu, nv = 10, 7                                       # around, and from the foot (v=0) to the crown (v=nv)
+    m = lay.mesh(kind, look, x, y)
+
+    def shape(i, j):
+        """The point and its shading normal at (around i, up j)."""
+        a = 2 * math.pi * i / nu
+        e = -0.55 * math.pi / 2 + (math.pi / 2 + 0.55 * math.pi / 2) * j / nv   # elevation: from below the waist to the top
+        ce, se = math.cos(e), max(math.sin(e), -0.55)
+        rip = 1.0 + 0.035 * math.sin(3 * a + ph[0]) + 0.025 * math.sin(5 * a + ph[1]) * ce
+        spread = 1.0 + 0.10 * max(0.0, -se)                  # the foot spreads under the weight
+        hx, hy = L / 2 * ce * rip * spread, W / 2 * ce * rip * spread
+        zz = H * (0.55 + 0.45 * se) if se >= 0 else H * 0.55 * (1 + se / 0.55)
+        zz = max(zz, 0.0)
+        sag = (zz / H) ** 2
+        top = zz / H
+        c2 = np.array([x, y]) + lv * sag + t * math.cos(a) * hx * (1 - 0.12 * top) + s * math.sin(a) * hy * (1 - 0.12 * top)
+        n_ = np.array([*(t * math.cos(a) / max(L, 1e-6) + s * math.sin(a) / max(W, 1e-6)) * ce, se * 1.2 / max(H, 1e-6)])
+        return P(*c2, z + zz - 0.02), n_ / max(np.linalg.norm(n_), 1e-9)
+
+    g = [[shape(i, j) for j in range(nv + 1)] for i in range(nu)]
+    for i in range(nu):
+        i2 = (i + 1) % nu
+        for j in range(nv):
+            q = [g[i][j], g[i2][j], g[i2][j + 1], g[i][j + 1]]
+            nn = np.mean([v[1] for v in q], axis=0)
+            if j == nv - 1:                                  # the crown: one triangle to the shared top point
+                m.face([q[0][0], q[1][0], q[2][0]], nn, [(i / nu, j / nv), ((i + 1) / nu, j / nv), (0.5, 1.0)],
+                       vn=[q[0][1], q[1][1], q[2][1]])
+                continue
+            m.face([v[0] for v in q], nn, [(i / nu, j / nv), ((i + 1) / nu, j / nv), ((i + 1) / nu, (j + 1) / nv),
+                                           (i / nu, (j + 1) / nv)], vn=[v[1] for v in q])
+    return 1
+
+
 def wrapped_block(lay, x, y, z, t, P, length=2.4, h=1.0, depth=1.0, look="block_white_wrap", kind="RaceDay"):
     """A race-week block in printed plastic wrap standing with its long side along the road (`t`): the Nook's
     white-wrapped block with grey diagonal wrap and its chevron block (2023 onboard 1229.0 s; review-v0.25.0 plan 4).
@@ -1422,6 +1473,61 @@ def block_barrier(lay, d, z, P, h=1.05, depth=0.55, kind="RaceDay", module_m=2.7
             tt = np.array([*(tk * sg), 0.0])
             lay.look(kind, look, c[0], c[1], [ring[0], ring[1], ring[4], ring[5]], tt, corners=False)
             lay.look(kind, look, c[0], c[1], [ring[1], ring[2], ring[3], ring[4]], tt, corners=False)
+        n += 1
+    return n
+
+
+def water_block_run(lay, d, z, P, look="air_fence_blue", h=0.8, base=0.55, top=0.24, module_m=1.2, kind="RaceDay",
+                    cap="trim_black"):
+    """Segmented plastic water-filled barrier blocks standing end to end along the 2D line d (ground heights z)
+    (race_day.models.water_blocks, T-105): the Bungalow's car-park mouth (2023 onboard 1027.4-1028.9 s: a low wall of
+    segmented blue blocks, flat-topped, about 0.8 m), Kirk Michael's orange forecourt sections (499.6 s). Each block its
+    own closed body `module_m` long, 4 cm from the next: an upright foot, faces sloping in to a flat top `top` wide,
+    the ends drawn in at the top where the blocks interlock, and a dark filler cap on the top. Hard plastic: flat
+    faces. About 30 triangles a block. `look`: one material, or several joined by "|" that the blocks take in turn.
+    SEEN: the form, colour and height; ESTIMATED: the sizes."""
+    p, zz, s, t, side = _resample(d, z, module_m)
+    if len(p) < 2:
+        return 0
+    hb, ht = base / 2, top / 2
+    # half section, one side from the foot to the top: (half-width, height share)
+    prof = [(hb, -0.04 / h), (hb, 0.16), (hb * 0.62 + ht * 0.38, 0.58), (ht, 1.0)]
+    full = prof + [(-a, b) for a, b in prof[::-1]]
+    n = 0
+    looks = [l_ for l_ in str(look).split("|") if l_]          # "board_red|bale_white": the blocks alternate
+    ms = {l_: lay.mesh(kind, l_, *p[len(p) // 2]) for l_ in looks}
+    for k in range(len(p) - 1):
+        m = ms[looks[k % len(looks)]]
+        tk = (p[k + 1] - p[k]) / max(np.linalg.norm(p[k + 1] - p[k]), 1e-9)
+        sd = np.array([-tk[1], tk[0]])
+        a, b = p[k] + tk * 0.02, p[k + 1] - tk * 0.02
+        za, zb = zz[k], zz[k + 1]
+        # the ends lean in 5 cm at the top (the interlocking lugs' shoulder)
+        ring = lambda q, zq, sg: [P(*(q - tk * sg * 0.05 * max(v, 0.0) + sd * u), zq + h * v) for u, v in full]   # noqa: E731
+        ra, rb = ring(a, za, -1.0), ring(b, zb, 1.0)
+        L_ = float(np.linalg.norm(b - a))
+        for q in range(len(full) - 1):
+            u0, v0 = full[q]
+            u1, v1 = full[q + 1]
+            if abs(v1 - v0) < 1e-9:
+                nn = np.array([0.0, 0.0, 1.0])
+            else:
+                dv = (v1 - v0) * h                            # outward: across by the rise, up by the step in
+                nn = np.array([*(sd * np.sign(u0 + u1)), 0.0]) * abs(dv) + np.array([0.0, 0.0, 1.0]) * abs(u1 - u0)
+            m.face([ra[q], rb[q], rb[q + 1], ra[q + 1]], nn, [(0.0, v0), (L_, v0), (L_, v1), (0.0, v1)])
+        for r_, sg in ((ra, -1.0), (rb, 1.0)):            # the closed ends, as quads across the section
+            tt = np.array([*(tk * sg), 0.0])
+            npf = len(prof)
+            for q in range(npf - 1):
+                i0, i1 = q, q + 1
+                j0, j1 = len(full) - 1 - q, len(full) - 2 - q
+                m.face([r_[i0], r_[i1], r_[j1], r_[j0]], tt, [(0.0, full[i0][1]), (0.0, full[i1][1]),
+                                                               (base, full[j1][1]), (base, full[j0][1])])
+        c = (a + b) / 2                                     # the filler cap: a low dark disc on the top
+        zc = (za + zb) / 2 + h
+        pts = [P(*(c + tk * 0.09 * math.cos(2 * math.pi * i / 6) + sd * 0.09 * math.sin(2 * math.pi * i / 6)), zc + 0.025)
+               for i in range(6)]
+        lay.look(kind, cap, c[0], c[1], pts, np.array([0.0, 0.0, 1.0]), corners=False)
         n += 1
     return n
 

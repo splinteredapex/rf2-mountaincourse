@@ -583,6 +583,13 @@ class Landmarks:
                     a_ = away + 2 * math.pi * q / nb
                     bx, by = x + math.cos(a_) * rb, y + math.sin(a_) * rb
                     t = np.array([-math.sin(a_), math.cos(a_)])
+                    import street_furniture as sf2_
+                    if sf2_.race_models().get("island_sacks"):
+                        # T-105 race_day.models.island_sacks: soft black bales slumped against each other, as the film
+                        # shows the ring (2023 onboard 1241.4 s), not drums; false = the round bales as 0.40.7
+                        sf2_.bale_sack(lay, bx, by, zc + lift + kh, t, P, length=float(bl.get("every_m", 1.35)) * 1.08,
+                                       width=0.95, h=0.8, look=bl.get("look", "bale_black_wrap"), seed=q)
+                        continue
                     round_bale(lay, bx, by, zc + lift + kh, t, P, d=float(bl.get("d_m", 1.0)), length=1.15,
                                look=bl.get("look", "bale_black_wrap"))
             bd = it.get("boards") or {}
@@ -599,6 +606,18 @@ class Landmarks:
                     if min(edge_gap(*p0), edge_gap(*p1)) < 0.3:
                         continue                      # never across the course
                     z0 = z1 = zc + lift
+                    import street_furniture as sf3_
+                    if sf3_.race_models().get("ring_boards_ground"):
+                        # T-105 race_day.models.ring_boards_ground: a board stands only where the ground under both its
+                        # ends is within 0.3 m of the island's level (0.40.5-0.40.7: a board past the pad's edge stood up
+                        # to 1.9 m above the falling ground, read as a tall blue board on end at the ring's edge,
+                        # 59,848-59,852; the film's boards stand on the level, 2023 onboard 1241.4-1241.9 s).
+                        # false = every segment at the island's height, as 0.40.7
+                        g0 = float(surface(np.array([p0[0]]), np.array([p0[1]]))[0])
+                        g1 = float(surface(np.array([p1[0]]), np.array([p1[1]]))[0])
+                        if max(abs(g0 - z0), abs(g1 - z0)) > 0.3:
+                            sc.stats["ring_boards_off_level"] = sc.stats.get("ring_boards_off_level", 0) + 1
+                            continue
                     mid = (p0 + p1) / 2
                     inward = np.array([x, y]) - mid
                     inward /= max(np.linalg.norm(inward), 1e-9)

@@ -42,6 +42,8 @@ BARRIER = {
     "padding": ("safety", "padding"), "tyre_stack": ("safety", "tyres"),
     "sheeted_fence": ("crowd", "fence"), "boards": ("crowd", "boards"), "banner": ("crowd", "boards"),
     "crowd_barrier_yellow": ("crowd", "panels"), "crowd_barrier_grey": ("crowd", "panels"), "tape": ("crowd", "tape"),
+    # T-105: segmented plastic water-filled blocks (mouth_fixes `to_value` / `add` rows; race_day.models.water_blocks)
+    "water_blocks": ("safety", "blocks"),
 }
 # survey place -> the crowd layout kind of config/crowds.yaml `kinds`
 PLACE_KIND = {"verge": "bank", "pavement": "pavement", "bank_top": "hedge_top", "wall": "perch", "garden": "field",
@@ -140,6 +142,13 @@ def mouth_fixes():
         if c and not c.get("t105", False):
             c = {**c, "rows": [e for e in c.get("rows") or [] if not e.get("t105")],
                  "add": [e for e in c.get("add") or [] if not e.get("t105")]}
+        # slice 2 (19 Dec): entries with `t105_2: true` (the Gooseneck's bales, Keppel's water-filled blocks) follow
+        # race_day.mouth_fixes.t105_2; false = left out, as 0.40.7
+        if c and not c.get("t105_2", False):
+            c = {**c, "rows": [e for e in c.get("rows") or [] if not e.get("t105_2")],
+                 "add": [e for e in c.get("add") or [] if not e.get("t105_2")]}
+        if c and not c.get("t105", False):
+            pass
         elif c:                                         # on: a t105 entry speaks first for a row an older one also matches
             rs_ = c.get("rows") or []
             c = {**c, "rows": [e for e in rs_ if e.get("t105")] + [e for e in rs_ if not e.get("t105")]}
@@ -190,6 +199,10 @@ def apply_row_fixes(rows, fixes):
             r["station_from_m"] = _num(e["to_from_m"])
         if "to_to_m" in e:
             r["station_to_m"] = _num(e["to_to_m"])
+        if "to_value" in e:                             # T-105: the row is another kind than surveyed (a frame shows it)
+            import street_furniture as sf_              # ... with its model on (to_value_model: race_day.models.<name>)
+            if not e.get("to_value_model") or sf_.race_models().get(e["to_value_model"], False):
+                r["value"] = str(e["to_value"])
         for k in ("setback", "notes", "height"):
             if k in e:
                 r[k] = str(e[k])
