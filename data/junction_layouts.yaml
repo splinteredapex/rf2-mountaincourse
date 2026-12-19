@@ -549,6 +549,37 @@ junctions:
       centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 200}
 
   # ---------------------------------------------------------------------------------------------------------------
+  # Milntown, the estate's drive (T-047 / junction-pads, 19 Dec 2026; Chris 19 Dec: "it's an access road to the estate at
+  # the location pinned in my map"). The landmark "Milntown, estate gate" (config/landmarks.yaml) draws the piers, the
+  # gate and the curved rubble walls; its ground entry draws the drive beyond. This layout is only the tarmac apron
+  # between the course's edge and the piers, which the course's verge strip (the first 5 m) drew as grass: a flush pad,
+  # no kerb, no paint, the course's verge paved where it lies (mouth_rows: layout). SEEN 2023 onboard 752.85-753.0 s and
+  # 2022 car film 2098.5-2099.3 s: a tarmac bellmouth from the road's edge to the gate, flush with the road, no kerb line;
+  # SEEN 2010 (Chris's Street View screenshot, private, observation only): the same, the tarmac running to the wall's
+  # foot. ESTIMATED: the outline, made from the landmark's own wall curves (quadratic, from 1.2 m beyond the edge 8.8 m
+  # either side of the gate's middle into the piers' outer faces, 0.45 m thick) kept 0.2 m clear of the walls' faces and
+  # 0.05 m of the piers, and stopped at the piers' road face (5.6 m beyond the edge) and 8.6 m either side of the
+  # middle; computed on the section's line at map 37,180 R. Switch scenery.milntown_gate (false = no apron, as the
+  # landmark's walls and gate).
+  - name: Milntown, estate drive
+    enabled: true
+    switch: milntown_gate
+    station_m: 37180          # MAP: the estate drive's mouth (OSM service road), lap 37,176, 3 m from Chris's pin
+    centre: [54.3211023, -4.4009409]   # the course's right edge at the gate's middle (map 37,180)
+    type: private_drive
+    reach_m: 20
+    own_radius_m: 12          # the map's skewed drive there is dropped by junction_fixes 37,176 R (milntown_gate)
+    kerbs: none               # SEEN 2023 752.85-753.0 s, 2010: no kerb at the mouth; the tarmac runs to the walls' feet
+    level: {sink_m: 0.0}      # the ground held 3 cm under the flush pad (no kerb skirt hides a step), back to the ground model over 3 + 14 m; ESTIMATED
+    mouth_rows: layout        # the course's verge is paved only where the apron lies (no rule bellmouth)
+    side_boundaries: none
+    arms: []
+    areas:
+      - name: apron between the course's edge and the piers
+        why: "SEEN 2023 onboard 752.85-753.0 s, 2022 car film 2098.5-2099.3 s, 2010: tarmac from the edge to the gate; outline ESTIMATED from the landmark's walls (above)"
+        polygon: [[54.3211012, -4.4008079], [54.3211212, -4.40107], [54.3211054, -4.4010735], [54.321103, -4.4010528], [54.3210996, -4.4010348], [54.321095, -4.4010194], [54.3210892, -4.4010067], [54.3210824, -4.4009971], [54.3210755, -4.400991], [54.3210679, -4.4009874], [54.3210555, -4.4009862], [54.3210549, -4.4009848], [54.3210499, -4.4009193], [54.3210503, -4.4009178], [54.3210621, -4.4009111], [54.3210689, -4.4009043], [54.3210747, -4.4008954], [54.3210798, -4.4008831], [54.3210835, -4.4008683], [54.3210856, -4.4008515], [54.3210862, -4.4008325], [54.3210854, -4.4008114]]
+
+  # ---------------------------------------------------------------------------------------------------------------
   # Parliament Square, Ramsey (T-035, 18 Dec 2026; Chris 17 Dec after 0.36.0: flat fronts, the square does not read as a
   # square). A signalled four-arm junction opening onto a town square: the course comes east along Lezayre Road (A3,
   # "in") and turns right into Parliament Square (A18, "out"); Bowring Road (A9) leaves north-west; Parliament Street

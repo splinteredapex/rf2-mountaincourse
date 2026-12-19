@@ -1006,7 +1006,10 @@ class Junction:
 
     def _kerb_lines(self, sc):
         """The pad's outline where a kerb stands: not along the course, not across an arm's end beyond its kerb_m,
-        not against a building."""
+        not against a building. `kerbs: none` on the layout (Milntown's drive, 19 Dec 2026): no kerb anywhere, the pad
+        meets the walls and the ground flush (a private drive's apron)."""
+        if str(self.spec.get("kerbs", "")) == "none":
+            return []
         ring = self.pad.boundary
         cut = [self.course_poly.buffer(0.4)]
         for a in self.arms.values():
