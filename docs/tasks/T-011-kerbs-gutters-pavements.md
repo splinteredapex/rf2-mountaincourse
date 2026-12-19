@@ -4,10 +4,10 @@ title: Kerbs, gutters and pavements
 lane: edge
 sections: [1A, 1B, 1C, 2C, 3A, 3B, 4D]
 priority: 1
-status: ready
+status: in-progress
 depends: [T-009]
-owner:
-branch: pavements-2
+owner: pavements-3 (Opus agent)
+branch: pavements-3
 needs_chris:
 validated_by: Chris's drive through Crosby, Kirk Michael and Ramsey
 updated: 2026-12-19
@@ -41,3 +41,4 @@ Every village and Douglas: kerb kinds and heights, dropped and painted kerbs, dr
 - 2026-12-19: merged. lap 0.40.6 - pavement 18.3 to 26.3 km of side; no green strip at 31,105-31,178 R or 2,400-2,560 R (renders). Fault - forecourt paving moved 31 station-sides of wall back to 4.1 m; fixed for 0.40.7 with forecourt_min_confidence high (coordinator, 51b2244). Check again on 0.40.7
 - 2026-12-19: ready. stays open for what is left - kerbed strips under 0.8 m, the left side on one film, forecourt rows as real aprons at their true length, the map's sidewalk tags (T-107)
 - 2026-12-19: ready. 360-degree lap ground strip read (data/ground_strip_lap360_2025.csv) - a second or third witness for every 10 m of both sides; 42 runs over 50 m (12.0 km) contradict one-film rows, listed in docs/film-lap360-2025.md. Fold in with T-107
+- 2026-12-19: claimed by pavements-3 (Opus agent)

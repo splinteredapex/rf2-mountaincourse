@@ -4,9 +4,9 @@ title: Race-week circuit dressing wherever the films confirm it - marshals' huts
 lane: objects
 sections: [all]
 priority: 1
-status: in-progress
+status: ready
 depends: []
-owner: race-dressing (Opus agent)
+owner:
 branch: race-dressing
 needs_chris:
 validated_by: reviewer against the race films, then Chris's drive
@@ -62,3 +62,4 @@ huts, tyre walls or bales standing alone away from an edge: a film pass for thos
   matte bales on end), Governor's ring reads as steel drums (film - slumped black sacks), the Bungalow run is a tall
   tube (film - low segmented blue blocks), no METZELER lettering. Slice 2 given to the same session - those four
   first, then the audit's mouth closures and padding rows, sentry box 59,805 L, bales 49,605 R.
+- 2026-12-19: released: slice 2 merged (67b83d6; 822 passed, 3 skipped) - matte bales on end, Governor's sacks, water-filled block model (Bungalow, Keppel, Mountain Mile, Kirk Michael), METZELER lettering at the Raven, the Gooseneck's row as bales, the 2025 Mountain film as second witness (139 rows), Crosby's two mouths, the Governor's board. bale_wrap_gloss in config/materials.yaml made matte (not switchable). Left - the audit's mouth closures and padding-at-object rows, sentry box 59,805 L, bales 49,605 R, the stands, Sulby 31,647-31,660 L gap (survey barrier cell sharing), Windy air fence start, Bedstead footbridge, the roadside_reference leak (edge lane). Lap 0.40.9 must show them
