@@ -2843,6 +2843,41 @@ Switch `scenery.corner_planting_t102` (on). With it false, both sections are byt
   - 58,330-58,365 L: the conifers behind the wall.
   - Any garden at Bray Hill or Kirk Michael: the shrubs round, not cut gems.
 
+## 19 Dec, 16:15: build 0.40.10 (the films re-anchored; the sign level limit), not exported
+
+Patch build, so this section stands in for a review. Full table: `docs/changes/CHANGES_v0.40.10.md`.
+
+- **Reason for the road paint that moved:** new real-world data. The film-anchor correction (T-108,
+  `docs/film-anchors-applied.md`) re-placed every row read from a film, the paint rows with them (635 by more than
+  10 m). No paint was redrawn, added or removed by hand; the surface and the line are unchanged (AI lap 18:46.8).
+- **MEASURED on the lap:** all 24 speed-sign pairs level (was 2 out); worst view 1,029,531 triangles / 734 objects;
+  film check 97.16 to 97.31 % overall; like for like (the 11,006 cells whose film row did not move) 97.36 to 97.31 %,
+  10 fixed and 15 regressed; 55 station-sides left "agree" in all.
+- **A fault, SEEN in the renders (36,862, both laps):** Glen Auldyn Road's mouth at Milntown, open in 0.40.9, has a
+  bannered wall and a pier across it (36,870-36,892 R). The 2022 car film's anchor at the mouth is right (2081.39 s =
+  36,890), but its estate-wall row starts at 2080.2 s, noted about a second before the car is abeam, so the row now
+  starts at 36,866. The old anchor put it at 36,904 by luck. **Lesson:** an anchor moves a row's ends to where the
+  note was taken, not to where the thing is; rows whose ends were noted looking ahead need their ends read again
+  at each new anchor (the 5 m re-read planned for T-108's next slice does this).
+- **Also for that slice:** the 2023 onboard has no anchor from 36,396 to 37,600 and reads the same mouth 18 m late;
+  the 16 clusters of cells that left "agree" (list in the CHANGES); the pier pair at 28,706 R left against a hedge;
+  the fence double at 58,290-58,320 L; the white wall at 38,842 R on side-road tarmac; the avenues' give-way lines
+  on Glencrutchery Road, which the renders at 60,194 and 60,349 do not show.
+
+## 19 Dec, 16:34: T-091 fourth part, hedge value and bushes measured against the films (section builds only, no game run)
+
+No change to the road paint, the road surface or the driving line: `track.obj` byte-identical to the base on six section
+builds. Measured first (`docs/hedges.md` "Round 4, fourth part"): in Chris's stills of 0.39.1 the hedge face is 0.27-0.30
+of the road's luma where the 2022 car film, 2023 onboard and 2025 360 lap give 0.44-0.85 (tree crowns 0.78, verge 0.62
+in the same game frames): the hedges are the darkest green on screen, and a dark even mass reads as a block. Changed:
+`scenery.hedges_r4.bush_light` (each bush its own value and hue, the upper face lifted, normals toward the sky; vertex
+colours and normals only), `scenery.hedges_r4.row_wander` (the face's middle rows rise and fall, heights only) and
+`config/materials.yaml` `texture_budget.hedge_face_v4` (hedge albedo x1.45 linear, fringe with it). Switches false = lap
+0.40.11, byte-identical. Triangles, alpha at the standard places, collision footprint, edge-line clearance and film
+check heights unchanged. Offline the shaded faces at 33,300 R and 18,500 R go 0.24-0.25 -> 0.30-0.34 of the road; still
+faceted masses. **To check in the game:** hedge brightness against the trees and verge at 3,137, 18,452 and 33,300;
+sunlit hedges (9,200-9,600 R) not lime; the creases on the face at 5-30 m.
+
 ## 19 Dec 2026, 16:51: T-064 the sea where the films show land (horizon step on the 0.40.9 backup only, no game run)
 
 - **Reason for the change** (no road paint, surface or line touched): review-v0.40.4 finding 7 and Chris's 0.39.1 drive

@@ -695,3 +695,106 @@ already 0.45-0.5 m over in bf0: their survey height is a data question, not this
 - `far_merge: false` with the skyline on is not a supported combination (the old far face would not meet the new ridge).
 - The lap build must show: Hedges triangles not up in any view; alpha at the five places as 0.40.8; height misses not up;
   `walls_on_pad --kinds Hedges` and the collision report's hedge triangles unchanged or down.
+
+## Round 4, fourth part: what makes them blocky, measured; brighter bushes, wandering rows (T-091, 19 Dec 2026)
+
+Chris after driving 0.39.1: "Hedges generally look too blocky and underdeveloped, especially Vs road". Three parts of
+geometry each called their result "modest" or "subtle", so this part first measured what differs. Frames and sheets are
+private in `work/hedge_face/` (`films/`, `sheets/`, scripts `lum.py`, `sheet.py`, `measure.py`); nothing from them is
+committed.
+
+### The look study (SEEN, MEASURED)
+
+Places: 33,300 R, 18,500 R, the narrow wooded stretch 9,050-9,200 R, 26,750 L and the clipped garden privet at 975 L
+(Bray Hill). Frames: 2023 onboard (675.6, 387.8, 186.6-189.6, 549.7, 31.5 s), 2022 car film (1,904.1, 1,094.0, 578.1-585.9,
+1,553.4, 92.4 s), 2025 360 lap (yaw 39 ahead and the side, 2,186.6, 1,342.3, 827.7, 1,799.8, 292.1 s; times interpolated
+from the T-108 anchors, ESTIMATED +-1 s). Beside them: Chris's own game stills of 0.39.1 (`out/capture/drive_20261218_2056`,
+c005_023 at 3,137 m and c017_005 at 18,452 m) and offline renders of section builds of this branch's base (= lap 0.40.11)
+at 0.9 m on the road's heading. The measure: the mean luma of a box on the hedge face over that of a box of road in the
+same frame (exposure cancels), the spread p90/p10, and the spread of a blurred copy (bush scale).
+
+| | hedge / road | p90 / p10 | bush-scale spread |
+| --- | --- | --- | --- |
+| Films, 9 frames at the five places | 0.44-0.85 (median 0.66); 0.22 once (2023, 33,300 R in deep shade) | 2.1-4.1 | 0.19-0.51 |
+| Clipped privet 975 L (360 lap) | 0.44 | 2.1 | 0.29 |
+| Game, 0.39.1 (3,137 L, 3,137 R, 18,452 R) | 0.27-0.30; same frames: tree crowns 0.78, sunlit verge 0.62 | 2.2-3.5 | 0.23-0.43 |
+| Offline renders, 0.40.11 (33,300 R, 18,500 R) | 0.24-0.26 | 1.9-2.0 | 0.15-0.16 |
+
+The differences, ranked by how much each makes the hedge read as a block from the driver's eye at speed:
+
+1. **Value: the hedge is the darkest thing on screen.** In the game the face is about 0.28 of the road where the films
+   give 0.44-0.85; the game's own tree crowns are 0.78 and its verge 0.62 in the same frames. A dark, even mass reads as a
+   solid; the films' hedges are lit leaves. (SEEN in the game, not only offline; the offline renderer agrees, 0.24-0.26.)
+2. **Light and shade bush by bush:** the films show lit crowns and dark hollows and joins 1.5-4 m apart, warmer and
+   bluer greens from plant to plant (hue spread 0.02-0.06 against 0.01-0.02 in the game). The model's light is either
+   leaf-scale (the texture) or row-scale (foot dark, top lit), nothing in between.
+3. **Long straight creases and facets:** the face's rows (foot, bulge 0.45, shoulder 0.78, top edge) are level, so the
+   folds between them run as straight lines the length of the hedge (game still 18,452 R; renders 33,300 R, 9,050 R).
+4. **The ragged top:** grass, bramble and thorn tips against the sky (2023, 33,300 R and 18,500 R). The model's top is the
+   fringe strip and round 3's breakers; tried here as tip cards and not kept (below).
+5. **Texture scale:** at 4 m the game shows single leaves 8-15 cm across; in the films at speed no leaf resolves. Second
+   order next to 1 and 2, and the leaf masses of `hedge_face_v3` shrink with it: not changed.
+6. **Face relief** (bushes standing in and out): present since round 3; at 1 m it would cost 15-33 % of hedge triangles
+   (a new row of points), more than part 3 saved; the cheap half of it is 3.
+7. **The foot:** a stone face under some banks (33,300 R, 2023), long grass over it elsewhere: data and verge growth (T-012).
+8. Clipped against uncut: already drawn apart (clipped slabs, square ends); the privet at 975 L reads right in shape.
+
+### What changed (each on, each with its own switch)
+
+| Switch | What it does | false |
+| --- | --- | --- |
+| `scenery.hedges_r4.bush_light` (`pipeline/hedge_bushes.py` `tone`, `tone_field`) | Each bush its own value (+-0.4, about 2-4 m apart, the joins darker) and hue (+-0.10 along warm / blue-green, 4-9 m); each row lifted toward the leaf texture's own colour (foot 0, bulge 0.1, shoulder 0.25, top edge 0.35, crown 0.4, more on lighter bushes); the road face's and top's shading normals turned toward the sky (up 0.65, face 0.4, geo 0.3, were 0.25, 0.45, 0.35); the fringe toned with the crown. Clipped hedges: value and hue x0.3, lift and normals in full. Vertex colours and normals only | the face's colours and normals as lap 0.40.11 |
+| `scenery.hedges_r4.row_wander` (`draw_rows`) | The bulge and shoulder rows of an uncut hedge's road face rise and fall by up to 9 % of the height, smoothly over 1.4-2.8 m, so the creases are not level lines. Heights only: the plan, the top and the crown as they were | the rows as lap 0.40.11 |
+| `config/materials.yaml` `texture_budget.hedge_face_v4` | The hedge albedo x1.45 in linear light ([62, 76, 44] -> [74, 91, 53]) and the fringe's leaf grade 0.085 -> 0.123 with it. A hedge entry of materials.yaml, needed: the vertex colours were already 0.85-1.0 on the upper face (p90 0.96), so they cannot lift the value much | the 0.40.11 maps |
+
+**Tried and not kept: `ragged_top`**, a single card of grass, bramble or hawthorn from the shrub atlas every 1.6-3.2 m on
+the road side of the crown, 0.35-0.65 m and then 0.6-1.0 m tall. Offline at 18,500 R the grass hardly showed above the
+fringe and the hawthorn cards read as dark stickers on the crown (as round 2 found for single top bushes). Its alpha was
+about +15 % of the fringe's. Removed from the code.
+
+### Proofs (section builds hf_h 32.6-34.0, hf_a 18.2-18.8, hf_i 8.8-10.0, hf_j 59.3-59.95, hf_k 26.4-27.1, hf_g 0.7-1.4 km)
+
+- Both scenery switches false: `scenery.obj`, `track.obj`, `lod1.obj` byte-identical to the base (= 0.40.11 code) on all six.
+- On: `track.obj` (RaceSurface, paint, line) byte-identical to the base on all six.
+- `Hedges` and `Shrubs` triangles, every section's worst 180-degree view (station, triangles, Hedges, Shrubs): unchanged
+  on all six (e.g. hf_h 21,080 / 38,034; worst view 32,850: 321,531).
+- `alpha_cost` at the standard places, all kinds: unchanged to the third decimal (32,850 14.915; 33,300 5.856;
+  18,500 2.457; 9,590 3.727; 59,580 13.995; 59,700 15.977).
+- Hedge plan footprint (`collision.footprint` of every Hedges object): no new area on any section (hf_h 3,815.5 -> 3,815.4 m2).
+- Hedge vertices more than 0.1 m inside the edge line where the road is under 7.5 m: 0 on all six (worst +0.05 m).
+- Film check heights: every cell's built height identical (max change 0.000 m over 838 cells); misses 6 = 6.
+- Texture memory: the same map sizes (+0 MB).
+
+### Measured result (offline, hedge face luma / road luma; the same boxes before and after)
+
+| Place | Before | After | Mean sRGB |
+| --- | --- | --- | --- |
+| 33,300 R (in the hedge's shade) | 0.24 | 0.30 | 39 -> 50 |
+| 18,500 R (shade) | 0.25 | 0.34 | 42 -> 56 |
+| 32,850 R | | | 34 -> 48 |
+| 9,050 R | 0.35 | 0.41 | 55 -> 64 |
+| 26,750 | | | 45 -> 51 |
+| 9,590 R (clipped, sunlit) | 0.65 | 0.73 | 102 -> 115 |
+
+At 33,300 and 18,500 the vertex colours and normals alone (old maps) gave 0.24 -> 0.28 and 0.26 -> 0.30; the albedo the
+rest. The bush-scale spread measured the same before and after (0.13-0.18): the bushes' tones show in the renders as
+patches along the face (9,050 R) but are small next to the light's own gradient across a face in shade.
+
+### Sheets (private; films | before | after, centre and side screen at 0.9 m): `work/hedge_face/sheets/`
+
+`s_33300R.jpg`, `s_18500R.jpg`, `s_9050R.jpg`, `s_26750L.jpg`, `s_9590R.jpg`, `s_975L.jpg`. Honest reading: lighter and a
+little less even everywhere, the creases at 9,050 R and 33,300 R now wave instead of running level; **still a faceted
+mass, not yet a hedge bank of separate plants**, at 33,300 R, 18,500 R and 9,050 R. 975 L and 9,590 R (clipped): a
+brighter slab, the right shape.
+
+### What the game may show differently, and what is left (ESTIMATED until driven)
+
+- The offline renderer has its own sun and sky. The game lights foliage cards brighter than an opaque face; the up-turned
+  normals should gain more in the game's sky light than offline. Sunlit hedges (9,200 R, 9,590 R) were already yellow-
+  green offline and are brighter now: check for lime on the drive. If too bright: `hedge_face_v4` off keeps the rest.
+- Still to do, in order: (a) the face's facets, which need bushes with their own form in the geometry and more than 2 m
+  points (+15-33 % hedge triangles as measured above: Chris's or the coordinator's call against the fps budget);
+  (b) a ragged top that does not read as stickers: a fringe texture with grass and thorn tips drawn in it (no new cards);
+  (c) the stone face and grass at the foot (33,300 R) as data and verge growth.
+- The lap build must show: Hedges and Shrubs triangles and alpha at the standard places as 0.40.11; height misses not up;
+  `walls_on_pad --kinds Hedges` unchanged; and the drive, hedge brightness against the trees and verge.

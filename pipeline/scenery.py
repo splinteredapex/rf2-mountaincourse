@@ -6146,6 +6146,7 @@ class Scenery:
         bush4_ = hedge_bushes.part(self.c) if (shaggy and veg and mat == "hedge" and Ls is not None and crown_h is not None
                                                and crown_xy is not None and len(d) > 2 and w > 0.1) else None
         sky4_ = None                                  # hedges_r4.skyline: this hedge's top drawn by hedge_bushes
+        light4_ = None                                # hedges_r4.bush_light: this hedge's face lit bush by bush
         if bush4_ is not None:
             # hedges round 4 bush_form (T-091 part 1; pipeline/hedge_bushes.py): the road face and road-side crown as a
             # staggered lattice of rounded bushes, the same triangles as the four quads a segment it replaces
@@ -6167,12 +6168,17 @@ class Scenery:
             if not (clipped or said_clipped) and str(bush4_.get("form", "rows")) == "rows":
                 sky4_ = hedge_bushes.sky_part(self.c)
             far4_ = {"foot": R if sgp_ else L, "tint": tint_k, "u0": 37.3 if sgp_ else 0.0} if sky4_ is not None else None
+            if str(bush4_.get("form", "rows")) == "rows":
+                light4_ = hedge_bushes.light_part(self.c)
+                if light4_ is not None:
+                    self.stats["hedges_r4_bush_light_m"] = self.stats.get("hedges_r4_bush_light_m", 0) + int(s_all[-1])
             hedge_bushes.draw(m, P, d, z, hk, {"foot": L if sgp_ else R, "bulge": Lm if sgp_ else Rm, "shoulder": Ls if sgp_ else Rs,
                                                "top": Lt if sgp_ else Rt, "crown": crown_xy},
                               z + hk + crown_h, z - 0.2 + (foot_dz if foot_dz is not None else 0.0),
                               nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9) * sg_f, s_all,
                               0.0 if sgp_ else 37.3, cols_, seed_, bush4_, bool(clipped or said_clipped), self.stats,
-                              ground=fg4_, floor=floor4_, sky=sky4_, far=far4_)
+                              ground=fg4_, floor=floor4_, sky=sky4_, far=far4_, light=light4_,
+                              wander=hedge_bushes.wander_part(self.c) if str(bush4_.get("form", "rows")) == "rows" else None)
             if sky4_ is not None and not sky4_.get("far_merge", True):
                 sky4_ = None                              # (the far side and ends drawn below as before)
         for k in range(len(d) - 1):
@@ -6329,6 +6335,12 @@ class Scenery:
             if sky4_ is not None and str(sky4_.get("fringe", "points")) == "points":
                 # hedges_r4.skyline: the fringe rises and falls with the bushes at its own points (no new faces)
                 skb_ = hedge_bushes.skyline_bump(s_all, s_all[-1], hk, seed_, sky4_)[0]
+            frl_ = None
+            if light4_ is not None:
+                # hedges_r4.bush_light: the fringe toned and lifted as the top under it, so it does not stand darker
+                tv_, th_ = hedge_bushes.tone_field(s_all, seed_, light4_)
+                frl_ = hedge_bushes.tone(np.tile(np.asarray(fr_t if fr_t is not None else (1.0, 1.0, 1.0), float), (len(d), 1)),
+                                         tv_, th_, 4, light4_, bool(clipped or said_clipped))
             for k in range(len(d) - 1):
                 # the strip is 1.0 m tall (textures.HEDGE_EDGE_M), its solid lowest 0.38 m sunk into the hedge
                 z0, z1 = z[k] + hk[k] - sink + skb_[k], z[k + 1] + hk[k + 1] - sink + skb_[k + 1]
@@ -6338,7 +6350,8 @@ class Scenery:
                 un_ = nn / max(np.linalg.norm(nn), 1e-9)         # each face's own normal, turned part of the way up
                 for sg_n in (1.0, -1.0):
                     q_ = np.array([0.0, 0.0, normals.CARD_ROUND[0]]) + un_ * sg_n
-                    fr.face(pts, nn * sg_n, uv, vn=[q_ / np.linalg.norm(q_)] * 4, tint=fr_t)
+                    fr.face(pts, nn * sg_n, uv, vn=[q_ / np.linalg.norm(q_)] * 4,
+                            tint=fr_t if frl_ is None else [tuple(float(x_) for x_ in frl_[i_]) for i_ in (k, k + 1, k + 1, k)])
                 if bush_v is not None and max(bush_v[k], bush_v[k + 1]) < 0 and \
                         bool((hedges_r3.part(self.c, "breakers") or {}).get("sprays_on_masses", False)):
                     # hedges round 3: no spray over a hollow between two bushes (the face's own masses carry the depth;
