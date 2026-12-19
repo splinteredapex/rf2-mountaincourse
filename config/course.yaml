@@ -2617,6 +2617,25 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     #   at 18,500 R (renders of 0.40.5 and section builds): the bank's face showing through the hedge where the foot did
     #   not hang (MEASURED 18,504 R: foot 0.20 m up, 0.3 m inside the bank). Needs bush_form. false = as 0.40.8.
     foot_clear: {enabled: true, margin_m: 0.04}
+    # - bush_light (T-091 fourth part, 19 Dec; pipeline/hedge_bushes.py tone, docs/hedges.md "Round 4, fourth part"): the
+    #   hedge lit and coloured bush by bush as the films show it, not one dark even green. MEASURED (hedge face luma / road
+    #   luma, tools in work/hedge_face): Chris's stills of 0.39.1 0.27-0.30 (3,137 L and R, 18,452 R) and the offline
+    #   renders of 0.40.11 0.24-0.26, against 0.44-0.85 in the 2022 car film, the 2023 onboard and the 2025 360 lap at
+    #   9,200, 18,500, 26,750 and 33,300 (0.22 once, in deep shade); bush-scale spread 0.15 against 0.19-0.51. Each
+    #   bush its own value (val, about val_m apart, the joins darker) and hue (hue, warmer or bluer, about hue_m apart);
+    #   each row lifted toward the leaf texture's own colour by lift (foot, bulge, shoulder, top edge, crown; more on the
+    #   lighter bushes); the road face's and top's shading normals turned toward the sky (up, face, geo replace
+    #   bush_form's 0.25, 0.45, 0.35); the top fringe toned as the crown. Clipped hedges: value and hue x clipped_k, the
+    #   lift and normals in full (still flat slabs). Vertex colours and normals only: no faces, no alpha, the plan as it
+    #   was. Needs bush_form (rows). ESTIMATED: every number. false = the face's colours and normals as lap 0.40.11.
+    bush_light: {enabled: true, up: 0.65, face: 0.4, geo: 0.3, lift: [0.0, 0.1, 0.25, 0.35, 0.4], val: 0.4, val_m: [2.0, 4.0],
+                 hue: 0.10, hue_m: [4.0, 9.0], clipped_k: 0.3}
+    # - row_wander (T-091 fourth part, 19 Dec; pipeline/hedge_bushes.py draw_rows): the road face's bulge (0.45 of the height)
+    #   and shoulder (0.78) rows rise and fall by up to bulge and shoulder x the height, smoothly over span_m, so the
+    #   creases between the rows are not level lines the length of the hedge (SEEN: Chris's still of 0.39.1 at 18,452 R, a
+    #   long level crease; offline renders of 0.40.11 at 33,300 R). Heights only: no faces, the plan and the top as they
+    #   were. Uncut hedges only (clipped hedges stay slabs). ESTIMATED: every number. false = the rows as lap 0.40.11.
+    row_wander: {enabled: true, bulge: 0.09, shoulder: 0.09, span_m: [1.4, 2.8]}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over

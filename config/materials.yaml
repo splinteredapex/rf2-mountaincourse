@@ -373,6 +373,17 @@ texture_budget:
     # of 255, at 3 cm 51 -> 65; the brightening capped (lift), as the first try's lit tops turned to yellow patches.
     # Same leaves, same map sizes (+0 MB). ESTIMATED: every level. on: false = the 0.37.0 maps.
     hedge_face_v3: {on: true, set: {details.hedge.args.masses: {light: 0.45, lift: 0.12, deep: 0.5, mass_m: [0.45, 1.8], height_m: 0.05}}}
+    # hedge_face_v4 (T-091 fourth part, 19 Dec 2026; docs/hedges.md "Round 4, fourth part"): the hedge's albedo x1.45 in
+    # linear light ([62, 76, 44] -> [74, 91, 53]; the fringe's leaf_grade 0.085 -> 0.123 with it, so the top is not
+    # darker than the face). MEASURED (hedge face luma / road luma in the same frame): Chris's stills of 0.39.1 in the game
+    # 0.27-0.30 (3,137 L and R, 18,452 R), where the same frames put the tree crowns at 0.78 and the sunlit verge at 0.62;
+    # the 2022 car film, 2023 onboard and 2025 360 lap 0.44-0.85 at 9,200 R, 18,500 R, 26,750 L, 33,300 R, the clipped
+    # privet at 975 L 0.44. The 13 Dec level (map 0.084, "Loch Drummond's foliage") was set before any hedge was seen in
+    # the game; [72, 88, 50] was refused then as brighter than stock foliage, now the game says the hedges are the
+    # darkest green on screen. With scenery.hedges_r4.bush_light (vertex colour, normals). ESTIMATED: the factor (the
+    # rest of the gap is light the game gives foliage cards and not an opaque face). Same map sizes: +0 MB.
+    # on: false = the 0.40.11 maps.
+    hedge_face_v4: {on: true, set: {materials.hedge.colour: [74, 91, 53], settings.leaf_grade.hedge_edge.lum: 0.123}}
     # bank_face_v2: the sod-bank face (`bank`: the steep lower and battered upper face of every lowland sod and hedge bank;
     # the turf top is grass_verge, the Mountain's cut slopes moor_bank, both unchanged). CAUSE: its 16 m macro (b_bank,
     # var 0.22, hue 0.08) put near-black blotches 1.5-4 m across and a teal cast (blue up where red is down) on a dark

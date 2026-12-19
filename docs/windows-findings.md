@@ -2863,3 +2863,17 @@ Patch build, so this section stands in for a review. Full table: `docs/changes/C
   the 16 clusters of cells that left "agree" (list in the CHANGES); the pier pair at 28,706 R left against a hedge;
   the fence double at 58,290-58,320 L; the white wall at 38,842 R on side-road tarmac; the avenues' give-way lines
   on Glencrutchery Road, which the renders at 60,194 and 60,349 do not show.
+
+## 19 Dec, 16:34: T-091 fourth part, hedge value and bushes measured against the films (section builds only, no game run)
+
+No change to the road paint, the road surface or the driving line: `track.obj` byte-identical to the base on six section
+builds. Measured first (`docs/hedges.md` "Round 4, fourth part"): in Chris's stills of 0.39.1 the hedge face is 0.27-0.30
+of the road's luma where the 2022 car film, 2023 onboard and 2025 360 lap give 0.44-0.85 (tree crowns 0.78, verge 0.62
+in the same game frames): the hedges are the darkest green on screen, and a dark even mass reads as a block. Changed:
+`scenery.hedges_r4.bush_light` (each bush its own value and hue, the upper face lifted, normals toward the sky; vertex
+colours and normals only), `scenery.hedges_r4.row_wander` (the face's middle rows rise and fall, heights only) and
+`config/materials.yaml` `texture_budget.hedge_face_v4` (hedge albedo x1.45 linear, fringe with it). Switches false = lap
+0.40.11, byte-identical. Triangles, alpha at the standard places, collision footprint, edge-line clearance and film
+check heights unchanged. Offline the shaded faces at 33,300 R and 18,500 R go 0.24-0.25 -> 0.30-0.34 of the road; still
+faceted masses. **To check in the game:** hedge brightness against the trees and verge at 3,137, 18,452 and 33,300;
+sunlit hedges (9,200-9,600 R) not lime; the creases on the face at 5-30 m.
