@@ -2656,6 +2656,7 @@ of 4.4-5.8 km because the new footways made it "built-up".
   Kirk Michael 23,300 L).
 - **To see in the lap and the game:** the right side from Ballacraine to Barregarrow and the left from Ballaugh to Ramsey
   should show a narrow grey kerbed strip where 0.40.8 had grass behind a painted kerb; Kirk Michael unchanged.
+
 ## 19 Dec, ~13:40: T-094, buildings and parapets off side-road tarmac (section builds, no game run)
 
 No change to the road paint, the road surface or the driving line: RaceSurface identical vertex for vertex on every
