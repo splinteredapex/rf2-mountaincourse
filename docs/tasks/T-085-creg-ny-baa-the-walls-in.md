@@ -4,9 +4,9 @@ title: 'Creg-ny-Baa: the walls in front, the back-road junction, the building be
 lane: edge
 sections: [4C]
 priority: 2
-status: in-progress
+status: merged
 depends: []
-owner: creg-ny-baa (Opus agent)
+owner:
 branch: creg-ny-baa
 needs_chris:
 validated_by: Chris's drive
@@ -32,3 +32,4 @@ Chris, drive of 0.39.1 (18 Dec): "Reviews stone walls in front of Creg My Baa, t
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
 - 2026-12-19: claimed by creg-ny-baa (Opus agent)
+- 2026-12-19: merged. merged (creg-ny-baa 112a459; not yet in a lap build). Three switches on, all off = 0.39.1 byte-identical. creg_pub_front drops map walls 908204540/541 (mapped_barriers_as now takes a switch), opens the edge and lays forecourt tarmac. creg_back_road_layout draws the B12 layout with a kerbless mouth, a 185 m2 apron, a low corner wall from map 55,406 after the kept gravel track mouth, a stop line at 10.5 m and a centre line. creg_race_box_stand puts the race box, stepped stand and slate back range on their mapped footprints and retires the cabin and the white rule house. Section checks pad_on_road, walls_on_pad and lone_piers all 0. Worst view 168 to 165 objects, 160,861 to 159,761 tris. 2022 car film frames sit 10-20 m beyond their labels here, 2023 about 40 m later still, so the survey rows are 20-40 m late. Open - the STOP word, round sign, planters and benches, the outline kerb the generator adds, barrier feet up to +0.23 m on the pad, the scaffold stand over the track mouth
