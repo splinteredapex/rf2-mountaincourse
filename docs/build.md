@@ -45,7 +45,25 @@ git checkout -- assets/hoardings              # the build rewrites these tracked
 
 `pilot` in place of `lap` builds the 5 km Union Mills test section. Every script takes `--config <course.yaml>`.
 
+**One command for "every build", the checks and the comparison** (T-096, 19 Dec 2026), run from the staging worktree:
+`bash tools/lap_build.sh <version> <previous version> [render station ...]`. It writes one log per step to
+`out/logs/build_vX.Y.Z/` in the main checkout, stops at the first build step that fails, and ends with "ALL DONE".
+
 ## Checks after the build
+
+`tools/lap_build.sh` runs these and writes `chk_<name>.log` for each: `pad_on_road`, `walls_on_pad`, `feet_on_pad`,
+`sign_level_check`, `popin_check`, `lone_piers`, `marker_posts`, `fence_runs`, `film_check`, `release_check`,
+`alpha_cost` (leaf overdraw at 2,000, 2,250, 13,500, 13,850 and 59,700 m). Then
+`python tools/build_compare.py out/logs/build_vX.Y.Z --prev out/logs/build_vX.Y.W` (`compare.log`; `--md` prints the
+table for CHANGES) sets every total beside the previous build's, marks each one that moved the wrong way (piers or film
+piers fewer, leaf overdraw up by more than 0.3 screens, a budget passed, a film cell lost, the AI lap changed) and
+**names every object on the tarmac that the previous build did not have**. Read the marked lines before anything else:
+a fault count that improves can hide a total that fell (0.40.3: "lone piers 2 -> 1" was 22 good piers removed).
+
+**Accepting a new baseline:** the baseline is simply the previous build's logs. When a marked change is right, say why
+in the build's CHANGES ("Checks") and go on; the next build is compared with this one. When it is wrong, fix it before
+the backup, or list it in CHANGES as a known fault with its task. Object numbers shift between builds, so an object on
+the tarmac is matched by kind, material, side and station (within 15 m), not by name.
 
 ```
 python tools/film_check.py build/lap --tag vX.Y.Z --no-render   # agreement with the film survey; history in out/film_check

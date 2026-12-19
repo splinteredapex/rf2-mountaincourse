@@ -4,7 +4,7 @@ title: Edges on tarmac as a build check, and a test that no hedge overhangs the 
 lane: platform
 sections: [all]
 priority: 3
-status: ready
+status: merged
 depends: []
 owner:
 branch:
@@ -35,3 +35,4 @@ hedge overhang rule once T-091 sets it.
 ## Log
 
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 12)
+- 2026-12-19: merged. Coordinator, 19 Dec - tools/build_compare.py (every check total beside the previous build's, wrong moves marked, new objects on the tarmac named by kind, material, side and station; exits 1), tools/lap_build.sh (the chain, the checks, alpha_cost and the comparison in one command), tests/test_t096_build_compare.py, docs/build.md (how to accept a baseline). On the old logs it marks 0.40.3's 22 pruned piers. Not done - the test that no hedge overhangs the course, which waits for T-091 to set the rule
