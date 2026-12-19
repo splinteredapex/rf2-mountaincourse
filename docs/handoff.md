@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 11:30 (**0.40.7 building; two element sessions and film research at work; nothing exported**).
+Last updated: 19 Dec 2026, 12:36 (**0.40.8 building; two element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -9,49 +9,50 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 - **Chris, 19 Dec:** 06:45, no export today. 10:05: "Keep working autonomously for the rest of the day and through the
   night." Overnight defaults: keep all, he judges on the drive. The famous house: deferred, none of the map's named houses.
-- **Chris, 19 Dec about 11:00: the black-and-white kerbs are raised in real life, verify** (T-109). Verified
-  (`docs/kerb-form.md`, findings "11:25"): 13.0 km of kerb paint is a flat band on the tarmac in the build; the films
-  show 13.5 of 14.6 km on raised kerbstones painted face and top (0.10-0.13 m, 0.15-0.17 m at the Gooseneck and
-  Governor's), 208 m flush, 629 m with no kerb paint (survey and T-101 mistakes). **Step 2, the build, is at work**
-  (session `raised-kerbs`, edge lane): the pavement's own kerb painted, a lone kerbstone elsewhere, race-week extent.
-  He also asked how junctions can be misplaced with good map data: they are not (layouts sit on map nodes); it is the
-  films' time-to-distance placement that is off (`docs/film-placement-audit.md`), and map junctions are the fix.
-- **Chris, 19 Dec about 09:20** (`docs/decisions.md`, `CLAUDE.md` Priority 5): **race-week dressing everywhere the films
-  confirm it**; crowds, campsites, cars, marshal figures, flags, bunting stay off. T-105 slice 1 merged (`c54198d`:
-  posts, huts, scaffold, towers, tyre stacks, bales, the Raven's blue corner, the Bungalow's run; `docs/race-dressing.md`).
-  **Slice 2 at work** (session `race-dressing`): bales chrome-bright and lying (films: matte, on end), Governor's ring as
-  slumped sacks, the Bungalow's low segmented blocks, METZELER lettering, the Gooseneck's row (2025: bales, not tyres),
-  four barriers that moved with the pavement in 0.40.6, then the audit's remaining rows and the 2025 Mountain rows.
-- **Film reading round 2** (T-108): placement audit done, 68 anchors PROPOSED, none applied; a blind second reading is
-  running, then a platform session applies only twice-supported anchors. Read today: the race-week 2025 Mountain drive
-  and Hickman's 2023 lap (`docs/film-mountain2025-hickman2023.md`); the April 2025 360-degree lap is being aligned and
-  read (`data/film_alignment_lap360_2025.csv` arrives uncommitted; commit with its doc when the session reports).
-  **Map audit** (T-107): the course's own `sidewalk` tags are not read; 14.6 km of right side disagrees with one-film rows.
+- **Chris, 19 Dec about 11:00 and 11:45: black-and-white kerbs are raised in real life; "Make the raised kerbs solid at
+  real height"** (`docs/decisions.md`, T-109). Verified in three films (`docs/kerb-form.md`: 13.5 of 14.6 km raised) and
+  **built and merged** (`scenery.raised_kerbs_t109`): the pavement's own kerb painted at the row's height, a lone
+  kerbstone elsewhere (in the collision mesh), crossovers at dropped rows. Left for a later slice: paint round corner
+  radii, Ballaugh's set-back kerb, film-log kerb runs still flat, map-rule mouths that swallow surveyed kerb.
+- **Film placements (T-108), nothing applied yet** (junctions sit on map nodes; the films' clock is what is off): the
+  68 proposed anchors read again blind: 51 supported twice
+  (`docs/film-anchor-second-reading.md`); Glencrutchery Road counted in three films: the checked 2023 anchor 1258.9 s =
+  60,358 is one junction early, seven anchors proposed (`docs/film-glencrutchery-count.md`). **Next: one platform
+  session applies them alone, when no session is placing from film rows** (after T-105 slice 2 and T-011 slice 3):
+  about 2,300 survey rows move over 10 m and the files keyed to them must move too (list on T-108's log).
+- **New films read:** race-week 2025 Mountain drive and Hickman 2023 (`docs/film-mountain2025-hickman2023.md`); the April
+  2025 360-degree lap (`docs/film-lap360-2025.md`): ground strip of both sides every 10 m, Mountain posts about 26 m
+  apart on the right (T-084 reopened), 1.2 km of 2023's "warning dashes" are lane dashes (no paint changed yet).
+- **Race-week dressing** (T-105; `docs/decisions.md`; life stays off): slice 1 is in 0.40.7. **Slice 2 at work** (session
+  `race-dressing`, objects lane): matte bales on end, Governor's sacks, the Bungalow's low blocks (2025: barriers to
+  49,634), METZELER lettering, the Gooseneck's row (2025: bales, not tyres), four barriers that moved with the
+  pavement in 0.40.6, the blue board on end at Governor's, then the audit's and the 2025 film's remaining rows.
+- **Pavements slice 3 at work** (T-011 with T-107 item 1; session `pavements-3`, edge lane): the 360 lap and the map's
+  `sidewalk` tags as third and fourth witnesses; the country's 1.0-1.3 m kerbed tarmac strip drawn as a narrow footway
+  by default (**asked of Chris, no answer yet**: he may say it is not a footway).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
-  there; first test on the next drive is Shadows at his setting against Low. Export 0.40.7 or later.
-- **0.40.6** (`docs/changes/CHANGES_v0.40.6.md`): Milntown's gate and apron (T-047, checked), pavements from the films
-  (T-011: 18.3 to 26.3 km of side), Glencrutchery Road at Governor's. Worst view 1,024,432 / 730. **Fault:** forecourt
-  rows paved 4 m along whole cells pushed 31 walls back; fixed (`forecourt_min_confidence: high`, `51b2244`).
-- **0.40.7 is building** (started 11:23 at `51b2244`, `bash tools/lap_build.sh 0.40.7 0.40.6 ...` in `staging-0.40`; logs
-  `out/logs/build_v0.40.7/`; renders `work/review_builds/v0.40.7/`): yellow lines at the kerb (T-101), race-week dressing
-  slice 1 (T-105), the forecourt fix. Prove: the 31 forecourt rows agree again (not 9,200-9,265 L or 27,480-27,570 R)
-  and piers back near 283; `yellow_return_*` items, none `not_drawn`; kerb blocks at Kirk Michael, Ramsey, Sulby, Bray;
-  no kerb yellow at Union Mills bus stop; the Gooseneck's row and tower, the Raven's blue corner, the Bungalow's run
-  ending at the first building, Governor's bales, nobody at any post; cost per view. Then back up, CHANGES, changelog,
-  findings, delete `build_lap_v0.40.2`, version 0.40.8.
-- **Edges on side-road tarmac** (`docs/walls-on-pad-triage.md`): T-106 merged 11:30 (`5d7a8b2`, ten of 13 places, switch
-  `scenery.mouths_clear_t106`; **not in 0.40.7**, goes in 0.40.8), objects T-094 (10, Ballaugh's parapets first), road T-071 (2).
-  Open at Governor's (T-071): `feet_on_pad` reads the
-  pillar and the island's bales about 4 m over a pad; a blue board on end at the ring; six hedge banks rose (T-091).
+  there; first test on the next drive is Shadows at his setting against Low. Export 0.40.8 or later.
+- **0.40.7** (`docs/changes/CHANGES_v0.40.7.md`): yellow lines at the kerb (T-101, checked), dressing slice 1, forecourts
+  paved only where two films agree (0.40.6's fault gone: 30 rows fixed). Worst view 1,025,224 / 730; film check 97.19 %.
+- **0.40.8 is building** (started 12:35 at `25dc6f8`, `bash tools/lap_build.sh 0.40.8 0.40.7 ...` in `staging-0.40`; logs
+  `out/logs/build_v0.40.8/`; renders `work/review_builds/v0.40.8/`): raised kerbs (T-109) and the cleared mouths (T-106).
+  Prove: `raised_kerbs` in `build_info.yaml` about 13 km painted; RaceSurface as 0.40.7; no stone across a mouth; no
+  `walls_on_pad` row at 13,437 L, 14,309 L, 12,239 R, 38,849 R, 30,885 L, 30,896 L, 32,534 R, 52,470 L, 1,193 R,
+  58,324 L and none new; film check loses rows only inside those openings; collision and view cost. Then back up,
+  CHANGES, changelog, findings, delete `build_lap_v0.40.3`, version 0.40.9.
+- **Edges on side-road tarmac** (`docs/walls-on-pad-triage.md`): after T-106, objects T-094 (10 places, Ballaugh's
+  parapets first), road T-071 (2), Union Mills 4,227 R unsettled. Open at Governor's (T-071): `feet_on_pad` reads the
+  pillar and the island's bales about 4 m over a pad; six hedge banks rose (T-091).
 - **Tree "slats" (T-092, blocked on a drive):** shadows of neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
-- **ESTIMATED until driven:** everything since 0.39.1 (flicker, hedge face and collision, pop-in, the Nook bend, fps at 2.0-2.5 km).
+- **ESTIMATED until driven:** everything since 0.39.1 (flicker, hedge face and collision, pop-in, the Nook bend, fps at
+  2.0-2.5 km, yellow lines, dressing, raised kerbs: clip the Gooseneck's and Governor's on purpose).
 - **A section build is not the lap:** map stations; lone piers, pier totals and wall cells only show on the lap.
 - **A survey cell's one reading is not its whole length** (0.40.6's forecourts): gate new film rules on two-film rows.
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
-0. Raised today: raised painted kerbs (T-109, next in the edge lane), race-week dressing (T-105). 1. Junctions: Governor's rest
+0. Raised today: raised kerbs (T-109, built), dressing (T-105), pavements (T-011), anchors (T-108). 1. Junctions: Governor's rest
 (T-071: the A18's exit lane and splitter, ring markings, the pillar island), Cronk-ny-Mona's anchor (T-089), kerbs and stop
 line (T-061), the Bungalow's paint (T-104), mouths (T-010), T-090's three walls, the planting lumps (T-102). 2. Foliage:
 the verge strip that hides every foot (T-012), the hedge skyline (T-091: a 1 m road face, about +7 % hedge triangles),
@@ -92,7 +93,7 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 
 ## Housekeeping
 
-19 Dec, 11:20: 366 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.2` to `v0.40.6`
-(`v0.40.1` deleted). Worktrees: `staging-0.40` (the build), `staging-0.39`, `race-dressing` and `raised-kerbs` (at work),
-`pavements-2`, `yellow-lines` and `mouths-clear` (merged, to remove when no session writes to `work/`),
+19 Dec, 12:35: 361 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.3` to `v0.40.7`
+(`v0.40.2` deleted). Worktrees: `staging-0.40` (the build), `staging-0.39`, `race-dressing` and `pavements-3` (at work),
+`pavements-2`, `yellow-lines`, `mouths-clear`, `raised-kerbs` (merged, to remove when no session writes to `work/`),
 `trees-r4` (unmerged WIP), one `agent-*`.
