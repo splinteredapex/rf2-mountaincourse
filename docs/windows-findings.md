@@ -3402,3 +3402,14 @@ across the course's lane at lap 38,140, the row appended to data/road_paint_surv
 ("[car2022 paint] [T-061 stop line]"). The diagonal is not drawn (its form is not resolved). Section 37.6-38.6 km: +4
 faces in Markings, RaceSurface identical. Black-and-white kerbs (scenery.junction_bw_kerbs): the 2025 360 lap shows them
 on both sides at the signals as drawn; the ends were not re-measured closer than the 18 Dec +-8 m, so not changed.
+
+## 19 Dec, 21:49: race-week dressing slice 4 (T-105), section builds only, no game run
+
+Branch `race-dressing-4`. Full record: `docs/race-dressing.md` "Slice 4". No lap build, no export, no game run.
+- **Road paint, road surface and line: unchanged.** RaceSurface identical on and off in every section built
+  (Governor's, the Bungalow, St Ninian's, Union Mills, Kirk Michael, Milntown). `track.obj` differs only in the baked
+  contact shade of verges and terrain beside the moved race pieces (Governor's 59,8xx L, the Bungalow's forecourt,
+  St Ninian's 395-430 R).
+- With every slice 4 switch off, five section builds are byte-identical to the base (scenery, track, rf2 files).
+- Nothing new on the course's tarmac. The Governor's closure now stands on the A18's tarmac at its own height
+  (feet median -0.13 m before, -0.02 m now); Milntown's new closure stands on Glen Auldyn Road's mouth (+-0.02 m).

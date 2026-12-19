@@ -11,6 +11,16 @@
 #
 # station_ref values are stations as in data/roadside_reference.csv (the onboard film log).
 
+corner_planting_t105_4:
+  # T-105 slice 4 (19 Dec): pipeline/corner_planting.py set_switch. large_round: a clipped shrub of r >= from_r_m drawn as
+  # a loose mound (16 sides, six rings, a rounded crown, a lumpier outline) instead of eight sides and a cone crown, which
+  # read as cut gems on the Nook island before Governor's (lap 0.40.11 render at 59,815; SEEN 2023 onboard 1,238.0-1,238.5 s:
+  # loose rhododendron and azalea mounds, pink in flower). Within `within` only. 176 triangles a shrub
+  # instead of 40, opaque (no leaf cost). ESTIMATED: the form. enabled: false = as lap 0.40.15.
+  # within: [e, n, radius] circles (British grid) the form is used in: Governor's only (the pillar, 70 m), since lap-wide
+  # it cost +28,700 triangles in the St Ninian's to Bray Hill section build alone (every garden shrub of 0.7 m or more)
+  large_round: {enabled: true, from_r_m: 0.7, sides: 16, lump: 0.10, within: [[238998.4, 477933.1, 70.0]]}
+
 landmarks:
   # ---- every bridge the map knows (runs first, so the film footbridges below only fill gaps)
   - name: Bridges from the map
@@ -584,7 +594,10 @@ landmarks:
     # exact spots, the chair count, the closure's place on our road (the side carriageway itself is not built).
     marshals: {enabled: false, from_deg: -106, to_deg: -78, radius_m: 11.8, count: 5, chairs: 3}
     crowd_barrier: {enabled: true, from_deg: -4, to_deg: 55, radius_m: 12.6, people: 6, people_back_m: 0.6}
-    closure: {enabled: true, station_m: 59836, side: L, beyond_m: 1.2, cones: 4, cone_every_m: 1.6, board: true}
+    # on_pads_t105_4 (T-105 slice 4): the closure's cones and board stand on the A18's tarmac at its own height (T-071's
+    # fourth part laid that tarmac under them: on the ground model they stood 0.04-0.40 m into it). SEEN 2023 onboard
+    # 1,238.5 s: the red board and a cone on the A18's tarmac at the split's nose. false = on the ground, as lap 0.40.15.
+    closure: {enabled: true, station_m: 59836, side: L, beyond_m: 1.2, cones: 4, cone_every_m: 1.6, board: true, on_pads_t105_4: true}
     rim_wall: {enabled: true, height_m: 1.0, thick_m: 0.45, look: stone_wall, course_gap_m: 2.0}   # the far side's low wall, on a skirt down to the ground
     clear_kinds: [RaceDay, Crowds, Spectators, Furniture, Poles, Signs, Shrubs, Tufts, NearTufts, Hedges]
     clear_radius_m: 8.0
@@ -5111,6 +5124,17 @@ landmarks:
            look: board_blue, round_m: 0.12, replaces_m: 4.0,
            print: {text: ARAI, h_m: 0.26, z_m: 0.64, oval: [0.78, 0.36, 0.06], ink: score_white}}
     stub: {enabled: true, from: [238997.90, 477933.26], to: [238995.93, 477933.02], height_m: [1.0, 0.85], thick_m: 0.45}
+    # slice4 (T-105 slice 4, 19 Dec): the block against the pillar, as the films have it, now the road lane's island
+    # clearing keeps its looks (config/course.yaml road.islands keep_looks, T-071 fourth part). SEEN 2023 onboard
+    # 1,241.8-1,242.2 s (full resolution): the drum, a short whitewashed stub, then the blue Arai block standing on beyond
+    # it to the rider's right, its printed face to the riders, the island's rubble wall rising behind it (1,242.8 s);
+    # 2022 car film 3,245.5-3,246.5 s: the same blue cover beyond the white stub. ESTIMATED (the road lane's reading,
+    # checked in those frames): the block's centre 2.2 m from the pillar's centre toward compass 345, its long side on that
+    # line (heading 105: the printed face looks east-north-east up the in-leg), its near end 0.45 m past the drum's
+    # face; the stub 0.7 m from inside the drum to the block's near end, 0.95-0.9 m high. enabled: false = pad3 and the
+    # stub as lap 0.40.15 (3.0 m west of the pillar).
+    slice4: {enabled: true, pad_at: [238997.87, 477935.24], pad_heading_deg: 105.0,
+             stub_from: [238998.30, 477933.64], stub_to: [238998.12, 477934.32], stub_height_m: [0.95, 0.9]}
     measured: seen in the 2023 onboard (1240.0-1242.4 s) the nose bare of hedge, the pillar, the wall stub and the blue padded block; the 2025 onboard (1028.3-1029.9 s) the boards and the white stone
     estimated: the clear circle, the block's place, size and print
   # Cronk-ny-Mona, left behind the rubble wall (lap 58,341-58,361 L). SEEN 2023 onboard 1,196.4-1,197.4 s: a row of tall
@@ -5184,3 +5208,18 @@ landmarks:
     rows: ["SNAEFELL MOUNTAIN RAILWAY", "BUNGALOW STATION"]
     measured: seen in a photograph of 25 Oct 2023 (Geograph 7634778) a cream board on two posts by the line, SNAEFELL MOUNTAIN RAILWAY over BUNGALOW STATION
     estimated: where it stands (station +-30 m), size, facing
+
+  # T-105 slice 4 (19 Dec): Governor's Bridge hairpin nose kept clear of trees round the pillar and the padded block. The
+  # section build stood a tree trunk 1.2 m from the pillar's centre, 0.3 m from where the block now stands, and a second
+  # 1.5 m off on the island's in-leg side (scenery's canopy and survey trees: the canopy map has a crown over the nose).
+  # SEEN 2023 onboard 1,241.8-1,242.8 s and 2022 car film 3,245.5-3,246.5 s: the drum, the stub and the block stand
+  # clear on the island's paving, the island's rubble wall and its bank behind them, the trees beyond on the bank. A
+  # circle round a map point, so the section and the lap clear the same trees. ESTIMATED: the radius (3.0 m round a
+  # point 1.2 m north of the pillar). enabled: false = the trees as lap 0.40.15.
+  - name: Governor's Bridge nose, kept clear of trees (T-105 slice 4)
+    type: clear
+    enabled: true
+    circle: {at: [238998.30, 477934.30], radius_m: 3.0}
+    measured: seen in the 2023 onboard (1,241.8-1,242.8 s) and the 2022 car film (3,245.5-3,246.5 s) no tree on the nose by the pillar and the block
+    estimated: the circle
+

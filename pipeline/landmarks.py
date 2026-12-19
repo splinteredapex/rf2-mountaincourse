@@ -315,6 +315,11 @@ class Landmarks:
                         a_ = (it.get("pad") or {}).get("at") or ((it.get("clear") or [{}])[0].get("at")) \
                             or (it.get("points") or [[0, 0]])[0][:2]
                         self.rows.append(self._row(it, Point(float(a_[0]), float(a_[1])), kind, "film (T-102)"))
+                elif kind == "clear" and it.get("circle"):   # T-105 slice 4: a circle round a map point
+                    ce_, cn_ = (float(v) for v in it["circle"]["at"])
+                    if float(np.min((self.sc.pe - ce_) ** 2 + (self.sc.pn - cn_) ** 2)) > 80.0 ** 2:
+                        raise _NotFound
+                    self.rows.append(self._row(it, Point(ce_, cn_), kind, "film"))
                 elif kind in ("ground", "clear"):
                     rows = _rows(self.sc, it)
                     if len(rows) < 2:
@@ -711,6 +716,10 @@ class Landmarks:
             tang = np.array([sc.te[i], sc.tn[i]])
             b0 = np.array([sc.pe[i], sc.pn[i]]) + nrm * (sc.half[i] + float(cl.get("beyond_m", 2.0)))
             surf = surface
+            if cl.get("on_pads_t105_4", False) and hasattr(sc, "_on_pads"):
+                # T-105 slice 4: the cones and board stand on the A18's own tarmac (T-071's fourth part laid it under
+                # them; on the ground model they stood 0.04-0.40 m into it). false = on the ground, as lap 0.40.15
+                surf = sc._on_pads(surface)
             n_c, ev = int(cl.get("cones", 4)), float(cl.get("cone_every_m", 1.6))
             for q in range(n_c):
                 c_ = b0 + nrm * q * ev
@@ -1466,6 +1475,9 @@ class Landmarks:
                 wr.writerow({**r, "e": f"{r.get('e', 0):.1f}" if r.get("e") else "", "n": f"{r.get('n', 0):.1f}" if r.get("n") else ""})
         placed = sum(r["status"] == "placed" for r in uniq)
         missing = [r["name"] for r in uniq if r["status"] != "placed"]
+        import corner_planting                     # T-102 / T-105 slice 4: what the corner pieces drew (empty when off)
+        if corner_planting.STATS:
+            return {"placed": placed, "not_found": missing, "corner_planting": dict(corner_planting.STATS)}
         return {"placed": placed, "not_found": missing}
 
 
@@ -1653,6 +1665,13 @@ def ground_areas(sc, kind="ground"):
         if it.get("type") != kind and not (kind == "clear" and it.get("type") == "ground" and it.get("clear")):
             continue
         if it.get("enabled", True) is False or not switched_on(sc, it):
+            continue
+        if it.get("circle"):
+            # a circle round a map point (T-105 slice 4, Governor's nose): the same ground in a section (map stations)
+            # and on the lap, where a station strip moves 2-7 m between the two
+            ce_, cn_ = (float(v) for v in it["circle"]["at"])
+            if float(np.min((sc.pe - ce_) ** 2 + (sc.pn - cn_) ** 2)) <= 80.0 ** 2:
+                out.append((it.get("material", "carpark"), Point(ce_, cn_).buffer(float(it["circle"]["radius_m"]), 16)))
             continue
         rows = _rows(sc, it)
         if len(rows) < 2:

@@ -31,9 +31,64 @@ ON = [False]          # scenery.corner_planting_t102 (set by landmarks.Landmarks
 STATS = {}
 
 
+LARGE = [None]        # config/landmarks.yaml corner_planting_t105_4.large_round (T-105 slice 4), read by set_switch
+
+# T-105 slice 4 (race_day.slice4.barrier_keepout): the plan footprints of the race barriers drawn so far (air fences,
+# bales, water blocks, printed boards), as dressing.Dressing.keepout() leaves them: (triangles n x 3 x 2 in the OBJ's
+# plan metres, {cell: [triangle index]} on 1 m cells, gap_m). A clipped shrub drawn after that (the junction layouts'
+# island planting) is drawn smaller to stand gap_m clear of them, or not at all under min_share of its size: the
+# shrubs stood up to 1.0 m into the Nook island's air fence at Governor's (lap 0.40.14, 59,796-59,824 L: the fence
+# read as holed). None = as lap 0.40.15.
+KEEP_OUT = [None]
+
+
+def keepout_room(cx, cy, reach):
+    """Distance from the plan point (cx, cy) (OBJ plan metres) to the nearest barrier footprint within `reach`, 0 when
+    inside one, None when none is near or the keep-out is off."""
+    ko = KEEP_OUT[0]
+    if not ko:
+        return None
+    T, grid = ko[0], ko[1]
+    ids = set()
+    for gx in range(int(math.floor(cx - reach)), int(math.floor(cx + reach)) + 1):
+        for gy in range(int(math.floor(cy - reach)), int(math.floor(cy + reach)) + 1):
+            ids.update(grid.get((gx, gy), ()))
+    if not ids:
+        return None
+    best = None
+    p = np.array([cx, cy])
+    for i in ids:
+        a, b, c = T[i]
+        d0 = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(d0) > 1e-12:
+            l1 = ((b[1] - c[1]) * (cx - c[0]) + (c[0] - b[0]) * (cy - c[1])) / d0
+            l2 = ((c[1] - a[1]) * (cx - c[0]) + (a[0] - c[0]) * (cy - c[1])) / d0
+            if min(l1, l2, 1 - l1 - l2) >= 0:
+                return 0.0
+        for u, v in ((a, b), (b, c), (c, a)):
+            e = v - u
+            t = float(np.clip(np.dot(p - u, e) / max(np.dot(e, e), 1e-12), 0, 1))
+            d = float(np.linalg.norm(p - (u + t * e)))
+            best = d if best is None else min(best, d)
+    return best
+
+
 def set_switch(c):
     ON[0] = bool((c or {}).get("corner_planting_t102", False))
     STATS.clear()
+    # T-105 slice 4 (19 Dec): the large island shrubs at Governor's (the Nook island, 59,797-59,840 L, lap 0.40.11 render
+    # at 59,815: "still cut like gems") are this module's clipped_shrub at r up to 1.1 m: eight sides of 0.8 m each and
+    # a cone crown read as a cut stone from 3-5 m. config/landmarks.yaml `corner_planting_t105_4.large_round` draws a
+    # shrub of r >= from_r_m with more sides, a fourth ring and a rounded crown, its outline loosened (lump_m), so it reads
+    # as the films' loose rhododendron mound (2023 onboard 1,238.0-1,238.5 s). false = as lap 0.40.15.
+    import yaml
+    from pathlib import Path
+    LARGE[0] = None
+    p_ = Path(__file__).resolve().parents[1] / "config/landmarks.yaml"
+    if p_.exists():
+        lr = ((yaml.safe_load(p_.read_text(encoding="utf-8")) or {}).get("corner_planting_t105_4") or {}).get("large_round") or {}
+        if lr.get("enabled", False):
+            LARGE[0] = lr
 
 
 TALL = {"sides": 12, "rings": [(0.80, None), (1.0, 0.22), (0.95, 0.48), (0.82, 0.72), (0.52, 0.90)],
@@ -48,6 +103,29 @@ def clipped_shrub(mesh, P, x, y, z, h, r, rng, tint, n_old=6, form=None):
     sx, sy = r * rng.uniform(0.85, 1.25), r * rng.uniform(0.85, 1.25)
     old = np.array([[rng.uniform(0.95, 1.08), rng.uniform(0.95, 1.08), rng.uniform(0.42, 0.55)] for _ in range(n_old)])
     own = np.random.default_rng(int(abs(a0 * 1e6 + sx * 1e4 + sy * 1e3)) % (2 ** 32))
+    if KEEP_OUT[0]:                     # T-105 slice 4: clear of the race barriers (KEEP_OUT); the draws above are kept
+        c0 = P(x, y, z)
+        rr = max(sx, sy)
+        gap = float(KEEP_OUT[0][2])
+        room = keepout_room(float(c0[0]), float(c0[1]), rr + gap + 0.5)
+        if room is not None and room < rr + gap:
+            share = (room - gap) / rr
+            if share < float(KEEP_OUT[0][3]):
+                STATS["keepout_dropped"] = STATS.get("keepout_dropped", 0) + 1
+                return
+            sx, sy = sx * share, sy * share
+            STATS["keepout_shrunk"] = STATS.get("keepout_shrunk", 0) + 1
+    lr = LARGE[0]
+    if form is None and lr and max(sx, sy) >= float(lr.get("from_r_m", 0.7)) and \
+            (not lr.get("within") or any(math.hypot(x - w_[0], y - w_[1]) <= w_[2] for w_ in lr["within"])):
+        # T-105 slice 4: a large shrub as a loose mound (set_switch): `sides` round, six rings on an ellipsoid from the
+        # foot to a low rounded top, the outline lumpier. 16 sides: 16 x 5 quads + 16, 176 triangles (40 before).
+        # ESTIMATED shape.
+        bel = float(np.clip(old[:, 2].mean() * 0.78, 0.33, 0.43))
+        form = {"sides": int(lr.get("sides", 16)),
+                "rings": [(0.84, None), (0.98, bel * 0.55), (1.0, bel), (0.93, 0.62), (0.76, 0.80), (0.45, 0.94)],
+                "shade": [0.62, 0.84, 0.94, 1.0, 1.04, 1.07], "lump": float(lr.get("lump", 0.10))}
+        STATS["large_round"] = STATS.get("large_round", 0) + 1
     fm = form or {"sides": 8, "rings": [(0.80, None), (1.0, float(np.clip(old[:, 2].mean() * 0.78, 0.33, 0.43))),
                                         (0.74, 0.80)], "shade": [0.62, 0.94, 1.04], "lump": 0.04}
     n = int(fm["sides"])
@@ -129,6 +207,15 @@ def corner_nose(lm, it, lay, surface, P):
         STATS["nose_clears"] = STATS.get("nose_clears", 0) + 1
     pd = it.get("pad") or {}
     p3 = it.get("pad3") or {}
+    s4 = it.get("slice4") or {}
+    if p3.get("enabled", False) and s4.get("enabled", False):
+        # T-105 slice 4: the block against the pillar where the films have it (the road lane's island clearing keeps its
+        # looks since T-071's fourth part), the stub between drum and block following it. false = as lap 0.40.15
+        p3 = dict(p3, at=s4["pad_at"], heading_deg=float(s4.get("pad_heading_deg", p3.get("heading_deg", 0.0))))
+        if s4.get("stub_from") and it.get("stub"):
+            it = dict(it, stub=dict(it["stub"], **{"from": s4["stub_from"], "to": s4["stub_to"],
+                                                    "height_m": s4.get("stub_height_m", it["stub"].get("height_m"))}))
+        STATS["nose_slice4"] = 1
     if p3.get("enabled", False):            # T-105 slice 3: the block nearer the pillar, softer, printed, and the stub
         pd = p3
         st_ = it.get("stub") or {}
@@ -152,6 +239,7 @@ def corner_nose(lm, it, lay, surface, P):
                     break
                 e, n = e + away[0] * 0.1, n + away[1] * 0.1
             z = float(surface(np.array([e]), np.array([n]))[0])
+            STATS["nose_pad_at"] = (round(float(e), 2), round(float(n), 2))
             if pd is p3:
                 _soft_block(lay, P, pd.get("look", "board_blue"), e, n, z - 0.05, L, D, H + 0.05, hd, float(pd.get("round_m", 0.12)))
                 if pd.get("print"):

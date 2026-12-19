@@ -964,6 +964,76 @@ race_day:
     piece_moves:
       - {from_m: 49592, side: R, beyond_m: 11.8, why: "the near bales in front of the blocks (2023 1,027.4 s)"}
       - {from_m: 49627, side: R, beyond_m: 11.8, why: "the far bales in front of the blocks (2023 1,027.9 s)"}
+  # slice4 (T-105 slice 4, 19 Dec): each false = as lap 0.40.15. Kept at the end of race_day so the lines the
+  # film-anchor ledgers pin do not move.
+  #   sentry_box: every sentry box drawn as the films show it (street_furniture.sentry_box_v2: vertical boards, an open
+  #     front above a low boarded front and ledge, a window in each side, a felt roof with a fascia; SEEN 2023 onboard
+  #     1,237.0-1,237.5 s at Governor's); false = the plain dark box of 0.19.0
+  #   clips: the stretches in `slice4_clip` (a surveyed run the 2023 frames do not show)
+  #   bales: every wrapped round bale with its two wrap bands and flat ends (street_furniture.round_bale; SEEN 2023
+  #     onboard 1,027.4-1,027.9 s, the Bungalow: black wrap with a sheen band, flat-ended), and the poses in
+  #     `slice4_bale_poses`; false = the plain drum of 0.40.5 with the soft ends domed
+  #   bungalow: the Bungalow's blocks and bales placed again against the mapped buildings (`slice4_row_moves`,
+  #     `slice4_run_setback`, `slice4_piece_moves`); false = as 0.40.15
+  #   air_rows: the air fence rows in `slice4_air_rows` at the height the film shows, as cushions; false = as 0.40.15
+  #   mouth_closures: the closures in `slice4_mouth_closures` (no audit row has them); false = none, as 0.40.15
+  #   barrier_keepout: shrubs drawn after the race barriers stand clear of them (`slice4_keepout`); false = as 0.40.15
+  slice4: {sentry_box: true, clips: true, bales: true, bungalow: true, air_rows: true, mouth_closures: true, barrier_keepout: true}
+  # slice4_clip (slice 4): as survey_barriers.clip, read with slice4.clips on. SEEN: film and time in each why.
+  slice4_clip:
+    # Governor's approach, the Nook island and the hairpin's outside: the 2025 row "blue with white oval Arai logos,
+    # continuous along outside kerb of Governor's hairpin and into the dip" (data/raceday_survey.csv 59,797-59,895 L,
+    # Harrison 1,028.4-1,034.1 s) drew an air fence along the island's kerb and round the hairpin's outside (lap 0.40.13:
+    # race_barrier_air at 59,815, 59,839, 59,875 L), standing in front of the sentry box. The 2023 onboard shows the
+    # island bare behind its black-and-white kerb: grass, rhododendrons, the sentry box, the TT corner board (1,237.0-
+    # 1,238.5 s), and past the nose the A18's mouth with the closure board and cones, then the ring with its sacks
+    # and the marshals, no air fence on the left (1,240.0-1,242.8 s). Harrison's Arai run is the boards on the in-leg
+    # (right), drawn from the 2023 row. The 2023 row there is `none` (59,531-59,862 L). SEEN; ends ESTIMATED +-5 m
+    - {from_m: 59790, to_m: 59900, side: L, kinds: [air], enabled: true,
+       why: "Governor's: no air fence on the left, the island bare behind its kerb and the A18's mouth open to the ring (2023 onboard 1,237.0-1,242.8 s). SEEN"}
+  # slice4_bale_poses (slice 4, with slice4.bales): each bale of a `pieces` entry (keyed by its from_m and side) stood
+  # `up` on its end or lying `along` or `across` the road, a hand's gap between them so two never read as one drum.
+  # SEEN 2023 onboard 1,027.4-1,028.0 s, the Bungalow: the near group lies in a row, the pair by the hut one on end.
+  slice4_bale_poses:
+    - {from_m: 49592, side: R, poses: [along, across, along, across, along]}
+    - {from_m: 49627, side: R, poses: [up, along]}
+  # The Bungalow, placed again (slice 4, with slice4.bungalow; T-108 slice 3's anchor 1,028.60 s = 49,644, the near
+  # tram rail). Read against the mapped things in the same frames, not against the film's time: the stone hut
+  # (lap 49,624-49,630, 23-28 m right of the centre line), the station (49,642-49,653, 28-44 m right), the tram rails
+  # across the forecourt (49,644-49,652 at 16 m right) and the yellow box (49,634-49,650, 4.6-11.4 m right).
+  # SEEN 2023 onboard 1,027.4 s (full size): left to right, the blue run in front of the station near the course,
+  # two bales, the low blue blocks running in front of the hut and on past its near end, five black bales in a row,
+  # then the yellow field barriers; 1,028.0 s: the pair of bales abeam in front of the hut, the blocks before them out
+  # of frame; 1,028.4 s: blocks behind the yellow box up to the station's corner, the rails clear. The 360 lap
+  # (2025) 3,144-3,145.5 s, looking right: the same line in front of the hut, bales at both ends of it, the rails and
+  # the yellow box clear. So the blocks stood 8-12 m early at their near end and stopped 12 m short of the station's
+  # corner; the bales were right against the hut. The anchor's +35 m would put the blocks over the rails and on the
+  # island: no frame shows that. SEEN: the order and the buildings; ESTIMATED: each end +-4 m, the set-backs.
+  slice4_row_moves:       # race_day.mouth_fixes rows moved (keyed by the entry's from_m, to_m and side)
+    - {from_m: 49596, to_m: 49661, side: R, to_from_m: 49604, to_to_m: 49639}
+  slice4_run_setback:     # bungalow_t103.run_setback entries replaced (keyed by was_from_m and side)
+    - {was_from_m: 49596, from_m: 49604, to_m: 49639, side: R, beyond_m: 13.0,
+       why: "the blue blocks in front of the hut and on to the station's corner, the rails clear (2023 1,027.4-1,028.4 s; 360 3,144-3,145.5 s)"}
+  slice4_piece_moves:     # `pieces` / `slice3_pieces` entries moved (keyed by their from_m and side)
+    - {from_m: 49592, side: R, to_from_m: 49597, to_to_m: 49603, count: 5,
+       why: "five black bales in a row before the blocks' near end, the yellow field barriers beyond them (2023 1,027.4 s). SEEN; spot ESTIMATED"}
+  # slice4_air_rows (slice 4, with slice4.air_rows): an air fence row (keyed by from_m, to_m, side) at the height and
+  # depth the film shows. St Ninian's: the row's why ("print not drawn") made the banner-board rule draw it as a 0.2 m
+  # board, in two short lengths either side of the mouth (lap 0.40.14); the 2023 onboard 21.2-21.6 s shows a cushion
+  # about 1.1-1.2 m high in modules of about 2.5-3 m (black top, blue foot, the Monster print: partner art, drawn plain
+  # blue). SEEN; height ESTIMATED +-0.1 m
+  slice4_air_rows:
+    - {from_m: 395, to_m: 430, side: R, h_m: 1.15, depth_m: 0.7, no_banner: true}
+  # slice4_mouth_closures (slice 4, with slice4.mouth_closures): as mouth_closures, where no audit row has the closure.
+  slice4_mouth_closures:
+    - {at_m: 36890, side: R, setback_m: 3.0, mat: barrier_yellow,
+       why: "Milntown, Glen Auldyn Road: yellow pedestrian barriers across the mouth, people behind (2023 onboard 747.6-747.9 s; survey 36,920-36,948 R 'few behind yellow barriers at junction'). SEEN; set-back ESTIMATED"}
+  # slice4_keepout (slice 4, with slice4.barrier_keepout): gap_m, the room a shrub keeps from a barrier's footprint;
+  # min_share, under this share of its size the shrub is left out; hedge_bulge_m, how far a hedge's bushes lean out past
+  # its logged face (pipeline/collision.py: up to 0.35 m at shoulder height), kept clear by padding runs (air, bales,
+  # water, blocks, sheet) before a hedge.
+  # ESTIMATED
+  slice4_keepout: {gap_m: 0.1, min_share: 0.35, hedge_bulge_m: 0.35}
 
 woodland:
   # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards
