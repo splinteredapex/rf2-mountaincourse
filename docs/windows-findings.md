@@ -2562,7 +2562,7 @@ corner padding, the Bungalow's shortened blue run, Governor's bale ring, bales l
 - **Housekeeping:** `build_lap_v0.40.1` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.2 to 0.40.6 kept); 366 GB free.
 
 
-## 19 Dec, 11:35: T-106, walls and hedges out of side-road mouths (no game run)
+## 19 Dec, 11:30: T-106, walls and hedges out of side-road mouths (no game run)
 
 No change to the road paint, surface or line: every RaceSurface object is identical before and after on ten section
 builds. Reason for the edge changes: the onboard films (car2022, 2023), frame by frame at each place in
