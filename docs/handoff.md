@@ -1,16 +1,19 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 17:45 (**0.40.12 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 17:55 (**0.40.12 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
 
 ## State
 
-- **Chris, 19 Dec:** 06:45, no export today. 10:05: "Keep working autonomously for the rest of the day and through the
-  night." Overnight defaults: keep all, he judges on the drive. The famous house: deferred, none of the map's named houses.
-- **Raised kerbs** (Chris, 19 Dec: "Make the raised kerbs solid at real height"; T-109, `docs/kerb-form.md`): checked on
-  lap 0.40.8, 12.9 km raised and painted, in the collision mesh. Later slice: corner radii, lone stone top, Ballaugh.
+- **Chris, 19 Dec, 17:50: "Keep working autonomously through the night. We have 40% usage remaining. Stop when we're
+  down to 10% so we have margin for an export. I'll get an opportunity to test tomorrow night"** (20 Dec). No session
+  can read the meter: pace by `python tools/usage_proxy.py --since 2026-12-19T17:50 --budget 130` (worst case the 60 %
+  was all spent on 19 Dec, 259 M weighted tokens, so 30 % is at least 130 M). **At 100 M launch nothing new; at 130 M
+  have sessions hand back, merge what passes, write the handoff and stop.** No export without his word.
+- **Standing (Chris):** overnight defaults kept, he judges on the drive. The famous house: deferred, do not ask.
+- **Raised kerbs** (T-109, `docs/kerb-form.md`): checked on lap 0.40.8, 12.9 km raised, painted, in the collision mesh.
 - **Film anchors applied** (T-108, `1f58081`; `docs/film-anchors-applied.md`): 50 twice-read anchors in, 10 retired;
   every film row re-placed with its keyed data and config numbers (`tools/film_rekey.py`, `undo` restores; its ledger
   pins **data rows by line: append to `data/*.csv`, never insert**).
@@ -25,11 +28,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **0.40.12 is building** (started 17:35, `bash tools/lap_build.sh 0.40.12 0.40.11 ...` in `staging-0.40`; logs
   `out/logs/build_v0.40.12/`; renders `work/review_builds/v0.40.12/`): hedge faces and the far land's first part.
   Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.7`, version 0.40.13.
-- **0.40.9** (`docs/changes/CHANGES_v0.40.9.md`): pavements part 3 (T-011: 38.05 km of side; **Chris, 14:00: "Keep
-  the narrow kerbed strip as a footway"**), dressing slice 2 (T-105), objects off side roads (T-094, checked).
-  **Read `chk_sign_level.log` after every pavement change** (a new footway under one sign put a pair out of level).
-  Left on T-011: footways narrowed to 0.85 m, 1.6 km with no room. T-105: the task log.
-- **Governor's** (T-071): no exit lane or splitter exists; the A18 meets the ring 8 m off (our hairpin, frozen).
+- **0.40.9**: pavements part 3 (T-011: 38.05 km of side; **Chris: "Keep the narrow kerbed strip as a footway"**),
+  dressing slice 2 (T-105), objects off side roads (T-094). **Read `chk_sign_level.log` after every pavement change.**
 - **In 0.40.12: hedge faces** (T-091 fourth part, `143bec4`, 920 tests; `docs/hedges.md`): the game's hedge
   face was 0.27-0.30 of the road's brightness against 0.44-0.85 in the films; now brighter (`hedge_face_v4`), toned bush
   by bush (`bush_light`), rows wandering (`row_wander`); no triangles or alpha added. Still a faceted mass: next is
