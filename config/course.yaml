@@ -1473,6 +1473,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # white-painted walls with white piers, a gap and planting; 498.25 s (23,940): white pickets on a low wall in front of
   # the stone terrace and white cottage, with gates. The blue house's blue wall and railings (23,889-23,902) stay the
   # survey's. ESTIMATED: piece ends and gates (+-2 m), heights, the planting. enabled: false = 0.26.0.
+  # T-099 (19 Dec): a front_garden_walls piece (with its planting and top hedge) stops at the corners of a side road's
+  # mouth, a pier at each cut end, instead of running across the mouth's tarmac (scenery._garden_piece_mouths). The 0.40.3
+  # lap had garden walls and hedges standing across High View Road 565 R, Inner Circle 672 R, Hildesley Road 737 L and
+  # High View Road 803 R at the top of Bray Hill. SEEN 2023 onboard 24.7 s, 26.45 s, 27.45 s, 28.6 s and 2022 car film
+  # 55.2 s, 62.7 s, 72.7 s: each mouth open kerb to kerb, the walls ending at its corners. The mouths stay where the map
+  # puts them (the films' spacing from the checked crossroads puts High View Road at 564-579, the map 565: docs/junctions/
+  # bray-hill-side-roads.md). ESTIMATED: the corner at the mouth row's end (bellmouth by class, +-3 m). false = as 0.40.4.
+  garden_walls_stop_at_mouths: true
   front_garden_walls:
     enabled: true
     # 0.31.0 (review-v0.29.0 finding 2): the planting behind a piece gets a point every planting_every_m (it had three
