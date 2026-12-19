@@ -4,10 +4,10 @@ title: The Bungalow - double white lines, the level crossing's signals, the bale
 lane: road
 sections: [4B]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: bungalow (Opus agent)
+branch: bungalow
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
 updated: 2026-12-19
@@ -37,3 +37,4 @@ the same files.
 
 - 2026-12-19: opened by the coordinator from review-v0.40.4 (plan item 8)
 - 2026-12-19: ready. 19 Dec map audit - the raw OSM extract has the tramway's level-crossing nodes at 49,641-49,646 (two on the course's line) and cattle grids at 49,645 and 49,648 (15 m off) and 52,223; none is read by the build
+- 2026-12-19: claimed by bungalow (Opus agent)

@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 18:10 (**0.40.12 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 18:20 (**0.40.12 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -17,10 +17,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   every film row re-placed with its keyed data and config numbers (`tools/film_rekey.py`, `undo` restores; its ledger
   pins **data rows by line: append to `data/*.csv`, never insert**).
 - **0.40.10** (`docs/changes/CHANGES_v0.40.10.md`): the film anchors alone, plus the sign limit. All 24 speed-sign
-  pairs level; film check level (97.16 to 97.15 % over all station-sides; the "97.31" first reported was the
-  like-for-like figure: `build_compare.py` now reads the right line). **Fault: Glen Auldyn Road's mouth at Milntown is
-  walled across** (36,870-36,892 R; the car film's estate-wall row was noted a second early). With 55 station-sides
-  that left "agree" (16 clusters in the CHANGES) it is the first job of T-108's second slice, now at work.
+  pairs level; film check level (97.16 to 97.15 % over all station-sides). **Fault: Glen Auldyn Road's mouth at
+  Milntown is walled across** (36,870-36,892 R); 55 station-sides left "agree" (16 clusters, in the CHANGES).
 - **0.40.11 built, read and backed up** (`docs/changes/CHANGES_v0.40.11.md`): hedge skyline, Governor's paint, eight
   mouths, corner planting; every proof shown bar two unchanged cells. Worst view 1,030,439 / 734; film check 97.19 %,
   none lost; edges on side-road tarmac 65. Open: two gem-cut shrubs on Governor's left island; the pillar drawn square.
@@ -39,9 +37,13 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Merged for 0.40.13: far houses** (T-064 follow-up, `126a17c`, 930 tests): 18 ground pieces drawn to 3.2-4.45 km
   (`far_view.ground_reach.pieces`, +43.9k triangles / +11 objects at 58,300, none at 2.0-2.5 km; **needs the export**)
   and far walls reach the drawn ground (`horizon.building_foot`). To judge in the game: the darker unhazed band at 58,250.
-- **At work (three):** `film-anchors-2` (T-108, platform): the Milntown mouth, row ends moved into mouths, the 16
-  clusters. `hedge-shapes` (T-091 fifth part, edge). `race-dressing-3` (T-105 slice 3, objects): Governor's round
-  pillar and padding, mouth closures, stands, a quality pass. Next free slot: a road-lane junction task (T-061, T-071).
+  **Film anchors, slice 2** (T-108, `454c5b4`, 935 tests): five more twice-read anchors, row ends re-read at 15 mouths
+  and 6 clusters, `tools/film_mouth_ends.py`. **Milntown's mouth is still walled**: the wall is the map bridge's right
+  parapet (`landmarks.py`), handed to `race-dressing-3` with a proven patch. The Nook is unchanged to 0.40.11 (renders
+  `work/review_builds/nook/`): compare 59,480 and 59,530 again on 0.40.13 (the Harrison anchor moves its rows 17 m).
+- **At work (three):** `hedge-shapes` (T-091 fifth part, edge). `race-dressing-3` (T-105 slice 3, objects): the
+  parapet cut first, then Governor's round pillar and padding, mouth closures, stands, a quality pass. `bungalow`
+  (T-104, road lane, paint only): double white lines, the tram crossing's rails, briefs for signals and bales.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -63,9 +65,9 @@ outcrops (T-013). 4. Buildings: brick (T-044), lamps (T-043), Signpost blocks (T
 Only he can: **say when to export** (not today); name the "famous house on the way to Ramsey" (deferred); say where the
 yellow lines looked wrong, and send the six photos listed in `docs/yellow-lines.md`; say whether the board at the Glen
 Auldyn Road corner is a Milntown board; wake the screens for the HDR test (T-088); on the next drive: an fps capture,
-Braddan with Shadows on Low (T-092), the far sea's look from Kate's and the Creg (card, 17:35: keep, judge on the drive), blue
-strips from the Mountain, the Nook bend's feel; the pit exit (T-048); the
-mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
+Braddan with Shadows on Low (T-092), the far sea's look from Kate's and the Creg (card: keep, judge on the drive), blue
+strips from the Mountain, the Nook bend's feel; the pit exit (T-048); the mapping email (T-027); the 7 direction-sign
+screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 ## Cards waiting
 
@@ -92,8 +94,7 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 
 ## Housekeeping
 
-19 Dec, 17:35: 365 GB free (Chris's card: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests closed,
-#8 kept; `main` stays until 1.0). Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.7` to
-`v0.40.11`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `film-anchors-2`, `hedge-shapes`, `race-dressing-3` (at work), `trees-r4`.
-Merged, to remove when no session writes to `work/`: today's thirteen merges (`far-land` too), `pavements-2`, one `agent-*`.
+19 Dec, 17:35: 365 GB free (Chris's card: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
+closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.7` to `v0.40.11`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `hedge-shapes`, `race-dressing-3`, `bungalow` (at work), `trees-r4`.
+Merged, to remove when no session writes to `work/`: today's fourteen merges, `pavements-2`, one `agent-*`.
