@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 20:31 (**0.40.14 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 20:57 (**0.40.14 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -32,18 +32,18 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   turf-to-rock patch at 15,799 L. The tramway's fence stands on the forecourt in this build (gone in 0.40.15). Then
   back up, CHANGES, changelog, findings, delete `build_lap_v0.40.9`, version 0.40.15. **Export candidate: 0.40.13
   now; 0.40.14 or 0.40.15 if they read clean.**
-- **Merged for 0.40.15: Sulby crossroads and the Bungalow's objects** (T-103, `e65817c`, 972 tests;
-  `docs/landmarks/sulby-crossroads.md`): the church is Sulby Methodist, built with its tower and spire (trees cleared
-  30,938-30,985 R so it shows); the corner house as April 2025; the two stubs gone. At the Bungalow: three signals, the
-  tramway's fence and ballast off the forecourt, blocks and bales set back; race runs stand on a pad's own height
-  lap-wide (`race_runs_on_pads_t103`: read `feet_on_pad` on the lap).
-  **Verges, first part** (T-012, `ca58f98`, 980 tests; `docs/verges.md`): grass and fern cards at hedge, bank and
-  wall feet (`scenery.verge_foot`, 560-row film survey), fern banks at Glen Helen (+2.1 screens, accepted) and the
-  Nook (thinned to +0.19 at 59,700: read the lap's alpha there), the board-like sward at 57,000 made ragged.
+- **Merged for 0.40.15** (985 tests at `bd10699`): **Sulby crossroads** (T-103; `docs/landmarks/sulby-crossroads.md`):
+  the church is Sulby Methodist, with tower and spire (trees cleared 30,938-30,985 R so it shows); corner house as
+  April 2025; the stubs gone. **The Bungalow's objects** (T-103): three signals, the tramway's fence and ballast off
+  the forecourt, blocks and bales set back; race runs stand on a pad's height lap-wide (`race_runs_on_pads_t103`: read
+  `feet_on_pad`). **Verges, first part** (T-012; `docs/verges.md`): grass and fern cards at hedge, bank and wall feet
+  (`scenery.verge_foot`, 560-row film survey), fern banks at Glen Helen (+2.1 screens, accepted) and the Nook (thinned
+  to +0.19 at 59,700: read the lap's alpha), the sward at 57,000 made ragged. **Governor's, fourth part** (T-071): the
+  island keeps the block's print (`keep_looks`), Governor's Road's entry as seen, the A18's east side to the ring.
 - **At work (three; Chris's card, 19 Dec; back to two if a lap fails or slows):** `verges-2` (T-012, edge: a grass
-  skirt on the hedge's lower face where it stands at the kerb, the strip as a band at 18,500 R). `governors-4`
-  (T-071, road: the block against the pillar, the ring's markings, the A18 arm 8 m off). `film-anchors-3` (T-108,
-  platform: the wall lost at 30,460 R, gate and piers gone in 28,100-29,520, a 2023 anchor at the Bungalow's rails).
+  skirt on the hedge's lower face where it stands at the kerb, the strip as a band at 18,500 R). `film-anchors-3`
+  (T-108, platform: the wall lost at 30,460 R, gate and piers gone in 28,100-29,520, a 2023 anchor at the Bungalow's
+  rails). `race-dressing-4` (T-105, objects: Governor's block against the pillar, bales, marshals' huts, the stands left).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -53,7 +53,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
-1. Junctions: Governor's rest (T-071, at work), kerbs and stop line (T-061), mouths (T-010), T-090's three walls.
+1. Junctions: kerbs and stop line (T-061), mouths (T-010), T-090's three walls.
 2. Foliage: verges and the hedge foot (T-012, at work), the hedge face (T-091), the Mountain's posts (T-084), crowns
 (T-092, blocked). 3. Mountain views: far ridges and haze (T-064), Kate's outcrops (T-013). 4. Buildings: brick (T-044),
 lamps (T-043), Signpost blocks (T-062). 5. Film rows (T-108 at work, T-069), fps levers (T-002), switches (T-030).
@@ -96,4 +96,4 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 19 Dec, 20:20: 357 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.9` to `v0.40.13`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `verges-2`, `governors-4`, `film-anchors-3`. Merged, to remove when no session writes to `work/`: 21.
+`staging-0.39`, `trees-r4`; at work `verges-2`, `film-anchors-3`, `race-dressing-4`. Merged, to remove when no session writes to `work/`: 22.
