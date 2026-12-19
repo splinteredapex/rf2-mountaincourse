@@ -7,11 +7,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 ## State
 
-- **Chris, 19 Dec, 17:50: "Keep working autonomously through the night. We have 40% usage remaining. Stop when we're
-  down to 10% so we have margin for an export. I'll get an opportunity to test tomorrow night"** (20 Dec). No session
-  can read the meter: pace by `python tools/usage_proxy.py --since 2026-12-19T17:50 --budget 130` (worst case the 60 %
-  was all spent on 19 Dec, 259 M weighted tokens, so 30 % is at least 130 M). **At 100 M launch nothing new; at 130 M
-  have sessions hand back, merge what passes, write the handoff and stop.** No export without his word.
+- **Chris, 19 Dec, 17:50 and 18:00: "Keep working autonomously through the night ... I'll get an opportunity to test
+  tomorrow night"** (20 Dec), then **"Don't worry, we won't hit the limit overnight. Keep working, I'll review in the
+  morning"**: no usage stop line. `python tools/usage_proxy.py --since 2026-12-19T17:50` gives the night's cost for the
+  morning note. **No export without his word**; name the best export candidate here for him.
 - **Standing (Chris):** overnight defaults kept, he judges on the drive. The famous house: deferred, do not ask.
 - **Raised kerbs** (T-109, `docs/kerb-form.md`): checked on lap 0.40.8, 12.9 km raised, painted, in the collision mesh.
 - **Film anchors applied** (T-108, `1f58081`; `docs/film-anchors-applied.md`): 50 twice-read anchors in, 10 retired;
