@@ -10,6 +10,8 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 19 Dec | **The "famous house on the way to Ramsey" is Bishopscourt** (message, 22:30, with a map screenshot of Bishopscourt Glen). Built as its own landmark task (T-112) | Current. Ends the deferral of 19 Dec morning |
+| 19 Dec | **Photo-texture trial** (card, 22:28, after driving another author's course: "the texture usage is much better ... more photography"): CC0 photographic textures tried off the road on one stretch, judged on before/after renders. The road surface and road paint stay as they are. His own photos stay observation-only | Current (T-113) |
 | 19 Dec | Jim Pearson's TT course (installed in the normal rFactor 2) is compared by driving it in the normal game; it is not unpacked into ModDev. For looking only: nothing from it is copied | Current |
 | 19 Dec | `main` stays as it is until 1.0: it is brought up to date at the first Sim Centre release, when Chris names it. Pull request #8 (grip-and-events into main) stays open as the route; the eight stale ones (#1-#7, #13) were closed on his card | Current |
 | 19 Dec | The far sea keeps its colour (he likes it into Kirk Michael); whether it reads wrong from Kate's Cottage and the Creg, where the films show it dark and hazed, is judged on the next drive | Current, until that drive |

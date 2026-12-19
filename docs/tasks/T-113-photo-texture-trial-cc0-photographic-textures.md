@@ -1,0 +1,40 @@
+---
+id: T-113
+title: Photo-texture trial - CC0 photographic textures off the road (kerbs, walls, bark, leaves, grass)
+lane: platform
+sections: [all]
+priority: 1
+status: in-progress
+depends: []
+owner: photo-textures (Opus agent)
+branch: photo-textures
+needs_chris:
+validated_by: Chris, on before/after renders and then a drive
+updated: 2026-12-19
+---
+
+## Objective
+
+Chris, 19 Dec 2026, after driving another author's version of the course: "the texture usage is much better; I think
+he's likely used more photography, rather than building vectors within the model (look at the kerbing and road lines
+etc); however, we've modelled 3d elements better". On a card he chose "Trial CC0 photos, off the road": photographic
+textures from CC0 libraries on one short stretch, with before and after renders for him to judge. The road surface and
+road paint stay as they are (he rated them highly on the 0.39.1 drive). The lap already uses CC0 scans for some
+materials (`assets/cc0`: stone walls, bark, grass, roofs); kerbs, fences, foliage and much else are generated.
+
+## Start from
+
+- `docs/textures.md`, `docs/pbr-materials.md`, `docs/texture-budget-plan.md`, `docs/data-sources.md` (Poly Haven and
+  ambientCG are CC0 and first choice); `pipeline/textures.py`, `texgen.py`, `config/materials.yaml`; `assets/cc0/CREDITS.md`.
+
+## Acceptance
+
+- [ ] An audit: every material a driver sees within 15 m of the road, whether generated or from a photo scan, ranked by screen share
+- [ ] Photo-based versions of the worst generated ones on one stretch, each behind a switch, before/after renders at the driver's eye
+- [ ] Sources CC0 only, credited in `assets/cc0/CREDITS.md`; texture memory and fps cost reported; road surface and paint untouched
+- [ ] Validated by: Chris, on the renders and then a drive
+
+## Log
+
+- 2026-12-19: opened by the coordinator from Chris's card answer (22:28)
+- 2026-12-19: claimed by photo-textures (Opus agent)
