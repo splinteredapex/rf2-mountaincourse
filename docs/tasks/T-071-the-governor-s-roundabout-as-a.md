@@ -4,9 +4,9 @@ title: 'The Governor''s roundabout as a layout: its ring, the A18''s two-lane en
 lane: road
 sections: [all]
 priority: 2
-status: in-progress
+status: ready
 depends: []
-owner: governors-ring (Opus agent)
+owner:
 branch: governors-ring
 needs_chris:
 validated_by: the renders beside the films, then a build Chris sees
@@ -35,3 +35,4 @@ The course line, heights, width and camber stay frozen (the lane cannot be measu
 
 - 2026-12-18: opened by the coordinator from T-066's hand-over
 - 2026-12-19: claimed by governors-ring (Opus agent)
+- 2026-12-19: ready. First part merged (governors-ring 0e3c705, 755 tests). Switch scenery.governors_roundabout_layout - Governor's Road leaves the ring as two one-way carriageways with a kerbed island, give-way line and triangle (MAP, widths and paint ESTIMATED), two-way beyond to 300 m, kerbs and footways, no rule walls; four lane arrows on the A18 (SEEN 2023 onboard 1,240.0-1,240.5 s). Course surface identical on and off; side effect - the left verge at 59,846-59,850 is levelled towards the arms (grass up to 4.6 m higher under the ring's edge, paved strip up to 6.5 cm; nothing at or inside the edge) - look at it on the lap. Section cost +3,679 faces, alpha at 59,700 unchanged. LEFT - Glencrutchery Road as an arm to the mini roundabout at 60,007 and its markings; the A18's exit lane and splitter; markings on the ring; a film-beside-render sheet. FOR CHRIS (paint on the course's own tarmac, not drawn) - the A18's give-way dashes at the ring (SEEN 2023 frame at 59,855) and the hatched nose between the lane and the A18 (SEEN 1,240.0-1,240.8 s). Lap must show - the two carriageways and island near 59,854, four arrows, no new walls_on_pad or pad_on_road rows at 59,800-59,900
