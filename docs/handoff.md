@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 20:20 (**0.40.14 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 20:31 (**0.40.14 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -24,25 +24,26 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   at 30,460 R (its pier pair lone at 30,477 R); Milntown's mouth still walled.** The Nook is unchanged to the eye.
 - **0.40.14 is building** (started 20:09 at `6dffcd2`, `bash tools/lap_build.sh 0.40.14 0.40.13 ...` in `staging-0.40`;
   logs `out/logs/build_v0.40.14/`; renders `work/review_builds/v0.40.14/`). It adds **dressing slice 3** (T-105;
-  `docs/race-dressing.md`: map bridge parapets stop at a mouth, `scenery.bridge_parapet_mouth_cut`, **Milntown's fix**,
-  and Greeba, Quarterbridge, Union Mills; Governor's rubble pillar, printed block and stub; a sentry box, five empty
-  scaffold stands, five mouth closures, pads at seven posts) and **the Bungalow as a junction** (T-110,
-  `docs/junctions/bungalow.md`: forecourt with yellow box and rails, kerbed island, Sulby Glen Road's hatched merge,
-  the left strip; all drivable and flush; `scenery.bungalow_layout_t110`). Must show: no pad row at 36,870-36,900 R,
-  every new pad row a mouth closure, the start's stands against the pit rows, RaceSurface as 0.40.13, no step at the
-  Bungalow's edge, the 37-face turf-to-rock patch at 15,799 L. Known: the tramway's fence stands on the new forecourt
-  (with `sulby-church`). Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.9`, version 0.40.15.
-  **The best export candidate will be 0.40.14 if it reads clean; until then 0.40.13.**
+  `docs/race-dressing.md`: map bridge parapets stop at a mouth, **Milntown's fix**; Governor's rubble pillar, printed
+  block and stub; a sentry box, five empty scaffold stands, five mouth closures, pads at seven posts) and **the
+  Bungalow as a junction** (T-110, `docs/junctions/bungalow.md`: forecourt with yellow box and rails, kerbed island,
+  Sulby Glen Road's hatched merge; drivable and flush). Must show: no pad row at 36,870-36,900 R, every new pad row a
+  mouth closure, the start's stands against the pit rows, RaceSurface as 0.40.13, no step at the Bungalow's edge, the
+  turf-to-rock patch at 15,799 L. The tramway's fence stands on the forecourt in this build (gone in 0.40.15). Then
+  back up, CHANGES, changelog, findings, delete `build_lap_v0.40.9`, version 0.40.15. **Export candidate: 0.40.13
+  now; 0.40.14 or 0.40.15 if they read clean.**
 - **Merged for 0.40.15: Sulby crossroads and the Bungalow's objects** (T-103, `e65817c`, 972 tests;
   `docs/landmarks/sulby-crossroads.md`): the church is Sulby Methodist, built with its tower and spire (trees cleared
   30,938-30,985 R so it shows); the corner house as April 2025; the two stubs gone. At the Bungalow: three signals, the
   tramway's fence and ballast off the forecourt, blocks and bales set back; race runs stand on a pad's own height
   lap-wide (`race_runs_on_pads_t103`: read `feet_on_pad` on the lap).
-- **At work (three; Chris's card, 19 Dec; back to two if a lap fails or slows):** `verges` (T-012, edge: foot strip of
-  grass and fern from a 560-row film survey; sent back to bring the Nook bank's alpha under the limit at 59,700; then
-  the grass skirt on hedges at the kerb). `governors-4` (T-071, road: the block against the pillar, the ring's
-  markings, the A18 arm 8 m off). `film-anchors-3` (T-108, platform: the wall lost at 30,460 R, the gate and piers
-  gone in 28,100-29,520, five moved rows, a 2023 anchor at the Bungalow's rails).
+  **Verges, first part** (T-012, `ca58f98`, 980 tests; `docs/verges.md`): grass and fern cards at hedge, bank and
+  wall feet (`scenery.verge_foot`, 560-row film survey), fern banks at Glen Helen (+2.1 screens, accepted) and the
+  Nook (thinned to +0.19 at 59,700: read the lap's alpha there), the board-like sward at 57,000 made ragged.
+- **At work (three; Chris's card, 19 Dec; back to two if a lap fails or slows):** `verges-2` (T-012, edge: a grass
+  skirt on the hedge's lower face where it stands at the kerb, the strip as a band at 18,500 R). `governors-4`
+  (T-071, road: the block against the pillar, the ring's markings, the A18 arm 8 m off). `film-anchors-3` (T-108,
+  platform: the wall lost at 30,460 R, gate and piers gone in 28,100-29,520, a 2023 anchor at the Bungalow's rails).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -96,4 +97,4 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 19 Dec, 20:20: 357 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.9` to `v0.40.13`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `verges`, `governors-4`, `film-anchors-3`. Merged, to remove when no session writes to `work/`: 20.
+`staging-0.39`, `trees-r4`; at work `verges-2`, `governors-4`, `film-anchors-3`. Merged, to remove when no session writes to `work/`: 21.
