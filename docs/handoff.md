@@ -1,7 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 03:50 (**0.40.0 built, checked, backed up and reviewed overnight; 0.40.1, a fix-only rebuild, is
-building; nothing exported; Chris approves the export in the morning**).
+Last updated: 19 Dec 2026, 03:36 (**0.40.0 built, checked, backed up, reviewed; patch 0.40.1 building; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -33,7 +32,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   (`work/review_v0.40.0/final/fs_sheet.jpg`, `cr_sheet.jpg`). 675 tests. **When it is built:** read `chk_*.log` against
   `out/logs/build_v0.40.0/final/`, look at `work/review_v0.40.0/p1/r_*.png`, back up to `build_lap_v0.40.1`, CHANGES,
   changelog row, a short section in `docs/windows-findings.md` (a patch gets no review). **Export 0.40.1, not 0.40.0.**
-- **At work (03:50):** two Opus element sessions, each in its own worktree: `braddan-wall` (T-093, road lane) and `hedges-r4`
+- **At work (03:36):** two Opus element sessions, each in its own worktree: `braddan-wall` (T-093, road lane) and `hedges-r4`
   (T-091 parts 2-4 only: foot seam, tops off the edge line, Kerrowmoar's height; edge lane). They push and hand back; the
   coordinator reviews the diff and sheets, merges, runs the tests. Whether they go into the build Chris drives depends on
   the time: a further lap takes 65 minutes with checks, and the export 2 h 14 min.
@@ -48,7 +47,6 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   the Mountain's one fence (the mapped fence is kept); the fence is still drawn.
 - **A section build is not the lap** (the Nook fence crossed a lane's mouth only on the lap): prove layouts on a lap build.
   Section builds run in map stations; render stations are absolute (`build/<name>/centreline.csv`).
-- **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private).
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as the review of 0.40.0 leaves it
 
@@ -73,7 +71,7 @@ pass on the Nook lane or Governor's Bridge: closed to the public.
    signs drawn covered; the moor ground back on the lit shader lap-wide; far hedges to 2 km and Onchan's ground to 3.4 km at
    about +2 % triangles in the slow 2.0-2.5 km stretch; hedges allowed to lean over the edge line on narrow stretches
    (T-091 is capping it); the Crosby moved 24 m on the 2022 car film's evidence; the Creg's forecourt walls removed.
-3. Hedge blossom: a seasonal choice (June hawthorn is over; not drawn).
+3. Hedge blossom: a seasonal choice (not drawn).
 4. Housekeeping, the rest (T-024): four old `agent-*` worktrees with one changed tracked file each, old bulk in `out/`, the
    9 old pull requests, and `main`.
 
@@ -96,7 +94,7 @@ pass on the Nook lane or Governor's Bridge: closed to the public.
 
 ## Housekeeping
 
-19 Dec, 03:50: 389 GB free. Backups kept under the rule: `build_lap_v0.36.0` (installed before 0.39.1) and `v0.37.0` to
+19 Dec, 03:36: 389 GB free. Backups kept under the rule: `build_lap_v0.36.0` (installed before 0.39.1) and `v0.37.0` to
 `v0.40.0`; when 0.40.1 is backed up, `v0.37.0` may go. Worktrees: `staging-0.40` (the build), `staging-0.39` (the
 installed build's export), `braddan-wall`, `hedges-r4`, four old `agent-*` (card 4). Removed overnight with the tool, private
 folders unchanged each time: ten merged task worktrees and `staging-0.36`. Scratch section builds deleted from `build/`.
