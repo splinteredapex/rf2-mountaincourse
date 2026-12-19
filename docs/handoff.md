@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 12:46 (**0.40.8 building; two element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 13:11 (**0.40.8 building; two element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -15,11 +15,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   kerbstone elsewhere (in the collision mesh), crossovers at dropped rows. Left for a later slice: paint round corner
   radii, Ballaugh's set-back kerb, film-log kerb runs still flat, map-rule mouths that swallow surveyed kerb.
 - **Film placements (T-108), nothing applied yet** (junctions sit on map nodes; the films' clock is what is off): the
-  68 proposed anchors read again blind: 51 supported twice
-  (`docs/film-anchor-second-reading.md`); Glencrutchery Road counted in three films: the checked 2023 anchor 1258.9 s =
-  60,358 is one junction early, seven anchors proposed (`docs/film-glencrutchery-count.md`). **Next: one platform
-  session applies them alone, when no session is placing from film rows** (after T-011 slice 3 hands back):
-  about 2,300 survey rows move over 10 m and the files keyed to them must move too (list on T-108's log).
+  68 proposed anchors read again blind, 51 supported twice (`docs/film-anchor-second-reading.md`); Glencrutchery Road counted in three films: the checked 2023 anchor 1258.9 s =
+  60,358 is one junction early, seven anchors proposed (`docs/film-glencrutchery-count.md`). **At work: session
+  `film-anchors`** (platform lane) applies the 51 and Glencrutchery's six in one change, with every file and config
+  entry keyed to the moved rows (about 2,300 rows move over 10 m); review its inventory and the paint moves closely.
 - **New films read** (`docs/film-mountain2025-hickman2023.md`, `docs/film-lap360-2025.md`): Mountain posts about 26 m
   apart on the right (T-084 reopened); 1.2 km of 2023's "warning dashes" are lane dashes (no paint changed yet).
 - **Race-week dressing** (T-105; `docs/decisions.md`; life stays off): slice 1 is in 0.40.7; **slice 2 merged 12:46**
@@ -28,9 +27,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   Left on the task (ready): mouth closures, padding at objects, the stands, Sulby 31,647-31,660 L, Windy's air fence.
 - **Objects standing on side roads** (T-094; session `objects-off-roads`, objects lane, at work): Ballaugh Bridge's
   parapets across Station Road and Glen Road, Kirk Michael's bridge parapet, buildings and fascia panels from the triage.
-- **Pavements slice 3 at work** (T-011 with T-107 item 1; session `pavements-3`, edge lane): the 360 lap and the map's
-  `sidewalk` tags as third and fourth witnesses; the country's 1.0-1.3 m kerbed tarmac strip drawn as a narrow footway
-  by default (**asked of Chris, no answer yet**: he may say it is not a footway).
+- **Pavements part 3 merged 13:10** (T-011 with T-107 item 1, for 0.40.9; `docs/pavements.md`): the 360 lap and the
+  map's `sidewalk` tags vote with the survey; lap estimate L 16.7 km, R 20.6 km of pavement (0.40.7: 25.4 in all); the
+  country's 1.0-1.3 m kerbed tarmac strip drawn as a narrow footway (`contested_strip`; **asked of Chris, no answer
+  yet**). Left: footways narrowed to 0.85 m before a set-back wall, no room at 25.5-26.2 km L, the pale pavement look.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export 0.40.8 or later.
@@ -95,5 +95,5 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 ## Housekeeping
 
 19 Dec, 12:35: 361 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.3` to `v0.40.7`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `pavements-3`, `objects-off-roads` (at work), `trees-r4` (WIP).
-Merged, to remove when no session writes to `work/`: the four of today's merges, `pavements-2`, one `agent-*`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `film-anchors`, `objects-off-roads` (at work), `trees-r4` (WIP).
+Merged, to remove when no session writes to `work/`: today's five merges, `pavements-2`, one `agent-*`.
