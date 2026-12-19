@@ -2381,3 +2381,31 @@ Built 04:34-05:32 at `08593a5`; backup `out/backup/build_lap_v0.40.2`; `docs/cha
   growth over the bank seam looks natural at 14,900 and like dark flat clumps on the Nook lane's bank at 59,610.
   ESTIMATED until driven; switch `scenery.hedges_r4.bank_seam`.
 - **The road, its paint and the collision settings are unchanged.**
+
+## 19 Dec, 07:00: build 0.40.3 (patch; not exported, not seen in the game; 0.40.4 replaces it)
+
+Built 05:49-06:48 at `ce7275a`; backup `out/backup/build_lap_v0.40.3`; `docs/changes/CHANGES_v0.40.3.md`.
+
+- **What it holds:** 0.40.2 plus the kept-clear line of Braddan's access road, T-094 (Ramsey school, the Black Dub, the
+  Crosby's corner, the pier check, the open roof behind the Swan), T-097 (Braddan Bridge's railing), T-095 (the single
+  speed signs), T-098 (hedges cut at junction tarmac).
+- **MEASURED on the lap:** leaf cost at 2,000 / 2,250 m 10.25 / 9.95 (0.40.2: 11.30 / 12.12; 0.40.1: 10.25 / 9.96), so
+  the fix holds; worst view 1,018,963 triangles (0.40.2: 1,031,127; 0.40.0: 1,033,079); speed signs 24 pairs level, 0
+  single faults, 6 single that the films show single; edges on tarmac 116 -> 113 (the Crosby's palisade and Governor's
+  pad clear); `hedges_r4_mouth_cut_lines` 1, 12.8 m: the rule cut nothing but Governor's; collision solids 220,528
+  triangles, 0 without outline; AI lap 18:46.8; textures unchanged.
+- **MEASURED, and wrong:** `piers_gates.final_check` pruned 22 piers, not about 2: `tools/lone_piers.py` counts 264
+  piers (286) and its "film piers" fell from 21 to 0. The check keeps a pier only for a masonry face within reach; a
+  gatepost a film names at a hedge has none. The two it was written for: 38,859 L is gone; 19,995 L still stands alone
+  (something holds it at build time that the check on the finished lap does not see). **Fix for 0.40.4:**
+  `final_check_spares_film` spares a pier held as a film's or with a survey opening row within 15 m naming piers (the
+  check's own test), and `piers_final_check.csv` in the build records what held each pier. The section builds could
+  not show either fault. **Lesson: compare the pier total, not only the lone count.**
+- **Film check:** 97.22 -> 97.20 %, two cells lost at 37,650-37,660 R, where the 2023 row has a white rendered wall
+  with railings and Ramsey school's new corner has a low stone wall and a hedge (the row read as about 40 m late by the
+  T-094 session: to settle against the 2022 car film, T-069).
+- **SEEN (offline lap renders, `work/review_v0.40.0/p3/`):** each change above at its place; nothing looked wrong.
+- **HDR stills test (T-088), 06:45, on Chris's word:** `windows/hdr_capture_test.py` got no frame in 25 s from either
+  grab: the screens were asleep (HDR on for 3 of 3 screens, SDR white 240 nits). No result; to repeat with the screens
+  awake.
+- **The road, its paint and the collision settings are unchanged.**

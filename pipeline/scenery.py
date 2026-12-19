@@ -1930,7 +1930,7 @@ class Scenery:
         # garden shrubs behind front-garden walls (hedges round 2, T-058; scenery.hedges_r2.garden_shrubs)
         if self.c.get("use_film_survey", True):
             hedges_r2.garden_shrubs(self, lay, surface, P)
-        pg_mod.prune_lone(self, lay)        # T-094: a held pier whose wall was cut back after it stood comes out again
+        pg_mod.prune_lone(self, lay, out)   # T-094: a held pier whose wall was cut back after it stood comes out again
         self._contact_feet(out)
         if (self.c.get("near_detail") or {}).get("enabled", False):
             self._lod_fill(lay)

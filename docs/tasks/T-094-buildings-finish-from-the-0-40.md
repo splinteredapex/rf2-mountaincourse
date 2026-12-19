@@ -4,7 +4,7 @@ title: Buildings finish from the 0.40.0 review - Ramsey school's range, the Blac
 lane: objects
 sections: [1B,2A,3B]
 priority: 2
-status: merged
+status: ready
 depends: []
 owner:
 branch: piers-r2
@@ -46,3 +46,4 @@ What the review of 0.40.0 found left over on the buildings Chris named (T-086, T
 - 2026-12-19: ready. items 1 to 3 merged (buildings-r3 449e1b5, 693 tests), each behind a new switch (false = 0.40.1) - ramsey_school_r3 (the range one tall storey with a low set-back upper floor in mauve-brown brick, the hall's dark gate piers, a low stone wall and a hedge at the corner; the white wall there came from a 2023 row about 40 m late); black_dub_sheeted (the grey sheeted block with its theblackdub board on the map outline; the tall stand was a hand-set landmark, redrawn as the 2023 film's low timber terrace); crosby_corner_r3 (no rubble returns at the side road's corners via scenery.junction_return_drops, the palisade from 7,676 - its 22 vertices on tarmac gone). Section triangles down a few hundred each. LEFT - item 4 (piers 38,859 L and 19,995 L, Walls_155_bld_render at 38,851), item 5 (the curved grey shape at 38,200 R), the famous house (waits on Chris). To prove on a lap
 - 2026-12-19: claimed by piers-r2 (Opus agent)
 - 2026-12-19: merged. Items 4-5 merged 19 Dec 05:32 (eb6d998, 709 tests). Switches piers_gates.final_check (a pier with no wall within join_m after the walls are cut is taken out), piers_gates.pier_over_wall_m 0.3 (ESTIMATED, lowers rule piers lap-wide - look for gateways now too low), swan_canopy_omit (the grey curved roof at 38,200 R was the map's open roof drawn as a solid range). The lone-pier fault only shows on the lap - prove on 0.40.3 that lone_piers reads 0 and piers_gates.pruned about 2. Walls_155 at 38,851 R left (film shows pillars above the wall). LEFT - the famous house (waits on Chris).
+- 2026-12-19: ready. 0.40.3 lap - items 1-3 and the Swan's roof render right (37,650, 14,470, 7,640, 38,180); the Crosby's palisade off the tarmac. Items 4 - WRONG on the lap - final_check pruned 22 piers, 21 of them piers a film names; 38,859 L gone, 19,995 L still alone. Fixed for 0.40.4 by final_check_spares_film plus piers_final_check.csv (what held each pier). Film check lost 37,650-37,660 R (the school's corner against a 2023 row - T-069). LEFT - prove the pier fix on 0.40.4, the famous house (Chris deferred it, 19 Dec).

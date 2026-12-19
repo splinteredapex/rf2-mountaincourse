@@ -4,7 +4,7 @@ title: Braddan Bridge approach - the film's wall at 2,329-2,529 L that is not bu
 lane: edge
 sections: [1A]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: braddan-approach
@@ -37,3 +37,4 @@ Braddan Bridge entries; `scenery.braddan_access_road_under` (the rule walls down
 - 2026-12-19: opened by the coordinator from the T-093 hand-back
 - 2026-12-19: claimed by braddan-approach (Opus agent)
 - 2026-12-19: merged. Merged 19 Dec 05:00 (10c3a51). Switch scenery.braddan_left_railing. In no build yet - goes into 0.40.3. Left over - 2,663-2,702 L still the 1 m default parapet where the film shows a lower wall; check Walls_003_stone_wall_2 at 2,592-2,608 R on the lap. The approach wall fault was a section pit-strip artefact, no model change.
+- 2026-12-19: checked. 0.40.3 lap (19 Dec 06:48) - the railing renders as the film at 2,652; no wall on tarmac between 2,300 and 3,000 m. Waits for Chris's drive.

@@ -116,3 +116,24 @@ def test_switches_on_in_config():
     assert e["omit"] is True and e["switch"] == "swan_canopy_omit" and e["area_m2"] == [90, 100]
     # it comes before the ranges entry, so it claims the 96 m2 outline first (and the ranges take it when it is off)
     assert i < names.index("Parliament Square, ranges behind the Swan (right)")
+
+
+def test_a_film_pier_is_spared_by_the_final_check():
+    """0.40.4 (the check of the 0.40.3 lap): final_check took out the 21 piers a film names. A pier held with
+    film_piers stays when no masonry wall is left beside it; final_check_spares_film: false = pruned, as 0.40.3."""
+    def build(**kw):
+        sc = Sc([FAR], **kw)
+        pg.want_pier(sc, x=50.0, y=5.0, look="render_white", h=1.4, z0=0.0, heading=0.0, layer="Walls", cap=None,
+                     src="test", film_piers=True)
+        pier(sc, 45.0, 5.0)                # a rule's pier beside it
+        lay = Layer(lambda e, n: 1)
+        pg.resolve(sc, lay, surf, P)
+        return sc, lay
+    sc, lay = build()
+    assert pg.prune_lone(sc, lay) == 1 and sc.stats["piers_gates"]["spared_film"] == 1
+    used = {round(m.v[i][0]) for m in lay.parts.values() for f in m.f for i in f}
+    assert 50 in used and 45 not in used
+    sc2, lay2 = build(final_check_spares_film=False)
+    assert pg.prune_lone(sc2, lay2) == 2
+    c = yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8"))["scenery"]
+    assert pg.cfg(c)["final_check_spares_film"] is True

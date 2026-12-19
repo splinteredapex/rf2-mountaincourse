@@ -8,6 +8,7 @@ scenery is drawn (scenery.edge_log), then each stands only where it meets one (o
 by), in the wall's own stone or white. The gate helpers read a film row's note for whether a gate is there and what it
 is made of.
 """
+import pathlib
 import re
 
 import numpy as np
@@ -205,6 +206,7 @@ def resolve(sc, lay, surface, P):
             _abox(lay, p["layer"], "concrete", q[0], q[1], top, P, 0.58, 0.58, 0.08, p["heading"])
         if rec_ is not None:
             sc.__dict__.setdefault("_drawn_piers", []).append(_ranges(lay, rec_))
+            sc.__dict__.setdefault("_drawn_piers_film", []).append(bool(p.get("film_piers")))
     sc.stats["piers_gates"] = st
     return st
 
@@ -222,17 +224,47 @@ def _ranges(lay, rec):
     return [(k, before.get(k, 0), len(m.v)) for k, m in lay.parts.items() if k[0] == base and len(m.v) > before.get(k, 0)]
 
 
+def _film_piers(sc, hulls, filmed, within=15.0):
+    """The indices of drawn piers a film names: held with film_piers, or with a survey `opening` row within `within` m on
+    their side whose notes name piers, pillars or gateposts (the test of tools/lone_piers.py)."""
+    import csv
+    out = {i for i, f_ in enumerate(filmed) if f_ and i < len(hulls)}
+    root = getattr(sc, "work", None) or getattr(sc, "root", None)
+    if root is None or getattr(sc, "pe", None) is None:
+        return out
+    path = root / "data/roadside_survey.csv"
+    if not path.exists():
+        return out
+    rows = [(0.5 * (float(r["station_from_m"]) + float(r["station_to_m"])), r["side"])
+            for r in csv.DictReader(path.open(encoding="utf-8")) if r["kind"] == "opening" and names_piers(r["notes"])]
+    if not rows:
+        return out
+    from scipy.spatial import cKDTree
+    ct = cKDTree(np.c_[sc.pe, sc.pn])
+    for i, h_ in enumerate(hulls):
+        if h_ is None or i in out:
+            continue
+        x, y = h_.centroid.x, h_.centroid.y
+        _, j = ct.query([x, y])
+        side = "L" if (x - sc.pe[j]) * sc.le[j] + (y - sc.pn[j]) * sc.ln[j] > 0 else "R"
+        s = float(sc.st[j])
+        if any(sd in (side, "B") and abs(m - s) <= within for m, sd in rows):
+            out.add(i)
+    return out
+
+
 JOIN_KINDS = ("Walls", "Buildings", "BldBack")
 NOT_JOIN = re.compile(r"grass_verge|veg_|shadow|road_side|road_mouth|bank|fence|hedge|rail|wire", re.I)
 
 
-def prune_lone(sc, lay):
+def prune_lone(sc, lay, out=None):
     """T-094 (scenery.piers_gates.final_check; false = as 0.40.2): after every wall is drawn and cut, a pier that
     resolve() stood is taken out again when no masonry face of the finished walls or buildings comes within join_m of
     it - the same test as tools/lone_piers.py. resolve() judges by the walls as logged (edge_log); a wall cut back later
     (at a lane's mouth, 19,995 L; at a drive, 38,859 L on the 0.40.1 lap) left its pier standing alone. The other pier
     of a pair, a pier cap and any block under 1 m across do not count as a wall. Stats: piers_gates.pruned."""
     drawn = sc.__dict__.pop("_drawn_piers", [])
+    filmed = sc.__dict__.pop("_drawn_piers_film", [])
     v = cfg(sc.c)
     if not drawn or v is None or not v.get("final_check", True):
         return 0
@@ -250,7 +282,7 @@ def prune_lone(sc, lay):
     reach = shapely.STRtree([hulls[i].buffer(join_m + 3.0) for i in ok])
     from scipy.spatial import cKDTree
     ctree = cKDTree(np.array([[hulls[i].centroid.x, hulls[i].centroid.y] for i in ok]))
-    lines, boxes = [], []
+    lines, boxes, keys = [], [], []
     for key, m in lay.parts.items():
         kind = key[0].split("_")[0]
         if kind not in JOIN_KINDS or not m.f or NOT_JOIN.search(key[1]):
@@ -273,6 +305,7 @@ def prune_lone(sc, lay):
             if not len(reach.query(bx)):
                 continue
             lines.append(shapely.linestrings(np.vstack([xy, xy[:1]])))
+            keys.append(key)
             boxes.append((lo, hi))
     keep_face = np.ones(len(lines), bool)
     if lines:                                    # blocks under 1 m across (other piers, posts) never join a pier
@@ -288,10 +321,23 @@ def prune_lone(sc, lay):
             ext = hi[idx].max(0) - lo[idx].min(0)
             if max(ext[0], ext[1]) <= 1.04:
                 keep_face[idx] = False
-    tree = shapely.STRtree([lines[i] for i in np.flatnonzero(keep_face)]) if keep_face.any() else None
+    kept_ix = np.flatnonzero(keep_face)
+    tree = shapely.STRtree([lines[i] for i in kept_ix]) if keep_face.any() else None
     pruned = 0
+    log = []      # one row per drawn pier, written to <build>/piers_final_check.csv (what held each pier up)
+    spare = _film_piers(sc, hulls, filmed) if v.get("final_check_spares_film", True) else set()
     for i in ok:
-        if tree is not None and len(tree.query(hulls[i].buffer(join_m), predicate="intersects")):
+        hit = tree.query(hulls[i].buffer(join_m), predicate="intersects") if tree is not None else []
+        if len(hit):
+            k_ = keys[int(kept_ix[int(hit[0])])]
+            log.append((hulls[i].centroid.x, hulls[i].centroid.y, "kept", f"{k_[0]}/{k_[1]}", len(hit)))
+            continue
+        log.append((hulls[i].centroid.x, hulls[i].centroid.y, "spared (film)" if i in spare else "pruned", "", 0))
+        if i in spare:
+            # 0.40.4 (the check of the 0.40.3 lap: 22 pruned, the 21 "film piers" of tools/lone_piers.py among them):
+            # a pier a film names (held as film_piers, or a survey opening row within 15 m on its side naming piers,
+            # pillars or gateposts) may stand at a hedge or alone; it is not a rule's stray. false = pruned, as 0.40.3
+            sc.stats.setdefault("piers_gates", {})["spared_film"] = sc.stats.get("piers_gates", {}).get("spared_film", 0) + 1
             continue
         pruned += 1
         for k, a, b in drawn[i]:
@@ -306,4 +352,14 @@ def prune_lone(sc, lay):
             m.f = keep
             m.tris = sum(len(f_) - 2 for f_ in keep)
     sc.stats.setdefault("piers_gates", {})["pruned"] = pruned
+    if out is not None and getattr(sc, "pe", None) is not None:
+        import csv
+        ct = cKDTree(np.c_[sc.pe, sc.pn])
+        with open(pathlib.Path(out) / "piers_final_check.csv", "w", newline="", encoding="utf-8") as fh:
+            w_ = csv.writer(fh)
+            w_.writerow(["station_m", "side", "east", "north", "verdict", "held_by", "faces_in_reach"])
+            for x, y, verdict, by, n_ in log:
+                _, j = ct.query([x, y])
+                side = "L" if (x - sc.pe[j]) * sc.le[j] + (y - sc.pn[j]) * sc.ln[j] > 0 else "R"
+                w_.writerow([f"{float(sc.st[j]):.0f}", side, f"{x:.2f}", f"{y:.2f}", verdict, by, n_])
     return pruned

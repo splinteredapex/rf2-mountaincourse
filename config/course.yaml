@@ -1146,6 +1146,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # within join_m (the tools/lone_piers.py test) is taken out again: 19,995 L and 38,859 L stood alone on the 0.40.1
     # lap because their wall was cut back after they stood. false = as 0.40.2.
     final_check: true
+    # final_check_spares_film (0.40.4; the check of the 0.40.3 lap): final_check took out 22 piers, 21 of them piers a
+    # film names (gateposts at a hedge, pillars at a drive). A pier held as a film's, or with a survey opening row within
+    # 15 m on its side naming piers, pillars or gateposts, is spared. false = pruned with the rest, as 0.40.3.
+    final_check_spares_film: true
     # a rule's pier stands at most this far above the masonry wall it ends (ESTIMATED; 38,859 L stood 1.68 m beside a
     # low rendered wall). null = the pier's own height, as 0.40.2.
     pier_over_wall_m: 0.3
