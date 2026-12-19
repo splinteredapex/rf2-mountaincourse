@@ -2612,6 +2612,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (35,947-36,008 L) placed tree by tree from the films, the generic trees within 12 m of the left edge there cleared.
   # false = the generic trees of lap 0.40.16.
   conker_trees_t111: true
+  # bishopscourt_t112 (T-112, 19 Dec 2026, config/landmarks.yaml "Bishopscourt, T-112", docs/landmarks/bishopscourt.md):
+  # the former bishop's palace on the left at 25,238-25,282, 35 m back across its lawn, as the films show it: the
+  # pale grey castellated house with white sashes, the taller tower (King Orry's Tower), the grey stone Gothic chapel at
+  # its far end with a gable to the road; the west range behind restyled to match. false = the generic warm-stone
+  # "church" block with a tower of lap 0.40.16.
+  bishopscourt_t112: true
+  # bishopscourt_grounds_t112 (T-112): the lawn in front of the house kept open (the generic trees within 2-34 m of the
+  # left edge at 25,228-25,300 cleared) and its specimen trees placed one by one (the gnarled chestnut at the wall,
+  # the copper beech, the beech). false = the generic trees of lap 0.40.16.
+  bishopscourt_grounds_t112: true
+  # bishopscourt_glen_gate_t112 (T-112): the two cream rendered piers with pyramid caps and dark plaques at the
+  # Bishopscourt Glen entrance, 25,367 R (2022 car film 1,471.2-1,471.8 s). false = no piers, as lap 0.40.16.
+  bishopscourt_glen_gate_t112: true
   # Hedges round 3 (T-063, 18 Dec; pipeline/hedges_r3.py, docs/hedges.md "Round 3"). Chris's drive of 0.39.1: "Hedges
   # generally look too blocky and underdeveloped, especially Vs road". His stills beside the 2022 car film and the 2023
   # onboard (Handley's 18,452 R: car 1094 s; 3,137 L: car 233 s; Ballig 13,327 L; Kerrowmoar 32,646 R; Crosby 6,577 R)
