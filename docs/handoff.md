@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 15:30 (**0.40.10 building; two element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 15:55 (**0.40.10 building; two element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -38,9 +38,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   A18's give-way on the course's tarmac (Chris: "Draw both"; `markings.governors_nose`, `governors_a18_give_way`), and
   `owns_ring_lines`: the map's ring pieces were buried ribbons under the ring (the `feet_on_pad` +5 m reading). No exit
   lane or splitter exists in films or map. Weak: the A18 meets the ring 8 m off (our widened hairpin, frozen).
-- **At work: `mouths-2`** (T-010, edge lane): eight mouths against the films (13,432 L and 12,247 R widths, Ballaugh's
-  rubble wall, Kirk Michael 21,934 R, 37,663 R, the phone box 32,722 R, the pier 19,995 L, Signpost). **`corner-planting`**
-  (T-102, objects lane): the lump on Governor's island, the blue board there, Cronk-ny-Mona's shrub, a lap audit.
+- **Also merged for 0.40.11: eight mouths** (T-010 slice 2, `ab0ea46`, 900 tests; `scenery.mouths_t010_2`): Laurel Bank
+  lane, Ballacraine's clipped hedge, Ballaugh's wall stub, Kirk Michael 21,934 R, Ramsey 37,655 R, the phone box, the
+  pier at 19,995 L, Signpost's fence and bank. The lap must show what the task log lists (58,860-58,870 L will leave agree).
+- **At work: `corner-planting`** (T-102, objects lane): the lump on Governor's island, the blue board there,
+  Cronk-ny-Mona's shrub, a lap audit. **`hedge-face`** (T-091 fourth part, edge lane): a look study against the films,
+  then per-bush colour, face relief and a ragged top, alpha measured.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -95,5 +98,5 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 ## Housekeeping
 
 19 Dec, 14:55: 350 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.5` to `v0.40.9`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `mouths-2`, `corner-planting` (at work), `trees-r4` (WIP).
-Merged, to remove when no session writes to `work/`: today's nine merges, `pavements-2`, one `agent-*`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `corner-planting`, `hedge-face` (at work), `trees-r4` (WIP).
+Merged, to remove when no session writes to `work/`: today's ten merges, `pavements-2`, one `agent-*`.
