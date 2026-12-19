@@ -4,9 +4,9 @@ title: Trees round 4 - the straight-edged crown panels left at 2.2-2.3 km
 lane: edge
 sections: [1A]
 priority: 1
-status: in-progress
+status: blocked
 depends: []
-owner: trees-r4 (Opus agent)
+owner:
 branch: trees-r4
 needs_chris:
 validated_by: Chris's drive
@@ -37,3 +37,4 @@ build's tree list.
 
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 5)
 - 2026-12-19: claimed by trees-r4 (Opus agent)
+- 2026-12-19: blocked. cause found, not fixed (trees-r4 session, 19 Dec). The panel and the streak at 2,250 R are not drawings or atlas cells - they are the SHADOW of a neighbouring tree's shade sheet (T-038, TreeDapple) cutting a crown's leaf cards (traced on the 0.40.0 lap to a sycamore in Trees_010_veg_crowns; rendering with shadows Low or Off removes both - work/trees_r4_t092/sheet_shadows_v400_2250.png). Tried behind scenery.tree_shade_clear - sheets lowered (kills the road's dapple at Braddan) or raised above the cards (band gone, more streaks, road shade displaced); not clearly better, NOT merged; saved as branch trees-r4 d476713 (WIP) and work/trees_r4_t092/t092_wip.patch. ESTIMATED that the game's softer shadow map shows the same. Waits on Chris - drive Braddan once at Shadows Low (also T-038's test) to show whether the casters are the whole of his 'slats'; then choose - keep the raised sheets, one dapple sheet per cluster of crowns at canopy height, or a softer dapple texture. Other wooded places not looked at
