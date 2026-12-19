@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 11:25 (**0.40.7 building; two element sessions and film research at work; nothing exported**).
+Last updated: 19 Dec 2026, 11:45 (**0.40.7 building; two element sessions and film research at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -12,8 +12,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Chris, 19 Dec about 11:00: the black-and-white kerbs are raised in real life, verify** (T-109). Verified
   (`docs/kerb-form.md`, findings "11:25"): 13.0 km of kerb paint is a flat band on the tarmac in the build; the films
   show 13.5 of 14.6 km on raised kerbstones painted face and top (0.10-0.13 m, 0.15-0.17 m at the Gooseneck and
-  Governor's), 208 m flush, 629 m with no kerb paint (survey and T-101 mistakes). **Step 2, the build, is next in the
-  edge lane** when T-106 hands back: paint the pavement's own kerb, a lone kerbstone elsewhere, race-week paint extent.
+  Governor's), 208 m flush, 629 m with no kerb paint (survey and T-101 mistakes). **Step 2, the build, is at work**
+  (session `raised-kerbs`, edge lane): the pavement's own kerb painted, a lone kerbstone elsewhere, race-week extent.
   He also asked how junctions can be misplaced with good map data: they are not (layouts sit on map nodes); it is the
   films' time-to-distance placement that is off (`docs/film-placement-audit.md`), and map junctions are the fix.
 - **Chris, 19 Dec about 09:20** (`docs/decisions.md`, `CLAUDE.md` Priority 5): **race-week dressing everywhere the films
@@ -40,8 +40,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   no kerb yellow at Union Mills bus stop; the Gooseneck's row and tower, the Raven's blue corner, the Bungalow's run
   ending at the first building, Governor's bales, nobody at any post; cost per view. Then back up, CHANGES, changelog,
   findings, delete `build_lap_v0.40.2`, version 0.40.8.
-- **Edges on side-road tarmac** (`docs/walls-on-pad-triage.md`): edge T-106 (13 places; session `mouths-clear` at work),
-  objects T-094 (8, Ballaugh's parapets first), road T-071 (2). Open at Governor's (T-071): `feet_on_pad` reads the
+- **Edges on side-road tarmac** (`docs/walls-on-pad-triage.md`): T-106 merged 11:40 (`5d7a8b2`, ten of 13 places, switch
+  `scenery.mouths_clear_t106`; **not in 0.40.7**, goes in 0.40.8), objects T-094 (10, Ballaugh's parapets first), road T-071 (2). Open at Governor's (T-071): `feet_on_pad` reads the
   pillar and the island's bales about 4 m over a pad; a blue board on end at the ring; six hedge banks rose (T-091).
 - **Tree "slats" (T-092, blocked on a drive):** shadows of neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
 - **ESTIMATED until driven:** everything since 0.39.1 (flicker, hedge face and collision, pop-in, the Nook bend, fps at 2.0-2.5 km).
@@ -92,5 +92,5 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 ## Housekeeping
 
 19 Dec, 11:20: 366 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.2` to `v0.40.6`
-(`v0.40.1` deleted). Worktrees: `staging-0.40` (the build), `staging-0.39`, `race-dressing` and `mouths-clear` (at work),
-`pavements-2` and `yellow-lines` (merged, to remove when no session writes to `work/`), `trees-r4` (unmerged WIP), one `agent-*`.
+(`v0.40.1` deleted). Worktrees: `staging-0.40` (the build), `staging-0.39`, `race-dressing` and `raised-kerbs` (at work),
+`pavements-2`, `yellow-lines` and `mouths-clear` (merged, to remove when no session writes to `work/`), `trees-r4` (unmerged WIP), one `agent-*`.
