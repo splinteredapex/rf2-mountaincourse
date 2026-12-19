@@ -83,6 +83,12 @@ python tools/release_check.py build/lap                          # private textu
 - Other checkers, used when their area changes: `tools/raceday_check.py`, `tools/road_clear_check.py`,
   `tools/material_classes.py`, `tools/view_budget.py`, `tools/check_heights.py`, `tools/accuracy_check.py`.
 
+## Switches
+
+`python tools/switches.py` lists every true/false switch in `config/` with its value and comment (T-030; nothing kept by
+hand). `--since <commit>` gives those added or changed since a build (its commit is in `out/logs/build_vX.Y.Z/commit.txt`
+and the changelog): after a drive, that is the list of defaults Chris can reverse. `--off`, `--grep <word>`, `--md`.
+
 ## Backup and records
 
 1. Copy `build/lap` to `out/backup/build_lap_vX.Y.Z`.
