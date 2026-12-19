@@ -2755,7 +2755,7 @@ and `foot_clear` (the hedge foot no longer buried in its bank: the grey-green pa
 and the two heights to fix in the data (Signpost 58,870 L, Ballacraine 12,235 R, 2022 car film times): `docs/hedges.md`
 "Round 4, third part". To see in the game: the tops of banked hedges at 15-60 m should rise and fall like separate bushes.
 
-## 19 Dec, evening: Governor's Bridge paint, the A18 give-way and the nose (T-071 third part; branch governors-paint, not built as a lap)
+## 19 Dec, about 15:20: Governor's Bridge paint, the A18 give-way and the nose (T-071 third part; branch governors-paint, not built as a lap)
 
 **Reason for the road paint change:** Chris's card answer "Draw both" (19 Dec): draw the A18's give-way line at the ring
 and the white nose between the course's lane and the A18. Two new paint items, each behind its own switch in

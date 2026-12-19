@@ -4,10 +4,10 @@ title: Corner planting drawn as a faceted lump - Cronk-ny-Mona's lawn shrub and 
 lane: objects
 sections: [4D]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: corner-planting (Opus agent)
+branch: corner-planting
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
 updated: 2026-12-19
@@ -36,3 +36,4 @@ for the same primitive.
 ## Log
 
 - 2026-12-19: opened by the coordinator from review-v0.40.4 (plan item 5)
+- 2026-12-19: claimed by corner-planting (Opus agent)

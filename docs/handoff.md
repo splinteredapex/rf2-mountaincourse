@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 15:11 (**0.40.10 building; two element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 15:30 (**0.40.10 building; two element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -34,9 +34,13 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Merged for 0.40.11: hedge skyline** (T-091 third part, `b732c25`, 892 tests; `scenery.hedges_r4` `skyline`,
   `foot_ground`, `foot_clear`): tops rise and fall as rounded bushes, hedge triangles down 2-6 %, the six raised banks
   and the panel at 18,500 R fixed. Subtle in the sheets: **the faces still read as faceted masses** (next hedge slice).
-- **At work: `governors-paint`** (T-071, road lane): Chris's two markings ("Draw both"), the A18's splitter, ring paint,
-  the `feet_on_pad` reading. **`mouths-2`** (T-010, edge lane): eight mouths against the films (13,432 L and 12,247 R
-  widths, Ballaugh's rubble wall, Kirk Michael 21,934 R, 37,663 R, the phone box 32,722 R, the pier 19,995 L, Signpost).
+- **Also merged for 0.40.11: Governor's paint** (T-071 third part, `0a20e96`, 897 tests): the white nose and the
+  A18's give-way on the course's tarmac (Chris: "Draw both"; `markings.governors_nose`, `governors_a18_give_way`), and
+  `owns_ring_lines`: the map's ring pieces were buried ribbons under the ring (the `feet_on_pad` +5 m reading). No exit
+  lane or splitter exists in films or map. Weak: the A18 meets the ring 8 m off (our widened hairpin, frozen).
+- **At work: `mouths-2`** (T-010, edge lane): eight mouths against the films (13,432 L and 12,247 R widths, Ballaugh's
+  rubble wall, Kirk Michael 21,934 R, 37,663 R, the phone box 32,722 R, the pier 19,995 L, Signpost). **`corner-planting`**
+  (T-102, objects lane): the lump on Governor's island, the blue board there, Cronk-ny-Mona's shrub, a lap audit.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -91,5 +95,5 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 ## Housekeeping
 
 19 Dec, 14:55: 350 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.5` to `v0.40.9`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `governors-paint`, `mouths-2` (at work), `trees-r4` (WIP).
-Merged, to remove when no session writes to `work/`: today's eight merges, `pavements-2`, one `agent-*`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `mouths-2`, `corner-planting` (at work), `trees-r4` (WIP).
+Merged, to remove when no session writes to `work/`: today's nine merges, `pavements-2`, one `agent-*`.
