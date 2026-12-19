@@ -4,9 +4,9 @@ title: Hedges round 4 - bushes with their own form on the narrow roads, the foot
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: ready
 depends: []
-owner: hedge-skyline (Opus agent)
+owner:
 branch: hedge-skyline
 needs_chris:
 validated_by: Chris's drive
@@ -55,3 +55,4 @@ has driven by then; (2) to (4) do not depend on it.
 - 2026-12-19: ready. review-v0.40.4 (finding 4, plan 10) - hedges still read as faceted clipped masses at 33,300 R, 18,500, Ballacraine 12,235 R, Signpost 58,870 L; at Signpost the hedge bank is 3-4 m where the 2022 film shows about 1 m of grass bank; the leaf texture is large and evenly lit. Next - rounded shells at 1 m on the road face (+7 per cent hedge triangles at most), a stone face on Kerrowmoar's bank where the 2023 film shows one, the heights at 12,235 R and 58,870 L against the 2022 frames
 - 2026-12-19: ready. 0.40.5 lap (second part, bush_form) - leaf overdraw and textures unchanged, worst view objects unchanged. Fault - six hedge banks rose 0.04-0.25 m (36,660 R 3.97 to 4.22) and crossed the film check's 0.6 m height mark (1,820 L, 2,920 L, 2,980 L, 3,900 L, 36,660 R, 59,990 R) - the face must not raise a top. Render 18,500 R - face smoother, skyline still a straight line, one flat grey-green panel low in the face. Next - the rounded skyline (1 m road face, about +7 % hedge triangles)
 - 2026-12-19: claimed by hedge-skyline (Opus agent)
+- 2026-12-19: released: third part merged (hedge-skyline 39f614b, b732c25, 892 tests, for lap 0.40.11) - switches scenery.hedges_r4 skyline, foot_ground, foot_clear (false = 0.40.8). Uncut hedges get a ridge point every 1 m shaped as rounded bushes 1.5-2.8 m apart, rising and falling about 0.2 m on a 2.4 m hedge, the mean of each 10 m cell kept at the surveyed height; the far side one slope, so hedge triangles FALL 2-6 per cent; alpha unchanged. The six banks that rose - feet back at their own ground (cause - bush_form filled the foot from neighbours' absolute heights). The flat panel at 18,500 R - the bank's face showing where the foot sat inside the bank, now lifted to the bank surface. Sheets - the skyline is real but subtle, visible from about 15 m; THE FACES STILL READ AS FACETED MASSES. LEFT - the face itself (more points, paid for by the far-side saving; consider a ragged grass and bramble top as the 2023 frames at 33,300 R show), far_merge false with skyline on not supported. Lap must show - hedge triangles not up, alpha at the five places as 0.40.8, height misses not up

@@ -2744,7 +2744,7 @@ RaceSurface is identical before and after in all seven section builds.
 - **Seen in renders only:** the narrow grey strip behind the painted kerb at 26,750 L; the Bungalow's blue block run.
 - **Housekeeping:** `build_lap_v0.40.4` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.5 to 0.40.9 kept); 350 GB free.
 
-## 19 Dec, ~16:00: T-091 part 3, hedge skyline and foot fixes (section builds only, no game run)
+## 19 Dec, ~15:00: T-091 part 3, hedge skyline and foot fixes (section builds only, no game run)
 
 No change to the road paint, the road surface or the driving line: RaceSurface (`track.obj`) byte-identical on ten
 section builds. Three switches under `scenery.hedges_r4`, all on, each `false` = exactly lap 0.40.8 (byte-identical
