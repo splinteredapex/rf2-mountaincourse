@@ -4,9 +4,9 @@ title: 'Mountain views round 3: sea, far coast and open moor colour'
 lane: far
 sections: [all]
 priority: 2
-status: in-progress
+status: ready
 depends: []
-owner: moor-colour (Opus agent)
+owner:
 branch: moor-colour
 needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
 validated_by: Chris's word on Creg-ny-Baa and Windy Corner
@@ -36,3 +36,4 @@ open moor right of the road at Kate's is still orange and the hill at Windy Corn
 - 2026-12-18: ready. Chris's drive of 0.39.1, 18 Dec - 'Sea colour and horizon looks brilliant on drive into Kirk Michael'. But far buildings float on the sea from Kate's Cottage and far scenery pops in after Ballagarey (T-078), and the inside of the Gooseneck is see-through (T-077).
 - 2026-12-19: review-v0.40.0 plan 8 - the inside of the Gooseneck and the moor beyond are an even lawn green in the render at 41,000 (work/review_v0.40.0/reviewer/v_41000.png), it reads as a park; lower it and check the sea and far coast with it
 - 2026-12-19: claimed by moor-colour (Opus agent)
+- 2026-12-19: ready. Land colours merged 19 Dec 05:58 (3225a6c; in no build yet - 0.40.4). Switch materials.yaml rough_grazing - field faces at 40,800-43,100 whose Sentinel-2 colour is the moor's become moor_grass (same grass surface). Section 41,100 left ground hue 60 to 51, film 50. Hook is 4 lines in build_track.ground_mats. Windy Corner within 5-10 degrees of the film, left. Kate's moor - hue right, saturation high offline, to judge in the game. Far coast white strip is FarCoasts_01 in pastel_blue (a chosen colour) - Chris's word. Other low moor-edge ground (below the Creg) not surveyed.

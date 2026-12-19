@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris:
 validated_by: the coordinator
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -36,3 +36,4 @@ Small items left from the 15 Dec framework review.
 - 2026-12-18: ready. The textures.py hazard is fixed in T-040 (18 Dec): --config and --only are honoured, test tests/test_textures_only.py. Limit: a material's maps are matched by its own, maps_of or detail name (smc_pavement_Alb needs 'pavement' in --only).
 - 2026-12-18: ready. 18 Dec: twice a colon followed by a space in a hand-written header value (needs_chris, validated_by) broke every tasks.py command, and both times the broken file was pushed. tasks.py should name the file and the line when a header does not parse, and worktree.py should not fail with it.
 - 2026-12-18: the installer's "kept N material files edited in ModDev" check reads its manifest from the worktree's own out/ (out/installed_materials.json), so an install from a new staging worktree flags every material the build changed (51 on 0.39.1). Keep the manifest in the main checkout's out/ or in ModDev.
+- 2026-12-19: ready. 19 Dec - section builds of 17.4-18.1 and 17.3-18.3 km crash in build_track.py (segfault after NaN warnings), switch-independent; 17.0-18.5 km builds (T-090 session). And a section ending on a main road lays that road back along the course (T-099).

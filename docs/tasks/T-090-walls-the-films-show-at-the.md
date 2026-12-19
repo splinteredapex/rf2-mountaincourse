@@ -4,9 +4,9 @@ title: Walls the films show at the pavement that the model draws 5-7 m back (sho
 lane: edge
 sections: [all]
 priority: 2
-status: in-progress
+status: ready
 depends: []
-owner: walls-at-pavement (Opus agent)
+owner:
 branch: walls-at-pavement
 needs_chris:
 validated_by: measurement
@@ -43,3 +43,4 @@ films) and T-008 (film walls the model lacks) are neighbours: check they do not 
 - 2026-12-19: opened by the coordinator from the film check of the 0.40.0 lap builds
 - 2026-12-19: review-v0.40.0 plan 7 - take building fronts with the walls (6,570 L and 24,880 R want a building at the pavement where the model has a wall 6-8 m back); 16 of the 31 lost cells are this pattern
 - 2026-12-19: claimed by walls-at-pavement (Opus agent)
+- 2026-12-19: ready. Wall cells merged 19 Dec 05:58 (24b93e3, 718 tests; in no build yet - 0.40.4). Switch scenery.walls_at_pavement_t090 - seven junction_fixes entries (five mapped service mouths trimmed to the films' openings, two dropped) at 15,450/15,461 R, 13,764 R, 17,757 L, 24,621 L, 38,833/38,847 R. Proven on a section only at 15,460 R (7.6 m to 1.0 m); the rest need the lap's film check, walls_on_pad and lone_piers. Model right, film row wrong - 5,810 R (a real side road), 20,900 R (2023 row 15 m late), 23,290 R (row 20-25 m early) - rows not yet corrected. LEFT - 6,400 R (lane between the cottages), 300 L (mapped wall against the film's pavement wall), the two rows, and the six building cells (objects lane).
