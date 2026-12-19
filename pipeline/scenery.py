@@ -48,6 +48,7 @@ import signs as road_signs
 import surface_check
 import hedges_r2
 import hedges_r3
+import hedges_r4
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -5344,6 +5345,7 @@ class Scenery:
         top_m = m
         shaggy = False
         bank_round = False
+        seam4_k = seam4_hi = None                   # hedges round 4 bank_seam: where a bank face's materials meet
         crown_h = crown_xy = Ls = Rs = None          # hedge_form (set for a hedge when scenery.hedge_form is on)
         self._surf = surface
         # what the film note says of this stretch (verdure.traits, set by _survey_edges), and the stretch's own rule
@@ -5577,6 +5579,21 @@ class Scenery:
                             earth_k = earth_k & ~rock_j[0]
                             self.stats["rock_bank_face_m"] = self.stats.get("rock_bank_face_m", 0.0) + float(
                                 np.sum(np.diff(s_all) * rock_j[0][:-1]))
+                    bs4_ = hedges_r4.part(self.c, "bank_seam") if (veg and mat == "bank" and len(d) > 2) else None
+                    if bs4_ is not None:
+                        # hedges round 4 bank_seam (T-091; review-v0.40.0 section 3, the Nook lane 59,580 L): the top of
+                        # the steep lower face, a ring level to 5 %, read as a ruled line where the face below is rock,
+                        # stone or earth and the turf starts above. Made ragged point by point; growth hangs over it
+                        # where the materials meet (seam_k, drawn with the face's growth below)
+                        rr_s4 = rng_for(("hedges_r4_seam", *seed_))
+                        ring_b[1] = hedges_r4.seam_rows(ring_b[1], rr_s4, bs4_, lo=min(0.12, float(ring_b[1].min())), hi=ring_b[2])
+                        if rock_j[1].any():
+                            ring_b[2] = np.where(rock_j[1], hedges_r4.seam_rows(ring_b[2], rr_s4, bs4_, lo=0.0, hi=ring_b[3]),
+                                                 ring_b[2])
+                            ring_b[2] = np.maximum(ring_b[2], ring_b[1] + 0.05)
+                        seam4_k = (rock_j[0] & ~rock_j[1]) | stone_k | (earth_k & (not under_hedge))
+                        seam4_hi = rock_j[1].copy()          # where the rock runs on up the battered face: the seam is ring 2
+                        self.stats["hedges_r4_seam_banks"] = self.stats.get("hedges_r4_seam_banks", 0) + 1
         else:
             Lt, Rt = L, R
         tp_ = getattr(self, "_h_taper", None)
@@ -5816,6 +5833,33 @@ class Scenery:
                 return tuple(float(np.clip(v_ * f_, 0.0, 1.0)) for v_ in base_t[k_i])
 
             self.stats["hedge_depth_m"] = self.stats.get("hedge_depth_m", 0.0) + float(s_all[-1])
+        ek4_ = hedges_r4.part(self.c, "edge_keep") if (mat == "hedge" and len(d) > 1) else None
+        if ek4_ is not None:
+            # hedges round 4 edge_keep (T-091; review-v0.40.0 section 3: tops 0.16-0.27 m over the edge line at 9,594 R
+            # and 32,704-34,324 R): every row of both faces, and the crown, drawn back where it would stand more than the
+            # allowance inside the edge line; a soft knee, so hedges with room in front do not move
+            moved_ = 0.0
+            rows_ = {"L": L, "R": R, "Lt": Lt, "Rt": Rt}
+            if shaggy:
+                rows_.update({"Lm": Lm, "Rm": Rm})
+            if Ls is not None:
+                rows_.update({"Ls": Ls, "Rs": Rs})
+            if crown_xy is not None:
+                rows_["crown"] = crown_xy
+            for k_r, a_r in rows_.items():
+                q_r, mv_ = hedges_r4.keep_points(a_r, surface.station_offset, self.half, surface.tn, surface.te, ek4_)
+                rows_[k_r] = q_r
+                moved_ = max(moved_, mv_)
+            if moved_ > 1e-6:
+                L, R, Lt, Rt = rows_["L"], rows_["R"], rows_["Lt"], rows_["Rt"]
+                if shaggy:
+                    Lm, Rm = rows_["Lm"], rows_["Rm"]
+                if Ls is not None:
+                    Ls, Rs = rows_["Ls"], rows_["Rs"]
+                if crown_xy is not None:
+                    crown_xy = rows_["crown"]
+                self.stats["hedges_r4_edge_keep_runs"] = self.stats.get("hedges_r4_edge_keep_runs", 0) + 1
+                self.stats["hedges_r4_edge_keep_max_m"] = round(max(self.stats.get("hedges_r4_edge_keep_max_m", 0.0), moved_), 3)
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
             zt0, zt1 = z[k] + hk[k], z[k + 1] + hk[k + 1]
@@ -5873,6 +5917,11 @@ class Scenery:
                         stone_m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, None, tint=_tm(mossy, canopy_t))
                     elif j < 2 and rock_m is not None and rock_j[j][k]:   # rock-bank face (scenery.rock_bank_face)
                         rock_m.face([a0, a1, b1, b0], nr_ + up_vec() * (0.25 if j == 0 else 0.4), uv_, tint=_tm(shaded_rock, canopy_t))
+                    elif j == 0 and seam4_k is not None and earth_k[k] and shaded is None:
+                        # hedges round 4 bank_seam: the bare earth at the foot fades into the turf above it at the seam (its
+                        # upper corners in the battered face's colour), not a level colour step. Vertex colour only.
+                        t_lo, t_hi = _tm(earthy, canopy_t), canopy_t or (1.0, 1.0, 1.0)
+                        m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, uv_, tint=[t_lo, t_lo, t_hi, t_hi])
                     elif j == 0:
                         m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, uv_, tint=_tm(shaded or (earthy if earth_k[k] else None), canopy_t))
                     elif j == 1:
@@ -6176,6 +6225,45 @@ class Scenery:
                     shrub_cards(sh, P, rr, look, x_, y_, zf, rr.uniform(0.5, 1.0), rr.uniform(0.45, 0.85))
                 at += rr.uniform(lo_f, hi_f) * k_f * (float(rr.choice([0.5, 1.0, 1.6])) if veg else 1.0)
                 self.stats["bank_face_clumps"] = self.stats.get("bank_face_clumps", 0) + 1
+        if seam4_k is not None and seam4_k.any() and s_all[-1] > 2:
+            # hedges round 4 bank_seam: the face's own plants (the note's ferns, ivy, bramble, long grass) hanging over the
+            # line where the lower face's rock, stone or earth meets the turf, every every_m along it (2023 onboard
+            # 1,231.0 s, the Nook lane: the bank under ferns and shrubs, no line). ESTIMATED: sizes and spacing.
+            bs4_ = hedges_r4.part(self.c, "bank_seam")
+            rr4 = rng_for(("hedges_r4_seam_growth", *seed_))
+            sh4 = lay.mesh("Shrubs", "veg_shrubs", *d[len(d) // 2])
+            looks4, p4 = verdure.growth_mix(tr, fl_, "face")
+            gg4 = hedges_r2.part(self.c, "grouped_growth")
+            ev4 = tuple(float(x_) for x_ in bs4_["every_m"])
+            sz4 = float(bs4_["size"])
+            at = rr4.uniform(0, ev4[1])
+            n4 = 0
+            while at < s_all[-1]:
+                kk_ = min(int(np.searchsorted(s_all, at, side="right")) - 1, len(d) - 2)
+                if seam4_k[kk_] or seam4_k[kk_ + 1]:
+                    t_ = float(np.clip((at - s_all[kk_]) / max(s_all[kk_ + 1] - s_all[kk_], 1e-6), 0, 1))
+                    j4 = 2 if (seam4_hi[kk_] or seam4_hi[kk_ + 1]) else 1
+                    fr_ = float(ring_b[j4][kk_] * (1 - t_) + ring_b[j4][kk_ + 1] * t_) + float(bs4_["lift"])
+                    ra4 = float(ring_a[j4][kk_] * (1 - t_) + ring_a[j4][kk_ + 1] * t_)
+                    rb4 = float(ring_b[j4 + 1][kk_] * (1 - t_) + ring_b[j4 + 1][kk_ + 1] * t_)
+                    ra4n = float(ring_a[j4 + 1][kk_] * (1 - t_) + ring_a[j4 + 1][kk_ + 1] * t_)
+                    hw_ = float(np.linalg.norm(nrm[kk_]))
+                    hh_ = float(np.interp(at, s_all, hk))
+                    un2 = sg_f * nrm[kk_] / max(hw_, 1e-9)
+                    x_ = float(np.interp(at, s_all, d[:, 0])) + un2[0] * (hw_ * ra4 - 0.02)
+                    y_ = float(np.interp(at, s_all, d[:, 1])) + un2[1] * (hw_ * ra4 - 0.02)
+                    zf = float(np.interp(at, s_all, z)) + fr_ * hh_
+                    slope_ = float(np.arctan2(max(rb4 - fr_, 0.05) * hh_, max((ra4 - ra4n) * hw_, 0.05)))
+                    look = str(rr4.choice(looks4, p=p4))
+                    h4 = rr4.uniform(0.45, 0.8) * sz4
+                    r4 = rr4.uniform(0.55, 0.9) * sz4 * (1.2 if look in ("bramble", "gorse", "fuchsia") else 1.0)
+                    if gg4 is not None:
+                        hedges_r2.bank_group_clump(sh4, P, rr4, look, x_, y_, zf, h4, r4, un2, slope_, gg4)
+                    else:
+                        bank_clump(sh4, P, rr4, look, x_, y_, zf, h4, r4, un2, slope_)
+                    n4 += 1
+                at += rr4.uniform(*ev4)
+            self.stats["hedges_r4_seam_clumps"] = self.stats.get("hedges_r4_seam_clumps", 0) + n4
         if rural and mat == "bank" and clumps and s_all[-1] > 3:
             # growth on the bank top. 12 Dec, item 5 ("bank tops without growth"): one clump every 3-9 m of gorse, bracken
             # and heather left most of every top bare. Now every 1.5-4.5 m (8-20 m on a bank the note calls mown), from

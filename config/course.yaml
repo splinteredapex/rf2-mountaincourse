@@ -2279,6 +2279,24 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                 dip: 0.10, bulge_out_share: 0.35}
     soft_foot: {enabled: true, undercut: 0.3, hang_m: 0.55, hang_out_m: 0.12, hang_floor: 0.5}
     breakers: {enabled: true, every_m: [12.0, 34.0], every_ragged_m: [6.0, 18.0], sprays_on_masses: true}
+  # Hedges round 4, first part (T-091, 19 Dec; pipeline/hedges_r4.py, docs/hedges.md "Round 4, first part"). The review of
+  # 0.40.0 (section 3) MEASURED hedge tops 0.16-0.27 m over the edge line, 0.7-2.5 m up, at 9,594 R and 32,704-34,324 R
+  # (round 3's masses lean 0.35 m toward the road; a car's mirror passes through the leaves), and SAW a level, ruled seam
+  # on the Nook lane's bank at 59,580 L (v_59580.png; the 2023 onboard 1,231.0 s shows the bank under ferns and shrubs).
+  # enabled: false on the block or a part draws that part as 0.40.1 did.
+  # - edge_keep: every hedge vertex (both faces, every row, the crown) that would stand more than allow_narrow_m inside the
+  #   edge line where the road is under narrow_road_m wide (allow_wide_m on wider roads) is drawn back along the road's
+  #   normal, with a soft knee (knee_m): points short of the knee do not move, points over it come to just inside the
+  #   allowance, the masses still standing out of the hollows. Never more than max_pull_m. Vertex positions only.
+  # - bank_seam: the top of a sod bank's steep lower face made ragged (ragged x the height, point by point; was level to
+  #   5 % over 10 m), and growth from the face's plants hung over it every every_m (size, lift x the height) where the face
+  #   below is rock, stone or bare earth and turf above; bare earth fades into the turf in vertex colour. Vertex positions
+  #   and colours, plus cards in the existing Shrubs mesh.
+  # ESTIMATED: every number here.
+  hedges_r4:
+    enabled: true
+    edge_keep: {enabled: true, narrow_road_m: 7.5, allow_narrow_m: 0.1, allow_wide_m: 0.0, knee_m: 0.12, max_pull_m: 0.6}
+    bank_seam: {enabled: true, ragged: 0.12, every_m: [0.7, 1.6], size: 0.8, lift: 0.06}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over
