@@ -34,7 +34,7 @@ memorials, milestones, speed limits, place names. **Not read:**
 2. **Building names and the register:** of 847 buildings within 30 m, 85 carry a house name, 58 a name, 37 an amenity,
    18 a registered-building reference with a link to the Government's register entry. Only 10 carry a storey count and
    9 a roof shape, so the map cannot give facades: the films do. The names are a checklist against `config/landmarks.yaml`
-   (and for the "famous house on the way to Ramsey", deferred: Elmville 28,999; Ballacowell 30,704; Kella Mills 31,755;
+   (the "famous house on the way to Ramsey" is none of these, Chris 19 Dec; it stays deferred: Elmville 28,999; Ballacowell 30,704; Kella Mills 31,755;
    Brookdale, Brookville 31,800; Ballahowin 32,173; Riverside 32,298; The Rectory 35,308; The Elms, Briarfield, The
    Beeches 37,740-37,810; The Auburns 37,989).
 3. **Small kinds never drawn:** cattle grids (49,645 and 49,648 at the Bungalow, 52,223), the tramway's level-crossing
