@@ -46,7 +46,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `sound.md` | Trackside sound: reverb, ambient loops |
 | `far-view.md` | What lies beyond the roadside: hills, haze, far woods |
 | `pace-notes.md` | Corner facts from published guides, and their source codes |
-| `landmarks/` | One page per landmark (27): what the films and photos show, what is built |
+| `landmarks/` | One page per landmark (29): what the films and photos show, what is built (T-086 added `ramsey-filling-station.md` and `ramsey-grammar-school.md`, and a round 2 to `the-crosby.md`) |
 | `point-to-point.md` | Building any logged road as a point-to-point track |
 
 ## Sources and surveys

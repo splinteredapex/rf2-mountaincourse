@@ -652,7 +652,7 @@ junctions:
     # onboard 1,229.8-1,230.2 s (across the A18 from the turn). ESTIMATED: how far it runs (110 m: the frames lose it
     # where the woods close in), the verge (1.2 m behind the footway), the height.
     fences:
-      - {arm: a18, side: L, s0_m: 5.0, s1_m: 110.0, out_m: 3.2, h_m: 1.2, post_every_m: 2.4, look: pole_wood, switch: nook_fences,
+      - {arm: a18, side: L, s0_m: 16.0, s1_m: 110.0, out_m: 3.2, h_m: 1.2, post_every_m: 2.4, look: pole_wood, switch: nook_fences,   # s0 16 (was 5): on the 0.40.0 trial lap the first 10 m crossed the mouth of the lane on the A18's east side (walls_on_pad, 59,549-59,552)
          why: "SEEN 2022 car film 3,225.2-3,228.6 s; its length ESTIMATED (T-066)"}
     # T-066 (switch nook_island): the kerbed planted island between the lane and the A18 before the roundabout. SEEN 2023
     # onboard 1,237.2-1,238.9 s: a raised kerb painted in black and white blocks along the lane (race-day paint) from about

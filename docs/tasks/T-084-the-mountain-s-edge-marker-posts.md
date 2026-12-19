@@ -4,13 +4,13 @@ title: 'The Mountain''s edge: marker posts on the right, doubled wire fences and
 lane: edge
 sections: [4A, 4B, 4C]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: mountain-edge (Opus agent)
+branch: mountain-edge
 needs_chris:
 validated_by: Chris's drive
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -32,3 +32,4 @@ Chris, drive of 0.39.1 (18 Dec): "I feel like the right hand edge of the mountai
 ## Log
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
+- 2026-12-19: claimed by mountain-edge (Opus agent)

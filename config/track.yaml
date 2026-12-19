@@ -405,6 +405,9 @@ collision:
   # that much nearer the road, and a leaning bush is not taken for an arch over the road. ESTIMATED. 0 = the outline of
   # the leaves as drawn (0.39.1's rule).
   hedge_leaf_inset_m: 0.3
+  # hedge_leaf_tol_m (0.40.0): the leaves' outline simplified to within this (walls keep solid_tol_m), so the collision
+  # does not follow every bush of hedges round 3. 0 = solid_tol_m for hedges too.
+  hedge_leaf_tol_m: 0.4
   solid_segment_m: 25              # longest collision wall face (it follows the ground between its ends)
   solid_lid_below_m: 1.6           # things lower than this get a top (a car can land on them); taller ones do not
 

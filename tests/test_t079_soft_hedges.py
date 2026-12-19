@@ -110,3 +110,17 @@ def test_hedge_leaf_inset_is_on_in_the_config():
     from pathlib import Path
     c = yaml.safe_load((Path(__file__).resolve().parents[1] / "config/track.yaml").read_text(encoding="utf-8"))["collision"]
     assert 0.0 < float(c["hedge_leaf_inset_m"]) <= 0.4
+
+
+def test_hedge_leaf_outline_is_coarser_than_a_wall_outline():
+    """0.40.0: a bushy hedge face (2 m points in and out by 0.3 m) costs few collision faces at hedge_leaf_tol_m."""
+    import numpy as np
+    xs = np.arange(0, 41, 2.0)
+    front = [(x, 0.3 * (k % 2)) for k, x in enumerate(xs)]            # the road face, a bush every other point
+    v = np.array([(x, y, z) for z in (0.0, 1.8) for x, y in front + [(x, 1.6) for x in xs[::-1]]], float)
+    n = len(front) * 2
+    faces = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)] + [list(range(n))]
+    c = {**collision.DEFAULTS, "solid_close_m": 0.25}
+    fine = collision.proxy(v, faces, c)
+    coarse = collision.proxy(v, faces, c, tol=0.4)
+    assert 0 < len(coarse) < 0.5 * len(fine)
