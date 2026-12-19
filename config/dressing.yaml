@@ -112,9 +112,9 @@ lamps:
        why: "Bray Hill bottom to Ballaquayle: galvanised columns at the right-hand kerb, each in an orange-red MOTUL pad about 2 m tall (2023 film 32.0-38.6 s)", film: "2023 film 35.8 s"}
     - {from_m: 1660, to_m: 1930, side: R, every_m: 45, style: column, pad: sign_red, pad_h_m: 2.0,
        why: "Quarterbridge Road: columns at the right-hand kerb in red MOTUL pads (2023 film 44.2-51.6 s; raceday 1,681-1,955 R)", film: "2023 film 44.6 s"}
-    - {from_m: 2068, to_m: 2443, side: R, every_m: 40, style: column, pad: sign_red, pad_h_m: 2.0,
+    - {from_m: 2068, to_m: 2440, side: R, every_m: 40, style: column, pad: sign_red, pad_h_m: 2.0,
        why: "Quarterbridge to Braddan: columns at the right-hand kerb by the wall, red MOTUL pads with a blue foot (2023 film 62.0-68.2 s; 2025 film 53.5 s 'about every 30-50 m')", film: "2023 film 63.8 s"}
-    - {from_m: 2497, to_m: 2858, side: R, every_m: 60, style: column,
+    - {from_m: 2491, to_m: 2858, side: R, every_m: 60, style: column,
        why: "Braddan: columns at the back of the right-hand verge and the bridge parapet end, bare (2023 film 70.7-82.6 s)", film: "2023 film 79.4 s"}
     - {from_m: 3428, to_m: 3780, side: R, every_m: 50, style: column, look: metal_green, pad: trim_black, pad_h_m: 2.0,
        why: "Union Mills approach: green columns at the right-hand kerb in black pads with a green logo (2023 film 95.0-100.3 s; raceday 3,409-3,728 R)", film: "2023 film 95.8 s"}
@@ -730,7 +730,7 @@ race_day:
     setback_fixes:
       - {from_m: 14660, to_m: 14725, side: R, setback: "3-5",
          why: "Glen Helen: the blue barrier stands on the grass verge 3-5 m off the edge line (2023 film 307.2 and 308.2 s; roadside_survey 14,630-14,692 R barrier_temp at 3-5); the race-day row said 0. SEEN"}
-      - {from_m: 36655, to_m: 36739, side: R, setback: "3-5",
+      - {from_m: 36653, to_m: 36736, side: R, setback: "3-5",
          why: "36,721 R: the plain blue barrier with a white block at its start stands beyond a strip of tarmac outside the edge line, in front of the bungalow gardens (2023 film 744.1 s; roadside_survey 36,692-36,756 R barrier_temp at 3-5); the race-day row said 0. SEEN. From 36,690 (review-v16u 6, 12 Dec): the 2023 frames 743.3 and 743.6 s show the roadside hedge ending and a paved apron before the gardens with the barrier and its white block well back; the older row's barrier at 36,690-36,700 stood at 1.6 m because the hedge cell there held it in. SEEN; the hedge's end at 36,690 ESTIMATED (row 36,678-36,692). The edge behind it (the 2025 film's hedge at 1 m) now stands at the fix's set-back (scenery._survey_edges, edge_behind_barrier_fix): barrier 3.2-3.4 m in a section build (was 1.4)"}
       - {from_m: 37706, to_m: 37760, side: R, setback: "5+", match: overlap,
          why: "37,716 R: the blue sponsor barrier stands on the grass strip behind the kerb of a widened road, well off the edge line (2023 film 763.5 s; roadside_survey 37,709-37,744 R at 5+); the race-day row said 1. SEEN. The wall inferred behind it at 2 m now stands at the fix's set-back (edge_behind_barrier_fix): barrier 5.2 m at 37,720 in a section build (was 1.4); from 37,735 the real brick wall at 2 m (film 764.5 s) holds it in again. From 37,706 with match overlap (review-v16u 6, 12 Dec): the race-day row 37,692-37,712 R 'at junction corner' kept 37,706-37,712 at the kerb (0.2 m at 37,710); the 2023 frames 762.7-763.3 s show the kerb barrier along the hedge ending where the road widens to a paved apron with gate piers, and a short blue piece set well back at its far corner. The row's part along the hedge stays at the hedge. SEEN"}

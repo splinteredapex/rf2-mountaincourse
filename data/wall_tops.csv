@@ -19,8 +19,8 @@ station_from_m,station_to_m,side,top,paint,confidence,film,t_s,seen
 1877,1918,R,spaced,,high,video_2023,51.9,small squared uprights a block apart on coursed rubble
 1918,1965,R,rounded,,high,video_2023,54.4,rounded stones side by side round the inside of Quarterbridge
 2043,2403,R,spaced,,med,video_car2022,167.3,"ragged upright tops in shade, growth over them"
-2114,2576,L,spaced,,high,video_2023,63.0,rounded uprights standing a stone apart on a mortared ledge; teeth of shadow on the road (2023 71.3 s)
-2576,2647,L,rounded,,med,video_2023,73.1,uneven stones under ivy
+2114,2565,L,spaced,,high,video_2023,63.0,rounded uprights standing a stone apart on a mortared ledge; teeth of shadow on the road (2023 71.3 s)
+2565,2627,L,rounded,,med,video_2023,73.1,uneven stones under ivy
 2660,2710,R,flat,,high,video_car2022,203.9,"curved wall, level top"
 2663,2720,L,flat,,high,video_car2022,204.4,"churchyard wall, level slab coping"
 2810,2860,L,slabs,,med,video_car2022,214.5,flat stones with planting over
@@ -99,7 +99,7 @@ station_from_m,station_to_m,side,top,paint,confidence,film,t_s,seen
 27634,27696,L,slabs,,high,video_2023,568.9,"long flat slates, rounded with wear, the crowd sitting on them"
 28145,28193,L,sod,,high,video_2023,578.6,turf to the edge of low slate courses
 29519,29589,R,slabs,,med,video_2023,601.8,"coursed slate, thin turf"
-30217,30252,L,rounded,white,high,video_car2022,1733.4,whitewashed uneven stones by the gate
+30202,30239,L,rounded,white,high,video_car2022,1733.4,whitewashed uneven stones by the gate
 30506,30596,R,rounded,,high,video_2023,619.7,pale rounded stones side by side on a dark wall
 30644,30739,L,slabs,,high,video_car2022,1758.1,"big flat stones, uneven"
 30941,31010,R,cap,,high,video_car2022,1771.9,"low church wall, rounded top"
@@ -117,11 +117,11 @@ station_from_m,station_to_m,side,top,paint,confidence,film,t_s,seen
 35159,35204,R,flat,,med,video_2023,714.6,level
 36061,36091,L,cap,,high,video_car2022,2041.0,rounded top and end
 36654,36807,R,sod,,high,video_2023,744.9,lawn to the back of a low slate wall
-36794,36893,L,rounded,,high,video_2023,746.6,pale rounded stones side by side on a dry wall (2022 2078 s)
+36791,36889,L,rounded,,high,video_2023,746.6,pale rounded stones side by side on a dry wall (2022 2078 s)
 36904,37197,R,rounded,,high,video_2023,750.6,"Milntown estate wall: pale squared and rounded stones stood in a row, small gaps, ferns further on (2022 2085 s)"
 37173,37312,R,flat,,high,video_car2022,2104.0,pale slab coping
-37295,37404,R,flat,,high,video_2023,756.0,level slab
-37477,37513,R,flat,,low,video_2023,758.0,level
+37293,37402,R,flat,,high,video_2023,756.0,level slab
+37476,37512,R,flat,,low,video_2023,758.0,level
 37535,37613,R,flat,,high,video_2023,759.8,broad level slab
 38520,38580,R,flat,,high,video_car2022,2204.5,level under the fence
 39115,39282,R,slabs,,med,video_2023,806.7,"dark rubble to the top, ivy"

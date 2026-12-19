@@ -2848,7 +2848,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # T-047 (switch milntown_gate): Milntown's gate is the mapped drive at 37,180 R (Chris's pin, lap 37,179); the 2023 and
     # Harrison rows place the same white piers 23-27 m late (the films' timing runs 25-40 m late here, as at 36,900), where
     # they cut a second opening with two rule posts in the estate wall. The landmark draws the gate at the drive.
-    - {at_m: 37188, side: R, film: video_2023, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (2023 753.0-753.1 s runs late)"}
+    - {at_m: 37186, side: R, film: video_2023, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (2023 753.0-753.1 s runs late)"}
     - {at_m: 37207, side: R, film: video_harrison, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (Harrison 615.5 s runs late)"}
     # 0.34: superseded by the Nook re-fit (data/film_anchors.csv 1227.6 s = 59,487): the row now stands at 59,477 R, on the
     # map's mouth, so nothing is left at 59,422 to drop: off, kept for the record (true would match nothing).
