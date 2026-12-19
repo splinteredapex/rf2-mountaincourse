@@ -40,6 +40,16 @@ landmarks:
       # 2,641-2,663 R, 1.2 m high, with two boards on it. SEEN 2023 onboard 74.6-75.2 s and the survey row 2,635-2,671 R:
       # the wide mouth is open to about 2,671; 79.2 s (2,671): the grey rubble parapet starts there. The right run now
       # starts at 2,671; the left side and the right's end stay. ESTIMATED: 2,671 (+-3 m). false = as 0.39.1.
+      # Braddan Bridge, left (T-097, 19 Dec; scenery.braddan_left_railing, listed first so it wins while on; false = the
+      # entry below). SEEN 2023 onboard 77.2-78.6 s (survey 2,643-2,663 L railings, 2,663-2,702 L low stone wall): past the
+      # Metzeler hoarding the left is an unbroken white railing of upright bars with hooped tops on a low parapet over the
+      # gully, then the low rubble wall. ESTIMATED: the ends (+-3 m), parapet 0.35 m x 0.4 m, railing 0.8 m, bars 0.13 m,
+      # hoops 0.45 m. The right side is as the entry below.
+      - {station_ref: 2670, within_m: 20, switch: [braddan_bridge_right_run, braddan_left_railing],
+         runs: {R: [2671, 2702],
+                L: [{from_m: 2643, to_m: 2663, height_m: 0.35, width_m: 0.4, piers: false, adverts: false,
+                     railings: steel_white, railings_h_m: 0.8, bars_m: 0.13, hoops_m: 0.45, post_every_m: 2.5},
+                    {from_m: 2663, to_m: 2702}]}}
       - {station_ref: 2670, within_m: 20, switch: braddan_bridge_right_run, runs: {R: [2671, 2702]}}
       # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
       # the hump, black-and-white kerb at its foot; no stone parapet, no boards on the railings. SEEN: railings,

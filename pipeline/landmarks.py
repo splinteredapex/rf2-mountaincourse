@@ -928,49 +928,51 @@ class Landmarks:
                 continue
             for side in sides:
                 sd_ = "L" if side > 0 else "R"
-                rows_s = rows
-                run = (bi.get("runs") or {}).get(sd_)
-                if run:                         # this side's parapet from / to (station_ref values; Ballaugh, pass F)
-                    if sc.c.get("bridge_runs_lap_stations", False):
-                        # scenery.bridge_runs_lap_stations (0.35.0, review-v0.34.0 section 2, Sulby Bridge 32,240 R): the
-                        # runs are read off the film survey, whose stations are the lap's (sc.st), not the map line's
-                        # (s_map, which _station_index uses for station_ref). On the closed lap the two differ by 2-7 m
-                        # (build/lap/centreline.csv map_station_m - station_m: +3.3 m at 32,251, +3.4 m at 27,496), so
-                        # the run R 32,251 began at lap 32,248, on the kerbed grass wedge the film shows open (2023
-                        # onboard 649.3 s). A section build has the two equal, so it never showed. false = as 0.34.0.
-                        a_, b_ = sorted(int(np.argmin(np.abs(sc.st - float(x_)))) for x_ in run)
-                    else:
-                        a_, b_ = sorted(self._station_index(x_) for x_ in run)
-                    rows_s = np.arange(a_, b_ + 1) % (len(sc.st) - 1)
-                o = sc.half[rows_s] + float(bi.get("gap_m", 0.4)) + w / 2
-                d = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * o, sc.pn[rows_s] + side * sc.ln[rows_s] * o]
-                fl = (bi.get("flare") or {}).get(sd_)
-                if fl:
-                    d = bridge_flare(d, side, fl)
-                awall(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
-                cp_ = bi.get("coping")
-                if cp_:                         # a flat slab coping proud of both faces (Sulby Bridge, pass G)
-                    ch_ = float(cp_.get("h_m", 0.15))
-                    awall(lay, d, ch_, w + 2 * float(cp_.get("over_m", 0.06)), cp_.get("look", bi.get("look", "bridge_stone")),
-                          surface, P, "Walls", base=h, skirt=0.0)
-                if bi.get("piers", True):
-                    from landmark_models import bridge_piers
-                    bridge_piers(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
-                if bi.get("railings"):
-                    import street_furniture as sf
-                    dr = d[::2] if not fl else d
-                    sf.railings(lay, dr, surface(dr[:, 0], dr[:, 1]) + h, P, look=bi["railings"],
-                                h=float(bi.get("railings_h_m", 0.7)), bars=float(bi.get("bars_m", 0.0)),
-                                post_every=float(bi.get("post_every_m", 2.0)), hoops=float(bi.get("hoops_m", 0.0)))
-                kp_ = bi.get("kerb_paint")
-                if kp_ is True or (isinstance(kp_, (list, tuple)) and sd_ in kp_):
-                    # black-and-white kerb blocks along the wall's road face (true: both sides, or a list of sides)
-                    import street_furniture as sf  # noqa: F811
-                    dk = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * (o - w / 2 - 0.08),
-                               sc.pn[rows_s] + side * sc.ln[rows_s] * (o - w / 2 - 0.08)]
-                    if len(dk) >= 2:
-                        sf.painted_kerb(lay, dk, surface(dk[:, 0], dk[:, 1]), P)
-                self._parapet_ads(lay, rows_s, side, o, w, h, surface, P, bi)
+                for run, ov_ in bridge_run_pieces((bi.get("runs") or {}).get(sd_)):
+                    bp = {**bi, **ov_}
+                    h, w = float(bp.get("height_m", h0)), float(bp.get("width_m", w0))
+                    rows_s = rows
+                    if run:                         # this side's parapet from / to (station_ref values; Ballaugh, pass F)
+                        if sc.c.get("bridge_runs_lap_stations", False):
+                            # scenery.bridge_runs_lap_stations (0.35.0, review-v0.34.0 section 2, Sulby Bridge 32,240 R): the
+                            # runs are read off the film survey, whose stations are the lap's (sc.st), not the map line's
+                            # (s_map, which _station_index uses for station_ref). On the closed lap the two differ by 2-7 m
+                            # (build/lap/centreline.csv map_station_m - station_m: +3.3 m at 32,251, +3.4 m at 27,496), so
+                            # the run R 32,251 began at lap 32,248, on the kerbed grass wedge the film shows open (2023
+                            # onboard 649.3 s). A section build has the two equal, so it never showed. false = as 0.34.0.
+                            a_, b_ = sorted(int(np.argmin(np.abs(sc.st - float(x_)))) for x_ in run)
+                        else:
+                            a_, b_ = sorted(self._station_index(x_) for x_ in run)
+                        rows_s = np.arange(a_, b_ + 1) % (len(sc.st) - 1)
+                    o = sc.half[rows_s] + float(bp.get("gap_m", 0.4)) + w / 2
+                    d = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * o, sc.pn[rows_s] + side * sc.ln[rows_s] * o]
+                    fl = (bp.get("flare") or {}).get(sd_)
+                    if fl:
+                        d = bridge_flare(d, side, fl)
+                    awall(lay, d, h, w, bp.get("look", "bridge_stone"), surface, P, "Walls")
+                    cp_ = bp.get("coping")
+                    if cp_:                         # a flat slab coping proud of both faces (Sulby Bridge, pass G)
+                        ch_ = float(cp_.get("h_m", 0.15))
+                        awall(lay, d, ch_, w + 2 * float(cp_.get("over_m", 0.06)), cp_.get("look", bp.get("look", "bridge_stone")),
+                              surface, P, "Walls", base=h, skirt=0.0)
+                    if bp.get("piers", True):
+                        from landmark_models import bridge_piers
+                        bridge_piers(lay, d, h, w, bp.get("look", "bridge_stone"), surface, P, "Walls")
+                    if bp.get("railings"):
+                        import street_furniture as sf
+                        dr = d[::2] if not fl else d
+                        sf.railings(lay, dr, surface(dr[:, 0], dr[:, 1]) + h, P, look=bp["railings"],
+                                    h=float(bp.get("railings_h_m", 0.7)), bars=float(bp.get("bars_m", 0.0)),
+                                    post_every=float(bp.get("post_every_m", 2.0)), hoops=float(bp.get("hoops_m", 0.0)))
+                    kp_ = bp.get("kerb_paint")
+                    if kp_ is True or (isinstance(kp_, (list, tuple)) and sd_ in kp_):
+                        # black-and-white kerb blocks along the wall's road face (true: both sides, or a list of sides)
+                        import street_furniture as sf  # noqa: F811
+                        dk = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * (o - w / 2 - 0.08),
+                                   sc.pn[rows_s] + side * sc.ln[rows_s] * (o - w / 2 - 0.08)]
+                        if len(dk) >= 2:
+                            sf.painted_kerb(lay, dk, surface(dk[:, 0], dk[:, 1]), P)
+                    self._parapet_ads(lay, rows_s, side, o, w, h, surface, P, bp)
             self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
                                   offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
                                   estimated=("bridge length, " if point else "") + "parapet height and stone",
@@ -1602,6 +1604,15 @@ def bridge_flare(d, side, fl):
         pts.append(p.copy())
     pts = np.array(pts)
     return np.vstack([d, pts]) if at_end else np.vstack([pts[::-1], d])
+
+
+def bridge_run_pieces(run):
+    """A bridge style's run for one side as [(run, overrides)]: `run` is [from, to] (station_ref values) or None (the
+    map's length plus extra_m). A run may be a list of pieces, {from_m, to_m, ...}, each with its own style keys over the
+    style's (T-097, Braddan Bridge left: the white railing on a low parapet, then the stone parapet)."""
+    if isinstance(run, (list, tuple)) and run and isinstance(run[0], dict):
+        return [([q_["from_m"], q_["to_m"]], {k_: v_ for k_, v_ in q_.items() if k_ not in ("from_m", "to_m")}) for q_ in run]
+    return [(run, {})]
 
 
 def awall(lay, d, h, w, look, surface, P, kind="Walls", base=0.0, skirt=0.2):
