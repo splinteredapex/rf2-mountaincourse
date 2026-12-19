@@ -442,17 +442,8 @@ class Landmarks:
 
         def edge_gap(x, y):
             return float(np.min(np.hypot(sc.pe[near] - x, sc.pn[near] - y) - sc.half[near]))
-        k = int(np.argmin((sc.pe - x0) ** 2 + (sc.pn - y0) ** 2))
-        o = float((x0 - sc.pe[k]) * sc.le[k] + (y0 - sc.pn[k]) * sc.ln[k])
-        side = 1.0 if o >= 0 else -1.0
-        out = np.array([sc.le[k], sc.ln[k]]) * side
-        x, y, moved = x0, y0, 0.0
-        while edge_gap(x, y) < R + clear and moved < 12.0:
-            moved += 0.1
-            x, y = x0 + out[0] * moved, y0 + out[1] * moved
-        # direction away from the course: from the nearest built centreline point to the island
-        k = int(np.argmin((sc.pe - x) ** 2 + (sc.pn - y) ** 2))
-        away = math.atan2(y - sc.pn[k], x - sc.pe[k])
+        x, y, away, k = roundabout_centre(sc.pe, sc.pn, sc.le, sc.ln, sc.half, x0, y0, R, clear)
+        moved = math.hypot(x - x0, y - y0)
         up = np.array([0.0, 0.0, 1.0])
         n = int(it.get("segments", 40))
         ang = np.linspace(0.0, 2 * np.pi, n + 1)[:-1] + away
@@ -516,6 +507,14 @@ class Landmarks:
                     pi0, pi1 = np.array([x + ca[q] * ri, y + sa[q] * ri]), np.array([x + ca[q1] * ri, y + sa[q1] * ri])
                     po0, po1 = np.array([x + ca[q] * ro, y + sa[q] * ro]), np.array([x + ca[q1] * ro, y + sa[q1] * ro])
                     if min(edge_gap(*pi0), edge_gap(*pi1)) < float(wl.get("course_gap_m", 2.0)):
+                        continue
+                    # T-071: no rim wall across a junction layout's tarmac (Governor's Road's and Glencrutchery Road's
+                    # mouths), with scenery.governors_roundabout_layout on; false = the whole rim as 0.40.4
+                    jl_ = getattr(sc, "junction_layouts", None) if bool((getattr(sc, "c", None) or {}).get(
+                        "governors_roundabout_layout", False)) else None
+                    if jl_ is not None and bool(np.any(jl_.on_pad(np.array([pi0[0], pi1[0], (pi0[0] + pi1[0]) / 2]),
+                                                                  np.array([pi0[1], pi1[1], (pi0[1] + pi1[1]) / 2]),
+                                                                  float(wl.get("layout_gap_m", 0.6))))):
                         continue
                     seg = float(np.linalg.norm(pi1 - pi0))
                     zt = zc + lift + wh
@@ -1370,6 +1369,30 @@ class Landmarks:
         placed = sum(r["status"] == "placed" for r in uniq)
         missing = [r["name"] for r in uniq if r["status"] != "placed"]
         return {"placed": placed, "not_found": missing}
+
+
+def roundabout_centre(pe, pn, le, ln, half, x0, y0, R, clear):
+    """(x, y, away, k) of a landmark roundabout island beside the course (Governor's Bridge): its map point (x0, y0)
+    moved straight away from the course, 0.1 m at a time, until the outer kerb (R) stands `clear` beyond the built edge;
+    `away` the bearing (radians) from the nearest built centreline row k to it. Shared by _roundabout and the junction
+    layout that draws the roundabout's arms (T-071, junction_layouts `ring`), so the two meet exactly."""
+    pe, pn, le, ln, half = (np.asarray(a, float) for a in (pe, pn, le, ln, half))
+    near = np.flatnonzero((pe - x0) ** 2 + (pn - y0) ** 2 < 45.0 ** 2)
+
+    def edge_gap(x, y):
+        return float(np.min(np.hypot(pe[near] - x, pn[near] - y) - half[near]))
+    k = int(np.argmin((pe - x0) ** 2 + (pn - y0) ** 2))
+    o = float((x0 - pe[k]) * le[k] + (y0 - pn[k]) * ln[k])
+    side = 1.0 if o >= 0 else -1.0
+    out = np.array([le[k], ln[k]]) * side
+    x, y, moved = x0, y0, 0.0
+    while edge_gap(x, y) < R + clear and moved < 12.0:
+        moved += 0.1
+        x, y = x0 + out[0] * moved, y0 + out[1] * moved
+    # direction away from the course: from the nearest built centreline point to the island
+    k = int(np.argmin((pe - x) ** 2 + (pn - y) ** 2))
+    away = math.atan2(y - pn[k], x - pe[k])
+    return x, y, away, k
 
 
 class _NotFound(Exception):

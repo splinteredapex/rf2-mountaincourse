@@ -1442,7 +1442,7 @@ class Scenery:
                 # grass comes up to its corners' kerb lines instead of a paved block out to mouth_depth_m
                 sel_ = np.flatnonzero(jm_ & lo_only[rows, 0 if side_left else 1])
                 if len(sel_):
-                    on_ = self.junction_layouts.covers(np.asarray(e)[sel_], np.asarray(n)[sel_], 0.3)
+                    on_ = self.junction_layouts.on_pad(np.asarray(e)[sel_], np.asarray(n)[sel_], 0.3)
                     jm_[sel_[~on_]] = False
             mats = np.where(jm_, self.junction_material(0.0), mats)
         return mats

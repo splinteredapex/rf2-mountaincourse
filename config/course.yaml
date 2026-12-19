@@ -2551,6 +2551,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # nook_boards: the Arai boards on the right of the hairpin's approach start at 59,824, not 59,829 (config/dressing.yaml
   #   race_day.mouth_fixes; SEEN 2023 1,238.3-1,238.6 s). false = from 59,829, as 0.39.1.
   nook_boards: true
+  # governors_roundabout_layout (T-071, 19 Dec): Governor's Bridge roundabout's arms as a layout of their own
+  #   (data/junction_layouts.yaml "Governor's Bridge roundabout": Governor's Road's two one-way carriageways from the ring
+  #   with the splitter island between, its keep-left bollard, the entry's give-way line and triangle, kerbs and footways,
+  #   the two-way road beyond with its centre line, cut at the landmark ring's outline and level) and the A18's lane arrows
+  #   (the Nook layout's `marks`); the landmark's rim wall stops at the arms. MAP and films: docs/junctions/governors-roundabout.md.
+  #   false = 0.40.4: the map's ribbon with rule walls along Governor's Road, the rim wall all round, no arrows.
+  governors_roundabout_layout: true
   # T-061, black-and-white kerbs at the junctions (docs/tasks/T-061-*.md; review-v0.38.0 section 5, plan 9):
   # junction_bw_kerbs: the raised black-and-white painted kerb on Signpost Corner's right (inside) and along Parliament
   #   Square's Lezayre Road kerbs to the Swan corner (data/roadside_reference.csv kerb_painted rows with this switch; SEEN
