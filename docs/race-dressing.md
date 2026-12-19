@@ -203,18 +203,88 @@ on and off.
 - Still primitive: the sentry box (a plain dark box), the Bungalow's bales (a smooth black cylinder lying down), and
   St Ninian's air fence (short plain blue lengths where the film has a tall printed Monster fence).
 
+## Slice 4 (19 Dec)
+
+Branch `race-dressing-4`. Every piece behind `race_day.slice4.<name>` in `config/dressing.yaml` (appended at the end of
+`race_day`, after `bungalow_t103`, so no pinned line moved) or its own `enabled` key in `config/landmarks.yaml`; each
+false = lap 0.40.15. With every switch off, five section builds (Governor's, the Bungalow, St Ninian's, Union Mills,
+Kirk Michael) are byte-identical to the base in scenery, track and rf2 files.
+
+- **Governor's** (`docs/corner-planting.md` "Governor's, T-105 slice 4"): the block against the pillar, the trunk in
+  its footprint cleared, the island's large shrubs as loose mounds (within 70 m of the pillar only), the closure on the
+  A18's pad height, the air fence along the island clipped (`slice4_clip`; SEEN 2023 1,237.0-1,242.8 s: none), the
+  sentry box with its boarding, window, ledge and roof (`slice4.sentry_box`).
+- **Bales** (`slice4.bales`): every wrapped round bale gets two wrap bands and flat ends (+256 triangles a bale);
+  `slice4_bale_poses` stands each bale of a piece up, along or across, 1.45 m apart.
+- **The Bungalow, placed again** (`slice4.bungalow`; the coordinator's question after T-108 slice 3's anchor
+  1,028.60 s = 49,644). Read against the mapped buildings in the same frames, not the film's time: the stone hut
+  (49,624-49,630, 23-28 m right), the station (49,642-49,653), the rails across the forecourt (49,644-49,652 at 16 m)
+  and the yellow box. 2023 1,027.4 s: blue run near the course in front of the station, two bales, the low blue blocks
+  in front of the hut and past its near end, five bales in a row, the yellow field barriers; 1,028.0 s: the pair of bales
+  abeam in front of the hut; 1,028.4 s: blocks behind the yellow box to the station's corner, the rails clear. The 360
+  lap 3,144-3,145.5 s (looking right) shows the same line. So the anchor's +35 m does not apply to these pieces (T-103
+  placed them against the forecourt, not by film time); it would put the blocks over the rails and on the island.
+  Changed: the blocks 49,596-49,625 to 49,604-49,639 (13 m beyond the edge, ending 3 m before the near rail), the near
+  bales 49,592-49,595 (2) to 49,597-49,603 (5, lying), the far pair kept at 49,627 (one on end). ESTIMATED: ends +-4 m.
+  Locked survey rows now known to be early, for the platform lane to re-key (T-108's anchor; values are the rows' own
+  notes): the marshal at the crossing gate 49,609 L (anchor puts it at 49,644), the people rows 49,553-49,582 R,
+  49,582-49,640 R and 49,645-49,706 L, the marshals 49,585 R, the barrier `none` rows 49,556-50,386 L and
+  49,576-49,596 R, the yellow field barriers 49,556-49,576 R (49,588 on), the sign-pole pad 49,510-49,513 L
+  (49,538-49,542). The race pieces (`bungalow_t103`, `pieces`, `slice3_pieces`) are not early: they were fitted to the
+  buildings. Sheet: `work/race_dressing_4/sheets/sheet_bungalow.jpg` (2023 1,027.4 / 1,028.0 / 1,028.8 s beside lap
+  49,603 / 49,624 / 49,651, before and after) and `plan_bungalow_before_after.png`.
+- **St Ninian's air fence** (`slice4.air_rows`, `slice4_air_rows`): the row's why ("print not drawn") made the
+  banner-board rule draw it as a 0.2-0.36 m board. Now a cushion 0.7 m deep, 1.15 m high (2023 21.2-21.6 s: about
+  1.1-1.2 m, modules about 2.5-3 m; black top and blue foot with the Monster print, drawn plain blue: partner art).
+  The gap at 404-411 R is the crossroads' mouth and stays.
+- **Milntown** (`slice4.mouth_closures`, `slice4_mouth_closures`): yellow barriers across Glen Auldyn Road's mouth,
+  17 m, 3 m in (2023 747.6-747.9 s), on the side road's floor (feet +-0.02 m).
+- **Shrubs kept out of the race barriers** (`slice4.barrier_keepout`, `slice4_keepout`). Lap 0.40.14 (checked with a
+  footprint test of every RaceDay air fence, bale, block and printed board against every Shrubs and Hedges vertex
+  below its top): foliage inside the barriers at 57 places (50 m bins) in 9 of its 13 parts, up to 1.0 m inside;
+  Governor's 59,796-59,824 L was the coordinator's holed fence (the Nook island's clipped shrubs, `Shrubs_hedge`).
+  By foliage kind: 95 clusters `Shrubs_veg_shrubs`, 33 `Hedges_hedge`, 20 `Shrubs_hedge_edge`, 4 `Shrubs_hedge`.
+  Now: the dressing hands every barrier footprint to the shrubs drawn after it (the junction layouts' clipped shrubs:
+  smaller, or not drawn; the woodland's understorey and edge scrub: not drawn, the numbers still drawn), and padding
+  runs (air, bales, water, blocks, sheet) stand `hedge_bulge_m` (0.35 m) further out from a hedge than its logged
+  face. Hedges, hedge fringes and hedge shrubs are drawn by `scenery.py` before the dressing: those are the edge lane's
+  (brief in the hand-over). Places: 4,125 L, 6,025-6,087 R/L, 7,692-7,713 R, 9,334-9,666 R, 12,640 L, 14,103-14,222 L,
+  14,633-14,692 R, 15,836-15,853 L, 21,957-22,002 R, 24,305 L, 29,644-29,660 R, 31,865 R, 33,157-33,204 R,
+  35,236 R, 36,615-36,656 L/R, 39,303-39,453 R, 39,850-39,934 R/L, 57,851 L, 59,801-59,961 L/R.
+- **Left list of slice 3, read again:** the start straight's stand 66-101 L is drawn on lap 0.40.14 (`race_stand` at
+  94 L); 16-36 L is a white hospitality marquee behind the wall (2023 11.6-12.4 s): a tent, life, not drawn. Halfway
+  House's scaffold (8,135-8,165 L) is drawn on lap 0.40.14 (`audit_scaffold_platform` 8,150 L). Pads: 808 R and 862 L
+  are blue-painted lamp column bases (2023 28.4 s), 4,708 L a white-painted wall end at a field gate (120.9 s): not
+  pads; 8,175 R too small to read.
+- **Marshals' huts:** the survey's `marshal hut` rows not drawn by the lap: 9,321 R (192.5 s), 18,409 R (385.9 s),
+  40,035 L (834.8 s), 40,998 L (863.1 s). The single 2023 frames at those times do not show a hut clearly (passed or off
+  frame); none confirmed in a second film, none added. 74 named corners have no hut or sentry box within 150 m:
+  `work/race_dressing_4/hut_candidates.csv` (corner, station, 2023 time, survey notes) for the next slice.
+
+### Section-build evidence (slice 4)
+
+- RaceSurface identical on and off in every section; `track.obj` differs only in baked contact shade on verges and
+  terrain beside the moved pieces. Life materials: 0 triangles in every section, on and off.
+- Triangles added (scenery, section build): Governor's 59.3-59.95 +2,316, objects -1 (the clipped fence); the Bungalow
+  48.9-50.2 +3,462 (bands on 7 bales, 3 more bales, 14 m more blocks); St Ninian's 0.10-0.95 +594 (the cushion);
+  Milntown 36.6-37.2 +584; Union Mills and Kirk Michael 0. Nothing added in 2,000-2,500 m. No new texture, no alpha.
+- Foliage inside barriers (the footprint test): Governor's section 226 vertices before, 64 after (the rest at the
+  printed boards 59,873-59,961, hedge shrubs: edge lane); Milntown 60 before, 56 after (the air fence at
+  36,615-36,656 L already stands at its least set-back: the hedge is under a metre from the edge, edge lane).
+- `feet_on_pad`: Governor's closure median -0.13 m before, -0.02 m after; the Bungalow's bales +0.15 to +0.05; Milntown's
+  closure +-0.02 m. `pad_on_road`, `walls_on_pad`, `lone_piers`: as the base in every section.
+
 ## Left (not drawn), listed
 
 - **Leak (edge lane):** `data/roadside_reference.csv` draws 14 posts and 10 huts gated by `scenery.race_day`, not by
   `life` or `fixed` (`pipeline/scenery.py`, not this lane's file).
-- Stands not drawn:
-  - Kirk Michael's second stand (24,226-24,256 L, well back across a field): no clear footprint, even at 15 m back.
-  - The start straight's 66-101 L: in the sections' pit rows. The lap decides it.
-  - Halfway House (8,135): no film row of medium or high confidence.
-  - Enclosures stay off.
-- Mouth closures 225 R and 3,750 L: no mapped mouth within 25 m.
-- Pads not drawn: 808 R and 862 L (may be paint), 4,708 L (a white pier), 8,175 R (a pad or a drum, beside the film pole).
+- Stands not drawn: Kirk Michael's second stand (24,226-24,256 L): 2023 503.0 s puts it 40-60 m back across the
+  car-park field, beyond the stands' reach; the start straight's 16-36 L (a marquee: life). Enclosures stay off.
+- Mouth closures 225 R (Park Avenue, 2023 18.4 s) and 3,750 L (99.9 s): no mapped mouth within 25 m; they need the
+  side roads mapped (road lane) before a closure can stand across them.
 - The audit's 494.5 s run (white piers) and 743.7 s run (the film has it on the other side): not drawn.
 - The 2025 Bungalow's yellow barriers with blue sheeting (the 2023 blocks are drawn). Guthrie's coping band (edge lane).
+- Hedges and their fringes inside air fences and bales (edge lane: `scenery.py` draws them before the dressing).
+- Marshals' huts at named corners: listed above, none confirmed in two films this slice.
 - Rule kinds stay off with `life` (ESTIMATED, no film row): `marshal_posts_at_corners`, the `tv_towers` list,
   `enclosures`.

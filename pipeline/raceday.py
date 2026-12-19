@@ -147,6 +147,18 @@ def mouth_fixes():
         if c and not c.get("t105_2", False):
             c = {**c, "rows": [e for e in c.get("rows") or [] if not e.get("t105_2")],
                  "add": [e for e in c.get("add") or [] if not e.get("t105_2")]}
+        # T-105 slice 4 (19 Dec): race_day.slice4.bungalow on moves the entries `slice4_row_moves` names (keyed by the
+        # entry's from_m, to_m and side) to new stations; false = as lap 0.40.15
+        rd_ = ((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("race_day") or {}) if p.exists() else {}
+        if c and (rd_.get("slice4") or {}).get("bungalow", False):
+            mv_ = rd_.get("slice4_row_moves") or []
+            def _moved(e):
+                for m in mv_:
+                    if e.get("side") == m["side"] and abs(float(e.get("from_m", -1)) - float(m["from_m"])) <= 0.5 \
+                            and abs(float(e.get("to_m", -1)) - float(m["to_m"])) <= 0.5:
+                        return {**e, **{k: m[k] for k in ("to_from_m", "to_to_m") if k in m}}
+                return e
+            c = {**c, "rows": [_moved(e) for e in c.get("rows") or []]}
         if c and not c.get("t105", False):
             pass
         elif c:                                         # on: a t105 entry speaks first for a row an older one also matches

@@ -423,12 +423,17 @@ def marshal_hut(lay, x, y, z, t, f, P, kind_of="hut", h=None, w=None, race=False
         _strokes(lay, "trim_black", c, q, t, f, z + h - 0.1, 0.5, 0.2, P, n=2, kind=k)
 
 
+SENTRY_V2 = [False]   # config/dressing.yaml race_day.slice4.sentry_box (T-105 slice 4), set by dressing.Dressing
+
+
 def sentry_box(lay, x, y, z, t, f, P, kind="RaceDay", w=1.0, d=0.85, h=2.25, wall="timber_dark"):
     """The Mountain's marshal sentry box (0.19.0; review-v0.18.0 finding 7): a narrow upright timber shelter, open to
     the road, with a bench seat, on a low concrete plinth. SEEN 2023 onboard s_52120 (1076.6 s, true station 52,130):
     about as wide as the bend sign's yellow backing board beside it (about 1 m), about twice the seated marshal's
     height, open-fronted, weathered dark timber, on a slab. ESTIMATED: every size. About 70 triangles (the 2.4 m hut
     it replaces about 60)."""
+    if SENTRY_V2[0]:
+        return sentry_box_v2(lay, x, y, z, t, f, P, kind=kind, wall=wall)
     c = np.array([x, y])
     hd = _hd(t)
     z0 = z + 0.12
@@ -442,6 +447,72 @@ def sentry_box(lay, x, y, z, t, f, P, kind="RaceDay", w=1.0, d=0.85, h=2.25, wal
     _abox(lay, kind, "felt_dark", q[0], q[1], z0 + h, P, w + 0.12, d + 0.2, 0.08, hd)       # roof, a little over the front
     q = c - f * (d / 2 - 0.25)
     _abox(lay, kind, "timber_dark", q[0], q[1], z0 + 0.42, P, w - 0.16, 0.34, 0.05, hd)     # bench
+
+
+def sentry_box_v2(lay, x, y, z, t, f, P, kind="RaceDay", w=1.25, d=1.0, h=2.3, wall="timber_dark"):
+    """The marshals' sentry box as the films show it (T-105 slice 4, race_day.slice4.sentry_box): SEEN 2023 onboard
+    1,237.0-1,237.5 s (Governor's approach, 59,806 L, crops in work/race_dressing_4/f): a dark stained timber box of
+    vertical boards about 1.2-1.3 m wide and 2.3 m high on the grass, its front to the road open above a waist-high
+    boarded front with a ledge (the marshal stands in it, a white sheet on the ledge), a tall window opening in the side
+    that faces the oncoming riders (the marshal's orange seen through it), a flat felt roof falling to the back with a
+    small overhang and a fascia board. ESTIMATED: every size, the board pitch (0.15 m), the back side's window.
+    Built from boxes: the corner posts, the back and the two sides cut round their window, the low front and ledge, a
+    lintel, the roof and fascia, cover strips on the boards (the boards' joints catch the light), a plinth. About 330
+    triangles; kind RaceDay (solid). `w` along the road, `d` toward it (f)."""
+    c = np.array([x, y])
+    t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
+    f = np.asarray(f, float) / max(np.linalg.norm(f), 1e-9)
+    hd = _hd(t)
+    z0 = z + 0.08
+    th = 0.05                                                     # board thickness
+    _abox(lay, kind, "concrete", x, y, z - 0.15, P, w + 0.16, d + 0.16, 0.23, hd)                       # plinth
+    for su in (-1.0, 1.0):                                         # corner posts
+        for sf_ in (-1.0, 1.0):
+            q = c + t * su * (w / 2 - 0.04) + f * sf_ * (d / 2 - 0.04)
+            _abox(lay, kind, wall, q[0], q[1], z0, P, 0.08, 0.08, h, hd)
+    b = c - f * (d / 2 - th / 2)
+    _abox(lay, kind, wall, b[0], b[1], z0, P, w - 0.1, th, h, hd)                                         # back
+    wz0, wz1 = 1.15, 1.95                                         # side window, sill and head heights
+    for su in (-1.0, 1.0):                                         # sides: boarded, a window opening in the upper half
+        q = c + t * su * (w / 2 - th / 2)
+        _abox(lay, kind, wall, q[0], q[1], z0, P, th, d - 0.1, wz0, hd)                                    # below the window
+        _abox(lay, kind, wall, q[0], q[1], z0 + wz1, P, th, d - 0.1, h - wz1, hd)                          # above it
+        qb = q - f * (d / 2 - 0.2)                                                                           # the back jamb
+        _abox(lay, kind, wall, qb[0], qb[1], z0 + wz0, P, th, 0.3, wz1 - wz0, hd)
+        _abox(lay, kind, "timber_dark", q[0], q[1], z0 + wz0 - 0.04, P, th + 0.06, d - 0.1, 0.04, hd)     # sill
+    fr = c + f * (d / 2 - th / 2)
+    _abox(lay, kind, wall, fr[0], fr[1], z0, P, w - 0.1, th, 1.0, hd)                                     # low front
+    lg = c + f * (d / 2 - 0.12)
+    _abox(lay, kind, "timber_dark", lg[0], lg[1], z0 + 1.0, P, w - 0.1, 0.3, 0.04, hd)                   # ledge
+    _abox(lay, kind, wall, fr[0], fr[1], z0 + h - 0.28, P, w - 0.1, th, 0.28, hd)                        # lintel
+    # cover strips on the boards: the two sides and the back, every 0.15 m, standing 1.5 cm proud
+    for k in range(1, int((d - 0.1) / 0.15)):
+        for su in (-1.0, 1.0):
+            q = c + t * su * (w / 2 + 0.008) + f * (-(d / 2 - 0.05) + k * 0.15)
+            for z_a, z_b in ((0.0, wz0), (wz1, h)):
+                _abox(lay, kind, wall, q[0], q[1], z0 + z_a, P, 0.016, 0.03, z_b - z_a, hd, top=False)
+    for k in range(1, int((w - 0.1) / 0.15)):
+        q = c - f * (d / 2 + 0.008) + t * (-(w / 2 - 0.05) + k * 0.15)
+        _abox(lay, kind, wall, q[0], q[1], z0, P, 0.03, 0.016, h, hd, top=False)
+    # the roof: a felt slab falling 0.1 m to the back, 0.15 m over the front and 0.08 m over the sides, with a fascia
+    zf_, zb_ = z0 + h + 0.12, z0 + h + 0.02
+    ov_f, ov_s, ov_b = 0.15, 0.08, 0.06
+    corners = [c + t * su * (w / 2 + ov_s) + f * sf_ for su, sf_ in ((-1, -(d / 2 + ov_b)), (1, -(d / 2 + ov_b)), (1, d / 2 + ov_f), (-1, d / 2 + ov_f))]
+    zz = [zb_, zb_, zf_, zf_]
+    top_ = [P(*corners[k], zz[k] + 0.05) for k in range(4)]
+    bot_ = [P(*corners[k], zz[k]) for k in range(4)]
+    up = np.array([*(-f * 0.1), 1.0])
+    if np.cross(np.r_[t, 0], np.r_[f, 0])[2] < 0:
+        lay.look(kind, "felt_dark", x, y, top_[::-1], up, corners=False)
+        lay.look(kind, "felt_dark", x, y, bot_, -up, corners=False)
+    else:
+        lay.look(kind, "felt_dark", x, y, top_, up, corners=False)
+        lay.look(kind, "felt_dark", x, y, bot_[::-1], -up, corners=False)
+    for k in range(4):                                             # the roof's edges: a fascia board 0.12 m deep
+        j = (k + 1) % 4
+        nn = np.array([*((corners[k] + corners[j]) / 2 - c), 0.0])
+        lay.look(kind, wall, x, y, [P(*corners[k], zz[k] - 0.07), P(*corners[j], zz[j] - 0.07),
+                                    P(*corners[j], zz[j] + 0.05), P(*corners[k], zz[k] + 0.05)], nn)
 
 
 def phone_box(lay, x, y, z, t, f, P):
@@ -831,6 +902,7 @@ def tape_fence(lay, d, z, P, h=1.0, stake_every=3.0, kind="RaceDay"):
 # config/dressing.yaml race_day.round_bale_form, set by Scenery before landmarks and dressing draw (round_bale)
 BALE_FORM = {}
 _RACE_MODELS = []
+BALE_V4 = [False]     # config/dressing.yaml race_day.slice4.bales (T-105 slice 4), set by dressing.Dressing
 
 
 def race_models():
@@ -892,6 +964,16 @@ def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", k
         rings = [(-length / 2, r - edge, -0.7), (-length / 2 + edge, r, 0.0), (length / 2 - edge, r, 0.0), (length / 2, r - edge, 0.7)]
     else:
         rings = [(-length / 2, r, 0.0), (length / 2, r, 0.0)]
+    if BALE_V4[0] and edge > 0:
+        # T-105 slice 4 (race_day.slice4.bales): the wrap's overlapping bands, as two low ridges round the barrel
+        # (1.4 cm proud, 8 cm wide, their flanks lit tilted so each reads as a line of light and shade) as the films'
+        # bales show them (2023 onboard 1,027.4-1,027.9 s, the Bungalow; 904.6 s, Guthrie's): the stretched film laid in
+        # bands, not a smooth drum. ESTIMATED: the ridges' place and size. 16 sides: +256 triangles a bale
+        span = length / 2 - edge
+        mid = []
+        for u_ in (-span * 0.36, span * 0.36):
+            mid += [(u_ - 0.04, r, 0.0), (u_ - 0.01, r + 0.014, -0.4), (u_ + 0.01, r + 0.014, 0.4), (u_ + 0.04, r, 0.0)]
+        rings = rings[:2] + mid + rings[2:]
 
     def pt(a_, ring):
         u_, rr_, _ = ring
@@ -919,7 +1001,8 @@ def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", k
     for ring, sg in ((rings[0], -1), (rings[-1], 1)):
         pts = [pt(a_, ring) for a_ in ang]
         rr_ = ring[1] / r
-        if soft:                                # a low dome: a fan to the end's centre pushed out 6 cm
+        if soft and not BALE_V4[0]:             # a low dome: a fan to the end's centre pushed out 6 cm (slice 4: flat
+            # ends, as the films show them: 2023 onboard 1,027.9 s, the Bungalow, the near bale's flat top)
             cen = np.mean([np.asarray(q_, float) for q_ in pts], axis=0) + np.asarray(P(*(A3 * sg * 0.06)), float) - np.asarray(P(0.0, 0.0, 0.0), float)
             for k in range(sides):
                 q0, q1 = pts[k], pts[(k + 1) % sides]

@@ -72,6 +72,8 @@ class Dressing:
     def __init__(self, sc, lay, surface, P, cfg_path: Path):
         self.sc, self.lay, self.surface, self.P = sc, lay, surface, P
         self.c = yaml.safe_load(cfg_path.read_text()) if cfg_path.exists() else {}
+        sf.SENTRY_V2[0] = self.slice4("sentry_box")    # T-105 slice 4: the sentry box as the films show it
+        sf.BALE_V4[0] = self.slice4("bales")            # T-105 slice 4: wrapped bales with bands and flat ends
         self.items = []
         self.rng = np.random.default_rng(12)
         n = len(sc.st)
@@ -141,7 +143,12 @@ class Dressing:
         survey run's set-back over a stretch: [{from_m, to_m, side, beyond_m}]) and `piece_moves` (a `pieces` entry's
         beyond_m: [{from_m, side, beyond_m}]). Off = as 0.40.13."""
         e = (self.c.get("race_day") or {}).get("bungalow_t103") or {}
-        return e if e and bool((getattr(self.sc, "c", None) or {}).get(e.get("switch", "bungalow_pads_t103"), True)) else {}
+        e = e if e and bool((getattr(self.sc, "c", None) or {}).get(e.get("switch", "bungalow_pads_t103"), True)) else {}
+        if e and self.slice4("bungalow"):       # T-105 slice 4: the blocks' stretch as placed again (slice4_run_setback)
+            rs4 = (self.c.get("race_day") or {}).get("slice4_run_setback") or []
+            e = {**e, "run_setback": [next((r4 for r4 in rs4 if float(r4["was_from_m"]) == float(r_["from_m"])
+                                            and r4.get("side") == r_.get("side")), r_) for r_ in e.get("run_setback") or []]}
+        return e
 
     def zs(self):
         """The heights race runs and pieces stand on: the junction pads' own where they are, lap-wide, while the scenery
@@ -180,7 +187,7 @@ class Dressing:
         them): such a group is marked soft and behind_edge passes over it."""
         sc = self.sc
         soft_mats = ("air_fence", "af_ad_", "straw", "bale_", "barrier_red_white", "af_banner_print")
-        I, C, LO, HI, H, BK, SF, BH = [], [], [], [], [], [], [], []
+        I, C, LO, HI, H, BK, SF, BH, HG = [], [], [], [], [], [], [], [], []
         for pts, h, w, mat, kind, base in getattr(sc, "edge_log", []):
             if len(pts) < 2 or base > 0.5 or h < min_h:
                 continue
@@ -203,28 +210,30 @@ class Dressing:
             BK.append(np.where(mat == "bank" and w >= 2.5, ed[ok], np.nan))     # a spectator bank: people stand on it
             BH.append(np.full(int(ok.sum()), h + base if (mat == "bank" and w >= 2.5) else np.nan))   # ... at its own height, not a hedge's beside it
             SF.append(np.full(int(ok.sum()), mat.startswith(soft_mats)))
+            HG.append(np.full(int(ok.sum()), str(mat).startswith("hedge")))    # T-105 slice 4: its bushes lean out
         self.edge_groups = {}
         if not I:
             return
-        I, C, LO, HI, H, BK, SF, BH = (np.concatenate(v) for v in (I, C, LO, HI, H, BK, SF, BH))
+        I, C, LO, HI, H, BK, SF, BH, HG = (np.concatenate(v) for v in (I, C, LO, HI, H, BK, SF, BH, HG))
         # a sample also covers the next station each way (the stations are closer than the samples in bends)
         I = np.concatenate([I, np.clip(I + 1, 0, self.n - 1), np.clip(I - 1, 0, self.n - 1)])
-        C, LO, HI, H, BK, SF, BH = (np.tile(v, 3) for v in (C, LO, HI, H, BK, SF, BH))
+        C, LO, HI, H, BK, SF, BH, HG = (np.tile(v, 3) for v in (C, LO, HI, H, BK, SF, BH, HG))
         key = I * 2 + C
         order = np.lexsort((LO, key))
-        key, LO, HI, H, BK, SF, BH = key[order], LO[order], HI[order], H[order], BK[order], SF[order], BH[order]
+        key, LO, HI, H, BK, SF, BH, HG = key[order], LO[order], HI[order], H[order], BK[order], SF[order], BH[order], HG[order]
         cuts = np.flatnonzero(np.diff(key)) + 1
         for a_, b_ in zip(np.r_[0, cuts], np.r_[cuts, len(key)]):
             groups = []
-            for lo, hi, h, bk, sf_, bh in zip(LO[a_:b_], HI[a_:b_], H[a_:b_], BK[a_:b_], SF[a_:b_], BH[a_:b_]):
+            for lo, hi, h, bk, sf_, bh, hg in zip(LO[a_:b_], HI[a_:b_], H[a_:b_], BK[a_:b_], SF[a_:b_], BH[a_:b_], HG[a_:b_]):
                 bk = None if np.isnan(bk) else float(bk)
                 bh = None if np.isnan(bh) else float(bh)
                 if groups and lo <= groups[-1][1] + merge_m:
                     g = groups[-1]
                     groups[-1] = (g[0], max(g[1], float(hi)), max(g[2], float(h)), g[3] if g[3] is not None else bk,
-                                  g[4] and bool(sf_), max(v for v in (g[5], bh, -1.0) if v is not None) if (g[5] or bh) else None)
+                                  g[4] and bool(sf_), max(v for v in (g[5], bh, -1.0) if v is not None) if (g[5] or bh) else None,
+                                  g[6] or bool(hg))
                 else:
-                    groups.append((float(lo), float(hi), float(h), bk, bool(sf_), bh))
+                    groups.append((float(lo), float(hi), float(h), bk, bool(sf_), bh, bool(hg)))
             self.edge_groups[int(key[a_])] = groups
 
     def edges_at(self, i, col, hard=False):
@@ -327,6 +336,7 @@ class Dressing:
         self.round_bales()
         if sc.c["race_day"]:
             self.race_day()
+        self.keepout()                  # T-105 slice 4: the race barriers' footprints, for the shrubs drawn after them
         if self.c.get("woodland", {}).get("enabled", True):
             self.woodland()
         from crowds import Life
@@ -1443,6 +1453,8 @@ class Dressing:
             self.audit_pieces()
         if self.film_on and self.slice3("mouth_closures"):
             self.audit_mouth_closures()
+        if self.film_on and self.slice4("mouth_closures"):
+            self.slice4_mouth_closures()
         if self.film_on and self.slice3("stands"):
             self.scaffold_stands()
         if self.film_on:
@@ -1674,6 +1686,13 @@ class Dressing:
             if e.get("t105_3") and not self.slice3("pieces"):
                 continue                                    # slice 3's pieces: race_day.slice3.pieces
             a, b = float(e["from_m"]), float(e["to_m"])
+            a_key = a                                   # the entry's own from_m: piece_moves and bale poses key on it
+            if self.slice4("bungalow"):                 # T-105 slice 4: a piece placed again against the mapped buildings
+                for pm_ in (self.c.get("race_day") or {}).get("slice4_piece_moves") or []:
+                    if float(pm_["from_m"]) == a and pm_.get("side", "L") == e.get("side", "L"):
+                        a, b = float(pm_.get("to_from_m", a)), float(pm_.get("to_to_m", b))
+                        e = {**e, **{k_: pm_[k_] for k_ in ("count", "beyond_m") if k_ in pm_}}
+                        self.film_stats["slice4_piece_moves"] = self.film_stats.get("slice4_piece_moves", 0) + 1
             ia, ib = self.idx(a), self.idx(b)
             if ia is None or ib is None:
                 continue
@@ -1684,7 +1703,7 @@ class Dressing:
             ks = np.arange(min(ia, ib), max(ia, ib) + 1)
             beyond = float(e.get("beyond_m", 1.0))
             for mv_ in self.t103().get("piece_moves") or []:        # T-103: a piece where the films put it
-                if float(mv_["from_m"]) == a and mv_.get("side", e.get("side", "L")) == e.get("side", "L"):
+                if float(mv_["from_m"]) == a_key and mv_.get("side", e.get("side", "L")) == e.get("side", "L"):
                     beyond = float(mv_["beyond_m"])
             zs_ = self.zs()
             pts = np.array([self.at(int(k), col, beyond)[:2] for k in ks])
@@ -1708,13 +1727,22 @@ class Dressing:
                 n_ = int(e.get("count", 3))
                 j = int(ks[len(ks) // 2])
                 x, y, z, t, f = self.at(j, col, beyond)
+                poses = None                            # T-105 slice 4: each bale's pose as the frame shows it
+                if e["kind"] == "bales" and self.slice4("bales"):
+                    for bp_ in (self.c.get("race_day") or {}).get("slice4_bale_poses") or []:
+                        if float(bp_["from_m"]) == a_key and bp_.get("side", "L") == e.get("side", "L"):
+                            poses = list(bp_["poses"])
                 for k in range(n_):
                     o_ = (1.3 if e["kind"] == "bales" else 0.64) * (k - (n_ - 1) / 2)
+                    if poses:
+                        o_ = 1.45 * (k - (n_ - 1) / 2)  # a hand's gap between bales, so two never read as one drum
                     x2, y2 = x + t[0] * o_, y + t[1] * o_
                     z2 = float(zs_(x2, y2)[0])
                     if e["kind"] == "bales":
-                        sf.round_bale(self.lay, x2, y2, z2, t, self.P, look=str(e.get("mat", "bale_black_wrap")),
-                                      upright=bool(e.get("upright", False)))
+                        pz = poses[k % len(poses)] if poses else None
+                        t2 = np.array([-t[1], t[0]]) if pz == "across" else t
+                        sf.round_bale(self.lay, x2, y2, z2, t2, self.P, look=str(e.get("mat", "bale_black_wrap")),
+                                      upright=(pz == "up") if pz else bool(e.get("upright", False)))
                     else:
                         sf.tyre_stack_real(self.lay, x2, y2, z2, self.P, n=int(e.get("tyres", 5)), seed=k)
             else:
@@ -1722,7 +1750,62 @@ class Dressing:
             self.log("piece_" + e["kind"], int(ks[len(ks) // 2]), col, "seen (config pieces): " + str(e.get("why", ""))[:60])
             self.film_stats["pieces_" + e["kind"]] = self.film_stats.get("pieces_" + e["kind"], 0) + 1
 
-    # ------------------------------------------------------------------ T-105 slice 3
+    # ------------------------------------------------------------------ T-105 slice 4
+    KEEPOUT_MATS = re.compile(r"^(air_fence|af_|bale_|ad_|banner|water|block_|barrier_red_white)")
+
+    def keepout(self):
+        """race_day.slice4.barrier_keepout (T-105 slice 4): the plan footprints of every race barrier drawn so far (air
+        fences, bales, water blocks, printed boards: the up-facing faces of the RaceDay objects in those looks), handed
+        to the shrubs drawn after them (corner_planting.KEEP_OUT: the junction layouts' island planting; the woodland's
+        understorey and edge scrub here), which stand gap_m clear of them, smaller, or not at all. The lap 0.40.14
+        check found foliage inside race barriers' footprints at 57 places (50 m bins) in 9 of its 13 parts (up to 1.0 m
+        inside, read through the fence as holes: Governor's, the Nook island, 59,796-59,824 L). Hedges drawn before the
+        dressing are not cleared here: survey runs stand hedge_bulge_m further out from a hedge instead (survey_barriers).
+        false = as lap 0.40.15 (KEEP_OUT None)."""
+        import corner_planting as cp_
+        cp_.KEEP_OUT[0] = None
+        if not self.slice4("barrier_keepout"):
+            return
+        ko = (self.c.get("race_day") or {}).get("slice4_keepout") or {}
+        tris = []
+        for (obj, mat), m in self.lay.parts.items():
+            if not obj.startswith("RaceDay") or not self.KEEPOUT_MATS.match(mat.split("#")[0]) or not m.f:
+                continue
+            V = np.asarray(m.v, float)
+            for f in m.f:
+                q = V[f]
+                for k in range(1, len(f) - 1):
+                    a, b, c = q[0], q[k], q[k + 1]
+                    n_ = np.cross(b - a, c - a)
+                    l_ = float(np.linalg.norm(n_))
+                    if l_ > 1e-9 and abs(n_[2]) / l_ >= 0.6:
+                        tris.append((a[:2], b[:2], c[:2]))
+        T = np.asarray(tris, float).reshape(-1, 3, 2)
+        grid = {}
+        for i, t in enumerate(T):
+            lo, hi = np.floor(t.min(axis=0)), np.floor(t.max(axis=0))
+            for gx in range(int(lo[0]), int(hi[0]) + 1):
+                for gy in range(int(lo[1]), int(hi[1]) + 1):
+                    grid.setdefault((gx, gy), []).append(i)
+        cp_.KEEP_OUT[0] = (T, grid, float(ko.get("gap_m", 0.1)), float(ko.get("min_share", 0.35)))
+        self.film_stats["keepout_faces"] = int(len(T))
+
+    def keepout_clear(self, x, y, z, r):
+        """True where a shrub of radius r at grid (x, y) stands clear of every race barrier (or the keep-out is off)."""
+        import corner_planting as cp_
+        if not cp_.KEEP_OUT[0]:
+            return True
+        c0 = self.P(x, y, z)
+        room = cp_.keepout_room(float(c0[0]), float(c0[1]), r + 1.0)
+        ok = room is None or room >= r + float(cp_.KEEP_OUT[0][2])
+        if not ok:
+            self.film_stats["keepout_woodland"] = self.film_stats.get("keepout_woodland", 0) + 1
+        return ok
+
+    def slice4(self, name):
+        """config/dressing.yaml race_day.slice4.<name> (T-105 slice 4): false or missing = as lap 0.40.15."""
+        return bool(((self.c.get("race_day") or {}).get("slice4") or {}).get(name, False))
+
     def slice3(self, name):
         """config/dressing.yaml race_day.slice3.<name> (T-105 slice 3): false or missing = as lap 0.40.12."""
         return bool(((self.c.get("race_day") or {}).get("slice3") or {}).get(name, False))
@@ -1805,6 +1888,46 @@ class Dressing:
             src = f"audit: {r.get('seen') or (r.get('film', '') + ' ' + r.get('t_s', '') + ' s')}"
             self.log("audit_mouth_closure", int(best[len(best) // 2]), col, src, f"{mat} across the mouth, {len(best) * self.step:.0f} m")
             count("mouth_closures")
+
+    def slice4_mouth_closures(self):
+        """race_day.slice4.mouth_closures (T-105 slice 4): crowd barriers across a side-road mouth a film shows closed
+        where no audit row has one (race_day.slice4_mouth_closures: at_m, side, setback_m, mat, why). As
+        audit_mouth_closures: a panel line across the mouth of the road that leaves the course nearest at_m on that
+        side (within reach_m), setback_m into it from the course's edge, on the side road's floor. SEEN: the closure
+        (film and time in each why); ESTIMATED: the set-back and the ends."""
+        sc, fs = self.sc, self.film_stats
+        reach = float(((self.c.get("race_day") or {}).get("mouth_closures") or {}).get("reach_m", 25.0))
+        for e in (self.c.get("race_day") or {}).get("slice4_mouth_closures") or []:
+            if not e.get("enabled", True):
+                continue
+            m_ = float(e["at_m"])
+            i0 = self.idx(m_)
+            if i0 is None:
+                continue
+            m_new = float(self.to_new(np.array([m_]))[0]) if self.to_new is not None else m_
+            if abs(float(self.s_map[i0]) - m_new) > 5.0:
+                continue                                    # outside this section
+            col = "LR".index(e["side"])
+            k_ = int(round(min(reach, float(e.get("reach_m", reach))) / self.step))
+            near_ = np.zeros(self.n, bool)
+            near_[max(0, i0 - k_):min(self.n, i0 + k_ + 1)] = True
+            runs = [q for q in _runs(self.junc[:, col]) if near_[q].any()]
+            if not runs:
+                fs["slice4_mouth_closures_no_mouth"] = fs.get("slice4_mouth_closures_no_mouth", 0) + 1
+                continue
+            best = min(runs, key=lambda q: int(np.min(np.abs(q - i0))))
+            if len(best) * self.step < 3.0:
+                fs["slice4_mouth_closures_no_mouth"] = fs.get("slice4_mouth_closures_no_mouth", 0) + 1
+                continue
+            k = best[::max(1, int(round(1.0 / self.step)))]
+            if k[-1] != best[-1]:
+                k = np.r_[k, best[-1]]
+            d = np.array([self.at(int(j), col, float(e.get("setback_m", 2.0)))[:2] for j in k])
+            mat = str(e.get("mat", "barrier_yellow"))
+            sc._panels(self.lay, d, mat, self.surface, self.P)
+            self.log("slice4_mouth_closure", int(best[len(best) // 2]), col, "seen (config slice4): " + str(e.get("why", ""))[:60],
+                     f"{mat} across the mouth, {len(best) * self.step:.0f} m")
+            fs["slice4_mouth_closures"] = fs.get("slice4_mouth_closures", 0) + 1
 
     def scaffold_stands(self):
         """race_day.stands (T-105 slice 3, switch race_day.slice3.stands): the race-week scaffold spectator stands the
@@ -2499,6 +2622,9 @@ class Dressing:
                  for k_ in c.get("clip") or [] if k_.get("enabled", True)
                  and (not k_.get("switch") or (sc.c.get(k_["switch"], True) is not False))   # pass G: own switch
                  and (not k_.get("unless") or sc.c.get(k_["unless"], True) is False)]   # T-037: only with that switch off
+        if self.slice4("clips"):                # T-105 slice 4: race_day.slice4_clip (appended, so pinned lines stay put)
+            clips += [(float(k_["from_m"]), float(k_["to_m"]), k_["side"], set(k_.get("kinds") or []), k_.get("draw"))
+                      for k_ in (self.c.get("race_day") or {}).get("slice4_clip") or [] if k_.get("enabled", True)]
         # cell_share (review-v0.32.0 finding 4, Ginger Hall 32,490 R): two typed rows of one layer that meet inside a
         # 10 m cell share it; the later-ranked row draws the cell's stations the first row does not cover (the 2023
         # onboard at 656.6 s: the yellow panels end at 32,491 and the blue banner starts there; the panels' row took
@@ -2586,6 +2712,14 @@ class Dressing:
                         h = self.sheet_height(notes, hcl, sh_)
                         stats["sheet_by_row_m"] = stats.get("sheet_by_row_m", 0) + int(round(b - a))
                 bb_ = c.get("banner_boards") or {}
+                if self.slice4("air_rows"):         # T-105 slice 4: an air fence row drawn at the height the film shows,
+                    for ar_ in (self.c.get("race_day") or {}).get("slice4_air_rows") or []:   # as a cushion, not a board
+                        if ar_.get("side") == sd and abs(float(ar_["from_m"]) - a) <= 0.5 and abs(float(ar_["to_m"]) - b) <= 0.5:
+                            h = float(ar_.get("h_m", h))
+                            depth = float(ar_.get("depth_m", depth))
+                            if ar_.get("no_banner", False):
+                                bb_ = {}            # its why's "print not drawn" is not a banner board
+                            stats["slice4_air_rows"] = stats.get("slice4_air_rows", 0) + 1
                 if bb_.get("enabled", False) and kind in ("fence", "air", "sheet") and \
                         re.search(bb_.get("match", "banner|lettering|print"), notes, re.I) and \
                         not re.search(bb_.get("not_match", "mesh|heras|bare"), notes, re.I):
@@ -2623,6 +2757,14 @@ class Dressing:
                     # in front of the permanent edge at each point, not of the nearest edge along the whole run (review-v16s
                     # 1.4: the stone wall at the end of the Glen Helen run pulled 50 m of barrier off its verge to the line)
                     near = np.array([(self.edges_at(int(j), col, hard=True)[:1] or [(1e9,)])[0][0] for j in k], float)
+                    if self.slice4("barrier_keepout") and kind in ("air", "bales", "water", "blocks", "sheet"):
+                        # T-105 slice 4: padding in front of a hedge's bushes, not its logged face (panels and boards are
+                        # thin and keep their place: pulled in, far_setback dropped 14 m of St Ninian's yellow panels)
+                        bul_ = float(((self.c.get("race_day") or {}).get("slice4_keepout") or {}).get("hedge_bulge_m", 0.0))
+                        hed_ = np.array([bool((self.edges_at(int(j), col, hard=True)[:1] or [(0,) * 7])[0][6])
+                                         for j in k])
+                        near = np.where(hed_, near - bul_, near)
+                        stats["slice4_hedge_bulge_m"] = stats.get("slice4_hedge_bulge_m", 0) + int(hed_.sum() * every * self.step)
                     o_ = np.maximum(np.minimum(back + depth_r / 2, near - 0.08 - depth_r / 2), 0.15 + depth_r / 2)
                     if pitwall[k].all() and near.min() < 3.0:
                         o_ = near - 0.08 - depth_r / 2                              # on the pit wall, not out on the verge
@@ -3000,8 +3142,9 @@ class Dressing:
                     if rr.random() > c["understorey_share"]:
                         continue
                     z = float(self.surface(x, y)[0])
-                    mesh = self.lay.mesh("Shrubs", "veg_shrubs", x, y)
-                    shrub_cards(mesh, self.P, rr, "bracken", x, y, z, rr.uniform(0.6, 1.1), rr.uniform(0.6, 1.2))
+                    h_, r_ = rr.uniform(0.6, 1.1), rr.uniform(0.6, 1.2)
+                    mesh = self.lay.mesh("Shrubs", "veg_shrubs", x, y) if self.keepout_clear(x, y, z, r_) else sc_mod_Mesh()
+                    shrub_cards(mesh, self.P, rr, "bracken", x, y, z, h_, r_)
                     n_u += 1
                     if rr.random() < 0.3:                   # holly / hawthorn sapling
                         sc._tree(self.lay, x + rr.uniform(-2, 2), y + rr.uniform(-2, 2), z, self.P,
@@ -3013,12 +3156,20 @@ class Dressing:
                 col_, row_ = int((x - Tn.c) / res), int((Tn.f - y) / res)
                 if 0 <= row_ < D.shape[0] and 0 <= col_ < D.shape[1] and D[row_, col_] > 0.45 and rr.random() < c["edge_shrub_share"]:
                     z = float(self.surface(x, y)[0])
-                    mesh = self.lay.mesh("Shrubs", "veg_shrubs", x, y)
-                    shrub_cards(mesh, self.P, rr, "bracken" if rr.random() < 0.5 else "gorse", x, y, z,
-                                rr.uniform(0.7, 1.4), rr.uniform(0.7, 1.3))
+                    lk_ = "bracken" if rr.random() < 0.5 else "gorse"
+                    h_, r_ = rr.uniform(0.7, 1.4), rr.uniform(0.7, 1.3)
+                    # T-105 slice 4: not inside a race barrier (keepout); drawn into a throwaway, so the numbers run on
+                    mesh = self.lay.mesh("Shrubs", "veg_shrubs", x, y) if self.keepout_clear(x, y, z, r_) else sc_mod_Mesh()
+                    shrub_cards(mesh, self.P, rr, lk_, x, y, z, h_, r_)
                     n_e += 1
         sc.stats["woodland_understorey"] = n_u
         sc.stats["woodland_edge_scrub"] = n_e
+
+
+def sc_mod_Mesh():
+    """A throwaway mesh (T-105 slice 4: a shrub the keep-out leaves out still draws its numbers)."""
+    from scenery import Mesh
+    return Mesh()
 
 
 def _runs(mask):

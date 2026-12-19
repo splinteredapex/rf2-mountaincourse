@@ -3330,3 +3330,14 @@ Branch `film-anchors-3`. Full record: `docs/film-anchors-applied.md` "Slice 3". 
 - What the next lap build must show: no lone pier pair at 30,473-30,477 R; gates 28,319 R and 28,409 L as on the
   sections; film check within 0.1 point of 0.40.13 (97.24 %); the Bungalow's objects, paint and film-check verdicts
   as 0.40.13; `merge --dry-run` 0 rows.
+
+## 19 Dec, 21:49: race-week dressing slice 4 (T-105), section builds only, no game run
+
+Branch `race-dressing-4`. Full record: `docs/race-dressing.md` "Slice 4". No lap build, no export, no game run.
+- **Road paint, road surface and line: unchanged.** RaceSurface identical on and off in every section built
+  (Governor's, the Bungalow, St Ninian's, Union Mills, Kirk Michael, Milntown). `track.obj` differs only in the baked
+  contact shade of verges and terrain beside the moved race pieces (Governor's 59,8xx L, the Bungalow's forecourt,
+  St Ninian's 395-430 R).
+- With every slice 4 switch off, five section builds are byte-identical to the base (scenery, track, rf2 files).
+- Nothing new on the course's tarmac. The Governor's closure now stands on the A18's tarmac at its own height
+  (feet median -0.13 m before, -0.02 m now); Milntown's new closure stands on Glen Auldyn Road's mouth (+-0.02 m).
