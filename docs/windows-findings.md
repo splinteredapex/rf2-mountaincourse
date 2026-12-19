@@ -2572,7 +2572,7 @@ apron, kept as short mouths. Switch `scenery.mouths_clear_t106` (false restores 
 the bridge parapet's `runs` shortened (objects lane). Not yet driven or built on the lap.
 
 
-## 19 Dec: T-109 step 2, raised black-and-white kerbs (section builds, no game run)
+## 19 Dec, 12:25: T-109 step 2, raised black-and-white kerbs (section builds, no game run)
 
 **Reason for the road-paint change** (the rule in CLAUDE.md): Chris, 19 Dec 2026: "Lots of the black and white kerbs show
 flat in our renderings but they're actually painted raised kerbs in real life, so we need to verify that", and then

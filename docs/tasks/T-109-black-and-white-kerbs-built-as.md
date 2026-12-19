@@ -4,9 +4,9 @@ title: Black-and-white kerbs built as raised painted kerbs where the films show 
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: raised-kerbs (Opus agent)
+owner:
 branch: raised-kerbs
 needs_chris:
 validated_by: Chris's drive (the kerbs at Bray Hill, Kirk Michael, Ramsey, the Gooseneck, the Nook and Governor's)
@@ -59,3 +59,4 @@ none is built (the Gooseneck's inside, the Nook, Governor's) there is no kerb at
 - 2026-12-19: claimed by raised-kerbs (Opus agent)
 - 2026-12-19 11:45: Chris decided - "Make the raised kerbs solid at real height" (docs/decisions.md). Passed to the
   session. Step 2 at work (session raised-kerbs, edge lane, with markings.py for the kerb paint).
+- 2026-12-19: merged. step 2 merged; 816 passed, 3 skipped. Switch scenery.raised_kerbs_t109 (false = the flat paint of 0.40.7). Pavement kerb painted at the row's height, lone kerbstone elsewhere (corridor's first verge column raised - in CollVerge), crossovers at dropped rows, none rows lose the band. Sheets read raised at the Gooseneck and Kirk Michael. Left - paint round corner radii, Ballaugh K052, 312 m swallowed by map-rule mouths on the sections, film-log kerb runs still flat (35,700 L, 54,200 L, 46,950 R, 59,950-60,050), stone top 0.05 m deep (film about 0.3 m at the Gooseneck). Lap 0.40.8 must show about 13 km painted and RaceSurface identical
