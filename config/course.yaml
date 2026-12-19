@@ -625,6 +625,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # house, after every move and remove) stops the build with an error naming the row. 0.24.0 only printed it and shipped
   # a grass gap at Kirk Michael 23.9 km R. false = print and count (stats building_fronts_no_room), as 0.24.0.
   building_fronts_fail_on_miss: true
+  # T-100 (19 Dec): the data/building_fronts.csv rows whose `enabled` is fronts_at_pavement_t100: buildings the films
+  # show at the pavement that the map draws back or short (Glen Vine 6,578-6,596 L, the grey terrace squared to the
+  # road and run back to the blue shop; Parliament Square 38,217-38,238 L, the cream corner building squared to the
+  # pavement). docs/landmarks/fronts-at-pavement-t100.md. false = those rows left out, as 0.40.3.
+  fronts_at_pavement_t100: true
   # A data/building_fronts.csv row's wall_ground: the ground floor in another colour, the upper storey and gables in its
   # wall (review-v0.27.0 finding 2: the Glencrutchery Road house, navy cladding over a white ground floor, 2023 onboard
   # 1264.0 and 1264.5 s). Drawn by house types only. false = one colour, as 0.27.0.

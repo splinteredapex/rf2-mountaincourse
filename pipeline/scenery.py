@@ -3836,6 +3836,10 @@ class Scenery:
         rows = list(csv.DictReader(path.open(encoding="utf-8")))
         # a row with enabled false is left out (its stretch as the build before it; 14 Dec, review-v0.25.0 plan 7)
         rows = [r for r in rows if str(r.get("enabled") or "true").strip().lower() != "false"]
+        # T-100 (19 Dec): `enabled` may name a scenery switch (config/course.yaml), "!key" the other way round, so a set of
+        # rows comes and goes with its switch (fronts_at_pavement_t100: false = the rows left out, as 0.40.3)
+        rows = [r for r in rows if str(r.get("enabled") or "").strip().lower() in ("", "true")
+                or switch_on(self.c, r.get("enabled"))]
         lo, hi = float(self.st[0]), float(self.st[-1])
         rows = [r for r in rows if lo - 20 <= float(r["station_from_m"]) and float(r["station_to_m"]) <= hi + 20]
         if not hasattr(self, "hand_fronts"):
