@@ -770,6 +770,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   outline, blue downpipes and fascia, a hipped slate roof, the entrance gable on the face to the crossroads.
   #   false = 0.40.3 (one three-storey buff box of small windows with a flat roof). docs/landmarks/st-ninians-school.md
   st_ninians_r2: true
+  # milntown_entrance (T-047, 19 Dec 2026, Chris after 0.36.0: "Milntown estate entrance and signage missing"): at the
+  #   Glen Auldyn Road mouth on the right (lap about 36,890-36,905), the estate's large white board behind the wall at
+  #   the far corner (MILNTOWN / ESTATE AND GARDENS, wording ESTIMATED) and the blue "no through road" sign, as the 2022
+  #   car film (2080.8-2081.6 s) and the 2023 onboard (747.9-748.1 s) show them. config/landmarks.yaml "Milntown".
+  #   false = 0.40.4 (nothing at the corner but the walls). docs/landmarks/milntown.md
+  milntown_entrance: true
   remodel_ballacraine: true
   greeba_castle: true
   # Landmark pass E (15 Dec 2026, the open items of passes C and D; docs/landmarks/): each false = as staging-0.33.

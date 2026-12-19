@@ -2613,6 +2613,63 @@ landmarks:
     measured: seen in the 2023 onboard (669.5-670.1 s) no tree before the chapel's first gable or over its roof; the big tree stands beyond its far end (v16u drew a trunk at the first gable and a crown through the roof once it had a pitched roof)
     estimated: depth (the chapel's back wall about 10 m from the edge, map)
 
+  # ---- Milntown, the estate's corner at the Glen Auldyn Road mouth (T-047, 19 Dec 2026, Chris after 0.36.0: "Milntown
+  # estate entrance and signage missing"; switch scenery.milntown_entrance, false = 0.40.4). docs/landmarks/milntown.md.
+  # Where: the map's Glen Auldyn Road mouth on the right (lap 36,890, bellmouth about 36,885-36,898), opposite the white
+  # lodge on the left (map 36,906 / 36,919 L). The films' time-to-station alignment runs 30-40 m late here (car2022
+  # 2080.8 s is labelled 36,916 with the car about 8 m short of the mouth's near corner), so the pieces are tied to the
+  # mapped mouth and the lodge, not to the survey rows' stations.
+  # SEEN 2022 car film 2080.8-2081.6 s (pre-TT, bare trees) and 2023 onboard 747.9-748.1 s (sun), corroborated by
+  # Harrison 2025 611.4 s: no gate piers and no gates at the road: the near wall ends square at the mouth, the far wall
+  # (grey rubble, about 1.0-1.2 m, mossy, the long estate wall) curves round the far corner; at that corner a blue "no
+  # through road" sign on a grey post, and just past it, behind the wall on the estate's lawn, a large white board on
+  # two dark posts, about twice as wide as high, its bottom about a metre above the wall top, turned towards the traffic
+  # coming: a green title line, a smaller line under it and two lines of dark small print at the bottom. No film reads
+  # the words. Behind it open parkland under tall beeches; Milntown House (map footprint 873 m2, about 165 m from the
+  # road at about 36,945 R) is NOT seen from the road in any of the three films (summer leaf in 2023 and 2025, tree
+  # trunks and shrubs in April 2022; it stands at about 75-90 degrees right of the road at the mouth), so it is not built.
+  # ESTIMATED: the wording (MILNTOWN / ESTATE AND GARDENS, from the map's place name "Milntown Estate and Gardens", not
+  # read off the board; the bottom print is left off), the board's size 2.4 x 1.1 m, its height (bottom 1.5 m), set-back
+  # and turn; the sign drawn as a white T on blue (the real one has a red bar across the T's top); both stations (+-4 m).
+  - name: Milntown, estate board (right, Glen Auldyn Road corner)
+    switch: milntown_entrance
+    type: board
+    station_ref: 36905
+    side: R
+    beyond_edge_m: 4.4
+    w: 2.4
+    h: 1.1
+    clear_m: 1.5
+    faces: approach
+    turn_deg: 35
+    look: frame_white
+    post: trim_black
+    rows: ["MILNTOWN", "ESTATE AND GARDENS"]
+    inks: [sign_green, trim_black]
+    measured: seen in the 2022 car film (2080.8-2081.6 s) and the 2023 onboard (747.9-748.1 s) a large white board on two dark posts behind the estate wall just past the far corner of the Glen Auldyn Road mouth, a green title line over smaller dark lines; Harrison 2025 (611.4 s) the same white board
+    estimated: wording (the map's place name, not read off the board), size 2.4 x 1.1 m, bottom 1.5 m, set-back 4.4 m from the edge, turn 35 degrees, station (+-4 m)
+
+  - name: Milntown, no through road sign (Glen Auldyn Road)
+    switch: milntown_entrance
+    type: board
+    station_ref: 36899
+    side: R
+    beyond_edge_m: 0.9
+    w: 0.6
+    h: 0.6
+    clear_m: 1.6
+    faces: approach
+    turn_deg: 45
+    single_post: true
+    post: steel_grey
+    frame_w: 0.03
+    look: sign_blue
+    ink: frame_white
+    rows: ["T"]
+    letter_h: 0.4
+    measured: seen in the 2022 car film (2080.8-2081.6 s) and the 2023 onboard (747.9-748.1 s) a blue square "no through road" sign on a grey post at the far corner of the mouth, beside the estate board
+    estimated: size 0.6 m, height, station (+-3 m); a white T on blue (no red bar)
+
   # ---- Ramsey Grammar School, Lezayre Road, at Schoolhouse Corner (T-086, 19 Dec 2026, Chris after 0.39.1: "Ramsey
   # school is underdeveloped"; switch scenery.ramsey_school_r2, false = the rule's buildings of 0.39.1: the hall as a
   # white bungalow, the school as one blank two-storey buff box with a flat roof). docs/landmarks/ramsey-grammar-school.md.

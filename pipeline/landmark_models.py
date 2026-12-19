@@ -2456,7 +2456,8 @@ def cabin(lm, it, lay, surface, P):
 
 def name_board(lm, it, lay, surface, P):
     """A plain name board on two posts beside the road (an entrance sign seen in a film): our own block lettering
-    on a painted panel, no logo or brand art. Faces the riders coming (`faces: approach`, default) or the road."""
+    on a painted panel, no logo or brand art. Faces the riders coming (`faces: approach`, default) or the road.
+    `rows` are drawn in `ink`, or row by row in `inks` (a list; rows past its end take `ink`)."""
     sc = lm.sc
     k, _ = lm._anchor(it)       # raises _NotFound outside this section (it stood at a section's end, 15 Dec)
     side = 1.0 if it.get("side", "L") == "L" else -1.0
@@ -2491,14 +2492,18 @@ def name_board(lm, it, lay, surface, P):
         brand(lay, c, xy + along * w / 2, xy - along * w / 2, z + z0, z + z0 + h, -out, P, it["image"], off=0.06)
         lm.rows.append(lm._row(it, Point(*xy), "name board", "film"))
         return
-    rect(lay, it.get("look", "sign_green"), c, xy - along * w / 2, xy + along * w / 2, z + z0, z + z0 + h, out, P, 0.0)
-    rect(lay, it.get("look", "sign_green"), c, xy + along * w / 2, xy - along * w / 2, z + z0, z + z0 + h, -out, P, 0.12)
+    # on one post the face stands proud of the frame box (0.1 deep), or the frame would hide it (T-047)
+    f0, f1 = (0.06, 0.06) if it.get("single_post") else (0.0, 0.12)
+    rect(lay, it.get("look", "sign_green"), c, xy - along * w / 2, xy + along * w / 2, z + z0, z + z0 + h, out, P, f0)
+    rect(lay, it.get("look", "sign_green"), c, xy + along * w / 2, xy - along * w / 2, z + z0, z + z0 + h, -out, P, f1)
     rows = it.get("rows") or [it.get("text", "")]
+    inks = list(it.get("inks") or [])                 # one ink per row (T-047, Milntown: a green title over black lines)
     lh = min(float(it.get("letter_h", 0.3)), (h - 0.2) / max(len(rows), 1) / 1.35)
     for i_, r_ in enumerate(rows):
         hh = min(lh, w * 0.9 / max(len(r_) * 0.8, 1))
         zt = z + z0 + h - 0.15 - (i_ + 1) * lh * 1.35 + (lh - hh) / 2 + lh * 0.2
-        letters(lay, c, xy, along, out, zt, hh, r_, it.get("ink", "frame_white"), P, off=0.03)
+        ink_ = inks[i_] if i_ < len(inks) else it.get("ink", "frame_white")
+        letters(lay, c, xy, along, out, zt, hh, r_, ink_, P, off=0.03 + f0)
     lm.rows.append(lm._row(it, Point(*xy), "name board", "film"))
 
 
