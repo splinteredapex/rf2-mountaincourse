@@ -57,6 +57,12 @@ def film_strip(cfg, root: Path, st, edge_cells=None):
     # paved strip at the film's width, as a footway, not as grass (Parliament Square 38,190-38,240 L, Sulby, Kirk Michael).
     # false = a forecourt has no pavement, as the first slice.
     fore = bool(gc.get("forecourt_paving", False))
+    # forecourt_min_confidence (coordinator, 19 Dec, after lap 0.40.6): a forecourt row is paved only at this confidence
+    # or better. A med or low forecourt row is one frame's reading spread over a 20-90 m survey cell, and most are a
+    # drive or side-road mouth some 10 m long (260-300 R, 5,750-5,806 L, 20,110-20,160 L; 2023 onboard 19.0, 137.2,
+    # 417.5 s, SEEN): paving the whole cell moved 31 station-sides of wall and hedge back to 4.1 m, where the film has
+    # them at the pavement's back. low = every forecourt row, as part 2 handed it over.
+    fore_conf = CONF_RANK.get(str(gc.get("forecourt_min_confidence", "low")), 0)
     widen = float(gc.get("widen_to_edge_max_m", 1.0))
     gap = float(gc.get("edge_gap_m", 0.15))           # the walls stand pavement + 0.15 m out (walls_behind_pavement)
     setb = None
@@ -65,7 +71,8 @@ def film_strip(cfg, root: Path, st, edge_cells=None):
         setb = (setback_m, SURVEY_EDGE)
     for r in rows:
         strip = (r.get("strip") or "").strip()
-        if fore and strip == "forecourt" and float(r.get("width_m") or 0.0) >= min_w:
+        if fore and strip == "forecourt" and float(r.get("width_m") or 0.0) >= min_w \
+                and CONF_RANK.get((r.get("confidence") or "").strip(), 0) >= fore_conf:
             strip = "pavement"
         if strip not in NOT_PAVEMENT and strip != "pavement":
             continue                                   # unclear: the map rule decides

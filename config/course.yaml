@@ -651,6 +651,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     #   least min_width_m) is drawn as a paved strip at its width (to max_width_m), like a footway; Parliament Square
     #   38,190-38,240 L had a green strip where the films show paving. false = a forecourt has no pavement (first slice).
     forecourt_paving: true
+    # forecourt_min_confidence (coordinator, 19 Dec, after lap 0.40.6): a forecourt row is paved only at this confidence
+    #   or better (high = two films agree: 7 rows, 370 m). The 38 med and low rows (1,387 m) are one frame's reading
+    #   spread over a survey cell, mostly a drive or side-road mouth about 10 m long: paving the whole cell moved the
+    #   wall or hedge back to 4.1 m at 31 station-sides of the film check. low = every forecourt row, as lap 0.40.6.
+    forecourt_min_confidence: high
     widen_to_edge_max_m: 1.0
   # A data/building_fronts.csv row's wall_ground: the ground floor in another colour, the upper storey and gables in its
   # wall (review-v0.27.0 finding 2: the Glencrutchery Road house, navy cladding over a white ground floor, 2023 onboard

@@ -144,3 +144,14 @@ def test_part2_second_film_rows():
     assert qb["strip"] == "pavement" and float(qb["width_m"]) >= 0.8
     for sd in ("L", "R"):                                           # Douglas, past the car film's end
         assert _row_at(rows, sd, 60000) and _row_at(rows, sd, 60700)
+
+
+def test_forecourt_min_confidence(tmp_path):
+    """After lap 0.40.6: a forecourt row is paved only at forecourt_min_confidence or better; low = every row."""
+    _write(tmp_path, [dict(station_from_m=0, station_to_m=20, side="L", strip="forecourt", width_m=6.0, confidence="med"),
+                      dict(station_from_m=20, station_to_m=40, side="L", strip="forecourt", width_m=5.0, confidence="high")])
+    st = np.arange(0.0, 40.0, 1.0)
+    code, _ = ground_strip.film_strip(_cfg(forecourt_paving=True, forecourt_min_confidence="high"), tmp_path, st)
+    assert (code[:20, 0] != 1).all() and (code[20:, 0] == 1).all()
+    code, _ = ground_strip.film_strip(_cfg(forecourt_paving=True, forecourt_min_confidence="low"), tmp_path, st)
+    assert (code[:, 0] == 1).all()
