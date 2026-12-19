@@ -5223,3 +5223,70 @@ landmarks:
     measured: seen in the 2023 onboard (1,241.8-1,242.8 s) and the 2022 car film (3,245.5-3,246.5 s) no tree on the nose by the pillar and the block
     estimated: the circle
 
+
+  # T-111 (19 Dec 2026, docs/landmarks/k-tree.md): the Conker Fields, the parkland stretch after Lezayre church, and the
+  # K tree. Stations are lap stations read in two films (tools/film_survey.py Alignment), the trunk's pass time + ~5 m
+  # for the left-edge column the trees were timed at. SEEN: the white K on the trunk facing the riders coming up to the
+  # left-hander, 2022 car film (April) 2,023.0-2,026.2 s (station 35,772-35,776 when passed) and 2023 onboard 726.0-726.5 s
+  # (a blue race-week board at its foot, passed 726.45 s = 35,779): 35,778 L, the two within 5 m. The avenue's trunks
+  # at the back of the footway, 2022 car film 2,021.5-2,027.3 s (a strip of the frame's left column, 15 a second), the
+  # second row of great trunks at the fence 2,033-2,038 s and 2023 onboard 729.1-729.7 s. ESTIMATED: every height, the
+  # species (horse chestnut for the K tree and the early-leafing avenue trees, by the place's name and their April
+  # leaf; beech for the smooth pale grey trunks of the second row), the set-backs (2.3-3.0 m from the road edge), the
+  # letter's size (0.45 m) and height (1.7 m), the face's angle (45 deg between the road and the oncoming riders).
+  # Switches: scenery.k_tree_t111 false = no K tree, as lap 0.40.16; scenery.conker_trees_t111 false = the generic
+  # trees of lap 0.40.16 (the avenue and the second row not drawn, the two clear strips off).
+  - name: The K tree, Conker Fields
+    type: tree
+    switch: k_tree_t111
+    own_kind: true                 # drawn as read: the run's tree kind neither drops nor re-species it
+    stations: [[35778, L, 2.3]]
+    species: horse_chestnut
+    height_m: 21
+    k_mark: {tree: 0, letter: K, size_m: 0.45, stroke_m: 0.075, height_m: 1.7, face_deg: 45, look: score_white}
+    # SEEN 2023 onboard 726.3-726.45 s: a blue padded board stood against the trunk's road face at its foot, about head
+    # height, race week only (not in the April 2022 film). ESTIMATED: its size (0.9 x 1.2 m), thickness, the blue.
+    trunk_pad: {width_m: 0.9, height_m: 1.2, thick_m: 0.12, look: sign_blue, race_only: true}
+    measured: seen the white K on the trunk, facing the oncoming riders, in the 2022 car film (2,023.0-2,026.2 s) and the 2023 onboard (726.0-726.4 s); the trunk at the back of the footway on the inside of the left-hander, with the black-and-white kerb in front; passed at 35,776 (2022) and 35,779 (2023)
+    estimated: station 35,778 (+-5 m), set-back 2.3 m, height 21 m, species horse chestnut, the letter's size, height and angle
+
+  - name: Conker Fields avenue, left (T-111)
+    type: tree
+    switch: conker_trees_t111
+    own_kind: true                 # drawn as read: the run's tree kind neither drops nor re-species it
+    stations: [[35700, L, 2.6], [35713, L, 2.6], [35725, L, 2.5], [35736, L, 2.6], [35755, L, 2.5], [35764, L, 2.6],
+               [35799, L, 2.8]]
+    species: [horse_chestnut, sycamore, beech, horse_chestnut, oak, sycamore, beech]
+    height_m: [20, 19, 22, 20, 21, 19, 22]
+    measured: seen in the 2022 car film (2,021.5-2,027.3 s) an avenue of great old trunks at the back of the footway along the black railings, about 12-15 m apart, ivy on some; the 2023 onboard (724.9-726.9 s) the same trunks in full leaf
+    estimated: stations from the pass times (+-6 m), set-backs, heights, species
+
+  - name: Conker Fields great trunks at the fence, left (T-111)
+    type: tree
+    switch: conker_trees_t111
+    own_kind: true                 # drawn as read: the run's tree kind neither drops nor re-species it
+    stations: [[35947, L, 3.0], [35960, L, 3.0], [35971, L, 3.1], [35981, L, 3.0], [36008, L, 3.2]]
+    species: [beech, beech, sycamore, beech, oak]
+    height_m: [23, 22, 20, 22, 20]
+    measured: seen in the 2022 car film (2,033.2-2,038.1 s) a row of very large smooth grey trunks in the fence line with cattle under them, and in the 2023 onboard (729.1-729.7 s) the same trunks at the verge with spectators beside them
+    estimated: stations from the pass times (+-6 m), set-backs, heights, species
+
+  - name: Conker Fields avenue, generic trees cleared (T-111)
+    type: clear
+    switch: conker_trees_t111
+    station_ref: [35680, 35812]
+    side: L
+    from_edge_m: 0.0
+    to_edge_m: 12.0
+    measured: seen in the 2022 car film (2,021.5-2,027.3 s) only the avenue's trunks within 12 m of the left edge
+    estimated: extent
+
+  - name: Conker Fields great trunks, generic trees cleared (T-111)
+    type: clear
+    switch: conker_trees_t111
+    station_ref: [35935, 36020]
+    side: L
+    from_edge_m: 0.0
+    to_edge_m: 12.0
+    measured: seen in the 2022 car film (2,033.2-2,038.1 s) only the row of great trunks within 12 m of the left edge
+    estimated: extent

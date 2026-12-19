@@ -20,7 +20,9 @@ TRACK = (ROOT / "config/track.yaml").read_text(encoding="utf-8")
 
 def test_row_appended_tagged_and_sourced():
     rows = [r for r in PAINT if TAG in r["notes"]]
-    assert len(rows) == 1 and PAINT[-1] is rows[0]                       # appended, never inserted
+    assert len(rows) == 1                                                 # appended, never inserted: only later
+    k = next(i for i, r_ in enumerate(PAINT) if r_ is rows[0])            # place tasks' tagged rows follow it (T-111)
+    assert all("[T-" in r_["notes"] for r_ in PAINT[k + 1:])
     r = rows[0]
     assert (r["kind"], r["side"], r["value"], r["confidence"]) == ("crossing", "C", "signal_stop_line", "high")
     assert float(r["station_from_m"]) == 38140 and "[car2022 paint]" in r["notes"]

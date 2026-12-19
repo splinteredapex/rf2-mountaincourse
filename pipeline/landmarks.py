@@ -361,6 +361,9 @@ class Landmarks:
         crown. height_m and species from the entry (ESTIMATED unless its notes say otherwise)."""
         from scenery import load
         sc = self.sc
+        if it.get("stations"):
+            self._station_trees(it, lay, surface, P)
+            return
         if it.get("points"):
             # a group of trees at given map points (`points: [[e, n], ...]`, EPSG:27700; 0.20.0, the Governor's Dip exit)
             pts = [(float(e), float(n)) for e, n in it["points"]]
@@ -414,6 +417,83 @@ class Landmarks:
             if band > 0:
                 _octo(lay, pad.get("band_look", "sign_red"), x, y, zb + h_ - band, zb + h_, r_, P=P, kind="RaceDay", sides=10)
         self.rows.append(self._row(it, Point(x, y), "tree", note))
+
+    def _station_trees(self, it, lay, surface, P):
+        """Trees read one by one from the films at lap stations (T-111, 19 Dec 2026: the Conker Fields' avenue and the K
+        tree). `stations: [[station, side, beyond_edge_m, height_m?, species?], ...]`: the trunk's centre beyond_edge_m
+        beyond the built road edge on side L or R at the lap station, never nearer than min_edge_m (no trunk on the
+        tarmac); height_m and species default to the entry's (either may be a list, taken in turn). Drawn with the
+        scenery's own tree (full crown, species kept as named, the trunk solid through collision.trunk_posts like
+        every roadside trunk). `k_mark: {tree: i, ...}` paints a letter on tree i's trunk (_k_mark); `trunk_pad:` (race days,
+        unless race_only: false) a padded board against that tree's road face. A tree whose station is off this build is skipped. `own_kind: true`: the run's tree kind is not
+        applied to these trees (they are drawn with the species and height the entry gives)."""
+        sc = self.sc
+        hs, sps = it.get("height_m", 18.0), it.get("species", "oak")
+        km = it.get("k_mark") or {}
+        placed = []
+        for j, row in enumerate(it["stations"]):
+            st, side, be = float(row[0]), str(row[1]), float(row[2])
+            if not self._ref_on_road(st, 5.0):
+                continue
+            h_ = float(row[3]) if len(row) > 3 and row[3] is not None else float(hs[j % len(hs)] if isinstance(hs, list) else hs)
+            sp = str(row[4]) if len(row) > 4 and row[4] else (sps[j % len(sps)] if isinstance(sps, list) else sps)
+            k = self._station_index(st)
+            sgn = 1.0 if side == "L" else -1.0
+            o = sc.half[k] + max(be, float(it.get("min_edge_m", 0.8)))
+            x, y = sc.pe[k] + sgn * sc.le[k] * o, sc.pn[k] + sgn * sc.ln[k] * o
+            z = float(surface(np.array([x]), np.array([y]))[0])
+            before = {key: len(m.f) for key, m in lay.parts.items()}
+            # `own_kind: true`: a tree the films read one by one is drawn as read. The run's tree kind (scenery.tree_kinds,
+            # data/tree_kinds.csv) would otherwise drop it where a coarser row saw none (35,700-35,740 L "field fence"
+            # against the avenue SEEN in two films) or swap its species for the run's named ones.
+            tk_ = sc.c.get("tree_kinds")
+            if it.get("own_kind", False) and isinstance(tk_, dict) and tk_.get("enabled", False):
+                sc.c["tree_kinds"] = {**tk_, "enabled": False}
+            try:
+                sc._tree(lay, x, y, z, P, h=h_, species=sp, full=True, named=True)
+            finally:
+                sc.c["tree_kinds"] = tk_
+            if tk_ is None:
+                sc.c.pop("tree_kinds", None)
+            placed.append((x, y))
+            if km and int(km.get("tree", 0)) == j:
+                tr = _trunk_rings(lay, before, x, y, z, P)
+                if tr is None:
+                    self.rows.append(dict(name=it["name"] + " (letter)", type="tree mark", status="NOT BUILT (no trunk)",
+                                          station_m="", offset_m="", measured="", estimated="", source=""))
+                else:
+                    t_ = np.array([sc.pe[min(k + 1, len(sc.pe) - 1)] - sc.pe[max(k - 1, 0)],
+                                   sc.pn[min(k + 1, len(sc.pn) - 1)] - sc.pn[max(k - 1, 0)]])
+                    t_ /= max(float(np.linalg.norm(t_)), 1e-9)
+                    to_road = -sgn * np.array([sc.le[k], sc.ln[k]])
+                    a_ = math.radians(float(km.get("face_deg", 45.0)))
+                    d_ = math.cos(a_) * to_road - math.sin(a_) * t_          # towards the road and the oncoming riders
+                    _k_mark(lay, P, tr, z, d_, km, x, y)
+                    pad = it.get("trunk_pad")
+                    if pad and (not pad.get("race_only", True) or sc.c.get("race_day", False)):
+                        # a padded board stood against the trunk's road face (SEEN 2023 onboard 726.3-726.45 s: a blue
+                        # sheet about head height at the foot, square-edged, not a round wrap): width_m x height_m,
+                        # thick_m, its foot clear of the root flare, leaning back onto the stem. Solid (RaceDay).
+                        w_, hp_, t_k = float(pad.get("width_m", 0.9)), float(pad.get("height_m", 1.2)), float(pad.get("thick_m", 0.12))
+                        cf_, rf_ = tr(z + 0.25)
+                        cs_, rs_ = tr(z + hp_)
+                        u_ = np.array([-d_[1], d_[0]]) * w_ / 2
+                        foot = cf_ + d_ * (rf_ * 1.3 + t_k)
+                        top_ = cs_ + d_ * (rs_ + t_k)
+                        lk_ = pad.get("look", "sign_blue")
+                        quads = []
+                        for off in (0.0, -t_k):
+                            f0, t0 = foot + d_ * off, top_ + d_ * off
+                            quads.append([P(*(f0 - u_), z - 0.1), P(*(f0 + u_), z - 0.1), P(*(t0 + u_), z + hp_), P(*(t0 - u_), z + hp_)])
+                        fr, bk = quads
+                        for q_, n_ in ((fr, [*d_, 0.0]), (bk, [*(-d_), 0.0]),
+                                       ([fr[1], bk[1], bk[2], fr[2]], [*(u_ / max(np.linalg.norm(u_), 1e-9)), 0.0]),
+                                       ([fr[0], fr[3], bk[3], bk[0]], [*(-u_ / max(np.linalg.norm(u_), 1e-9)), 0.0]),
+                                       ([fr[3], fr[2], bk[2], bk[3]], [0.0, 0.0, 1.0])):
+                            lay.look("RaceDay", lk_, x, y, q_, np.array(n_, float), corners=False)
+        if not placed:
+            raise _NotFound
+        self.rows.append(self._row(it, Point(*placed[0]), "tree", f"{len(placed)} trees at film stations; sizes estimated"))
 
     def _pillar(self, it, lay, surface, P):
         """A round stone pillar on a kerbed road island at a map point (`point: [e, n]`, EPSG:27700; Governor's Bridge,
@@ -1823,3 +1903,85 @@ def _rubble_pillar(lay, P, x, y, z, h, r, rb):
         m.face([P(*p_) for p_ in q], np.array([0.0, 0.0, 1.0]),
                uv=[(p_[0] - x + 2.0, p_[1] - y + v0 + 1.0) for p_ in q], vn=[np.array([0.0, 0.0, 1.0])] * 3)
 
+
+
+def _trunk_rings(lay, before, x, y, z, P):
+    """The trunk just drawn at (x, y) by Scenery._tree, read back from the bark faces it added to the layer (`before`:
+    each part's face count before the call): a function z_world -> (centre e/n in world metres, radius), from the trunk's
+    cross-section at that height (the bark faces' edges cut by the level), or None when no bark was drawn (a tree the
+    tree kinds dropped). The trunk leans and tapers by the tree's own numbers, so the letter painted on it follows the
+    drawn stem, not a guess of it (T-111)."""
+    o = P(0.0, 0.0, 0.0)
+    faces = []
+    for key, m in lay.parts.items():
+        if not key[0].startswith("Trees_") or not str(key[1]).split("#")[0].startswith("tree_bark"):
+            continue
+        for f in m.f[before.get(key, 0):]:
+            V = np.asarray([m.v[i] for i in f], float) - o
+            if float(np.max(np.hypot(V[:, 0] - x, V[:, 1] - y))) < 3.0 and float(V[:, 2].min()) < z + 6.0:
+                faces.append(V)
+    if not faces:
+        return None
+
+    def section(zq):
+        pts = []
+        for V in faces:
+            for a, b in zip(V, np.roll(V, -1, axis=0)):
+                if (a[2] - zq) * (b[2] - zq) < 0:
+                    t = (zq - a[2]) / (b[2] - a[2])
+                    pts.append(a[:2] + t * (b[:2] - a[:2]))
+        if len(pts) < 3:
+            return None
+        pts = np.asarray(pts)
+        c = pts.mean(0)
+        return c, float(np.median(np.hypot(pts[:, 0] - c[0], pts[:, 1] - c[1])))
+
+    def at(zq):
+        s0, s1 = section(zq - 0.25), section(zq + 0.25)
+        if s0 is None or s1 is None:
+            s = s0 or s1 or section(z + 0.5)
+            return (np.array([x, y]), 0.4) if s is None else s
+        return (s0[0] + s1[0]) / 2, (s0[1] + s1[1]) / 2
+
+    return at
+
+
+# The strokes of a block capital K in its own box (u across, v up; units of the letter's height, centred): the stem, the
+# upper arm from the stem's middle to the top right, the leg from part-way along the arm to the bottom right.
+K_STROKES = (((-0.36, -0.5), (-0.36, 0.5)), ((-0.30, -0.04), (0.33, 0.46)), ((-0.06, 0.15), (0.35, -0.46)))
+
+
+def _k_mark(lay, P, trunk, z, d, km, x, y):
+    """A painted letter on a trunk (T-111: the white K on the K tree in the Conker Fields; config/landmarks.yaml
+    k_mark). Our own block letter in flat paint (no texture: the atlas colour `look`), each stroke cut in short pieces
+    wrapped round the drawn trunk (trunk: _trunk_rings) proud_m off the bark, centred height_m above the foot, facing d
+    (unit e/n: the riders who see it). size_m the letter's height, stroke_m the line's width. SEEN: the letter, its
+    colour and the side it faces (2022 car film 2,023-2,026 s, 2023 onboard 726.0-726.4 s). ESTIMATED: size, height,
+    stroke, the face's angle."""
+    look = km.get("look", "score_white")
+    H, s = float(km.get("size_m", 0.45)), float(km.get("stroke_m", 0.075))
+    zc, proud = z + float(km.get("height_m", 1.7)), float(km.get("proud_m", 0.015))
+    th0 = math.atan2(float(d[1]), float(d[0]))
+    n_seg = int(km.get("segments", 3))
+    text = str(km.get("letter", "K")).upper()
+    if text != "K":
+        raise ValueError("k_mark: only the letter K is drawn")
+
+    def world(u, v):
+        c, r = trunk(zc + v)
+        th = th0 + u / max(r, 0.05)
+        return P(float(c[0]) + (r + proud) * math.cos(th), float(c[1]) + (r + proud) * math.sin(th), zc + v), th
+
+    tris = 0
+    for (u0, v0), (u1, v1) in K_STROKES:
+        p0, p1 = np.array([u0, v0]) * H, np.array([u1, v1]) * H
+        ax = p1 - p0
+        nrm = np.array([-ax[1], ax[0]]) / max(float(np.linalg.norm(ax)), 1e-9) * s / 2
+        for q in range(n_seg):
+            a, b = p0 + ax * q / n_seg, p0 + ax * (q + 1) / n_seg
+            corners = [a - nrm, b - nrm, b + nrm, a + nrm]
+            pts, ths = zip(*(world(float(c_[0]), float(c_[1])) for c_ in corners))
+            tm = float(np.mean(ths))
+            lay.look("Trees", look, x, y, list(pts), np.array([math.cos(tm), math.sin(tm), 0.0]), corners=False)
+            tris += 2
+    return tris

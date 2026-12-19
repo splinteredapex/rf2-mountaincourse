@@ -3413,3 +3413,23 @@ Branch `race-dressing-4`. Full record: `docs/race-dressing.md` "Slice 4". No lap
 - With every slice 4 switch off, five section builds are byte-identical to the base (scenery, track, rf2 files).
 - Nothing new on the course's tarmac. The Governor's closure now stands on the A18's tarmac at its own height
   (feet median -0.13 m before, -0.02 m now); Milntown's new closure stands on Glen Auldyn Road's mouth (+-0.02 m).
+
+## 19 Dec, 22:44: the Conker Fields' left kerb and edge paint (T-111), section build only, no game run
+
+Branch `conker-fields`. Full record: `docs/landmarks/k-tree.md`. No lap build, no export, no game run. **Road line,
+width, heights, camber and surface: unchanged** (RaceSurface's 5,200 faces vertex for vertex identical, section
+35.3-36.6 km; `track.obj` byte-identical).
+
+- **Kerb (reason: two films, new reading).** The left kerb is painted black and white on the stone, top and face, at
+  35,685-35,790 (SEEN 2022 car film, April, 2,022.0-2,026.5 s close up; 2023 onboard 724.9-726.4 s) and 35,862-35,920
+  (SEEN 2023 727.9-728.9 s; faint traces only in April 2022, 2,032.5 s). It is plain at 35,790-35,862 (both films).
+  0.40.16 drew it as a flat band on the tarmac over 35,700-35,850 (`data/road_markings.csv`, Harrison, +-150 m).
+  Change: kerb-form rows T111A-C appended to `data/kerb_form_survey.csv` (raised 0.12 m, T-109's way; none between);
+  switch `scenery.raised_kerbs_t109.row_switches.T111`, false = the kerb of 0.40.16.
+- **Edge paint (reason: the same frames).** The 2023 paint-survey rows' "thick dashes at the kerb", 35,660-35,810 and
+  35,861-35,920 L, are those kerb blocks, not a line on the tarmac. The 2022 frames show no line beside the kerb there.
+  This is the misreading T-101 fixed under yellow lines. Change: two rows tagged `[T-111 kerb]` appended to
+  `data/road_paint_survey.csv` (edge none, 35,680-35,800 and 35,862-35,920 L); switch `markings.conker_kerb_t111`,
+  false = the paint of 0.40.16. The 2023 solid edge line at 35,810-35,861 L is kept.
+- With every T-111 switch off, the section build is byte-identical to the base (only `build_info.yaml`'s git flag
+  differs).

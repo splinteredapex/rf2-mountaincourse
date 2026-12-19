@@ -495,6 +495,12 @@ class Paint:
                 # lane (SEEN in three films); false = the paint of 0.40.14
                 if "[T-061 stop line]" in (r.get("notes") or "") and not self.c.get("parliament_stop_line_t061", False):
                     continue
+                # markings.conker_kerb_t111 (T-111): the Conker Fields' "thick dashes at the kerb" are the black-and-white
+                # blocks on the kerbstone (pipeline/kerbstones.py rows T111), not a line on the tarmac (SEEN 2022 car film
+                # 2,024.5-2,026.2 s, 2023 onboard 725.1-726.3 and 727.9-728.9 s); rows tagged "[T-111 kerb]" clear the
+                # edge line there. false = the paint of 0.40.16
+                if "[T-111 kerb]" in (r.get("notes") or "") and not self.c.get("conker_kerb_t111", False):
+                    continue
                 if not kerb_pass and "[kerb pass 14 Dec]" in (r.get("notes") or ""):
                     continue            # markings.kerb_pass_14dec: false = the paint as 0.26.0
                 # markings.nook_kerb_029 (review-v0.27.0 finding 8): the Nook's painted kerb as the film shows it, without

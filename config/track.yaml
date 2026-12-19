@@ -464,6 +464,12 @@ markings:
   # (2,169.5 s), the 2023 onboard (774.5 s) and the April 2025 360 lap (2,458 s; the car stood at it 2,463-2,470 s).
   # Width ESTIMATED (TSRGD). false = the paint of 0.40.14 (no stop line there).
   parliament_stop_line_t061: true
+  # conker_kerb_t111 (T-111, 19 Dec 2026, docs/landmarks/k-tree.md): rows tagged "[T-111 kerb]" in
+  # data/road_paint_survey.csv take the broken edge line off the tarmac at the Conker Fields' left kerb, 35,680-35,800
+  # and 35,862-35,920: the films show the black-and-white blocks on the kerbstone itself there (2022 car film
+  # 2,024.5-2,026.2 s close up; 2023 onboard 725.1-726.3 and 727.9-728.9 s), drawn raised by kerbstones.py rows T111.
+  # false = the paint of 0.40.16 (the dashes on the tarmac).
+  conker_kerb_t111: true
   # The tramway's rails across the road at the Bungalow (T-104): each running rail of every mapped tramway track crossing
   # the carriageway within window_m (lap stations; the map's Snaefell Mountain Railway, two tracks) drawn as the 360 lap
   # shows it (3,146.25-3,146.75 s): its head between two thin dark lines, the flangeway groove (groove_m) on the gauge
