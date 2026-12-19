@@ -1778,6 +1778,10 @@ def build(section_name: str, config=None, profile_only=False):
                 sel_ = (srow_ >= a_) & (srow_ <= b_) & (hi_ <= wd_ + 1e-6) & \
                     ~np.isin(mats, ("kerb", "pavement", "road_mouth", "road_side", "carpark", "hardstanding"))
                 out_ = np.where(sel_, mt_, out_)
+        # T-064 (materials.yaml rough_grazing): straw moor ground the map calls field below the moor line -> moor_grass
+        import moortint
+        out_ = moortint.rough_ground(e_, n_, mats, out_,
+                                     np.minimum(np.abs(ba), np.abs(bb)) if beyond_of is not None else None)
         return out_
 
     beyond_flat = beyond.ravel()

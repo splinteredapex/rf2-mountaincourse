@@ -178,3 +178,48 @@ def film_tone(material, xy=None):
     share = k + (1 - k) * np.asarray(w, float).reshape(-1)
     return 1 + (tone - 1)[None, :] * share[:, None]
 
+
+
+def rough_settings():
+    """config/materials.yaml `rough_grazing` (T-064), or {}."""
+    p = ROOT / "config/materials.yaml"
+    if not p.exists():
+        return {}
+    return yaml.safe_load(p.read_text(encoding="utf-8")).get("rough_grazing") or {}
+
+
+def rough_ground(e, n, mats, out, verge_d=None, st=None):
+    """T-064: land cover the map calls field or grass, below the moor line, that Sentinel-2 sees as straw moor ground.
+
+    Review-v0.40.0 (plan 8): the inside of the Gooseneck and the ground up to Guthrie's drew an even lawn green
+    (`field`), a park. The 2023 onboard (866.7 s, 41,100 m) shows rough straw grazing with gorse there (hue 50, saturation
+    0.27-0.31, R/G 1.04-1.06), and Sentinel-2 (16 May 2025) measures the moor's own colour (107-112, 106-119, 85-90,
+    G/R 0.95-1.10) where the pasture across the road is green (73, 99, 66, G/R 1.35). The rule moor_above_m (230 m) leaves
+    this ground, at 160-200 m, as field.
+
+    Faces whose material is in `materials`, whose nearest course station lies in one of `stations` ([a, b] m), at least
+    `beyond_m` past the road edge (verge_d: (N,) distance past the edge, or None for ground off the corridor), and whose
+    Sentinel-2 colour has G/R at or below `max_gr`, become `to` (moor_grass: the moor's look on the same grass surface,
+    so the drive is unchanged). (e, n) BNG face centres; mats the map's class; out the materials so far. Returns out."""
+    st = rough_settings() if st is None else st
+    if not st.get("enabled", False) or not len(out):
+        return out
+    out = np.asarray(out, dtype=object)
+    sel = np.isin(out, tuple(st.get("materials", ("field", "grass_terrain"))))
+    if verge_d is not None:
+        sel &= np.asarray(verge_d, float) >= float(st.get("beyond_m", 4.9))
+    if not sel.any():
+        return out
+    e, n = np.asarray(e, float), np.asarray(n, float)
+    tree, _, S = _road()
+    _, k = tree.query(np.c_[e[sel], n[sel]])
+    s = S[k]
+    win = np.zeros(len(s), bool)
+    for a, b in st.get("stations", []):
+        win |= (s >= float(a)) & (s <= float(b))
+    c, ok = sample(e[sel], n[sel])
+    gr = c[:, 1] / np.maximum(c[:, 0], 1e-3)
+    hit = win & ok & (gr <= float(st.get("max_gr", 1.15)))
+    idx = np.flatnonzero(sel)[hit]
+    out[idx] = st.get("to", "moor_grass")
+    return out

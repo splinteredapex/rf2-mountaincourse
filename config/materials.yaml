@@ -1215,6 +1215,26 @@ field_parcels:
     silage: {share: 0.3, rgb: [1.10, 1.06, 0.84]}
     hay:    {share: 0.2, rgb: [1.18, 1.04, 0.72]}
 
+# Rough grazing below the moor line (T-064, 19 Dec 2026; pipeline/moortint.rough_ground; docs/far-view.md "T-064").
+# review-v0.40.0 plan 8: the inside of the Gooseneck and the ground beyond drew an even lawn green (`field`), a park.
+# SEEN: 2023 onboard 866.7 s (41,100 m), the ground left of the road behind the wall: sRGB 156,150,115 and 122,115,85,
+# hue 50, saturation 0.27-0.31, R/G 1.04-1.06 (straw grazing, gorse); across the road the pasture is green (132,136,81,
+# hue 64). SEEN: Sentinel-2 (16 May 2025) inside the bend 107-112, 106-119, 85-90 (G/R 0.95-1.10), the moor's own colour
+# (moor_measured reference 105, 109, 82); the pasture across the road 73, 99, 66 (G/R 1.35). The ground lies at 160-200 m,
+# under horizon.moor_above_m (230), so the map's grass stayed `field`. Here field and grass_terrain faces whose nearest
+# course station is in `stations`, beyond_m past the road edge, with Sentinel-2 G/R at or below max_gr, are drawn as
+# `to` (moor_grass: the moor's look on the same grass surface, config/surfaces.yaml, so nothing drives differently).
+# ESTIMATED: the window (Gooseneck apex to Guthrie's, where the course leaves the last walled pasture) and max_gr (between
+# the moor's 1.04 and the green pasture's 1.35; ploughed and arable land further down the island would pass it too, so
+# the rule is kept to the window). enabled: false = as 0.40.3 (field).
+rough_grazing:
+  enabled: true
+  materials: [field, grass_terrain]
+  to: moor_grass
+  stations: [[40800, 43100]]
+  beyond_m: 4.9
+  max_gr: 1.15
+
 # The open moor's measured pattern on the near terrain (T-029, 17 Dec; pipeline/moortint.py, docs/far-view.md "The
 # Mountain"). Chris's 0.36.0 stills show the hills within 1.5 km of the road as one smooth grey-brown; the far land
 # beyond already carried Sentinel-2's pattern. Each moor vertex of `materials` further than from_m from the course
