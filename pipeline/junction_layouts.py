@@ -209,7 +209,7 @@ class Course:
 
 
 class Arm:
-    def __init__(self, spec, course: Course, ground_fn, lv, line_heights=None):
+    def __init__(self, spec, course: Course, ground_fn, lv, line_heights=None, ring=None):
         self.spec = spec
         self.id = spec.get("id") or spec["name"]
         self.name = spec["name"]
@@ -228,6 +228,14 @@ class Arm:
             z0 = float(course.edge_z(i[kk:kk + 1], o[kk:kk + 1])[0])
         else:
             z0 = float(course.edge_z(i[self.k0:self.k0 + 1], o[self.k0:self.k0 + 1])[0])
+        if spec.get("from_ring") and ring is not None:
+            # T-071: an arm of a landmark roundabout (Governor's Bridge): it leaves the ring's pad (landmarks._roundabout,
+            # level at the course's edge height on the island's side), not the course; it starts at its first point
+            # beyond the ring's outer edge, at the ring's level
+            rr = np.hypot(self.pts[:, 0] - ring["centre"][0], self.pts[:, 1] - ring["centre"][1])
+            beyond = np.flatnonzero(rr > ring["radius_m"])
+            self.k0 = int(beyond[0]) if len(beyond) else 0
+            z0 = float(ring["z"])
         self.z0 = z0
         hold = float(spec.get("hold_m", lv["hold_m"]))
         self.k1 = len(self.pts) - 1
@@ -292,7 +300,8 @@ class Junction:
         self.c = to_grid(spec["centre"])[0]
         ic, _ = course.locate(self.c[:1], self.c[1:])
         self.ic = int(ic[0])
-        self.arms = {a.id: a for a in (Arm(a_, course, ground_fn, self.lv, line_heights)
+        self.ring = self._ring(spec.get("ring"))
+        self.arms = {a.id: a for a in (Arm(a_, course, ground_fn, self.lv, line_heights, self.ring)
                                        for a_ in spec.get("arms") or [])}
         # reach_m (T-037): how far along the course either side of the centre the course is cut out of the pad (90 m;
         # an arm that runs beside the course for 300 m needs the course's strip that far)
@@ -328,6 +337,8 @@ class Junction:
             self.fillets.append((a, b, r, fill))
             parts.append(fill)
         pad = unary_union(parts + [self.course_poly]).difference(self.course_poly)
+        if self.ring is not None:                            # T-071: the ring's own pad is the landmark's
+            pad = pad.difference(self.ring["poly"])
         pad = close_slivers(pad)                             # no slivers along the course's edge
         if pad.geom_type == "MultiPolygon":                  # drop crumbs left between strips
             pad = unary_union([g for g in pad.geoms if g.area > 2.0])
@@ -355,6 +366,10 @@ class Junction:
                 + "; " + ", ".join(f"{n_} {g.area:.0f}" for n_, g in self.areas))
         self.pad = pad
         shapely.prepare(self.pad)
+        # what the scenery keeps off (trees, walls, hedges): the pad, and a landmark ring this layout's arms leave (T-071:
+        # a hedge cut before only by the map's Governor's Road ribbon reached onto the ring once that ribbon went)
+        self.keep = pad.union(self.ring["poly"]) if self.ring is not None else pad
+        shapely.prepare(self.keep)
         self.zone = self.pad.buffer(self.lv["shoulder_m"] + self.lv["fade_m"])
         shapely.prepare(self.zone)
         self.own_r = float(spec.get("own_radius_m", 60.0))
@@ -370,6 +385,35 @@ class Junction:
         k = int(np.clip(self.ic + int(round(ds / step)), 0, len(self.course.pe) - 1))
         d = np.array([self.course.pe[k] - self.course.pe[self.ic], self.course.pn[k] - self.course.pn[self.ic]])
         return d / max(np.linalg.norm(d), 1e-9)
+
+    def _ring(self, rs):
+        """T-071 `ring: {landmark: <name>}`: the circulating carriageway of a landmark roundabout (config/landmarks.yaml,
+        type roundabout; drawn by landmarks._roundabout as polar cells out to pad_m): its centre moved off the map point
+        exactly as the landmark moves it (landmarks.roundabout_centre), its outline the same polygon (segments, the same
+        angles), and its level (the course's edge height on the island's side at the nearest row). The layout's pad is
+        cut at that outline, and arms with `from_ring` start there at that level, so the two meet with no step or gap.
+        None when there is no such landmark."""
+        if not rs:
+            return None
+        import landmarks
+        lm_path = Path(__file__).resolve().parents[1] / str(rs.get("file", "config/landmarks.yaml"))
+        items = (yaml.safe_load(lm_path.read_text(encoding="utf-8")) or {}) if lm_path.exists() else {}
+        items = items.get("landmarks", items) if isinstance(items, dict) else items
+        it = next((x for x in items or [] if isinstance(x, dict) and x.get("name") == rs.get("landmark")), None)
+        if it is None or not it.get("pad_m") or not it.get("enabled", True):
+            return None
+        crs = self.course
+        R, clear = float(it.get("radius_m", 4.5)), float(it.get("clear_m", 0.3))
+        x, y, away, k = landmarks.roundabout_centre(crs.pe, crs.pn, crs.le, crs.ln, crs.half,
+                                                    float(it["point"][0]), float(it["point"][1]), R, clear)
+        n = int(it.get("segments", 40))
+        pad_m = float(it["pad_m"])
+        ang = np.linspace(0.0, 2 * np.pi, n + 1)[:-1] + away
+        poly = Polygon(np.c_[x + np.cos(ang) * pad_m, y + np.sin(ang) * pad_m]).buffer(0)
+        o = (x - crs.pe[k]) * crs.le[k] + (y - crs.pn[k]) * crs.ln[k]
+        z = float(crs.zl[k] if o >= 0 else crs.zr[k])
+        return {"centre": np.array([x, y]), "radius_m": pad_m, "poly": poly, "z": z, "away": away,
+                "landmark": it["name"]}
 
     def course_point(self, station_m, offset_m=0.0):
         """Grid point at a course station (this build's map station) and offset (+ = left of travel), or None. The
@@ -522,6 +566,10 @@ class Junction:
         dist = shapely.distance(self.pad, shapely.points(ce, cn_))
         w = 1.0 - smoothstep((dist - float(self.lv["shoulder_m"])) / float(self.lv["fade_m"]))
         w = np.where(on_road | ~same, 0.0, w)
+        if self.ring is not None:
+            # T-071: under a landmark ring (and the course's verge it overlaps) the ground stays as it was: the ring is
+            # the landmark's own flat pad, and the course's verge there must not move
+            w = np.where(shapely.contains_xy(self.ring["poly"].buffer(0.5), ce, cn_), 0.0, w)
         # under the pad the ground sits sink_m down (the corridor and terrain meshes are coarser than the pad: their
         # triangles must not cut up through it); behind the kerb it comes back up to the pad's level over shoulder_m
         sink = float(self.lv["sink_m"]) * (1 - smoothstep(dist / float(self.lv["shoulder_m"]))) + 0.03
@@ -539,8 +587,8 @@ class Junction:
     def covers(self, e, n, margin=0.0):
         e, n = np.atleast_1d(e), np.atleast_1d(n)
         if margin <= 0:
-            return shapely.contains_xy(self.pad, e, n)
-        return shapely.dwithin(self.pad, shapely.points(e, n), margin)
+            return shapely.contains_xy(self.keep, e, n)
+        return shapely.dwithin(self.keep, shapely.points(e, n), margin)
 
     def owns_line(self, d):
         """A map side road the layout replaces: it starts at the course inside the layout's own radius and its
@@ -972,6 +1020,8 @@ class Junction:
         if bl:
             cut.append(unary_union(bl).buffer(1.5))
         cut += [i_["poly"].buffer(0.3) for i_ in self.islands if i_["kind"] == "kerbed" and i_["stands"]]   # own kerb
+        if self.ring is not None:                   # T-071: the arms run on into the ring's pad: no kerb across a mouth
+            cut.append(self.ring["poly"].buffer(0.3))
         lines = ring.difference(unary_union(cut))
         return [g for g in (lines.geoms if hasattr(lines, "geoms") else [lines])
                 if g.geom_type == "LineString" and g.length >= 1.0]
@@ -1062,13 +1112,15 @@ class Junction:
         g = self.mk["give_way"]
         wd, ap = float(g["width_m"]), float(g["apart_m"])
         lo, hi = -(a.w / 2 - 0.2), -0.1
+        if a.spec.get("oneway"):                       # T-071: a one-way entry: the line runs across it all
+            lo, hi = -(a.w / 2 - 0.2), a.w / 2 - 0.2
         for s_ in (s + wd / 2, s + wd * 1.5 + ap):
             self._broken_across(lay, P, kind, a, s_, wd, lo, hi, float(g["mark_m"]), float(g["gap_m"]), st)
         if a.spec.get("triangle"):
             tr = self.mk["triangle"]
             L, W, lw = float(tr["length_m"]), float(tr["width_m"]), float(tr["line_m"])
             s_base = s + 2 * wd + ap + float(tr["before_m"])          # the base nearer the junction, the point away
-            o_mid = -a.w / 4
+            o_mid = 0.0 if a.spec.get("oneway") else -a.w / 4
             p, t, nl, _ = a.at(s_base)                       # the base: one bar across
             self._quad_strip(lay, P, kind, np.array([p - t * lw / 2, p + t * lw / 2]), o_mid - W / 2, o_mid + W / 2,
                              np.array([nl, nl]), st)
@@ -1135,11 +1187,101 @@ class Junction:
                 self._quad_strip(lay, P, kind, pts, -lw / 2, lw / 2, a.nl[idx], st)
                 s = s1 + float(gap)
         for el in self.spec.get("edge_lines") or []:
-            pts, _ = resample(to_grid(el["line"]), 1.0)
+            pts, ss = resample(to_grid(el["line"]), 1.0 if not el.get("dash") else 0.5)
             t = np.gradient(pts, axis=0)
             t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
             nl = np.c_[-t[:, 1], t[:, 0]]
-            self._quad_strip(lay, P, kind, pts, -0.05, 0.05, nl, st)
+            hw = float(el.get("width_m", 0.1)) / 2
+            if el.get("dash"):                         # T-071: a broken line, [mark, gap] metres
+                mk, gp = (float(v) for v in el["dash"])
+                on = np.mod(ss, mk + gp) < mk
+                k = 0
+                while k < len(pts) - 1:
+                    if not on[k]:
+                        k += 1
+                        continue
+                    k1 = k
+                    while k1 + 1 < len(pts) and on[k1 + 1]:
+                        k1 += 1
+                    if k1 > k:
+                        self._quad_strip(lay, P, kind, pts[k:k1 + 1], -hw, hw, nl[k:k1 + 1], st)
+                    k = k1 + 1
+                continue
+            self._quad_strip(lay, P, kind, pts, -hw, hw, nl, st)
+        self._marks(lay, P, kind, st)
+
+    # ------------------------------------------------------------------ marks (T-071)
+    def _mark_polys(self, m):
+        """Shapely polygons (grid) of one `marks` entry on an arm: `give_way` (TSRGD 1003, two broken lines across the
+        whole carriageway at s_m, the second upstream of travel), `arrow` (a lane arrow at s_m, its tip downstream:
+        `shape` ahead (diagram 1038), left or right (1036/1037: the stem, then the head turned 40 degrees), length_m).
+        `travel: out` = traffic moving along the arm away from its first point (increasing s), `in` the other way.
+        `s_from_end_m` measures s back from the arm's last point beyond the course (k1)."""
+        a = self.arms.get(m.get("arm"))
+        if a is None:
+            return []
+        s = float(m["s_m"]) if m.get("s_m") is not None else float(a.s[a.k1]) - float(m.get("s_from_end_m", 0.0))
+        sg = 1.0 if str(m.get("travel", "out")) == "out" else -1.0
+
+        def at(s_, o_):
+            s_ = float(np.clip(s_, a.s[0], a.s[-1]))
+            p = np.array([np.interp(s_, a.s, a.pts[:, 0]), np.interp(s_, a.s, a.pts[:, 1])])
+            k = int(np.clip(np.searchsorted(a.s, s_), 0, len(a.s) - 1))
+            return p + a.nl[k] * o_
+        out = []
+        if m["kind"] == "give_way":
+            g = self.mk["give_way"]
+            wd, ap, mk, gp = (float(g[k_]) for k_ in ("width_m", "apart_m", "mark_m", "gap_m"))
+            lo, hi = (float(v) for v in m.get("across_m", [-(a.w / 2 - 0.2), a.w / 2 - 0.2]))
+            for c_ in (wd / 2, wd * 1.5 + ap):
+                sc_ = s - sg * c_
+                o = lo
+                while o < hi - 0.05:
+                    o1 = min(o + mk, hi)
+                    out.append(Polygon([at(sc_ - wd / 2, o), at(sc_ + wd / 2, o), at(sc_ + wd / 2, o1), at(sc_ - wd / 2, o1)]))
+                    o = o1 + gp
+        elif m["kind"] == "arrow":
+            L = float(m.get("length_m", 6.0))
+            o = float(m.get("offset_m", 0.0)) * sg          # offset_m: + = the driver's left (travel direction)
+            sw, hl, hw = 0.15, 1.6, 0.75                    # ESTIMATED proportions of the TSRGD arrows
+            shape = str(m.get("shape", "ahead"))
+            tip = s
+            tail = s - sg * L
+
+            def stem(s0, s1, o0, o1):
+                return LineString([at(s0, o0), at(s1, o1)]).buffer(sw / 2, cap_style="flat")
+            if shape == "ahead":
+                base = tip - sg * hl
+                out.append(stem(tail, base, o, o))
+                out.append(Polygon([at(base, o - hw / 2 * sg), at(tip, o), at(base, o + hw / 2 * sg)]))
+            else:
+                turn = 1.0 if shape == "left" else -1.0        # to the driver's left or right
+                bend = tail + sg * L * 0.55
+                out.append(stem(tail, bend, o, o))
+                # the head: a short limb turned towards the side, ending in the triangle
+                d_ = 2.2
+                s_end, o_end = bend + sg * d_ * 0.77, o + turn * sg * d_ * 0.64
+                out.append(stem(bend, s_end, o, o_end))
+                p0, p1 = at(bend, o), at(s_end, o_end)
+                u = (p1 - p0) / max(float(np.linalg.norm(p1 - p0)), 1e-9)
+                v = np.array([-u[1], u[0]])
+                tp = p1 + u * hl
+                out.append(Polygon([p1 - v * hw / 2, tp, p1 + v * hw / 2]))
+        return [g_.buffer(0) for g_ in out if not g_.is_empty]
+
+    def _marks(self, lay, P, kind, st):
+        marks = self.spec.get("marks") or []
+        if not marks:
+            return
+        keep = self.pad.buffer(-0.05)                  # never on the course's carriageway or off the pad
+        for m in marks:
+            for g in self._mark_polys(m):
+                g = g.intersection(keep)
+                if g.is_empty or g.area < 0.005:
+                    continue
+                self._flat(lay, kind, "line_white", g, P, PAINT_LIFT)
+                st["paint_pieces"] += 1
+                st["marks"] = st.get("marks", 0) + 1
 
     def _signal_pos(self, sg):
         """Foot of a signal pole (e, n) and whether it stands on a footway. `at: point` (T-035): a map point
@@ -1332,7 +1474,7 @@ class Layouts:
             c = np.flatnonzero((e >= x0) & (e <= x1) & (n >= y0) & (n <= y1))
             if not len(c):
                 continue
-            c = c[j.covers(e[c], n[c])]
+            c = c[shapely.contains_xy(j.pad, e[c], n[c])]     # the pad itself (T-071: not a landmark ring it keeps clear)
             if len(c):
                 z[c] = np.maximum(z[c], j.z(e[c], n[c]))
         return z
@@ -1342,6 +1484,16 @@ class Layouts:
         hit = np.zeros(len(e), bool)
         for j in self.js:
             hit |= j.covers(e, n, margin)
+        return hit
+
+    def on_pad(self, e, n, margin=0.0):
+        """Points on (or within margin of) a layout's own tarmac only, not the landmark rings `covers` also keeps
+        clear (T-071)."""
+        e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
+        hit = np.zeros(len(e), bool)
+        for j in self.js:
+            hit |= (shapely.contains_xy(j.pad, e, n) if margin <= 0
+                    else shapely.dwithin(j.pad, shapely.points(e, n), margin))
         return hit
 
     def owns_line(self, d):
@@ -1521,7 +1673,7 @@ def for_build(cfg, root, pe, pn, le, ln, half, zl, zr, s_map, ground_fn, line_he
     return Layouts(js, c) if js else None
 
 
-SWITCHED_LISTS = ("islands", "fences", "furniture")
+SWITCHED_LISTS = ("islands", "fences", "furniture", "marks")   # marks: T-071
 
 
 def switched(spec, sc_cfg):

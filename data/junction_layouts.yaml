@@ -719,8 +719,79 @@ junctions:
          strip: {from_m: 59797, to_m: 59840, side: L, arm: a18, course_gap_m: 0.05, arm_gap_m: 0.0, min_w_m: 0.9, round_m: 0.5},
          planting: {per_m2: 0.45, inset_m: 0.6, dome_h_m: [0.5, 1.2], dome_r_m: [0.45, 0.9], flower_share: 0.35, flower_look: fuchsia},
          why: "SEEN 2023 onboard 1,237.2-1,238.9 s; sizes ESTIMATED (T-066)"}
+    # T-071 (switch governors_roundabout_layout): the A18's entry to Governor's Bridge roundabout, as far as it lies on its
+    # own tarmac. SEEN 2023 onboard 1,240.0-1,240.5 s (frames at 59,840 and 59,855): two entry lanes with a broken lane
+    # line between, a turn arrow bending right on the lane nearer the course; the left-turn arrow on the far lane from the
+    # brief (photo 2012 and 1,240.5 s). In this build the A18 meets the course about 18 m before the ring's edge (arm s
+    # 282), so its give-way line at the ring would lie on the course's own tarmac: not drawn (T-071 report). ESTIMATED:
+    # the arrows' places (tips 12 and 22 m before the A18 meets the course's edge), their size (TSRGD 1036-1038 at 30 mph,
+    # 6 m) and shapes.
+    marks:
+      - {kind: arrow, arm: a18, s_m: 268.0, offset_m: 1.8, shape: left, travel: out, length_m: 6.0, switch: governors_roundabout_layout}
+      - {kind: arrow, arm: a18, s_m: 268.0, offset_m: -1.8, shape: right, travel: out, length_m: 6.0, switch: governors_roundabout_layout}
+      - {kind: arrow, arm: a18, s_m: 252.0, offset_m: 1.8, shape: left, travel: out, length_m: 6.0, switch: governors_roundabout_layout}
+      - {kind: arrow, arm: a18, s_m: 252.0, offset_m: -1.8, shape: right, travel: out, length_m: 6.0, switch: governors_roundabout_layout}
     own_radius_m: 40
     side_boundaries: none     # the layout says what lines the A18 (kerbs, footway, verge); no rule wall along the map's pieces
     mouth_rows: layout        # the course's mouths (at the Nook and at the split nose) from the pad only
     markings:
       centre_line: {warning: [4.0, 2.0], warning_m: 20, lane: [2.0, 4.0], width_m: 0.1, to_m: 300}
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Governor's Bridge roundabout (T-071, 19 Dec 2026; Chris 17 Dec: "real-life junctions that feel like junctions";
+  # T-066's hand-over: the roundabout "still floats"). Its ring and raised island are the landmark's (config/landmarks.yaml
+  # "Governor's Bridge roundabout": the pad out to 13.5 m, the setts, the brick centre, the rim wall); this layout adds the
+  # arms that leave the ring, cut at the ring's outline (`ring`) and at its level, so the two meet with no step. The
+  # course's own line, heights, width, camber and paint are not touched (the lane cannot be measured: Chris 18 Dec).
+  # SEEN 2023 onboard 1,238.5-1,241.2 s (frames at 59,820-59,870, private): beyond the ring on the left, Governor's Road's
+  # side with yellow barriers and people (1,240.8 s), the low rubble wall along the ring's far side; the A18's two entry
+  # lanes with a broken lane line and a turn arrow on the lane nearer the course (1,240.0-1,240.5 s). MAP: OpenStreetMap
+  # ways 25987659 and 165339594 (Governor's Road, A2, two one-way carriageways, lane_markings=no, sidewalk:left=separate,
+  # meeting 60 m east of the ring), 608989915 (Governor's Road, two lanes, sidewalk:both), 911011266 (grass south of
+  # it); (c) OpenStreetMap contributors, ODbL. ESTIMATED: the carriageway widths (exit 3.6 m, entry 4.0 m: one lane each),
+  # the island's top (grass) and kerb, the bollard on its nose, the footway widths, the give-way triangle, the arrows' shape.
+  # Plan: docs/junctions/governors-roundabout.md. Switch scenery.governors_roundabout_layout (false = 0.40.4: the map's
+  # ribbon with rule walls along Governor's Road, the landmark's rim wall all round, no arrows on the A18).
+  - name: Governor's Bridge roundabout
+    enabled: true
+    switch: governors_roundabout_layout
+    centre: [54.1718001, -4.4678203]   # MAP: the ring's centre (the landmark's point 239,011.5 / 477,927.1)
+    station_m: 59854
+    type: roundabout
+    ring: {landmark: "Governor's Bridge roundabout"}   # the ring's pad, centre (moved 3.3 m off the map as the landmark does) and level
+    reach_m: 40
+    own_radius_m: 65          # Governor's Road's map pieces from the ring and from where its carriageways meet (63 m out)
+    side_boundaries: none     # the layout says what lines Governor's Road: kerbs, footways, grass (no rule walls)
+    arms:
+      - name: Governor's Road (A2), exit carriageway, then the north half of the two-way road
+        id: gov_exit
+        from_ring: true
+        width_m: 3.6          # ESTIMATED: one lane (MAP oneway, lane_markings=no); beyond the meeting point one half of a 7.2 m road
+        oneway: out
+        kerb_m: 400
+        footway: {L: 1.8, R: 0.0}   # MAP sidewalk:left=separate (north side), 608989915 sidewalk:both; width ESTIMATED
+        run_m: 300            # as the map's trunk ribbon it replaces (scenery.side_road_m_by_class trunk 300)
+        path: [[54.1717951, -4.4677682], [54.1718214, -4.4677246], [54.1718393, -4.467679], [54.1718434, -4.4676234], [54.1718398, -4.4675633], [54.1718365, -4.4675024], [54.1718349, -4.4674413], [54.1718365, -4.4673806], [54.1718421, -4.4673204], [54.1718492, -4.4672603], [54.1718564, -4.4672003], [54.1718636, -4.4671403], [54.1718708, -4.4670803], [54.1718782, -4.4670203], [54.1718859, -4.4669605], [54.1718937, -4.4669007], [54.1719015, -4.466841], [54.1719094, -4.4667812], [54.1719175, -4.4667215], [54.1719262, -4.4666621], [54.1719353, -4.4666028], [54.1719444, -4.4665435], [54.1719534, -4.4664843], [54.1719625, -4.466425], [54.1719716, -4.4663658], [54.1719807, -4.4663065], [54.1719898, -4.4662472], [54.1719989, -4.466188], [54.172008, -4.4661287], [54.1720171, -4.4660695], [54.1720262, -4.4660102], [54.1720353, -4.4659509], [54.1720444, -4.4658917], [54.1720535, -4.4658324], [54.1720626, -4.4657732], [54.1720717, -4.4657139], [54.1720808, -4.4656546], [54.1720899, -4.4655954], [54.1720989, -4.4655361], [54.172108, -4.4654768], [54.172117, -4.4654175], [54.172126, -4.4653582], [54.172135, -4.4652989], [54.1721441, -4.4652397], [54.1721531, -4.4651804], [54.1721621, -4.4651211], [54.1721711, -4.4650618], [54.1721801, -4.4650025], [54.1721892, -4.4649432], [54.1721982, -4.4648839], [54.1722072, -4.4648246], [54.1722162, -4.4647653], [54.1722253, -4.464706], [54.1722343, -4.4646467], [54.1722433, -4.4645874], [54.1722523, -4.4645281], [54.1722613, -4.4644688], [54.1722704, -4.4644095], [54.1722794, -4.4643503], [54.1722884, -4.464291], [54.1722974, -4.4642317], [54.1723064, -4.4641724], [54.1723155, -4.4641131], [54.1723245, -4.4640538], [54.1723335, -4.4639945], [54.1723425, -4.4639352], [54.1723515, -4.4638759], [54.1723606, -4.4638166], [54.1723696, -4.4637573], [54.1723786, -4.463698], [54.1723876, -4.4636387], [54.1723966, -4.4635794], [54.1724057, -4.4635201], [54.1724147, -4.4634609], [54.1724237, -4.4634015], [54.1724326, -4.4633422], [54.1724413, -4.4632834], [54.1724489, -4.4632322], [54.1724514, -4.4632153]]
+        notes: "MAP ways 25987659 (to the meeting point) then 608989915 offset 1.75 m north (the halves overlap 0.1 m); smoothed 3 m"
+      - name: Governor's Road (A2), divided entry, then the south half of the two-way road
+        id: gov_entry
+        from_ring: true
+        width_m: 4.0          # ESTIMATED: one wide lane (MAP oneway, lane_markings=no)
+        oneway: in
+        give_way_m: 13.8      # at the ring's edge (13.5 m from its centre). TSRGD 1003; SEEN: not resolved in any film (ESTIMATED as every roundabout entry)
+        triangle: true        # TSRGD 1023, ESTIMATED
+        kerb_m: 400
+        footway: {L: 0.0, R: 1.8}   # MAP sidewalk:left=separate of the westbound way (south side); width ESTIMATED
+        run_m: 300
+        path: [[54.1717951, -4.4677682], [54.1717644, -4.467738], [54.1717487, -4.4676994], [54.1717513, -4.4676461], [54.1717607, -4.4675877], [54.1717699, -4.4675285], [54.1717785, -4.467469], [54.171787, -4.4674095], [54.1717955, -4.46735], [54.171804, -4.4672905], [54.1718125, -4.467231], [54.1718211, -4.4671715], [54.1718296, -4.467112], [54.1718381, -4.4670525], [54.1718464, -4.4669929], [54.1718545, -4.4669332], [54.1718626, -4.4668735], [54.1718706, -4.4668138], [54.1718787, -4.4667541], [54.1718871, -4.4666946], [54.171896, -4.4666352], [54.171905, -4.4665759], [54.1719141, -4.4665167], [54.1719232, -4.4664574], [54.1719323, -4.4663982], [54.1719414, -4.4663389], [54.1719505, -4.4662796], [54.1719596, -4.4662204], [54.1719687, -4.4661611], [54.1719778, -4.4661019], [54.1719869, -4.4660426], [54.171996, -4.4659833], [54.1720051, -4.4659241], [54.1720141, -4.4658648], [54.1720232, -4.4658055], [54.1720323, -4.4657463], [54.1720414, -4.465687], [54.1720505, -4.4656278], [54.1720596, -4.4655685], [54.1720687, -4.4655092], [54.1720777, -4.46545], [54.1720867, -4.4653907], [54.1720958, -4.4653314], [54.1721048, -4.4652721], [54.1721138, -4.4652128], [54.1721228, -4.4651535], [54.1721318, -4.4650942], [54.1721409, -4.4650349], [54.1721499, -4.4649756], [54.1721589, -4.4649163], [54.1721679, -4.464857], [54.172177, -4.4647977], [54.172186, -4.4647384], [54.172195, -4.4646791], [54.172204, -4.4646198], [54.172213, -4.4645606], [54.1722221, -4.4645013], [54.1722311, -4.464442], [54.1722401, -4.4643827], [54.1722491, -4.4643234], [54.1722581, -4.4642641], [54.1722672, -4.4642048], [54.1722762, -4.4641455], [54.1722852, -4.4640862], [54.1722942, -4.4640269], [54.1723032, -4.4639676], [54.1723123, -4.4639083], [54.1723213, -4.463849], [54.1723303, -4.4637897], [54.1723393, -4.4637304], [54.1723484, -4.4636712], [54.1723574, -4.4636119], [54.1723664, -4.4635526], [54.1723754, -4.4634933], [54.1723844, -4.463434], [54.1723934, -4.4633747], [54.1724022, -4.4633158], [54.1724099, -4.4632641], [54.1724125, -4.4632468]]
+        notes: "MAP ways 165339594 (reversed, to the meeting point) then 608989915 offset 1.95 m south; smoothed 3 m"
+    islands:
+      - {kind: kerbed, name: Governor's Road splitter island, top: grass, kerb_h_m: 0.12,
+         polygon: [[54.1717895, -4.4675525], [54.171821, -4.4675545], [54.1718224, -4.4675492], [54.1718185, -4.4674261], [54.1718224, -4.4673499], [54.1718185, -4.4673434], [54.1718144, -4.4673486], [54.1717862, -4.467546]],
+         bollards: [{at: [54.171792, -4.4675427], kind: keep_left}],
+         why: "MAP: the ground between ways 25987659 and 165339594 (the divided entry), less the two carriageways, cut where under 0.9 m wide; top, kerb and bollard ESTIMATED (SEEN photo 2012 'Approaching the A2 junction with the A18': keep-left bollards on the roundabout's splitter noses)"}
+    edge_lines:
+      # the two-way road's centre line from 12 m past the meeting point: TSRGD 1008 lane modules (2 m marks, 4 m gaps);
+      # MAP 608989915 lanes=2; ESTIMATED the pattern (not seen in a film)
+      - {name: Governor's Road centre line, dash: [2.0, 4.0], width_m: 0.1,
+         line: [[54.1719076, -4.4666773], [54.1719189, -4.4666032], [54.1719303, -4.4665292], [54.1719417, -4.4664551], [54.171953, -4.466381], [54.1719644, -4.4663069], [54.1719758, -4.4662329], [54.1719871, -4.4661588], [54.1719985, -4.4660847], [54.1720099, -4.4660106], [54.1720212, -4.4659365], [54.1720326, -4.4658625], [54.172044, -4.4657884], [54.1720554, -4.4657143], [54.1720667, -4.4656402], [54.1720781, -4.4655662], [54.1720894, -4.4654921], [54.1721007, -4.465418], [54.172112, -4.4653438], [54.1721232, -4.4652697], [54.1721345, -4.4651956], [54.1721458, -4.4651215], [54.1721571, -4.4650474], [54.1721683, -4.4649733], [54.1721796, -4.4648991], [54.1721909, -4.464825], [54.1722022, -4.4647509], [54.1722135, -4.4646768], [54.1722247, -4.4646027], [54.172236, -4.4645286], [54.1722473, -4.4644544], [54.1722586, -4.4643803], [54.1722698, -4.4643062], [54.1722811, -4.4642321], [54.1722924, -4.464158], [54.1723037, -4.4640839], [54.1723149, -4.4640097], [54.1723262, -4.4639356], [54.1723375, -4.4638615], [54.1723488, -4.4637874], [54.17236, -4.4637133], [54.1723713, -4.4636392], [54.1723826, -4.463565], [54.1723939, -4.4634909], [54.1724051, -4.4634168], [54.1724164, -4.4633427]]}
