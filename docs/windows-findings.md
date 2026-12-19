@@ -2609,3 +2609,25 @@ triangles, about +51,000 net; drawn to 350 m (Markings), so a 180-degree view th
 1,000 triangles and 2-4 objects. Renders beside film frames: `work/raised_kerbs_t109/sheet_*.jpg` (private).
 Not yet built on the lap or driven: the lap must show its `raised_kerbs` totals, no stone across a mouth, and Chris's
 drive must check a car clipping the Gooseneck (0.15 m) or Governor's (0.15-0.17 m) kerb is not launched.
+
+## 19 Dec, 12:35: build 0.40.7 (patch; not exported); film anchors read twice; the 360-degree lap
+
+- **0.40.7** (11:23 to 12:24, checks to 12:33, at `51b2244`): yellow lines at the kerb (T-101), race-week dressing first
+  slice (T-105), forecourts paved only where two films agree. Table and traces: `docs/changes/CHANGES_v0.40.7.md`.
+  The forecourt fault of 0.40.6 is gone (30 station-sides fixed, agreement 96.95 to 97.19 %). One row left "agree":
+  49,630 R, the Bungalow's blue run ending 5 m short (slice 2). Two Glen Helen car park walls back on side-road tarmac,
+  as 0.40.5. Race-week objects 497 to 614, none of them people, vehicles, tents, toilets, flags or bunting.
+- **Seen in renders only:** double yellows tight to the kerb and turned into the side roads at Kirk Michael and Ramsey;
+  the Gooseneck's tyre row and scaffold tower. The black-and-white kerbs are still flat in this build (raised in 0.40.8).
+- **Merged after it started, for 0.40.8:** side-road mouths cleared at ten places (T-106, section above) and the raised
+  painted kerbs (T-109 step 2, section above; Chris, 11:45: "Make the raised kerbs solid at real height").
+- **Film placements (T-108), nothing applied:** a blind second reading supports 51 of the audit's 68 proposed anchors
+  (`docs/film-anchor-second-reading.md`); a direct count of Glencrutchery Road's side roads in three films shows the
+  checked 2023 anchor 1258.9 s = 60,358 is one junction early, so 2023 rows at about 60,040-60,460 are up to 150 m out
+  (`docs/film-glencrutchery-count.md`). The anchors go in as one change once no session is placing from film rows.
+- **The April 2025 360-degree lap** (`docs/film-lap360-2025.md`): aligned from map points; ground strip of both sides
+  every 10 m (it and the map's tags agree on 94 % L, 86 % R; it sees a footway where our survey says none on 7.8 km L and
+  11.1 km R); Mountain posts about 26 m apart on the right where consecutive (we draw 50-60 m; T-084 reopened); about
+  1.2 km of 2023's "warning dashes" on the Mountain are lane dashes in both open-road films (no paint changed yet).
+- **Housekeeping:** `build_lap_v0.40.2` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.3 to 0.40.7 kept); 361 GB free.
+

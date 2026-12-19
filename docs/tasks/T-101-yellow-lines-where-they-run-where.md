@@ -4,7 +4,7 @@ title: Yellow lines - where they run, where they stop and how they sit at the ke
 lane: road
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: yellow-lines
@@ -48,3 +48,4 @@ A change to road paint needs its reason in `docs/windows-findings.md`: Chris's r
 - 2026-12-19: ready. Audit done (research session, 19 Dec; docs/yellow-lines.md, data/yellow_line_audit.csv; reason written in docs/windows-findings.md '19 Dec, 08:30'). Where the lines run is nearly right; how they are drawn is wrong. TO DO in the road lane, each behind a switch - (1) white dashes inside the yellows drawn as kerb paint, not road paint (26 runs, 2.3 km); (2) yellows carried round the kerb about 10 m into the side road at 35 public mouths; (3) yellow_inset_m 0.25 to about 0.12, 0.20 where kerb paint lies inside; (4) Union Mills 4,176-4,224 L as a bus-stop bay (paint_survey_additions.csv); (5) colour judged in the game. Check the audit's 'none seen' villages against every frame, not samples, while there. Chris - six photos would settle the 2022-against-2023 differences (list in the doc)
 - 2026-12-19: claimed by yellow-lines (Opus agent)
 - 2026-12-19: merged. 19 Dec 10:30 merged (yellow-lines c82ce0b, 792 tests) - switches markings.yellow_side_dashes_are_kerb (20 white dash runs, 1,606 m L and 777 m R, now 1,646 m of black-and-white kerb blocks; 353 m plain kerb; 23 m dashes kept), yellow_tight (0.12 m, 0.20 m beside kerb paint), yellow_junction_returns (56 corners at 35 mouths, about 1,385 m, only on built tarmac), union_mills_bus_stop_t101. Sections - RaceSurface and every non-paint object identical; switches off identical to before; white paint changed only in the edge band at those stations. Recheck of the nine 'none seen' villages - none found (machine-read 15,701 frames, by eye 345 car-film frames; 2023 sheets for Crosby, Ballacraine 12,380-12,500 and Hillberry not read by eye). Left - returns overlap the give-way dashes' ends at some mouths (Kirk Michael crossroads, Bray 560; cosmetic); returns follow the map's mouths (Devonshire Road about 9 m before the film's); Ramsey 38,155-38,196 L and 38,213-38,294 L drawn though the audit says none (needs a photo); colour to judge in the game. Lap 0.40.7
+- 2026-12-19: checked. lap 0.40.7 - 58 returns at 37 mouths drawn, none not drawn; 20 dash runs as 1,651 m of kerb blocks; yellows tight to the kerb at Kirk Michael and Ramsey in the renders. Follow-up - a return crosses the give-way dash ends at Kirk Michael; three give-way lines read as kerb dashes (fixed by T-109's none rows). Not seen in the game
