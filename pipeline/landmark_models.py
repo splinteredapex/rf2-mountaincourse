@@ -2667,7 +2667,9 @@ def stand(lm, it, lay, surface, P):
         sq = q + f * (rd * 0.15)
         _abox(lay, KIND, seat, sq[0], sq[1], z + rise * (r + 1), P, L - 0.4, 0.35, 0.42, hd)
     back = c - f * D / 2
-    top = z + rise * rows + 2.6
+    # back_h (T-094, 19 Dec): how far the back and end walls and the front posts rise over the top row; default 2.6 m as
+    # before (a covered stand's back). A low raised terrace (the Black Dub, 2023 onboard 303.6-304.4 s) has only a rail.
+    top = z + rise * rows + float(it.get("back_h", 2.6))
     rect(lay, it.get("back", "cladding_grey"), (c[0], c[1]), back + t * L / 2, back - t * L / 2, zg - 0.2, top, -f, P, 0.0)
     rect(lay, it.get("back", "cladding_grey"), (c[0], c[1]), back - t * L / 2, back + t * L / 2, zg - 0.2, top, f, P, 0.0)
     for s_ in (-1, 1):

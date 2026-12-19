@@ -15,9 +15,11 @@ def test_switch_is_on_and_off_restores_the_grey_blocks():
     c = yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8"))["scenery"]
     assert c["black_dub_house"] is True
     lm = [l for l in _landmarks() if "Black Dub" in l["name"]]
-    new = [l for l in lm if l.get("switch") == "black_dub_house"]
-    old = [l for l in lm if l.get("switch") == "!black_dub_house"]
-    assert len(new) == 4 and len(old) == 1 and len(lm) == 5        # nothing at the Black Dub outside the switch
+    sw = [l.get("switch") if isinstance(l.get("switch"), list) else [l.get("switch")] for l in lm]
+    new = [l for l, s in zip(lm, sw) if "black_dub_house" in s]
+    old = [l for l, s in zip(lm, sw) if "!black_dub_house" in s]
+    # T-094: the sheeted building has two entries, either side of scenery.black_dub_sheeted
+    assert len(new) == 5 and len(old) == 1 and len(lm) == 6        # nothing at the Black Dub outside the switch
     fix = [f for f in c["survey_edge_fixes"] if f.get("switch") == "black_dub_house"]
     assert len(fix) == 1 and fix[0]["side"] == "R" and fix[0]["value"] == "open_grass"
 

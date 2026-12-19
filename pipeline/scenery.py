@@ -6936,6 +6936,13 @@ class Scenery:
                               math.atan2(t[1], t[0]))
                     n_p += 1
                 else:
+                    # scenery.junction_return_drops (T-094, 19 Dec): no return where a film shows the edge running to
+                    # the corner with no wall (each entry: from_m, to_m in build stations, side, switch). The Crosby's
+                    # side road (2022 car film 501.5-502.7 s): the hedge to the near corner, the palisade from the far.
+                    if any(fix_on(self.c, d_) and d_.get("side", "B") in ("B", "L" if col == 0 else "R")
+                           and float(d_["from_m"]) <= float(self.st[i]) <= float(d_["to_m"])
+                           for d_ in self.c.get("junction_return_drops") or []):
+                        continue
                     # splayed return: from the mouth corner back along the side road, turning 45 degrees away
                     away = le * side                                  # away from the course
                     p1 = p0 + (away * 0.7 - t * end * 0.7) * 3.0 / math.sqrt(0.98)

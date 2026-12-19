@@ -152,3 +152,29 @@ the house after it long and white with a dark roof.
 
 **Sheet** (private): `work/buildings_r2_t086/crosby/sheet_crosby.jpg` (film | 0.39.1 | round 2, from the film's
 camera at 7,650 and 7,660 m).
+
+## The side road's corners (T-094, 19 Dec 2026)
+
+From review-v0.40.0 point 5: a rubble stone stub about 1.3 m high stood alone on the grass at the side road's near
+corner (in 0.39.1 too), and the grey palisade had 14 vertices on the side road's tarmac at about 7,665. Switch:
+`scenery.crosby_corner_r3`. False gives 0.40.1.
+
+**What drew the stubs.** `scenery._junction_ends`: every public side road gets a short rubble wall return splayed back
+along the side road at each corner of the mouth, whatever the edge beside it. Here the edge is a hedge on the near side
+and the palisade on the far side, so both returns stood alone.
+
+**What the film shows.** SEEN 2022 car film 501.5-502.7 s (frames at 7,640 and 7,650): the hedge over a low wall runs to
+the near corner and stops at the kerb; the grey palisade starts at the far corner behind the kerb's curve. No stone
+pieces at either corner.
+
+**What was built.** A new list `scenery.junction_return_drops` (from_m, to_m, side, switch): no returns at the mouths
+it covers; one entry, 7,645-7,685 R. The palisade from the corner starts at 7,676 (was 7,668), past the mouth's far
+corner. ESTIMATED: the palisade's start (+-2 m).
+
+**Cost.** Section b3c (7.35-8.05 km), switch off against on: 336,998 -> 336,648 triangles (-350); the worst view
+(7,600 m) 276,851 -> 276,581 triangles, 180 objects either way. `walls_on_pad`: the palisade's 22 vertices on the side
+road (section stations 7,668-7,669) -> none; 4 -> 3 objects on tarmac (the rest are elsewhere in the section).
+
+**Sheet** (private): `work/buildings_r3_t094/crosby/sheet_crosby_corner.jpg` (film | 0.40.1 | round 3).
+
+**Left.** From the 7,645 view the palisade's first metres sit behind the yellow race-day barriers.
