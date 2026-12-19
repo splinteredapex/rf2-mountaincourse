@@ -1047,6 +1047,20 @@ class Paint:
                     (dk & ~plain & (kerb[:, col] == "") & free_b).sum() * step)
                 kerb[dk & ~plain & (kerb[:, col] == ""), col] = "bw"
                 broken = broken & ~dk
+            kf_ = getattr(sc, "kerb_forms", None)
+            if kf_ is not None:
+                # T-109 (scenery.raised_kerbs_t109; docs/kerb-form.md, docs/windows-findings.md 19 Dec): the films show the
+                # kerb paint on raised kerbstones (pipeline/kerbstones.py paints the stone), or none at all, or a kerb
+                # dropped at a drive: no flat band on the tarmac there. Flush and unread rows keep the band. The yellow
+                # lines then sit at their own inset, tight to the kerb, as where no kerb paint is logged.
+                gone = np.isin(kf_.form[:, col], (1, 2, 3)) & (kerb[:, col] != "")
+                self.stats["kerb_paint_to_raised_m"] = self.stats.get("kerb_paint_to_raised_m", 0) + float(
+                    (gone & (kf_.form[:, col] == 1)).sum() * step)
+                self.stats["kerb_paint_none_m"] = self.stats.get("kerb_paint_none_m", 0) + float(
+                    (gone & (kf_.form[:, col] == 2)).sum() * step)
+                self.stats["kerb_paint_dropped_m"] = self.stats.get("kerb_paint_dropped_m", 0) + float(
+                    (gone & (kf_.form[:, col] == 3)).sum() * step)
+                kerb[gone, col] = ""
             for run in _runs((edge[:, col] == "solid") & free_s):
                 self.band("line_white", run[0], run[-1] + 1, *at(ins, ins + W))
             for run in _runs(broken & free_b):                                # diagram 1010
