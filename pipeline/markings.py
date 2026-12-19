@@ -484,6 +484,13 @@ class Paint:
                 if (cnm or "[before Cronk-ny-Mona 0.40]" in (r.get("notes") or "")) and \
                         cnm != bool(self.c.get("cronk_ny_mona_040", True)):
                     continue
+                # markings.bungalow_paint_t104 (T-104): the course's paint over the Bungalow tram crossing as the 2025
+                # films show it (double white 49,610-49,671, both stop lines, the edges); the 2023 rows it replaces sit
+                # 20-30 m early there and are tagged "[before Bungalow T-104]". false = the paint of 0.40.12
+                bng = "[Bungalow T-104]" in (r.get("notes") or "")
+                if (bng or "[before Bungalow T-104]" in (r.get("notes") or "")) and \
+                        bng != bool(self.c.get("bungalow_paint_t104", False)):
+                    continue
                 if not kerb_pass and "[kerb pass 14 Dec]" in (r.get("notes") or ""):
                     continue            # markings.kerb_pass_14dec: false = the paint as 0.26.0
                 # markings.nook_kerb_029 (review-v0.27.0 finding 8): the Nook's painted kerb as the film shows it, without
@@ -1423,6 +1430,8 @@ class Paint:
             self.text("line_white", "SLOW", f, self.half(f) / 2, 0.42, 1.6, +1)      # diagram 1024
             self.log.append(("SLOW", f, "config"))
         self.stats["speed_limit_known_km"] = km(np.isfinite(mph))
+        # ---- T-104: the tramway's rails across the course at the Bungalow, as flush grooves (its own switch)
+        self.tram_grooves()
         # ---- T-071 third part: paint placed round a landmark roundabout (Governor's Bridge), one switch each
         for key in RING_PAINT_KEYS:
             self.ring_paint(key)
@@ -1512,10 +1521,11 @@ class Paint:
         l_ /= max(float(np.linalg.norm(l_)), 1e-9)
         return (k + t, float((p - c) @ l_))
 
-    def world_paint(self, mat, geom, zpad, reach_m=30.0):
+    def world_paint(self, mat, geom, zpad, reach_m=30.0, beyond=True):
         """Paint a convex grid polygon (shapely) on the course and, beyond its edge, on a level pad: cut into the
         strips between mesh rows; the part on the carriageway follows the road surface (poly()), the part beyond
-        the edge lies at zpad(e, n) (a roundabout's junction pad). Returns the painted area, m2."""
+        the edge lies at zpad(e, n) (a roundabout's junction pad); beyond=False: the carriageway only.
+        Returns the painted area, m2."""
         from shapely.geometry import Polygon
         sc = self.sc
         cx, cy = geom.centroid.x, geom.centroid.y
@@ -1528,6 +1538,8 @@ class Paint:
             l0, l1 = np.array([sc.le[k], sc.ln[k]]), np.array([sc.le[k + 1], sc.ln[k + 1]])
             h0, h1 = float(sc.half[k]), float(sc.half[k + 1])
             for lo, hi, on in ((-h0, None, True), (None, reach_m, False)):
+                if not (on or beyond):
+                    continue
                 if on:
                     q = Polygon([c0 - l0 * h0, c0 + l0 * h0, c1 + l1 * h1, c1 - l1 * h1])
                 else:
@@ -1553,6 +1565,78 @@ class Paint:
                     tint = self.wear_tint(mat, k + 0.5, h0 + 1.0)
                     for j in range(1, len(v) - 1):
                         m.face([v[0], v[j], v[j + 1]], np.array([0, 0, 1.0]), tint=tint)
+        return area
+
+    def tram_grooves(self):
+        """T-104 (markings.tram_rail_grooves_t104): the Snaefell Mountain Railway's rails across the course at the
+        Bungalow, as the films show them from the road: a dark flangeway groove beside each running rail of every
+        mapped tramway track that crosses the carriageway within window_m. SEEN April 2025 360 lap 3,146.25-3,146.75 s
+        (looking down): two tracks across the whole road, each rail a grey head between two thin dark lines (about
+        0.13-0.15 m in all against the double white's 100 mm lines). landmarks.py lays the rails'
+        heads in the road's own grey, so they do not read. Paint only: flush (lift_m over the road, as every marking),
+        not collidable, cut to the carriageway; the road's mesh, heights and grip are untouched.
+        ESTIMATED: the dark lines' widths (groove_m, field_joint_m) and darkness (material). Returns the painted area, m2."""
+        g = self.c.get("tram_rail_grooves_t104") or {}
+        g = g if isinstance(g, dict) else {"enabled": bool(g)}
+        if not g.get("enabled", False):
+            return 0.0
+        import shapely
+        from shapely.geometry import LineString
+        from scenery import load
+        sc = self.sc
+        lo_m, hi_m = (float(v) for v in g.get("window_m", [49550, 49750]))
+        on = (np.asarray(sc.st) >= lo_m) & (np.asarray(sc.st) <= hi_m)
+        if not on.any():
+            return 0.0
+        idx = np.flatnonzero(on)
+        near = LineString(np.c_[np.asarray(sc.pe)[idx], np.asarray(sc.pn)[idx]]) if len(idx) > 1 else None
+        root = getattr(sc, "work", sc.root)
+        if near is None:
+            return 0.0
+        carriage = near.buffer(float(np.max(sc.half[idx])) + 0.5)
+        classes = tuple(g.get("classes", ["light_rail"]))
+        segs = load(root / "data/raw/iom_segments.parquet", carriage,
+                    lambda r: r["subtype"] == "rail" and r["class"] in classes)
+        gauge, rail_h = float(g.get("gauge_m", 1.067)), float(g.get("rail_half_m", 0.035))
+        w, wf = float(g.get("groove_m", 0.04)), float(g.get("field_joint_m", 0.03))
+        mat = g.get("material", "line_black")
+        area, n_rails, at = 0.0, 0, []
+        for _, geom in segs:
+            for part in getattr(geom, "geoms", [geom]):
+                if part.geom_type != "LineString" or not part.intersects(carriage):
+                    continue
+                cut = part.intersection(carriage.buffer(3.0))
+                for piece in getattr(cut, "geoms", [cut]):
+                    if piece.geom_type != "LineString" or piece.length < 1.0:
+                        continue
+                    d = np.asarray(shapely.segmentize(piece, 1.0).coords)[:, :2]
+                    a_ = self._groove_rails(d, gauge, rail_h, w, wf, mat)
+                    if a_ > 0:
+                        area += a_
+                        n_rails += 2
+                        k_, _, _ = self.surface.station_offset(np.array([piece.centroid.x]), np.array([piece.centroid.y]))
+                        at.append(int(k_[0]))
+        for k_ in sorted(set(at)):
+            self.log.append(("tram_rail_grooves", float(k_), "map (OpenStreetMap tramway) + seen (360 lap 2025)"))
+        self.stats["tram_groove_rails"] = n_rails
+        self.stats["tram_groove_m2"] = round(area, 2)
+        return area
+
+    def _groove_rails(self, d, gauge, rail_h, w, wf, mat):
+        """One track (its centre line d, grid points): each running rail's head flanked by dark lines, the flangeway
+        groove (w) on its gauge side and the sealed joint (wf) on its field side, laid as 1 m rectangles (convex, as
+        world_paint needs). Returns the painted area, m2."""
+        from shapely.geometry import Polygon
+        area = 0.0
+        for s_ in (-1, 1):
+            for inner, outer in ((gauge / 2 - rail_h - w, gauge / 2 - rail_h), (gauge / 2 + rail_h, gauge / 2 + rail_h + wf)):
+                if outer - inner <= 0.0:
+                    continue
+                for a, b in zip(d[:-1], d[1:]):
+                    t = (b - a) / max(float(np.linalg.norm(b - a)), 1e-9)
+                    nrm = np.array([-t[1], t[0]]) * s_
+                    rect = Polygon([a + nrm * inner, b + nrm * inner, b + nrm * outer, a + nrm * outer])
+                    area += self.world_paint(mat, rect, None, reach_m=2.0, beyond=False)
         return area
 
     def ring_paint(self, key):

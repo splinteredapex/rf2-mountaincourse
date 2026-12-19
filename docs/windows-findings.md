@@ -2988,3 +2988,66 @@ identical in all six section builds (Braddan, Union Mills, Ballaugh-Quarry Bends
   28,706 R, the fence double at 58,290-58,320 L and Kirk Michael's kerbs were not reached.
 - **To check on the next lap:** walls_on_pad has no new row at 36,870-36,900 R only once the parapet cut is in; give-way
   and stop lines unchanged at Glencrutchery, Lheaney Road, Strang Road; film check within half a point of 0.40.10.
+
+## 19 Dec, 18:24: T-104 the Bungalow, the course's paint and the tram crossing read in four films (before the change)
+
+Written before the paint is changed (CLAUDE.md). Reason: **film evidence**, the four films that pass the Bungalow read
+per 10 m from 49,500 to 49,760 (lap stations). Frames in `work/bungalow/` (private).
+
+- **L** = the April 2025 360 lap (`video_lap360_2025`, forward yaw 39 plus views abeam and down), aligned to map points
+  here (rails 3,146.3 s = 49,644; Sulby Glen Road 3,150.3 s = 49,697; footbridge 3,153.8 s = 49,741).
+- **M** = the June 2025 Mountain film (`video_mountain2025`), aligned to the same map points (315.85 s = 49,644).
+- **C** = the April 2022 car film (fog), **O** = the 2023 race-week onboard. Both agree on what is painted; the 2023
+  film's placement is 20-30 m early through the crossing (its rails, 1,028.6 s, sit at about 49,612 against the map's
+  49,641-49,646, while its footbridge anchor 1,031.2 s = 49,747 is right): the survey's 2023 rows here sit early.
+
+| Lap m | Centre | Left edge | Right edge | Across | Seen in |
+| --- | --- | --- | --- | --- | --- |
+| 49,500-49,600 | long warning dashes | solid, black-and-white kerb | solid | | L 3,138-3,144; M 308-314; C 2,736-2,741; O 1,025-1,028 |
+| 49,600-49,610 | warning dashes end about 49,608 | solid | solid | | L 3,144.25-3,144.75 (abeam, down) |
+| 49,610-49,620 | **double white begins** about 49,610 | solid; the kerb ends by the signal post, about 49,615 | solid | | L 3,144.75; M 314.0 |
+| 49,620-49,630 | double white | **broken** from about 49,620 | solid | **stop line** across the course's lane, about 49,622 | L 3,145.0 (at the bonnet's front); M 315.0 (about 8 m ahead: 49,633); C 2,742.0 |
+| 49,630-49,650 | double white over both tracks | broken (the tramway leaves the road on the left) | solid; the station forecourt beyond it (yellow box, words) is off the course | **rails, two tracks**, 49,638-49,650 | L 3,146.0-3,146.75 (abeam, down: two pairs of dark rails across the whole road); M 315.85 |
+| 49,650-49,660 | double white | **solid** again from about 49,650 | solid | | L 3,147.0 (left view); M 317.0 |
+| 49,660-49,670 | double white ends about 49,671 | solid | **broken** from about 49,664 | **stop line across the opposing lane**, about 49,667, from the double white to the right edge | L 3,148.0-3,148.25 (abeam); M 317.0 (about 7 m ahead: 49,676); C 2,744.0 |
+| 49,670-49,712 | short lane dashes | solid | broken along the hatched merge with Sulby Glen Road (the hatching and the side road's give-way and triangle are beyond the edge) | Sulby give-way at the mapped mouth 49,697 (drawn) | L 3,148.5-3,151.0; M 318.0-319.5; C 2,745-2,746 |
+| 49,712-49,760 | lane dashes | solid | solid | footbridge 49,747 | L 3,151-3,154; M 319.5-320.5 |
+
+**What lap 0.40.11 draws** (the 2023 rows; renders `work/bungalow/render/b4011_*.png`): warning dashes to 49,600; double
+white 49,600-49,649; stop line 49,606 (16 m early); lane dashes from 49,649 (the double white 22 m short, and no
+opposing stop line); left edge none 49,619-49,672 (the films: broken to 49,650, then solid); right edge broken
+49,550-49,600 (the 2025 films: solid), solid to 49,657, none 49,657-49,703 (the films: broken from 49,664 to 49,712).
+**The rails on the road do not show at all**: `landmarks.py` lays them 4-5 cm over the road in the `tram_rail` look,
+which is the road's own grey (0.35, 0.33, 0.32); at 49,634, 7-12 m from them, the render shows plain tarmac.
+
+**The change** (rows in `data/paint_survey_additions.csv` tagged `[Bungalow T-104]`, film `video_lap360_2025`, the six
+2023 rows they replace tagged `[before Bungalow T-104]`; switch `markings.bungalow_paint_t104`):
+1. Double white 49,610-49,671 (SEEN L, M, C; ends +-5 m), warning dashes 49,600-49,610.
+2. Stop line across the course's lane at 49,622 (SEEN L, M; ESTIMATED +-6 m) in place of 49,606.
+3. Stop line across the opposing lane at 49,667 (SEEN L, M, C; +-6 m): new.
+4. Left edge broken 49,619-49,650, solid 49,650-49,672 (SEEN L, M).
+5. Right edge solid 49,550-49,664, broken 49,664-49,712 (SEEN L, M).
+6. **The rails as flush paint** (switch `markings.tram_rail_grooves_t104`): each running rail of both mapped tracks
+   drawn with its head between two thin dark lines (the flangeway groove, 40 mm, on the gauge side; the sealed joint,
+   30 mm, on the field side), 8 mm over the road like every marking, not collidable, only on the carriageway. The
+   road's mesh, heights and grip are not touched. SEEN L 3,146.25-3,146.75 (a crop beside the double white's 100 mm
+   lines): each rail reads as a grey head between two dark lines, about 0.13-0.15 m in all. ESTIMATED: the widths and
+   the darkness (`line_black`). (First tried as one 50 mm groove a rail: too faint beside the film.)
+
+Not changed: the line, heights, width, camber, surface; the Sulby give-way (49,698, full width, as before); the
+black-and-white kerb's end (49,606 in the data, 49,615 in L: within the survey's +-10 m). The station forecourt's
+yellow box and lettering, the left lay-by and the hatched merge lie beyond the course's edge (a junction layout).
+
+**Result (19 Dec, 18:36), section builds `bng_base` (the commit before, built from a clean tree), `bng_off` (both switches
+false) and `bng_on`, 48.9-50.2 km (map stations, about 6 m after lap stations here):**
+- Switch-off: `bng_off` byte-identical to `bng_base` in every file but the section's name (`build_info.yaml`, the title
+  strip of `preview.png`) and `git_dirty`.
+- Road unchanged: `track.obj` (RaceSurface and every other drivable mesh) byte-identical in `bng_on` and `bng_base`; so is
+  `centreline.csv`; every non-paint object in `objects.csv` identical.
+- Cost: paint 7,416 -> 7,855 triangles (+439), 8 -> 9 objects (+1, `Markings_004_line_black`, the rails' dark lines);
+  nothing else grows. 4 rails, 1.9 m2 of dark line.
+- `road_paint_items.csv`: the stop line 49,606 -> 49,622; a stop line at 49,667; the rails' lines at 49,649 and 49,652
+  (section stations).
+- `tools/film_survey.py merge --dry-run` against the 0.40.11 junction list: moved at all 0 in all three survey files.
+- Renders beside the films: `work/bungalow/sheets/` (private). At 1920 px the rails read as faint dark lines at 2-15 m;
+  further off they are under a pixel, as in the films' frames.
