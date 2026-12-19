@@ -4,13 +4,13 @@ title: 'Mountain views round 3: sea, far coast and open moor colour'
 lane: far
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: moor-colour (Opus agent)
+branch: moor-colour
 needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
 validated_by: Chris's word on Creg-ny-Baa and Windy Corner
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -35,3 +35,4 @@ open moor right of the road at Kate's is still orange and the hill at Windy Corn
 - 2026-12-18: review-v0.39.0 plan 12 and 13. If Chris sees the land sinking about 3 km away (the fill lies a median 27 m under the old far land, 95 % under 89 m, and near ground drops a piece at a time), try a smaller reach_m or a low percentile in place of the lowest point, and re-run the poke-through set. Sea, far coast and moor colour as before.
 - 2026-12-18: ready. Chris's drive of 0.39.1, 18 Dec - 'Sea colour and horizon looks brilliant on drive into Kirk Michael'. But far buildings float on the sea from Kate's Cottage and far scenery pops in after Ballagarey (T-078), and the inside of the Gooseneck is see-through (T-077).
 - 2026-12-19: review-v0.40.0 plan 8 - the inside of the Gooseneck and the moor beyond are an even lawn green in the render at 41,000 (work/review_v0.40.0/reviewer/v_41000.png), it reads as a park; lower it and check the sea and far coast with it
+- 2026-12-19: claimed by moor-colour (Opus agent)
