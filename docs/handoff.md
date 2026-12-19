@@ -95,6 +95,5 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 ## Housekeeping
 
 19 Dec, 12:35: 361 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.3` to `v0.40.7`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `pavements-3` and `objects-off-roads` (at work), `trees-r4`
-(unmerged WIP); merged, to remove when no session writes to `work/`: `pavements-2`, `yellow-lines`, `mouths-clear`,
-`raised-kerbs`, `race-dressing`, one `agent-*`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `pavements-3`, `objects-off-roads` (at work), `trees-r4` (WIP).
+Merged, to remove when no session writes to `work/`: the four of today's merges, `pavements-2`, one `agent-*`.
