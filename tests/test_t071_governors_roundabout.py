@@ -89,3 +89,23 @@ def test_marks_arrow_and_full_width_give_way():
     gw = shapely.unary_union(j._mark_polys(sp["marks"][2]))
     a = j.arms["gov_entry"]
     assert gw.bounds and gw.area > 0.2 * (a.w - 0.6) * 0.9 * 2 * 0.6     # two broken lines across the whole lane
+
+
+def test_glencrutchery_arm_rejoins_from_ring_without_a_course_mouth():
+    """T-071 second part: Glencrutchery Road from the ring to the mini roundabout. It leaves the ring and meets the
+    course again (from_ring + rejoins), and `course_contact: false` keeps it from opening a mouth on the course, so the
+    course's paint (edge lines, rule give-way lines) is the same with and without it."""
+    sp = _specs()[NAME]
+    glen = next(a for a in sp["arms"] if a["id"] == "glen")
+    assert glen["from_ring"] and glen["rejoins"] and glen["course_contact"] is False
+    assert glen["centre_line"] and glen["centre_from_m"] < glen["centre_to_m"]
+    assert sp["reach_m"] >= 150                    # the course cut out of the pad as far as the mini roundabout
+    c = _course()
+    ground = lambda e, n: np.full(np.shape(e), 78.0)  # noqa: E731
+    j = jl.Junction(sp, c, ground)
+    a = j.arms["glen"]
+    assert abs(a.z0 - j.ring["z"]) < 1e-9 and a.k0 > 0
+    assert j.pad.intersection(c.strip(0, len(c.pe) - 1)).area < 0.05
+    without = jl.Junction({**sp, "arms": [x for x in sp["arms"] if x["id"] != "glen"]}, c, ground)
+    rows = lambda jj: jj.contact_rows(c.pe, c.pn, c.le, c.ln, c.half)  # noqa: E731
+    assert np.array_equal(rows(j), rows(without))

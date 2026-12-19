@@ -624,11 +624,18 @@ class Junction:
         or 2.5 m beyond the edge (where the course's own kerb and footway would stand)."""
         out = np.zeros((len(pe), 2), bool)
         near = np.flatnonzero(np.hypot(pe - self.c[0], pn - self.c[1]) < max(150.0, self.reach + 30.0))
+        # `course_contact: false` on an arm (T-071, Glencrutchery Road to the mini roundabout): the arm's tarmac makes no
+        # mouth on the course (the map piece's mouth rows, verge and rule give-way line stay as they were), so the
+        # course's own paint is not changed by it
+        pad = self.pad
+        quiet = [a.poly.buffer(0.5) for a in self.arms.values() if a.spec.get("course_contact", True) is False]
+        if quiet:
+            pad = pad.difference(unary_union(quiet))
         for col, sg in ((0, 1.0), (1, -1.0)):
             for b_ in (0.5, 1.5, 2.5):
                 x = pe[near] + le[near] * sg * (half[near] + b_)
                 y = pn[near] + ln[near] * sg * (half[near] + b_)
-                out[near, col] |= shapely.dwithin(self.pad, shapely.points(x, y), 0.3)
+                out[near, col] |= shapely.dwithin(pad, shapely.points(x, y), 0.3)
         return out
 
     # ------------------------------------------------------------------ drawing
@@ -1006,7 +1013,10 @@ class Junction:
 
     def _kerb_lines(self, sc):
         """The pad's outline where a kerb stands: not along the course, not across an arm's end beyond its kerb_m,
-        not against a building."""
+        not against a building. `kerbs: none` on the layout (Milntown's drive, 19 Dec 2026): no kerb anywhere, the pad
+        meets the walls and the ground flush (a private drive's apron)."""
+        if str(self.spec.get("kerbs", "")) == "none":
+            return []
         ring = self.pad.boundary
         cut = [self.course_poly.buffer(0.4)]
         for a in self.arms.values():

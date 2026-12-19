@@ -21,7 +21,7 @@ cl = np.genfromtxt(B + "/centreline.csv", delimiter=",", names=True)
 st, line = cl["station_m"], cKDTree(np.c_[cl["x_east"], cl["y_north"]])
 # pads only (SideRoads tarmac), with a plane per face for the height under a point
 polys, planes = [], []
-for path in sorted(glob.glob(B + "/scenery_s*.obj")):
+for path in w.files(B, "track") + w.files(B, "scenery"):   # a lap's split files or a section's one file (19 Dec 2026)
     for name, v, faces in w.objects(path, lambda n: n.startswith("SideRoads") and n.endswith(w.TARMAC)):
         for fc in faces:
             p = v[fc]
@@ -31,7 +31,7 @@ for path in sorted(glob.glob(B + "/scenery_s*.obj")):
                     A = np.c_[p[:, 0], p[:, 1], np.ones(len(p))]; coef = np.linalg.lstsq(A, p[:, 2], rcond=None)[0]
                     polys.append(poly); planes.append(coef)
 tree = shapely.STRtree(polys); planes = np.array(planes)
-for path in sorted(glob.glob(B + "/scenery_s*.obj")):
+for path in w.files(B, "scenery"):
     for name, v, _ in w.objects(path, lambda n: n.split("_")[0] in kinds):
         d, j = line.query(v[:, :2]); m = (st[j] >= a) & (st[j] <= b) & (d < 60)
         if not m.any(): continue

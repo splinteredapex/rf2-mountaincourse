@@ -549,6 +549,37 @@ junctions:
       centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 200}
 
   # ---------------------------------------------------------------------------------------------------------------
+  # Milntown, the estate's drive (T-047 / junction-pads, 19 Dec 2026; Chris 19 Dec: "it's an access road to the estate at
+  # the location pinned in my map"). The landmark "Milntown, estate gate" (config/landmarks.yaml) draws the piers, the
+  # gate and the curved rubble walls; its ground entry draws the drive beyond. This layout is only the tarmac apron
+  # between the course's edge and the piers, which the course's verge strip (the first 5 m) drew as grass: a flush pad,
+  # no kerb, no paint, the course's verge paved where it lies (mouth_rows: layout). SEEN 2023 onboard 752.85-753.0 s and
+  # 2022 car film 2098.5-2099.3 s: a tarmac bellmouth from the road's edge to the gate, flush with the road, no kerb line;
+  # SEEN 2010 (Chris's Street View screenshot, private, observation only): the same, the tarmac running to the wall's
+  # foot. ESTIMATED: the outline, made from the landmark's own wall curves (quadratic, from 1.2 m beyond the edge 8.8 m
+  # either side of the gate's middle into the piers' outer faces, 0.45 m thick) kept 0.2 m clear of the walls' faces and
+  # 0.05 m of the piers, and stopped at the piers' road face (5.6 m beyond the edge) and 8.6 m either side of the
+  # middle; computed on the section's line at map 37,180 R. Switch scenery.milntown_gate (false = no apron, as the
+  # landmark's walls and gate).
+  - name: Milntown, estate drive
+    enabled: true
+    switch: milntown_gate
+    station_m: 37180          # MAP: the estate drive's mouth (OSM service road), lap 37,176, 3 m from Chris's pin
+    centre: [54.3211023, -4.4009409]   # the course's right edge at the gate's middle (map 37,180)
+    type: private_drive
+    reach_m: 20
+    own_radius_m: 12          # the map's skewed drive there is dropped by junction_fixes 37,176 R (milntown_gate)
+    kerbs: none               # SEEN 2023 752.85-753.0 s, 2010: no kerb at the mouth; the tarmac runs to the walls' feet
+    level: {sink_m: 0.0}      # the ground held 3 cm under the flush pad (no kerb skirt hides a step), back to the ground model over 3 + 14 m; ESTIMATED
+    mouth_rows: layout        # the course's verge is paved only where the apron lies (no rule bellmouth)
+    side_boundaries: none
+    arms: []
+    areas:
+      - name: apron between the course's edge and the piers
+        why: "SEEN 2023 onboard 752.85-753.0 s, 2022 car film 2098.5-2099.3 s, 2010: tarmac from the edge to the gate; outline ESTIMATED from the landmark's walls (above)"
+        polygon: [[54.3211012, -4.4008079], [54.3211212, -4.40107], [54.3211054, -4.4010735], [54.321103, -4.4010528], [54.3210996, -4.4010348], [54.321095, -4.4010194], [54.3210892, -4.4010067], [54.3210824, -4.4009971], [54.3210755, -4.400991], [54.3210679, -4.4009874], [54.3210555, -4.4009862], [54.3210549, -4.4009848], [54.3210499, -4.4009193], [54.3210503, -4.4009178], [54.3210621, -4.4009111], [54.3210689, -4.4009043], [54.3210747, -4.4008954], [54.3210798, -4.4008831], [54.3210835, -4.4008683], [54.3210856, -4.4008515], [54.3210862, -4.4008325], [54.3210854, -4.4008114]]
+
+  # ---------------------------------------------------------------------------------------------------------------
   # Parliament Square, Ramsey (T-035, 18 Dec 2026; Chris 17 Dec after 0.36.0: flat fronts, the square does not read as a
   # square). A signalled four-arm junction opening onto a town square: the course comes east along Lezayre Road (A3,
   # "in") and turns right into Parliament Square (A18, "out"); Bowring Road (A9) leaves north-west; Parliament Street
@@ -759,7 +790,7 @@ junctions:
     station_m: 59854
     type: roundabout
     ring: {landmark: "Governor's Bridge roundabout"}   # the ring's pad, centre (moved 3.3 m off the map as the landmark does) and level
-    reach_m: 40
+    reach_m: 200             # T-071 second part: the course is cut out of the pad as far as the mini roundabout (map 60,005: the course runs about 150 m round the Dip from the ring)
     own_radius_m: 65          # Governor's Road's map pieces from the ring and from where its carriageways meet (63 m out)
     side_boundaries: none     # the layout says what lines Governor's Road: kerbs, footways, grass (no rule walls)
     arms:
@@ -785,6 +816,25 @@ junctions:
         run_m: 300
         path: [[54.1717951, -4.4677682], [54.1717644, -4.467738], [54.1717487, -4.4676994], [54.1717513, -4.4676461], [54.1717607, -4.4675877], [54.1717699, -4.4675285], [54.1717785, -4.467469], [54.171787, -4.4674095], [54.1717955, -4.46735], [54.171804, -4.4672905], [54.1718125, -4.467231], [54.1718211, -4.4671715], [54.1718296, -4.467112], [54.1718381, -4.4670525], [54.1718464, -4.4669929], [54.1718545, -4.4669332], [54.1718626, -4.4668735], [54.1718706, -4.4668138], [54.1718787, -4.4667541], [54.1718871, -4.4666946], [54.171896, -4.4666352], [54.171905, -4.4665759], [54.1719141, -4.4665167], [54.1719232, -4.4664574], [54.1719323, -4.4663982], [54.1719414, -4.4663389], [54.1719505, -4.4662796], [54.1719596, -4.4662204], [54.1719687, -4.4661611], [54.1719778, -4.4661019], [54.1719869, -4.4660426], [54.171996, -4.4659833], [54.1720051, -4.4659241], [54.1720141, -4.4658648], [54.1720232, -4.4658055], [54.1720323, -4.4657463], [54.1720414, -4.465687], [54.1720505, -4.4656278], [54.1720596, -4.4655685], [54.1720687, -4.4655092], [54.1720777, -4.46545], [54.1720867, -4.4653907], [54.1720958, -4.4653314], [54.1721048, -4.4652721], [54.1721138, -4.4652128], [54.1721228, -4.4651535], [54.1721318, -4.4650942], [54.1721409, -4.4650349], [54.1721499, -4.4649756], [54.1721589, -4.4649163], [54.1721679, -4.464857], [54.172177, -4.4647977], [54.172186, -4.4647384], [54.172195, -4.4646791], [54.172204, -4.4646198], [54.172213, -4.4645606], [54.1722221, -4.4645013], [54.1722311, -4.464442], [54.1722401, -4.4643827], [54.1722491, -4.4643234], [54.1722581, -4.4642641], [54.1722672, -4.4642048], [54.1722762, -4.4641455], [54.1722852, -4.4640862], [54.1722942, -4.4640269], [54.1723032, -4.4639676], [54.1723123, -4.4639083], [54.1723213, -4.463849], [54.1723303, -4.4637897], [54.1723393, -4.4637304], [54.1723484, -4.4636712], [54.1723574, -4.4636119], [54.1723664, -4.4635526], [54.1723754, -4.4634933], [54.1723844, -4.463434], [54.1723934, -4.4633747], [54.1724022, -4.4633158], [54.1724099, -4.4632641], [54.1724125, -4.4632468]]
         notes: "MAP ways 165339594 (reversed, to the meeting point) then 608989915 offset 1.95 m south; smoothed 3 m"
+      # T-071 second part (junction-pads, 19 Dec 2026): Glencrutchery Road (A2) from the ring to the mini roundabout where
+      # the course comes up out of the Dip (map 60,005; config/track.yaml markings.mini_roundabouts, the course's own
+      # disc, kept). It leaves the ring at its level and meets the course's edge again at the mini roundabout (rejoins).
+      # MAP way 25987047 (trunk, lanes=2, sidewalk=separate, footway 1192686955 on its south-east side); (c)
+      # OpenStreetMap contributors, ODbL. ESTIMATED: the width (two 3.65 m lanes, as the course's trunk width), the
+      # footway width, the north-west side's grass verge (the bank down to the Dip), the centre line's pattern.
+      - name: Glencrutchery Road (A2), ring to the mini roundabout
+        id: glen
+        from_ring: true
+        rejoins: true
+        width_m: 7.3
+        kerb_m: 400
+        footway: {L: 1.8, R: 0.0}   # L walking out (south-west) = the south-east side: MAP footway 1192686955; width ESTIMATED
+        centre_line: true
+        centre_from_m: 16.0   # ESTIMATED: from 2.5 m past the ring's edge (13.5 m from its centre)
+        course_contact: false # no mouth of its own on the course: the course's paint, verge and the rule give-way line at map 60,001 L stay as 0.40.4 (frozen)
+        centre_to_m: 96.0     # ESTIMATED: 6 m short of where the arm meets the course's edge (s 102 on this build's line)
+        path: [[54.1717951, -4.4677682], [54.1717626, -4.4679455], [54.1717032, -4.4681111], [54.1716203, -4.4684235], [54.1715455, -4.4686861], [54.1714939, -4.4688692], [54.1714111, -4.4690882], [54.1713381, -4.469225]]
+        notes: "MAP way 25987047 from the ring's node to the mini roundabout node 283481655, with the ring's centre first (from_ring)"
     islands:
       - {kind: kerbed, name: Governor's Road splitter island, top: grass, kerb_h_m: 0.12,
          polygon: [[54.1717895, -4.4675525], [54.171821, -4.4675545], [54.1718224, -4.4675492], [54.1718185, -4.4674261], [54.1718224, -4.4673499], [54.1718185, -4.4673434], [54.1718144, -4.4673486], [54.1717862, -4.467546]],

@@ -5,7 +5,7 @@
 (`docs/junctions/quarterbridge.md`, 18 Dec, islands and give-way paint added), Braddan Bridge and Kirk Braddan
 (`docs/junctions/braddan.md`, 18 Dec, walls added), Signpost Corner (`docs/junctions/signpost.md`, 18 Dec, street
 furniture, layout-owned mouths and no rule boundaries added), Parliament Square (`docs/junctions/parliament-square.md`,
-18 Dec, a lamp standard on an island, chained bollard rows, a switch per layout), Cronk-ny-Mona (`docs/junctions/cronk-ny-mona.md`, 19 Dec, a widened mouth with a refuge island), Creg-ny-Baa Back Road (`docs/junctions/creg-ny-baa-back-road.md`, 19 Dec, a kerbless mouth with an apron, a low corner wall and a stop line).  Governor's Bridge roundabout (`docs/junctions/governors-roundabout.md`, 19 Dec, T-071: arms from a landmark ring (`ring`, `from_ring`), one-way arms (`oneway`), lane arrows and give-way lines on any arm (`marks`), broken `edge_lines`). Next: T-037.
+18 Dec, a lamp standard on an island, chained bollard rows, a switch per layout), Cronk-ny-Mona (`docs/junctions/cronk-ny-mona.md`, 19 Dec, a widened mouth with a refuge island), Creg-ny-Baa Back Road (`docs/junctions/creg-ny-baa-back-road.md`, 19 Dec, a kerbless mouth with an apron, a low corner wall and a stop line).  Milntown estate drive (`docs/landmarks/milntown.md`, 19 Dec, a private drive's flush apron: no arms, `kerbs: none`).  Governor's Bridge roundabout (`docs/junctions/governors-roundabout.md`, 19 Dec, T-071: arms from a landmark ring (`ring`, `from_ring`), one-way arms (`oneway`), lane arrows and give-way lines on any arm (`marks`), broken `edge_lines`). Next: T-037.
 
 Why: after driving 0.36.0, Chris (17 Dec 2026) said the junctions "feel like corners on a race track". At Ballacraine
 the side roads "drop away dramatically" and the markings were wrong for a signalled crossroads. The cause of the drop:
@@ -75,6 +75,13 @@ Curragh Road 2.8 m within 20 m.
   grass comes up to the corners' kerbs. Default `map` (both, as before).
 - **Boundaries** (T-036): `side_boundaries: none` drops the rule's wall, hedge or bank each side of the map line of an
   arm the layout replaces (scenery._side_roads); the layout's `walls` say what stands there. Default `rule`.
+- **A private drive's apron** (Milntown, 19 Dec 2026): a layout with no arms, only `areas`, `kerbs: none` (no kerb
+  anywhere) and `level: {sink_m: 0}` (the ground 3 cm under the pad, so no kerb skirt is needed to hide a step): a flush
+  tarmac bellmouth from the course's edge to a gate, its verge paved with `mouth_rows: layout`. No paint.
+- **An arm with no mouth on the course** (T-071 second part, Glencrutchery Road from the Governor's ring to the mini
+  roundabout): `course_contact: false` leaves the arm's tarmac out of `contact_rows`, so the course's own paint, verge
+  and the rule give-way line at the map's mouth stay as they were (where the course's paint is frozen). An arm that
+  meets the course far from the centre needs `reach_m` long enough for the course to be cut out of its pad there.
 - **A road that rejoins** (T-037, the A18 beside the Nook lane): an arm with `rejoins: true` leaves the course and
   meets it again (its path's far end lies on the course). Both ends meet the course's edge at its height; between, its
   heights are `heights: map_line` (the road the course left: the height model plus that road's own logged heights,

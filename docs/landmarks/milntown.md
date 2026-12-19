@@ -96,12 +96,32 @@ mapped mouth.
 
 Milntown House is not seen from the road in any film (map footprint 873 m2, about 165 m back): not built.
 
+## The apron (switch `milntown_gate`, junction-pads, 19 Dec 2026)
+
+The bellmouth between the course's edge and the piers was grass: the course's verge strip covered the first 5 m and a
+landmark's ground entry cannot pave inside it. It is now a junction layout of its own, "Milntown, estate drive" in
+`data/junction_layouts.yaml` (no arms, one `areas` polygon, `kerbs: none`, `mouth_rows: layout`): 47 m2 of the
+course's own asphalt from the edge to the piers' road face (5.6 m), its outline the landmark's two wall curves kept
+0.2 m clear of their faces, flush with the course's edge (no kerb, no step, no paint; the ground held 3 cm under it and
+back to the ground model over 17 m, so the piers, walls and boards now stand about 0.9 m lower, on the apron's level,
+where the ground model had them on a 1 m rise). SEEN 2023 onboard 752.85-753.0 s, 2022 car film 2098.5-2099.3 s and
+2010 (Chris's screenshot, observation only): tarmac from the road's edge to the gate, flush, no kerb line. The map's
+east bellmouth wall (OSM w1155111781), which starts at the map's own gate 2 m west of and 2 m behind the landmark's
+piers and so ran diagonally across the drive between them (1.05 m high, 4.8-5.1 m beyond the edge at the gate's
+middle), is dropped under the same switch (`mapped_barriers_as`); the landmark's curved east wall stands for it. The
+landmark's walls and the apron agree (no gap over 0.3 m). Section jp_m (map 36.6-37.6 km), against HEAD: the 11
+RaceSurface objects identical vertex for vertex, no paint object changed; `milntown_gate: false` gives all 28 CSV and
+OBJ files identical to HEAD with it false; `pad_on_road` 0 and 0, `walls_on_pad` 0 and 0 (2 rows, the map's wall and
+the landmark's coping, before that wall was dropped), `feet_on_pad` the same one row at the section's end; cost +117
+triangles and +1 object in `track.obj`, -513 triangles in `scenery.obj` (the map's wall and a tree on the apron).
+Evidence (private): `work/junction_pads/sheet_milntown_apron.jpg`.
+
 ## Not built (left over)
 
-- **The bellmouth's apron reads as grass** in front of the gate: the ground entry's tarmac only shows beyond the course's
-  verge strip (about 5 m from the edge), and the map's mouth that paved it is dropped. A paved apron needs a route that
-  paves the verge (a `data/junction_layouts.yaml` pad for this drive, or the map's drive re-aimed square to the road):
-  junctions/edge lane.
+- The drive beyond the piers renders as bare ground in the offline renders (the landmark's ground entry; not checked
+  in the game), and it climbs about 1 m to the lawn within about 15 m of the piers (the ground model).
+- The map's west wall (w1155111780) ends in a short return behind the landmark's west curve, on the lawn (not on the
+  apron): left as it is.
 - The bellmouth walls' tops render flat (the coping note did not give stones on edge on this landmark's walls).
 - The boards' lower panels and small print; the banner's pictures; the parish sign's words; the no-through-road sign's
   red bar; the lodge's pointed-arch doorway at Glen Auldyn Road (left).
@@ -110,7 +130,7 @@ Milntown House is not seen from the road in any film (map footprint 873 m2, abou
 ## Check in the game
 
 Past the 30 roundels before Ramsey, Faaie Wyllin on the left: on the right the estate wall curves in to two white
-pointed piers set back with the green gates open, a tall white board behind the near pier showing its back, a small
+pointed piers set back with the green gates open across a flush tarmac apron (no kerb, no paint), a tall white board behind the near pier showing its back, a small
 white sign with a blue cross at the near wall's end, then a white MILNTOWN board behind the wall with a green banner
 under it. Nothing on the course's tarmac. Earlier, at the Glen Auldyn Road corner, the white board and blue sign as before.
 

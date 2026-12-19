@@ -59,11 +59,71 @@ Plan drawing (made from our own data by the build): `governors-roundabout-plan.p
 - **The A18's give-way line at the ring.** In this build the A18 meets the course about 18 m before the ring's edge, so
   its line would lie on the course's tarmac. The same applies to the hatched nose between the lane and the A18 (SEEN
   2023 1,240.8 s). Both are for the coordinator to decide.
-- **The A18's exit lane and its kerbed splitter island** (photo 2012). In this build the A18 is one 7.3 m two-way arm
+- **The A18's exit lane and its kerbed splitter island** (photo 2012; second part: not done). In this build the A18 is one 7.3 m two-way arm
   that merges into the course, so there is no exit lane to split from.
-- **Markings on the ring itself** (a lane line, arrows). None was resolved in the films.
-- **Glencrutchery Road to the mini roundabout.** It stays the map's ribbon: second priority, not done.
+- **Markings on the ring itself** (a lane line, arrows). None was resolved in the films (second part: 2023 onboard
+  1,240.5-1,242.0 s at 640 px shows no line on the ring that can be read; race week has black tyre stacks round the
+  centre island, not drawn). The 2022 car film does not pass here (it does not go through the Nook); Harrison 2025 not
+  checked.
 - **Signs.** They belong to another task.
+
+
+## Second part (junction-pads, 19 Dec 2026): Glencrutchery Road to the mini roundabout
+
+The course comes up out of the Dip onto Glencrutchery Road at the mini roundabout (map 60,005, OSM node 283481655), so
+the 95 m of Glencrutchery Road between the ring and that mini roundabout is a side road the course does not use. It was
+the map's 7.3 m ribbon with a 13 m rule mouth at map 60,001 L. It is now an arm of this layout (`id: glen`):
+
+| Element | Source |
+| --- | --- |
+| Glencrutchery Road (A2), ring to the mini roundabout, two-way 7.3 m, leaving the ring at its level (`from_ring`) and meeting the course's edge again at the mini roundabout (`rejoins`), heights the smoothed ground model tilted to meet both ends (80.55 m at the ring, 82.08 m at the course's edge, s 14-100) | MAP way 25987047 (trunk, lanes 2, sidewalk separate); width ESTIMATED (the course's trunk width) |
+| Kerbs both sides; a 1.8 m footway on the south-east side, a grass verge on the north-west side (the bank down to the Dip) | MAP footway 1192686955 (south-east); widths and the verge ESTIMATED. SEEN 2023 onboard 1,242.0-1,242.5 s: the road leaving the ring to the right of the pillar, race barriers along its far side |
+| Centre line, warning modules then lane modules, from 2.5 m past the ring's edge (s 16) to s 96 | ESTIMATED (SEEN 2023 1,242.5 s: a broken white line on the road beyond the pillar, not resolved further) |
+| `course_contact: false`: the arm makes no mouth of its own on the course | so the course's paint, verge and the rule give-way line at the map mouth (60,001 L) stay exactly as 0.40.4 (frozen) |
+| `reach_m` 40 -> 200: the course is cut out of the pad as far as the mini roundabout (the course runs about 150 m round the Dip from the ring) | needed: with 40 m the arm's end lay on the course, its kerbs up to 3 m inside the edge at 59,994-60,007 |
+| `pipeline/junction_layouts.py`: `course_contact` (an arm's tarmac left out of `contact_rows`) | new, 19 Dec |
+
+**The mini roundabout's markings** (Chris: "just painted white discs on the ground", they stay): the disc is the course's
+own paint (`config/track.yaml` markings.mini_roundabouts, 60,005, 0.4 m left, 3 m; on the course's carriageway), so it is
+not the layout's and is unchanged. The give-way at Glencrutchery Road's entry is the rule line markings.py paints on the
+mouth's tarmac from 0.05 m beyond the edge (unchanged). Pedestrian refuges: none drawn.
+
+**Paint on the course's own tarmac, not drawn (for the coordinator):** nothing new for this arm. Still open from the first
+part: the A18's give-way dashes at the ring and the hatched nose between the lane and the A18 (SEEN 2023 1,240.5-1,241.5 s:
+a wide white hatched nose and a left-turn arrow on the A18; frames `work/junction_pads/f23_gov_a.jpg`).
+
+### Checks (section jp_g, map 59.2-60.3 km; against HEAD built the same way)
+
+- Course untouched: all 10 RaceSurface objects in `track.obj` identical vertex for vertex and face for face. No paint
+  vertex added or removed on the carriageway (`Markings_003/004` change only off it: the arm's centre line, and the rule
+  give-way line at 60,001 L drawn at the pad's heights where the ribbon was); markings.py's edge, centre and give-way
+  counts identical (9 side-road give-ways both).
+- `governors_roundabout_layout: false`: all 30 CSV and OBJ files identical to HEAD with it false.
+- `pad_on_road`: the same single finding as 0.40.4 (59,566-59,570, the Nook). `walls_on_pad`: 4 objects both; the Hedge
+  over the old ribbon at 59,993-59,999 L is still there (81 -> 64 vertices, it stands across the arm's mouth corner: the
+  course's edge hedge, not the layout's); the rim wall 34 -> 26 vertices; the building at 60,263 L (section end) is the
+  same vertices in both builds. `feet_on_pad`: no change.
+- Cost: `scenery.obj` 483,122 -> 481,624 triangles (-1,498: shrubs, hedges and trees off the new tarmac), 305 -> 308
+  objects; `track.obj` +30; `lod1` -8. `alpha_cost.py 59700`: 54 objects both, 227,778 -> 224,638 triangles, alpha
+  16.652 -> 16.642.
+- Evidence (private): `work/junction_pads/sheet_governors_t071b.jpg` (2023 onboard 1,240.5, 1,241.8, 1,242.4 s beside
+  HEAD and after at 59,830, 59,850, 59,862; the render's camera looks along the line, the film's along the bend),
+  `f23_gov_a.jpg` (1,240.5-1,246.0 s).
+
+### The left verge at 59,846-59,850 (first part's side effect)
+
+Rendered from the course at 59,830 and 59,850 (sheet above): no step or raised grass shows from the rider's line there.
+Not judged from a low side view; the lap should be looked at from 59,825-59,850.
+
+### Left for the next part
+
+1. The A18's exit lane and its kerbed splitter island with keep-left bollards (photo 2012): the A18 is one 7.3 m two-way
+   arm that merges into the course; splitting it needs the Nook layout's A18 rebuilt near the ring.
+2. Markings on the ring and its edge: not resolved at 640 px; a full-resolution 2023 grab at 1,241.0-1,242.0 s and
+   Harrison 2025 are the next sources. The race-week tyre stacks round the centre are race-day life (off).
+3. The black-and-white painted kerb of the pillar's island and the pillar's island shape (SEEN 2023 1,242.0-1,242.5 s)
+   against the landmark's.
+4. A render sheet with the camera turned to the film's heading (the renders here look along the line).
 
 ## What the lap must show
 
@@ -74,3 +134,6 @@ either end, which the lap meets at about 59,854. The lap must show:
 - No old ribbon or rule walls along Governor's Road.
 - Four arrows on the A18 before the planted island.
 - `walls_on_pad` and `pad_on_road` with no new rows between 59,800 and 59,900.
+- Glencrutchery Road from the ring to the mini roundabout as kerbed tarmac with a footway on its south-east side and a
+  centre line; the course's edge line and the rule give-way line at the mini roundabout's mouth as in 0.40.4; no new
+  `pad_on_road` or `walls_on_pad` row between 59,950 and 60,050.
