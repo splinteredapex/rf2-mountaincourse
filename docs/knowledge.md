@@ -45,7 +45,7 @@ every doc), `docs/decisions.md` (Chris's decisions), `docs/real-world-data-plan.
 
 | Topic | Data (truth) | Docs | Generator or tool |
 | --- | --- | --- | --- |
-| Textures and materials | `config/materials.yaml`, `data/ground_tint.csv`, `assets/cc0` | `docs/textures.md`, `docs/pbr-materials.md`, `docs/texture-budget-plan.md` | `textures.py`, `texgen.py`, `materials_json.py`, `texbudget.py` |
+| Textures and materials | `config/materials.yaml`, `data/ground_tint.csv`, `assets/cc0` | `docs/textures.md`, `docs/photo-textures.md` (CC0 scans by material, what was tried), `docs/pbr-materials.md`, `docs/texture-budget-plan.md` | `textures.py`, `texgen.py`, `materials_json.py`, `texbudget.py` |
 | Lighting | `config/track.yaml`, `config/materials.yaml` | `docs/lighting-test.md`, `docs/track-settings.md` | `windows/ibl_switch.py` |
 | Performance, draw distances, collision | `config/track.yaml` `performance`, `collision`; `config/perf_profiles.yaml` | `docs/performance.md`, `docs/fps-run.md`, `docs/reviews/rf2-capability-audit.md` | `rf2_files.py`, `collision.py`, `tools/view_budget.py`, `tools/fps_report.py` |
 | Sound | `config/sound.yaml` | `docs/sound.md` | `sound.py`, `soundgen.py` |
