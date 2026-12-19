@@ -4,9 +4,9 @@ title: Film reading round 2 - placements fixed, then villages, junctions and cor
 lane: platform
 sections: [all]
 priority: 1
-status: in-progress
+status: ready
 depends: []
-owner: film-anchors (Opus agent)
+owner:
 branch: film-anchors
 needs_chris:
 validated_by: blind spot checks of the new rows against fresh frames, then the lap's film check
@@ -82,3 +82,4 @@ their own data files; the lanes' sessions fold them in.
   it; PROPOSED 1254.35 = 60,039, 1256.5 = 60,104, 1258.6 = 60,194, 1261.3 = 60,349, 1262.2 = 60,404, 1263.1 = 60,462,
   1265.3 = 60,600 (low-med). Keep 1252.7 = 60,009 and 1264.4 = 60,538. To go in with the 51 in the one platform change.
 - 2026-12-19: claimed by film-anchors (Opus agent)
+- 2026-12-19: released: film-anchors b783c48 merged (1f58081, 859 tests) - 50 anchors applied (2023 26 + 6 Glencrutchery, car 22, Harrison 2), 10 retired, survey rows re-placed (roadside 2,011, race day 630, paint 635 rows over 10 m), 638 keyed data entries and 79 config numbers moved with them (tools/film_rekey.py, ledger data/film_rekey_t108.csv, undo restores). Locks - roadside 31 to 37, paint 7 to 48, race day 12 to 17. merge --dry-run 0 rows against the 0.40.7 junction list (2 paint rows against the main checkout's stale build/lap of 15 Dec - run it only against a current junction list). To prove on its own lap (0.40.10) - film check within 0.5 point, give-way lines on their junctions, RaceSurface and AI lap unchanged, new walls_on_pad rows at 38,846 R and 58,546-58,587 L expected. NEXT SLICE - apply car P105 (1700.12 s = 29,568, Quarry Bends still +51 m), the 2023 film at the Jubilee Oak now +17 m, Glencrutchery paint holds of 14 Dec (release after the lap is read), the 15,450 give-way, Kirk Michael kerbs partly re-keyed, tree_kinds.csv, then the 5 m re-read of villages, junctions and corners

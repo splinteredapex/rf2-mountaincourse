@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 13:45 (**0.40.9 building; two element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 14:40 (**0.40.9 building; one element session at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -14,11 +14,11 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   **built, checked on lap 0.40.8** (`scenery.raised_kerbs_t109`): 12.9 km raised and painted (5.8 km pavement kerb,
   7.0 km lone kerbstone, in the collision mesh), crossovers at dropped rows. Left for a later slice: paint round corner
   radii, the lone stone's 0.05 m top, Ballaugh's set-back kerb, film-log kerb runs still flat, kerb lost in mouths.
-- **Film placements (T-108)** (junctions sit on map nodes; the films' clock is what is off): 51 of 68 proposed anchors
-  supported by a blind second reading (`docs/film-anchor-second-reading.md`); the checked 2023 anchor 1258.9 s = 60,358
-  is one junction early (`docs/film-glencrutchery-count.md`). **At work: session `film-anchors`** (platform) applies them
-  with every file and config entry keyed to the moved rows (about 2,300 rows move over 10 m): review its inventory and
-  the paint moves before merging. Also read: the 2025 360 lap and Mountain film (T-084 reopened: posts 26 m apart).
+- **Film anchors applied and merged 14:39** (T-108, `1f58081`, 859 tests; `docs/film-anchors-applied.md`): 50 twice-read
+  anchors in, 10 retired; survey rows re-placed (roadside 2,011, race day 630, paint 635 rows over 10 m; the reason for
+  the paint moves is in the findings); 638 keyed data entries and 79 config numbers moved with them (`tools/film_rekey.py`,
+  `undo` restores). **Not on a lap yet: build it alone as 0.40.10** and read the film check row by row. Next slice (task
+  log): car P105 at Quarry Bends (+51 m), the Jubilee Oak (2023 now +17 m), Glencrutchery's paint holds of 14 Dec.
 - **Race-week dressing** (T-105; `docs/decisions.md`; life stays off): slice 1 is in 0.40.7; **slice 2 merged**
   (`67b83d6`, for 0.40.9): matte bales on end, Governor's sacks, water-filled blocks, METZELER at the Raven, the
   Gooseneck's row as bales, Crosby's mouths. Left (ready): mouth closures, padding at objects, the stands, Windy's air fence.
@@ -41,7 +41,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   Prove: `ground_strip_witnesses` in `build_info.yaml` (about L 16.7, R 20.6 km); no agreeing film row lost because a
   wall moved; no `walls_on_pad` row at 27,507-27,517, 21,947-21,950 R, 38,229-38,238 L, 60,782-60,789 R, none new; no
   blue board at 59,850; no people, vehicles, tents or flags. Then back up, CHANGES, changelog, findings, delete
-  `build_lap_v0.40.4`, version 0.40.10. Build the film-anchor change in a lap of its own.
+  `build_lap_v0.40.4`, version 0.40.10, then lap 0.40.10 with the film anchors alone.
 - **Edges on side-road tarmac** (`docs/walls-on-pad-triage.md`): left after T-106 and T-094 are road T-071 (2), Union
   Mills 4,227 R, the edge-lane rows in T-094's log. Governor's (T-071): `feet_on_pad` reads the island's bales 4 m over a pad.
 - **Tree "slats" (T-092, blocked on a drive):** shadows of neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
@@ -78,7 +78,8 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 ## Hazards (read before touching these)
 
 - **Audio device:** rF2 crashes on load (`onFatalError 11`) with no working playback device: check the headset first.
-- **Film survey merge:** the committed survey is the source; settled rows are locked; `merge --dry-run` first: 0 rows.
+- **Film survey merge:** settled rows are locked; `merge --dry-run` first: 0 rows, **against a current `build/lap`
+  junction list** (the main checkout's is of 15 Dec and moves 2 paint rows; copy a backup's `junctions.csv` in first).
   Hand-set rows must survive: Windy Corner and Creg-ny-Baa in `data/raceday_survey.csv`, `data/paint_survey_holds.csv`.
 - **Exports:** no pipeline build in the staging worktree while an export reads its `build/lap`. rF2 closed. Never
   `--skip-gmt --moddev` on a build that was not exported. If the game crashes after `ps30_IBLStandard`,
@@ -94,5 +95,5 @@ mapping email (T-027); the 7 direction-sign screenshots (T-017). Never ask for a
 ## Housekeeping
 
 19 Dec, 13:45: 356 GB free. Backups kept: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.4` to `v0.40.8`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `film-anchors`, `hedge-skyline` (at work), `trees-r4` (WIP).
-Merged, to remove when no session writes to `work/`: today's six merges, `pavements-2`, one `agent-*`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `hedge-skyline` (at work), `trees-r4` (WIP).
+Merged, to remove when no session writes to `work/`: today's seven merges, `pavements-2`, one `agent-*`.
