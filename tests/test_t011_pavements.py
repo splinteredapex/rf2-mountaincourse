@@ -93,3 +93,22 @@ def test_survey_file_tiles_each_side():
             assert r["strip"] in ("pavement", "verge", "none", "hard_shoulder", "forecourt", "unclear")
             assert r["status"] in ("SEEN", "ESTIMATED")
             assert r["film"] and r["t_from_s"]
+
+
+def test_only_a_sure_row_takes_a_map_pavement_away(tmp_path):
+    """Coordinator, 19 Dec: one film read across the road is not enough to remove a pavement the map has (Sulby school,
+    31,005-31,178 R). Below remove_min_confidence the map rule decides; a film pavement is added at any confidence."""
+    _write(tmp_path, [
+        dict(station_from_m=0, station_to_m=20, side="R", strip="verge", width_m=1.0, confidence="med"),
+        dict(station_from_m=20, station_to_m=40, side="R", strip="none", width_m=0, confidence="high"),
+        dict(station_from_m=40, station_to_m=60, side="R", strip="pavement", width_m=0.5, confidence="low"),
+        dict(station_from_m=60, station_to_m=80, side="R", strip="pavement", width_m=1.2, confidence="low"),
+    ])
+    st = np.arange(0.0, 80.0, 2.0)
+    code, width = ground_strip.film_strip(_cfg(remove_min_confidence="high"), tmp_path, st)
+    assert (code[st < 20, 1] == 0).all(), "a med 'verge' row leaves the map rule to decide"
+    assert (code[(st >= 20) & (st < 40), 1] == 2).all(), "a high 'none' row removes"
+    assert (code[(st >= 40) & (st < 60), 1] == 0).all(), "a low narrow strip does not remove either"
+    assert (code[st >= 60, 1] == 1).all() and np.allclose(width[st >= 60, 1], 1.2), "a low pavement row is still added"
+    cfg = yaml.safe_load((ROOT / "config" / "course.yaml").read_text(encoding="utf-8"))
+    assert cfg["scenery"]["pavements_film"]["remove_min_confidence"] == "high"

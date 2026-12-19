@@ -642,6 +642,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     min_width_m: 0.8
     max_width_m: 4.0
     min_confidence: low
+    # remove_min_confidence (coordinator, 19 Dec): a film row saying verge, none, forecourt or a strip under min_width_m
+    #   takes a MAP pavement away only when its confidence is at least this; below it the map rule decides. The first
+    #   survey is one film, read across the road on the right (31,005-31,178 R says verge where the film shows the
+    #   school's kerbed footway). low = every such row removes, as the session handed it over.
+    remove_min_confidence: high
     widen_to_edge_max_m: 1.0
   # A data/building_fronts.csv row's wall_ground: the ground floor in another colour, the upper storey and gables in its
   # wall (review-v0.27.0 finding 2: the Glencrutchery Road house, navy cladding over a white ground floor, 2023 onboard

@@ -49,6 +49,10 @@ def film_strip(cfg, root: Path, st, edge_cells=None):
     min_w = float(gc.get("min_width_m", 0.8))
     max_w = float(gc.get("max_width_m", 4.0))
     min_conf = CONF_RANK.get(str(gc.get("min_confidence", "low")), 0)
+    # a film row that says "no pavement" takes a map pavement away only at this confidence or better (coordinator,
+    # 19 Dec: the first survey is one film read from sheets, the right side across the road; 31,005-31,178 R says verge
+    # where the film has the school's kerbed footway). Below it the map rule decides, as where no row speaks.
+    rm_conf = CONF_RANK.get(str(gc.get("remove_min_confidence", "low")), 0)
     widen = float(gc.get("widen_to_edge_max_m", 1.0))
     gap = float(gc.get("edge_gap_m", 0.15))           # the walls stand pavement + 0.15 m out (walls_behind_pavement)
     setb = None
@@ -66,12 +70,15 @@ def film_strip(cfg, root: Path, st, edge_cells=None):
         if not sel.any():
             continue
         col = 0 if r["side"] == "L" else 1
+        sure = CONF_RANK.get((r.get("confidence") or "").strip(), 0) >= rm_conf
         if strip != "pavement":
-            code[sel, col] = 2
+            if sure:
+                code[sel, col] = 2
             continue
         w = float(r.get("width_m") or 0.0)
         if w < min_w:
-            code[sel, col] = 2                         # a kerbed edge strip under min_width_m: not a footway, drawn as verge
+            if sure:
+                code[sel, col] = 2                     # a kerbed edge strip under min_width_m: not a footway, drawn as verge
             continue
         w = min(w, max_w)
         idx = np.flatnonzero(sel)
