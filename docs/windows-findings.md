@@ -3330,3 +3330,21 @@ Branch `film-anchors-3`. Full record: `docs/film-anchors-applied.md` "Slice 3". 
 - What the next lap build must show: no lone pier pair at 30,473-30,477 R; gates 28,319 R and 28,409 L as on the
   sections; film check within 0.1 point of 0.40.13 (97.24 %); the Bungalow's objects, paint and film-check verdicts
   as 0.40.13; `merge --dry-run` 0 rows.
+
+## 19 Dec, 21:21: build 0.40.14 (patch on 0.40.13), lap build and checks only, no game run
+
+Dressing slice 3 (T-105) and the Bungalow as a junction (T-110). Not exported. Full record:
+`docs/changes/CHANGES_v0.40.14.md`.
+- **Road surface, line and paint:** all 401 RaceSurface objects are vertex for vertex those of 0.40.13. The only new
+  paint is the Bungalow layout's (forecourt edge line, yellow box, hatched triangle, Sulby Glen Road's give-way): SEEN
+  in the 2023 and 2025 films, reason in `docs/junctions/bungalow.md`.
+- Milntown's mouth at 36,886-36,897 R is open (SEEN, render 36,862); the wall no longer stands on the tarmac. The film
+  check now wants the yellow pedestrian barriers the film shows across it (36,890 R): to dressing slice 4.
+- **Fault, the Bungalow's left strip 49,690-49,720 L:** its tarmac replaces the low grass and heather bank the films
+  show, and a second fence stands 2.2 m from the edge in front of the one at 10.6 m. Two station-sides left "agree".
+  Road lane, with the "AHEAD ONLY" lettering.
+- Until 0.40.15 (T-103): blue blocks and the tramway's fence cross the new forecourt, and the railway board stands on
+  its tarmac (49,618-49,620 R).
+- **Not new, first seen now:** the air fence at 59,854 L has holes showing hedge, in laps 0.40.11, 0.40.13 and 0.40.14
+  alike, larger since the bush shapes. ESTIMATED cause: bushes proud of the fence's face. To dressing slice 4.
+- Numbers: worst view 1,033,973 triangles / 734 objects; alpha unchanged (59,700 m 17.33 screens); film check 97.23 %.

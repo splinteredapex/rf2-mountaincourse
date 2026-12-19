@@ -4,7 +4,7 @@ title: The Bungalow as a junction - station forecourt, Sulby Glen Road's wide ar
 lane: road
 sections: [4B]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: bungalow-layout
@@ -46,3 +46,4 @@ course's line, heights, width or camber:
 - 2026-12-19: claimed by bungalow-layout (Opus agent)
 - 2026-12-19: released: Merged 19 Dec 19:54 (ac45539, 965 tests) - scenery.bungalow_layout_t110, layout The Bungalow in data/junction_layouts.yaml (forecourt 49,548-49,650 R with edge line, yellow box and rails; kerbed island 49,652-49,683 R; hatched triangle; Sulby Glen Road 7.3 m with give-way; left strip 49,644-49,720), new layout keys hatches, boxes, edge_skirt_m, tram_rails, over_ground_shapes (the Bungalow only; Cronk-ny-Mona and Governor's byte-identical). All new tarmac drivable and flush. Lap 0.40.14 must show - the course's RaceSurface as 0.40.13, no step at the course's edge, no grass or fence on the new tarmac. Left - AHEAD ONLY lettering, outlines ESTIMATED; objects lane - tramway fence and ballast on the pad, railway board at 49,625 R, air fence and bales 0.07-0.14 m into the pad, furniture at 49,668 and 49,680; edge lane - ground_shapes bank could stop at 49,545, left fence further back
 - 2026-12-19: merged. Waits for lap 0.40.14
+- 2026-12-19: checked. Lap 0.40.14 shows the forecourt, island, hatched triangle and Sulby Glen Road, RaceSurface identical to 0.40.13. Left open - the left strip 49,690-49,720 L removes the films' bank and doubles the fence (2 film-check regressions), and AHEAD ONLY is not drawn - both to the road lane. Not driven
