@@ -1,6 +1,6 @@
 # 0.40.13: patch on 0.40.12 (far houses, film anchors slice 2, hedge bush shapes, the Bungalow's paint)
 
-Built 19 Dec 2026 (18:56 to 19:56, checks and renders to 20:09) from `staging-0.40` at `6f48f56`. **Not exported, not
+Built 19 Dec 2026 (18:56 to 19:56, checks and renders to 20:08) from `staging-0.40` at `6f48f56`. **Not exported, not
 installed:** ModDev still holds 0.39.1. Nothing here has been seen in the game. It is 0.40.12
 (`docs/changes/CHANGES_v0.40.12.md`) plus the four changes below, each behind its own switches. The road's line,
 heights, width, camber and surface are unchanged; the only new paint is the Bungalow's, with its reason in

@@ -3194,7 +3194,7 @@ byte-identical). The course's own vertices are never touched.
 
 ## 19 Dec, 20:10: build 0.40.13 (far houses, film anchors slice 2, hedge bush shapes, the Bungalow's paint), not exported
 
-Patch build, so this section stands for a review. Built 18:56 to 19:56 at `6f48f56`, checks and renders to 20:09;
+Patch build, so this section stands for a review. Built 18:56 to 19:56 at `6f48f56`, checks and renders to 20:08;
 backed up to `out/backup/build_lap_v0.40.13`. Full record: `docs/changes/CHANGES_v0.40.13.md`. No game run.
 
 - **Counts (MEASURED, `out/logs/build_v0.40.13/compare.log`):** worst view 1,030,799 to 1,032,005 triangles, 733
