@@ -4,13 +4,13 @@ title: 'Creg-ny-Baa: the walls in front, the back-road junction, the building be
 lane: edge
 sections: [4C]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: creg-ny-baa (Opus agent)
+branch: creg-ny-baa
 needs_chris:
 validated_by: Chris's drive
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -31,3 +31,4 @@ Chris, drive of 0.39.1 (18 Dec): "Reviews stone walls in front of Creg My Baa, t
 ## Log
 
 - 2026-12-18: opened by the coordinator from Chris's drive of 0.39.1 (`docs/windows-findings.md`, 18 Dec, evening)
+- 2026-12-19: claimed by creg-ny-baa (Opus agent)
