@@ -53,6 +53,21 @@ Nook island's planting before Governor's.
 
    ESTIMATED: the block's place and size. The film has it right against the pillar, but `road.islands` clears RaceDay
    within 2.5 m of the pillar (road lane), so it stands further off.
+
+   **T-105 slice 3 (19 Dec), in `config/landmarks.yaml`, each with its own `enabled`:** SEEN 2023 onboard
+   1,241.8-1,242.4 s and Harrison 2025 1,028.3 s.
+   - `pillar.rubble`: the pillar is a round drum of whitewashed rubble (`landmarks._rubble_pillar`: 24 sides, lumps,
+     batter, rolled arris, normals per corner, `wall_mtn_white`). It replaces 0.40.11's 16-sided `bld_render` drum,
+     which was lit flat facet by facet and read as a square block. About 144 faces.
+   - `pad3`: the block is now a 2.0 x 0.9 x 1.2 m padded block with rolled top edges (`_soft_block`, about 44
+     triangles). It carries the white oval and ARAI in our own lettering (`_block_print`) on the face toward the
+     riders. It stands west of the pillar with its face 3.0 m from the pillar's centre, 1.8 m clear of the drum. That is
+     as near as the island's clearing allows: radius 1.5 + 1.0 margin = 2.5 m, and the print must stay outside it too.
+     It replaces `pad`.
+   - `stub`: a low rubble wall stub (1.0-0.85 m high) between the drum and the block, kind Walls.
+   - **Moving the block against the pillar** needs one of two things from the road lane: cut `road.islands`
+     Governor's `clear_margin_m` from 1.0 to 0.3 (the clearing then reaches 1.8 m, just past the drum), or a keep list
+     for the block's materials (`board_blue` and the ink) like `island_bales`. Either change is the road lane's to make.
 3. **Cronk-ny-Mona** (`clipped_row`, form `tall`): five clipped conifers 2.5-3.4 m high, 1.3-1.8 m behind the wall's
    back face at lap 58,341-58,361 L, in a sunlit yellow-green. Each has twelve sides and five rings (108 triangles).
    ESTIMATED: the count, places, sizes and shade.
@@ -76,8 +91,7 @@ Lap-wide the change is about +63,700 triangles (2,895 x 22) plus 540 for the row
 - In this section the hairpin's right side has no approach boards, no lone hedge piece and no free-standing pad. Only
   the lap shows the clear working. Offline, the lap 0.40.9 OBJ with the two clears applied loses the lump and the blue
   upright, and nothing else (`work/corner_planting/sheet_governors_t102.jpg`).
-- The pad block's print: `board_blue` reads as plain mottled blue on the block, not the Arai oval.
-- The wall stub between the pillar and the pad, and the gap at Cronk-ny-Mona's wall at 58,320-58,340 L (edge lane), are
-  not drawn.
+- The pad block's print and the wall stub: drawn in T-105 slice 3 (above). The gap at Cronk-ny-Mona's wall at
+  58,320-58,340 L (edge lane) is not drawn.
 - The garden shrubs are still one opaque mass each: rounder, but not leafy at the edge. A ragged outline would need
   cards (alpha), which this task did not add.

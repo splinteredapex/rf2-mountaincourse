@@ -1750,6 +1750,77 @@ def scaffold_platform(lay, x, y, z, t, f, P, h=2.0, w=3.0, d=2.0, board=None, ki
             _stube(lay, kind, tube, (*(a_ - t * 0.22), z + k * 0.3), (*(a_ + t * 0.22), z + k * 0.3), P, r=0.015)
 
 
+def scaffold_stand(lay, x, y, z, t, f, P, length=24.0, rows=5, rise=0.45, tread=0.8, bay=2.5, banner=None,
+                   kind="RaceDay", seat="steel_grey", deck="pole_wood", tube="steel_grey", z_ground=None):
+    """A race-week scaffold spectator stand, nobody on it (T-105 slice 3; SEEN 2023 onboard 13.1 s (opposite the pits),
+    18.4 s (Glencrutchery Road), 25.4 s (Hillary Park, a bare frame), 81.0 s (Braddan churchyard), 501.9 s (Kirk
+    Michael to Rhencullen, empty, a red banner on top)): galvanised standards on a `bay` grid along the road and at every
+    row line across it, ledgers along each row, a raking transom down each bay line, timber footboards and a grey seat
+    plank on every row, stepping up away from the road, double guard rails along the back and up both ends, diagonal
+    braces in the end frames and the back, and a banner board on poles over the back rail when `banner` (a look) is
+    given. Open: the tubes, decks and planks only, so the field and the sky read through it as in the films. (x, y, z):
+    the middle of its front line on the ground; t along the road, f towards it. z_ground(x, y) gives each standard its
+    own foot (else z). ESTIMATED: every size (rows, rise, tread, bay). About 60 triangles a bay and row."""
+    c = np.array([x, y], float)
+    t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
+    f = np.asarray(f, float) / max(np.linalg.norm(f), 1e-9)
+    hd = _hd(t)
+    nb = max(1, int(round(length / bay)))
+    hw = length / 2
+    al = np.linspace(-hw, hw, nb + 1)                           # standard lines along the road
+    back = [c - f * tread * k for k in range(rows + 1)]          # row lines, front (k = 0) to back (k = rows)
+    zg = (lambda q: float(z_ground(q[0], q[1]))) if z_ground is not None else (lambda q: z)
+    zt = [z + rise * (k + 1) for k in range(rows)]               # each row's footboard level
+
+    def lvl(k):                                                 # top of the frame on row line k
+        return zt[min(k, rows - 1)] if k < rows else zt[-1] + 1.05
+    for a in al:                                                # standards, base plates
+        for k in range(rows + 1):
+            q = back[k] + t * a
+            g = zg(q)
+            top = lvl(k) if k < rows else zt[-1] + 1.05
+            _abox(lay, kind, tube, q[0], q[1], g - 0.25, P, 0.05, 0.05, top - g + 0.25, hd)
+            _abox(lay, kind, "concrete", q[0], q[1], g - 0.04, P, 0.18, 0.18, 0.06, hd)
+    for k in range(rows + 1):                                   # ledgers along each line: under the row, and low
+        q = back[k]
+        zz = lvl(k) - 0.06 if k < rows else zt[-1] - 0.06
+        _stube(lay, kind, tube, (*(q - t * hw), zz), (*(q + t * hw), zz), P)
+        _stube(lay, kind, tube, (*(q - t * hw), zg(q) + 0.2), (*(q + t * hw), zg(q) + 0.2), P)
+    for a in al:                                                # raking transom down each bay line, and a foot tie
+        q0, q1 = back[0] + t * a, back[rows] + t * a
+        _stube(lay, kind, tube, (*q0, zt[0] - 0.06), (*q1, zt[-1] - 0.06), P)
+    for a in (al[0], al[-1]):                                   # end braces, one per bay of depth
+        for k in range(rows):
+            q0, q1 = back[k] + t * a, back[k + 1] + t * a
+            _stube(lay, kind, tube, (*q0, zg(q0) + 0.2), (*q1, lvl(k + 1) - 0.1 if k + 1 < rows else zt[-1] - 0.1), P)
+    for j in range(0, nb, 2):                                   # back braces, every other bay
+        q0, q1 = back[rows] + t * al[j], back[rows] + t * al[j + 1]
+        _stube(lay, kind, tube, (*q0, zg(q0) + 0.2), (*q1, zt[-1] - 0.1), P)
+    for k in range(rows):                                       # footboards and the seat plank on each row
+        q = c - f * (tread * (k + 0.5))
+        _abox(lay, kind, deck, q[0], q[1], zt[k] - 0.05, P, length + 0.1, tread - 0.02, 0.05, hd)
+        qs = c - f * (tread * (k + 0.78))
+        _abox(lay, kind, seat, qs[0], qs[1], zt[k] + 0.40, P, length, 0.28, 0.04, hd)
+        for a in al:                                            # the seat's legs on each standard line
+            ql = qs + t * a
+            _abox(lay, kind, tube, ql[0], ql[1], zt[k], P, 0.04, 0.04, 0.40, hd)
+    qb = back[rows]
+    for zz in (zt[-1] + 0.5, zt[-1] + 1.0):                     # back guard rails
+        _stube(lay, kind, tube, (*(qb - t * hw), zz), (*(qb + t * hw), zz), P)
+    for a in (-hw, hw):                                         # end guard rails, raking with the rows
+        q0, q1 = back[0] + t * a, back[rows] + t * a
+        for dz in (0.5, 1.0):
+            _stube(lay, kind, tube, (*q0, zt[0] + dz), (*q1, zt[-1] + dz), P)
+    if banner:                                                  # banner board on two poles over the back rail
+        bw = min(4.0, length * 0.4)
+        for s_ in (-1, 1):
+            q = qb + t * s_ * bw / 2
+            _stube(lay, kind, tube, (*q, zt[-1] + 1.0), (*q, zt[-1] + 2.9), P)
+        q = qb + f * 0.04
+        rect(lay, banner, c, q - t * bw / 2, q + t * bw / 2, zt[-1] + 2.0, zt[-1] + 2.8, f, P, 0.0, kind)
+        rect(lay, banner, c, q - t * bw / 2, q + t * bw / 2, zt[-1] + 2.0, zt[-1] + 2.8, -f, P, -0.01, kind)
+
+
 def site_cabin(lay, x, y, z, t, f, P, look="metal_green", kind="RaceDay", w=3.0, d=2.4, h=2.5):
     """A steel site cabin or container used as a marshals' post (T-105; SEEN 2023 onboard: 'green container or shelter
     behind marshals' 385.9 s, 'green cabin at lay-by' 935.0 s, 'dark green cabin or container' 1128.7 s): a box on

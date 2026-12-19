@@ -542,6 +542,12 @@ landmarks:
     radius_m: 0.75
     height_m: 1.3
     look: render_white
+    # rubble (T-105 slice 3): the drum as the films show it, round, whitewashed rubble with a rolled arris, lit as a
+    # cylinder (landmarks._rubble_pillar); lap 0.40.11 drew a 16-sided drum in the house render material, flat-lit with a
+    # planar texture, that read as a square block from the rider's eye (work/review_builds/v0.40.11/r_59840.png). SEEN
+    # 2023 onboard 1,241.8-1,242.4 s, Harrison 2025 1,028.3 s; ESTIMATED: lumps, batter, arris. Existing material (the
+    # Mountain's white walls): no new texture. enabled: false = the 16-sided drum, as 0.40.12.
+    rubble: {enabled: true, sides: 24, look: wall_mtn_white, lump_m: 0.025, batter_m: 0.03, shoulder_m: 0.06, v0_m: 2.2}
     measured: seen in the 2023 onboard (1241.6-1242.8 s) a round whitewashed rubble pillar on a kerbed island at the hairpin's nose, passed on the right; seen in the 2025 onboard (1026.4-1033.3 s) the white stone at the bend
     estimated: point (no map feature; part 3, 13 Dec, 0.5 m nearer the road, the face 0.8 m behind the kerb as the 1241.8-1242.3 s frames show), diameter 1.5 m and height 1.3 m measured in the full-resolution 2023 frames against the black-and-white kerb blocks (about 0.9 m each) and the 1.2 m Arai pad beside it (width about 1.1 times the height), the island round
 
@@ -4965,6 +4971,21 @@ landmarks:
       - {at: [238999.54, 477940.31], radius_m: 3.5, kinds: [Hedges, Shrubs, NearTufts]}
     pad: {at: [238994.27, 477932.65], heading_deg: 6.0, length_m: 2.0, depth_m: 0.8, height_m: 1.2, look: board_blue,
           replaces_m: 4.0}
+    # pad3 and stub (T-105 slice 3; SEEN 2023 onboard 1,241.8-1,242.4 s, Harrison 2025 1,028.3 s): the big blue padded
+    # block stands just past the pillar beyond a low rubble stub, its broad printed face (white oval, Arai) toward the
+    # riders coming down to the nose (they see it from the east: lap 59,840-59,846). pad3 replaces `pad` (4.2 m off,
+    # its long side to the road): the block's face is 3.0 m from the pillar's centre (1.8 m clear of the drum), the
+    # nearest the island's race-day clearing allows (config/course.yaml road.islands, Governor's Bridge pillar island:
+    # RaceDay faces with a corner within radius_m 1.5 + clear_margin_m 1.0 of the pillar are left out after the build,
+    # print included; the film has it about 1.2 m clear). Against the pillar it would need that island's clear_margin_m
+    # cut to 0.3 or the block's materials kept (road lane). The rolled top and per-corner normals (_soft_block) for the
+    # cover; the print is our own lettering (real branding along the course, Chris 13 Dec 2026; no art from private/).
+    # ESTIMATED: the place +-0.5 m, size 2.0 x 0.9 x 1.2 m, the print's size. enabled: false (pad3, stub) = the pad
+    # block as 0.40.12 and no stub.
+    pad3: {enabled: true, at: [238995.49, 477932.59], heading_deg: 100.0, length_m: 2.0, depth_m: 0.9, height_m: 1.2,
+           look: board_blue, round_m: 0.12, replaces_m: 4.0,
+           print: {text: ARAI, h_m: 0.26, z_m: 0.64, oval: [0.78, 0.36, 0.06], ink: score_white}}
+    stub: {enabled: true, from: [238997.90, 477933.26], to: [238995.93, 477933.02], height_m: [1.0, 0.85], thick_m: 0.45}
     measured: seen in the 2023 onboard (1240.0-1242.4 s) the nose bare of hedge, the pillar, the wall stub and the blue padded block; the 2025 onboard (1028.3-1029.9 s) the boards and the white stone
     estimated: the clear circle, the block's place, size and print
   # Cronk-ny-Mona, left behind the rubble wall (lap 58,341-58,361 L). SEEN 2023 onboard 1,196.4-1,197.4 s: a row of tall

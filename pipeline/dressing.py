@@ -1424,6 +1424,10 @@ class Dressing:
             self.film_pieces()
         if self.film_on and any(((c.get("audit") or {}).get(k_, False)) for k_ in ("bale_groups", "scaffold", "huts", "post_boards", "flag_panels")):
             self.audit_pieces()
+        if self.film_on and self.slice3("mouth_closures"):
+            self.audit_mouth_closures()
+        if self.film_on and self.slice3("stands"):
+            self.scaffold_stands()
         if self.film_on:
             self.film_padding()
             self.film_screens()
@@ -1645,9 +1649,13 @@ class Dressing:
         road's edge), and mat / count / upright. Drawn on the junction's floor where it stands there (the film shows
         it there). SEEN: film and time in each entry's why; ESTIMATED: the exact ends and the offset."""
         sc = self.sc
-        for e in (self.c.get("race_day") or {}).get("pieces") or []:
+        rd_ = self.c.get("race_day") or {}
+        # slice3_pieces (T-105 slice 3): drawn as `pieces`, with race_day.slice3.pieces on (each marked t105_3)
+        for e in list(rd_.get("pieces") or []) + list(rd_.get("slice3_pieces") or []):
             if not e.get("enabled", True) or (e.get("model") and not self.race_model(e["model"])):
                 continue                                    # model: drawn with race_day.models.<model> on
+            if e.get("t105_3") and not self.slice3("pieces"):
+                continue                                    # slice 3's pieces: race_day.slice3.pieces
             a, b = float(e["from_m"]), float(e["to_m"])
             ia, ib = self.idx(a), self.idx(b)
             if ia is None or ib is None:
@@ -1671,6 +1679,10 @@ class Dressing:
                 lt_ = e.get("lettering") or {}
                 if lt_ and e.get("across_m") and self.race_model("lettering"):
                     self._piece_lettering(pts, int(ks[0]), col, float(e.get("h_m", 1.2)), float(e.get("w_m", 0.7)), lt_)
+            elif e["kind"] == "sentry_box":                 # slice 3: a sentry box a frame shows (open front to the road)
+                j = int(ks[len(ks) // 2])
+                x, y, z, t, f = self.at(j, col, beyond)
+                sf.sentry_box(self.lay, x, y, z, t, f, self.P, wall=str(e.get("wall", "timber_dark")))
             elif e["kind"] in ("bales", "tyres"):
                 n_ = int(e.get("count", 3))
                 j = int(ks[len(ks) // 2])
@@ -1688,6 +1700,166 @@ class Dressing:
                 continue
             self.log("piece_" + e["kind"], int(ks[len(ks) // 2]), col, "seen (config pieces): " + str(e.get("why", ""))[:60])
             self.film_stats["pieces_" + e["kind"]] = self.film_stats.get("pieces_" + e["kind"], 0) + 1
+
+    # ------------------------------------------------------------------ T-105 slice 3
+    def slice3(self, name):
+        """config/dressing.yaml race_day.slice3.<name> (T-105 slice 3): false or missing = as lap 0.40.12."""
+        return bool(((self.c.get("race_day") or {}).get("slice3") or {}).get(name, False))
+
+    def _object_pad_rows(self):
+        """race_day.object_pads (T-105 slice 3, switch race_day.slice3.object_pads): padding the race-dressing audit saw
+        round a lamp column, signal post, sign leg or telegraph pole (data/race_dressing_audit.csv padding_at_object
+        rows, checked frame by frame) that no survey row has, given as rows of the race-day survey's form so
+        film_padding draws each as it draws a surveyed pad (round the lamp drawn there, or the post the notes name, in
+        the colour they give; logos not drawn). [] when off."""
+        if not self.slice3("object_pads"):
+            return []
+        out = []
+        for e in (self.c.get("race_day") or {}).get("object_pads") or []:
+            if not e.get("enabled", True):
+                continue
+            m = float(e["at_m"])
+            out.append({"a": m, "b": m, "side": e["side"], "notes": str(e["notes"]), "setback": str(e.get("setback", "1")),
+                        "height": e.get("height", "high"), "value": "padding", "kind": "barrier", "film": "audit",
+                        "src": f"seen (audit: {e.get('film', '')})"})
+        self.film_stats["object_pads_rows"] = len(out)
+        return out
+
+    def audit_mouth_closures(self):
+        """race_day.slice3.mouth_closures (T-105 slice 3): crowd barriers across the side-road mouths the race-dressing
+        audit found closed in the 2023 onboard and nothing draws (data/race_dressing_audit.csv mouth_closure rows of med
+        or high confidence, covered = no, each keyed by an entry of race_day.mouth_closures.rows after a check against
+        its frame; `skip` entries are left out with the reason). The barrier stands across the mouth of the road that
+        leaves the course nearest the row's station on that side (within `reach_m`: the audit's stations are +-20 m),
+        `setback_m` into it from the course's edge, a panel line from one side of the mouth to the other. Never on the
+        course: the mouth's floor is the side road's. SEEN: the mouth closed and the colour (film and time per row);
+        ESTIMATED: the set-back and the ends."""
+        sc, fs = self.sc, self.film_stats
+        mc = (self.c.get("race_day") or {}).get("mouth_closures") or {}
+        path = getattr(sc, "work", sc.root) / "data/race_dressing_audit.csv"
+        if not path.exists():
+            return
+        keyed = {(int(e["from_m"]), e["side"]): e for e in mc.get("rows") or []}
+        reach = float(mc.get("reach_m", 25.0))
+
+        def count(k):
+            fs[k] = fs.get(k, 0) + 1
+
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            if r.get("kind") != "mouth_closure" or r.get("confidence") not in ("med", "high") or r.get("covered") != "no" \
+                    or str(r.get("v0404", "")).startswith("drawn"):
+                continue
+            e = keyed.get((int(float(r["station_from_m"])), r["side"]))
+            if e is None or e.get("skip"):
+                count("mouth_closures_skipped")
+                continue
+            a, b = float(r["station_from_m"]), float(r["station_to_m"])
+            m_ = (a + b) / 2 + float(e.get("shift_m", 0.0))
+            i0 = self.idx(m_)
+            if i0 is None:
+                continue
+            m_new = float(self.to_new(np.array([m_]))[0]) if self.to_new is not None else m_
+            if abs(float(self.s_map[i0]) - m_new) > 5.0:
+                continue                                    # outside this section
+            col = "LR".index(r["side"])
+            k_ = int(round(reach / self.step))
+            near_ = np.zeros(self.n, bool)
+            near_[max(0, i0 - k_):min(self.n, i0 + k_ + 1)] = True
+            runs = [q for q in _runs(self.junc[:, col]) if near_[q].any()]
+            if not runs:
+                count("mouth_closures_no_mouth")
+                continue
+            best = min(runs, key=lambda q: int(np.min(np.abs(q - i0))))
+            if len(best) * self.step < 3.0:
+                count("mouth_closures_no_mouth")
+                continue
+            back = float(e.get("setback_m", mc.get("setback_m", 2.0)))
+            k = best[::max(1, int(round(1.0 / self.step)))]
+            if k[-1] != best[-1]:
+                k = np.r_[k, best[-1]]
+            d = np.array([self.at(int(j), col, back)[:2] for j in k])
+            mat = "barrier_grey" if re.search(r"grey|mesh|steel", (r.get("colour") or "") + " " + (r.get("what") or ""), re.I) \
+                else "barrier_yellow"
+            sc._panels(self.lay, d, mat, self.surface, self.P)
+            src = f"audit: {r.get('seen') or (r.get('film', '') + ' ' + r.get('t_s', '') + ' s')}"
+            self.log("audit_mouth_closure", int(best[len(best) // 2]), col, src, f"{mat} across the mouth, {len(best) * self.step:.0f} m")
+            count("mouth_closures")
+
+    def scaffold_stands(self):
+        """race_day.stands (T-105 slice 3, switch race_day.slice3.stands): the race-week scaffold spectator stands the
+        films show, unpeopled (street_furniture.scaffold_stand). Each entry: from_m / to_m (lap stations), side,
+        beyond_m (its front line past the road's edge; always behind any wall, hedge or bank drawn there), rows, rise_m,
+        tread_m, banner (a look) and why (SEEN film and time). Slid up to 10 m along the road, and back, until its
+        footprint is clear of buildings and side roads, else not drawn. SEEN: the stand, side and stretch; ESTIMATED: the
+        ends (+-10 m), the set-back and every size."""
+        sc, fs = self.sc, self.film_stats
+        for e in (self.c.get("race_day") or {}).get("stands") or []:
+            if not e.get("enabled", True):
+                continue
+            a, b = float(e["from_m"]), float(e["to_m"])
+            m_ = (a + b) / 2
+            i0 = self.idx(m_)
+            if i0 is None:
+                continue
+            m_new = float(self.to_new(np.array([m_]))[0]) if self.to_new is not None else m_
+            if abs(float(self.s_map[i0]) - m_new) > 5.0:
+                continue                                    # outside this section
+            col = "LR".index(e["side"])
+            L = float(b - a)
+            # a road mouth inside the stretch: the stand takes the longest part clear of it (2 m each side), if 10 m
+            # or more (Old Braddan's churchyard gate, Kirk Michael's farm lane); the film's stands stop at them
+            ia, ib = self.idx(a), self.idx(b)
+            if ia is not None and ib is not None and ib > ia:
+                g_ = int(round(2.0 / self.step))
+                jm = self.junc[:, col].copy()
+                for q in _runs(jm):
+                    jm[max(0, q[0] - g_):min(self.n, q[-1] + g_ + 1)] = True
+                free = [q for q in _runs(~jm[ia:ib + 1]) if len(q)]
+                if len(free) and sum(len(q) for q in free) < ib - ia + 1:
+                    best = max(free, key=len)
+                    if len(best) * self.step < 10.0:
+                        fs["stands_no_room"] = fs.get("stands_no_room", 0) + 1
+                        continue
+                    i0 = ia + int(best[len(best) // 2])
+                    L = float(len(best) * self.step)
+                    fs["stands_shortened"] = fs.get("stands_shortened", 0) + 1
+            rows, rise, tread = int(e.get("rows", 5)), float(e.get("rise_m", 0.45)), float(e.get("tread_m", 0.8))
+            D = rows * tread
+            got = None
+            L0 = L
+            # whole length slid up to 10 m; then 60 % of it at either end of the stretch (a drive across the middle)
+            for Lx, dm in [(L0, d_) for d_ in (0.0, 5.0, -5.0, 10.0, -10.0)] + [(0.6 * L0, d_) for d_ in (-0.2 * L0, 0.2 * L0)]:
+                L = Lx
+                j = int(np.clip(i0 + round(dm / self.step), 0, self.n - 1))
+                if sc.pit_rows[j]:
+                    continue
+                back = float(e.get("beyond_m", 4.0))
+                for g in self.edges_at(j, col, hard=True):
+                    if g[0] - 0.5 < back + D and g[1] > back - 0.5:      # in or against an edge: behind it
+                        back = max(back, g[1] + 0.6)
+                for extra in (0.0, 2.0, 4.0):
+                    x, y, z, t, f = self.at(j, col, back + extra)
+                    c = np.array([x, y])
+                    # every 2 m along and four lines deep (a drive or side road between sparse feet put two stands on
+                    # its tarmac in the first section builds: Braddan 2,768 L, Kirk Michael 24,239 L), and no road mouth
+                    # along the stand's stretch of the edge
+                    foot = [c + t * u * L / 2 - f * v * D for u in np.linspace(-1.0, 1.0, max(3, int(L / 2.0) + 1))
+                            for v in (0.0, 0.33, 0.67, 1.0)]
+                    k_ = int(round((L / 2 + 2.0) / self.step))
+                    mouth_ = bool(self.junc[max(0, j - k_):min(self.n, j + k_ + 1), col].any())
+                    if not mouth_ and all(self.clear_of_buildings(q[0], q[1], 0.6) for q in foot):
+                        got = (j, x, y, z, t, f)
+                        break
+                if got:
+                    break
+            if got is None:
+                fs["stands_no_room"] = fs.get("stands_no_room", 0) + 1
+                continue
+            j, x, y, z, t, f = got
+            sf.scaffold_stand(self.lay, x, y, z, t, f, self.P, length=L, rows=rows, rise=rise, tread=tread,
+                              banner=e.get("banner"), z_ground=lambda u, v: float(self.surface(u, v)[0]))
+            self.log("race_stand", j, col, "seen (config stands): " + str(e.get("why", ""))[:60], f"{L:.0f} m, {rows} rows")
+            fs["stands"] = fs.get("stands", 0) + 1
 
     def _mountain2025_rows(self, a_c):
         """race_day.audit.mountain2025 (T-105 slice 2): the race-week rows of the TT-fortnight 2025 Mountain drive
@@ -1911,7 +2083,7 @@ class Dressing:
         def count(k):
             fs[k] = fs.get(k, 0) + 1
 
-        for r in self.film.unique("barrier", ("padding",), dedupe=12.0):
+        for r in self.film.unique("barrier", ("padding",), dedupe=12.0) + self._object_pad_rows():
             n_ = r["notes"].lower()
             m = re.search(r"every (?:about )?(\d+)(?:\s*-\s*(\d+))? ?m", n_)
             if m and r["b"] - r["a"] > 20:
@@ -2187,6 +2359,7 @@ class Dressing:
         # the same cells (Quarterbridge cafe: white crowd blocks on the forecourt behind the Motul air fence at the kerb)
         lay_over = {}
         house_ = set()          # extra rows with `brands: house`: boards printed with the house brands only
+        over_ = set()           # T-105 slice 3: extra rows with `over_none: true` draw over cells a film `none` row claims
         mf_on = bool(raceday.mouth_fixes()) if self.film_on else False
         for e in c.get("extra") or []:
             if not e.get("enabled", True):
@@ -2194,11 +2367,15 @@ class Dressing:
             # T-056 (race_day.mouth_fixes): `mouth_fix: new` rows stand only with the fixes on, `old` ones only with them off
             if e.get("mouth_fix") == "new" and not mf_on or e.get("mouth_fix") == "old" and mf_on:
                 continue
+            if e.get("t105_3") and not self.slice3("runs"):
+                continue                    # T-105 slice 3's runs (race_day.slice3.runs; false = as 0.40.12)
             a_, b_ = sorted((float(e["from_m"]), float(e["to_m"])))
             if e.get("layer"):
                 lay_over[(a_, b_, e["side"])] = e["layer"]
             if str(e.get("brands", "")) == "house":
                 house_.add((a_, b_, e["side"]))
+            if e.get("over_none") and e.get("t105_3"):
+                over_.add((a_, b_, e["side"]))
             rows.append((9.5 if e.get("layer") and self.film_on else 9, a_, b_, e["side"], e["kind"], e.get("mat"),
                          e.get("height", "mid"), str(e.get("setback", "1")), e.get("why", ""), "seen (config extra): " + e.get("why", "")))
         # the typed race-day survey (data/raceday_survey.csv): the kind is the surveyor's, not read from notes. Its
@@ -2327,6 +2504,12 @@ class Dressing:
                     taken.update((sd, c10, lay_) for c10 in cells)
                     prev_ = list(claimed.get((sd, lay_), ()))
                     claimed.setdefault((sd, lay_), []).append((a, b))
+                elif (a, b, side_) in over_:
+                    # T-105 slice 3 (Sulby, 31,647-31,660 L): a frame-checked extra row whose stations a film `none` row
+                    # ends inside (the survey's 10 m cells end the gap late); it takes its own stations whatever the
+                    # cells say. Only rows marked over_none and t105_3 (race_day.slice3.runs)
+                    cells = list(span)
+                    taken.update((sd, c10, l_) for c10 in cells for l_ in ("safety", "crowd"))
                 else:
                     cells = [c10 for c10 in span if (sd, c10, "safety") not in taken and (sd, c10, "crowd") not in taken]
                     taken.update((sd, c10, l_) for c10 in cells for l_ in ("safety", "crowd"))   # a row with no model still claims its cells

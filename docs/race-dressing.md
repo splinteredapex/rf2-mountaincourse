@@ -133,17 +133,88 @@ them); Keppel's blocks are at the far end of the row and barely in the frame (st
 Mile blocks are a single height where the film's have a lower step; the METZELER letters are thinner than the
 printed logo, and the tyre logo is not drawn; the matte bales read grey in the offline renderer's sunlight.
 
+## Slice 3 (19 Dec)
+
+Every piece below ships on, behind its own switch. Each false restores lap 0.40.12 exactly: 16 section builds with
+every slice-3 switch off are byte-identical to the branch before slice 3 in every game file (`scenery.obj`,
+`track.obj`, `rf2/`, every csv). Only `preview.png` and `build_info.yaml` differ, and those differ between any two runs.
+
+| Switch | Draws | SEEN |
+| --- | --- | --- |
+| `race_day.slice3.pieces` (list `slice3_pieces`, at the end of race_day so the ledger-pinned lines do not move) | the sentry box before Governor's, 59,806 L (dark timber, open front, on the island behind the kerb); two black wrapped bales at the far end of the Bungalow's blue blocks, 49,627 R | 2023 1,237.0-1,237.5 s; 2023 1,027.6 s |
+| `race_day.slice3.runs` | Sulby's yard mouth, 31,647-31,660 L (yellow panels, `over_none`: the survey's `none` row ended inside the cell); St Ninian's air fence, 395-430 R (plain blue: the Monster print is partner art); Barregarrow's white blocks, 20,880-20,900 R | 2023 636.0-636.3 s, 22.0 s, 434.8 s |
+| `race_day.slice3.mouth_closures` | the audit's `mouth_closure` rows (med or high, `covered = no`), each checked in its frame and keyed in `mouth_closures.rows`. Panels go across the nearest mapped mouth within 25 m, set back 1.5-3 m, in yellow (grey for a mesh row). Drawn: 185 R, 3,867 R, 6,445 L, 8,562 L (grey), 37,151 L. Not drawn, no mapped mouth within reach: 225 R, 3,750 L | 17.6, 102.3, 148.1, 179.0, 752.7 s |
+| `race_day.slice3.object_pads` | the audit's `padding_at_object` rows no survey row has, drawn by `film_padding` as a surveyed pad: 346 L, 646 L (lamps), 15,790 L (telegraph pole), 22,970 R, 38,125 L and 38,145 R (signal posts with heads, Parliament Square), 50,447 L (sign post) | 20.6, 25.8, 337.4, 480.5, 774.9, 775.7, 1,044.6 s |
+| `race_day.slice3.stands` | race-week scaffold stands, nobody on them (`street_furniture.scaffold_stand`: tube frame, ledgers, raking transoms, braces, footboards, grey seats, guard rails, a red banner where the film has one). Each sits behind the hard edge and is slid up to 10 m, then cut to 60 %, until its footprint is clear of buildings, side roads and road mouths. A road mouth inside the stretch shortens the stand to the longest clear part. Drawn in sections: 16-36 L, 236-264 L, 624-652 L, Old Braddan 2,730-2,786 L (shortened at the churchyard gate), Kirk Michael 24,148-24,174 L | 13.1, 18.4-18.9, 25.4, 81.0, 501.9 s |
+| `landmarks.yaml` Governor's `rubble`, `pad3`, `stub` | the round rubble pillar, the printed padded block and the rubble stub: `docs/corner-planting.md` | 1,241.8-1,242.4 s, Harrison 1,028.3 s |
+
+**Corrections found in the frames.**
+
+- The audit's Black Dub run (14,687-14,706 L) is on the right in the 2023 onboard (307.0-308.0 s), where survey row
+  14,665-14,716 R already draws it. No row was added.
+- The "tyre stacks at 1,241.8 s" are the island's black sack ring, drawn in slice 2.
+- The Windy Corner air fence starts right after the shelter in the 2023 onboard (1,079.4 s), as the survey has it
+  (hut 52,269, run from 52,279). The 2025 start at 52,196 is not taken.
+- The Bedstead footbridge is already a landmark (59,144, arch form).
+
+### Section-build evidence (slice 3)
+
+There are 16 sections: Governor's, the start, Braddan, Union Mills, Crosby, the Highlander, Black Dub, 15.6 km,
+Barregarrow, Kirk Michael twice, Sulby, the Schoolhouse, Parliament Square, the Bungalow and Brandywell. Each was built
+on and off.
+
+- **Road:** RaceSurface and every Road object are byte-identical. Two sections differ in `track.obj`, and only in
+  vertex shade: St Ninian's air fence and the Barregarrow blocks darken the verge at their feet (`contact_ao`), with
+  0 geometry lines changed.
+- **No life:** 0 triangles in any crowd, person, tent, toilet, van, car, camp, flag, bunting or sheep material, in
+  every section, on and off.
+- **Pads:**
+  - `pad_on_road` is unchanged in every section.
+  - No stand, pad, piece or run stands on tarmac.
+  - The mouth closures stand across the side road's own tarmac by design: the film shows them across the mouth. The
+    course road is clear. Their feet sit +0.01 to +0.07 m off the pad (minimum per closure). The median of about
+    +0.17 m is the bottom rail between the feet.
+  - The first stand placement put two stands on a drive (Braddan 2,768 L, Kirk Michael 24,239 L). The footprint test
+    is now dense and checks for road mouths, and both rows are gone.
+- **Cost per piece (triangles):**
+
+  | Piece | Triangles |
+  | --- | --- |
+  | Stand | 1,750-3,900 |
+  | Mouth closure | 184-736 |
+  | Object pad | 34 |
+  | Telegraph pad (with its pole) | 60 |
+  | Signal pad (with heads) | 334 |
+  | Governor's island | +450 (pillar 264, stub about 70, block and print about 140, sentry box about 60), +2 objects |
+  | St Ninian's air fence | 104 |
+  | Barregarrow blocks | 450 |
+  | Bungalow bales | 256 |
+
+- **Worst view (`draw_budget.csv`):** the start, at 250 m: 351,944 triangles and 161 objects, against 343,740 and 157
+  before (+2.4 %, the three stands). That is 23 % of the 1.5 M budget. No new texture or material.
+- **The 2,000-2,500 m band:** nothing added. The nearest new piece is the Braddan stand at about 2,730.
+
+**Quality pass (rider's eye beside the film frame, `work/race_dressing_3/sheets/`).**
+
+- Read well: the barrier panels, the stands (a scaffold frame like the films' tube stands), Barregarrow's white blocks,
+  Governor's pillar (now a rubble drum) and its printed block.
+- Fixed in this slice, the worst three: the square-looking pillar, the plain blue block without the Arai print, and the
+  missing stub.
+- Still primitive: the sentry box (a plain dark box), the Bungalow's bales (a smooth black cylinder lying down), and
+  St Ninian's air fence (short plain blue lengths where the film has a tall printed Monster fence).
+
 ## Left (not drawn), listed
 
 - **Leak (edge lane):** `data/roadside_reference.csv` draws 14 posts and 10 huts gated by `scenery.race_day`, not by
   `life` or `fixed` (`pipeline/scenery.py`, not this lane's file).
-- Stands from the survey (scaffold grandstands 24,148-24,256 L, Braddan churchyard, Bray Hill 600-650 L, Halfway House
-  8,135): no stand model good enough; enclosures stay off.
-- Mouth closures and padding-at-object rows the audit lists as not drawn: not yet.
-- Sentry box 59,805 L before Governor's and bales 49,605 R at the Bungalow: no room clear of the pads.
-- The 2025 Bungalow's yellow barriers with blue sheeting (the 2023 blocks are drawn); Guthrie's coping band (edge lane);
-  the Bedstead footbridge (59,150); the Windy air fence's 2025 start (52,196).
-- Sulby 31,647-31,660 L (yellow across the wide tarmac mouth): its cells go to the next row; a cell-share fix is for
-  the survey code's owner.
+- Stands not drawn:
+  - Kirk Michael's second stand (24,226-24,256 L, well back across a field): no clear footprint, even at 15 m back.
+  - The start straight's 66-101 L: in the sections' pit rows. The lap decides it.
+  - Halfway House (8,135): no film row of medium or high confidence.
+  - Enclosures stay off.
+- Mouth closures 225 R and 3,750 L: no mapped mouth within 25 m.
+- Pads not drawn: 808 R and 862 L (may be paint), 4,708 L (a white pier), 8,175 R (a pad or a drum, beside the film pole).
+- The audit's 494.5 s run (white piers) and 743.7 s run (the film has it on the other side): not drawn.
+- The 2025 Bungalow's yellow barriers with blue sheeting (the 2023 blocks are drawn). Guthrie's coping band (edge lane).
 - Rule kinds stay off with `life` (ESTIMATED, no film row): `marshal_posts_at_corners`, the `tv_towers` list,
   `enclosures`.

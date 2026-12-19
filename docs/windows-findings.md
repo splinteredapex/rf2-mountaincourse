@@ -2988,3 +2988,55 @@ identical in all six section builds (Braddan, Union Mills, Ballaugh-Quarry Bends
   28,706 R, the fence double at 58,290-58,320 L and Kirk Michael's kerbs were not reached.
 - **To check on the next lap:** walls_on_pad has no new row at 36,870-36,900 R only once the parapet cut is in; give-way
   and stop lines unchanged at Glencrutchery, Lheaney Road, Strang Road; film check within half a point of 0.40.10.
+
+## 19 Dec, 18:56: T-105 slice 3, race-week dressing and Governor's island (section builds only, no game run)
+
+Full record: `docs/race-dressing.md` "Slice 3" and `docs/corner-planting.md` (Governor's). No change to the road
+paint, the road surface or the line. RaceSurface and every Road object are byte-identical in all 16 section builds.
+
+- **Bridge parapets stop at a junction mouth** (`scenery.bridge_parapet_mouth_cut`, its own commit, before the
+  dressing). A map bridge's parapet is split where a road leaves the course on its side, and a piece under 2 rows is
+  dropped. Parapets with explicit `runs` or a `flare` are left as they were (Ballaugh, Kirk Michael, Sulby): their
+  section builds are byte-identical with the switch on.
+  - The lap-wide cuts, each checked in a film frame:
+    - Milntown, Glen Auldyn Road, 36,886-36,897 R (the fault): walls_on_pad and feet_on_pad rows 2 -> 0.
+    - Greeba, Mill Road, 10,576-10,577 R: 2023 217.3-218.2 s.
+    - Quarterbridge, 1,950-1,957 L: 54.4-55.3 s.
+    - Union Mills, 4,174-4,177 R: 110.5-111.1 s.
+  - Side effect: the parapet's banner boards are split again around the cut, so at Quarterbridge the brand slots
+    change.
+- **Governor's, SEEN 2023 1,241.8-1,242.4 s and Harrison 2025 1,028.3 s:** the pillar is a round whitewashed rubble
+  drum, no longer the 16-sided render drum that read as a square. The blue padded block now has rolled edges, and the
+  white oval with ARAI faces the riders, 1.8 m clear of the drum: as near as the island's 2.5 m clearing allows. A
+  low rubble stub stands between the drum and the block. Against the pillar would need the road lane to cut
+  `road.islands` `clear_margin_m` to 0.3, or to keep the block's materials. The film's "tyre stacks" are the sack ring
+  (slice 2).
+- **Added, every piece behind `race_day.slice3.*`, SEEN film and time on each:**
+  - the sentry box at 59,806 L;
+  - the Bungalow's far bales at 49,627 R;
+  - Sulby's yard mouth, 31,647-31,660 L;
+  - St Ninian's air fence, 395-430 R;
+  - Barregarrow's white blocks, 20,880-20,900 R;
+  - 5 audit mouth closures;
+  - 7 pads round objects;
+  - 5 scaffold stands, unpeopled.
+- **Corrected from the frames:**
+  - The audit's Black Dub run is on the right, and is already drawn.
+  - Windy Corner's air fence starts at the shelter, as surveyed; the 2025 start is rejected.
+  - The Bedstead footbridge was already drawn.
+- **Proofs:**
+  - With every switch off, 16 sections are byte-identical in every game file.
+  - 0 life triangles in any section.
+  - pad_on_road is unchanged.
+  - No new object stands on the course's tarmac. The mouth closures stand across the side road's own tarmac, as the
+    film shows them, with their feet within +0.01 to +0.07 m of it.
+  - The worst view is the start: 351,944 triangles (+2.4 %).
+  - Nothing was added between 2,000 and 2,500 m.
+- **Side effect to check:** in section 15.6-16.0 km a 37-face patch of the bank at about 15,799 L changes from turf to
+  mossy rock face with slice 3 on. The geometry is the same, and switching slice 3 off restores it. The only slice-3
+  piece there is the telegraph pole's pad at 15,790 L.
+- **To check on the next lap:**
+  - Glen Auldyn Road's mouth is open.
+  - Governor's nose reads like the film.
+  - The start straight's stands do not fall in the pit rows.
+  - Every walls_on_pad and feet_on_pad row for this slice is a mouth closure.
