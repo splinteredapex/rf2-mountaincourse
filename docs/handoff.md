@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 05:52 (**0.40.0 reviewed; patches 0.40.1 and 0.40.2 built and backed up; patch 0.40.3 building; nothing exported**).
+Last updated: 19 Dec 2026, 06:05 (**0.40.0 reviewed; patches 0.40.1 and 0.40.2 built and backed up; patch 0.40.3 building; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -32,9 +32,11 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
     clear; Braddan's railing in the render at 2,652; `Walls_003_stone_wall_2` not on tarmac at 2,592-2,608 R. Then back
     up, fill the CHANGES placeholders, changelog row, findings section, set the tasks `checked`.
   - **Export the newest build that has passed its checks** (0.40.3 if it passes, else 0.40.1), on Chris's word only.
-- **At work (05:52):** two Opus element sessions: `walls-at-pavement` (T-090, edge: ten cells where the film has a wall
-  at the pavement and the model draws it 5-10 m back) and `moor-colour` (T-064, far: the Gooseneck's lawn green, the
-  moor at Kate's, the hill at Windy Corner; sea and coast untouched). Their work would go into a 0.40.4.
+- **Merged after 0.40.3 started, in no build yet (718 tests; they go into a 0.40.4):** T-090's wall cells
+  (`walls_at_pavement_t090`: five mapped mouths trimmed to the films' openings, two dropped; proven on a section only at
+  15,460 R) and T-064's land colour (`rough_grazing` in `config/materials.yaml`: the Gooseneck's inside as moor grass).
+- **At work (06:05):** two Opus element sessions: `cuttings` (T-013, edge: the rock faces at Kate's Cottage 53,600-53,800 L
+  and Laurel Bank 13,700-13,760 L) and `fronts-at-pavement` (T-100, objects: six buildings the films show at the pavement).
 - **Tree "slats" (T-092, blocked on a drive):** the straight-edged panels in crowns at 2.2-2.3 km are the SHADOWS of
   neighbouring trees' shade sheets (T-038) cutting the leaf cards; shadows Low or Off removes them offline. A fix was tried
   and not merged (branch and worktree `trees-r4`, WIP `d476713`). Chris: one pass through Braddan with Shadows on Low.
@@ -42,8 +44,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   (T-076, T-078); the Gooseneck's inside (T-077); houses on the sea from Kate's (`far_view.ground_reach` takes effect only
   with the export); the oncoming give-way line at Signpost; the Nook bend's feel; whether the growth over the banks' seam
   reads as flat cards (it does at 59,610 offline; switch `hedges_r4.bank_seam`); fps at 2.0-2.5 km for any 0.40.x.
-- **Film anchors are off:** the 2023 onboard about 50 m late at 58,250-58,520 m (T-089), 23 m early at the Nook (T-072);
-  rows at Creg-ny-Baa 20-40 m late.
+- **Film anchors are off:** 2023 onboard 50 m late at 58,250-58,520 (T-089), 23 m early at the Nook (T-072).
 - **A section build is not the lap:** prove layouts on a lap. Section builds run in map stations; render stations are
   absolute. A section's pit strip clears walls on its side; a section that ends on a main road lays that road back along
   the course (false hedges on tarmac in `walls_on_pad`); lone piers and the leaf cost of a wider view only show on the lap.
@@ -53,8 +54,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 1. Export and drive the newest 0.40.x with an fps capture (T-002): it decides the rest. 2. Foliage he will judge first: hedges
 (T-091 part 1), crowns (T-092: Shadows Low test first). 3. Junction finish: Cronk-ny-Mona's film anchor and left side (T-089),
-kerbs and stop line (T-061), Governor's (T-071). 4. Walls at the pavement (T-090, at work), hedges at mouths (T-099).
-5. Moor colour and the Mountain views (T-064, at work), Kate's cutting (T-013). 6. Checks in the build (T-096).
+kerbs and stop line (T-061), Governor's (T-071). 4. Walls and fronts at the pavement (T-090, T-100 at work), hedges at mouths (T-099).
+5. Moor colour and the Mountain views (T-064), the cuttings (T-013, at work). 6. Checks in the build (T-096).
 
 ## Waiting on Chris
 
@@ -73,9 +74,8 @@ lane or Governor's Bridge: closed to the public.
    signs drawn covered; the moor ground back on the lit shader lap-wide; far hedges to 2 km and Onchan's ground to 3.4 km at
    about +2 % triangles in the slow 2.0-2.5 km stretch; the Crosby moved 24 m on the 2022 car film's evidence; the Creg's
    forecourt walls removed; rule piers capped 0.3 m over their wall; the bank at 9,590 R not drawn (the films show ivy,
-   no stone).
-3. Hedge blossom: a seasonal choice (not drawn).
-4. Housekeeping, the rest (T-024): four old `agent-*` worktrees with one changed tracked file each, old bulk in `out/`, the
+   no stone); the far coast's white strip left as it is (T-064). Hedge blossom: a seasonal choice (not drawn).
+3. Housekeeping, the rest (T-024): four old `agent-*` worktrees with one changed tracked file each, old bulk in `out/`, the
    9 old pull requests, and `main`.
 
 ## Hazards (read before touching these)
@@ -99,6 +99,6 @@ lane or Governor's Bridge: closed to the public.
 
 19 Dec, 05:52: 384 GB free. Backups kept under the rule: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.0` to
 `v0.40.2` (`v0.37.0` and `v0.38.0` deleted overnight, 11 GB). Worktrees: `staging-0.40` (the build), `staging-0.39` (the
-installed build's export), `walls-at-pavement`, `moor-colour`, `trees-r4` (unmerged WIP), four old `agent-*` (card 4).
+installed build's export), `cuttings`, `fronts-at-pavement`, `trees-r4` (unmerged WIP), four old `agent-*` (card 3).
 Removed overnight with the tool, private folders unchanged each time: every merged task's worktree. Scratch section
 builds `build/fs0401`, `cr0401`, `kcon`, `kcoff` in the main checkout may be deleted (not in git).
