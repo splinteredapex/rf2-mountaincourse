@@ -1,0 +1,939 @@
+station_from_m,station_to_m,side,strip,width_m,kerb,surface,behind,film,t_from_s,t_to_s,confidence,status,notes
+0,110,L,pavement,3.0,raised,tarmac,wall,video_car2022,15.0,22.0,med,SEEN,"wide grey apron, junction mouth at start"
+0,240,R,pavement,1.2,raised,tarmac,wall,video_car2022,15.0,30.0,low,SEEN,narrow strip then low wall and hedge
+110,240,L,pavement,2.5,raised,tarmac,wall,video_car2022,22.7,30.0,high,SEEN,"parked car, stone wall behind"
+240,400,L,pavement,1.5,raised,tarmac,wall,video_car2022,30.6,39.8,high,SEEN,stone wall behind
+240,260,R,pavement,0.8,raised,tarmac,hedge,video_car2022,30.6,31.2,low,SEEN,hedge at edge
+260,300,R,none,0.0,none,tarmac,wall,video_car2022,31.8,33.7,low,SEEN,stone wall at tarmac edge
+300,400,R,pavement,0.6,raised,tarmac,wall,video_car2022,34.3,39.8,low,SEEN,very narrow strip in front of wall
+400,420,L,unclear,0.0,raised,tarmac,unclear,video_car2022,40.4,41.1,low,SEEN,St Ninian's crossroads side road mouth
+400,410,R,unclear,0.0,raised,tarmac,unclear,video_car2022,40.4,40.4,low,SEEN,crossroads mouth
+410,430,R,forecourt,4.0,raised,tarmac,building,video_car2022,41.1,41.9,med,SEEN,EVF petrol station
+420,480,L,pavement,1.5,raised,tarmac,wall,video_car2022,41.9,45.9,med,SEEN,"double yellows, post box"
+430,480,R,pavement,1.8,raised,tarmac,building,video_car2022,42.7,45.9,med,SEEN,shops then houses
+480,520,L,pavement,2.0,raised,tarmac,building,video_car2022,46.7,49.1,med,SEEN,"school building and blue railings, double yellows"
+480,950,R,pavement,2.0,raised,tarmac,wall,video_car2022,46.7,88.3,high,SEEN,houses behind low walls and hedges; drive and side road mouths
+520,660,L,pavement,2.0,raised,tarmac,fence,video_car2022,49.9,60.4,high,SEEN,"blue railings, grass beyond"
+660,750,L,pavement,1.6,raised,tarmac,wall,video_car2022,61.2,67.6,med,SEEN,side road mouths at 660 and 730
+750,950,L,pavement,1.5,raised,tarmac,wall,video_car2022,68.4,88.3,high,SEEN,"stone/rendered walls, double yellows"
+950,980,L,unclear,0.0,raised,tarmac,unclear,video_car2022,89.4,91.8,low,SEEN,signalled junction mouth (Ballaquayle Rd area) at 950-980
+950,1430,R,pavement,1.5,raised,tarmac,wall,video_car2022,89.4,119.1,high,SEEN,"footway behind walls/hedges, gateposts, drives"
+980,1080,L,verge,0.8,flush,grass,hedge,video_car2022,93.0,98.8,med,SEEN,"grass bank/verge and hedge at tarmac edge, double yellows"
+1080,1320,L,pavement,1.3,raised,tarmac,wall,video_car2022,99.4,113.0,high,SEEN,"kerb with double yellows, stone/white walls, hedges behind; side road at 1260"
+1320,1430,L,pavement,1.1,raised,tarmac,wall,video_car2022,113.5,119.1,med,SEEN,"Quarterbridge Road, narrowing, walls and hedges"
+1430,1500,L,none,0.0,none,tarmac,wall,video_car2022,119.6,122.9,low,SEEN,"ivy/hedge and stone wall at edge, drive mouth at 1460"
+1430,1520,R,pavement,1.3,raised,tarmac,wall,video_car2022,119.6,124.0,high,SEEN,footway behind wall/fence
+1500,1680,L,verge,0.6,flush,grass,hedge,video_car2022,123.5,132.9,med,SEEN,"narrow grass/leaf-litter verge at foot of hedge bank, double yellows"
+1520,1650,R,pavement,1.4,raised,tarmac,wall,video_car2022,124.6,131.3,med,SEEN,footway behind stone wall then hedge
+1650,1680,R,pavement,1.5,raised,tarmac,verge,video_car2022,131.8,132.9,med,SEEN,footway then grass strip ~2 m then hedge
+1680,1710,L,unclear,0.0,raised,tarmac,unclear,video_car2022,133.5,134.6,low,SEEN,"side road junction (stop sign, island)"
+1680,1890,R,pavement,1.5,raised,tarmac,wall,video_car2022,133.5,149.5,high,SEEN,"footway, red postbox, walls, hedges, drives"
+1710,1740,L,hard_shoulder,1.8,flush,tarmac,wall,video_car2022,135.3,136.6,low,SEEN,"old road apron beyond white edge line, wall behind"
+1740,1870,L,verge,0.6,flush,grass,bank,video_car2022,137.2,147.6,med,SEEN,"grass bank at edge, double yellows; side lane mouth 1770"
+1870,1900,L,pavement,1.0,raised,tarmac,wall,video_car2022,148.5,150.4,low,SEEN,narrow footway with bollards approaching Quarterbridge roundabout
+1890,2010,R,unclear,0.0,none,tarmac,unclear,video_car2022,150.4,161.7,low,SEEN,"Quarterbridge roundabout, red-white barriers"
+1900,2010,L,unclear,0.0,none,tarmac,unclear,video_car2022,151.4,161.7,low,SEEN,"Quarterbridge roundabout, red-white barriers"
+2010,2090,L,verge,1.5,flush,grass,open,video_car2022,162.3,166.4,med,SEEN,"grass island/verge with barriers, then verge to stone wall"
+2010,2380,R,pavement,1.2,raised,tarmac,wall,video_car2022,162.3,183.5,high,SEEN,"footway behind stone wall, rugby fields beyond"
+2090,2400,L,verge,1.2,flush,grass,wall,video_car2022,167.0,184.7,med,SEEN,brown dead-grass/bracken verge at foot of stone wall
+2380,2400,R,pavement,0.8,raised,tarmac,wall,video_car2022,184.1,184.7,med,SEEN,"footway narrowing, wall and bank"
+2400,2490,L,verge,1.0,flush,grass,wall,video_car2022,185.3,190.0,med,SEEN,brown verge at foot of stone wall
+2400,2460,R,none,0.0,none,tarmac,wall,video_car2022,185.3,188.2,low,SEEN,wall and bank at tarmac edge
+2460,2560,R,unclear,0.0,none,tarmac,unclear,video_car2022,188.8,194.1,low,SEEN,"road widening for Braddan junction, right edge far"
+2490,2590,L,verge,1.0,raised,grass,wall,video_car2022,190.6,195.9,med,SEEN,"kerbed brown strip against stone wall, Braddan approach"
+2560,2610,R,none,0.0,raised,tarmac,wall,video_car2022,194.7,197.1,low,SEEN,wall and bank at edge
+2590,2640,L,none,0.0,raised,tarmac,wall,video_car2022,196.5,198.8,low,SEEN,kerb and curved wall at tarmac edge
+2610,2830,R,unclear,0.0,none,tarmac,unclear,video_car2022,197.7,213.8,low,SEEN,Braddan Bridge roundabout and hatched islands
+2640,2820,L,unclear,0.0,none,tarmac,unclear,video_car2022,199.6,213.3,low,SEEN,"Braddan Bridge junction/roundabout, red-white barriers on left edge"
+2820,2880,L,none,0.0,raised,tarmac,wall,video_car2022,213.8,216.4,low,SEEN,"brick/stone retaining wall at edge, gardens above"
+2830,2880,R,none,0.0,none,tarmac,hedge,video_car2022,214.3,216.4,low,SEEN,hedge at edge
+2880,2890,L,none,0.0,raised,tarmac,wall,video_car2022,216.9,216.9,low,SEEN,retaining wall end
+2880,2980,R,pavement,1.0,raised,tarmac,wall,video_car2022,216.9,221.5,med,SEEN,"narrow kerbed footway beside hedge/wall/houses, roadworks cones"
+2890,3350,L,verge,1.0,flush,grass,bank,video_car2022,217.4,240.6,high,SEEN,"steep grass bank with rust-coloured earth edge, hedge above"
+2980,3350,R,verge,1.0,raised,grass,hedge,video_car2022,222.1,240.6,med,SEEN,concrete kerb then grass strip then hedge; drive/yard mouths at 3020 and 3340
+3350,3700,L,verge,1.0,flush,grass,bank,video_car2022,241.1,258.6,high,SEEN,"grass bank with rust earth edge, then gentler verge from 3640; Snugborough"
+3350,3590,R,verge,1.0,raised,grass,hedge,video_car2022,241.1,252.9,med,SEEN,concrete kerb then grass strip then hedge
+3590,3720,R,verge,1.5,raised,grass,hedge,video_car2022,253.5,259.6,med,SEEN,"kerb then wider grass verge with shrubs, hatched islands in road"
+3700,3720,L,pavement,1.5,flush,tarmac,verge,video_car2022,259.1,259.6,low,SEEN,"bus stop and shelter, small paved apron"
+3720,3750,L,unclear,0.0,raised,tarmac,unclear,video_car2022,260.1,261.2,low,SEEN,side road mouth at left
+3720,3770,R,verge,1.5,raised,grass,hedge,video_car2022,260.1,262.3,med,SEEN,kerb then grass and hedge
+3750,3790,L,verge,0.8,flush,grass,hedge,video_car2022,261.7,263.5,med,SEEN,narrow verge at foot of hedge
+3770,3830,R,pavement,1.1,raised,tarmac,verge,video_car2022,262.9,265.9,low,SEEN,"kerb, narrow grey footway, daffodil strip then wall; Union Mills bus shelter ahead"
+3790,3830,L,none,0.0,none,tarmac,wall,video_car2022,264.1,265.9,low,SEEN,"stone wall and hedge at tarmac edge, white edge line"
+3830,3880,L,none,0.0,none,tarmac,hedge,video_car2022,266.5,268.9,low,SEEN,"ivy hedge at edge, side road mouth at 3840"
+3830,3870,R,pavement,0.8,raised,tarmac,hedge,video_car2022,266.5,268.3,low,SEEN,"narrow kerbed strip, junction mouth at 3840"
+3870,4000,R,pavement,1.0,raised,tarmac,wall,video_car2022,268.9,276.1,med,SEEN,"kerbed footway, hedge/bank/wall behind"
+3880,4030,L,verge,0.6,flush,grass,hedge,video_car2022,269.5,277.9,med,SEEN,narrow earth/leaf-litter strip at foot of ivy hedge/wall
+4000,4140,R,pavement,0.7,raised,tarmac,wall,video_car2022,276.7,283.7,low,SEEN,"narrow strip with wall/hedge behind, white dashed edge line"
+4030,4060,L,unclear,0.0,none,tarmac,unclear,video_car2022,278.5,279.7,low,SEEN,"side road mouth (Union Mills), parked car"
+4060,4100,L,pavement,1.0,raised,tarmac,wall,video_car2022,280.3,281.8,low,SEEN,"kerb, narrow footway, race barriers"
+4100,4160,L,none,0.0,none,tarmac,wall,video_car2022,282.2,285.0,low,SEEN,"stone wall at edge, white edge line"
+4140,4170,R,none,0.0,none,tarmac,wall,video_car2022,284.1,285.8,low,SEEN,wall at edge
+4160,4200,L,pavement,1.5,raised,flags,fence,video_car2022,285.8,288.4,low,SEEN,"footway with railing, side road mouth by phone box"
+4170,4200,R,unclear,0.0,none,tarmac,unclear,video_car2022,286.7,288.4,low,SEEN,"Union Mills crossroads, Spar"
+4200,4240,L,pavement,1.0,raised,tarmac,building,video_car2022,289.2,291.1,med,SEEN,"narrow footway with bollards, building at back"
+4200,4320,R,pavement,1.2,raised,tarmac,wall,video_car2022,289.2,296.3,med,SEEN,kerbed footway behind low walls and hedges
+4240,4260,L,forecourt,4.0,flush,tarmac,open,video_car2022,291.8,292.4,med,SEEN,Union Mills petrol station forecourt
+4260,4320,L,none,0.0,none,tarmac,wall,video_car2022,293.1,296.3,med,SEEN,sandstone wall at tarmac edge
+4320,4430,L,none,0.0,none,tarmac,wall,video_car2022,296.9,303.4,med,SEEN,"low sandstone walls at tarmac edge, drive mouths; dashed edge line"
+4320,4390,R,pavement,1.0,raised,tarmac,wall,video_car2022,296.9,300.8,low,SEEN,"narrow kerbed footway, wall/hedge behind"
+4390,4470,R,verge,1.0,raised,grass,hedge,video_car2022,301.5,306.0,low,SEEN,kerb then grass strip then hedge; side road at 4450
+4430,4480,L,verge,0.5,flush,grass,wall,video_car2022,304.1,306.6,low,SEEN,narrow earth strip at foot of wall
+4470,4620,R,verge,2.0,flush,grass,open,video_car2022,306.6,313.5,med,SEEN,"grass verge, field beyond"
+4480,4520,L,hard_shoulder,1.0,flush,tarmac,wall,video_car2022,307.3,308.9,low,SEEN,"grey apron beyond white edge line, house/wall behind"
+4520,4800,L,verge,0.5,flush,gravel,wall,video_car2022,309.3,321.9,med,SEEN,"narrow gravel/earth strip beyond white edge line, stone wall/hedge"
+4620,4800,R,verge,2.0,flush,grass,hedge,video_car2022,314.0,321.9,med,SEEN,grass bank/verge then hedge and trees
+4800,4880,L,verge,0.6,flush,gravel,wall,video_car2022,322.3,325.6,med,SEEN,"narrow strip beyond white edge line, stone wall/bank"
+4800,5276,R,verge,1.5,flush,grass,hedge,video_car2022,322.3,346.2,med,SEEN,"grass verge, hedge/field beyond; gateways at 4900-4920, stone wall behind at 5200-5230"
+4880,5276,L,verge,1.5,flush,grass,hedge,video_car2022,326.0,346.2,med,SEEN,"grass verge/bank at tarmac edge, hedge behind; field gateways"
+5276,5325,L,verge,0.5,flush,gravel,hedge,video_car2022,346.8,348.9,med,SEEN,"tall hedge at edge, narrow earth strip"
+5276,5394,R,verge,1.0,flush,grass,hedge,video_car2022,346.8,352.5,med,SEEN,"grass verge, hedge behind"
+5325,5710,L,verge,1.2,flush,grass,bank,video_car2022,349.4,369.3,high,SEEN,steep grass bank at tarmac edge; lane/gateway mouth at 5380-5400
+5394,5542,R,verge,1.5,flush,grass,open,video_car2022,353.0,360.4,med,SEEN,"grass verge, fields beyond, gateway at 5460; sheet label 5400-5550 m, re-placed by film time"
+5542,5671,R,verge,0.5,flush,grass,wall,video_car2022,360.9,367.2,med,SEEN,"narrow verge then low stone wall, field beyond; sheet label 5550-5680 m, re-placed by film time"
+5671,5750,R,verge,0.8,flush,grass,hedge,video_car2022,367.7,371.4,med,SEEN,"narrow grass verge and trimmed hedge; sheet label 5680-5760 m, re-placed by film time"
+5710,5750,L,none,0.0,none,tarmac,wall,video_car2022,369.8,371.4,low,SEEN,"stone wall and drive mouths at edge, Ballagarey approach; sheet label 5720-5760 m, re-placed by film time"
+5750,5873,L,none,0.0,none,tarmac,wall,video_car2022,371.9,377.7,low,SEEN,"masonry walls at tarmac edge, drive mouths; sheet label 5760-5880 m, re-placed by film time"
+5750,5862,R,pavement,0.7,flush,tarmac,wall,video_car2022,371.9,377.1,low,SEEN,"narrow strip then low stone wall; sheet label 5760-5870 m, re-placed by film time"
+5862,5938,R,none,0.0,raised,tarmac,wall,video_car2022,377.7,380.8,low,SEEN,"wall at edge round junction kerb returns; sheet label 5870-5940 m, re-placed by film time"
+5873,5959,L,verge,0.9,flush,grass,hedge,video_car2022,378.2,381.9,low,SEEN,"grass/hedge strip beyond white edge line, side lane at 5880-5890; sheet label 5880-5960 m, re-placed by film time"
+5938,6040,R,pavement,0.8,flush,tarmac,hedge,video_car2022,381.3,387.6,low,SEEN,"narrow grey strip, hedge/wall behind, Glen Vine"
+5959,6000,L,verge,0.8,flush,grass,wall,video_car2022,382.4,384.4,low,SEEN,"narrow grass strip, low walls"
+6000,6080,L,none,0.0,none,tarmac,wall,video_car2022,385.2,390.8,low,SEEN,white wall and race barriers at edge
+6040,6090,R,pavement,1.0,flush,tarmac,wall,video_car2022,388.4,391.6,low,SEEN,grey strip in front of wall
+6080,6200,L,verge,1.0,flush,grass,hedge,video_car2022,391.6,400.3,med,SEEN,grass verge then ivy hedge/wall; gateway at 6100
+6090,6200,R,pavement,1.3,flush,tarmac,wall,video_car2022,392.4,400.3,low,SEEN,"paved strip, lamp posts, walls"
+6200,6240,L,pavement,1.2,flush,tarmac,wall,video_car2022,401.1,403.5,low,SEEN,"flush paved strip with wall behind, dropped kerbs"
+6200,6240,R,pavement,1.5,raised,tarmac,wall,video_car2022,401.1,403.5,low,SEEN,"paved footway with kerb, white lines"
+6240,6260,L,none,0.0,none,tarmac,hedge,video_car2022,404.3,405.1,low,SEEN,ivy hedge at edge
+6240,6260,R,pavement,1.2,raised,tarmac,wall,video_car2022,404.3,405.1,med,SEEN,footway behind stone wall
+6260,6300,L,verge,1.5,flush,grass,wall,video_car2022,405.9,408.3,med,SEEN,"grass strip, School sign, bus shelter at 6300"
+6260,6290,R,verge,1.2,raised,grass,bank,video_car2022,405.9,407.5,med,SEEN,kerb then grass bank
+6290,6340,R,pavement,0.8,raised,tarmac,hedge,video_car2022,408.3,411.5,low,SEEN,"narrow kerbed strip, trimmed hedge behind"
+6300,6430,L,verge,1.0,raised,grass,hedge,video_car2022,409.1,423.0,med,SEEN,"kerbed grass strip 1 m, then footway ~1.5 m, then wall/hedge (footway set back behind grass)"
+6340,6480,R,pavement,1.3,raised,tarmac,wall,video_car2022,412.3,427.6,med,SEEN,footway in front of white cottages and walls; junction mouth at 6420-6440
+6430,6470,L,unclear,0.0,none,tarmac,unclear,video_car2022,424.2,426.9,low,SEEN,side road mouth with green island
+6470,6480,L,none,0.0,none,tarmac,hedge,video_car2022,427.6,427.6,low,SEEN,bank and hedge at edge
+6480,6600,L,pavement,1.1,raised,tarmac,wall,video_car2022,428.4,436.7,med,SEEN,"narrow kerbed footway, then shop front (blue building) 6520-6560, then walls"
+6480,6600,R,pavement,0.9,raised,tarmac,hedge,video_car2022,428.4,436.7,med,SEEN,"kerb, narrow strip, hedge/white wall behind"
+6600,6740,L,none,0.0,none,tarmac,hedge,video_car2022,437.5,445.7,med,SEEN,hedge/bank at tarmac edge; side-road mouth 6600-6630
+6600,6680,R,pavement,1.2,raised,tarmac,wall,video_car2022,437.5,442.0,med,SEEN,white garden walls and houses; kerb with black-white marks
+6680,6910,R,verge,1.0,flush,grass,hedge,video_car2022,442.6,455.9,med,SEEN,narrow grass verge or bank under hedge
+6740,6880,L,none,0.0,none,tarmac,wall,video_car2022,446.3,454.1,med,SEEN,stone wall at tarmac edge; church lane mouth 6760-6790
+6880,6920,L,verge,1.5,flush,grass,wall,video_car2022,454.7,456.5,med,SEEN,grass verge then wall; red paved drive at 6880
+6910,7150,R,none,0.0,raised,tarmac,wall,video_car2022,456.5,470.7,low,SEEN,kerb with narrow strip about 0.7 m then stone wall/hedge (not a walkable footway)
+6920,6940,L,none,0.0,none,tarmac,hedge,video_car2022,457.1,457.8,med,SEEN,tall hedge at edge
+6940,6960,L,forecourt,3.0,flush,tarmac,building,video_car2022,458.4,459.0,low,SEEN,paved drive entrance
+6960,6990,L,verge,1.5,flush,grass,hedge,video_car2022,459.6,460.8,med,SEEN,grass bank verge
+6990,7240,L,none,0.0,none,tarmac,wall,video_car2022,461.5,476.3,high,SEEN,rendered grey wall at edge
+7150,7680,R,pavement,1.5,raised,tarmac,wall,video_car2022,471.3,503.3,med,SEEN,pavement behind kerb with front garden walls and hedges; Crosby Crossroads side road mouth 7500-7520
+7240,7350,L,none,0.0,none,tarmac,hedge,video_car2022,476.9,483.0,med,SEEN,hedge at edge; parked cars
+7350,7400,L,verge,1.0,flush,grass,hedge,video_car2022,483.7,486.1,med,SEEN,narrow grass verge under hedge; warning sign 7380
+7400,7410,L,none,0.0,none,tarmac,hedge,video_car2022,486.7,486.7,med,SEEN,ivy hedge at edge
+7410,7470,L,pavement,1.2,raised,tarmac,wall,video_car2022,487.4,490.5,low,SEEN,pavement with parked cars at kerb; wall behind; start of village footway
+7470,7500,L,none,0.0,none,tarmac,building,video_car2022,491.1,492.3,med,SEEN,house/wall at edge before crossroads
+7500,7580,L,pavement,1.8,raised,tarmac,open,video_car2022,493.0,497.3,med,SEEN,Crosby Crossroads: kerb and grey pavement then grass; bus shelter 7540
+7580,7630,L,none,0.0,none,tarmac,open,video_car2022,497.9,500.3,low,SEEN,side road mouth (about 50 m) curving left with kerb; grass beyond
+7630,7790,L,verge,1.2,flush,grass,hedge,video_car2022,500.9,509.9,med,SEEN,grass bank verge under ivy hedge
+7680,7710,R,pavement,1.2,raised,tarmac,wall,video_car2022,503.9,505.1,med,SEEN,kerb with black-white marks; white house walls
+7710,7760,R,pavement,1.0,raised,tarmac,hedge,video_car2022,505.7,508.1,low,SEEN,narrow kerbed strip with drives; low wall/hedge behind
+7760,7800,R,verge,0.8,raised,grass,bank,video_car2022,508.7,510.5,med,SEEN,thin raised kerb then grass bank
+7790,7960,L,verge,1.5,flush,grass,hedge,video_car2022,510.5,520.1,med,SEEN,wide grass verge under hedge and ivy trees
+7800,7970,R,verge,1.2,raised,grass,hedge,video_car2022,511.1,520.7,med,SEEN,kerb edge then grass verge under hedge; side road mouth 7800-7830 open green
+7960,7990,L,verge,1.0,flush,grass,wall,video_car2022,520.7,521.8,low,SEEN,grass and low stone wall; lane mouth at 7990
+7970,8040,R,verge,0.8,flush,grass,hedge,video_car2022,521.3,524.7,low,SEEN,narrow verge under hedge; side road mouth 7980-8000
+7990,8040,L,verge,1.0,flush,grass,hedge,video_car2022,522.4,524.7,med,SEEN,grass verge under ivy hedge; lane mouth 7990-8000
+8040,8260,L,verge,1.5,flush,grass,hedge,video_car2022,525.1,535.3,med,SEEN,"grass verge/bank under hedge; 5th Milestone, Wagon and Horses; field gate near 8170"
+8040,8400,R,verge,1.3,flush,grass,hedge,video_car2022,525.1,542.8,med,SEEN,grass verge under hedge and gorse bank
+8260,8280,L,verge,1.0,flush,grass,wall,video_car2022,535.8,536.3,low,SEEN,small grass bank by pink house wall
+8280,8310,L,none,0.0,none,tarmac,open,video_car2022,536.9,538.0,low,SEEN,drive/lane mouth on left
+8310,8430,L,none,0.0,none,tarmac,wall,video_car2022,538.5,544.5,med,SEEN,dry stone wall at tarmac edge
+8400,8440,R,verge,1.5,flush,grass,hedge,video_car2022,543.4,545.0,med,SEEN,grass verge under trees
+8430,8440,L,none,0.0,none,tarmac,open,video_car2022,545.0,545.0,low,SEEN,drive/lane mouth with patched surface
+8440,8510,L,verge,1.0,flush,grass,hedge,video_car2022,545.6,548.9,med,SEEN,narrow grass verge under hedge/stone wall
+8440,8470,R,verge,1.2,raised,grass,hedge,video_car2022,545.6,546.7,low,SEEN,dashed kerb marks then grass verge
+8470,8510,R,verge,0.8,flush,grass,wall,video_car2022,547.2,548.9,med,SEEN,narrow verge under low stone wall and trees
+8510,8560,L,verge,1.5,flush,grass,wall,video_car2022,549.4,551.5,med,SEEN,grass verge then stone wall; pink cottage
+8510,8760,R,none,0.0,raised,tarmac,wall,video_car2022,549.4,562.4,med,SEEN,kerb with 0.4-0.6 m strip then stone wall or hedge; parked cars at 8700-8750
+8560,8590,L,none,0.0,none,tarmac,building,video_car2022,552.1,553.2,med,SEEN,cottage wall and gate at tarmac edge
+8590,8620,L,verge,1.2,flush,grass,hedge,video_car2022,553.7,554.8,med,SEEN,grass verge under hedge
+8620,8640,L,none,0.0,none,tarmac,open,video_car2022,555.4,555.9,low,SEEN,wide lane/drive mouth on left
+8640,8880,L,verge,1.3,flush,grass,hedge,video_car2022,556.5,568.7,med,SEEN,grass verge with daffodils under hedge; drive mouth about 8710 and 8850
+8760,8920,R,none,0.0,raised,tarmac,hedge,video_car2022,563.0,570.8,med,SEEN,kerb with narrow strip then clipped hedge; drives at 8850-8870
+8880,8990,L,verge,1.5,flush,grass,hedge,video_car2022,569.2,574.5,med,SEEN,grass verge under hedge and bank; chevron/bend sign
+8920,8990,R,none,0.0,none,tarmac,hedge,video_car2022,571.3,574.5,med,SEEN,hedge/stone wall at tarmac edge
+8990,9140,L,verge,1.2,flush,grass,bank,video_car2022,575.0,582.3,med,SEEN,steep grass/ivy bank verge beyond white edge line
+8990,9080,R,none,0.0,none,tarmac,bank,video_car2022,575.0,579.1,med,SEEN,hedge/stone bank at tarmac edge
+9080,9130,R,pavement,1.0,raised,tarmac,wall,video_car2022,579.6,581.8,low,SEEN,narrow kerbed strip in front of white house garden wall
+9130,9150,R,none,0.0,raised,tarmac,wall,video_car2022,582.3,582.8,low,SEEN,kerb then concrete wall/bank
+9140,9150,L,verge,1.0,flush,grass,wall,video_car2022,582.8,582.8,low,SEEN,verge by drive wall
+9150,9200,L,forecourt,3.0,flush,tarmac,wall,video_car2022,583.4,585.4,low,SEEN,paved private drive/forecourt behind low brick wall
+9150,9190,R,verge,0.8,raised,grass,hedge,video_car2022,583.4,584.9,low,SEEN,kerb with narrow grass verge under hedge
+9190,9250,R,none,0.0,raised,tarmac,hedge,video_car2022,585.4,588.0,low,SEEN,kerb with narrow strip then hedge/wall
+9200,9360,L,none,0.0,none,tarmac,wall,video_car2022,585.9,594.2,med,SEEN,garden/stone wall and bank at tarmac edge; Greeba Castle bend
+9250,9320,R,pavement,1.2,raised,tarmac,wall,video_car2022,588.6,591.9,low,SEEN,narrow pavement at white-gate houses; roadworks hoarding behind
+9320,9470,R,none,0.0,flush,tarmac,wall,video_car2022,592.5,600.9,med,SEEN,stone wall/bank at edge with kerb dashes; blue barrier from 9440
+9360,9390,L,verge,1.0,flush,grass,bank,video_car2022,594.8,596.0,low,SEEN,earth/grass bank edge before barrier
+9390,9540,L,none,0.0,none,tarmac,fence,video_car2022,596.6,605.1,med,SEEN,red-white temporary barrier blocks at tarmac edge
+9470,9640,R,none,0.0,flush,tarmac,hedge,video_car2022,601.5,611.1,med,SEEN,"hedge/ivy wall at edge, thin kerb dashes; blue barrier to 9500"
+9540,9640,L,none,0.0,none,tarmac,wall,video_car2022,605.7,611.1,med,SEEN,stone wall bank just beyond white edge line; 6th Milestone
+9640,9680,L,verge,1.0,flush,grass,bank,video_car2022,611.7,613.5,med,SEEN,grass bank verge before Appledene lane
+9640,9719,R,verge,1.2,raised,grass,hedge,video_car2022,611.7,615.9,med,SEEN,kerb dashes then grass verge with daffodils under hedge
+9680,9690,L,none,0.0,none,tarmac,open,video_car2022,614.1,614.1,low,SEEN,Appledene lane mouth with give way markings
+9690,9826,L,verge,0.7,flush,grass,hedge,video_car2022,614.7,621.9,med,SEEN,soil and grass strip under hedge bank
+9719,9748,R,none,0.0,raised,tarmac,hedge,video_car2022,616.4,617.5,med,SEEN,kerb with narrow strip under tall hedge
+9748,9778,R,pavement,1.0,raised,tarmac,wall,video_car2022,618.1,619.2,low,SEEN,short narrow footway in front of white house and gateposts
+9778,9846,R,none,0.0,none,tarmac,hedge,video_car2022,619.7,623.0,med,SEEN,hedge/trees at edge; house drive mouth about 9840
+9826,9943,L,verge,0.6,flush,grass,hedge,video_car2022,622.5,628.5,med,SEEN,narrow grass strip under hedge/stone wall; field gate 9880-9940
+9846,9884,R,none,0.0,raised,tarmac,hedge,video_car2022,623.6,625.2,low,SEEN,kerb with narrow strip under hedge
+9884,9943,R,verge,1.0,flush,grass,bank,video_car2022,625.8,628.5,med,SEEN,"grass and ivy verge with dashed edge line; sheet label 9890-9950 m, re-placed by film time"
+9943,10059,L,none,0.0,none,tarmac,wall,video_car2022,629.1,635.2,med,SEEN,"white rendered wall/hoarding at edge 9960-10050; wooden fence and stone dogs 10040-10070; sheet label 9950-10070 m, re-placed by film time"
+9943,9991,R,verge,1.0,raised,grass,hedge,video_car2022,629.1,631.4,med,SEEN,"kerb dashes then grass verge under hedge; sheet label 9950-10000 m, re-placed by film time"
+9991,10069,R,verge,0.7,raised,grass,hedge,video_car2022,631.9,635.8,low,SEEN,"narrow kerbed grass strip; field gate about 10050; sheet label 10000-10080 m, re-placed by film time"
+10059,10127,L,verge,0.5,flush,grass,wall,video_car2022,635.8,639.1,low,SEEN,"narrow soil/grass strip under stone wall and hedge; sheet label 10070-10140 m, re-placed by film time"
+10069,10098,R,none,0.0,raised,tarmac,hedge,video_car2022,636.3,637.4,low,SEEN,"kerb with narrow strip under hedge; sheet label 10080-10110 m, re-placed by film time"
+10098,10147,R,pavement,1.0,raised,tarmac,wall,video_car2022,638.0,640.2,low,SEEN,"short footway in front of cottage wall and bins at 10120-10160; drive mouth 10130; sheet label 10110-10160 m, re-placed by film time"
+10127,10137,L,none,0.0,none,tarmac,wall,video_car2022,639.6,639.6,med,SEEN,"stone walls at edge by cottage; sheet label 10140-10150 m, re-placed by film time"
+10137,10225,L,verge,0.8,flush,grass,bank,video_car2022,640.2,644.6,med,SEEN,"narrow grass verge under ivy bank; cottage at 10200-10240; sheet label 10150-10240 m, re-placed by film time"
+10147,10244,R,none,0.0,raised,tarmac,hedge,video_car2022,640.7,645.7,med,SEEN,"kerb with narrow strip under tall hedge; sheet label 10160-10260 m, re-placed by film time"
+10225,10244,L,none,0.0,none,tarmac,building,video_car2022,645.1,645.7,med,SEEN,"stone cottage wall at edge; sheet label 10240-10260 m, re-placed by film time"
+10244,10264,L,verge,1.0,flush,grass,wall,video_car2022,646.2,646.8,med,SEEN,"grass verge in front of low stone wall; sheet label 10260-10280 m, re-placed by film time"
+10244,10274,R,none,0.0,none,tarmac,open,video_car2022,646.2,647.3,low,SEEN,"field gateway with white fence and wide paved entrance; sheet label 10260-10290 m, re-placed by film time"
+10264,10338,L,none,0.0,none,tarmac,wall,video_car2022,647.3,650.6,med,SEEN,"stone/sandstone wall at edge beyond white line; sheet label 10280-10350 m, re-placed by film time"
+10274,10306,R,none,0.0,flush,tarmac,hedge,video_car2022,647.9,649.0,med,SEEN,"hedge/ivy at edge; sheet label 10290-10320 m, re-placed by film time"
+10306,10422,R,verge,0.6,raised,grass,hedge,video_car2022,649.5,655.0,low,SEEN,"narrow verge with thin kerb under ivy hedge; sheet label 10320-10430 m, re-placed by film time"
+10338,10443,L,verge,1.2,flush,grass,bank,video_car2022,651.2,656.2,med,SEEN,"grass verge under ivy bank; Greeba Bridge; sheet label 10350-10450 m, re-placed by film time"
+10422,10559,R,none,0.0,flush,tarmac,hedge,video_car2022,655.6,662.2,med,SEEN,"hedge/ivy at tarmac edge; red phone box 10540; sheet label 10430-10560 m, re-placed by film time"
+10443,10464,L,none,0.0,none,tarmac,wall,video_car2022,656.7,657.3,med,SEEN,"cottage garden wall at tarmac edge; sheet label 10450-10470 m, re-placed by film time"
+10464,10475,L,forecourt,3.0,raised,tarmac,wall,video_car2022,657.8,657.8,low,SEEN,"paved cottage entrance with kerb and low wall; sheet label 10470-10480 m, re-placed by film time"
+10475,10640,L,none,0.0,none,tarmac,wall,video_car2022,658.4,666.7,med,SEEN,"stone wall at tarmac edge, field behind; daffodil bank 10600-10630; sheet label 10480-10640 m, re-placed by film time"
+10559,10600,R,none,0.0,none,tarmac,open,video_car2022,662.8,664.5,low,SEEN,"side road mouth with hatching, phone box and fence"
+10600,10680,R,verge,1.5,flush,grass,hedge,video_car2022,665.1,669.0,med,SEEN,grass verge beyond dashed edge line under clipped hedge
+10640,10680,L,verge,1.0,flush,grass,wall,video_car2022,667.3,669.0,med,SEEN,grass verge in front of stone wall and gate
+10680,10720,L,verge,1.5,flush,grass,hedge,video_car2022,669.5,671.2,med,SEEN,wide grass verge under tall hedge; bus shelter 10710
+10680,10760,R,pavement,1.0,raised,tarmac,wall,video_car2022,669.5,673.4,low,SEEN,narrow kerbed pavement in front of low garden walls and hedges; traffic island kerb at 10680
+10720,10830,L,none,0.0,none,tarmac,wall,video_car2022,671.8,677.4,med,SEEN,stone and brick garden walls at edge; hatched parking bay mouth 10730-10750
+10760,10920,R,none,0.0,raised,tarmac,hedge,video_car2022,674.0,682.1,med,SEEN,kerb with narrow strip under tall hedge; bus shelter 10810
+10830,10870,L,forecourt,3.0,raised,tarmac,building,video_car2022,677.9,679.5,low,SEEN,paved forecourt of white hall/pub with kerb
+10870,10890,L,none,0.0,none,tarmac,wall,video_car2022,680.0,680.5,med,SEEN,low brick wall at edge
+10890,10920,L,forecourt,4.0,raised,tarmac,open,video_car2022,681.0,682.1,low,SEEN,paved car park entrance with kerb
+10920,10930,L,none,0.0,none,tarmac,open,video_car2022,682.6,682.6,low,SEEN,car park mouth
+10920,10950,R,verge,0.8,flush,grass,hedge,video_car2022,682.6,683.5,low,SEEN,narrow verge beyond dashed edge under hedge
+10930,10950,L,verge,1.0,flush,grass,bank,video_car2022,683.1,683.5,med,SEEN,grass bank under trees
+10950,10980,L,none,0.0,none,tarmac,open,video_car2022,684.0,685.0,low,SEEN,side lane mouth with signs
+10950,10990,R,none,0.0,raised,tarmac,wall,video_car2022,684.0,685.4,med,SEEN,farm entrance stone wall with kerb
+10980,11110,L,verge,1.3,flush,grass,hedge,video_car2022,685.4,691.1,med,SEEN,grass verge under ivy trees/hedge; Harold's bend sign
+10990,11040,R,verge,1.0,raised,grass,hedge,video_car2022,685.9,687.8,med,SEEN,kerb then grass verge; field track entrance 11010-11030
+11040,11100,R,verge,0.8,raised,grass,hedge,video_car2022,688.3,690.7,med,SEEN,kerb then narrow grass under hedge
+11100,11160,R,none,0.0,raised,tarmac,wall,video_car2022,691.1,693.5,med,SEEN,kerb with narrow strip then stone wall/barn fence
+11110,11200,L,none,0.0,none,tarmac,wall,video_car2022,691.6,695.3,med,SEEN,stone wall at tarmac edge
+11160,11180,R,none,0.0,flush,tarmac,wall,video_car2022,693.9,694.4,med,SEEN,brick barn wall at edge
+11180,11390,R,verge,0.6,flush,grass,hedge,video_car2022,694.9,705.3,low,SEEN,narrow grass strip under ivy hedge with white edge line; gravel entrance 11370
+11200,11230,L,verge,1.2,flush,grass,bank,video_car2022,695.8,696.8,med,SEEN,grass and soil verge before white house
+11230,11280,L,none,0.0,none,tarmac,building,video_car2022,697.3,699.2,med,SEEN,house gable and barn wall at tarmac edge; 7th Milestone
+11280,11300,L,verge,1.2,flush,grass,wall,video_car2022,699.8,700.3,med,SEEN,grass verge behind stone wall
+11300,11360,L,none,0.0,none,tarmac,wall,video_car2022,700.9,703.6,med,SEEN,stone-faced bank at tarmac edge
+11360,11390,L,verge,1.5,flush,grass,bank,video_car2022,704.2,705.3,med,SEEN,grass verge with black bales at Gorse Lea
+11390,11470,L,verge,1.3,flush,grass,hedge,video_car2022,705.8,709.7,med,SEEN,grass verge with marker posts; TT hoarding blocks behind from 11440
+11390,11640,R,verge,0.8,flush,grass,hedge,video_car2022,705.8,719.0,med,SEEN,narrow grass strip beyond white edge line under trees and hedge; 11520-11610 wider grass bank
+11470,11550,L,none,0.0,none,tarmac,fence,video_car2022,710.2,714.1,med,SEEN,white hoarding panels and red-white blocks at tarmac edge
+11550,11600,L,verge,1.5,flush,grass,hedge,video_car2022,714.6,716.8,med,SEEN,grass verge under ivy trees
+11600,11760,L,verge,1.0,flush,grass,bank,video_car2022,717.4,725.6,med,SEEN,grass and soil bank verge under trees
+11640,11670,R,none,0.0,none,tarmac,wall,video_car2022,719.5,720.6,med,SEEN,stone wall and paved drive entrance with hedge
+11670,11740,R,verge,1.5,flush,grass,hedge,video_car2022,721.2,724.5,med,SEEN,grass verge under hedge
+11740,11760,R,none,0.0,none,tarmac,open,video_car2022,725.0,725.6,low,SEEN,gravel entrance
+11760,11813,L,none,0.0,none,tarmac,building,video_car2022,726.1,728.6,med,SEEN,house gable and garden wall/railing at edge
+11760,11790,R,none,0.0,none,tarmac,wall,video_car2022,726.1,727.4,low,SEEN,paved entrance with stone wall
+11790,11835,R,verge,1.5,flush,grass,hedge,video_car2022,728.0,729.9,med,SEEN,grass verge under hedge
+11813,11887,L,verge,1.2,flush,grass,bank,video_car2022,729.2,733.0,med,SEEN,soil/grass bank verge
+11835,11868,R,none,0.0,none,tarmac,open,video_car2022,730.5,731.7,low,SEEN,"paved quarry or field entrance; sheet label 11830-11860 m, re-placed by film time"
+11868,12005,R,verge,1.2,flush,grass,hedge,video_car2022,732.4,740.7,med,SEEN,"grass verge; sheet label 11860-12000 m, re-placed by film time"
+11887,12142,L,verge,1.5,flush,grass,hedge,video_car2022,733.6,749.7,med,SEEN,"wide grass verge under hedge and ivy trees; small lane mouth about 12060; sheet label 11880-12140 m, re-placed by film time"
+12005,12084,R,verge,1.0,flush,grass,hedge,video_car2022,741.4,745.9,med,SEEN,"grass verge under trees and hedge; sheet label 12000-12080 m, re-placed by film time"
+12084,12152,R,verge,0.8,raised,grass,hedge,video_car2022,746.6,750.4,low,SEEN,narrow verge with kerb under hedge; concrete slab at 12140
+12142,12162,L,none,0.0,none,tarmac,open,video_car2022,750.4,751.0,low,SEEN,side road mouth at Ballacraine approach
+12152,12191,R,verge,0.6,flush,grass,wall,video_car2022,751.0,753.0,low,SEEN,narrow grass strip under ivy/stone wall
+12162,12240,L,none,0.0,raised,tarmac,wall,video_car2022,751.7,756.2,med,SEEN,low stone wall at kerb; Ballacraine traffic-light junction 12190-12280
+12191,12280,R,none,0.0,raised,tarmac,hedge,video_car2022,753.6,758.6,low,SEEN,kerb radius at Ballacraine junction with hedge behind
+12240,12280,L,none,0.0,none,tarmac,open,video_car2022,756.8,758.6,low,SEEN,Ballacraine crossroads open junction area
+12280,12300,L,none,0.0,none,tarmac,building,video_car2022,759.2,759.8,med,SEEN,white house wall with small paved apron at tarmac edge
+12280,12360,R,verge,0.6,flush,grass,hedge,video_car2022,759.2,763.3,med,SEEN,narrow grass strip under ivy bank beyond white edge line
+12300,12370,L,none,0.0,none,tarmac,wall,video_car2022,760.3,763.9,med,SEEN,high stone wall at edge beyond white line
+12360,12540,R,verge,1.2,flush,grass,hedge,video_car2022,763.9,773.7,med,SEEN,grass verge under ivy hedge
+12370,12520,L,verge,1.0,flush,grass,bank,video_car2022,764.5,772.5,med,SEEN,steep grass/ivy bank with narrow verge
+12520,12590,L,none,0.0,none,tarmac,fence,video_car2022,773.1,776.5,med,SEEN,white hoarding panel and bank at tarmac edge; Ballaspur bend
+12540,12600,R,verge,1.0,flush,grass,fence,video_car2022,774.2,777.1,med,SEEN,grass verge with red-white barrier blocks behind
+12590,12720,L,verge,1.4,flush,grass,hedge,video_car2022,777.1,784.0,med,SEEN,grass verge with blue barrier behind 12600-12640; 8th Milestone
+12600,12720,R,verge,1.2,flush,grass,hedge,video_car2022,777.6,784.0,med,SEEN,grass verge under ivy hedge
+12720,12840,L,verge,1.3,flush,grass,hedge,video_car2022,784.5,790.8,med,SEEN,grass verge with low stone wall behind from 12790
+12720,12840,R,verge,1.1,flush,grass,hedge,video_car2022,784.5,790.8,med,SEEN,grass verge under ivy hedge; field gate 12740
+12840,12850,L,verge,1.0,flush,grass,hedge,video_car2022,791.4,791.4,med,SEEN,grass bank verge
+12840,12980,R,verge,0.6,flush,grass,bank,video_car2022,791.4,798.7,med,SEEN,narrow grass strip under steep grass bank; gravel track entrance 12940
+12850,12880,L,none,0.0,raised,tarmac,wall,video_car2022,792.0,793.1,med,SEEN,stone wall with kerb and lane mouth
+12880,12920,L,verge,1.0,flush,grass,bank,video_car2022,793.7,795.4,med,SEEN,grass/soil verge under ivy bank
+12920,12950,L,none,0.0,raised,tarmac,open,video_car2022,796.0,797.1,low,SEEN,side lane mouth with STOP sign and kerb
+12950,12980,L,verge,1.0,raised,grass,bank,video_car2022,797.7,798.7,med,SEEN,kerb then grass verge; Ballig Bridge approach
+12980,13080,L,verge,1.2,flush,grass,bank,video_car2022,799.2,803.7,med,SEEN,grass and soil verge under trees
+12980,13000,R,none,0.0,none,tarmac,wall,video_car2022,799.2,799.7,med,SEEN,stone retaining wall at edge
+13000,13060,R,verge,1.2,flush,grass,bank,video_car2022,800.2,802.7,med,SEEN,grass verge beyond white edge line
+13060,13140,R,none,0.0,raised,tarmac,wall,video_car2022,803.2,806.9,med,SEEN,white parapet wall and stone wall at edge of Ballig Bridge
+13080,13130,L,none,0.0,none,tarmac,wall,video_car2022,804.2,806.3,med,SEEN,white-washed parapet/wall then side road mouth with parked cars
+13130,13150,L,none,0.0,none,tarmac,open,video_car2022,806.9,807.4,low,SEEN,gate and gravel drive at tarmac edge
+13140,13201,R,verge,1.2,raised,grass,bank,video_car2022,807.4,810.1,med,SEEN,kerb then grass verge under ivy bank
+13150,13171,L,forecourt,3.0,flush,gravel,building,video_car2022,808.0,808.5,low,SEEN,gravel drive and parking in front of white house
+13171,13201,L,none,0.0,none,tarmac,hedge,video_car2022,809.0,810.1,med,SEEN,garden wall and hedge at tarmac edge
+13201,13252,L,none,0.0,none,tarmac,hedge,video_car2022,810.6,813.3,high,SEEN,"ivy hedge bank at tarmac edge, Doran's Bend"
+13201,13332,R,verge,1.5,flush,grass,open,video_car2022,810.6,817.6,med,SEEN,"dashed edge line, grass verge ~1.5 m then trees/open slope"
+13252,13890,L,none,0.0,none,tarmac,bank,video_car2022,813.3,847.8,high,SEEN,steep grass/ivy bank at tarmac edge; lane mouth ~13420 passed
+13332,13800,R,none,0.0,none,tarmac,wall,video_car2022,817.6,842.9,med,SEEN,"low wall/parapet with gate piers at tarmac edge, narrow edge strip under 0.8 m"
+13800,13920,R,verge,1.5,flush,grass,open,video_car2022,842.9,849.4,med,SEEN,"grass verge ~1.5 m flush, then trees/field; camper vans beyond at 13800"
+13890,13930,L,forecourt,1.0,flush,gravel,building,video_car2022,847.8,849.9,low,SEEN,narrow flush paved/gravel strip in front of white cottage with parked car
+13920,13949,R,verge,1.5,flush,grass,wall,video_car2022,849.4,851.0,med,SEEN,grass verge ~1.5 m then low wall
+13930,14190,L,none,0.0,none,tarmac,bank,video_car2022,849.9,863.9,high,SEEN,steep bank at tarmac edge; barrier/hay-bale protection from ~14070
+13949,14159,R,none,0.0,none,tarmac,wall,video_car2022,851.0,862.3,med,SEEN,"stone wall at tarmac edge, narrow edge strip; Ballaugh? wall continues to buildings"
+14159,14179,R,forecourt,3.0,flush,tarmac,wall,video_car2022,862.3,863.4,low,SEEN,wide tarmac entrance apron beside stone wall and chalet park
+14179,14240,R,pavement,0.8,raised,tarmac,fence,video_car2022,863.4,866.6,low,SEEN,narrow strip with low kerb along timber fence/chalets; hard to tell across road
+14190,14230,L,forecourt,3.0,flush,tarmac,wall,video_car2022,863.9,866.1,low,SEEN,"wide flush tarmac apron/lay-by beside green workshop building, cone at 14210"
+14230,14400,L,none,0.0,none,tarmac,bank,video_car2022,866.1,875.4,high,SEEN,steep rock/ivy bank at tarmac edge
+14240,14280,R,none,0.0,none,tarmac,hedge,video_car2022,866.6,868.8,med,SEEN,clipped hedge at tarmac edge
+14280,14330,R,verge,1.0,flush,grass,bank,video_car2022,868.8,871.5,med,SEEN,grass verge ~1 m flush then wooded bank
+14330,14470,R,none,0.0,none,tarmac,hedge,video_car2022,871.5,879.3,med,SEEN,"hedge-topped low wall/bank at tarmac edge, narrow edge strip"
+14400,14440,L,verge,0.8,flush,grass,bank,video_car2022,875.4,877.6,med,SEEN,narrow grass verge ~0.8 m at foot of rock bank
+14440,14740,L,none,0.0,none,tarmac,bank,video_car2022,877.6,894.4,high,SEEN,"rock/grass bank at tarmac edge; 9th Milestone, Black Dub"
+14470,14500,R,verge,1.5,flush,grass,hedge,video_car2022,879.3,881.0,med,SEEN,grass verge ~1.5 m then hedge in front of Black Dub grounds
+14500,14530,R,forecourt,3.0,flush,tarmac,building,video_car2022,881.0,882.7,med,SEEN,tarmac apron in front of The Black Dub with cones
+14530,14570,R,none,0.0,none,tarmac,wall,video_car2022,882.7,884.9,med,SEEN,"white rendered wall of Black Dub at tarmac edge, narrow edge strip under 0.8 m"
+14570,14600,R,verge,1.0,flush,grass,hedge,video_car2022,884.9,886.6,med,SEEN,grass verge ~1 m then hedge
+14600,14690,R,none,0.0,none,tarmac,wall,video_car2022,886.6,891.6,med,SEEN,"low stone wall/hedge at tarmac edge, straw-bale blue wrap beyond"
+14690,14880,R,verge,1.5,flush,grass,bank,video_car2022,891.6,902.1,med,SEEN,"grass verge ~1.5 m flush then wooded slope, Glen Helen"
+14740,14880,L,verge,1.0,flush,grass,bank,video_car2022,894.4,902.1,med,SEEN,narrow grass verge ~1 m at foot of bank
+14880,15350,L,none,0.0,none,tarmac,bank,video_car2022,902.1,928.3,high,SEEN,grass/ivy bank at tarmac edge; Glen Helen 1
+14880,15400,R,none,0.0,none,tarmac,wall,video_car2022,902.1,931.1,med,SEEN,"low stone wall at tarmac edge with narrow edge strip, fields beyond"
+15350,15440,L,verge,1.5,flush,grass,hedge,video_car2022,928.3,933.4,med,SEEN,grass verge ~1.5 m then wooded hedge bank
+15400,15490,R,forecourt,10.0,flush,tarmac,open,video_car2022,931.1,936.3,med,SEEN,"Glen Helen car park mouth, open tarmac with island, signs, phone box"
+15440,15560,L,none,0.0,none,tarmac,hedge,video_car2022,933.4,940.9,med,SEEN,ivy hedge/bank at tarmac edge; lane mouth ~15480
+15490,15600,R,verge,1.0,flush,grass,bank,video_car2022,936.3,943.5,low,SEEN,narrow grass strip ~1 m behind edge line then race barriers and wooded bank
+15560,15600,L,verge,1.0,flush,grass,hedge,video_car2022,940.9,943.5,med,SEEN,grass verge ~1 m then ivy hedge
+15600,15610,L,verge,1.0,flush,grass,wall,video_car2022,943.5,944.1,med,SEEN,narrow grass verge on top of retaining wall
+15600,16330,R,none,0.0,none,tarmac,bank,video_car2022,943.5,985.0,med,SEEN,steep wooded bank at tarmac edge
+15610,15870,L,none,0.0,none,tarmac,wall,video_car2022,944.1,960.2,high,SEEN,"stone retaining/cottage wall at tarmac edge, Sarah's Cottage; barriers and white wall from 15790"
+15870,16080,L,verge,1.2,flush,grass,bank,video_car2022,960.2,971.8,high,SEEN,"grass verge ~1.2 m flush then ivy bank/trees, Creg Willey's Hill"
+16080,16230,L,verge,1.5,flush,grass,hedge,video_car2022,971.8,979.9,high,SEEN,"grass verge ~1.5 m flush then hedge/trees, 10th Milestone"
+16230,16270,L,pavement,1.0,raised,tarmac,wall,video_car2022,979.9,982.0,med,SEEN,narrow footway with kerb in front of houses and boundary walls
+16270,16390,L,verge,1.5,flush,grass,bank,video_car2022,982.0,987.9,high,SEEN,grass verge ~1.5 m flush then bank/field
+16330,16360,R,forecourt,5.0,flush,gravel,building,video_car2022,985.0,986.5,low,SEEN,farm yard entrance hardstanding with stone barns
+16360,16400,R,verge,1.0,flush,grass,building,video_car2022,986.5,988.4,low,SEEN,narrow grass strip beside stone barn; concrete lane mouth ~16380
+16390,16470,L,none,0.0,none,tarmac,wall,video_car2022,987.9,991.9,med,SEEN,"drystone wall at tarmac edge, narrow earth strip under 0.5 m"
+16400,16800,R,verge,1.2,flush,grass,bank,video_car2022,988.4,1008.0,med,SEEN,grass verge/bank ~1.2 m flush then field wall
+16470,16560,L,verge,1.5,flush,grass,hedge,video_car2022,991.9,996.3,high,SEEN,"grass verge ~1.5 m then hedge, 40 mph signs at 16520"
+16560,16590,L,none,0.0,none,tarmac,hedge,video_car2022,996.3,997.8,high,SEEN,"tall hedge at tarmac edge, Lambfell"
+16590,16640,L,none,0.0,none,tarmac,building,video_car2022,997.8,1000.2,high,SEEN,stone barn gable/wall at tarmac edge
+16640,16660,L,none,0.0,none,tarmac,wall,video_car2022,1000.2,1001.1,high,SEEN,"drystone wall at tarmac edge, field gate"
+16660,17040,L,verge,2.0,flush,grass,open,video_car2022,1001.1,1019.8,high,SEEN,"grass verge ~2 m flush then field, Cronk y Voddy; gate gap ~16990"
+16800,17040,R,verge,1.5,flush,grass,open,video_car2022,1008.0,1019.8,med,SEEN,grass slope ~1.5 m from edge line then open moor with gorse
+17040,17150,L,verge,1.5,flush,grass,bank,video_car2022,1019.8,1025.2,high,SEEN,grass verge ~1.5 m flush then bank/hedge
+17040,17150,R,verge,1.5,flush,grass,bank,video_car2022,1019.8,1025.2,high,SEEN,"grass slope/bank ~1.5 m flush, gorse behind"
+17150,17400,L,verge,1.5,flush,grass,hedge,video_car2022,1025.2,1037.5,high,SEEN,grass verge ~1.5 m then tall hedge/trees; Little London approach
+17150,17200,R,pavement,1.0,raised,tarmac,wall,video_car2022,1025.2,1027.7,low,SEEN,narrow kerbed strip in front of garden walls of white houses; cones on it
+17200,17400,R,verge,1.0,flush,grass,hedge,video_car2022,1027.7,1037.5,med,SEEN,"grass strip ~1 m, driveway mouth ~17200-17215"
+17400,17410,L,none,0.0,none,tarmac,open,video_car2022,1037.5,1038.0,med,SEEN,side road mouth on left (Molyneux's junction)
+17400,17440,R,none,0.0,none,tarmac,open,video_car2022,1037.5,1039.5,low,SEEN,side road mouth on right then bus shelter and hedge
+17410,17703,L,none,0.0,none,tarmac,bank,video_car2022,1038.0,1052.8,high,SEEN,"steep grass/gorse bank at tarmac edge, Molyneux's"
+17440,17481,R,forecourt,1.5,flush,tarmac,wall,video_car2022,1039.5,1041.6,low,SEEN,narrow flush tarmac/gravel strip before church house boundary wall
+17481,17521,R,none,0.0,none,tarmac,wall,video_car2022,1041.6,1043.6,med,SEEN,clipped hedge on stone wall at tarmac edge
+17521,17683,R,none,0.0,none,tarmac,bank,video_car2022,1043.6,1051.7,high,SEEN,"grass/gorse bank at tarmac edge, dashed edge line"
+17683,17783,R,verge,1.0,flush,grass,hedge,video_car2022,1051.7,1056.8,med,SEEN,grass strip ~1 m then clipped hedges and gardens
+17703,17744,L,none,0.0,none,tarmac,building,video_car2022,1052.8,1054.8,high,SEEN,stone barn/cottage wall at tarmac edge
+17744,17832,L,verge,1.0,flush,grass,wall,video_car2022,1054.8,1059.4,med,SEEN,narrow grass verge ~1 m beside low wall then hedge
+17783,18235,R,verge,1.0,flush,grass,bank,video_car2022,1056.8,1080.3,med,SEEN,narrow grass verge ~1 m then bank/hedge and fields
+17832,17901,L,verge,1.5,flush,grass,hedge,video_car2022,1059.4,1063.0,high,SEEN,grass verge ~1.5 m then hedge/slope
+17901,17989,L,verge,2.0,flush,grass,open,video_car2022,1063.0,1067.6,high,SEEN,wide grass verge ~2 m then open moor/fields
+17989,18107,L,verge,1.5,flush,grass,hedge,video_car2022,1067.6,1073.7,high,SEEN,grass verge ~1.5 m then conifer belt
+18107,18235,L,verge,2.5,flush,grass,open,video_car2022,1073.7,1080.3,high,SEEN,"wide grass verge ~2.5 m then open moor, Drinkwater's Bend"
+18235,18716,L,verge,1.5,flush,grass,hedge,video_car2022,1080.3,1104.8,high,SEEN,grass verge ~1.5 m then hedge/bank; lane mouth with gate pillars ~18440
+18235,18373,R,none,0.0,none,tarmac,hedge,video_car2022,1080.3,1087.4,med,SEEN,hedge and low whitewashed wall at tarmac edge
+18373,18757,R,verge,0.8,flush,grass,hedge,video_car2022,1087.4,1106.8,med,SEEN,"narrow grass strip ~0.8 m then tall hedge; sheet label 18380-18760 m, re-placed by film time"
+18716,18737,L,none,0.0,none,tarmac,open,video_car2022,1104.8,1105.8,med,SEEN,farm lane mouth with gate piers
+18737,18920,L,verge,1.0,flush,grass,hedge,video_car2022,1105.8,1115.1,high,SEEN,narrow grass verge ~1 m then hedge
+18757,18788,R,forecourt,2.0,flush,tarmac,building,video_car2022,1106.8,1108.4,med,SEEN,paved drive apron in front of white cottage
+18788,18960,R,verge,1.0,flush,grass,hedge,video_car2022,1108.4,1117.2,high,SEEN,narrow grass verge ~1 m then bank/hedge
+18920,18950,L,none,0.0,none,tarmac,open,video_car2022,1115.1,1116.7,high,SEEN,side road mouth on left at Handley's Corner junction
+18950,19000,L,verge,1.0,flush,grass,hedge,video_car2022,1116.7,1119.4,med,SEEN,narrow grass verge
+18960,19040,R,verge,1.0,flush,grass,bank,video_car2022,1117.2,1121.7,high,SEEN,"narrow grass bank ~1 m, lane mouth with grass island ~19000"
+19000,19110,L,none,0.0,none,tarmac,hedge,video_car2022,1119.4,1125.6,med,SEEN,"tall hedge at tarmac edge, narrow strip under 0.5 m"
+19040,19160,R,none,0.0,none,tarmac,wall,video_car2022,1121.7,1128.3,high,SEEN,"high stone garden wall at tarmac edge, double white centre lines"
+19110,19150,L,verge,1.0,flush,grass,hedge,video_car2022,1125.6,1127.8,med,SEEN,narrow grass verge ~1 m then hedge
+19150,19160,L,none,0.0,none,tarmac,open,video_car2022,1127.8,1128.3,med,SEEN,wide drive mouth with white gate walls on left
+19160,19200,L,verge,1.0,flush,grass,wall,video_car2022,1128.3,1130.5,med,SEEN,grass verge ~1 m beside white wall and gate
+19160,19560,R,verge,1.0,flush,grass,bank,video_car2022,1128.3,1148.5,high,SEEN,narrow grass verge ~1 m on bank with gorse; gate mouths ~19280 and ~19300
+19200,19230,L,verge,0.8,flush,grass,fence,video_car2022,1130.5,1132.0,high,SEEN,narrow grass strip ~0.8 m then timber fence
+19230,19300,L,none,0.0,none,tarmac,hedge,video_car2022,1132.0,1135.5,med,SEEN,hedge at tarmac edge
+19300,19570,L,verge,1.0,flush,grass,hedge,video_car2022,1135.5,1149.0,high,SEEN,narrow grass verge ~1 m then hedge; 12th Milestone; drive mouth ~19370
+19560,19640,R,verge,1.5,flush,grass,wall,video_car2022,1148.5,1152.5,high,SEEN,grass verge ~1.5 m then low stone wall
+19570,19600,L,none,0.0,none,tarmac,hedge,video_car2022,1149.0,1150.5,med,SEEN,hedge at tarmac edge
+19600,19920,L,verge,1.0,flush,grass,hedge,video_car2022,1150.5,1166.5,high,SEEN,narrow grass verge ~1 m then hedge; lane mouth ~19810
+19640,20040,R,verge,1.0,flush,grass,bank,video_car2022,1152.5,1172.5,high,SEEN,narrow grass verge ~1 m on gorse bank; field gate hardstanding ~19740
+19920,19980,L,none,0.0,none,tarmac,hedge,video_car2022,1166.5,1169.5,med,SEEN,hedge at tarmac edge
+19980,20000,L,forecourt,3.0,flush,tarmac,wall,video_car2022,1169.5,1170.5,low,SEEN,wide flush tarmac apron at lane/drive mouth in front of stone wall
+20000,20110,L,verge,0.8,flush,grass,wall,video_car2022,1170.5,1176.0,med,SEEN,"narrow grass strip ~0.8 m beside low stone wall, bins and drives; Barregarrow approach"
+20040,20110,R,none,0.0,none,tarmac,hedge,video_car2022,1172.5,1176.0,med,SEEN,"tall clipped hedge at tarmac edge, thin hard strip; concrete lane mouth ~20100"
+20110,20160,L,pavement,1.2,raised,tarmac,wall,video_car2022,1176.0,1178.5,med,SEEN,narrow kerbed footway in front of bungalow garden walls
+20110,20250,R,verge,0.8,flush,grass,hedge,video_car2022,1176.0,1183.0,med,SEEN,narrow grass verge ~0.8 m then tall hedge
+20160,20230,L,none,0.0,none,tarmac,hedge,video_car2022,1178.5,1182.0,high,SEEN,thick hedge at tarmac edge
+20230,20260,L,verge,1.0,flush,grass,hedge,video_car2022,1182.0,1183.5,med,SEEN,narrow grass verge ~1 m then hedge
+20250,20290,R,verge,1.0,flush,grass,bank,video_car2022,1183.0,1185.0,med,SEEN,grass verge ~1 m on bank
+20260,20280,L,pavement,1.0,raised,tarmac,wall,video_car2022,1183.5,1184.5,low,SEEN,narrow kerbed strip in front of white house boundary wall with bins
+20280,20330,L,none,0.0,none,tarmac,wall,video_car2022,1184.5,1187.1,high,SEEN,white rendered wall and stone wall at tarmac edge; lane mouth ~20320
+20290,20320,R,none,0.0,none,tarmac,open,video_car2022,1185.0,1186.6,high,SEEN,side road mouth on right at Barregarrow junction
+20320,20400,R,verge,1.0,flush,grass,hedge,video_car2022,1186.6,1190.7,high,SEEN,narrow grass verge ~1 m then hedge/field gates
+20330,20360,L,none,0.0,none,tarmac,building,video_car2022,1187.1,1188.6,med,SEEN,chapel (white gable) wall at tarmac edge with narrow edge strip under 0.8 m
+20360,20640,L,verge,1.0,flush,grass,bank,video_car2022,1188.6,1203.4,high,SEEN,narrow grass verge ~1 m then bank/stone wall
+20400,20480,R,verge,1.0,flush,grass,bank,video_car2022,1190.7,1195.0,high,SEEN,"narrow grass bank ~1 m, straw-bale wrap at 20430-20440"
+20480,20550,R,verge,0.8,flush,grass,hedge,video_car2022,1195.0,1198.7,med,SEEN,narrow grass verge ~0.8 m then hedge; field gateway ~20540
+20550,20640,R,verge,1.5,flush,grass,hedge,video_car2022,1198.7,1203.4,high,SEEN,grass verge ~1.5 m then hedge
+20640,20670,L,none,0.0,none,tarmac,open,video_car2022,1203.4,1205.0,high,SEEN,side road mouth on left (wide tarmac apron with verge island)
+20640,20700,R,none,0.0,none,tarmac,hedge,video_car2022,1203.4,1206.6,med,SEEN,"hedge at tarmac edge, thin hard strip"
+20670,20700,L,verge,1.0,flush,grass,hedge,video_car2022,1205.0,1206.6,med,SEEN,narrow grass verge ~1 m then hedge
+20700,20850,L,none,0.0,none,tarmac,hedge,video_car2022,1206.6,1214.6,high,SEEN,"clipped hedge at tarmac edge, 13th Milestone"
+20700,20840,R,verge,0.8,flush,grass,fence,video_car2022,1206.6,1214.1,med,SEEN,narrow grass strip ~0.8 m then timber post and rail fence and hedge
+20840,20880,R,none,0.0,none,tarmac,fence,video_car2022,1214.1,1216.2,med,SEEN,fence and white wall parapet at tarmac edge
+20850,20920,L,none,0.0,none,tarmac,wall,video_car2022,1214.6,1218.3,high,SEEN,whitewashed stone parapet wall at tarmac edge (bridge)
+20880,20930,R,none,0.0,none,tarmac,open,video_car2022,1216.2,1218.8,high,SEEN,side lane junction mouth on right (Barregarrow Bottom) with field gate
+20920,21000,L,verge,1.0,flush,grass,bank,video_car2022,1218.3,1222.5,high,SEEN,narrow grass bank ~1 m at foot of hedge bank; lane mouth ~20980
+20930,21000,R,verge,1.0,flush,grass,fence,video_car2022,1218.8,1222.5,med,SEEN,narrow grass strip ~1 m then post and rail fence/field
+21000,21060,L,verge,1.0,flush,grass,hedge,video_car2022,1222.5,1225.7,high,SEEN,narrow grass verge ~1 m then hedge and trees
+21000,21170,R,verge,1.5,flush,grass,open,video_car2022,1222.5,1231.5,med,SEEN,grass verge ~1.5 m then field
+21060,21080,L,none,0.0,none,tarmac,open,video_car2022,1225.7,1226.8,med,SEEN,drive mouth with white gate pier on left
+21080,21180,L,verge,1.0,flush,grass,hedge,video_car2022,1226.8,1232.1,high,SEEN,narrow grass verge ~1 m then hedge
+21170,21210,R,forecourt,2.5,flush,tarmac,wall,video_car2022,1231.5,1233.6,med,SEEN,tarmac entrance apron with red-capped white gate walls
+21180,21210,L,forecourt,2.0,flush,tarmac,hedge,video_car2022,1232.1,1233.6,med,SEEN,flush tarmac apron of drive with parked cars
+21210,21360,L,verge,1.5,flush,grass,hedge,video_car2022,1233.6,1241.8,high,SEEN,grass verge ~1.5 m then hedge
+21210,21360,R,verge,1.0,flush,grass,hedge,video_car2022,1233.6,1241.8,high,SEEN,narrow grass verge ~1 m then high hedge/bank; concrete lane mouth ~21340
+21360,21440,L,verge,1.5,flush,grass,bank,video_car2022,1241.8,1245.9,high,SEEN,"grass verge ~1.5 m flush then bank/hedge, 13th Milestone"
+21360,21480,R,verge,1.0,flush,grass,bank,video_car2022,1241.8,1247.9,high,SEEN,narrow grass verge ~1 m on gorse bank; bins at drive mouth ~21460
+21440,21600,L,verge,1.0,flush,grass,hedge,video_car2022,1245.9,1254.2,high,SEEN,narrow grass verge ~1 m then hedge; Cronk Urleigh; bare earth patch ~21510
+21480,21490,R,forecourt,2.0,flush,tarmac,hedge,video_car2022,1247.9,1248.4,low,SEEN,grey tarmac apron at drive mouth
+21490,21600,R,verge,1.0,flush,grass,hedge,video_car2022,1248.4,1254.2,med,SEEN,narrow grass/earth verge ~1 m then hedge
+21600,21620,L,verge,0.8,none,grass,hedge,video_car2022,1254.3,1254.8,med,SEEN,"hedge and grass at edge, small verge"
+21600,21670,R,none,0.0,none,tarmac,bank,video_car2022,1254.3,1257.4,high,SEEN,sod bank at tarmac edge
+21620,21720,L,none,0.0,none,tarmac,wall,video_car2022,1255.3,1260.1,high,SEEN,white wall at tarmac edge
+21670,21720,R,verge,0.5,none,gravel,wall,video_car2022,1258.0,1260.1,med,SEEN,narrow gravel/grass strip then low stone wall
+21720,21740,L,none,0.0,none,tarmac,wall,video_car2022,1260.6,1261.1,high,SEEN,white wall then stone building
+21720,21800,R,none,0.0,none,tarmac,hedge,video_car2022,1260.6,1264.3,high,SEEN,"stone wall then tall hedge at edge, dashed edge line"
+21740,21750,L,verge,1.5,none,grass,hedge,video_car2022,1261.7,1261.7,med,SEEN,side lane mouth with grass
+21750,21760,L,none,0.0,none,tarmac,bank,video_car2022,1262.2,1262.2,med,SEEN,bank at edge
+21760,21840,L,verge,0.6,none,grass,bank,video_car2022,1262.7,1266.5,med,SEEN,narrow grass verge under bank/hedge
+21800,21840,R,verge,0.7,none,grass,hedge,video_car2022,1264.9,1266.5,med,SEEN,grass strip along far side then hedge
+21840,21870,L,verge,0.8,none,grass,hedge,video_car2022,1267.0,1268.0,med,SEEN,narrow grass verge
+21840,21890,R,verge,1.5,none,grass,bank,video_car2022,1267.0,1269.1,med,SEEN,"wide grass bank sloping up, daffodils"
+21870,21960,L,verge,1.1,none,grass,hedge,video_car2022,1268.6,1272.8,med,SEEN,grass verge with hedge/wall behind
+21890,21960,R,none,0.0,none,tarmac,wall,video_car2022,1269.6,1272.8,high,SEEN,white wall then blue barrier at tarmac edge
+21960,22000,L,verge,1.2,none,grass,hedge,video_car2022,1273.3,1275.0,med,SEEN,grass verge then hedge
+21960,22000,R,verge,0.8,none,grass,hedge,video_car2022,1273.3,1275.0,low,SEEN,grass/garden strip with bin at 21980-21990 then hedge
+22000,22030,L,verge,0.8,none,grass,hedge,video_car2022,1275.5,1276.6,med,SEEN,narrowing grass verge
+22000,22080,R,none,0.0,none,tarmac,hedge,video_car2022,1275.5,1279.4,med,SEEN,"hedge at edge, dashed edge line"
+22030,22080,L,verge,0.6,none,grass,hedge,video_car2022,1277.2,1279.4,low,SEEN,"grass strip under hedge, gravel drive at 22070"
+22080,22090,L,none,0.0,none,tarmac,hedge,video_car2022,1279.9,1279.9,med,SEEN,hedge at edge
+22080,22200,R,none,0.0,none,tarmac,hedge,video_car2022,1279.9,1286.0,high,SEEN,"tall hedge at edge, dashed edge line"
+22090,22200,L,none,0.0,none,tarmac,hedge,video_car2022,1280.5,1286.0,med,SEEN,"hedge at edge, white wall gate pier 22110 and 22120"
+22200,22290,L,verge,0.5,none,grass,hedge,video_car2022,1286.5,1290.9,med,SEEN,narrow grass strip under tall hedge
+22200,22340,R,none,0.0,none,tarmac,hedge,video_car2022,1286.5,1293.6,med,SEEN,"hedge/gorse at edge, gravel entrance near 22330"
+22290,22320,L,verge,1.0,none,grass,bank,video_car2022,1291.4,1292.5,med,SEEN,"grass bank/verge, sign at 22300"
+22320,22390,L,verge,1.0,none,grass,hedge,video_car2022,1293.1,1296.4,med,SEEN,"grass verge, 30 sign at 22380 (Kirk Michael)"
+22340,22390,R,verge,0.6,none,grass,hedge,video_car2022,1294.2,1296.4,low,SEEN,grass strip then hedge
+22390,22440,L,verge,0.5,none,grass,hedge,video_car2022,1297.0,1299.2,med,SEEN,"narrow verge, hedge and trees"
+22390,22440,R,pavement,1.0,raised,tarmac,wall,video_car2022,1297.0,1299.2,med,SEEN,narrow dark footway behind raised kerb below yellow wall
+22440,22460,L,verge,0.5,none,grass,hedge,video_car2022,1299.7,1300.2,med,SEEN,narrow verge then hedge and houses
+22440,22520,R,pavement,0.9,raised,tarmac,hedge,video_car2022,1299.7,1303.5,med,SEEN,"narrow raised footway under hedge and wall, driveway gaps"
+22460,22530,L,none,0.0,none,tarmac,building,video_car2022,1300.8,1304.1,high,SEEN,"house fronts at tarmac edge, stone wall"
+22520,22550,R,verge,1.5,raised,grass,hedge,video_car2022,1304.1,1305.2,med,SEEN,"grass verge behind raised kerb, hedge"
+22530,22550,L,verge,0.8,none,grass,wall,video_car2022,1304.7,1305.2,med,SEEN,low stone wall with small verge
+22550,22560,L,verge,0.8,none,grass,hedge,video_car2022,1305.8,1305.8,med,SEEN,"grass strip, gravel drive"
+22550,22610,R,verge,1.0,none,grass,hedge,video_car2022,1305.8,1308.5,low,SEEN,"grass bank/hedge, drive entrances, kerb line only at drives"
+22560,22570,L,none,0.0,none,gravel,open,video_car2022,1306.3,1306.3,low,SEEN,drive mouth at edge
+22570,22750,L,verge,1.5,none,grass,hedge,video_car2022,1306.8,1316.2,med,SEEN,"grass bank verge, pole at 22610, fence behind 22680-22740"
+22610,22680,R,pavement,1.0,raised,tarmac,hedge,video_car2022,1309.0,1312.4,low,SEEN,"narrow grey footway behind kerb, hedge and houses"
+22680,22720,R,verge,1.0,raised,grass,hedge,video_car2022,1312.9,1314.6,low,SEEN,kerb then grass bank and hedge
+22720,22750,R,pavement,1.0,raised,tarmac,hedge,video_car2022,1315.1,1316.2,low,SEEN,"narrow grey strip behind kerb, drive splays"
+22750,22800,L,verge,1.0,none,grass,wall,video_car2022,1316.8,1319.0,med,SEEN,"low stone wall and hedge, small gravel lay-by 22750-22770"
+22750,22800,R,verge,1.0,none,grass,hedge,video_car2022,1316.8,1319.0,low,SEEN,"grass bank/hedge at edge, Douglas Road corner approach"
+22800,22900,L,none,0.0,none,tarmac,hedge,video_car2022,1319.5,1325.2,med,SEEN,hedge/bank at edge then side road mouth wide (Douglas Rd junction) 22840-22890
+22800,22810,R,verge,0.8,none,grass,wall,video_car2022,1319.5,1319.5,low,SEEN,grass strip then stone wall
+22810,22890,R,none,0.0,none,tarmac,wall,video_car2022,1320.1,1324.6,high,SEEN,"stone wall with black railings at edge, dark narrow edge strip"
+22890,22930,R,pavement,1.5,raised,tarmac,wall,video_car2022,1325.2,1327.1,med,SEEN,footway behind kerb by school wall and railings
+22900,22920,L,pavement,1.2,raised,tarmac,wall,video_car2022,1325.8,1326.5,med,SEEN,"footway behind kerb, low walls with piers, double yellow"
+22920,23040,L,pavement,1.3,raised,tarmac,hedge,video_car2022,1327.1,1334.1,high,SEEN,"footway behind painted kerb, hedge and walls, double yellow lines, drive and junction mouths carry on"
+22930,22980,R,pavement,1.5,raised,tarmac,wall,video_car2022,1327.7,1330.3,high,SEEN,"footway behind kerb by school wall, bus shelter, zebra crossing at 22960-22970"
+22980,23000,R,pavement,1.5,raised,tarmac,building,video_car2022,1330.9,1331.5,med,SEEN,footway along old chapel/church stone building
+23000,23040,R,forecourt,4.0,flush,tarmac,open,video_car2022,1332.2,1334.1,med,SEEN,"wide paved apron in front of church/pub, sign and planter"
+23040,23200,L,pavement,1.2,raised,tarmac,wall,video_car2022,1334.7,1343.9,med,SEEN,footway behind kerb with double yellows; side road mouth 23120-23140 carried on; hedge/walls behind
+23040,23060,R,pavement,0.8,raised,tarmac,wall,video_car2022,1334.7,1335.3,med,SEEN,narrow footway by stone wall
+23060,23110,R,pavement,1.0,raised,tarmac,building,video_car2022,1335.9,1338.2,high,SEEN,footway in front of white cottages
+23110,23140,R,forecourt,5.0,raised,tarmac,open,video_car2022,1338.8,1340.0,med,SEEN,chapel car park open to road behind kerb
+23140,23200,R,pavement,1.2,raised,tarmac,building,video_car2022,1340.6,1343.9,high,SEEN,"footway past chapel, phone box, bus shelter"
+23200,23240,L,forecourt,2.5,flush,tarmac,wall,video_car2022,1344.6,1346.7,low,SEEN,parked cars on paved lay-by behind double yellows
+23200,23400,R,pavement,0.9,raised,tarmac,building,video_car2022,1344.6,1358.0,high,SEEN,"narrow footway at house fronts, shops; fence at 23380-23400"
+23240,23400,L,pavement,1.2,raised,tarmac,wall,video_car2022,1347.4,1358.0,high,SEEN,"footway behind kerb, double yellows, stone walls and fences, zigzags 23230-23280"
+23400,23470,L,pavement,1.2,raised,tarmac,wall,video_car2022,1358.7,1363.1,high,SEEN,"footway behind kerb, double yellows, stone wall and houses"
+23400,23440,R,pavement,1.0,raised,tarmac,fence,video_car2022,1358.7,1360.9,high,SEEN,"footway behind kerb, timber fence and houses"
+23440,23520,R,pavement,1.0,raised,tarmac,wall,video_car2022,1361.6,1366.8,med,SEEN,"footway behind kerb, low walls and hedge, drive mouths, parked cars"
+23470,23490,L,pavement,1.2,raised,tarmac,wall,video_car2022,1363.8,1364.6,low,SEEN,side road Christian Avenue mouth carried on
+23490,23520,L,pavement,1.2,raised,tarmac,building,video_car2022,1365.3,1366.8,med,SEEN,footway at house fronts
+23520,23560,L,pavement,1.2,raised,tarmac,wall,video_car2022,1367.5,1369.8,med,SEEN,"footway behind kerb, side road mouth 23520, zigzags"
+23520,23640,R,pavement,1.0,raised,tarmac,building,video_car2022,1367.5,1375.8,high,SEEN,"narrow footway at house fronts, Tack Box cafe 23560-23590, low walls and fences"
+23560,23590,L,pavement,1.8,raised,tarmac,building,video_car2022,1370.5,1372.0,med,SEEN,wider footway at pedestrian crossing and bus shelter
+23590,23640,L,pavement,1.2,raised,tarmac,hedge,video_car2022,1372.8,1375.8,high,SEEN,"footway behind kerb, double yellows, hedge and houses"
+23640,23760,L,pavement,1.3,raised,tarmac,hedge,video_car2022,1376.6,1383.9,high,SEEN,"footway behind kerb, double yellows then white edge line, hedge and houses"
+23640,23650,R,pavement,0.8,raised,tarmac,building,video_car2022,1376.6,1376.6,med,SEEN,narrow footway at white house
+23650,23760,R,none,0.0,none,tarmac,wall,video_car2022,1377.3,1383.9,med,SEEN,"low stone wall at tarmac edge, dark strip about 0.4 at its foot, meadow and trees behind"
+23760,23800,L,pavement,1.5,raised,tarmac,wall,video_car2022,1384.6,1386.6,high,SEEN,"footway behind kerb, walls and houses, parked cars"
+23760,23800,R,none,0.0,none,tarmac,wall,video_car2022,1384.6,1386.6,med,SEEN,stone wall and hedge at tarmac edge
+23800,23830,L,pavement,1.2,raised,tarmac,verge,video_car2022,1387.2,1388.5,med,SEEN,"footway behind kerb with grass strip and hedge behind, grass 1.5 m then hedge"
+23800,23880,R,none,0.0,none,tarmac,wall,video_car2022,1387.2,1391.8,low,SEEN,"low garden walls and drive mouths at tarmac edge, parked cars on carriageway"
+23830,23880,L,verge,1.5,raised,grass,hedge,video_car2022,1389.2,1391.8,med,SEEN,raised kerb with grass strip and trees; paved slab crossing at 23830
+23880,23990,L,pavement,1.0,raised,tarmac,hedge,video_car2022,1392.5,1399.1,med,SEEN,"narrow footway behind kerb under hedge, double yellows"
+23880,23970,R,pavement,0.8,raised,tarmac,wall,video_car2022,1392.5,1397.8,low,SEEN,"narrow footway at house railings and walls, parked cars/bus hide it"
+23970,24000,R,verge,0.8,none,grass,hedge,video_car2022,1398.4,1399.7,low,SEEN,"bungalow fronts and drives, hedge, no clear footway"
+23990,24000,L,verge,0.8,none,grass,hedge,video_car2022,1399.7,1399.7,med,SEEN,footway ends at 40 sign; grass and hedge
+24000,24030,L,forecourt,8.0,flush,tarmac,open,video_car2022,1400.4,1401.5,high,SEEN,petrol station forecourt open to road
+24000,24250,R,verge,1.5,none,grass,hedge,video_car2022,1400.4,1413.8,med,SEEN,"grass verge then hedge, bus shelter 24010, wider bank 24160-24230"
+24030,24080,L,forecourt,5.0,flush,gravel,open,video_car2022,1402.1,1404.4,med,SEEN,"shop yard and verge, wide open apron at 30 sign"
+24080,24250,L,hard_shoulder,1.0,flush,tarmac,verge,video_car2022,1404.9,1413.8,med,SEEN,tarmac strip outside edge line then grass bank and hedge
+24250,24260,L,hard_shoulder,1.0,flush,tarmac,verge,video_car2022,1414.3,1414.3,med,SEEN,tarmac strip outside edge line then grass
+24250,24350,R,verge,1.5,none,grass,hedge,video_car2022,1414.3,1419.3,med,SEEN,grass bank/gorse at edge
+24260,24400,L,pavement,1.0,raised,tarmac,verge,video_car2022,1414.9,1422.0,med,SEEN,"raised painted kerb with narrow dark footway then grass bank/hedge, wall at 24320"
+24350,24380,R,forecourt,3.0,flush,tarmac,wall,video_car2022,1419.9,1420.9,low,SEEN,drive aprons and white walls open to the road
+24380,24470,R,verge,2.0,none,grass,wall,video_car2022,1421.5,1425.8,med,SEEN,"grass strip then low stone wall, open moorland beyond"
+24400,24440,L,pavement,1.0,raised,tarmac,wall,video_car2022,1422.6,1424.2,med,SEEN,"raised painted kerb, narrow footway, parked cars, houses"
+24440,24470,L,pavement,0.7,raised,tarmac,building,video_car2022,1424.7,1425.8,med,SEEN,"narrow footway at house and wall, Birkin's Bend"
+24470,24550,L,pavement,0.8,raised,tarmac,fence,video_car2022,1426.4,1430.2,med,SEEN,"narrow footway behind striped then plain kerb, timber fence behind"
+24470,24560,R,verge,2.0,none,grass,hedge,video_car2022,1426.4,1430.8,med,SEEN,"grass strip and gorse hedge, moorland beyond"
+24550,24600,L,verge,1.2,raised,grass,hedge,video_car2022,1430.8,1433.0,med,SEEN,kerb then grass bank and hedge
+24560,24600,R,none,0.0,none,tarmac,building,video_car2022,1431.3,1433.0,low,SEEN,"cottage front and low wall at tarmac edge, drive apron"
+24600,24610,L,pavement,0.8,raised,tarmac,bank,video_car2022,1433.5,1433.5,med,SEEN,striped kerb and narrow strip
+24600,24650,R,verge,1.0,none,grass,hedge,video_car2022,1433.5,1435.7,med,SEEN,gorse and hedge verge
+24610,24670,L,pavement,0.8,raised,tarmac,wall,video_car2022,1434.0,1436.8,high,SEEN,"striped kerb, narrow tarmac strip, high stone wall and hedge behind"
+24650,24720,R,verge,1.0,none,grass,wall,video_car2022,1436.2,1439.5,med,SEEN,"grass verge then low stone wall, cottage"
+24670,24720,L,pavement,0.7,raised,tarmac,building,video_car2022,1437.3,1439.5,med,SEEN,"narrow strip, cottage gate piers, white edge line"
+24720,24750,L,none,0.0,none,tarmac,hedge,video_car2022,1440.1,1441.1,med,SEEN,ivy hedge at tarmac edge
+24720,24789,R,none,0.0,none,tarmac,wall,video_car2022,1440.1,1443.0,med,SEEN,"garden wall and hedge at tarmac edge, drive mouths"
+24750,24799,L,verge,1.0,none,grass,hedge,video_car2022,1441.5,1443.5,med,SEEN,"grass bank verge, trees"
+24789,24839,R,none,0.0,none,tarmac,bank,video_car2022,1443.5,1445.4,med,SEEN,stone wall and ivy bank at edge
+24799,24839,L,pavement,0.8,raised,tarmac,building,video_car2022,1444.0,1445.4,low,SEEN,"narrow kerbed strip at white house, gravel apron at 24800"
+24839,24849,L,pavement,0.6,raised,tarmac,wall,video_car2022,1445.9,1445.9,low,SEEN,narrow kerbed strip then wall
+24839,24878,R,pavement,0.8,raised,tarmac,building,video_car2022,1445.9,1447.4,low,SEEN,narrow kerbed strip at cottage fronts
+24849,24958,L,verge,1.0,none,grass,bank,video_car2022,1446.4,1451.2,med,SEEN,"grass bank verge, trees overhanging, white edge line"
+24878,24888,R,none,0.0,none,tarmac,building,video_car2022,1447.8,1447.8,med,SEEN,stone cottage at tarmac edge
+24888,24958,R,verge,1.2,none,grass,bank,video_car2022,1448.3,1451.2,med,SEEN,"grass bank verge, trees"
+24958,25027,L,verge,1.0,none,grass,bank,video_car2022,1451.7,1454.6,med,SEEN,"grass bank verge, narrow concrete edge strip at 24990-25030, 40 signs"
+24958,25195,R,verge,1.2,none,grass,hedge,video_car2022,1451.7,1462.8,med,SEEN,grass and ivy verge under trees
+25027,25195,L,pavement,1.0,raised,tarmac,verge,video_car2022,1455.1,1462.8,med,SEEN,"footway behind kerb, then grass strip with post and rail fence and trees; stone wall at 25080-25100"
+25195,25363,L,pavement,1.3,raised,tarmac,wall,video_car2022,1463.3,1471.2,high,SEEN,footway behind kerb under low stone wall and hedge
+25195,25314,R,verge,1.0,none,grass,hedge,video_car2022,1463.3,1468.6,med,SEEN,"ivy and shrub verge, bollard posts"
+25314,25343,R,forecourt,3.0,flush,gravel,open,video_car2022,1469.1,1470.1,med,SEEN,"gravel entrance mouth; sheet label 25320-25350 m, re-placed by film time"
+25343,25386,R,verge,1.0,none,grass,wall,video_car2022,1470.7,1472.2,med,SEEN,"grass strip, wall with gate piers; sheet label 25350-25390 m, re-placed by film time"
+25363,25443,L,pavement,1.0,raised,tarmac,hedge,video_car2022,1471.7,1474.9,high,SEEN,"footway behind kerb, clipped hedge behind; sheet label 25370-25440 m, re-placed by film time"
+25386,25421,R,forecourt,6.0,flush,gravel,open,video_car2022,1472.8,1473.8,med,SEEN,builders yard gravel apron open to road
+25421,25443,R,verge,1.5,none,grass,fence,video_car2022,1474.4,1474.9,med,SEEN,grass strip and timber fence
+25443,25476,L,pavement,1.0,raised,tarmac,fence,video_car2022,1475.4,1476.7,med,SEEN,"narrow footway behind kerb, timber post-rail fence and hedge"
+25443,25476,R,verge,1.5,none,grass,hedge,video_car2022,1475.4,1476.7,med,SEEN,"grass strip with traffic cones, ivy hedge"
+25476,25487,L,forecourt,4.0,flush,gravel,open,video_car2022,1477.3,1477.3,low,SEEN,"gravel lay-by/apron with signboards at edge; sheet label 25470-25480 m, re-placed by film time"
+25476,25608,R,verge,0.5,none,grass,bank,video_car2022,1477.3,1484.3,med,SEEN,"ivy bank at edge, narrow grass; sheet label 25470-25590 m, re-placed by film time"
+25487,25707,L,pavement,0.7,raised,tarmac,hedge,video_car2022,1477.9,1490.1,med,SEEN,"raised kerb with narrow dark footway under ivy hedge and bank; sheet label 25480-25680 m, re-placed by film time"
+25608,25707,R,verge,0.6,none,grass,hedge,video_car2022,1484.9,1490.1,med,SEEN,"short grass strip then hedge; sheet label 25590-25680 m, re-placed by film time"
+25707,25718,L,none,0.0,none,tarmac,open,video_car2022,1490.7,1490.7,low,SEEN,"side lane mouth, white painted edge; sheet label 25680-25690 m, re-placed by film time"
+25707,25728,R,verge,1.5,none,grass,building,video_car2022,1490.7,1491.3,med,SEEN,"small stone shelter beside road, grass; sheet label 25680-25700 m, re-placed by film time"
+25718,25824,L,none,0.0,none,tarmac,hedge,video_car2022,1491.3,1497.7,med,SEEN,"hedge at tarmac edge; sheet label 25690-25800 m, re-placed by film time"
+25728,25824,R,verge,1.0,none,grass,hedge,video_car2022,1492.0,1497.7,med,SEEN,"grass verge then hedge and gorse; sheet label 25700-25800 m, re-placed by film time"
+25824,25940,L,pavement,0.7,raised,tarmac,hedge,video_car2022,1498.3,1505.3,low,SEEN,"narrow kerbed strip under hedge, grass bank widens at 25880; sheet label 25800-25920 m, re-placed by film time"
+25824,25940,R,verge,1.2,none,grass,bank,video_car2022,1498.3,1505.3,med,SEEN,"grass bank verge, trees; sheet label 25800-25920 m, re-placed by film time"
+25940,26114,L,pavement,0.6,raised,tarmac,bank,video_car2022,1505.9,1516.7,low,SEEN,"raised kerb (painted at 25960-26020) with very narrow strip, ivy bank behind, Alpine; sheet label 25920-26100 m, re-placed by film time"
+25940,26056,R,verge,1.2,none,grass,bank,video_car2022,1505.9,1512.9,med,SEEN,"grass bank verge, trees; sheet label 25920-26040 m, re-placed by film time"
+26056,26114,R,verge,1.0,none,grass,hedge,video_car2022,1513.5,1516.7,med,SEEN,"hedge and gorse verge; sheet label 26040-26100 m, re-placed by film time"
+26114,26210,L,verge,2.0,raised,grass,hedge,video_car2022,1517.3,1523.1,med,SEEN,"raised kerb with grass verge and hedge; sheet label 26100-26200 m, re-placed by film time"
+26114,26403,R,verge,1.5,none,grass,bank,video_car2022,1517.3,1535.8,med,SEEN,"grass and ivy bank verge, gorse, daffodils; sheet label 26100-26400 m, re-placed by film time"
+26210,26268,L,verge,1.5,raised,grass,hedge,video_car2022,1523.7,1526.9,med,SEEN,"raised painted kerb, grass bank, bus shelter set back at 26230; sheet label 26200-26260 m, re-placed by film time"
+26268,26326,L,none,0.0,raised,tarmac,wall,video_car2022,1527.5,1530.7,med,SEEN,"red-white barrier and wall close to kerb, strip about 0.4; sheet label 26260-26320 m, re-placed by film time"
+26326,26403,L,pavement,0.6,raised,tarmac,bank,video_car2022,1531.3,1535.8,low,SEEN,"raised kerb with very narrow strip, ivy bank, double white lines 26360+; sheet label 26320-26400 m, re-placed by film time"
+26403,26471,L,pavement,0.6,raised,tarmac,verge,video_car2022,1536.4,1539.8,low,SEEN,raised kerb with very narrow strip then grass bank
+26403,26520,R,verge,1.2,none,grass,hedge,video_car2022,1536.4,1542.7,med,SEEN,ivy bank and hedge verge
+26471,26530,L,pavement,1.0,raised,tarmac,wall,video_car2022,1540.4,1543.3,med,SEEN,"footway behind kerb in front of white house, low walls with gate piers"
+26520,26640,R,verge,0.8,none,grass,hedge,video_car2022,1543.3,1548.2,med,SEEN,"grass strip and ivy hedge, parked car at 26600"
+26530,26760,L,pavement,0.7,raised,tarmac,verge,video_car2022,1543.7,1553.4,low,SEEN,"raised kerb with narrow dark strip then grass bank, gate at 26680"
+26640,26760,R,verge,0.5,none,grass,hedge,video_car2022,1548.6,1553.4,med,SEEN,narrow strip at ivy hedge
+26760,26880,L,pavement,0.6,raised,tarmac,verge,video_car2022,1553.8,1558.7,low,SEEN,"raised kerb with narrow strip then grass bank and trees, 40 sign"
+26760,26800,R,none,0.0,none,tarmac,hedge,video_car2022,1553.8,1555.1,med,SEEN,hedge at tarmac edge
+26800,26880,R,verge,1.5,none,grass,hedge,video_car2022,1555.6,1558.7,med,SEEN,"bus shelter at 26830 and grass verge, hedge"
+26880,27120,L,pavement,0.6,raised,tarmac,verge,video_car2022,1559.1,1569.1,low,SEEN,"raised kerb with narrow strip then grass bank and hedge, 30/40 signs, Ballaugh approach"
+26880,26920,R,verge,1.0,none,grass,hedge,video_car2022,1559.1,1560.4,med,SEEN,grass strip and hedge
+26920,27120,R,verge,2.0,none,grass,hedge,video_car2022,1560.8,1569.1,med,SEEN,"grass verge with hedge-bank, gate at 26940, sign posts"
+27120,27190,L,pavement,0.8,raised,tarmac,verge,video_car2022,1569.5,1572.2,med,SEEN,"footway behind kerb, grass strip then hedge"
+27120,27170,R,verge,2.0,none,grass,hedge,video_car2022,1569.5,1571.3,med,SEEN,wide grass verge then hedge
+27170,27200,R,verge,1.0,none,grass,hedge,video_car2022,1571.7,1572.6,med,SEEN,"narrow grass strip, field gate"
+27190,27360,L,pavement,1.0,raised,tarmac,hedge,video_car2022,1572.6,1579.6,med,SEEN,"footway behind kerb, hedge and walls, parked cars on carriageway"
+27200,27260,R,none,0.0,none,tarmac,wall,video_car2022,1573.0,1575.2,med,SEEN,white garden wall at tarmac edge with drive gate
+27260,27310,R,none,0.0,none,tarmac,hedge,video_car2022,1575.7,1577.4,med,SEEN,ivy hedge at tarmac edge
+27310,27320,R,none,0.0,none,tarmac,hedge,video_car2022,1577.8,1577.8,low,SEEN,field gate
+27320,27360,R,forecourt,5.0,flush,tarmac,open,video_car2022,1578.3,1579.6,med,SEEN,open yard and cars in front of white garage building
+27360,27440,L,forecourt,6.0,flush,tarmac,open,video_car2022,1580.0,1583.7,med,SEEN,"car park open to road, cars parked nose-in"
+27360,27380,R,none,0.0,none,tarmac,wall,video_car2022,1580.0,1580.5,med,SEEN,white cottage and low wall at edge
+27380,27480,R,verge,1.5,none,grass,hedge,video_car2022,1581.0,1585.8,med,SEEN,"grass strip and hedge, TT banner"
+27440,27480,L,none,0.0,none,tarmac,wall,video_car2022,1584.2,1585.8,med,SEEN,"stone bridge wall and parapet at edge, Ballaugh Bridge approach"
+27480,27510,L,none,0.0,none,tarmac,wall,video_car2022,1586.3,1587.6,high,SEEN,bridge parapet and railings at edge
+27480,27570,R,none,0.0,none,tarmac,building,video_car2022,1586.3,1591.6,high,SEEN,"bridge parapet, blue barrier and The Raven pub corner at edge"
+27510,27600,L,pavement,1.2,raised,tarmac,wall,video_car2022,1588.3,1593.5,med,SEEN,"footway behind kerb in front of white houses with low walls, parked cars on carriageway"
+27570,27600,R,pavement,0.8,raised,tarmac,wall,video_car2022,1592.2,1593.5,low,SEEN,narrow strip behind kerb by stone wall and railings
+27600,27720,L,pavement,1.0,raised,tarmac,wall,video_car2022,1594.2,1600.3,med,SEEN,"footway behind kerb, low stone and white walls"
+27600,27720,R,pavement,1.2,raised,tarmac,wall,video_car2022,1594.2,1600.3,med,SEEN,"footway in front of houses with low white walls, drive gaps"
+27720,27840,L,pavement,1.1,raised,tarmac,hedge,video_car2022,1600.9,1607.1,med,SEEN,"footway behind kerb, hedge and wall"
+27720,27780,R,pavement,1.2,raised,tarmac,wall,video_car2022,1600.9,1603.7,med,SEEN,"footway in front of house walls, parked cars on it/near it"
+27780,27840,R,pavement,1.0,flush,tarmac,hedge,video_car2022,1604.3,1607.1,low,SEEN,"narrow strip beside hedge and low walls, drive gaps"
+27840,27880,L,pavement,0.8,flush,tarmac,hedge,video_car2022,1607.7,1609.4,low,SEEN,"narrow flush tarmac strip, paved slab at 27850, hedge behind"
+27840,27860,R,verge,1.5,none,grass,hedge,video_car2022,1607.7,1608.3,med,SEEN,"grass wedge and shrubs, gravel edge"
+27860,27920,R,verge,2.0,none,grass,building,video_car2022,1608.8,1611.6,med,SEEN,"grass lawn verge and telegraph pole, cottage behind"
+27880,27960,L,verge,0.5,none,grass,hedge,video_car2022,1609.9,1613.8,med,SEEN,hedge at edge with very narrow strip
+27920,27930,R,verge,1.5,none,grass,wall,video_car2022,1612.2,1612.2,med,SEEN,low wall with gate piers
+27930,27950,R,forecourt,4.0,flush,gravel,open,video_car2022,1612.7,1613.3,med,SEEN,gravel drive mouth open to road
+27950,27960,R,verge,1.0,none,grass,hedge,video_car2022,1613.8,1613.8,med,SEEN,grass strip and hedge
+27960,28040,L,hard_shoulder,0.8,flush,tarmac,hedge,video_car2022,1614.4,1618.3,low,SEEN,"tarmac strip beyond white edge line then hedge, 40 signs"
+27960,28050,R,verge,1.0,none,grass,hedge,video_car2022,1614.4,1618.9,med,SEEN,grass strip with stone wall and hedge
+28040,28120,L,pavement,0.7,raised,tarmac,hedge,video_car2022,1618.9,1622.8,low,SEEN,narrow raised kerb strip under hedge and trees
+28050,28080,R,none,0.0,none,tarmac,wall,video_car2022,1619.4,1620.5,med,SEEN,white house wall at tarmac edge
+28080,28200,R,verge,0.5,none,grass,bank,video_car2022,1621.1,1627.3,med,SEEN,"ivy-covered wall and bank at edge, narrow grass"
+28120,28200,L,pavement,1.0,raised,tarmac,hedge,video_car2022,1623.4,1627.3,med,SEEN,"footway behind kerb, clipped hedge, white gate piers, drive aprons 28170-28190"
+28200,28240,L,pavement,1.0,raised,tarmac,hedge,video_car2022,1627.9,1629.6,med,SEEN,"footway behind kerb, hedge and low wall"
+28200,28280,R,verge,0.5,none,grass,wall,video_car2022,1627.9,1631.8,med,SEEN,"ivy stone wall at edge, narrow grass"
+28240,28280,L,pavement,1.2,raised,tarmac,wall,video_car2022,1630.1,1631.8,med,SEEN,footway behind kerb by white walls and gate piers
+28280,28320,L,pavement,0.8,raised,tarmac,verge,video_car2022,1632.4,1634.0,med,SEEN,"narrow footway behind kerb, grass bank"
+28280,28320,R,verge,0.8,none,grass,hedge,video_car2022,1632.4,1634.0,med,SEEN,grass strip under ivy hedge
+28320,28560,L,pavement,0.6,raised,tarmac,verge,video_car2022,1634.6,1647.5,low,SEEN,"raised kerb with very narrow strip then grass bank/ivy hedge, Ballacrye"
+28320,28440,R,verge,1.0,none,grass,hedge,video_car2022,1634.6,1640.7,med,SEEN,"grass strip, field gate piers 28360-28380, hedge"
+28440,28560,R,verge,0.5,none,grass,hedge,video_car2022,1641.3,1647.5,med,SEEN,"narrow strip at ivy hedge, field and fence beyond"
+28560,28600,L,pavement,0.8,raised,tarmac,building,video_car2022,1648.1,1649.8,med,SEEN,narrow kerbed footway by cottage wall
+28560,28680,R,none,0.0,none,tarmac,hedge,video_car2022,1648.1,1654.2,med,SEEN,"hedge at tarmac edge, drive mouths"
+28600,28640,L,pavement,0.7,flush,tarmac,wall,video_car2022,1650.3,1652.0,low,SEEN,"narrow strip by stone walls, side lane mouth at 28610-28620"
+28640,28680,L,verge,0.6,raised,grass,wall,video_car2022,1652.6,1654.2,low,SEEN,kerb then narrow grass and stone wall
+28680,28800,L,pavement,0.6,raised,tarmac,hedge,video_car2022,1654.8,1661.1,low,SEEN,"raised kerb with narrow strip under ivy hedge, tractor sign 28740"
+28680,28720,R,forecourt,4.0,flush,tarmac,open,video_car2022,1654.8,1656.5,med,SEEN,wide tarmac apron at gate and drive mouth
+28720,28800,R,none,0.0,none,tarmac,hedge,video_car2022,1657.1,1661.1,med,SEEN,hedge at tarmac edge
+28800,28980,L,none,0.0,none,tarmac,hedge,video_car2022,1661.5,1671.5,med,SEEN,hedge/trees at tarmac edge; rural lane
+28800,28830,R,verge,2.0,none,grass,hedge,video_car2022,1661.5,1663.2,med,SEEN,wide grass verge then hedge
+28830,29400,R,verge,1.2,none,grass,hedge,video_car2022,1663.2,1690.3,med,SEEN,grass verge 1-1.5 m then hedge; trees
+28980,29000,L,none,0.0,none,tarmac,building,video_car2022,1671.5,1672.6,high,SEEN,house gable at tarmac edge
+29000,29010,L,none,0.0,raised,tarmac,wall,video_car2022,1672.6,1673.1,med,SEEN,side-road mouth left with stop sign; stone wall
+29010,29190,L,none,0.0,none,tarmac,hedge,video_car2022,1673.1,1681.2,med,SEEN,hedge/bank at tarmac edge
+29190,29280,L,verge,0.7,none,grass,bank,video_car2022,1681.2,1685.1,low,SEEN,narrow grass edge then bank
+29280,29330,L,none,0.0,none,tarmac,bank,video_car2022,1685.1,1687.2,med,SEEN,bank at edge
+29330,29400,L,verge,0.8,none,grass,hedge,video_car2022,1687.2,1690.3,low,SEEN,narrow grass then hedge
+29400,29480,L,none,0.0,none,tarmac,hedge,video_car2022,1690.3,1693.7,med,SEEN,hedge at edge with low kerb; TT marker
+29400,29510,R,verge,1.3,none,grass,hedge,video_car2022,1690.3,1695.0,med,SEEN,grass verge then stone-faced hedge bank
+29480,29510,L,pavement,1.0,raised,tarmac,hedge,video_car2022,1693.7,1695.0,med,SEEN,narrow footway starts by house; low hedge behind
+29510,29550,L,pavement,1.3,raised,tarmac,wall,video_car2022,1695.0,1696.8,med,SEEN,footway in front of house boundary wall
+29510,29550,R,verge,1.0,none,grass,hedge,video_car2022,1695.0,1696.8,med,SEEN,grass verge then hedge
+29550,29580,L,none,0.0,flush,tarmac,open,video_car2022,1696.8,1698.2,low,SEEN,side-road/drive mouth left (wide bellmouth)
+29550,29590,R,none,0.0,raised,tarmac,hedge,video_car2022,1696.8,1698.6,med,SEEN,hedge/stone wall at edge with kerb on bend
+29580,29640,L,verge,1.0,raised,grass,fence,video_car2022,1698.2,1700.9,med,SEEN,grass strip with post-and-rail fence behind; Wildlife Park sign
+29590,29640,R,none,0.0,raised,tarmac,wall,video_car2022,1698.6,1700.9,med,SEEN,stone wall at tarmac edge with kerb
+29640,29760,L,pavement,1.2,raised,tarmac,verge,video_car2022,1700.9,1707.4,med,SEEN,tarmac footway beside kerb; grass 1.5 m then fence/hedge
+29640,29660,R,pavement,0.9,raised,tarmac,building,video_car2022,1700.9,1702.0,low,SEEN,narrow strip in front of stone house
+29660,29760,R,verge,1.2,raised,grass,hedge,video_car2022,1702.0,1707.4,med,SEEN,raised kerb and grass verge then hedge; gravel drive mouths 29700-29720
+29760,29870,L,pavement,1.0,raised,tarmac,verge,video_car2022,1707.4,1713.3,med,SEEN,narrow tarmac strip by kerb; grass 1.5 m then trees
+29760,29870,R,verge,1.8,none,grass,hedge,video_car2022,1707.4,1713.3,med,SEEN,wide grass verge then trees/scrub
+29870,30150,L,pavement,1.1,raised,tarmac,verge,video_car2022,1713.3,1728.3,med,SEEN,tarmac strip beside raised kerb; grass 1.5 m behind then hedge/fence
+29870,29920,R,verge,1.5,none,grass,hedge,video_car2022,1713.3,1715.9,med,SEEN,grass edge; red-white barriers on verge
+29920,30120,R,verge,2.0,none,grass,bank,video_car2022,1715.9,1726.7,med,SEEN,wide grass verge then hedge bank
+30120,30270,R,verge,2.0,none,grass,hedge,video_car2022,1726.7,1734.7,med,SEEN,wide grass verge then hedge; drive entrance 30160-30190
+30150,30220,L,pavement,0.8,raised,tarmac,verge,video_car2022,1728.3,1732.0,low,SEEN,narrow tarmac strip then grass then hedge; drive mouth
+30220,30270,L,pavement,1.2,raised,tarmac,wall,video_car2022,1732.0,1734.7,med,SEEN,footway in front of stone wall and houses; gate at 30250
+30270,30300,L,pavement,0.8,raised,tarmac,hedge,video_car2022,1734.7,1736.3,low,SEEN,narrow strip with low kerb then hedge
+30270,30350,R,verge,0.6,none,grass,hedge,video_car2022,1734.7,1739.0,low,SEEN,narrow grass edge then tall hedge
+30300,30350,L,none,0.3,raised,tarmac,hedge,video_car2022,1736.3,1739.0,med,SEEN,wide kerb with hedge at edge
+30350,30480,L,none,0.3,raised,tarmac,hedge,video_car2022,1739.0,1745.9,med,SEEN,hedge/stone bank at wide kerb; drive dropped kerb 30380
+30350,30440,R,none,0.3,none,tarmac,hedge,video_car2022,1739.0,1743.8,med,SEEN,hedge at tarmac edge
+30440,30470,R,forecourt,2.0,flush,tarmac,building,video_car2022,1743.8,1745.4,low,SEEN,paved apron in front of white houses and low wall
+30470,30500,R,none,0.3,none,tarmac,wall,video_car2022,1745.4,1747.0,med,SEEN,stone wall at edge
+30480,30490,L,none,0.0,flush,tarmac,open,video_car2022,1745.9,1746.4,low,SEEN,drive/side-road mouth left
+30490,30600,L,pavement,0.8,raised,tarmac,verge,video_car2022,1746.4,1752.4,low,SEEN,narrow reddish tarmac strip by kerb; grass 2 m then field/hedge; Caleys sign
+30500,30720,R,verge,0.8,none,grass,hedge,video_car2022,1747.0,1758.8,med,SEEN,narrow grass verge then hedge
+30600,30650,L,pavement,0.8,raised,tarmac,verge,video_car2022,1752.4,1755.0,med,SEEN,narrow strip by kerb; grass 2 m then black fence; solid white edge line
+30650,30740,L,pavement,1.2,raised,tarmac,wall,video_car2022,1755.0,1759.9,med,SEEN,footway in front of stone garden wall; 19th Milestone
+30720,30830,R,verge,1.2,none,grass,hedge,video_car2022,1758.8,1764.7,med,SEEN,grass verge then low hedge and field
+30740,30830,L,pavement,1.0,raised,tarmac,verge,video_car2022,1759.9,1764.7,med,SEEN,tarmac strip by kerb; grass 1.5 m then hedge; 40 mph signs
+30830,30850,L,pavement,1.0,raised,tarmac,bank,video_car2022,1764.7,1765.7,med,SEEN,narrow footway then grass bank and houses; Sulby Straight
+30830,30910,R,verge,1.5,none,grass,hedge,video_car2022,1764.7,1769.0,med,SEEN,grass verge then hedge with trees
+30850,30910,L,pavement,1.5,raised,tarmac,building,video_car2022,1765.7,1769.0,high,SEEN,footway in front of terraced houses and pub; double yellows
+30910,30940,L,none,0.0,flush,tarmac,open,video_car2022,1769.0,1770.6,low,SEEN,side-road mouth left at crossroads
+30910,30930,R,none,0.0,flush,tarmac,open,video_car2022,1769.0,1770.0,med,SEEN,junction mouth right by church
+30930,31005,R,verge,1.2,none,grass,wall,video_car2022,1770.0,1774.0,med,SEEN,grass strip then church wall and hedge
+30940,30962,L,none,0.3,raised,tarmac,hedge,video_car2022,1770.6,1771.7,med,SEEN,hedge at kerb
+30962,31337,L,pavement,1.0,raised,tarmac,verge,video_car2022,1771.7,1791.3,low,SEEN,narrow brownish tarmac strip by kerb; grass/hedge behind; field entrance 31260
+31005,31124,R,verge,2.5,none,grass,fence,video_car2022,1774.0,1780.1,med,SEEN,"wide grass verge with daffodils then fence/hedge; church grounds; sheet label 31000-31110 m, re-placed by film time"
+31124,31178,R,verge,1.0,raised,grass,wall,video_car2022,1780.1,1782.9,low,SEEN,"kerb with narrow grass then stone wall at church entrance; sheet label 31110-31160 m, re-placed by film time"
+31178,31337,R,verge,1.5,none,grass,hedge,video_car2022,1782.9,1791.3,med,SEEN,"grass verge then hedge/fence and field; gate 31220 entrance 31260; sheet label 31160-31310 m, re-placed by film time"
+31337,31589,L,pavement,1.0,raised,tarmac,verge,video_car2022,1791.3,1805.3,med,SEEN,"narrow tarmac footway by kerb; grass/hedge behind; Ballaugh edge; 30 mph signs 31490; sheet label 31310-31560 m, re-placed by film time"
+31337,31569,R,verge,1.5,none,grass,hedge,video_car2022,1791.3,1804.2,med,SEEN,"grass verge then hedge/wire fence; trees; field entrance; sheet label 31310-31540 m, re-placed by film time"
+31569,31589,R,pavement,1.2,raised,tarmac,wall,video_car2022,1804.2,1805.3,low,SEEN,"grey strip in front of low white wall and bungalow; sheet label 31540-31560 m, re-placed by film time"
+31589,31648,L,pavement,1.2,raised,tarmac,wall,video_car2022,1805.3,1808.7,med,SEEN,"footway with stone wall behind; sheet label 31560-31620 m, re-placed by film time"
+31589,31629,R,verge,2.0,none,grass,wall,video_car2022,1805.3,1807.6,med,SEEN,"grass verge with kerbless edge then low stone wall; bend; sheet label 31560-31600 m, re-placed by film time"
+31629,31648,R,none,0.0,flush,tarmac,open,video_car2022,1807.6,1808.7,med,SEEN,"side-road mouth right with give-way; sheet label 31600-31620 m, re-placed by film time"
+31648,31780,L,pavement,1.3,raised,tarmac,building,video_car2022,1808.7,1817.6,med,SEEN,"footway with parked cars and garden walls/houses behind; sheet label 31620-31780 m, re-placed by film time"
+31648,31714,R,pavement,1.3,raised,tarmac,wall,video_car2022,1808.7,1813.1,med,SEEN,"footway with garden walls and houses; double yellows; sheet label 31620-31700 m, re-placed by film time"
+31714,31731,R,pavement,2.0,raised,tarmac,building,video_car2022,1813.1,1814.3,low,SEEN,"wider paved apron by gable end and side entrance; sheet label 31700-31720 m, re-placed by film time"
+31731,31800,R,pavement,1.2,raised,tarmac,building,video_car2022,1814.3,1818.8,med,SEEN,"footway in front of stone/painted houses; double yellows; sheet label 31720-31800 m, re-placed by film time"
+31780,31820,L,none,0.0,flush,tarmac,open,video_car2022,1817.6,1819.9,low,SEEN,side-road mouth left with give-way and hatching
+31800,31840,R,pavement,1.0,raised,tarmac,wall,video_car2022,1818.8,1821.1,low,SEEN,narrow footway in front of low garden walls and bungalows
+31820,32030,L,pavement,1.0,raised,tarmac,verge,video_car2022,1819.9,1831.8,med,SEEN,tarmac footway by kerb with double yellows; grass bank/hedge behind; Sulby Bridge
+31840,31930,R,none,0.3,none,tarmac,hedge,video_car2022,1821.1,1826.1,med,SEEN,tall hedge at tarmac edge
+31930,31960,R,forecourt,2.0,flush,tarmac,building,video_car2022,1826.1,1827.8,low,SEEN,tarmac forecourt/parking in front of stone houses
+31960,32000,R,none,0.3,none,tarmac,hedge,video_car2022,1827.8,1830.1,med,SEEN,hedge at edge; drive at 31970
+32000,32010,R,none,0.0,flush,tarmac,open,video_car2022,1830.1,1830.7,med,SEEN,side-road mouth right with give-way
+32010,32040,R,verge,1.5,none,grass,wall,video_car2022,1830.7,1832.3,med,SEEN,grass verge then stone wall
+32030,32200,L,pavement,0.8,raised,tarmac,verge,video_car2022,1831.8,1841.6,med,SEEN,narrow strip by black-white painted kerb; grass bank behind
+32040,32160,R,forecourt,2.0,flush,tarmac,building,video_car2022,1832.3,1839.1,low,SEEN,parked cars on flush tarmac frontage in front of houses and low walls; no kerb seen
+32160,32180,R,verge,1.0,none,grass,wall,video_car2022,1839.1,1840.3,low,SEEN,narrow grass then stone wall and garden
+32180,32230,R,verge,3.0,raised,grass,open,video_car2022,1840.3,1843.4,med,SEEN,raised painted kerb with grass island on hairpin inside
+32200,32230,L,pavement,0.5,raised,tarmac,wall,video_car2022,1841.6,1843.4,low,SEEN,very narrow strip at painted kerb on hairpin outside; stone wall behind
+32230,32270,L,none,0.0,flush,tarmac,open,video_car2022,1843.4,1845.9,low,SEEN,wide tarmac apron/side-road mouth on outside of hairpin to barriers
+32230,32270,R,unclear,0.0,none,tarmac,unclear,video_car2022,1843.4,1845.9,low,SEEN,hairpin exit; right side hidden by barriers
+32270,32300,L,none,0.0,none,tarmac,fence,video_car2022,1845.9,1848.0,med,SEEN,temporary red-white barriers at tarmac edge on hairpin outside
+32270,32310,R,none,0.3,none,tarmac,wall,video_car2022,1845.9,1848.7,low,SEEN,low wall/gate piers with painted kerb at edge
+32300,32400,L,none,0.0,none,tarmac,wall,video_car2022,1848.0,1855.0,high,SEEN,stone bridge parapet then hedge at tarmac edge
+32310,32370,R,none,0.3,none,tarmac,fence,video_car2022,1848.7,1852.9,med,SEEN,fence/hedge at tarmac edge; bungalows
+32370,32400,R,none,0.0,flush,tarmac,open,video_car2022,1852.9,1855.0,med,SEEN,side-road mouth right with give-way
+32400,32510,L,none,0.3,none,tarmac,hedge,video_car2022,1855.0,1861.1,high,SEEN,high hedge at edge; Ginger Hall
+32400,32430,R,verge,2.0,none,grass,fence,video_car2022,1855.0,1856.7,med,SEEN,grass verge then timber fence; bus stop
+32430,32470,R,forecourt,4.0,flush,tarmac,building,video_car2022,1856.7,1858.9,med,SEEN,tarmac car park of Ginger Hall hotel; blue barriers on it
+32470,32510,R,forecourt,1.5,flush,tarmac,building,video_car2022,1858.9,1861.1,low,SEEN,narrow flush frontage at hotel door; barrels
+32510,32540,L,none,0.0,none,tarmac,fence,video_car2022,1861.1,1862.7,med,SEEN,white bridge railings at edge
+32510,32540,R,none,0.0,flush,tarmac,open,video_car2022,1861.1,1862.7,low,SEEN,side-road mouth right with postbox; Ginger Hall bend
+32540,32620,L,none,0.3,none,tarmac,hedge,video_car2022,1862.7,1867.2,med,SEEN,hedge/trees at edge
+32540,32620,R,none,0.3,none,tarmac,wall,video_car2022,1862.7,1867.2,med,SEEN,white garden walls and hedge at edge behind barriers
+32620,32670,L,verge,1.0,none,grass,hedge,video_car2022,1867.2,1870.0,med,SEEN,grass verge then hedge
+32620,32720,R,verge,1.2,none,grass,hedge,video_car2022,1867.2,1872.8,med,SEEN,grass verge then hedge; gateway 32660
+32670,32720,L,none,0.2,none,tarmac,bank,video_car2022,1870.0,1872.8,med,SEEN,steep grass bank at tarmac edge
+32720,32760,L,none,0.3,raised,tarmac,wall,video_car2022,1872.8,1875.0,med,SEEN,stone wall/hedge at kerb
+32720,32760,R,verge,1.2,none,grass,wall,video_car2022,1872.8,1875.0,med,SEEN,grass strip then low stone wall and hedge
+32760,32990,L,verge,0.6,raised,gravel,wall,video_car2022,1875.0,1887.8,low,SEEN,narrow earth/gravel edge strip by low kerb then stone wall/hedge; roadworks cones; Kerrowmoar
+32760,32800,R,verge,1.5,none,grass,hedge,video_car2022,1875.0,1877.3,med,SEEN,grass verge then hedge
+32800,32870,R,none,0.3,none,tarmac,wall,video_car2022,1877.3,1881.2,high,SEEN,stone wall at tarmac edge
+32870,32940,R,verge,0.8,none,grass,hedge,video_car2022,1881.2,1885.0,med,SEEN,narrow grass at foot of tall clipped hedge
+32940,33000,R,none,0.3,none,tarmac,hedge,video_car2022,1885.0,1888.4,med,SEEN,hedge at edge
+32990,33040,L,pavement,1.0,raised,tarmac,building,video_car2022,1887.8,1890.5,med,SEEN,narrow footway in front of stone cottage
+33000,33060,R,verge,1.0,none,grass,hedge,video_car2022,1888.4,1891.6,med,SEEN,grass verge then bank/hedge
+33040,33100,L,pavement,0.7,raised,tarmac,wall,video_car2022,1890.5,1893.7,med,SEEN,narrow strip at curved kerb then garden walls
+33060,33080,R,none,0.3,none,tarmac,wall,video_car2022,1891.6,1892.6,med,SEEN,white gate wall at edge
+33080,33160,R,none,0.3,none,tarmac,hedge,video_car2022,1892.6,1896.8,med,SEEN,hedge at edge; barriers
+33100,33160,L,pavement,1.0,raised,tarmac,wall,video_car2022,1893.7,1896.8,med,SEEN,footway in front of white house and red-hedge wall
+33160,33230,L,verge,1.0,none,grass,hedge,video_car2022,1896.8,1900.5,med,SEEN,narrow grass verge outside white edge line then hedge
+33160,33180,R,forecourt,3.0,flush,tarmac,building,video_car2022,1896.8,1897.9,med,SEEN,tarmac drive/forecourt of white house
+33180,33230,R,none,0.3,none,tarmac,wall,video_car2022,1897.9,1900.5,med,SEEN,wall and hedge at edge
+33230,33270,L,hard_shoulder,1.5,flush,tarmac,fence,video_car2022,1900.5,1902.6,low,SEEN,flush tarmac apron outside solid edge line at gate/drive; timber fence
+33230,33260,R,none,0.3,none,tarmac,hedge,video_car2022,1900.5,1902.0,med,SEEN,hedge at edge
+33260,33280,R,verge,1.5,none,grass,hedge,video_car2022,1902.0,1903.1,med,SEEN,grass bank/verge then hedge
+33270,33290,L,none,0.0,flush,gravel,open,video_car2022,1902.6,1903.6,med,SEEN,side-track mouth left
+33280,33300,R,none,0.0,flush,tarmac,open,video_car2022,1903.1,1904.1,med,SEEN,side-road/drive apron mouth right
+33290,33350,L,verge,0.8,none,grass,bank,video_car2022,1903.6,1906.7,med,SEEN,grass verge on stone-faced bank outside dashed edge line
+33300,33350,R,verge,0.6,none,grass,hedge,video_car2022,1904.1,1906.7,med,SEEN,narrow grass then hedge
+33350,33390,L,verge,1.0,raised,grass,hedge,video_car2022,1906.7,1908.8,med,SEEN,kerb with grass verge; paving slab 33340
+33350,33400,R,verge,1.2,none,grass,wall,video_car2022,1906.7,1909.3,med,SEEN,grass verge then white garden wall
+33390,33400,L,none,0.0,flush,tarmac,wall,video_car2022,1908.8,1909.3,low,SEEN,gate/dropped kerb between stone piers
+33400,33480,L,verge,1.5,none,grass,bank,video_car2022,1909.3,1913.5,med,SEEN,grass bank at kerbless edge
+33400,33440,R,none,0.5,none,tarmac,wall,video_car2022,1909.3,1911.4,med,SEEN,white wall and stone wall at edge
+33440,33480,R,none,0.3,none,tarmac,wall,video_car2022,1911.4,1913.5,med,SEEN,ivy stone wall at edge
+33480,33490,L,none,0.0,flush,tarmac,open,video_car2022,1913.5,1914.0,low,SEEN,drive apron left
+33480,33510,R,forecourt,3.0,flush,tarmac,wall,video_car2022,1913.5,1915.1,med,SEEN,tarmac drive apron in front of white gate walls
+33490,33560,L,none,0.3,none,tarmac,wall,video_car2022,1914.0,1917.6,high,SEEN,stone wall with green screen at tarmac edge
+33510,33600,R,none,0.3,none,tarmac,hedge,video_car2022,1915.1,1919.8,med,SEEN,hedge at edge
+33560,33710,L,verge,1.0,none,grass,bank,video_car2022,1917.6,1925.5,med,SEEN,narrow brown gravel/grass strip then bank and trees
+33600,33690,R,none,0.4,none,tarmac,hedge,video_car2022,1919.8,1924.5,med,SEEN,hedge at edge with narrow grass; trees
+33690,33710,R,verge,1.0,none,grass,hedge,video_car2022,1924.5,1925.5,low,SEEN,grass verge then hedge and field gate
+33710,33930,L,verge,1.0,none,gravel,hedge,video_car2022,1925.5,1937.0,med,SEEN,narrow earth/gravel strip then grass and hedge; yellow kerb paint 33910
+33710,33830,R,verge,1.2,none,grass,hedge,video_car2022,1925.5,1931.8,med,SEEN,grass verge then hedge; field gate 33780
+33830,34020,R,verge,1.0,none,grass,hedge,video_car2022,1931.8,1941.7,med,SEEN,grass verge then hedge/trees; field views
+33930,33960,L,verge,0.8,raised,grass,hedge,video_car2022,1937.0,1938.6,low,SEEN,low kerb with narrow grass; paving slab 33940
+33960,34030,L,verge,0.6,none,gravel,bank,video_car2022,1938.6,1942.2,med,SEEN,narrow dark gravel strip then bank
+34020,34050,R,verge,0.8,none,grass,wall,video_car2022,1941.7,1943.3,med,SEEN,narrow grass then low wall of beige cottage
+34030,34080,L,verge,0.6,raised,grass,bank,video_car2022,1942.2,1944.8,low,SEEN,kerb with drain grid and narrow grass strip
+34050,34070,R,none,0.0,flush,tarmac,open,video_car2022,1943.3,1944.3,low,SEEN,drive mouth with fence
+34070,34110,R,verge,1.0,none,grass,hedge,video_car2022,1944.3,1946.5,med,SEEN,grass at foot of hedge
+34080,34120,L,verge,1.0,raised,grass,wall,video_car2022,1944.8,1947.1,med,SEEN,kerb with grass verge then low stone wall
+34110,34130,R,verge,1.5,none,grass,hedge,video_car2022,1946.5,1947.7,med,SEEN,grass bank at junction corner
+34120,34141,L,none,0.0,flush,tarmac,open,video_car2022,1947.1,1948.3,med,SEEN,side-road mouth left with give-way markings
+34130,34141,R,none,0.0,flush,tarmac,open,video_car2022,1947.7,1948.3,med,SEEN,drive/side-road apron right
+34141,34209,L,none,0.3,raised,tarmac,hedge,video_car2022,1948.3,1951.2,med,SEEN,kerb with hedge at edge
+34141,34182,R,verge,1.5,none,grass,hedge,video_car2022,1948.3,1950.0,med,SEEN,grass verge then tall hedge and cherry tree
+34182,34209,R,verge,2.0,none,grass,wall,video_car2022,1950.0,1951.2,med,SEEN,"lawn verge in front of low wall and caravan park; sheet label 34170-34190 m, re-placed by film time"
+34209,34237,L,none,0.3,raised,tarmac,hedge,video_car2022,1951.2,1952.4,med,SEEN,"hedge at kerb; black gate at 34200; sheet label 34190-34210 m, re-placed by film time"
+34209,34237,R,verge,1.5,none,grass,hedge,video_car2022,1951.2,1952.4,med,SEEN,"grass verge then hedge with cherry tree; sheet label 34190-34210 m, re-placed by film time"
+34237,34278,L,pavement,0.8,raised,tarmac,wall,video_car2022,1952.4,1954.4,low,SEEN,"narrow strip in front of dark stone wall; sheet label 34210-34240 m, re-placed by film time"
+34237,34278,R,none,0.0,flush,tarmac,open,video_car2022,1952.4,1954.4,med,SEEN,"wide flush tarmac site entrance with containers; sheet label 34210-34240 m, re-placed by film time"
+34278,34291,L,none,0.0,flush,tarmac,open,video_car2022,1954.4,1955.0,med,SEEN,"side-road/drive mouth left with white wall; sheet label 34240-34250 m, re-placed by film time"
+34278,34400,R,verge,0.8,none,grass,hedge,video_car2022,1954.4,1960.2,med,SEEN,"narrow grass verge then hedge/bank; sheet label 34240-34330 m, re-placed by film time"
+34291,34346,L,pavement,0.8,raised,tarmac,verge,video_car2022,1955.0,1957.6,low,SEEN,"narrow brownish strip by kerb; grass behind then hedge; sheet label 34250-34290 m, re-placed by film time"
+34346,34469,L,pavement,0.7,raised,tarmac,hedge,video_car2022,1957.6,1963.4,med,SEEN,"narrow strip by kerb with high hedge behind; sheet label 34290-34380 m, re-placed by film time"
+34400,34469,R,none,0.4,none,tarmac,hedge,video_car2022,1960.2,1963.4,med,SEEN,"hedge at tarmac edge; sheet label 34330-34380 m, re-placed by film time"
+34469,34496,L,none,0.0,flush,tarmac,open,video_car2022,1963.4,1964.7,med,SEEN,"side-road mouth left with tarmac apron; sheet label 34380-34400 m, re-placed by film time"
+34469,34496,R,none,0.0,flush,tarmac,open,video_car2022,1963.4,1964.7,med,SEEN,"side-road/drive apron right by white wall; sheet label 34380-34400 m, re-placed by film time"
+34496,34551,L,none,0.3,none,tarmac,hedge,video_car2022,1964.7,1967.3,med,SEEN,"hedge at edge outside dashed line; sheet label 34400-34440 m, re-placed by film time"
+34496,34660,R,none,0.3,none,tarmac,hedge,video_car2022,1964.7,1972.4,med,SEEN,"hedge/bank at edge; sheet label 34400-34520 m, re-placed by film time"
+34551,34605,L,verge,0.6,raised,gravel,wall,video_car2022,1967.3,1969.8,low,SEEN,"kerb with narrow weedy strip then low wall/hedge; sheet label 34440-34480 m, re-placed by film time"
+34605,34660,L,pavement,1.0,raised,tarmac,fence,video_car2022,1969.8,1972.4,med,SEEN,"footway by kerb with timber fence/wall and gate pillars behind; sheet label 34480-34520 m, re-placed by film time"
+34660,34714,L,none,0.3,none,tarmac,wall,video_car2022,1972.4,1975.0,med,SEEN,"hedge then stone wall at edge; Glen Tramman; sheet label 34520-34560 m, re-placed by film time"
+34660,34728,R,verge,1.0,none,grass,wall,video_car2022,1972.4,1975.6,med,SEEN,"grass strip then white wall; orange bollard 34520; sheet label 34520-34570 m, re-placed by film time"
+34714,34769,L,pavement,0.8,raised,tarmac,hedge,video_car2022,1975.0,1977.6,low,SEEN,"narrow footway strip by kerb with high hedge behind; sheet label 34560-34600 m, re-placed by film time"
+34728,34878,R,verge,1.5,none,grass,hedge,video_car2022,1975.6,1982.7,med,SEEN,"grass verge then low hedge and parkland lawns; drive at 34580; sheet label 34570-34680 m, re-placed by film time"
+34769,34892,L,none,0.3,none,tarmac,wall,video_car2022,1977.6,1983.3,med,SEEN,"hedge and tall stone wall at edge; gateposts 34620; sheet label 34600-34690 m, re-placed by film time"
+34878,34919,R,verge,0.5,none,gravel,wall,video_car2022,1982.7,1984.6,med,SEEN,"narrow earth strip then cream stone wall; sheet label 34680-34710 m, re-placed by film time"
+34892,34919,L,none,0.0,flush,tarmac,open,video_car2022,1983.3,1984.6,med,SEEN,"side-road mouth left with white line; sheet label 34690-34710 m, re-placed by film time"
+34919,35038,L,verge,0.6,raised,gravel,hedge,video_car2022,1984.6,1990.4,low,SEEN,"raised kerb with narrow dirt strip then hedge bank; sheet label 34710-34800 m, re-placed by film time"
+34919,35038,R,verge,2.5,none,grass,open,video_car2022,1984.6,1990.4,med,SEEN,"wide earth/grass verge then open meadow; sheet label 34710-34800 m, re-placed by film time"
+35038,35118,L,pavement,1.2,raised,tarmac,hedge,video_car2022,1990.42,1993.64,low,SEEN,"narrow footway on inside of bend, hedge behind; sheet label 34800-34860 m, re-placed by film time"
+35038,35092,R,verge,2.0,none,grass,open,video_car2022,1990.42,1992.35,med,SEEN,"rough grass and earth, temporary red/white barrier; sheet label 34800-34840 m, re-placed by film time"
+35092,35118,R,verge,1.5,none,grass,fence,video_car2022,1992.99,1993.64,med,SEEN,"temporary barrier then hedge; sheet label 34840-34860 m, re-placed by film time"
+35118,35224,L,pavement,1.0,raised,tarmac,wall,video_car2022,1994.28,1998.92,low,SEEN,"narrow kerbed strip, wall behind; sheet label 34860-34950 m, re-placed by film time"
+35118,35145,R,verge,0.4,none,grass,hedge,video_car2022,1994.28,1994.92,med,SEEN,"hedge near tarmac edge; sheet label 34860-34880 m, re-placed by film time"
+35145,35194,R,verge,0.6,none,grass,wall,video_car2022,1995.56,1997.45,med,SEEN,"stone wall with narrow grass edge; junction mouth with STOP at 34910; sheet label 34880-34920 m, re-placed by film time"
+35194,35214,R,verge,2.0,none,grass,hedge,video_car2022,1997.94,1998.43,med,SEEN,"junction mouth and lawn in front of cottage, hedge behind; sheet label 34920-34940 m, re-placed by film time"
+35214,35356,R,none,0.0,none,tarmac,hedge,video_car2022,1998.92,2005.28,med,SEEN,"hedge/bank at tarmac edge; sheet label 34940-35080 m, re-placed by film time"
+35224,35356,L,verge,0.8,none,grass,hedge,video_car2022,1999.41,2005.28,med,SEEN,"narrow grass and gravel edge, hedge behind; sheet label 34950-35080 m, re-placed by film time"
+35356,35437,L,pavement,1.0,raised,tarmac,wall,video_car2022,2005.77,2009.2,med,SEEN,"narrow kerbed footway, wall/hedge behind; sheet label 35080-35160 m, re-placed by film time"
+35356,35437,R,verge,1.5,none,grass,hedge,video_car2022,2005.77,2009.2,med,SEEN,"grass verge then hedge; sheet label 35080-35160 m, re-placed by film time"
+35437,35478,L,pavement,0.8,raised,tarmac,verge,video_car2022,2009.69,2011.16,low,SEEN,"narrow kerbed strip, grass behind then hedge; sheet label 35160-35200 m, re-placed by film time"
+35437,35518,R,verge,0.6,none,grass,bank,video_car2022,2009.69,2013.12,med,SEEN,"narrow grass edge, ivy bank/wall; sheet label 35160-35240 m, re-placed by film time"
+35478,35518,L,verge,1.2,flush,grass,hedge,video_car2022,2011.65,2013.12,med,SEEN,"grass verge, gravel entrance at 35230; sheet label 35200-35240 m, re-placed by film time"
+35518,35559,L,pavement,1.2,raised,tarmac,hedge,video_car2022,2013.61,2015.08,med,SEEN,"kerbed narrow footway; sheet label 35240-35280 m, re-placed by film time"
+35518,35559,R,verge,1.0,none,grass,hedge,video_car2022,2013.61,2015.08,med,SEEN,"narrow grass verge then hedge; sheet label 35240-35280 m, re-placed by film time"
+35559,35589,L,forecourt,2.5,flush,tarmac,open,video_car2022,2015.57,2016.54,med,SEEN,"farm/campsite entrance apron, white/black cow-pattern signs; sheet label 35280-35310 m, re-placed by film time"
+35559,35640,R,verge,1.2,none,grass,hedge,video_car2022,2015.57,2018.99,med,SEEN,"grass bank with ivy/trees at edge, then hedge; sheet label 35280-35360 m, re-placed by film time"
+35589,35630,L,pavement,1.0,raised,tarmac,verge,video_car2022,2017.03,2018.5,low,SEEN,"narrow kerbed strip, grass then post-and-rail fence; sheet label 35310-35350 m, re-placed by film time"
+35630,35701,L,pavement,1.0,raised,tarmac,wall,video_car2022,2018.99,2021.93,med,SEEN,"narrow kerbed strip with white dashed kerb marking, stone gate pillar and wall; sheet label 35350-35420 m, re-placed by film time"
+35640,35680,R,verge,0.5,none,grass,hedge,video_car2022,2019.48,2020.95,med,SEEN,"low hedge/wall near edge, parkland beyond; sheet label 35360-35400 m, re-placed by film time"
+35680,36047,R,verge,0.4,none,grass,wall,video_car2022,2021.44,2038.58,med,SEEN,"low hedge-topped stone wall near tarmac edge, field beyond; sheet label 35400-35760 m, re-placed by film time"
+35701,36047,L,pavement,1.2,raised,tarmac,verge,video_car2022,2022.42,2038.58,med,SEEN,"kerbed narrow footway, grass 0.5-1 m then post-and-wire fence (Churchtown, tree avenue); sheet label 35420-35760 m, re-placed by film time"
+36047,36129,L,pavement,1.0,raised,tarmac,wall,video_car2022,2039.07,2042.5,med,SEEN,"kerbed narrow strip, 30 mph sign, stone wall/hedge behind; sheet label 35760-35840 m, re-placed by film time"
+36047,36170,R,verge,0.5,none,grass,bank,video_car2022,2039.07,2044.46,med,SEEN,"ivy hedge-bank near tarmac edge; sheet label 35760-35880 m, re-placed by film time"
+36129,36374,L,pavement,0.8,raised,mixed,hedge,video_car2022,2042.99,2054.25,low,SEEN,"narrow kerbed strip, gravelly/grassy edge, hedge behind; sheet label 35840-36080 m, re-placed by film time"
+36170,36333,R,verge,2.0,none,grass,bank,video_car2022,2044.95,2052.29,med,SEEN,"grass bank verge then trees; sheet label 35880-36040 m, re-placed by film time"
+36333,36394,R,verge,1.5,none,grass,hedge,video_car2022,2052.78,2055.23,med,SEEN,"grass verge then hedge/trees; sheet label 36040-36100 m, re-placed by film time"
+36374,36537,L,pavement,1.2,raised,tarmac,hedge,video_car2022,2054.74,2062.08,med,SEEN,"kerbed narrow footway, clipped hedge behind; sheet label 36080-36240 m, re-placed by film time"
+36394,36414,R,verge,2.0,none,grass,open,video_car2022,2055.72,2056.21,low,SEEN,"side road junction mouth with fingerpost; sheet label 36100-36120 m, re-placed by film time"
+36414,36537,R,verge,1.5,none,grass,hedge,video_car2022,2056.7,2062.08,med,SEEN,"grass verge then hedge/fence; sheet label 36120-36240 m, re-placed by film time"
+36537,36567,L,pavement,1.0,raised,tarmac,hedge,video_car2022,2062.57,2063.55,med,SEEN,"kerbed narrow strip, clipped hedge behind; sheet label 36240-36270 m, re-placed by film time"
+36537,36649,R,verge,1.5,none,grass,hedge,video_car2022,2062.57,2067.47,med,SEEN,"grass bank verge, hedge behind; sheet label 36240-36350 m, re-placed by film time"
+36567,36608,L,forecourt,3.0,flush,tarmac,open,video_car2022,2064.04,2065.51,med,SEEN,"wide tarmac apron in front of blue-sheeted house, open drive mouth; sheet label 36270-36310 m, re-placed by film time"
+36608,36690,L,pavement,0.6,raised,tarmac,hedge,video_car2022,2066.0,2069.43,low,SEEN,"very narrow kerbed strip with white dashed edge line, ivy hedge/bank behind; sheet label 36310-36390 m, re-placed by film time"
+36649,36700,R,verge,1.5,none,grass,wall,video_car2022,2067.96,2069.92,med,SEEN,"grass bank then low stone wall and gardens; sheet label 36350-36400 m, re-placed by film time"
+36690,36802,L,pavement,1.0,raised,tarmac,hedge,video_car2022,2069.92,2074.82,med,SEEN,"kerbed narrow footway, ivy hedge behind; sheet label 36390-36500 m, re-placed by film time"
+36700,36802,R,verge,0.6,none,grass,wall,video_car2022,2070.41,2074.82,med,SEEN,"low stone wall with narrow grass edge, house gardens beyond; sheet label 36400-36500 m, re-placed by film time"
+36802,36981,L,pavement,1.3,raised,tarmac,wall,video_car2022,2075.31,2085.59,med,SEEN,"kerbed footway, stone wall behind, yellow kerb marks at Milntown; farm gate and dropped kerb at 36650; sheet label 36500-36720 m, re-placed by film time"
+36802,36904,R,verge,1.0,none,grass,wall,video_car2022,2075.31,2079.71,med,SEEN,"narrow verge then stone wall; driveway mouth at 36540; sheet label 36500-36600 m, re-placed by film time"
+36904,36981,R,verge,0.4,none,grass,wall,video_car2022,2080.2,2085.59,med,SEEN,"low stone wall near tarmac edge, trees behind; side-road hatching at 36620; sheet label 36600-36720 m, re-placed by film time"
+36981,36987,L,pavement,1.5,raised,tarmac,wall,video_car2022,2086.08,2086.57,med,SEEN,"kerbed footway, stone wall behind, Milntown signs; sheet label 36720-36740 m, re-placed by film time"
+36981,37027,R,none,0.0,none,tarmac,wall,video_car2022,2086.08,2089.51,med,SEEN,"stone wall directly at tarmac edge with white edge line; sheet label 36720-36800 m, re-placed by film time"
+36987,37005,L,none,0.0,flush,tarmac,open,video_car2022,2087.06,2088.04,med,SEEN,"side road junction mouth about 30 m, give-way lines, dashed edge line; sheet label 36740-36770 m, re-placed by film time"
+37005,37114,L,pavement,1.5,raised,tarmac,wall,video_car2022,2088.53,2095.38,med,SEEN,"kerbed footway, low wall and hedge behind, cycle logo on road, lamp posts, drive mouth ~36850; sheet label 36770-36920 m, re-placed by film time"
+37027,37173,R,verge,0.4,none,grass,wall,video_car2022,2090.0,2099.3,med,SEEN,"stone wall with narrow plant/gravel edge; sheet label 36800-37000 m, re-placed by film time"
+37114,37196,L,pavement,1.8,raised,tarmac,verge,video_car2022,2095.87,2100.86,med,SEEN,"kerbed footway, grass verge with daffodils and bench then hedge; small side road mouth 36960-36980; sheet label 36920-37030 m, re-placed by film time"
+37173,37204,R,forecourt,3.0,flush,tarmac,open,video_car2022,2099.82,2101.38,low,SEEN,"wide estate entrance mouth with dashed edge line, signs and banners on wall; sheet label 37000-37040 m, re-placed by film time"
+37196,37327,L,pavement,1.5,raised,tarmac,wall,video_car2022,2101.38,2109.71,med,SEEN,"kerbed footway, painted capped walls and fences behind, cycle lane markings on carriageway; sheet label 37030-37200 m, re-placed by film time"
+37204,37327,R,verge,0.4,none,grass,wall,video_car2022,2101.9,2109.71,med,SEEN,"low stone wall with narrow edge, gardens beyond; drive mouth ~37100-37110; sheet label 37040-37200 m, re-placed by film time"
+37327,37594,L,pavement,1.8,raised,tarmac,verge,video_car2022,2110.23,2128.45,med,SEEN,"wide kerbed footway; grass verge 1.0 m then blue school railings (Schoolhouse Corner), footbridge at 37500; school entrance mouth ~37340-37360; sheet label 37200-37560 m, re-placed by film time"
+37327,37381,R,none,0.0,none,tarmac,wall,video_car2022,2110.23,2113.35,med,SEEN,"low wall and drive aprons at tarmac edge with dashed edge line; sheet label 37200-37270 m, re-placed by film time"
+37381,37428,R,verge,1.5,none,grass,hedge,video_car2022,2113.87,2116.48,med,SEEN,"grass verge then hedge, house beyond; sheet label 37270-37330 m, re-placed by film time"
+37428,37482,R,verge,0.8,none,grass,wall,video_car2022,2117.0,2120.12,med,SEEN,"narrow verge then low wall and hedge, drive mouths; sheet label 37330-37400 m, re-placed by film time"
+37482,37594,R,verge,0.4,none,grass,wall,video_car2022,2120.64,2128.45,med,SEEN,"low stone/painted wall near tarmac edge, gardens beyond; sheet label 37400-37560 m, re-placed by film time"
+37594,37680,L,pavement,1.5,raised,tarmac,hedge,video_car2022,2128.97,2135.27,med,SEEN,"kerbed footway, chain-link fence/hedge behind, white dashed kerb marking; sheet label 37560-37680 m, re-placed by film time"
+37594,37680,R,verge,0.4,none,grass,hedge,video_car2022,2128.97,2135.27,med,SEEN,"hedge/shrubs and white wall near edge, drive mouth ~37600; sheet label 37560-37680 m, re-placed by film time"
+37680,37820,L,pavement,1.8,raised,tarmac,hedge,video_car2022,2135.92,2144.32,med,SEEN,"kerbed footway, tall clipped hedge and gate piers behind, white dashed edge line"
+37680,37790,R,verge,1.2,none,grass,wall,video_car2022,2135.92,2142.38,med,SEEN,"grass strip with dashed edge line, school wall and gateway beyond (blue hoarding)"
+37790,37830,R,verge,1.0,none,grass,fence,video_car2022,2143.03,2144.97,med,SEEN,"narrow kerbed grass strip, green metal fence and house beyond; signals"
+37820,37870,L,pavement,2.0,raised,tarmac,wall,video_car2022,2144.97,2147.56,med,SEEN,"wide kerbed footway, stone wall and railings behind, zig-zag crossing markings and signals"
+37830,37850,R,pavement,1.5,raised,tarmac,fence,video_car2022,2145.62,2146.26,med,SEEN,"kerbed footway begins, fence/hedge behind"
+37850,38040,R,pavement,1.8,raised,tarmac,wall,video_car2022,2146.91,2160.53,high,SEEN,"kerbed footway, low white garden walls and terraced houses, double yellow lines; side street mouth ~37920"
+37870,38040,L,pavement,2.0,raised,tarmac,wall,video_car2022,2148.2,2160.53,high,SEEN,"wide kerbed footway with low garden walls and terraced houses behind, double yellow lines; side street mouth ~37920-37930"
+38040,38090,L,pavement,2.0,raised,tarmac,open,video_car2022,2161.36,2164.67,med,SEEN,"kerbed footway, EVF petrol forecourt behind (open), Parliament Square"
+38040,38160,R,pavement,1.8,raised,tarmac,building,video_car2022,2161.36,2170.98,high,SEEN,"kerbed footway, building fronts (Masonic hall) at back edge, side street mouths 38110-38150"
+38090,38160,L,pavement,1.5,raised,tarmac,building,video_car2022,2165.5,2170.98,high,SEEN,"kerbed footway, The Central pub and building fronts at back edge"
+38160,38190,L,none,0.0,flush,tarmac,open,video_car2022,2171.9,2173.75,med,SEEN,"Parliament Square junction mouth (T-junction left), double yellow kerb corner"
+38160,38230,R,none,0.0,flush,tarmac,open,video_car2022,2171.9,2177.44,med,SEEN,"Parliament Square: open junction, traffic island with lamp, give-way markings"
+38190,38240,L,forecourt,3.0,flush,tarmac,building,video_car2022,2174.67,2178.36,low,SEEN,"bollard-lined parking/paved frontage on the square, shop fronts behind"
+38230,38280,R,forecourt,4.0,flush,tarmac,building,video_car2022,2178.36,2182.05,low,SEEN,"showroom frontage (Mazda) beyond red/white barrier, open corner"
+38240,38280,L,none,0.0,flush,tarmac,open,video_car2022,2179.29,2182.05,low,SEEN,"side street mouth on left, kerb radius, bollards"
+38280,38330,L,pavement,1.0,raised,tarmac,open,video_car2022,2182.98,2186.67,med,SEEN,"narrow kerbed strip with double yellow lines, car park/apron behind"
+38280,38340,R,pavement,1.5,raised,tarmac,wall,video_car2022,2182.98,2187.59,med,SEEN,"kerbed footway, red/white barrier along garden walls, terrace houses behind"
+38330,38360,L,none,0.0,flush,tarmac,open,video_car2022,2187.59,2189.43,med,SEEN,"side road mouth about 30 m (traffic island, give-way), bus station approach"
+38340,38360,R,none,0.0,flush,tarmac,open,video_car2022,2188.51,2189.43,med,SEEN,"bus station entrance mouth, kerb radius, double yellow"
+38360,38430,L,pavement,1.5,raised,tarmac,wall,video_car2022,2190.36,2195.6,med,SEEN,"kerbed footway, railing/wall behind, double yellow lines, footbridge landing at 38390"
+38360,38460,R,pavement,1.5,raised,tarmac,wall,video_car2022,2190.36,2197.73,high,SEEN,"kerbed footway, low brick garden walls and terraced houses"
+38430,38460,L,none,0.0,flush,tarmac,open,video_car2022,2196.31,2197.73,med,SEEN,side street mouth on left with kerb radius (Mayfield area)
+38460,38640,L,pavement,1.3,raised,tarmac,wall,video_car2022,2198.45,2209.8,med,SEEN,"kerbed footway, brick/stone walls and railings behind; red/white temporary barrier along edge from 38540"
+38460,38520,R,pavement,1.0,raised,tarmac,fence,video_car2022,2198.45,2202.01,med,SEEN,"narrow kerbed footway, green railings and park behind"
+38520,38640,R,pavement,0.9,raised,tarmac,wall,video_car2022,2202.72,2209.8,med,SEEN,"narrow kerbed strip with black/white kerb marks, hedge/low white wall behind (Cruickshank's)"
+38640,38700,L,pavement,1.0,raised,tarmac,wall,video_car2022,2210.42,2213.5,med,SEEN,"kerbed footway, red/white temporary barrier, white wall behind"
+38640,38820,R,pavement,1.3,raised,tarmac,wall,video_car2022,2210.42,2220.88,high,SEEN,"kerbed footway beside parked cars, garden walls and terrace houses behind; small side road mouth ~38740"
+38700,38830,L,pavement,1.3,raised,tarmac,wall,video_car2022,2214.11,2221.5,high,SEEN,"kerbed footway, white and stone garden walls behind, dashed double-yellow style kerb marking"
+38820,38880,R,none,0.0,flush,tarmac,open,video_car2022,2221.5,2225.54,med,SEEN,"Whitegates junction mouth on right, wide bay, blue hoarding beyond"
+38830,38870,L,none,0.0,flush,tarmac,open,video_car2022,2222.12,2224.67,med,SEEN,"Whitegates side-road mouth on left, kerb radius, bollards and give-way"
+38870,39070,L,pavement,0.7,raised,tarmac,hedge,video_car2022,2225.54,2239.7,low,SEEN,"narrow strip behind black/white painted kerb, hedge or wooden fence behind (new surfacing)"
+38880,38910,R,pavement,0.6,raised,tarmac,fence,video_car2022,2226.42,2228.17,low,SEEN,"narrow strip behind black/white painted kerb, timber fence behind"
+38910,38940,R,none,0.0,flush,tarmac,open,video_car2022,2229.05,2230.8,med,SEEN,side road junction mouth on right with give-way markings and cones
+38940,39120,R,pavement,0.6,raised,tarmac,hedge,video_car2022,2231.48,2243.12,low,SEEN,"narrow strip behind black/white painted kerb, hedge behind"
+39070,39100,L,none,0.0,flush,tarmac,open,video_car2022,2240.38,2241.75,med,SEEN,"drive/lane mouth on left, rough broken edge"
+39100,39120,L,verge,0.5,none,grass,hedge,video_car2022,2242.44,2243.12,low,SEEN,"earth bank edge, hedge behind"
+39120,39150,L,none,0.0,none,tarmac,fence,video_car2022,2243.8,2245.17,med,SEEN,"red/white-blue temporary barrier at white edge line, grass bank behind"
+39120,39310,R,none,0.0,raised,tarmac,wall,video_car2022,2243.8,2256.13,med,SEEN,"black/white painted kerb stones against low stone wall and hedge, rendered wall at 39250-39310"
+39150,39320,L,none,0.0,none,tarmac,bank,video_car2022,2245.86,2256.81,med,SEEN,ivy and grass bank rising directly from the white edge line
+39310,39350,R,verge,3.0,none,mixed,open,video_car2022,2256.81,2258.86,low,SEEN,"Ramsey Hairpin outer flat ground with benches, chevron signs and tyre barriers, resurfacing crew on road"
+39320,39390,L,unclear,0.0,none,tarmac,unclear,video_car2022,2257.49,2260.96,low,SEEN,"inside of Ramsey Hairpin, camera yawing, edge not visible"
+39350,39390,R,verge,2.0,none,grass,bank,video_car2022,2259.41,2260.96,low,SEEN,grass bank rising beyond road edge at the hairpin exit
+39390,39480,L,verge,1.2,raised,grass,hedge,video_car2022,2261.48,2265.61,med,SEEN,"black/white painted kerb, grass verge, hedge/trees behind"
+39390,39600,R,verge,0.6,none,grass,bank,video_car2022,2261.48,2271.81,med,SEEN,"earth and grass bank at white edge line, trees above"
+39480,39600,L,verge,0.8,raised,grass,hedge,video_car2022,2266.13,2271.81,med,SEEN,"black/white painted kerb, narrow grass verge, hedge/ivy behind"
+55080,55340,L,verge,1.0,none,grass,bank,video_car2022,2988.4,3001.0,med,SEEN,grass bank rises from tarmac edge; rural
+55080,55310,R,verge,2.0,none,grass,open,video_car2022,2988.4,2999.5,med,SEEN,grass verge/ditch then fence/field
+55310,55360,R,verge,6.0,none,grass,open,video_car2022,2999.5,3002.0,low,SEEN,gravel/rough grass apron beside hut and cones
+55340,55490,L,forecourt,6.0,flush,tarmac,wall,video_car2022,3001.0,3008.7,low,SEEN,Creg-ny-Baa side-road mouth then pub apron/car park; stone wall set back
+55360,55450,R,verge,8.0,none,grass,open,video_car2022,3002.0,3006.5,med,SEEN,"wide grass triangle inside the hairpin, painted kerb edge"
+55450,56640,R,verge,2.0,none,grass,bank,video_car2022,3006.5,3068.8,med,SEEN,"grass verge, bank/hedge/gorse behind"
+55490,55560,L,verge,1.0,none,grass,bank,video_car2022,3008.7,3012.7,med,SEEN,grass bank at edge
+55560,55800,L,verge,2.5,none,grass,open,video_car2022,3012.7,3026.2,med,SEEN,wide grass verge then field
+55800,56040,L,verge,1.3,none,grass,hedge,video_car2022,3026.2,3039.8,med,SEEN,grass strip then hedge/trees/bank
+56040,56280,L,verge,1.0,none,grass,bank,video_car2022,3039.8,3053.3,med,SEEN,steep grass bank at edge
+56280,56310,L,verge,1.0,none,grass,bank,video_car2022,3053.3,3054.7,low,SEEN,lane/gateway mouth at 56290-56300
+56310,56520,L,verge,1.5,none,grass,bank,video_car2022,3054.7,3063.7,med,SEEN,"grass bank, gorse and trees above"
+56520,56760,L,verge,2.5,none,grass,open,video_car2022,3063.7,3073.9,med,SEEN,grass verge then field
+56640,56990,R,verge,3.5,none,grass,open,video_car2022,3068.8,3083.6,med,SEEN,"wider grass verge, open fields; track mouth 56820-56840, hut 56870"
+56760,56990,L,verge,4.0,none,grass,open,video_car2022,3073.9,3083.6,med,SEEN,wide open grass inside of bend
+56990,57620,L,verge,2.2,none,grass,bank,video_car2022,3083.6,3113.5,med,SEEN,"grass bank, gorse; lane mouths at 57280-57340"
+56990,57630,R,verge,2.0,none,grass,bank,video_car2022,3083.6,3114.0,med,SEEN,"grass verge, gorse bank behind"
+57620,57790,L,none,0.0,none,tarmac,wall,video_car2022,3113.5,3122.7,high,SEEN,low stone wall at tarmac edge (Hillberry)
+57630,57750,R,none,0.0,none,tarmac,wall,video_car2022,3114.0,3120.5,high,SEEN,low stone wall at edge
+57750,57830,R,verge,3.0,flush,grass,hedge,video_car2022,3120.5,3124.9,med,SEEN,grass verge inside bend with painted dashed kerb
+57790,57810,L,none,0.0,none,tarmac,unclear,video_car2022,3122.7,3123.8,med,SEEN,side road mouth on left
+57810,57880,L,none,0.0,none,tarmac,hedge,video_car2022,3123.8,3127.7,med,SEEN,hedge/wall at edge with blue-red-white track barriers (event)
+57830,57870,R,verge,1.0,none,grass,hedge,video_car2022,3124.9,3127.1,low,SEEN,narrow verge then hedge
+57870,58200,R,verge,1.5,flush,grass,bank,video_car2022,3127.1,3145.8,med,SEEN,"grass verge with dashed painted edge, gorse bank behind"
+57880,58260,L,verge,1.2,none,grass,bank,video_car2022,3127.7,3149.2,med,SEEN,"grass bank at edge, hedge/trees on top"
+58200,58440,R,verge,1.5,flush,grass,hedge,video_car2022,3145.8,3160.2,med,SEEN,grass verge with dashed edge line; hatched markings
+58260,58310,L,none,0.0,none,tarmac,wall,video_car2022,3149.2,3152.0,high,SEEN,stone wall at edge before Cronk ny Mona
+58310,58370,L,none,0.0,none,tarmac,unclear,video_car2022,3152.0,3155.8,med,SEEN,Cronk ny Mona side road mouth on left
+58370,58410,L,none,0.0,none,tarmac,hedge,video_car2022,3155.8,3158.3,med,SEEN,hedge at edge
+58410,58870,L,verge,1.2,none,grass,bank,video_car2022,3158.3,3187.6,med,SEEN,grass bank; drive mouth 58540-58550; fence/hedge above
+58440,58550,R,verge,0.5,flush,grass,hedge,video_car2022,3160.2,3167.3,med,SEEN,very narrow verge then low hedge
+58550,58830,R,none,0.0,none,tarmac,wall,video_car2022,3167.3,3185.1,high,SEEN,stone wall at tarmac edge (Signpost Corner)
+58830,58870,R,verge,3.0,raised,grass,wall,video_car2022,3185.1,3187.6,med,SEEN,kerbed grass verge beside roundabout
+58870,58920,L,none,0.0,raised,tarmac,unclear,video_car2022,3187.6,3190.8,low,SEEN,"roundabout arm / bollards, no footway seen"
+58870,58920,R,none,0.0,none,tarmac,unclear,video_car2022,3187.6,3190.8,low,SEEN,"roundabout arms, no footway seen"
+58920,59090,L,verge,2.0,none,grass,bank,video_car2022,3190.8,3201.3,med,SEEN,grass bank
+58920,59020,R,verge,1.5,raised,grass,hedge,video_car2022,3190.8,3197.0,low,SEEN,"narrow kerb then grass, fence/hedge behind"
+59020,59090,R,verge,1.2,raised,grass,hedge,video_car2022,3197.0,3201.3,low,SEEN,"kerbed strip, possibly a narrow footway start but looks grass; unclear"
+59090,59290,L,verge,1.0,none,grass,bank,video_car2022,3201.3,3213.3,med,SEEN,grass bank at edge
+59090,59150,R,none,0.0,none,tarmac,hedge,video_car2022,3201.3,3205.0,med,SEEN,"Bedstead side road mouth on right, pier and hedge"
+59150,59200,R,none,0.0,none,tarmac,hedge,video_car2022,3205.0,3208.0,med,SEEN,"tall hedge at edge, yellow lines"
+59200,59240,R,verge,0.8,flush,grass,bank,video_car2022,3208.0,3210.3,med,SEEN,narrow verge
+59240,59380,R,verge,2.0,flush,grass,bank,video_car2022,3210.3,3218.5,med,SEEN,"grass verge, gorse bank"
+59290,59500,L,none,0.0,none,tarmac,bank,video_car2022,3213.3,3225.9,med,SEEN,gorse bank at tarmac edge
+59380,59450,R,verge,3.0,none,grass,fence,video_car2022,3218.5,3222.8,med,SEEN,grass verge then black railing and building
+59450,59480,R,verge,2.5,none,grass,fence,video_car2022,3222.8,3224.6,med,SEEN,verge then timber fence; drive mouth ~59460
+59480,59519,R,verge,2.0,none,grass,hedge,video_car2022,3224.6,3227.1,med,SEEN,"verge, hedge"
+59500,59519,L,none,0.0,none,tarmac,unclear,video_car2022,3225.9,3227.1,med,SEEN,side road mouth on left

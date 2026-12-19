@@ -630,6 +630,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # road and run back to the blue shop; Parliament Square 38,217-38,238 L, the cream corner building squared to the
   # pavement). docs/landmarks/fronts-at-pavement-t100.md. false = those rows left out, as 0.40.3.
   fronts_at_pavement_t100: true
+  # T-011 (19 Dec): the ground strip between the road edge and the wall or hedge from the films (data/ground_strip_survey.csv,
+  # docs/pavements.md; SEEN, 2022 car film, every 10 m per side, 0-39,600 and 55,080-59,520). A film row's pavement is
+  # drawn at the film's width (widened up to widen_to_edge_max_m to the wall or hedge the film has at its back, so no grass
+  # strip between); a film row's verge, wall at the tarmac, hard shoulder or forecourt has no pavement; a kerbed strip
+  # narrower than min_width_m is drawn as verge. The map rule (mapped sidewalks and buildings, ESTIMATED) only where no
+  # film row speaks. false = the map rule alone, as 0.40.4.
+  pavements_film:
+    enabled: true
+    file: data/ground_strip_survey.csv
+    min_width_m: 0.8
+    max_width_m: 4.0
+    min_confidence: low
+    widen_to_edge_max_m: 1.0
   # A data/building_fronts.csv row's wall_ground: the ground floor in another colour, the upper storey and gables in its
   # wall (review-v0.27.0 finding 2: the Glencrutchery Road house, navy cladding over a white ground floor, 2023 onboard
   # 1264.0 and 1264.5 s). Drawn by house types only. false = one colour, as 0.27.0.
