@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 21:22 (**0.40.15 building; two element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 21:22 (**0.40.15 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -38,11 +38,11 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   59,850; the block's print and give-way at 59,859; no lone pair at 30,473-30,477 R; film check within 0.1 of 97.24.
   Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.10`, version 0.40.16.
   **Export candidate: 0.40.13 now (clean); 0.40.15 if it reads clean (0.40.14 has the Bungalow's forecourt faults).**
-- **At work (two of three; back to two if a lap fails or slows):** `verges-2` (T-012, edge: a grass skirt on the
-  hedge's lower face at the kerb, the strip as a band at 18,500 R; its session ended once with nothing committed and
-  was resumed at 21:20). `race-dressing-4` (T-105, objects: Governor's block against the pillar, bales, marshals' huts,
-  the stands left, the Bungalow's race items against the new anchor, plus the two finds above). Free: road lane
-  (T-061, the Bungalow's left strip), platform (T-108 leftovers, T-069).
+- **At work (three; back to two if a lap fails or slows):** `verges-2` (T-012, edge: a grass skirt on the hedge's
+  lower face at the kerb, the strip as a band at 18,500 R; its session ended once with nothing committed and was
+  resumed at 21:20). `race-dressing-4` (T-105, objects: Governor's block against the pillar, bales, marshals' huts,
+  the stands left, the Bungalow's race items against the new anchor, plus the two finds above). `junctions-road`
+  (T-061, road, from 21:27: the Bungalow's left strip and "AHEAD ONLY", Parliament Square's stop line and studs).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -95,4 +95,4 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.10` to `v0.40.14`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `verges-2`, `race-dressing-4`. Merged, to remove when no session writes to `work/`: 23.
+`staging-0.39`, `trees-r4`; at work `verges-2`, `race-dressing-4`, `junctions-road`. Merged, to remove when no session writes to `work/`: 23.
