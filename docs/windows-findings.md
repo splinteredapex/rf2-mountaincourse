@@ -2803,3 +2803,17 @@ Station Road's tarmac; the old log's phone box at 32,722 R stood down; Signpost 
 piece after the tall hedge, 58,872-58,935 R the fence 5 m back (Harrison's phantom right-hand mouth at 58,921 dropped).
 Two film cells at 58,860-58,870 L now read "wrong" against the 2023 June row (pink shrubs on the bank): the 2022 car
 film and the 2025 360 lap both show the grass bank and stone piece there, so the two films win.
+
+## 19 Dec, 16:34: T-091 fourth part, hedge value and bushes measured against the films (section builds only, no game run)
+
+No change to the road paint, the road surface or the driving line: `track.obj` byte-identical to the base on six section
+builds. Measured first (`docs/hedges.md` "Round 4, fourth part"): in Chris's stills of 0.39.1 the hedge face is 0.27-0.30
+of the road's luma where the 2022 car film, 2023 onboard and 2025 360 lap give 0.44-0.85 (tree crowns 0.78, verge 0.62
+in the same game frames): the hedges are the darkest green on screen, and a dark even mass reads as a block. Changed:
+`scenery.hedges_r4.bush_light` (each bush its own value and hue, the upper face lifted, normals toward the sky; vertex
+colours and normals only), `scenery.hedges_r4.row_wander` (the face's middle rows rise and fall, heights only) and
+`config/materials.yaml` `texture_budget.hedge_face_v4` (hedge albedo x1.45 linear, fringe with it). Switches false = lap
+0.40.11, byte-identical. Triangles, alpha at the standard places, collision footprint, edge-line clearance and film
+check heights unchanged. Offline the shaded faces at 33,300 R and 18,500 R go 0.24-0.25 -> 0.30-0.34 of the road; still
+faceted masses. **To check in the game:** hedge brightness against the trees and verge at 3,137, 18,452 and 33,300;
+sunlit hedges (9,200-9,600 R) not lime; the creases on the face at 5-30 m.

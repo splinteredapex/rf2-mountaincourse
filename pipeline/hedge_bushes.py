@@ -85,6 +85,77 @@ def sky_part(c):
     return p if p.get("enabled", False) else None
 
 
+LIGHT_DEFAULTS = {"enabled": False, "up": 0.65, "face": 0.4, "geo": 0.3, "lift": [0.0, 0.1, 0.25, 0.35, 0.4],
+                  "val": 0.4, "val_m": [2.0, 4.0], "hue": 0.10, "hue_m": [4.0, 9.0], "clipped_k": 0.3}
+HUE_AXIS = np.array([0.5, 0.15, -0.8])     # +1: warmer, yellower green (sunlit hawthorn, young growth); -1: blue-green
+
+
+WANDER_DEFAULTS = {"enabled": False, "bulge": 0.09, "shoulder": 0.09, "span_m": [1.4, 2.8]}
+
+
+def wander_part(c):
+    """scenery.hedges_r4.row_wander over WANDER_DEFAULTS, or None when it (or hedges_r4) is off."""
+    v = (c or {}).get("hedges_r4")
+    if v is None or v is False or (isinstance(v, dict) and not v.get("enabled", True)):
+        return None
+    p = (v if isinstance(v, dict) else {}).get("row_wander")
+    if p is None or p is False:
+        return None
+    p = {**WANDER_DEFAULTS, **(p if isinstance(p, dict) else {"enabled": bool(p)})}
+    return p if p.get("enabled", False) else None
+
+
+def light_part(c):
+    """scenery.hedges_r4.bush_light over LIGHT_DEFAULTS, or None when it (or hedges_r4) is off. Needs bush_form (rows)."""
+    v = (c or {}).get("hedges_r4")
+    if v is None or v is False or (isinstance(v, dict) and not v.get("enabled", True)):
+        return None
+    p = (v if isinstance(v, dict) else {}).get("bush_light")
+    if p is None or p is False:
+        return None
+    p = {**LIGHT_DEFAULTS, **(p if isinstance(p, dict) else {"enabled": bool(p)})}
+    return p if p.get("enabled", False) else None
+
+
+def _smooth_noise(rng, x, span):
+    """A smooth random field in -1..1 at x (metres): random values at knots span[0]-span[1] apart, cosine-eased between"""
+    x = np.asarray(x, float)
+    lo_, hi_ = (float(v) for v in span)
+    end = float(x.max()) if len(x) else 0.0
+    k = [-rng.uniform(0.0, hi_)]
+    while k[-1] <= end + hi_:
+        k.append(k[-1] + rng.uniform(lo_, hi_))
+    k = np.array(k)
+    val = rng.uniform(-1.0, 1.0, len(k))
+    i = np.clip(np.searchsorted(k, x) - 1, 0, len(k) - 2)
+    f = (x - k[i]) / np.maximum(k[i + 1] - k[i], 1e-9)
+    e = 0.5 - 0.5 * np.cos(np.pi * np.clip(f, 0.0, 1.0))
+    return (1 - e) * val[i] + e * val[i + 1]
+
+
+def tone_field(s_q, seed, p):
+    """bush_light's two fields along one hedge at stations s_q (m): value v (each bush lighter or darker, the joins
+    between them dark) about val_m apart, and hue h (warmer or bluer greens, a stretch of one plant) about hue_m apart.
+    Repeatable per hedge (seed)."""
+    rng = rng_for(("hedge_light", *seed))
+    return _smooth_noise(rng, s_q, p["val_m"]), _smooth_noise(rng, s_q, p["hue_m"])
+
+
+def tone(c, v, h, row, p, clipped):
+    """bush_light's vertex colour for one row (0 foot .. 4 crown): the colour c (m x 3, after every earlier shading)
+    times each bush's value and hue (x clipped_k on a clipped hedge), then lifted toward the leaf texture's own colour
+    (vertex colour 1) by lift[row], more on the lighter bushes: the upper face and top lit as the films show them,
+    the foot and the hollows keeping their shade."""
+    k_ = float(p["clipped_k"]) if clipped else 1.0
+    v, h = np.asarray(v, float), np.asarray(h, float)
+    mul = (1.0 + k_ * float(p["val"]) * v)[:, None] * (1.0 + k_ * float(p["hue"]) * h[:, None] * HUE_AXIS)
+    c = np.asarray(c, float) * mul
+    # a vertex colour cannot pass 1: a bush pushed over it is scaled back as a whole, so it keeps its hue
+    c = np.clip(c / np.maximum(c.max(axis=1, keepdims=True), 1.0), 0.0, 1.0)
+    lift = float(p["lift"][row]) * np.clip(0.55 + 0.45 * v, 0.0, 1.0)
+    return np.clip(c + (1.0 - c) * lift[:, None], 0.0, 1.0)
+
+
 def _box_mean(y, w):
     """moving mean of y over w samples (odd), the ends by the samples there are"""
     w = max(int(w) | 1, 1)
@@ -204,13 +275,15 @@ ROW_N = {"F": 0, "B": 1, "S": 2, "T": 3, "C": 4}
 
 
 def draw(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, seed, p, clipped, stats=None, ground=None,
-         floor=None, sky=None, far=None):
+         floor=None, sky=None, far=None, light=None, wander=None):
     """Draw the road face and road-side crown of one hedge into mesh m (in place of the four quads a segment).
     cols: n x 5 x 3 vertex colours at the points for the rows foot, bulge, shoulder, top edge, crown (None = white).
     ground (hedges_r4.foot_ground): n heights the foot is sunk from (z - 0.2): foot_fill then takes the neighbours'
     drop below their own ground. floor (hedges_r4.foot_clear): n lowest heights of the foot and bulge (the bank's
     surface), -inf where free. sky (hedges_r4.skyline) with far = {"foot": n x 2 far foot, "tint": n x 3 or None,
     "u0": far u offset}: the skyline and the merged far side (see the module's docstring); also draws the two ends.
+    light (hedges_r4.bush_light, rows only): each bush's value and hue, the upper face lifted, normals toward the sky.
+    wander (hedges_r4.row_wander, rows only, not clipped): the bulge and shoulder rows' heights wander bush by bush.
     Returns the number of triangles drawn."""
     d = np.asarray(d, float)
     n = len(d)
@@ -219,7 +292,7 @@ def draw(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, seed, p,
     z, hk = np.asarray(z, float), np.asarray(hk, float)
     if str(p.get("form", "rows")) == "rows":
         return draw_rows(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, p, clipped, stats,
-                         ground=ground, floor=floor, sky=sky, far=far, seed=seed)
+                         ground=ground, floor=floor, sky=sky, far=far, seed=seed, light=light, wander=wander)
     L = lattice(d, z, hk, rows, np.asarray(crown_z, float), np.asarray(foot_z, float), out_u, seed, p, clipped)
     k_ = float(p["clipped_k"]) if clipped else 1.0
     s_all = np.asarray(s_all, float)
@@ -320,7 +393,7 @@ def row_normals(R3, out3, p):
 
 
 def draw_rows(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, p, clipped, stats=None, ground=None,
-              floor=None, sky=None, far=None, seed=(0, 0)):
+              floor=None, sky=None, far=None, seed=(0, 0), light=None, wander=None):
     """form rows: the road face's geometry as before (foot, bulge 0.45, shoulder 0.78, top edge, crown; four quads a
     segment), with the foot filled, smooth up-biased normals, the foot-to-top gradient and finer leaves. With sky
     (hedges_r4.skyline) the top edge and crown at step_m with the bushes' rise and fall, and the far side merged."""
@@ -335,17 +408,34 @@ def draw_rows(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, p, 
     env = np.maximum.reduce([o["foot"], o["bulge"], o["shoulder"], o["top"]])
     fz, fo = foot_filled(foot_z, o["foot"], env, bool(p.get("foot_fill", True)), ground=ground)
     zb = z + 0.45 * hk
+    zs = z + 0.78 * hk
+    if wander is not None and not clipped:
+        # hedges_r4.row_wander (T-091 fourth part): the bulge and shoulder rows rise and fall bush by bush, so the
+        # creases between the face's rows are not level lines along the hedge (heights only: the plan is unchanged)
+        s_w = np.asarray(s_all, float)
+        rw = rng_for(("hedge_rows", *seed))
+        zb = zb + float(wander["bulge"]) * hk * _smooth_noise(rw, s_w, wander["span_m"])
+        zs = zs + float(wander["shoulder"]) * hk * _smooth_noise(rw, s_w, wander["span_m"])
+        zs = np.minimum(zs, z + hk - 0.06 * hk)
+        zb = np.minimum(zb, zs - 0.12 * hk)
     if floor is not None:
         # hedges_r4.foot_clear: no foot or low bulge inside the bank under the hedge (the bank showed through as a panel)
         fl_ = np.asarray(floor, float)
         fz = np.maximum(fz, fl_)
-        zb = np.minimum(np.maximum(zb, fl_ + 0.1), np.maximum(z + 0.78 * hk - 0.05, zb))
+        zb = np.minimum(np.maximum(zb, fl_ + 0.1), np.maximum(zs - 0.05, zb))
     R3 = [np.c_[rows["foot"] + out_u * (fo - o["foot"])[:, None], fz],
-          np.c_[rows["bulge"], zb], np.c_[rows["shoulder"], z + 0.78 * hk],
+          np.c_[rows["bulge"], zb], np.c_[rows["shoulder"], zs],
           np.c_[rows["top"], z + hk], np.c_[rows["crown"], np.asarray(crown_z, float)]]
-    N = row_normals(R3, out3, p)
     cols = np.ones((n, 5, 3)) if cols is None else np.asarray(cols, float)
     grad = [float(p["foot_dark"]), float(p["low_dark"]), 1.0, 1.0, 1.0]
+    if light is not None:
+        # hedges_r4.bush_light (T-091 fourth part): bush-by-bush value and hue, the upper face lifted toward the leaf
+        # texture's own colour, and the shading normals turned further toward the sky (leaves lit from above)
+        tv, th = tone_field(np.asarray(s_all, float), seed, light)
+        cols = np.stack([tone(cols[:, j, :] * grad[j], tv, th, j, light, clipped) for j in range(5)], axis=1)
+        grad = [1.0] * 5
+        p = {**p, "geo": float(light["geo"]), "face": float(light["face"]), "up": float(light["up"])}
+    N = row_normals(R3, out3, p)
     uvk = float(p["uv_scale"])
     vv = [np.full(n, 0.0)]
     for j in range(1, 5):
