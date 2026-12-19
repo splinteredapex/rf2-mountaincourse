@@ -9,11 +9,9 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 - **Chris, 19 Dec, 17:50 and 17:55: "Keep working autonomously through the night ... I'll get an opportunity to test
   tomorrow night"** (20 Dec), then **"Don't worry, we won't hit the limit overnight. Keep working, I'll review in the
-  morning"**: no usage stop line. `python tools/usage_proxy.py --since 2026-12-19T17:50` gives the night's cost for the
-  morning note. **No export without his word**; name the best export candidate here for him.
-  Standing: overnight defaults kept, judged on the drive; the famous house deferred, do not ask.
-- **Film anchors** (T-108, `docs/film-anchors-applied.md`): 55 twice-read anchors in (`tools/film_rekey.py`; its
-  ledger pins **data rows by line: append, never insert**, also inside `config/dressing.yaml`'s `race_day`).
+  morning"**: no usage stop line (`python tools/usage_proxy.py --since 2026-12-19T17:50` for the morning note).
+  **No export without his word.** Standing: overnight defaults kept; the famous house deferred, do not ask.
+- **Film anchors** (T-108): 55 in; `tools/film_rekey.py` pins **data rows by line: append, never insert** (also `race_day`).
 - **0.40.12 and 0.40.13** (`docs/changes/`): hedge faces and bush shapes (T-091), far land and far houses (T-064; the
   far ground pieces **need the export**; the sea's colour kept, judged on the drive), film anchors slice 2, the
   Bungalow's paint (T-104). **The sunlit hedge at 9,590 R is a strong yellow-green offline: look there first for lime.**
@@ -49,9 +47,9 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
-- **Tree "slats" (T-092, blocked on a drive):** a fix tried, not merged (`trees-r4`).
 - **ESTIMATED until driven: everything since 0.39.1. A section build is not the lap** (map stations; lone piers and
   wall cells only show there). **An anchor moves a row's ends to where the note was taken**: read the ends again.
+  Tree "slats" (T-092, blocked on a drive): a fix tried, not merged (`trees-r4`).
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
