@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 19 Dec 2026, 20:12 (**0.40.14 building; three element sessions at work; nothing exported**).
+Last updated: 19 Dec 2026, 20:20 (**0.40.14 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -12,13 +12,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   morning"**: no usage stop line. `python tools/usage_proxy.py --since 2026-12-19T17:50` gives the night's cost for the
   morning note. **No export without his word**; name the best export candidate here for him.
 - **Standing (Chris):** overnight defaults kept, judged on the drive. The famous house: deferred, do not ask.
-- **Film anchors** (T-108, `docs/film-anchors-applied.md`): 55 twice-read anchors in; every film row re-placed with
-  its keyed data and config numbers (`tools/film_rekey.py`; its ledger pins **data rows by line: append, never
-  insert**, also inside `config/dressing.yaml`'s `race_day`). 0.40.10 brought the fault at Milntown (Glen Auldyn
-  Road's mouth walled, 36,870-36,892 R). 0.40.11: hedge skyline, Governor's paint, eight mouths, corner planting.
-- **0.40.12** (`docs/changes/CHANGES_v0.40.12.md`): hedge faces (T-091 fourth part) and the far land's first part
-  (T-064; the sea's colour is Chris's: kept, judged on the drive). No marked line. **The sunlit hedge at 9,590 R is a
-  strong yellow-green offline (as in 0.40.11): look there first for lime.**
+- **Film anchors** (T-108, `docs/film-anchors-applied.md`): 55 twice-read anchors in (`tools/film_rekey.py`; its
+  ledger pins **data rows by line: append, never insert**, also inside `config/dressing.yaml`'s `race_day`).
+- **0.40.12**: hedge faces (T-091 fourth part), the far land's first part (T-064; the sea's colour is Chris's: kept,
+  judged on the drive). **The sunlit hedge at 9,590 R is a strong yellow-green offline: look there first for lime.**
 - **0.40.13 built, read and backed up** (`docs/changes/CHANGES_v0.40.13.md`; 18:56-20:08): far houses (T-064
   follow-up; the far ground pieces **need the export**), film anchors slice 2 (T-108), hedge bush shapes (T-091 fifth
   part: near hedge triangles 476k to 582k; rounded bushes above, upright dark joins that read as panels within 5 m),
@@ -36,26 +33,29 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   Bungalow's edge, the 37-face turf-to-rock patch at 15,799 L. Known: the tramway's fence stands on the new forecourt
   (with `sulby-church`). Then back up, CHANGES, changelog, findings, delete `build_lap_v0.40.9`, version 0.40.15.
   **The best export candidate will be 0.40.14 if it reads clean; until then 0.40.13.**
+- **Merged for 0.40.15: Sulby crossroads and the Bungalow's objects** (T-103, `e65817c`, 972 tests;
+  `docs/landmarks/sulby-crossroads.md`): the church is Sulby Methodist, built with its tower and spire (trees cleared
+  30,938-30,985 R so it shows); the corner house as April 2025; the two stubs gone. At the Bungalow: three signals, the
+  tramway's fence and ballast off the forecourt, blocks and bales set back; race runs stand on a pad's own height
+  lap-wide (`race_runs_on_pads_t103`: read `feet_on_pad` on the lap).
 - **At work (three; Chris's card, 19 Dec; back to two if a lap fails or slows):** `verges` (T-012, edge: foot strip of
-  long grass and fern from a 560-row film survey, Glen Helen's fern bank; sent back to bring the Nook bank's alpha
-  under the limit at 59,700; then the grass skirt on hedges at the kerb). `sulby-church` (T-103, objects: the
-  Bungalow's signals and the objects on its new forecourt first, then St Stephen's, the shop). `governors-4` (T-071,
-  road: the block against the pillar, the ring's markings, the A18 arm 8 m off). Next free slot: T-108's third slice.
+  grass and fern from a 560-row film survey; sent back to bring the Nook bank's alpha under the limit at 59,700; then
+  the grass skirt on hedges at the kerb). `governors-4` (T-071, road: the block against the pillar, the ring's
+  markings, the A18 arm 8 m off). `film-anchors-3` (T-108, platform: the wall lost at 30,460 R, the gate and piers
+  gone in 28,100-29,520, five moved rows, a 2023 anchor at the Bungalow's rails).
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
-- **Tree "slats" (T-092, blocked on a drive):** neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
+- **Tree "slats" (T-092, blocked on a drive):** a fix tried, not merged (`trees-r4`).
 - **ESTIMATED until driven: everything since 0.39.1. A section build is not the lap** (map stations; lone piers and
   wall cells only show there). **An anchor moves a row's ends to where the note was taken**: read the ends again.
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
-0. Raised today: the anchors' follow-up (T-108, the Milntown fault first), dressing (T-105), pavements (T-011). 1. Junctions:
-Governor's rest (T-071: ring markings, the pillar island), kerbs and stop line (T-061), the Bungalow as a junction (T-110),
-mouths (T-010), T-090's three walls. 2. Foliage: the verge strip that hides every foot (T-012), the hedge face (T-091),
-the Mountain's posts (T-084), crowns (T-092, blocked). 3. Mountain views: the sea band and far ridges (T-064), Kate's
-outcrops (T-013). 4. Buildings: brick (T-044), lamps (T-043), Signpost blocks (T-062), Sulby's church (T-103).
-5. Film rows (T-069), fps levers for the drive (T-002), settled switches (T-030).
+1. Junctions: Governor's rest (T-071, at work), kerbs and stop line (T-061), mouths (T-010), T-090's three walls.
+2. Foliage: verges and the hedge foot (T-012, at work), the hedge face (T-091), the Mountain's posts (T-084), crowns
+(T-092, blocked). 3. Mountain views: far ridges and haze (T-064), Kate's outcrops (T-013). 4. Buildings: brick (T-044),
+lamps (T-043), Signpost blocks (T-062). 5. Film rows (T-108 at work, T-069), fps levers (T-002), switches (T-030).
 
 ## Waiting on Chris
 
@@ -71,6 +71,8 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 1. After the next drive, which overnight defaults to reverse: Mountain race-period signs covered; far hedges to 2 km, Onchan's
    ground to 3.4 km; the Crosby moved 24 m; the Creg's forecourt walls gone; rule piers capped 0.3 m over their wall; the
    bank at 9,590 R, the far coast's white strip and hedge blossom not drawn (`python tools/switches.py --since 3e68b63`).
+2. Sulby's near right corner: the cream shop with the pink awning (2022 and 2023 films) or the new house going up in
+   April 2025? Built as the 2025 house, plain grey (`sulby_corner_house_t103`); the shop would be SEEN in two films.
 
 ## Hazards (read before touching these)
 
@@ -94,5 +96,5 @@ screenshots (T-017). Never ask for a car pass on the Nook lane or Governor's.
 
 19 Dec, 17:35: 365 GB free (Chris's card: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0` (installed before 0.39.1), `v0.39.1`, `v0.40.9` to `v0.40.13`.
-Worktrees: `staging-0.40` (the build), `staging-0.39`, `verges`, `sulby-church`, `governors-4` (at work), `trees-r4`.
-Merged, to remove when no session writes to `work/`: today's eighteen merges, `pavements-2`, one `agent-*`.
+Worktrees: `staging-0.40` (the build), `staging-0.39`, `verges`, `governors-4`, `film-anchors-3` (at work), `trees-r4`.
+Merged, to remove when no session writes to `work/`: today's nineteen merges, `pavements-2`, one `agent-*`.
