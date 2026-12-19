@@ -128,6 +128,9 @@ _GLEN = ("Glencrutchery Road north side: added where the map has nothing (60,256
          "them on mapped houses at 60,140-60,260, where the section build stops ('no room to add'): to be checked "
          "against the films, not moved here")
 HAND.update({("data/building_fronts.csv", n): _GLEN for n in (37, 38, 39)})
+_BUNG = ("the Bungalow 49,500-49,760 kept as T-103, T-104, T-105 and T-110 fitted it (T-108 slice 3): the 2023 race-day and "
+         "paint rows there are locked at their 0.40.13 stations, so the audit rows they were matched with stay too")
+HAND.update({("data/race_dressing_audit.csv", n): _BUNG for n in (389, 390, 391)})
 
 
 def num(x):

@@ -100,7 +100,7 @@ station_from_m,station_to_m,side,top,paint,confidence,film,t_s,seen
 28135,28183,L,sod,,high,video_2023,578.6,turf to the edge of low slate courses
 29519,29589,R,slabs,,med,video_2023,601.8,"coursed slate, thin turf"
 30202,30239,L,rounded,white,high,video_car2022,1733.4,whitewashed uneven stones by the gate
-30506,30596,R,rounded,,high,video_2023,619.7,pale rounded stones side by side on a dark wall
+30501,30592,R,rounded,,high,video_2023,619.7,pale rounded stones side by side on a dark wall
 30644,30739,L,slabs,,high,video_car2022,1758.1,"big flat stones, uneven"
 30941,31010,R,cap,,high,video_car2022,1771.9,"low church wall, rounded top"
 31592,31649,L,spaced,,high,video_car2022,1807.4,even rounded uprights on coursed slate

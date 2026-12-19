@@ -1,0 +1,2 @@
+file,line,path,film,mode,side,anchor_text,stations,why
+config/dressing.yaml,68,poles.film_lines Quarry Bends approach,video_2023,place,L,"from_m: 30243, to_m: 30724",30243;30724,2023 film 615-623 s (pass 5: T-108 slice 3 anchors)
