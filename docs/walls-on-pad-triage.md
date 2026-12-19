@@ -1,0 +1,118 @@
+# Walls, hedges and buildings on side-road tarmac: triage of the 0.40.4 check (T-096)
+
+19 Dec 2026, research session (read-only). Data: `data/walls_on_pad_triage.csv`, one line per place of each check row.
+Private work (sheets, plans, scripts): `work/tarmac_triage_t096/`.
+
+**What was checked.** `tools/walls_on_pad.py` on lap 0.40.4 printed 107 rows (`out/logs/build_v0.40.4/chk_walls_on_pad.log`).
+Each row is every vertex of one material in one chunk (e.g. `Buildings_153_bld_render`) that stands at least 0.15 m
+inside tarmac and 0.3 m above it. Several rows cover more than one place, so the flagged vertices were split into
+places (3 m clusters): **107 rows = 157 place-lines = 76 distinct places** on the lap.
+
+**Measured** (every place, from the 0.40.4 OBJs with the tool's own reader): station and side; the junction (map mouths
+from `junctions.csv`, layout pads from `data/junction_layouts.yaml`); depth inside the tarmac outline; length on the
+tarmac; share of the tarmac chord along the object's line; depth as a share of the side road's class width; height;
+distance from the course edge. None of the 107 rows stands on the course's own surface (RaceSurface): all are on
+side-road tarmac (road_mouth / road_side).
+**Seen**: a top-down plan of every place (`plans/`, 92 plans) and, for the 20 worst places near the course, a render of
+0.40.4 beside the 2022 car film and the 2023 onboard at the same station (`sheets/`). Film frames are for observation
+only. **Not seen**: the 46 harmless places were judged from measurement and plan, not film.
+
+## Counts
+
+| Verdict | Check rows (worst place in the row) | Distinct places | Still there in 0.40.5 |
+| --- | --- | --- | --- |
+| blocks | 41 | 25 | 20 (Bray Hill's four mouths and 38,417 R gone; Governor's ring shortened, not cleared) |
+| rightly there (the pad is wrong, the object is right) | 7 | 5 | 5 |
+| clips | 59 | 46 | 46 |
+| check artefact | 0 | 0 | |
+
+No row is a phantom: every one is a real wall, hedge or building over real side-road tarmac. The check's artefacts are
+in how it prints (below), not in what it finds. **0.40.5** (staging-0.40, commit a3431c1, 102 rows): five rows gone (T-099's
+Bray Hill mouths and the brick wall at 38,417 R), the Governor's ring wall cut from 10 m to 4 m; **no new rows**, and nothing
+new near 59,800-60,050 beyond the 0.27 m end of the shortened ring wall (one extra line in the CSV).
+
+## Real faults, worst and nearest first (still in 0.40.5)
+
+Confidence high/med = film and render agree with the plan; low = plan only. Edge = distance from the course's edge.
+
+| # | Station | Place | Edge | On the tarmac | Kind of fix | Lane |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 21,949 R | Kirk Michael, Douglas Road bridge: parapet runs into a track's mouth | 0.2 m | 3 m, 1.2 m deep | survey row end | edge |
+| 2 | 27,510 L | Ballaugh Bridge: left parapet across Station Road | 0.4 m | 7.6 m, 3.6 m deep | landmark parapet | objects |
+| 3 | 27,513 R | Ballaugh Bridge: right parapet's sweep across Glen Road | 0.7 m | 6 m, 2.5 m deep | landmark parapet | objects |
+| 4 | 13,437-13,458 L | lane beside the course: hedge and sod bank on the lane for 22 m | 0.9 m | 22 m, 1.5 m deep | banks stop at tarmac | edge |
+| 5 | 38,236 L | Ramsey, Parliament Square exit: building closes the one-way alley | 1.8 m | 4.7 m, 1.5 m deep | building footprint | objects |
+| 6 | 38,849 R | Ramsey side street (shallow mouth): garden walls straight across | 1.8 m | 6 m, 1.7 m deep | walls stop at mouths | edge |
+| 7 | 12,239 R | Ballacraine, the cottage's drive: hedge and bank across | 2.1 m | 7.6 m, 1.6 m deep | survey row / hedge cut | edge |
+| 8 | 4,227 R | Union Mills: house wall across one leg of a U-shaped drive (low) | 2.3 m | 2 m, 1.4 m deep | walls stop at mouths | edge |
+| 9 | 59,852 L | Governor's ring: stone wall across the arm (0.40.5: 4.3 m, 2.35 m deep) | 3.3 m | 4.3 m | layout walls | road |
+| 10 | 32,534 R | before Ginger Hall: white wall across one of two mapped arms (low) | 4.0 m | 6.8 m in 0.40.5 | wall stop or trim arm | edge |
+
+Then: 32,722 R small 2.1 m building piece in a track mouth (1.5 m, low); 0 R the start-straight tower landmark across
+the service road behind the right wall (6 m); 58,324 L Cronk-ny-Mona, the map house standing on its own drive (6.3 m);
+1,193 R a service lane carried 1.2 m under a house front for 9 m (6.9 m, low); 407 R and 24,016 L single "brand" quads
+standing in service mouths (7-9 m, low); 37,663 R Ramsey Grammar School, a building across a service arm (12 m, low);
+400 R a building-material wall on the St Andrew's hall loop (13 m, low); 52,470 L Windy Corner, the mapped wall drawn
+as wire fence crosses a moor track with no gate (14 m, low).
+
+## Groups, one per element session
+
+**A. Edge rows that run across a mouth** (edge lane; `scenery.py`, `course.yaml` scenery). 9 places: 21,949 R; 13,437 L;
+12,239 R; 38,849 R; 4,227 R; 32,534 R; 407 R; 24,016 L; 52,470 L. Mechanisms: `survey_edge_fixes` for a single row's end
+(21,949 R: the `bridge_parapet` row 21,905-21,950 R ends about 3 m late; 12,239 R); the rule that stopped Bray Hill's
+walls (`garden_walls_stop_at_mouths`, front_garden_walls only) extended to survey wall rows (38,849 R, 4,227 R, 32,534 R);
+T-098's hedge mouth cut extended to banks, grass-verge tops and hedges on banks (13,437 L, 12,239 R, and the 15,983 R clip);
+a gap or gate where a `mapped_barriers_as` line crosses side-road tarmac (52,470 L).
+
+**B. Mouths the films do not show** (edge lane; `scenery.junction_fixes`, drop or mouth_from_m/mouth_to_m). 4 places,
+all "rightly there" for the object: 14,309 L map track through a bank (SEEN car2022 868.7 s, 2023 298.3 s: bank unbroken);
+Sulby, two drives at 30,885 and 30,896 L under the roadside terrace (SEEN car2022 1766.3 s, 2023 625.3 s: terrace unbroken);
+1,193 R service lane under a house front; 58,324 L the drive drawn through the Cronk-ny-Mona house (or move the house:
+group C). Today the render shows a tarmac gap in the bank at 14,309 L that the films do not have.
+
+**C. Buildings and parapets against mouths** (objects lane; `config/landmarks.yaml`, landmark and footprint modules).
+8 places: Ballaugh's two parapets (27,510 L, 27,513 R; SEEN 2023 563.7 s and car2022 1586.6 s: the railings end where
+the side roads open; which of parapet or Glen Road line is off on the right is not settled); Parliament Square exit
+alley 38,236 L (SEEN car2022 2176.6 s and 2023 778.5 s: an open alley with no-entry signs, closed in the model); the
+start tower at 0 R (its own notes put it 130-150 m after the line); Cronk-ny-Mona house 58,324 L; 37,663 R; 400 R; 32,722 R.
+
+**D. Layout pads** (road lane, the junction's task). 3 places: Governor's ring wall 59,852 L (T-071); the Governor's rule
+mouth "Glencrutchery Road" 59,994 L drawn through a hedge the film shows unbroken (SEEN 2023 1250.5 s; drop it or fold
+it into the layout); Ballacraine's "Link in front of the former hotel" pad runs 1.8 m under the hotel's front for 10 m
+(clip: hidden by the wall, SEEN car2022 757.1 s; trim the outline when the layout is next touched).
+
+**Already fixed in 0.40.5**: Bray Hill 565 R, 672 R, 737 L, 803 R (T-099, `garden_walls_stop_at_mouths`); 38,417 R; the
+10 m of Governor's ring wall across the east arm.
+
+## Harmless (clips), 46 places
+
+Most are a map building's corner inside a rule mouth's bellmouth (the splay is a class rule, estimated: 7 m for a
+service drive, up to 21 m for a trunk road), or a wall or hedge along a lane whose class width (3.5-5 m) is wider than
+the real lane. Typical depth 0.2-1.0 m. Deeper corners worth a look only if the bellmouth is ever narrowed: Ballacottier
+Road 57,808 L (2.5 m), Balleira Road 23,518 L (2.2 m), Eyreton Road 7,497 R (1.5 m), the Parliament Square alleys
+38,070 L/R (about 1 m into 3.5 m alleys). None needs a fix for the rider.
+
+## The check's artefacts, and how the tool could stop printing them
+
+1. **Station wrap.** Row 1 prints "stations 0-60789": its vertices straddle the start line (station 0 and the lap's end).
+   The place is one building at 0 R. Fix: report the circular range (or the median station) for a cluster.
+2. **One row per material.** One building prints up to five rows (bld_wall, bld_render, bld_window, bld_door,
+   bld_pebbledash); a bank prints with its grass_verge. 107 rows are 76 places. Fix: group by object family
+   (`Buildings_005`, `Walls_055`) and by place.
+3. **One row over several places, with one side.** `Hedges_003_hedge` "563-737 R" is three junctions, one of them on the
+   left (Hildesley Road 737 L); `Buildings_153_*` covers 38,070-38,254 on both sides; `Buildings_095_bld_window` prints R
+   for a place that is L. The side is the mean over all vertices. Fix: cluster the flagged vertices (3 m, as here) and
+   print one line per place with its own side, depth inside the outline and length.
+4. **No depth or share.** "vertices on the tarmac" does not separate a 0.2 m corner from a wall across a road. Printing the
+   depth inside the outline and the share of the width would let the T-096 build gate pass known clips (a baseline of
+   the 46 clips and 5 rightly-there places from the CSV) and fail any new place over 0.3 m in.
+
+## What could not be judged
+
+- 27,513 R: whether the right parapet's sweep or the mapped Glen Road line is misplaced (both drawn; 2-3 m).
+- 32,534 R: whether the right-hand mapped arm is a real road or the cottages' forecourt (car2022 1861.0 s shows one mouth).
+- 4,227 R: no film frame was cut at 4,202 m; the wall is behind race sheeting in the render.
+- 407 R, 24,016 L: what the single "bld_brand" quads are (a sign on a wall end?). 32,722 R: which object the 2.1 m piece is.
+- 52,470 L: whether a gate is there. 1,193 R, 37,663 R, 400 R, 58,324 L: plan only, no film looked at.
+- The 46 clips: measurement and plan only. Depths are to the merged tarmac outline (course surface plus side roads), so a
+  vertex near a mouth measures to the nearest edge of either.

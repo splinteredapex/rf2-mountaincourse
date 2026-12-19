@@ -4,10 +4,10 @@ title: Race-week circuit dressing wherever the films confirm it - marshals' huts
 lane: objects
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: race-dressing (Opus agent)
+branch: race-dressing
 needs_chris:
 validated_by: reviewer against the race films, then Chris's drive
 updated: 2026-12-19
@@ -56,3 +56,4 @@ huts, tyre walls or bales standing alone away from an edge: a film pass for thos
 ## Log
 
 - 2026-12-19: opened by the coordinator from Chris's message of about 09:25
+- 2026-12-19: claimed by race-dressing (Opus agent)
