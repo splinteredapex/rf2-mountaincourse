@@ -4,10 +4,10 @@ title: Black-and-white kerbs built as raised painted kerbs where the films show 
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: raised-kerbs (Opus agent)
+branch: raised-kerbs
 needs_chris:
 validated_by: Chris's drive (the kerbs at Bray Hill, Kirk Michael, Ramsey, the Gooseneck, the Nook and Governor's)
 updated: 2026-12-19
@@ -56,3 +56,4 @@ none is built (the Gooseneck's inside, the Nook, Governor's) there is no kerb at
   pavement is built the painted kerb is the pavement's own kerb. Block lengths differ by place (1 m towns, up to 2 m
   Sulby Straight). Paint is renewed for race week - some runs are plain in the April films. Step 2 (build) waits for
   the edge lane.
+- 2026-12-19: claimed by raised-kerbs (Opus agent)
