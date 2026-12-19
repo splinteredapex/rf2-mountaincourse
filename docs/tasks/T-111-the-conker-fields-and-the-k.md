@@ -4,9 +4,9 @@ title: The Conker Fields and the K tree, 35,650-36,100 m
 lane: road
 sections: [3B]
 priority: 1
-status: in-progress
+status: ready
 depends: []
-owner: conker-fields (Opus agent)
+owner:
 branch: conker-fields
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
@@ -47,3 +47,4 @@ where the films have it, the right-hand wall.
 
 - 2026-12-19: opened by the coordinator from Chris's message during his comparison drive
 - 2026-12-19: claimed by conker-fields (Opus agent)
+- 2026-12-19: released: merged (conker-fields 45dfbe8, 1,017 tests) - the K read in two films at 35,778 L (2022 car 2,023-2,026 s, 2023 onboard 726.0-726.4 s); switches scenery.k_tree_t111, scenery.conker_trees_t111, raised_kerbs_t109.row_switches.T111, markings.conker_kerb_t111. K tree with our own painted K and its race-week blue board; avenue of 7 and 5 great trunks placed from the film; raised black-and-white kerb 35,685-35,790 and 35,862-35,920 L, edge dashes off the tarmac there (reason in windows-findings). Section - RaceSurface identical, scenery -4,582 triangles, alpha +0.24 at 35,880. Left for the edge lane (T-049) - right bank, left railings and post-and-rail. Lap 0.40.17 must show the K from about 35,720

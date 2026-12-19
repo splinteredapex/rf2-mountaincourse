@@ -4,10 +4,10 @@ title: Bishopscourt - the house and estate at the roadside, about 25,300-25,600 
 lane: objects
 sections: [2C]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: bishopscourt (Opus agent)
+branch: bishopscourt
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
 updated: 2026-12-19
@@ -40,3 +40,4 @@ house's road-facing ranges, tower and chapel, the boundary wall, gate piers and 
 ## Log
 
 - 2026-12-19: opened by the coordinator. Chris named the house (it had been deferred since 19 Dec morning)
+- 2026-12-19: claimed by bishopscourt (Opus agent)
