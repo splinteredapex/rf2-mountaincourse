@@ -82,3 +82,16 @@ There is no new texture.
 ## Open
 
 - The quoins are flat panels; check they do not flicker on the render in the game.
+
+## T-094 (19 Dec 2026): Douglas Road bridge's right parapet (`scenery.objects_off_roads_t094`)
+
+The map's bridge (9 m at 21,943, plus 3 m each end) drew the right parapet 21,935-21,951: 3 m into the mouth of the
+track the map has at 21,949 R (0.2 m from the course) and on the corner of the service way it has at 21,934 R.
+SEEN 2022 car film 1271.5-1272.4 s and 2023 onboard 458.2-458.6 s (lap 21,925-21,942): the white parapet runs unbroken
+on the right to about 21,939 and ends; grass beyond it, then blue sheeting across the track's mouth from about 21,947.
+Now the right run is 21,939-21,945 (lap stations), ending with the survey's white wall row (21,869-21,945 R); the left
+side is as before. ESTIMATED: the ends (+-4 m). On the lap's geometry: on side-road tarmac 1.7 m2 -> 0, 1.8 m clear of
+the track. A section build runs in map stations (3.2 m on here), so section t94km still shows the run's first metre on
+the service way's corner (2 rows before and after); the lap does not.
+Left for the edge lane: the films show the white wall unbroken where the map has the service way at 21,934 R (a mouth
+the films do not show, or 5 m out).

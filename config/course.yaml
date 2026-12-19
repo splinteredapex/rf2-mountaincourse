@@ -818,6 +818,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   corner before them a low dark stone wall and a clipped hedge (survey_edge_fixes), not the white wall with railings
   #   the 2023 row drew there. false = 0.40.1 (the bright red-brick range with two rows of windows, the white wall).
   ramsey_school_r3: true
+  # objects_off_roads_t094 (T-094, 19 Dec 2026, docs/walls-on-pad-triage.md "What T-094 did"): buildings and parapets
+  #   off side-road tarmac, each checked against the films: Ballaugh Bridge's left railing ends where Station
+  #   Road opens and the right one turns round the corner of Glen Road (2023 onboard 563.5-565.0 s, 2022 car film
+  #   1586.4-1588.5 s); Kirk Michael's Douglas Road bridge parapet on the right ends at 21,945 (car film 1271.5-1272.4 s,
+  #   2023 458.2-458.6 s); the Parliament Square corner building squared to the pavement only up to the one-way street
+  #   that leaves at 38,233 L (data/building_fronts.csv, car film 2176.9-2179.1 s, 2023 779.4-779.7 s); the start
+  #   straight's dark sponsor structure off the service road's mouth (Harrison 2025 15.5-17.5 s).
+  #   false = exactly lap 0.40.8.
+  objects_off_roads_t094: true
   # st_ninians_r2 (T-044, 19 Dec 2026, Chris after 0.36.0: "St Ninian's school building needs making more realistic"):
   #   St Ninian's High School on the left at the crossroads (lap 424-519 m) as the films show it (2022 car film
   #   39.8-49.1 s, 2023 onboard 21.8-23.2 s): two tall storeys of big white multi-pane windows in brown brick on the map

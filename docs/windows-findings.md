@@ -2656,3 +2656,22 @@ of 4.4-5.8 km because the new footways made it "built-up".
   Kirk Michael 23,300 L).
 - **To see in the lap and the game:** the right side from Ballacraine to Barregarrow and the left from Ballaugh to Ramsey
   should show a narrow grey kerbed strip where 0.40.8 had grass behind a painted kerb; Kirk Michael unchanged.
+## 19 Dec, ~13:40: T-094, buildings and parapets off side-road tarmac (section builds, no game run)
+
+No change to the road paint, the road surface or the driving line: RaceSurface identical vertex for vertex on every
+section built. One switch, `objects_off_roads_t094: true` (config/course.yaml scenery block); `false` = exactly lap
+0.40.8 (proved byte-identical on 9 sections, `build_info.yaml` apart). Each place checked against the films first
+(SEEN, times in `docs/walls-on-pad-triage.md` "What T-094 did"):
+
+- Ballaugh Bridge: the left railing ends where Station Road opens (27,505 lap) with no flare; the right one ends at
+  27,505 and turns 100 degrees round the corner of Glen Road (2023 onboard 563.5-565.0 s, 2022 car film 1586.4-1588.5 s).
+- Kirk Michael, Douglas Road bridge: the right parapet ends at 21,945 (car film 1271.5-1272.4 s, 2023 458.2-458.6 s).
+- Parliament Square: the corner building is squared to the pavement only up to 38,230, where the one-way street
+  leaves on the left (`data/building_fronts.csv`; car film 2176.9-2179.1 s, 2023 779.4-779.7 s).
+- Start straight: the dark sponsor structure on the right moves from the lap's end (60,782) to station 10, off the
+  service road's mouth (Harrison 2025 15.5-17.5 s; ESTIMATED +-20 m along the road).
+
+Side-road tarmac under these objects on the lap's geometry, before -> after: 3.8 -> 0, 3.1 -> 0, 1.7 -> 0,
+12.6 -> 0 and 2.3 -> 0 m2. pad_on_road and feet_on_pad unchanged. The lap must show no walls_on_pad row at
+27,507-27,517 L or R, 21,947-21,950 R, 38,229-38,238 L or 60,782-60,789 R, and no new row. Still to check in the game:
+Ballaugh's right railing turning into Glen Road (the map's mouth may be 2-3 m early), and the tower beside the big screen.

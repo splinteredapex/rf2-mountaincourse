@@ -141,3 +141,14 @@ Section p094a (37.8-39.1 km): scenery triangles 634,403 -> 634,332. Sheet (priva
 The cream two-storey building after the low white shop on the left (38,217-38,238 L) stood 6-10 m back behind a grass
 strip; the films show it on the narrow pavement. Its two mapped footprints are squared to the road at 2.0 m by
 `data/building_fronts.csv` (switch `scenery.fronts_at_pavement_t100`). Details: `fronts-at-pavement-t100.md`.
+
+## T-094 (19 Dec 2026): the corner building stops at the one-way street (`scenery.objects_off_roads_t094`)
+
+T-100's `square` row (data/building_fronts.csv, ea51f461, 38,226-38,238 L) drew the corner building's front through the
+one-way street that leaves the square's exit on the left (map, 38,233 L): lap 0.40.7 `walls_on_pad` Buildings_153,
+4.7 m on the street's tarmac, 1.5 m deep, 1.8 m from the course. SEEN 2022 car film 2176.9-2179.1 s: no-entry signs at
+the cream house's corner, the street open behind them; 2023 onboard 779.4-779.7 s (lap 38,232-38,238): the street,
+double yellow lines and terraces, leaving left right after the corner house. The row now runs 38,226-38,230 (a copy
+of T-100's row with its own switch term; `false` = T-100's row). On the lap's geometry the squared front is 2.0 m
+clear of the street's tarmac (12.6 m2 on it before). ESTIMATED: the end (+-2 m); the films' alignments differ by about
+6 m here (the car film puts the corner later), the map's street decides.

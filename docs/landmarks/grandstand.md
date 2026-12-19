@@ -103,3 +103,13 @@ Section builds `lmb_gs` (59.95-60.78 km, switch on) and `lmb0_gs` (switch off), 
 - ESTIMATED: the wall height of 1.4 m (the film suggests nearer 1.1 m). Cost: none (same people, higher step).
 - Sheet: `startnook/after/sheet_start.jpg`.
 
+
+## T-094 (19 Dec 2026): the start straight's dark sponsor structure off the service road (`scenery.objects_off_roads_t094`)
+
+The cabin "Start straight tower (sponsor front)" at map station 60,782 R stood on the service road that leaves the
+right at the end of the lap (lap 0.40.7 `walls_on_pad`: Buildings_001, 7.5 m high, rows "0-60789 R"). SEEN Harrison
+2025 15.5-17.5 s: past the start on the right, the big screen on its stand, then the tall dark structure with the Arai
+front, passed at 17.5 s (about +30 m by that film's loose alignment here); 2023 onboard 11.3-11.6 s: nothing tall in
+the service road's mouth. Now at station_ref 10 (same size and look; `false` = the entry at 60,782). On the lap's
+geometry its footprint is 1.3-4.3 m clear of the service road's tarmac for any station between 7 and 13. ESTIMATED: the
+station (+-20 m, as before). The section builds cannot show it (a section has no lap wrap); the lap must.

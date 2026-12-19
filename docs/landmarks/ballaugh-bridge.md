@@ -112,3 +112,25 @@ at 27,482, 27,498 and 27,561).
 
 - The flat pale planting cards on the right before the bridge are drawn by the offline renderer as shards. Check
   them in the game.
+
+## T-094 (19 Dec 2026): the railings end at the side roads (`scenery.objects_off_roads_t094`)
+
+Lap 0.40.7 (`tools/walls_on_pad.py`): the left run (27,476-27,517) stood 7.6 m across Station Road's tarmac, 0.4 m from
+the course; the right run's 8 m sweep (from 27,509, 75 degrees) crossed 6 m of Glen Road's mouth.
+
+- **SEEN** 2023 onboard 564.24-564.65 s (lap 27,495-27,503): the left railing ends at a white post a few metres ahead
+  of 27,503; behind it the dark rubble wall with white stones runs from the railing up Station Road, a lawn between.
+  2022 car film 1587.9 s: no railing left of the car; 1588.5 s give-way dashes at Station Road's mouth.
+- **SEEN** 2023 564.65 s and car film 1587.9 s: the right wall's broad white plinth and its railing curve round to the
+  right into Glen Road at the crest and run on along it; 2023 565.0 s Glen Road's STOP line beyond. Harrison 2025
+  460.4-461.2 s agrees but is too distorted to place anything.
+- **Now** (a style listed before pass F's, so `false` = pass F's runs, lap 0.40.8): left 27,476-27,505 with no turn
+  (the rubble wall is the corner); right 27,495-27,505, turning 100 degrees over 6 m round the corner and along Glen
+  Road's near side, 1.9 m off its tarmac. Railings, hoops, plinth, the left kerb paint: unchanged.
+- **ESTIMATED**: the ends (+-3 m, the films' alignment) and the turn. The films read the right wall's curve at about
+  27,505-27,509, the map's Glen Road mouth from 27,507: the mouth may be 2-3 m early. If the corner feels early in the
+  game, shift the mouth (`scenery.junction_fixes` `shift_m`, edge lane) and give the right run back its metres.
+- Checked on the lap's own geometry (0.40.7 centre line and side-road tarmac, the landmark code's offsets): on
+  side-road tarmac before 3.8 m2 (left) and 3.1 m2 (right), after 0 and 0. Section t94bal (27.20-27.85 km):
+  `walls_on_pad` 3 rows -> 1 (the survey's rubble wall corner on Station Road, 27,510 L, edge lane).
+- Left: the survey's rubble wall touches Station Road's tarmac at 27,510 L (48 vertices, 1.2 m; edge lane).
