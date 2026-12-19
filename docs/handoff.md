@@ -53,13 +53,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
-0. Raised today: raised kerbs (T-109, checked), dressing (T-105), pavements (T-011), anchors (T-108). 1. Junctions: Governor's rest
-(T-071: the A18's exit lane and splitter, ring markings, the pillar island), Cronk-ny-Mona's anchor (T-089), kerbs and stop
-line (T-061), the Bungalow's paint (T-104), mouths (T-010), T-090's three walls, the planting lumps (T-102). 2. Foliage:
-the verge strip that hides every foot (T-012), the hedge face (T-091), the Mountain's posts (T-084),
-crowns (T-092, blocked). 3. Mountain views: far ridges and haze (T-064), Kate's outcrops (T-013). 4. Buildings: brick
-(T-044), lamps (T-043), Signpost blocks (T-062), the pier at 19,995 L (T-094), Sulby's church (T-103). 5. Film rows
-(T-069), fps levers for the drive (T-002), settled switches (T-030).
+0. Raised today: the anchors' follow-up (T-108, the Milntown fault first), dressing (T-105), pavements (T-011). 1. Junctions:
+Governor's rest (T-071: ring markings, the pillar island), kerbs and stop line (T-061), the Bungalow's paint (T-104),
+mouths (T-010), T-090's three walls. 2. Foliage: the verge strip that hides every foot (T-012), the hedge face (T-091),
+the Mountain's posts (T-084), crowns (T-092, blocked). 3. Mountain views: the sea band and far ridges (T-064), Kate's
+outcrops (T-013). 4. Buildings: brick (T-044), lamps (T-043), Signpost blocks (T-062), Sulby's church (T-103).
+5. Film rows (T-069), fps levers for the drive (T-002), settled switches (T-030).
 
 ## Waiting on Chris
 
