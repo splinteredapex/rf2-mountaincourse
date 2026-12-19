@@ -76,3 +76,8 @@ their own data files; the lanes' sessions fold them in.
   3,594 s anchor is Cronk-ny-Mona); the tram crossing is at 49,644. Not filmed - Ramsey 38,144-38,550 and the last
   196 m. Ground strip of both sides every 10 m (556 rows, blind re-read - footway or not differs at 8 %). Mountain
   centre line, posts and edges 43,400-54,800 (281 rows). Findings passed to T-107, T-011, T-084.
+- 2026-12-19 12:19: Glencrutchery Road settled by a direct count in three films (docs/film-glencrutchery-count.md). The
+  second reading was right - the checked anchor 1258.9 s = 60,358 (2023) is Second Avenue (60,194), one junction early,
+  from a hedge recess at 1253.6 s read as Hillberry Green; rows between 1255 and 1263 s are up to 150 m out. Retire
+  it; PROPOSED 1254.35 = 60,039, 1256.5 = 60,104, 1258.6 = 60,194, 1261.3 = 60,349, 1262.2 = 60,404, 1263.1 = 60,462,
+  1265.3 = 60,600 (low-med). Keep 1252.7 = 60,009 and 1264.4 = 60,538. To go in with the 51 in the one platform change.
