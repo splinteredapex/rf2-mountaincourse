@@ -764,6 +764,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   corner before them a low dark stone wall and a clipped hedge (survey_edge_fixes), not the white wall with railings
   #   the 2023 row drew there. false = 0.40.1 (the bright red-brick range with two rows of windows, the white wall).
   ramsey_school_r3: true
+  # st_ninians_r2 (T-044, 19 Dec 2026, Chris after 0.36.0: "St Ninian's school building needs making more realistic"):
+  #   St Ninian's High School on the left at the crossroads (lap 424-519 m) as the films show it (2022 car film
+  #   39.8-49.1 s, 2023 onboard 21.8-23.2 s): two tall storeys of big white multi-pane windows in brown brick on the map
+  #   outline, blue downpipes and fascia, a hipped slate roof, the entrance gable on the face to the crossroads.
+  #   false = 0.40.3 (one three-storey buff box of small windows with a flat roof). docs/landmarks/st-ninians-school.md
+  st_ninians_r2: true
   remodel_ballacraine: true
   greeba_castle: true
   # Landmark pass E (15 Dec 2026, the open items of passes C and D; docs/landmarks/): each false = as staging-0.33.
