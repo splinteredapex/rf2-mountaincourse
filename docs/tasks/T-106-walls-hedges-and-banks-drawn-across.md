@@ -4,10 +4,10 @@ title: Walls, hedges and banks drawn across side-road mouths - the 13 places of 
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: mouths-clear (Opus agent)
+branch: mouths-clear
 needs_chris:
 validated_by: the lap check (walls_on_pad) and film sheets, then Chris's drive
 updated: 2026-12-19
@@ -42,3 +42,4 @@ low-confidence places (4,227 R, 32,534 R, 52,470 L) need a film frame before any
 ## Log
 
 - 2026-12-19: opened by the coordinator from the triage of 19 Dec
+- 2026-12-19: claimed by mouths-clear (Opus agent)

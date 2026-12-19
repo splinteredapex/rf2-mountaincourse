@@ -96,7 +96,7 @@ adds them. All rows are SEEN. Reader: `pipeline/raceday.py`. Generators: `docs/c
 | `furniture` | `tv_tower`, `camera_platform`, `scaffold`, `stand`, `van`, `cars`, `tent`, `campsite`, `portaloo`, `big_screen`, `speaker`, `footbridge`, `gantry`, `burger_van` | points or runs |
 
 What the films are: the 2023 lap looks like a practice or evening session (people on 10.6 % of side cells); the 2025
-Harrison film is a sidecar onboard that banks hard, so the outside of each bend is often out of frame (`unclear`) and
+Harrison film is a solo-machine onboard (a Honda Fireblade; corrected 19 Dec 2026, it was called a sidecar here) that banks hard, so the outside of each bend is often out of frame (`unclear`) and
 its screen reflects the fairing (red, white and blue patches the surveyors ignored). Things seen ahead are placed
 10 to 40 m beyond the frame label, so a row's station is good to about 20 m. Blue sheeted padding is logged as
 `air_fence` at medium confidence where it could be sheeted bales.

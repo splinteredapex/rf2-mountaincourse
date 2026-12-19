@@ -21,8 +21,8 @@ small single objects and for "none seen" verdicts, not for the continuous edges 
 on the lap). What cost most on 19 Dec, in order: one witness (the first ground-strip survey was wrong on 24-41 % of the
 contested metres), placement (the 2023 onboard about 50 m late at 58,250-58,520 and 23 m early at the Nook; rows at
 36,880-36,990 R 30-40 m late; the 2022 car film about 25 m late at 2083 s; Harrison's anchor broken at 260-410 m),
-resolution (640 px sheet frames could not read Governor's ring markings), view (Harrison's fairing hides the roadside
-in 56-62 % of frames). So:
+resolution (640 px sheet frames could not read Governor's ring markings), view (the Harrison onboard, a solo machine, hides the
+ground strip behind its fairing and lean in 56-62 % of frames). So:
 
 1. **Placements first:** every film's time-to-station checked against fixed things (junction mouths, bridges, buildings
    on the map) round the whole lap; offsets over 10 m listed and corrected (with T-089, T-072).
@@ -53,3 +53,4 @@ their own data files; the lanes' sessions fold them in.
 ## Log
 
 - 2026-12-19: opened by the coordinator from Chris's question and go-ahead of about 10:05
+- 2026-12-19: step 5 delivered (research; docs/film-witnesses.md). Corrections - the 2022 car film covers 0-59,535 m (it leaves at the Nook); its gap is weather, mist from 43.4 km and thick fog 46.2-54.8 km. The Harrison 2025 film is a solo machine, not a sidecar (docs/film-survey.md's race-day section says sidecar, wrongly). video_learn2017 and work/video are 2011 footage, outside 2016-2026. Fetched (private) - work/video_lap360_2025 (a 360-degree open-road lap of 21 Apr 2025, 3840x1920, 3,854 s, clear on the Mountain, both roadsides visible all the way; some pre-TT kit already up, to be read as the car film is) and work/video_mountain2025 (race direction, Ramsey Hairpin to the Creg approach, TT fortnight 2025, 1080p60, race dressing up). Proposed anchors in the doc (15 and 10). Held and usable as a third race-week witness - Higgins 2016 (alignment +-30 m, needs 10-20 anchors). Order - align the 360 lap first, then the Mountain drive, then Higgins. Needs a platform-lane session, after the placement audit
