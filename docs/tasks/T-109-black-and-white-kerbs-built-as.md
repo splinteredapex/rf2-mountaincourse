@@ -1,0 +1,50 @@
+---
+id: T-109
+title: Black-and-white kerbs built as raised painted kerbs where the films show them
+lane: edge
+sections: [all]
+priority: 1
+status: ready
+depends: []
+owner:
+branch:
+needs_chris:
+validated_by: Chris's drive (the kerbs at Bray Hill, Kirk Michael, Ramsey, the Gooseneck, the Nook and Governor's)
+updated: 2026-12-19
+---
+
+## Objective
+
+Chris, 19 Dec 2026: "Lots of the black and white kerbs show flat in our renderings but they're actually painted raised
+kerbs in real life, so we need to verify that." MEASURED in 0.40.5: 13,033 m of black-and-white or white kerb paint is a
+flat band on the tarmac, 0 to 0.15 m inside the road's edge (`pipeline/markings.py`, from `data/road_paint_survey.csv`);
+0.40.7 adds 1,646 m more (T-101). Only 426 m is a raised painted kerb (`scenery.py` `_painted_kerb`, six rows of
+`data/roadside_reference.csv`). Where a pavement is built its 0.12 m kerb stands beside the paint, unpainted; where
+none is built (the Gooseneck's inside, the Nook, Governor's) there is no kerb at all.
+
+1. **Verify** (research, any time): every kerb-paint run read in the films for its form: raised kerbstone (height,
+   painted on face and top or top only), flush paint on a strip, dropped at drives, or no paint. Into
+   `data/kerb_form_survey.csv` and `docs/kerb-form.md`, SEEN film and time on each row.
+2. **Build** (edge lane, with `markings.py` from the road lane): where step 1 says raised, the blocks are painted on a
+   raised kerb at the road's edge and the flat band on the tarmac goes; flush runs stay as paint. Behind one switch,
+   on; `false` = the flat paint of 0.40.7. Solid, as the pavement kerb is.
+
+## Start from
+
+- `pipeline/markings.py` about line 1090 (kerb codes `w`, `bw`, `rw` drawn as bands), `pipeline/scenery.py`
+  `kerb_raise` and `_painted_kerb`, `street_furniture.painted_kerb`; `docs/road-paint.md`, `docs/yellow-lines.md`.
+- The road's surface, line, heights, camber and width stay as they are: the kerb stands at and beyond the edge.
+- The reason for the paint change goes in `docs/windows-findings.md` (Chris's request above, plus the film rows).
+
+## Acceptance
+
+- The survey covers every kerb-paint run of the build, with a count of metres raised, flush and unread.
+- Section builds: RaceSurface identical vertex for vertex; switch off = identical output; the kerb reads raised beside
+  the film at Bray Hill, Kirk Michael, Ramsey, the Gooseneck, the Nook and Governor's (renders beside frames).
+- Lap: no kerb block across a side-road mouth or a drive the films show dropped; triangles and objects per view stated.
+- A car run over a kerb in the game does not launch the car (to check on Chris's drive).
+
+## Log
+
+- 2026-12-19: opened from Chris's note. Step 1 started as a research session (film reading, no model change).
+  Step 2 waits for the edge lane (T-106 holds it).

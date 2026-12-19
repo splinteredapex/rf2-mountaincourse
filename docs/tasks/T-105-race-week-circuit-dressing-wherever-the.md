@@ -57,3 +57,8 @@ huts, tyre walls or bales standing alone away from an edge: a film pass for thos
 - 2026-12-19: opened by the coordinator from Chris's message of about 09:25
 - 2026-12-19: claimed by race-dressing (Opus agent)
 - 2026-12-19: research delivered and committed (docs/race-dressing-audit.md, data/race_dressing_audit.csv; 1fab82a) - 471 pieces in the two race films (195 high, 188 med, 88 low); 244 have a piece of the same family drawn within 40 m, 189 are not drawn, 31 are held off by race_day.life. Not modelled - most corner pieces (marshal scaffold platforms with red boards, sentry boxes, the Gooseneck scaffold tower). Read as primitives - air fence, pole pads, bales (glossy drums), tyre stacks; Governor's island's ring of about 12 tyres is not drawn. A leak - data/roadside_reference.csv still draws 14 marshal posts and 10 huts, gated by scenery.race_day, not life. Sampled every 60 m on the open road (2023); unread stretches listed in the doc. Sent to the race-dressing session
+- 2026-12-19 11:05: slice 1 merged (c54198d; 799 passed, 3 skipped). Sheets reviewed beside the films - Gooseneck tyre
+  wall and tower, the Raven's blue corner read well. Weak - bales chrome-bright and lying (Mountain Box, film shows two
+  matte bales on end), Governor's ring reads as steel drums (film - slumped black sacks), the Bungalow run is a tall
+  tube (film - low segmented blue blocks), no METZELER lettering. Slice 2 given to the same session - those four
+  first, then the audit's mouth closures and padding rows, sentry box 59,805 L, bales 49,605 R.
