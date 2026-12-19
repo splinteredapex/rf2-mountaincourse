@@ -42,8 +42,6 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   the film, Glencrutchery Road from Governor's ring to the mini roundabout (T-071 part 2), and what the sessions hand back.
   Prove there: no new `pad_on_road` or `walls_on_pad` row at 37,160-37,200, 59,800-59,900, 59,950-60,050; footways at
   Sulby left, Lezayre Road, Braddan 2,010-2,380 R; cost per view.
-- **Tools** (`docs/build.md`): `tools/lap_build.sh`, `tools/build_compare.py` (read its marked lines first),
-  `tools/switches.py --since 3e68b63` (the 70 switches Chris can reverse since 0.39.1).
 - **Tree "slats" (T-092, blocked on a drive):** the panels in crowns at 2.2-2.3 km are the shadows of neighbouring trees'
   shade sheets; Shadows Low or Off removes them offline. A fix was tried, not merged (worktree `trees-r4`, `d476713`).
 - **ESTIMATED until driven:** tree flicker (T-038); hedge collision (T-079) and face (T-091); pop-in (T-076, T-078); houses
