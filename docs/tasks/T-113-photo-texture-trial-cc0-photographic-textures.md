@@ -6,8 +6,8 @@ sections: [all]
 priority: 1
 status: in-progress
 depends: []
-owner: photo-textures (Opus agent)
-branch: photo-textures
+owner: photo-textures-2 (Opus agent)
+branch: photo-textures-2
 needs_chris:
 validated_by: Chris, on before/after renders and then a drive
 updated: 2026-12-19
@@ -38,3 +38,5 @@ materials (`assets/cc0`: stone walls, bark, grass, roofs); kerbs, fences, foliag
 
 - 2026-12-19: opened by the coordinator from Chris's card answer (22:28)
 - 2026-12-19: claimed by photo-textures (Opus agent)
+- 2026-12-19: released: round 1 merged (photo-textures 5ba6730, 1,028 tests) - texture_budget.items.photo_* switches - kerbstone, footway and woodland floor from Poly Haven CC0 scans, render walls without the black speckle, softer whitewash, stone walls keeping 30 per cent of the scan's colour, painted-kerb materials (no mesh uses them yet); +28.7 MB textures; road surface and paint untouched; photo_grass_colour off. Audit - hedge 12 per cent of the screen (43 on hedged lanes), crowns 10.7, clusters 5.1 - still generated art. Coordinator's reading - a modest gain; the kerb at 35,880 still pale. Round 2 - hedge faces, crowns, bark and painted kerbs from CC0 photographs
+- 2026-12-19: claimed by photo-textures-2 (Opus agent)
