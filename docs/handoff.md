@@ -34,9 +34,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   by bush (`bush_light`), rows wandering (`row_wander`); no triangles or alpha added. Still a faceted mass: next is
   bushes with their own shape (+15-33 % hedge triangles, behind a switch): **Chris, 19 Dec: "Go ahead"**; at work
   as `hedge-shapes` (edge lane). **Three element sessions from 19 Dec** (his card; back to two if a lap fails or slows).
-  **Far land** (T-064, `a75454e`, 925 tests; `docs/far-view.md`): the sea truly is in view at Kate's, the Creg and
-  Governor's; the model showed 21 % too much (`horizon.fill_fit`, `sea_curve`: excess cut about 40 %, +360 triangles).
-  The films' far sea is dark and hazed, ours bright with a hard edge: the colour is Chris's (he likes it), not changed.
+  **Far land** (T-064, `docs/far-view.md`): the sea truly is in view at Kate's, the Creg and Governor's; the model
+  showed 21 % too much (`horizon.fill_fit`, `sea_curve`). Its colour is Chris's: kept (card), judged on the drive.
 - **Merged for 0.40.13: far houses** (T-064 follow-up, `126a17c`, 930 tests): 18 ground pieces drawn to 3.2-4.45 km
   (`far_view.ground_reach.pieces`, +43.9k triangles / +11 objects at 58,300, none at 2.0-2.5 km; **needs the export**)
   and far walls reach the drawn ground (`horizon.building_foot`). To judge in the game: the darker unhazed band at 58,250.
@@ -47,9 +46,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
 - **Tree "slats" (T-092, blocked on a drive):** neighbouring trees' shade sheets; a fix tried, not merged (`trees-r4`).
-- **ESTIMATED until driven:** everything since 0.39.1 (on the drive, clip the Gooseneck's and Governor's kerbs on purpose).
-- **A section build is not the lap** (map stations; lone piers and wall cells only show on the lap). **An anchor moves a
-  row's ends to where the note was taken, not to where the thing is**: after new anchors, read the row ends again.
+- **ESTIMATED until driven: everything since 0.39.1. A section build is not the lap** (map stations; lone piers and
+  wall cells only show there). **An anchor moves a row's ends to where the note was taken**: read the ends again.
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
