@@ -798,3 +798,124 @@ brighter slab, the right shape.
   (c) the stone face and grass at the foot (33,300 R) as data and verge growth.
 - The lap build must show: Hedges and Shrubs triangles and alpha at the standard places as 0.40.11; height misses not up;
   `walls_on_pad --kinds Hedges` unchanged; and the drive, hedge brightness against the trees and verge.
+
+## Round 4, fifth part: bushes with their own shape (T-091, 19 Dec 2026)
+
+Chris, 19 Dec: "Go ahead with the hedge bush shapes" (the fourth part's item (a)). Frames, renders and sheets are private
+in `work/hedge_shapes/` (`films/`, `sheets/`, scripts `sheet.py`, `measure.py`, `fpdiff.py`, `hview.py`, `section.py`);
+nothing from them is committed. Section builds of this branch's base (= lap 0.40.12 code): hs_h 32.6-34.0, hs_a
+18.2-18.8, hs_i 8.8-10.0, hs_k 26.4-27.1, hs_b 1.85-3.3, hs_j 59.3-59.95, hs_g 0.7-1.4, hs_d 31.3-33.4 km (the densest
+hedge view of the lap).
+
+### What makes ours a mass and theirs a row of plants (SEEN, MEASURED)
+
+Films (2023 onboard, 2022 car film, 2025 360 lap) beside offline renders at 33,300 R, 18,500 R, 9,050 R, 26,750 L and
+3,137 L and R, and cross-sections of the built hedge (`section.py`):
+
+1. **The plants part at their crowns.** In the films a hedge breaks every 1.5-4 m into plants with dark gaps between
+   them, widest at the top (18,500 R: sky between hawthorn crowns, stems below; 33,300 R: leaf clusters with deep shade
+   between), merging toward the foot and the bank. Ours was one surface: every 2 m point two or three flat quads, and
+   round 3's masses spanning several points, so planes 4-10 m long ran on across several bushes (render 33,300 R).
+2. **The tent ridge.** MEASURED at 18,500 R: top edge 2.82 m, ridge 3.20 m, 0.53 m further in. From the eye at 0.9 m
+   and 4-5 m away that crown slope is in view and lit from above: a light band over the darker face, split from it by
+   one long crease (the top-edge row) and topped by the fringe card. The films have no such two-tone band: each crown is
+   lit on its own top and shaded under it.
+3. **The shoulder crease** (0.78 of the height) ran level-ish the length of the hedge (row_wander only waved it).
+4. **The top** is the fringe card on the centre line, continuous; in the films separate crowns against the sky.
+5. Seen along the hedge (the rider's view), any notch in the face is mostly hidden behind the bush in front: what shows
+   is each bush's near flank, its outline at the top and its shadow on the verge.
+
+### What changed: `scenery.hedges_r4.bush_shapes` (`pipeline/hedge_bushes.py` `bush_joins`, `_draw_shaped`)
+
+On every uncut hedge drawn with the skyline (clipped hedges stay slabs; far hedges untouched):
+
+- The shoulder and top-edge rows at the skyline's 1 m points (were 2 m); the foot and the bulge keep their 2 m points
+  (`fine_bulge: false`; true puts the bulge at 1 m too, +2 triangles per 2 m).
+- The joins between bushes are the skyline's dips, 2-4 points apart (`width_n`), so each notch runs down from a dip of
+  the top. Each bush is round in plan from join to join; at a join the face is drawn in `depth_m` 0.35-0.6 m toward the
+  hedge's middle (at most `depth_share` 0.8 of the road-side half-width, never within `clear_m` 0.12 m of the crown):
+  the full depth at the top edge, 0.6 of it at the shoulder, none at the bulge (`rows`), as plants part at their crowns.
+  Some bushes stand back as a whole (up to `setback_m` 0.12 m).
+- The shoulder and top edge lower toward each join (`arc` 0.12 and 0.18 of the face's height), so the creases under the
+  crown's slope are rows of humps; the ridge, the hedge's height, is not touched.
+- Shading: each face's normals bend along the hedge across its bush (`bend` foot 0.2, bulge 0.4, shoulder 0.8, top edge
+  1.2, crown 1.0) and split at the joins (two faces meeting at a join carry different normals), so each bush is lit on
+  one side and shaded on the other; vertex colour darker toward the joins (`join_dark` 0.1, 0.25, 0.5, 0.6, 0.55 by row).
+- Every point is the old face's point at that station drawn in, never out. `false` = the face as lap 0.40.12.
+
+Tried first and not kept (sheets `t1`-`t4` in `work/hedge_shapes/sheets/`): the notch full depth from the foot up with
+the bulge at 1 m (+6 triangles per 2 m, +33 % hedge triangles on hs_h): the lower face read as dark stone blocks, the
+top unchanged, the inverse of the films; then the notch moved up (rows 0, 0.8, 1.0): faint vertical bands only, the
+crease under the crown still one line; the arcs on the shoulder alone hardly showed. The top-edge arcs and the dark
+crown at the joins are what made the bushes read at 10-40 m.
+
+**Not done: the ragged top (item 2).** Grass and thorn tips belong in the fringe texture (`pipeline/leafart.py`
+`fringe`), which is outside the edge lane's files, and `texture_budget` has no key for it. Without new cards the fringe
+can only be re-graded. Left for a session that may change `leafart.fringe`; the fringe also still runs on unbroken over
+the joins (its points are 2 m apart), which keeps a continuous band along the top.
+
+### Proofs (eight section builds)
+
+- `bush_shapes` false: `scenery.obj`, `track.obj`, `lod1.obj` byte-identical to the base on all eight.
+- On: `track.obj` (RaceSurface, paint, line) and `lod1.obj` byte-identical to the base on all eight.
+- Collision footprint (`collision.footprint` of every Hedges object, grown 0.05 m): smaller on every section (hs_h
+  3,815.4 -> 3,732.9 m2, hs_d 6,409.4 -> 6,249.2); the 0.19-0.68 m2 of area the base has not (78-301 slivers a section,
+  `fpdiff.py`) lies nowhere nearer the road than the old outline there: 0.0000 m2 on all eight.
+- Hedge vertices more than 0.1 m inside the edge line where the road is under 7.5 m: 0 on all eight (worst +0.05 m,
+  as before).
+- Film check heights (`tools/film_check.py --heights-only`, 1,064 cells on seven sections): 82 cells changed, 70 down,
+  12 up, mean -0.04 m, max -0.25 m (26,730 L, a 3.6 m hedge), none by more than the skyline's own amplitude there
+  (0.2 x the height, 0.15-0.6 m); misses 12 = 12.
+- Alpha cover (`tools/alpha_cost.py`): unchanged to the third decimal at 32,850 (14.915), 33,300 (5.856), 18,500
+  (2.457), 9,590 (3.727), 59,580 (13.995), 59,700 (15.977).
+- Objects: the same on every section (Hedges 3-9 a section, all objects 263-770 unchanged). Textures: none changed.
+
+### Cost (MEASURED on the sections; the lap ESTIMATED from them)
+
+| Section | Hedges triangles | Worst 180-degree view (station: triangles, Hedges) |
+| --- | --- | --- |
+| hs_h 32.6-34.0 | 21,080 -> 25,752 (+22.2 %) | 32,850: 321,949 -> 326,057; 19,068 -> 23,176 |
+| hs_a 18.2-18.8 | 5,404 -> 6,880 (+27.3 %) | 18,450: 123,194 -> 124,290 |
+| hs_i 8.8-10.0 | 14,386 -> 16,478 (+14.5 %) | 9,050: 325,669 -> 327,505 |
+| hs_k 26.4-27.1 | 8,416 -> 10,500 (+24.8 %) | 26,650: 228,194 -> 229,886 |
+| hs_b 1.85-3.3 | 7,848 -> 9,948 (+26.8 %) | 2,100: 421,145 -> 423,189 |
+| hs_j 59.3-59.95 | 17,810 -> 22,666 (+27.3 %) | 59,300: 325,153 -> 330,009 |
+| hs_g 0.7-1.4 | 7,072 -> 8,612 (+21.8 %) | 700: 346,128 -> 347,668 |
+| hs_d 31.3-33.4 | 36,178 -> 44,122 (+22.0 %) | 32,300: 476,721 -> 484,201; Hedges 34,196 -> 41,676 |
+
+- 1.86 triangles per metre of uncut skyline hedge (18,820 over 10,132 m on seven sections). The lap has 56,470 m of it
+  (lap 0.40.11 build stats): +105,000, near hedge triangles 476,372 -> about 581,000 (+22 %). Far hedges 128,188, as
+  they were.
+- The densest hedge view of the lap is 32,300 m (lap 0.40.11: 38,062 hedge triangles; the 30-35 km block's worst
+  view, 32,250 m, 573,801 triangles): about +8,400 there, so that view about 582,000.
+- 2,000-2,500 m (the one stretch under the fps floor): nothing beyond the rule every hedge gets. On hs_b the view at
+  2,000 gains 1,252 hedge triangles (4,812 -> 6,064), the 2.0-2.5 km maximum 2,044 (2,100 m: 7,392 -> 9,436). On the
+  lap the 2,000 m view holds 14,958 hedge triangles of 1,030,439: about +3,300 to +4,000, so about 1,034,000 (69 % of
+  the 1.5 M budget). Objects unchanged.
+
+### Sheets (private; films above, base and on below, centre and side screen at 0.9 m): `work/hedge_shapes/sheets/`
+
+`s_33300R.jpg`, `s_18500R.jpg`, `s_9050R.jpg`, `s_26750L.jpg`, `s_3137L.jpg`, `s_3137R.jpg`. Honest reading:
+
+- 33,300 R: from 10 m on, the face reads as a row of rounded bushes with dark joins, and the hedge's shadow on the road
+  is scalloped; within 5 m the near flanks are large panels, still faceted.
+- 18,500 R: vertical light and dark bands and humps under the crown's slope; the lit crown slope and the fringe above
+  it still a continuous band, so the hedge still reads as one tall mass, not the films' separate hawthorns.
+- 9,050 R: little change near (the lit crown and fringe dominate); a little lumpier down the road.
+- 26,750 L: the left hedge is not a skyline hedge and does not change. The right-hand hedge down the road changes
+  most of all the places: a row of separate lumps where the base drew one slab with a level crease.
+- 3,137 L: the upper face breaks into bushes with dark gaps; a pale triangular facet low in the face (in the base too)
+  is larger. 3,137 R: the garden hedge is clipped and does not change.
+
+So: a row of plants at 10-40 m on the uncut hedges; still a mass up close and wherever the lit crown slope and fringe
+dominate. **What more would buy (ESTIMATED):** the fringe broken at the joins (it runs on the centre line at 2 m points;
+1 m points that sink at the joins would cost about +4 Shrubs triangles per 2 m, no alpha); the crown's slope drawn in
+at the joins too (moves the ridge: film-check heights to re-prove); the bulge at 1 m (`fine_bulge`, +2 per 2 m, about
++33 % in all with the rest).
+
+### What the lap build must show
+
+Hedges triangles about 581,000 near (+22 %), far 128,188; objects as 0.40.12; alpha at the standard places as
+0.40.12; height misses not up; `walls_on_pad --kinds Hedges` unchanged; the worst view (2,000 m) about 1,034,000. In
+the drive: the hedges at 18,450 R, 33,300 R and 3,137 at speed, whether they read as rows of bushes or as stone
+blocks; the dark joins not too dark in the game's light (`join_dark` lower if so); lime or pale facets on sunlit hedges.

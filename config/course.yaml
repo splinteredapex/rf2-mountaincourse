@@ -2667,6 +2667,27 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     #   long level crease; offline renders of 0.40.11 at 33,300 R). Heights only: no faces, the plan and the top as they
     #   were. Uncut hedges only (clipped hedges stay slabs). ESTIMATED: every number. false = the rows as lap 0.40.11.
     row_wander: {enabled: true, bulge: 0.09, shoulder: 0.09, span_m: [1.4, 2.8]}
+    # - bush_shapes (T-091 fifth part, 19 Dec; Chris: "Go ahead with the hedge bush shapes"; pipeline/hedge_bushes.py
+    #   _draw_shaped, docs/hedges.md "Round 4, fifth part"): the road face of an uncut hedge as a row of bushes, each its own
+    #   rounded volume, not one faceted mass with a tent-like ridge. SEEN (films beside offline renders of 0.40.12 at
+    #   33,300 R, 18,500 R, 9,050 R, 26,750 L, 3,137): the films' hedges part every 1.5-4 m into plants, most at their
+    #   crowns (dark gaps, sky between hawthorns at 18,500 R), merging toward the foot; ours was one surface of 2 m quads
+    #   whose planes, its shoulder crease and its top-edge crease ran on across several bushes. The shoulder and top-edge
+    #   rows are drawn at the skyline's 1 m points; the joins between bushes are the skyline's dips (width_n[0] to
+    #   width_n[1] points apart), so a notch runs down from each dip of the top. At a join the face is drawn in depth_m
+    #   toward the hedge's middle (at most depth_share of the road-side half-width, never within clear_m of the crown;
+    #   rows: the share at the bulge, shoulder and top edge, so the notch is deepest at the top and fades out by the
+    #   bulge); each bush round in plan from join to join; some stand back as a whole (up to setback_m). The shoulder and
+    #   top edge lower toward the joins (arc: shoulder, top edge, x the face's height; the ridge, the hedge's height, is
+    #   not touched). Shading: each face's normals bend along the hedge across its bush (bend: foot, bulge, shoulder, top
+    #   edge, crown), split at the joins; the joins darker (join_dark, per row). fine_bulge: the bulge row at 1 m too (+2
+    #   triangles per 2 m; false keeps it at its 2 m points). Never out toward the road: every point is the old face's
+    #   point drawn in, so the collision outline and the edge-line clearance are as they were. Needs skyline (far_merge);
+    #   clipped hedges stay slabs. Cost: +4 triangles per 2 m of uncut hedge (docs/hedges.md). ESTIMATED: every number.
+    #   false = the face as lap 0.40.12.
+    bush_shapes: {enabled: true, width_n: [2, 4], depth_m: [0.35, 0.6], depth_share: 0.8, setback_m: 0.12, rows: [0.0, 0.6, 1.0],
+                  bend: [0.2, 0.4, 0.8, 1.2, 1.0], join_dark: [0.1, 0.25, 0.5, 0.6, 0.55], fine_bulge: false, arc: [0.12, 0.18], end_m: 1.2,
+                  clear_m: 0.12}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over

@@ -2988,3 +2988,19 @@ identical in all six section builds (Braddan, Union Mills, Ballaugh-Quarry Bends
   28,706 R, the fence double at 58,290-58,320 L and Kirk Michael's kerbs were not reached.
 - **To check on the next lap:** walls_on_pad has no new row at 36,870-36,900 R only once the parapet cut is in; give-way
   and stop lines unchanged at Glencrutchery, Lheaney Road, Strang Road; film check within half a point of 0.40.10.
+
+## 19 Dec, 18:25: T-091 fifth part, hedge bushes with their own shape (section builds only, no game run)
+
+No change to the road paint, the road surface or the driving line: `track.obj` byte-identical to the base on eight
+section builds. The study (`docs/hedges.md` "Round 4, fifth part"): in the films the plants part every 1.5-4 m, most at
+their crowns; ours was one surface of 2 m quads with a tent ridge, a lit crown slope over the darker face split by one
+long crease (MEASURED at 18,500 R: top edge 2.82 m, ridge 3.20 m, 0.53 m in). Changed: `scenery.hedges_r4.bush_shapes`
+(uncut skyline hedges: shoulder and top edge at 1 m points, joins at the skyline's dips drawn in 0.35-0.6 m at the top,
+each bush round in plan, its shoulder and top edge lowered toward the joins, normals split at the joins, the joins
+darker). `false` = lap 0.40.12, byte-identical. Never out toward the road: no footprint area nearer the road, 0 vertices
+over the edge line. Film check: 82 of 1,064 cells within the skyline's amplitude, misses 12 = 12. Alpha unchanged;
+objects unchanged; hedge triangles +22 % (lap about 476,372 -> 581,000; worst view 2,000 m about +3,300-4,000).
+Offline: a row of bushes at 10-40 m on the uncut hedges (33,300 R, 26,750 down the road); up close and under a lit
+crown slope (18,500 R, 9,050 R) still a mass. The ragged top (fringe tips) not done: it needs `leafart.fringe`, outside
+the edge lane. **To check in the game:** at 18,450 R, 33,300 R and 3,137 at speed, rows of bushes or stone blocks; the
+dark joins in the game's light; pale facets on sunlit hedges.

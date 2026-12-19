@@ -6178,7 +6178,8 @@ class Scenery:
                               nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9) * sg_f, s_all,
                               0.0 if sgp_ else 37.3, cols_, seed_, bush4_, bool(clipped or said_clipped), self.stats,
                               ground=fg4_, floor=floor4_, sky=sky4_, far=far4_, light=light4_,
-                              wander=hedge_bushes.wander_part(self.c) if str(bush4_.get("form", "rows")) == "rows" else None)
+                              wander=hedge_bushes.wander_part(self.c) if str(bush4_.get("form", "rows")) == "rows" else None,
+                              shapes=hedge_bushes.shapes_part(self.c) if (sky4_ is not None and sky4_.get("far_merge", True)) else None)
             if sky4_ is not None and not sky4_.get("far_merge", True):
                 sky4_ = None                              # (the far side and ends drawn below as before)
         for k in range(len(d) - 1):
