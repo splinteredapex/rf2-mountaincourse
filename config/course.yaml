@@ -3705,6 +3705,28 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     heights: {short: [0.15, 0.3], long: [0.45, 0.9], fern: [0.5, 0.85]}
     shares: {fern_in_long: 0.22, fern_in_fern: 0.55, nettle: 0.15, umbel: 0.15}
     walls: true
+    # skirt (T-012 part 2, 19 Dec): long grass over the lowest 0.3-0.8 m of a hedge's road face where the hedge stands at
+    # the kerb (its foot within clear_m + 0.15 of the road edge, where the strip finds no ground), wherever the survey
+    # row says long grass or fern (rule: true also where no row holds, ESTIMATED: an uncut hedge). Chris after 0.39.1:
+    # hedges "too blocky and underdeveloped, especially vs road"; lap 0.40.13 at 33,300 and 59,480: the lower face as
+    # upright dark panels with hard joins. Cards rooted just inside the foot, turned 0.05-0.3 rad off the face's line,
+    # their tops leaning lean_m out over the foot; no corner nearer the road than the hedge's own face at its bulge
+    # (bulge_share of the half-width) nor than clear_m (past the kerb blocks' top, 0.175 m); none where the face
+    # overhangs the foot by more than max_inset_m (the card would stand inside the hedge). A "none" row holds only near_m.
+    # A hedge bank (the bank under a hedge) takes the skirt on its lower face where the strip drew nothing (hedge_banks).
+    # Tint as the strip's (no lime by the sunlit hedges); foot: the cards' foot shade. ESTIMATED: every number. enabled: false = lap 0.40.15 (no skirt).
+    skirt: {enabled: true, rule: true, near_m: 30, every_m: 0.25, height_m: [0.4, 0.9], card_w: [0.7, 1.0], turn: [0.05, 0.3],
+            lean_m: [0.05, 0.2], clear_m: 0.25, bulge_share: 1.2, max_inset_m: 0.2, shade: 1.0, foot: 0.8, fern_share: 0.3,
+            min_hedge_h: 0.8, skip_m: []}
+    # band (T-012 part 2, 19 Dec): where the survey row is SEEN long grass or fern at least min_width_m wide, the strip
+    # runs from the foot to clear_m of the road edge (at most max_width_m) as one sward, not clumps on a mown verge
+    # (2023 onboard 387.8 s at 18,500 R: unbroken long grass and fern from the tarmac edge to the hedge foot). cards:
+    # rows of wider long-grass cards across it; ground: a strip of the banks' sod (material bank, opaque, no alpha)
+    # 0.03 m over the verge under them: off, as it barely shows at the driver's eye (18,500 R render, mean pixel change
+    # about 1/255) and costs +7 objects in that view. ESTIMATED: every number. enabled: false = lap 0.40.15 (the strip alone).
+    band: {enabled: true, min_width_m: 1.0, max_width_m: 2.5,
+           cards: {enabled: true, every_m: 0.6, row_m: 0.55, card_w: [1.0, 1.4], turn: [0.05, 0.2], height_m: [0.3, 0.6]},
+           ground: {enabled: false, every_m: 1.0, lift_m: 0.03, material: bank, tint: [1.0, 1.0, 1.0]}}
     fern_banks:
       # Glen Helen (accepted at +2.1 screens, 13.0 at 15,300). enabled: false = no fern on this bank.
       - {enabled: true, from: 15230, to: 15440, side: L, every_m: 0.35, rows_m: [0.1, 0.45, 0.8, 1.15, 1.5, 1.85, 2.2], batter_m: 0.2,

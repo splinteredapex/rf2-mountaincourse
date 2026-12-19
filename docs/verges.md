@@ -1,6 +1,7 @@
 # Verges and ground cover at the feet of hedges, banks and walls (T-012)
 
-**Living.** 19 Dec 2026, edge lane, branch `verges`. Section builds only, no game run, not in a lap build yet.
+**Living.** 19 Dec 2026, edge lane. Part 1 (branch `verges`) is in lap 0.40.15; part 2 (branch `verges-2`: the skirt
+and the band, below) is section builds only, no game run, not in a lap build yet.
 
 Within 5 m of the road the foot of every hedge, sod bank and rural wall met flat ground on a hard line (Chris, 19 Dec:
 hedges "too blocky and underdeveloped, especially vs road"; review-v0.40.4 finding 5). This adds the growth the films
@@ -71,6 +72,8 @@ Its own random stream, so nothing else moves. `false` = lap 0.40.12.
 |---|---|---|
 | `scenery.verge_foot.enabled` (with `fern_banks`) | on | lap 0.40.12/13: no strip, no fern banks |
 | `scenery.rough_verges_survey.lush.sward.ragged.enabled` | on | lap 0.40.12/13: the upright sward cards |
+| `scenery.verge_foot.skirt.enabled` (part 2) | on | lap 0.40.15: no skirt on a hedge at the kerb |
+| `scenery.verge_foot.band.enabled` (part 2; `band.cards`, `band.ground`) | on (ground off) | lap 0.40.15: the strip alone |
 
 ## Proofs (section builds of the final code; sections 1.85-3.3, 8.8-10.0, 13.0-14.0, 15.0-15.8, 18.2-18.8, 26.4-27.1, 32.6-34.0, 56.6-57.4, 59.3-59.95)
 
@@ -134,10 +137,104 @@ s_15300L, s_59610L, s_13450L, s_26750L, s_9380R (ivy wall), s_2560L (wall foot),
 - **Weak**: the strip reads as separate clumps in a line at 18,500 R, not a continuous band; the far right at 57,000
   (above the fence) still shows a row of upright cards (another kind, not changed here).
 
+## Part 2 (19 Dec, branch `verges-2`): the skirt at the kerb and the band
+
+**Skirt** (`verge_foot._skirt`). Where a hedge (or the sod bank under a hedge) stands within about 0.45 m of the road
+edge, the strip finds no ground, so the lower face showed as upright dark panels meeting the tarmac on a hard line
+(Chris after 0.39.1; lap 0.40.13 `work/review_builds/v0.40.13/r_33300.png`). The skirt stands long-grass cards (30 %
+fern where the row says fern) every 0.25 m along that face. Each card is 0.4-0.9 m high, scaled by the row's height and
+capped at 0.45 of the hedge's height. Each is rooted just in front of the face, at the ground for a hedge or 4-12 % up
+the bank's face for a hedge bank, with its top leaning 0.05-0.2 m out. It is drawn only where the survey row within
+near_m 30 m is long grass or fern (clipped or "none" means no skirt; umbellifers and bramble count as long), or by the
+rule where there is no row (ESTIMATED). No card corner comes nearer the road than the hedge's own face at its bulge, nor
+than clear_m 0.25 m (past the kerb blocks' top at 0.175 m). There is none on pavement, in a mouth, at a sign, on the
+Mountain, or where the face overhangs by more than 0.2 m. The tint is the strip's, so there is no lime. Every number is
+ESTIMATED.
+
+**Band** (`verge_foot._band`). Where the survey row is SEEN long grass or fern at least 1 m wide, rows of wider
+long-grass cards (1.0-1.4 m wide, 0.3-0.6 m high, every 0.6 m, rows 0.55 m apart) fill the verge from the foot to
+0.25 m off the road edge (at most 2.5 m). The 2023 onboard at 387.8 s shows unbroken long grass and fern from the
+tarmac edge to the hedge foot at 18,500 R (SEEN). An optional ground strip of the banks' sod (opaque, no alpha) can go
+under the cards: `band.ground`, **off** by default (see the variants).
+
+**Where they land** (section builds, final code):
+
+| Section | Skirt | Band |
+|---|---|---|
+| 32.6-34.0 | 1,074 cards over 269 m (33,200-33,900 R, the hedge bank at the kerb) | none |
+| 59.3-59.95 | 7 cards (59,872-59,876) | none |
+| 18.2-18.8 | none | 188 m, 605 cards (18,360-18,639) |
+| 1.85-3.3 | none | 354 m, 1,693 cards (2,508-3,129; none in 2,000-2,500) |
+| 56.6-57.4 | none | 770 m, 1,190 cards |
+| 8.8-10.0 | none | 90 m, 150 cards (9,620-9,889) |
+| 13.0-14.0, 15.0-15.8, 26.4-27.1 | none | none |
+
+The skirt lands in few places. At 9,050 R the hedge foot is 1.3 m off the edge and the film row there is "none" (bare
+earth and leaf litter, SEEN), so nothing is drawn, as the film shows. At 26,750 L the hedges stand 1.0-2.0 m off the
+edge, so the strip covers them. At 59,480 L our model has a stone-faced bank behind a footway (guarded), where the film
+shows gorse to the kerb with grass: the model differs there. At 3,137 R there is a footway and a lawn.
+
+**Band variants at 18,500 R** (section 18.2-18.8; renders `work/verges/sheets/p2_18500R_variants.jpg`):
+
+| Variant | Alpha 18,400 / 18,500 / 18,600 | Triangles at 18,500 | Objects at 18,500 | Reads as |
+|---|---|---|---|---|
+| Cards only (shipped) | +0 / +0.284 / +0.070 | +778 | +0 | a darker continuous sward along the hedge, closer to the film |
+| Ground only | +0 / +0 / +0 | +286 | +7 | hardly any change (mean pixel change about 1/255) |
+| Both | +0 / +0.284 / +0.070 | +1,064 | +7 | as cards only |
+
+The ground strip buys nothing visible for +7 objects, so it ships off behind its switch. The band still leaves a mown
+lawn strip next to the edge line at 18,500 R, where the film's long grass reaches the tarmac.
+
+**Proofs** (the same nine sections; base = `verges-2` with no part-2 keys, = lap 0.40.15's code):
+- Skirt and band off: `scenery.obj`, `track.obj` and `lod1.obj` are byte-identical to the base on all nine.
+- On: `track.obj` is byte-identical on all nine. The collision set (60-168 instances a section) has the same names and
+  the same face geometry. There are no rf2_files lint faults, and `pipeline/hedge_bushes.py` is not changed.
+- Clearance: 0 cards nearer the edge than their clearance, 0 on a guarded place. The nearest skirt card is 0.248 m off
+  the edge and the nearest band card 0.311 m. `tests/test_verge_foot.py` adds a hedge and a hedge bank at the kerb (no
+  skirt card nearer the road than the face) and a band case (switch off is identical).
+
+**Alpha, base to on** (screens; `tools/alpha_cost.py`; limits +0.3, and +0.1 at 59,610-59,850 and 13,500-13,850):
+
+| Station | Base | On | Rise |
+|---|---|---|---|
+| 32,850 | 14.915 | 14.915 | +0.000 |
+| 33,300 | 5.820 | 5.942 | +0.122 |
+| 33,750 | 8.999 | 9.001 | +0.002 |
+| 9,050 | 9.853 | 9.853 | +0.000 |
+| 9,300 | 4.883 | 4.883 | +0.000 |
+| 9,590 | 3.750 | 3.752 | +0.002 |
+| 18,400 | 2.456 | 2.456 | +0.000 |
+| 18,500 | 2.512 | 2.796 | +0.284 |
+| 18,600 | 5.843 | 5.913 | +0.070 |
+| 26,750 | 8.570 | 8.570 | +0.000 |
+| 13,500 / 13,650 / 13,850 | 14.740 / 10.183 / 11.772 | same | +0.000 |
+| 59,480 / 59,610 / 59,700 | 6.549 / 15.587 / 16.131 | same | +0.000 |
+| 59,850 | 16.515 | 16.519 | +0.004 |
+| 2,250 / 2,700 / 3,137 | 9.684 / 4.774 / 3.919 | same | +0.000 |
+| 15,300 | 13.018 | 13.018 | +0.000 |
+| 56,800 / 57,000 | 1.809 / 0.982 | 1.877 / 0.982 | +0.068 / +0.000 |
+
+The busiest rise, +0.284 at 18,500, stands in one of the cheapest views measured (2.8 screens). Lap-wide (ESTIMATED from
+the nine sections, about a fifth of the lowland sides): about +4,700 faces there, so roughly +25,000 faces, +50,000
+triangles and a handful of objects over the lap. No texture is added.
+
+**Sheets** (`work/verges/sheets/`, private; film above, base and on below, 0.9 m eye, with the 0.40.12 textures):
+p2_33300R, p2_9050R, p2_26750L, p2_3137R, p2_18500R (+ p2_18500R_variants, zoom_18500_ground), p2_59480L, p2_9300R.
+- 33,300 R: a ragged fringe of grass tufts now breaks the hard line where the hedge bank meets the verge. It is
+  modest: from the driver's eye the hedge above still reads as upright panels.
+- 18,500 R: the band reads as one darker sward from the hedge to about a metre off the edge line, not separate
+  clumps. It is closer to the 2023 film, but a mown margin remains at the edge.
+- 9,050 R, 26,750 L, 3,137 R, 59,480 L, 9,300 R: unchanged (reasons above). There is no lime at 9,200-9,600 R.
+- The panels: the skirt fixes the foot only where our hedge is at the kerb. The blocky panel look of the hedge body
+  above 0.8 m is the hedge's own mesh (`hedge_bushes.py`, the objects or edge owner), not the verge.
+
 ## What is left
 
-- Where the films show long grass in front of a hedge but our hedge stands at the kerb, the strip finds no room. A
-  grass skirt on the hedge's own lower face (as on the banks) is the next step.
+- The hedge body still reads as panels above the skirt: a hedge-mesh task, not a verge one.
+- 59,480 L: the film shows gorse to the kerb with grass, our model a stone-faced bank behind a footway (edge data).
+- The band leaves a mown margin at the edge line where the film's long grass reaches the tarmac (18,500 R): a
+  narrower clear_m for band cards on SEEN rows, if the edge line is clear of them.
+- The skirt follows the 250 m survey rows (near_m 30 m around a "none" row); more film rows would place it better.
 - The survey stops at 250 m steps; the rule fills 42 % of the strip. More film rows would replace it.
 - Fern bank density and colour against the film in the game's light; `fern_banks` cost if the fps run is short.
 - Cells this adds LOD1 to that were too small keep LOD0 alone to the 160 m draw (lod1_dropped_cells 1-5 a section).
@@ -147,3 +244,5 @@ s_15300L, s_59610L, s_13450L, s_26750L, s_9380R (ivy wall), s_2560L (wall foot),
 NearTufts triangles and objects lap-wide; `verge_foot` stats in the build log (cards, in_guard 0, by_basis_m);
 `python pipeline/verge_foot.py check build/lap`; alpha at 13,850, 15,300, 59,700, 59,850; renders at 15,300 L,
 59,610 L, 18,500 R, 13,450 L, 2,560 L, 57,000 L; in the game, the fern banks and the grass at speed (shimmer, lime).
+Part 2: `skirt_cards` and `band_cards` in the stats; alpha at 18,500 (+0.28 over 0.40.15) and 33,300 (+0.12);
+renders at 33,300 R (the skirt at the hedge-bank foot) and 18,500 R (the band); at speed, whether the band shimmers.

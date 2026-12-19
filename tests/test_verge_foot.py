@@ -3,7 +3,9 @@
 On a straight test road (left = +y) with a hedge 1 m off the edge, a sod bank whose foot stands at the road edge and a
 wall: the strip follows the survey row (long, fern, none) or the rule, never comes nearer the road edge than its clear
 distance, keeps off pavement and mouth rows, adds nothing in skip_m, gives LOD1 a share of the cards, covers the named
-fern bank's face, and the switch off adds nothing. Plus the committed survey file and the config block."""
+fern bank's face, and the switch off adds nothing. Part 2: the skirt on a hedge at the kerb (and on a hedge bank where the
+strip drew nothing) and the band (wider cards and a sod ground strip) keep their clearances and switch off cleanly.
+Plus the committed survey file and the config block."""
 import csv
 import sys
 from pathlib import Path
@@ -192,3 +194,57 @@ def test_config_block():
     assert all(b.get("why") for b in vf["fern_banks"])
     rg = c["rough_verges_survey"]["lush"]["sward"]["ragged"]
     assert rg["enabled"] is True
+
+
+SKIRT = {"enabled": True, "rule": True, "near_m": 30, "every_m": 0.25, "height_m": [0.4, 0.9], "card_w": [0.7, 1.0],
+         "turn": [0.05, 0.3], "lean_m": [0.05, 0.2], "clear_m": 0.25, "bulge_share": 1.2, "max_inset_m": 0.2, "shade": 1.0,
+         "foot": 0.8, "fern_share": 0.3, "min_hedge_h": 0.8, "skip_m": []}
+BAND = {"enabled": True, "min_width_m": 1.0, "max_width_m": 2.5,
+        "cards": {"enabled": True, "every_m": 0.6, "row_m": 0.55, "card_w": [1.0, 1.4], "turn": [0.05, 0.2], "height_m": [0.3, 0.6]},
+        "ground": {"enabled": True, "every_m": 1.0, "lift_m": 0.03, "material": "bank"}}
+
+
+def logs_kerb():
+    hedge = line(HALF + 0.3 + 0.5, 20, 180)               # left: w 1.0, its foot 0.3 m from the edge: no ground for the strip
+    hedge_b = line(HALF + 0.2 + 0.9, 200, 380)            # left: a hedge bank (the hedge logged first on the bank's line)
+    return [(hedge, 2.4, 1.0, "hedge", "Hedges", 0.0), (hedge_b, 2.5, 1.8, "hedge", "Hedges", 0.0),
+            (hedge_b, 1.2, 1.8, "bank", "Walls", 0.0)]
+
+
+def test_skirt_at_the_kerb_never_nearer_than_the_face(tmp_path):
+    rows = [{"station_m": S0 + 300, "side": "L", "edge": "hedge_bank", "strip": "none"}]   # the strip draws nothing there
+    off, lay0 = run(ON, logs_kerb(), tmp_path, rows)
+    st, lay = run({**ON, "skirt": SKIRT}, logs_kerb(), tmp_path, rows)
+    assert st["skirt_cards"] > 300 and st["in_guard"] == 0
+    v = verts(lay)
+    hed = v[(v[:, 0] < 175) & (v[:, 1] > 0)]
+    assert len(hed) and (hed[:, 1] - HALF >= SKIRT["clear_m"] - 0.02).all()       # never over the kerb's top
+    # the hedge's face at its bulge is 1.24 x 0.5 m from its centre (0.8 m past the edge): 0.18 m; the cards keep 0.25
+    assert hed[:, 2].max() > 100.35                                               # up the lower face
+    bank_cards = v[(v[:, 0] > 205) & (v[:, 0] < 375) & (v[:, 1] > 0)]
+    assert len(bank_cards) and (bank_cards[:, 1] - HALF >= 0.2 - 0.02).all()      # no nearer than the hedge bank's foot
+    assert len(verts(lay0)) < len(v)
+    _, lay_off = run({**ON, "skirt": {**SKIRT, "enabled": False}}, logs_kerb(), tmp_path, rows)
+    assert np.array_equal(verts(lay_off), verts(lay0))                            # off: the strip alone, unchanged
+
+
+def test_band_fills_the_verge_and_switches_off(tmp_path):
+    rows = [{"station_m": S0 + 100, "side": "L", "edge": "hedge", "strip": "long", "width_m": "2", "height_m": "0.5"}]
+    logs = [(line(HALF + 2.5 + 0.5, 20, 180), 2.0, 1.0, "hedge", "Hedges", 0.0)]   # foot 2.5 m from the edge
+    base, lay0 = run(ON, logs, tmp_path, rows)
+    st, lay = run({**ON, "band": BAND}, logs, tmp_path, rows)
+    assert st["band_cards"] > 100 and st["band_ground_quads"] > 100 and st["in_guard"] == 0
+    v = verts(lay)
+    assert (np.abs(v[:, 1]) - HALF >= verge_foot.DEFAULTS["clear_m"] - 0.02).all()
+    mats = {mat for (n_, mat), m in lay.parts.items() if n_.startswith("NearTufts") and m.f}
+    assert mats == {"veg_hedge", "bank"}
+    near = v[v[:, 1] - HALF < 1.0]                                                 # the band reaches toward the edge
+    assert len(near) > 100
+    _, lay_off = run({**ON, "band": {**BAND, "enabled": False}}, logs, tmp_path, rows)
+    assert np.array_equal(verts(lay_off), verts(lay0))
+
+
+def test_config_block_part2():
+    vf = yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8"))["scenery"]["verge_foot"]
+    assert vf["skirt"]["enabled"] is True and vf["band"]["enabled"] is True
+    assert vf["skirt"]["clear_m"] >= 0.2                                          # past the kerb blocks' top (0.175 m)

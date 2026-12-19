@@ -67,6 +67,9 @@ DEFAULTS = {
     "shares": {"fern_in_long": 0.22, "fern_in_fern": 0.55, "nettle": 0.15, "umbel": 0.15},
     "walls": True,                  # the foot of rural stone walls (rows that say long or fern; rule: short)
     "fern_banks": [],
+    # T-012 part 2: the skirt on a hedge's lower face where it stands at the kerb, and the band (see _skirt, _band)
+    "skirt": {"enabled": False},
+    "band": {"enabled": False},
 }
 
 
@@ -195,6 +198,8 @@ def place(sc, lay, surface, P):
         d_ = np.asarray(d_, float)
         return (len(d_), round(float(d_[0, 0]), 2), round(float(d_[0, 1]), 2), round(float(d_[-1, 0]), 2), round(float(d_[-1, 1]), 2))
     bank_keys = {_key(d) for d, h, w, mat, kind, base in logs if mat == "bank" and len(d) > 1}
+    # banks that carry a hedge (the hedge is logged first with the bank's own line): the skirt takes their face too
+    hedge_keys = {_key(d) for d, h, w, mat, kind, base in logs if mat == "hedge" and float(base) <= 0.2 and len(d) > 1}
     st = {"cards": 0, "lod1": 0, "fern_bank_tufts": 0, "by_kind_m": {}, "by_basis_m": {"SEEN": 0.0, "ESTIMATED": 0.0},
           "by_look": {}, "area0_m2": 0.0, "area1_m2": 0.0, "edges": 0}
     rows = []
@@ -302,6 +307,8 @@ def place(sc, lay, surface, P):
         st["edges"] += 1
         # the strip's kind, per sample (decided on the 10 m cell to keep runs, not per point)
         dec = {}
+        bandw = {}
+        drawn = set()
         last_back = -1e9
         last_front = -1e9
         n_back = 0
@@ -326,6 +333,7 @@ def place(sc, lay, surface, P):
                     flags = (int(kind_s == "umbel") or flags[0], flags[1], int(kind_s == "bramble") or flags[2])
                     kind_s = "long"
                 dec[key] = (kind_s, wid, hgt, flags, basis)
+                bandw[key] = float(row[2]) if (row is not None and kind_s in ("long", "fern")) else 0.0
             kind_s, wid, hgt, flags, basis = dec[key]
             if kind_s not in ("short", "long", "fern"):
                 continue
@@ -403,6 +411,7 @@ def place(sc, lay, surface, P):
                                 m1 = lay.mesh(KIND, MAT, px, py, lod=1)
                                 a1 = card(m1, P, (px, py, pz), al, tw, cw, hh, look, rng, tint, foot)
                         n_back += 1
+                        drawn.add(key)
                         st["cards"] += 1
                         st["lod1"] += int(m1 is not None)
                         st["area0_m2"] += float(a0)
@@ -445,6 +454,35 @@ def place(sc, lay, surface, P):
         if fb_ and float(h) >= 0.6:
             _fern_face(sc, lay, surface, P, rng, fb_, q, tg, fn, toward, base_ok, stn, side, past, hw, float(h), zg + float(base),
                        foot, st, rows, ek, room, si, float(cfg["face_clear_m"]), l1_every, audit, fits)
+        rkey_ = (ek, mat, len(d), *(int(round(float(v) * 10)) for v in (d[0, 0], d[0, 1], d[-1, 0], d[-1, 1])))
+        bcfg = cfg.get("band") or {}
+        if bcfg.get("enabled", False) and bandw:
+            _band(sc, lay, surface, P, rng_for(("verge_band",) + rkey_), bcfg, q, tg, fn, toward, ok & on_ground, stn, side,
+                  past, hw, room, si, step, clear, dec, bandw, st, rows, ek, fits, audit, foot, l1_every)
+        scfg = cfg.get("skirt") or {}
+        hb_ = ek == "bank" and _key(d) in hedge_keys and mat == "bank"
+        if scfg.get("enabled", False) and (ek == "hedge" or (hb_ and scfg.get("hedge_banks", True))):
+            def decide_(k_):
+                row_ = strip_at(samples[side[k_]], float(stn[k_]), float(scfg.get("near_m", 30.0)), float(cfg["hold_m"]))
+                cl_ = cells.get((side[k_], int(stn[k_] // 10)))
+                clipped_ = bool(cl_ and (cl_[3] or hedgerow.says_clipped(cl_[2])))
+                if row_ is None:
+                    return (rule_strip(ek, clipped_), 0.0, (0, 0, 0), "ESTIMATED") if scfg.get("rule", True) else ("none", 0.0, (0, 0, 0), "")
+                ks_ = row_[1]
+                if clipped_ and ks_ in ("long", "fern", "umbel", "bramble"):
+                    ks_ = "short"
+                if ks_ in ("umbel", "bramble"):
+                    ks_ = "long"
+                return ks_, float(row_[3]), (row_[4], row_[5], row_[6]), f"SEEN {row_[7]} {row_[8]} s ({row_[0]:.0f} m)"
+            sk_s = np.array([in_ranges(float(s_), [tuple(map(float, r_)) for r_ in scfg.get("skip_m") or []]) for s_ in stn], bool)
+            m_ = guard & ~on_ground & (room < 6.0) & (zg <= moor_z) & ~sk_s
+            if hb_:
+                # a hedge bank: only where the strip drew nothing on its face (its cell said none, or no row held)
+                m_ &= np.array([(side[k_], int(stn[k_] // 10)) not in drawn for k_ in range(len(si))], bool)
+            dr["skirt_skip"] = round(dr.get("skirt_skip", 0.0) + float((guard & ~on_ground & sk_s).sum()) * step, 1)
+            if m_.any():
+                _skirt(sc, lay, surface, P, rng_for(("verge_skirt",) + rkey_), scfg, q, tg, fn, toward, m_, stn, side, past, hw,
+                       float(h), zg, room, si, decide_, fits, audit, st, rows, foot, l1_every, bank=hb_, base=float(base))
     # a cell whose LOD1 is not much lighter than its LOD0 keeps its LOD0 alone: rf2_files refuses a pair whose LOD1 is
     # not lighter, and the plant guard behind race boards (build_track: clear_barrier_faces) cuts LOD0 and LOD1 apart,
     # so a cell of a few cards can flip (13.0-14.0 km section: NearTufts_001i 4 = 4). Margin lod1_margin.
@@ -536,6 +574,235 @@ def _fern_face(sc, lay, surface, P, rng, banks, q, tg, fn, toward, ok, stn, side
                 rows.append((mc_, gd_, round(float(lp[0]), 2), round(float(lp[1]), 2), round(float(lp[2]), 2), round(float(stn[k]), 1),
                              side[k], ek, "fern_bank", "face", look, round(hh, 2), round(off, 2), round(float(room[k]), 2),
                              int(m1 is not None), "SEEN " + str(b.get("why", ""))[:60]))
+
+
+def lean_card(mesh, P, root, along, toward, w, h, look, rng, tint, foot, lean):
+    """card(), its top `lean` m toward the road (the grass falls out over a hedge's foot). Two triangles."""
+    names = hedgeart.LOOKS[look]
+    H = h / hedgeart.FILL[look]
+    rect = hedgeart.cell_rect(names[int(rng.integers(0, len(names)))])
+    a = np.asarray(root, float) - along * w / 2
+    b = np.asarray(root, float) + along * w / 2
+    up = np.array([toward[0] * lean, toward[1] * lean, H])
+    n = np.array([-along[1], along[0], 0.0])
+    if float(n[0] * toward[0] + n[1] * toward[1]) < 0:
+        n = -n
+    t_top = tuple(float(c) for c in tint)
+    t_foot = tuple(float(c) * foot for c in tint)
+    hedgeart._quad(mesh, P, a, b, up, rect, t_foot, t_top, n, (root[0], root[1], root[2] + 0.4 * h), double=False,
+                   flip=bool(rng.random() < 0.5))
+    return w * H
+
+
+def _skirt(sc, lay, surface, P, rng, c, q, tg, fn, toward, mask, stn, side, past, hw, h, zg, room, si, decide, fits, audit,
+           st, rows, foot, l1_every, bank=False, base=0.0):
+    """T-012 part 2 (scenery.verge_foot.skirt): long grass over the lowest 0.3-0.8 m of a hedge's road face where the hedge
+    stands at the kerb (its foot within the strip's clear_m + 0.15 of the road edge, so the strip found no ground), where
+    the survey row (or, with rule, the ESTIMATED rule) says long grass or fern. Each card is rooted just inside the foot,
+    turned only a little off the face's line, its top leaning out over the foot by lean_m: a ragged fringe that breaks
+    the straight line where the face meets the tarmac or the kerb. No corner nearer the road than the hedge's own face
+    at its bulge (bulge_share of the half-width, hedgerow._profile: 1.24 at 0.45 of the height) nor than clear_m (past
+    the kerb's top: kerb blocks reach 0.175 m). A hedge bank (bank=True, the bank under a hedge, where the strip drew
+    nothing) takes the cards on its lower face, as the strip's face mode. ESTIMATED: every size, share, lean and tint."""
+    import hedgerow
+    every = float(c.get("every_m", 0.3))
+    h0, h1 = c.get("height_m", [0.3, 0.8])
+    w0, w1 = c.get("card_w", [0.6, 0.95])
+    t0, t1 = c.get("turn", [0.05, 0.3])
+    l0, l1 = c.get("lean_m", [0.05, 0.2])
+    need0 = float(c.get("clear_m", 0.25))
+    bulge = float(c.get("bulge_share", 1.2))
+    hide = float(c.get("max_inset_m", 0.2))
+    shade = float(c.get("shade", 0.82))
+    fern_sh = float(c.get("fern_share", 0.3))
+    foot = float(c.get("foot", foot))
+    dr = st.setdefault("dropped_m", {})
+    if h < float(c.get("min_hedge_h", 0.8)):
+        dr["skirt_low_hedge"] = round(dr.get("skirt_low_hedge", 0.0) + float(mask.sum()) * 0.15, 1)
+        return
+    last = -1e9
+    n_ = 0
+    for k in np.flatnonzero(mask):
+        if float(si[k]) - last < every:
+            continue
+        kind_s, hgt, flags, basis = decide(k)
+        if kind_s not in ("long", "fern"):
+            dr["skirt_kind"] = round(dr.get("skirt_kind", 0.0) + every, 1)
+            continue
+        last = float(si[k]) + float(rng.uniform(-0.08, 0.08))
+        tw = toward[k]
+        if bank:
+            # a hedge bank's face recedes from its foot (hedgerow._profile bank): the foot is its nearest point. The card
+            # stands on the lower face at fz of the height, leaning out no nearer than the foot
+            need = max(need0, float(room[k]))
+            fz = float(rng.uniform(0.04, 0.12))
+            root_d = float(past[k]) - hw * float(hedgerow._profile("bank", fz)) + 0.04
+            z_root = float(zg[k]) + base + fz * h - 0.05
+        else:
+            need = max(need0, float(past[k]) - hw * bulge)
+            root_d = max(float(room[k]) + 0.04, need + 0.03)       # the root's distance from the road edge
+            z_root = None
+        if root_d - float(room[k]) > hide or root_d - need < 0.03:
+            dr["skirt_hidden"] = round(dr.get("skirt_hidden", 0.0) + every, 1)
+            continue                                    # the face overhangs: a card there would stand inside the hedge
+        x_r = q[k] + fn[k] * (float(past[k]) - root_d)  # from the edge's centre line out toward the road
+        hh = float(rng.uniform(float(h0), float(h1)))
+        if hgt:
+            hh *= float(np.clip(hgt / 0.5, 0.7, 1.4))
+        hh = min(hh, 0.45 * h) if not bank else hh
+        look = "fern" if (kind_s == "fern" or flags[1]) and rng.random() < fern_sh else "grass"
+        ang = float(rng.choice([-1, 1]) * rng.uniform(float(t0), float(t1)))
+        al = _turned(tg[k], tw, ang)
+        cw = float(rng.uniform(float(w0), float(w1)))
+        lean = float(rng.uniform(float(l0), float(l1)))
+        room_ = root_d - need                            # how far toward the road any corner may reach from the root
+        if reach(al, tw, cw) + lean > room_:
+            al = _turned(tg[k], tw, ang * 0.2)
+            lean = max(0.0, min(lean, room_ - reach(al, tw, cw)))
+        bot = [x_r - al[:2] * cw / 2, x_r + al[:2] * cw / 2]
+        top = [b_ + tw * lean for b_ in bot]
+        if not fits(bot + top, need):
+            dr["skirt_fits"] = round(dr.get("skirt_fits", 0.0) + every, 1)
+            continue
+        pz = float(surface(np.array([x_r[0]]), np.array([x_r[1]]))[0]) - 0.04 if z_root is None else z_root
+        tint = tuple(float(v) * c_ * shade for v, c_ in zip(rng.uniform([0.84, 0.86, 0.82], [0.98, 1.0, 0.95]), TINT))
+        m0 = lay.mesh(KIND, MAT, x_r[0], x_r[1])
+        m0.mark_near = True
+        if look == "fern":
+            m1 = lay.mesh(KIND, MAT, x_r[0], x_r[1], lod=1) if n_ % l1_every == 0 else None
+            a0, a1 = hedgeart.tuft(m0, m1, P, rng, "fern", x_r[0], x_r[1], pz, hh, cw / 2 * 0.8, tint, tw,
+                                   lean=0.05, cards=2, foot=foot, limit=room_ - 0.02)
+        else:
+            a0 = lean_card(m0, P, (x_r[0], x_r[1], pz), al, tw, cw, hh, look, rng, tint, foot, lean)
+            a1 = 0.0
+            m1 = None
+            if n_ % l1_every == 0:
+                m1 = lay.mesh(KIND, MAT, x_r[0], x_r[1], lod=1)
+                a1 = lean_card(m1, P, (x_r[0], x_r[1], pz), al, tw, cw, hh, look, rng, tint, foot, lean)
+        n_ += 1
+        st["skirt_cards"] = st.get("skirt_cards", 0) + 1
+        st["skirt_m"] = round(st.get("skirt_m", 0.0) + every, 1)
+        st["cards"] += 1
+        st["lod1"] += int(m1 is not None)
+        st["area0_m2"] += float(a0)
+        st["area1_m2"] += float(a1)
+        st["by_look"][look] = st["by_look"].get(look, 0) + 1
+        st["by_basis_m"]["SEEN" if basis.startswith("SEEN") else "ESTIMATED"] += every
+        mc_, gd_ = audit(bot + top)
+        lp = P(x_r[0], x_r[1], pz)
+        rows.append((mc_, gd_, round(float(lp[0]), 2), round(float(lp[1]), 2), round(float(lp[2]), 2), round(float(stn[k]), 1),
+                     side[k], "hedge_bank" if bank else "hedge", kind_s, "skirt", look, round(hh, 2), round(float(past[k]) - root_d, 2), round(float(room[k]), 2),
+                     int(m1 is not None), basis))
+
+
+def _band(sc, lay, surface, P, rng, c, q, tg, fn, toward, mask, stn, side, past, hw, room, si, step, clear, dec, bandw, st,
+          rows, ek, fits, audit, foot, l1_every):
+    """T-012 part 2 (scenery.verge_foot.band): where the survey row is SEEN long grass or fern at least min_width_m wide,
+    the strip becomes a band from the foot to clear_m of the road edge (at most max_width_m): `cards` (on) adds rows of
+    wider long-grass cards across it, turned little off the road's line so they overlap into one sward; `ground` (on)
+    lays a strip of the bank's sod (material ground_mat, opaque, no alpha) 0.03 m over the verge under them, so the
+    mown verge does not show between the clumps. ESTIMATED: every size, spacing and the ground's tint."""
+    cc = c.get("cards") or {}
+    gc = c.get("ground") or {}
+    minw = float(c.get("min_width_m", 1.0))
+    maxw = float(c.get("max_width_m", 2.5))
+    ok_ = np.zeros(len(si), bool)
+    W = np.zeros(len(si))
+    for k in np.flatnonzero(mask):
+        key = (side[k], int(stn[k] // 10))
+        if key in dec and dec[key][0] in ("long", "fern") and bandw.get(key, 0.0) >= minw:
+            W[k] = min(float(room[k]) - clear, maxw)
+            ok_[k] = W[k] >= 0.5
+    if not ok_.any():
+        return
+    st["band_m"] = round(st.get("band_m", 0.0) + float(ok_.sum()) * step, 1)
+    x_foot = q + fn * hw
+    # ---- ground: one quad per ground_every_m, from the foot to W, its corners on the ground + lift
+    if gc.get("enabled", False):
+        ge = float(gc.get("every_m", 1.0))
+        lift = float(gc.get("lift_m", 0.03))
+        mat = str(gc.get("material", "bank"))
+        tint = tuple(float(v) for v in gc.get("tint", [1.0, 1.0, 1.0]))
+        idx = np.flatnonzero(ok_)
+        runs = np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1)
+        for run in runs:
+            if len(run) < 2:
+                continue
+            pick = [run[0]]
+            for k in run[1:]:
+                if float(si[k]) - float(si[pick[-1]]) >= ge:
+                    pick.append(k)
+            if pick[-1] != run[-1]:
+                pick.append(run[-1])
+            for a_, b_ in zip(pick[:-1], pick[1:]):
+                wa, wb = W[a_] - 0.05, W[b_] - 0.05
+                pa0, pb0 = x_foot[a_] - fn[a_] * 0.1, x_foot[b_] - fn[b_] * 0.1     # tucked 0.1 m under the foot
+                pa1, pb1 = x_foot[a_] + fn[a_] * wa, x_foot[b_] + fn[b_] * wb
+                if not fits([pa1, pb1], clear):
+                    continue
+                pts2 = [pa0, pb0, pb1, pa1]
+                zz = surface(np.array([p_[0] for p_ in pts2]), np.array([p_[1] for p_ in pts2])) + lift
+                world = [P(p_[0], p_[1], z_) for p_, z_ in zip(pts2, zz)]
+                cx, cy = (pa0 + pb1) / 2
+                m0 = lay.mesh(KIND, mat, cx, cy)
+                m0.mark_near = True
+                sa, sb = float(si[a_]), float(si[b_])
+                m0.face(world, np.array([0.0, 0.0, 1.0]), [(sa, -0.1), (sb, -0.1), (sb, wb), (sa, wa)], tint=tint)
+                st["band_ground_quads"] = st.get("band_ground_quads", 0) + 1
+                st["band_ground_m2"] = round(st.get("band_ground_m2", 0.0) + (sb - sa) * (wa + wb) / 2, 1)
+    # ---- cards: rows across the band, wider and overlapping
+    if cc.get("enabled", False):
+        every = float(cc.get("every_m", 0.6))
+        row_m = float(cc.get("row_m", 0.55))
+        w0, w1 = cc.get("card_w", [1.0, 1.4])
+        t0, t1 = cc.get("turn", [0.05, 0.2])
+        h0, h1 = cc.get("height_m", [0.3, 0.6])
+        last = {}
+        n_ = 0
+        for k in np.flatnonzero(ok_):
+            key = (side[k], int(stn[k] // 10))
+            kind_s, wid, hgt, flags, basis = dec[key]
+            nrow = max(1, int(round(W[k] / row_m)))
+            tw = toward[k]
+            for j in range(nrow):
+                if float(si[k]) - last.get(j, -1e9) < every:
+                    continue
+                last[j] = float(si[k]) + float(rng.uniform(-0.15, 0.15))
+                u = (j + float(rng.uniform(0.25, 0.75))) * W[k] / nrow
+                ang = float(rng.choice([-1, 1]) * rng.uniform(float(t0), float(t1)))
+                al = _turned(tg[k], tw, ang)
+                cw = float(rng.uniform(float(w0), float(w1)))
+                hh = float(rng.uniform(float(h0), float(h1))) * (0.85 if j == nrow - 1 else 1.0)
+                lim = W[k] - u
+                if reach(al, tw, cw) > lim:
+                    al = _turned(tg[k], tw, 0.0)
+                px, py = x_foot[k] + fn[k] * u
+                root_ = np.array([px, py])
+                cn_ = [root_ - al[:2] * cw / 2, root_ + al[:2] * cw / 2]
+                if not fits(cn_, clear):
+                    continue
+                pz = float(surface(np.array([px]), np.array([py]))[0]) - 0.04
+                tint = tuple(float(v) * c_ for v, c_ in zip(rng.uniform([0.84, 0.87, 0.82], [0.98, 1.0, 0.95]), TINT))
+                m0 = lay.mesh(KIND, MAT, px, py)
+                m0.mark_near = True
+                a0 = card(m0, P, (px, py, pz), al, tw, cw, hh, "grass", rng, tint, foot)
+                a1 = 0.0
+                m1 = None
+                if n_ % (2 * l1_every) == 0:
+                    m1 = lay.mesh(KIND, MAT, px, py, lod=1)
+                    a1 = card(m1, P, (px, py, pz), al, tw, cw, hh, "grass", rng, tint, foot)
+                n_ += 1
+                st["band_cards"] = st.get("band_cards", 0) + 1
+                st["cards"] += 1
+                st["lod1"] += int(m1 is not None)
+                st["area0_m2"] += float(a0)
+                st["area1_m2"] += float(a1)
+                st["by_look"]["grass"] = st["by_look"].get("grass", 0) + 1
+                mc_, gd_ = audit(cn_)
+                lp = P(px, py, pz)
+                rows.append((mc_, gd_, round(float(lp[0]), 2), round(float(lp[1]), 2), round(float(lp[2]), 2), round(float(stn[k]), 1),
+                             side[k], ek, kind_s, "band", "grass", round(hh, 2), round(u + hw, 2), round(float(room[k]), 2),
+                             int(m1 is not None), basis))
 
 
 def check(build_dir, min_clear=None):
