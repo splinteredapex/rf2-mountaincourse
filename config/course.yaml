@@ -2432,6 +2432,21 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     edge_keep: {enabled: true, narrow_road_m: 7.5, allow_narrow_m: 0.1, allow_wide_m: 0.0, knee_m: 0.12, max_pull_m: 0.6}
     bank_seam: {enabled: true, ragged: 0.12, every_m: [0.7, 1.6], size: 0.8, lift: 0.06}
     mouth_cut: {enabled: true, beyond_m: 4.0, step_m: 0.5, min_piece_m: 1.0}
+    # - bush_form (T-091 part 1, 19 Dec; pipeline/hedge_bushes.py, docs/hedges.md "Round 4, second part"): the road face and
+    #   road-side crown of a film-styled hedge lit as leaf masses, not as level rows of flat 2 m quads. SEEN (section
+    #   renders beside the 2022 car film and the 2023 onboard at 9,590, 18,500, 33,300, 59,580): level creases and 2 m
+    #   facets lit one by one, pale flat bevels on every mass, grey bank triangles at the foot, leaves drawn large.
+    #   form rows (the default): the face's geometry as before; its shading normals one per point and row, shared by the
+    #   quads that meet there and blended from the surface (geo), the face's outward direction (face) and up (up), so it
+    #   is lit smoothly from above, not facet by facet; the foot darker in vertex colour (foot_dark, low_dark); on a
+    #   hanging foot every point as low as its lowest neighbour (foot_fill, same plan: no bank triangles); the face's
+    #   leaves uv_scale smaller. form lattice: a staggered lattice of bushes about 1 m apart lit from their own centres
+    #   (the other keys); tried first, read worse offline (sawtooth top, every triangle visible), not used. Same triangles
+    #   (8 a segment), no alpha, every point where it was in plan (collision unchanged). ESTIMATED: every number.
+    #   false = the road face as 0.40.4.
+    bush_form: {enabled: true, form: rows, geo: 0.35, clipped_k: 0.3, low_h: 0.42, up_h: 0.76, top_h: 0.97, jitter_h: 0.06, fullness: [0.45, 1.0],
+                gap_in: 0.35, dip: 0.07, core_m: 0.55, radial: 0.8, face: 0.45, up: 0.25, edge_dark: 0.22, foot_dark: 0.72,
+                low_dark: 0.9, uv_scale: 1.4, foot_fill: true}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over
