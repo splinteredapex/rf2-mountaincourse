@@ -2477,3 +2477,27 @@ on sampled frames, not on every metre; 41.75 km of open road per side was not re
 - **junction-pads merged** (09:06, 780 tests): Milntown's flush tarmac apron under `milntown_gate`, and Glencrutchery Road
   from Governor's ring to the mini roundabout (T-071, second part; `course_contact: false` keeps the course's paint as
   0.40.4). Section evidence only; the lap is 0.40.6.
+
+## 19 Dec, 09:30: build 0.40.5 (patch; not exported); race-week dressing decided
+
+- **Chris, about 09:22** (`docs/decisions.md`, `CLAUDE.md` Priority 5, T-105): "let's add race-week dressing everywhere
+  films confirm it exists. The only thing I don't want at the moment are crowds, campsites and cars etc. but we should add
+  barriers, marshall huts, tyre walls, and bales (not an exhaustive list) wherever we're confident they exist". Today
+  `race_day.life: false` switches off fixed dressing (marshal posts, huts, towers, stands) together with people, tents and
+  vans; T-105 splits it. A research session is logging huts, tyre walls and bales from the two race films
+  (`data/race_dressing_audit.csv`). Coordinator's reading, not yet confirmed: marshal figures, flags, bunting stay off.
+- **0.40.5** (08:12-09:11 at `a3431c1`, checks to 09:21; `docs/changes/CHANGES_v0.40.5.md`; backed up). MEASURED against
+  0.40.4 with `tools/build_compare.py`: worst view 1,025,877 triangles / 726 objects (+9,530 at 2,250 m); textures,
+  AI lap, leaf overdraw at all five stations, piers (283, 21 film, 1 lone) and film coverage unchanged; collision
+  219,321 triangles, 595 objects, 0 without outline; edges on side-road tarmac 107 to 102 (0 new; gone: Bray Hill's
+  garden hedge and walls at 563-737 m, a brick wall at 38,416 R).
+- **Its three marked lines, traced.** (1) 560 R and 670 R left "agree": both rows lie in the mouths of High View Road
+  and Inner Circle, where the garden wall now stops as intended; accepted. (2) Height misses 14 to 20: six hedge banks
+  already 0.5-0.6 m over the film's stated height rose 0.04-0.25 m with `hedges_r4.bush_form` (1,820 L, 2,920 L,
+  2,980 L, 3,900 L, 36,660 R, 59,990 R): the new face should not raise a top (T-091). (3) Agreement 97.25 to 97.23 %:
+  the same two rows.
+- **Open:** `feet_on_pad` reads Governor's pillar (`Furniture_240`, 59,845) 4.6 m above the pad under it, though the
+  renders at 59,825 and 59,850 show it standing on its island (T-071, to explain before an export); from 59,825 a blue
+  band of sea shows beyond the roundabout (T-064); at 18,500 R the hedge's skyline is still straight and one flat
+  grey-green panel shows low in the face (T-091). SEEN in renders only; nothing since 0.39.1 has been in the game.
+- **Housekeeping:** `build_lap_v0.40.0` deleted under the keep rule (0.36.0, 0.39.1 and 0.40.1 to 0.40.5 kept).

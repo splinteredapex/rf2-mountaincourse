@@ -4,7 +4,7 @@ title: Hedges on mouth tarmac at the course's edge - 15 places the mouth-cut rul
 lane: edge
 sections: [1A,1B,2A,2C,3B,4C,4D]
 priority: 3
-status: ready
+status: checked
 depends: []
 owner:
 branch: bray-hill-mouths
@@ -43,3 +43,4 @@ lap; `config/course.yaml` `scenery.junction_fixes`; `data/roadside_survey.csv`.
 - 2026-12-19: claimed by bray-hill-mouths (Opus agent)
 - 2026-12-19: ready. Part 2 merged 19 Dec 07:19 (9d58aa9, 741 tests; NOT in 0.40.4 - next build). Switch scenery.garden_walls_stop_at_mouths - front-garden hand pieces are cut at side-road mouths with a pier at each cut end - High View Road 565 R and 803 R, Inner Circle 672 R, Hildesley Road 737 L; section walls on tarmac 12 to 8 objects, hedges 1 to 0, pier total unchanged. The mouths stay at the map's stations (the 20 m disagreement was interpolated frame labels). To prove on a lap - garden_walls_mouth_cuts (4 at Bray Hill; check any others against the films), walls_on_pad 400-1000. LEFT - corner returns into High View Road and Hildesley Road, 13,435 L, 14,298 L, 12,235 R, the small ones, 59,985-59,999 L.
 - 2026-12-19: ready. 0.40.4 lap - hedge objects on tarmac 15 to 11; 38,921 R, 7,940 L, 25,303 R, 56,392 L gone. Part 2 (garden walls at Bray Hill's mouths) is in 0.40.5
+- 2026-12-19: checked. 0.40.5 lap (second part) - Hedges_003 and three Walls_003 objects gone from side-road tarmac at 563-737 m; piers 283 unchanged; film rows 560 R and 670 R left agree because they lie in the opened mouths (accepted). For Chris's drive

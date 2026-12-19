@@ -27,8 +27,10 @@ The road "felt very good": leave its line, heights and camber alone unless a tas
 2. **Trackside foliage**: trees, then hedges and shrubs, done as the stone walls were (T-015, T-014).
 3. **Distant views from the Mountain**, critical for immersion (T-029). The exception to "centre line outwards" below.
 4. The rest of his list, by priority in the register. Further road data as it arrives: `docs/real-world-data-plan.md`.
-5. Race-day life (crowds, marshals, campsites, flags, parked cars, bunting, sheep) is **off by default** and gets no
-   work until Chris asks: "not adding any immersion due to their low quality".
+5. **Race-week circuit dressing is drawn wherever the films confirm it** (Chris, 19 Dec 2026): barriers, marshals' huts,
+   tyre walls, bales and the like (not an exhaustive list), "wherever we're confident they exist". What stays **off by
+   default** and gets no work until Chris asks is race-day life: crowds, campsites, parked cars "etc." (15 Dec: "not
+   adding any immersion due to their low quality"). Marshal figures, flags, bunting and sheep stay off until he says.
 
 **From the centre line outwards** (Chris, 16 Dec 2026): work, quality, realism and level of detail are ranked by distance
 from the road's centre line. The inner job comes first; when frame rate is short, detail goes from the outside in.
@@ -96,7 +98,7 @@ History goes to `docs/history/`, not into the handoff.
   against the data.
 - **Switches:** every new realism feature ships **on**, behind its own switch in `config/`, with a comment saying
   what `false` restores (Chris, 14 Dec 2026). Stack many changes into one build; dial back after the fps run.
-  Exception: race-day life stays **off** (see Priority).
+  Exception: race-day life (crowds, campsites, cars) stays **off**; race-week dressing the films confirm is on (see Priority).
 - **Finding sources is the session's job** (Chris, 17 Dec 2026): fetch maps, photos and films itself, within the rules below.
   Ask Chris only for what it may not or cannot get.
 - **Art and sources:** our own textures and models, or CC0 sources credited. No copied game or map art.

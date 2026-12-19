@@ -1,0 +1,58 @@
+---
+id: T-105
+title: Race-week circuit dressing wherever the films confirm it - marshals' huts, tyre walls, bales, barriers
+lane: objects
+sections: [all]
+priority: 1
+status: ready
+depends: []
+owner:
+branch:
+needs_chris:
+validated_by: reviewer against the race films, then Chris's drive
+updated: 2026-12-19
+---
+
+## Objective
+
+Chris, 19 Dec, about 09:25: "let's add race-week dressing everywhere films confirm it exists. The only thing I don't want
+at the moment are crowds, campsites and cars etc. but we should add barriers, marshall huts, tyre walls, and bales (not
+an exhaustive list) wherever we're confident they exist". This narrows 15 Dec "race-day life off" (`docs/decisions.md`,
+`CLAUDE.md` Priority 5).
+
+Today `config/dressing.yaml` `race_day.life: false` (with `config/crowds.yaml` `enabled: false`) switches off, in one
+piece, both what he still does not want (people, tents, gazebos, toilets, vans, car parks, campsites) and fixed dressing
+he now wants (marshal posts at corners, marshals' huts and shelters from the film furniture rows, TV towers and camera
+platforms, scaffold stands, enclosures). Split it: every fixed, unpeopled piece of race-week dressing that a race film
+shows, with at least medium confidence, is drawn where the film shows it, each kind behind its own switch (on). People,
+campsites, vehicles stay off. Coordinator's reading until Chris says otherwise: marshal figures, flags, bunting and
+sheep stay off too.
+
+Kinds to cover (not exhaustive): red-and-white padded modules, air fence, straw bales (sheeted or bare as the film),
+tyre walls and tyre stacks (Governor's island, SEEN 2023 1,241.8 s), yellow and grey crowd barriers, sheeted fence,
+tape, boards and banners, marshals' huts and shelters, marshal posts (the box and board, no figure), scaffold towers,
+TV towers, camera platforms, big screens, footbridges, speakers. At the four mouths of T-056 (Ballacraine, Ballaugh,
+Sulby, the Bungalow) draw what the race film shows, not rows of yellow crowd barriers (card, 19 Dec).
+
+## Start from
+
+`data/raceday_survey.csv` (3,182 rows from the 2023 onboard and Harrison 2025: barrier 1,123 by value, furniture 334,
+marshal 357, people 1,267, flag 101; hand-set Windy Corner and Creg-ny-Baa rows must survive), `pipeline/raceday.py`,
+`pipeline/dressing.py`, `config/dressing.yaml` `race_day`, `config/crowds.yaml`, `docs/crowds.md`,
+`docs/junctions/race-barriers*.md`, T-056, T-062 (Signpost blocks), T-084 (Mountain edge). The survey has no kind for
+huts, tyre walls or bales standing alone away from an edge: a film pass for those comes first (research file
+`data/race_dressing_audit.csv`, if the research session has delivered it). Quality bar: Chris switched life off for
+"low quality"; a piece that reads as a cut-out or a primitive from the rider's eye does not ship on.
+
+## Acceptance
+
+- A table of every kind: rows in the survey, drawn before, drawn after, switch, what `false` restores
+- Nothing peopled, no vehicle, tent, toilet or campsite comes back (counted on the lap)
+- Film beside render at 15 places covering every kind, and the four T-056 mouths
+- Only rows a race film shows at medium or high confidence are drawn; SEEN (film, time) on each; rule-placed pieces listed as ESTIMATED and off
+- Nothing on the tarmac or the pads (`walls_on_pad`, `pad_on_road`, collision outline for every solid piece); cost per view and the worst view within budget
+- Validated by: reviewer against the race films, then Chris's drive
+
+## Log
+
+- 2026-12-19: opened by the coordinator from Chris's message of about 09:25
