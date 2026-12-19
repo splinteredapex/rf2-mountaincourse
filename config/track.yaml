@@ -484,6 +484,42 @@ markings:
     wheel_track_sd_u: 0.04
     wheel_wear: 0.5                # extra wear in a wheel track, as a share of the stretch's own (ESTIMATED)
     grime_rgb: [1.0, 0.97, 0.92]   # a worn patch also goes a little warm and dirty, not only grey (ESTIMATED)
+  # Yellow lines (T-101; Chris, 19 Dec: "Also review our placement of yellow lines"). The audit (docs/yellow-lines.md,
+  # data/yellow_line_audit.csv; reason in docs/windows-findings.md, 19 Dec 08:30) found where they run nearly right and how
+  # they are drawn wrong. Three fixes, each on its own:
+  # yellow_side_dashes_are_kerb: the survey's white dashes inside the yellows are the kerb's black-and-white paint, with the
+  # yellows just inside it (SEEN 2023 onboard 24.4 s Bray Hill R, 482.9 s Kirk Michael, 639.2 s Sulby L, 770.0 and 781.3 s
+  # Ramsey; 2022 car film 1,336.9-1,366.0 s Kirk Michael L, 2,150.1-2,158.0 s Ramsey L): drawn as 1 m black-and-white kerb
+  # blocks at 0-0.15 m where no kerb paint is logged, and no white dashes on the tarmac. plain_kerb_m: runs (lap m, side)
+  # whose frames show a plain kerb and no white at all: no dashes and no kerb paint. keep_dashes_m: runs whose frames show a
+  # real broken edge line on the tarmac: left as they were. T-101, 19 Dec 2026, frames in work/yellow_lines_t101/t101/.
+  # false = the white dashes of 0.40.4.
+  yellow_side_dashes_are_kerb:
+    enabled: true
+    plain_kerb_m:
+      - [1001, 1025, R, "SEEN 2023 32.1 s: double yellow, plain kerb"]
+      - [23577, 23647, R, "SEEN 2023 492.2 s: plain kerb"]
+      - [23731, 23863, R, "SEEN 2023 495.5, 496.7 s: plain kerb, verge"]
+      - [31674, 31690, R, "SEEN 2023 636.7 s: plain kerb"]
+      - [38240, 38346, L, "SEEN 2022 car 2,184.8 s and 2023 782.0 s: no white at the kerb (low-confidence row)"]
+    keep_dashes_m:
+      - [22998, 23020, R, "SEEN 2023 481.3 s: a broken white edge line on the tarmac, no kerb paint"]
+  # yellow_tight: the near yellow line inset_m inside the road edge (films: about 0.10-0.15 m off the kerb, ESTIMATED from
+  # the 2022 car film at 106.5, 1,818 and 2,148 s), beside_kerb_paint_m where kerb paint (0-0.15 m) lies inside it.
+  # false = yellow_inset_m below everywhere (0.25 m, as 0.40.4).
+  yellow_tight: {enabled: true, inset_m: 0.12, beside_kerb_paint_m: 0.20}
+  yellow_inset_m: 0.25             # the 0.40.4 inset, used while yellow_tight is off
+  # yellow_junction_returns: a yellow line that reaches a public side road's mouth turns round the kerb and runs into the
+  # side road (SEEN 2022 car film 1,818 s Kella Road, Sulby; 1,335 s Kirk Michael 23,050 m R) instead of stopping dead.
+  # into_m beyond the course's edge (ESTIMATED), for lines that end within reach_m of the mouth's cut, round a radius of
+  # the rule bellmouth's splay up to radius_max_m; only on built tarmac (course, paved mouth, side-road ribbon, junction
+  # pad), else the line stops at the corner (build/<section>/road_paint_items.csv: yellow_return_not_drawn_*).
+  # false = the lines cut at the mouth, as 0.40.4.
+  yellow_junction_returns: {enabled: true, into_m: 10.0, reach_m: 8.0, radius_max_m: 4.5}
+  # union_mills_bus_stop_t101: the row tagged "[T-101 bus stop]" in data/road_paint_survey.csv: no kerb yellow at Union
+  # Mills 4,176-4,224 L, where the 2023 film shows the bus stop's broken yellow bay border out in the lane (111.5-112.1 s;
+  # the bay row 4,191-4,223 draws it). false = the 48 m single yellow at the kerb of 0.40.4.
+  union_mills_bus_stop_t101: true
   paint_car2022_retire:           # data/road_markings.csv rows [from, to, marking]
     - [8150, 8300, centre_solid_broken]
     - [8300, 8620, centre_double_solid]

@@ -29,6 +29,10 @@ DEFAULTS = dict(
     line_m=0.10,                  # width of centre and edge lines (TSRGD 100 mm)
     edge_inset_m=0.15,            # edge line this far inside the road edge
     yellow_inset_m=0.25,
+    # T-101 (19 Dec 2026; docs/yellow-lines.md): off here, on in config/track.yaml (false there = the yellows of 0.40.4)
+    yellow_side_dashes_are_kerb=False,   # white edge dashes logged inside yellow lines are the kerb's black-and-white paint
+    yellow_tight=None,                   # {enabled, inset_m, beside_kerb_paint_m}: the yellows tight to the kerb
+    yellow_junction_returns=None,        # {enabled, into_m, reach_m, radius_max_m}: carried round the kerb into side roads
     bend_radius_m=600,            # centre line: warning dashes within sight of a bend tighter than this
     lane_bend_radius_m=250,       # ... where the films show lane dashes, only for bends tighter than this
     bend_ahead_m=80,
@@ -456,6 +460,10 @@ class Paint:
         if survey:
             kerb_pass = self.c.get("kerb_pass_14dec", True)
             for r in csv.DictReader(spath.open(encoding="utf-8")):
+                # markings.union_mills_bus_stop_t101 (T-101): Union Mills 4,176-4,224 L is a bus-stop bay, not a kerb
+                # yellow line (SEEN 2023 onboard 111.5-112.1 s); false = the single yellow line of 0.40.4
+                if "[T-101 bus stop]" in (r.get("notes") or "") and not self.c.get("union_mills_bus_stop_t101", False):
+                    continue
                 r["_c22"] = 0
                 if r.get("film") == "video_car2022":
                     if not (car22 and "[car2022 paint]" in (r.get("notes") or "")):
@@ -528,6 +536,258 @@ class Paint:
                     if self.sc.st[0] - 30 <= s <= self.sc.st[-1] + 30:
                         out.append(float(np.argmin(np.abs(self.sc.st - s))))
         return out
+
+    # ------------------------------------------------------------------ T-101: yellow lines round the kerb
+    def yellow_returns(self, col, sgn, yel, free, yin, rc):
+        """markings.yellow_junction_returns (T-101, 19 Dec 2026; docs/yellow-lines.md fault 2). In life a yellow line
+        that reaches a public side road's mouth turns round the kerb radius and runs on into the side road (SEEN 2022 car
+        film 1,818 s, Kella Road, Sulby; 1,335 s, Kirk Michael 23,050 m R); 0.40.4 cut it dead at the mouth. For every
+        public road that leaves the course on this side (scenery._side_pieces) and each of its two corners where a yellow
+        line arrives within reach_m of the cut: the course line is ended `radius` before the corner (the bellmouth's rule
+        radius, MOUTH_SPLAY_M, at most radius_max_m), turned round it (a quadratic curve through the corner of the two kerb
+        lines) and carried along the side road's kerb line, at the same inset, to into_m beyond the course's edge. Every
+        point must lie on tarmac that is built: the course, the mouth's paved verge (scenery.junc, mouth_depth_m), the side
+        road's ribbon, or a junction layout's pad; the line stops where the tarmac does, and a corner whose line would not
+        reach 1.5 m into the side road gets none (logged: yellow_return_not_drawn_*). Heights: the highest built surface
+        there, plus lift_m. ESTIMATED: the radius (rule), into_m (10 m, the films show the lines going on out of sight).
+        Returns the course's yellow values and free mask, with the ends moved to the corners."""
+        from scenery import MOUTH_SPLAY_M, SIDE_ROAD_WIDTH, _runs, smoothstep
+        sc, n, step = self.sc, self.n, self.step
+        into = float(rc.get("into_m", 10.0))
+        reach = int(round(float(rc.get("reach_m", 8.0)) / step))
+        rmax = float(rc.get("radius_max_m", 4.5))
+        depth = float(sc.c.get("mouth_depth_m", 5.0)) if hasattr(sc, "c") else 5.0
+        jl = getattr(sc, "junction_layouts", None)
+        junc = getattr(sc, "junc", np.zeros((n, 2), bool))
+        lift = self.c["lift_m"]
+        if not hasattr(self, "_ret_tree"):
+            from scipy.spatial import cKDTree
+            self._ret_tree = cKDTree(np.c_[sc.pe, sc.pn])
+        tree = self._ret_tree
+        side = "LR"[col]
+
+        def frow(x, y):
+            """Fractional row of a point (its station along the course, in rows)."""
+            _, i = tree.query(np.c_[x, y])
+            i = np.atleast_1d(i)
+            along = (np.atleast_1d(x) - sc.pe[i]) * sc.te[i] + (np.atleast_1d(y) - sc.pn[i]) * sc.tn[i]
+            return i + along / step
+
+        def course_pt(f, q):
+            """The point q metres inside the road edge on this side at row f."""
+            k = min(max(f, 0.0), n - 1.0)
+            k0 = min(int(k), n - 2)
+            t = k - k0
+            o = sgn * (self.half(k) - q)
+            e = (sc.pe[k0] + sc.le[k0] * o) * (1 - t) + (sc.pe[k0 + 1] + sc.le[k0 + 1] * o) * t
+            nn = (sc.pn[k0] + sc.ln[k0] * o) * (1 - t) + (sc.pn[k0 + 1] + sc.ln[k0 + 1] * o) * t
+            return np.array([e, nn])
+
+        def ribbon(d, ed, w):
+            """The side road's ribbon as scenery._ribbon builds it: kerb points and heights per vertex."""
+            t = np.gradient(d, axis=0)
+            t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+            nrm = np.c_[-t[:, 1], t[:, 0]]
+            lift_r = np.where(ed < 0, -0.06, -0.06 + 0.10 * smoothstep(ed / max(depth - 1.0, 1.0)))
+            L, R = d + nrm * (w / 2), d - nrm * (w / 2)
+            zl = self.surface(L[:, 0], L[:, 1]) + lift_r
+            zr = self.surface(R[:, 0], R[:, 1]) + lift_r
+            zc = self.surface(d[:, 0], d[:, 1]) + lift_r
+            zl, zr = np.clip(zl, zc - 0.25, zc + 0.25), np.clip(zr, zc - 0.25, zc + 0.25)
+            return nrm, zl, zr
+
+        def on_ribbon(p, d, nrm, zl, zr, w):
+            """(on, z): a point on the ribbon's tarmac and the ribbon's height there."""
+            seg = d[1:] - d[:-1]
+            L2 = np.maximum((seg ** 2).sum(axis=1), 1e-9)
+            a = np.clip(((p - d[:-1]) * seg).sum(axis=1) / L2, 0, 1)
+            foot = d[:-1] + seg * a[:, None]
+            dist = np.linalg.norm(p - foot, axis=1)
+            k = int(np.argmin(dist))
+            if dist[k] > w / 2 - 0.02:
+                return False, None
+            nk = nrm[k] * (1 - a[k]) + nrm[k + 1] * a[k]
+            v = float(np.clip(np.dot(p - foot[k], nk) / max(np.linalg.norm(nk), 1e-9) / (w / 2), -1, 1))
+            z0 = zl[k] * (1 + v) / 2 + zr[k] * (1 - v) / 2
+            z1 = zl[k + 1] * (1 + v) / 2 + zr[k + 1] * (1 - v) / 2
+            return True, float(z0 * (1 - a[k]) + z1 * a[k])
+
+        def tarmac_z(p, rib):
+            """Height of the built tarmac at p (None where there is none)."""
+            x, y = float(p[0]), float(p[1])
+            i, o, _ = self.surface.station_offset(np.array([x]), np.array([y]))
+            i, o = int(i[0]), float(o[0])
+            past = abs(o) - float(sc.half[i])
+            same = (o > 0) == (col == 0)
+            z = float(self.surface(x, y)[0])
+            ok = same and (past <= 0.0 or (bool(junc[i, col]) and past <= depth))
+            if rib is not None:
+                on_, zr_ = on_ribbon(np.array([x, y]), *rib)
+                if on_:
+                    ok = True
+                    z = max(z, zr_) if past > 0 else z
+            if jl is not None and bool(jl.on_pad(np.array([x]), np.array([y]), 0.0)[0]):
+                ok = True
+                z = float(jl.stand(np.array([x]), np.array([y]), np.array([z]))[0])
+            return (z + lift) if ok else None
+
+        def strip(path, zs, f_tint, o_tint):
+            """A 75 mm line centred on the path (points with heights), drawn quad by quad."""
+            t = np.gradient(path, axis=0)
+            t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+            nr = np.c_[-t[:, 1], t[:, 0]] * 0.0375
+            tint = self.wear_tint("line_yellow", f_tint, o_tint)
+            for k in range(len(path) - 1):
+                if zs[k] is None or zs[k + 1] is None:
+                    break
+                m = self.lay.mesh(self.kind, "line_yellow", float(path[k, 0]), float(path[k, 1]))
+                q = [path[k] + nr[k], path[k] - nr[k], path[k + 1] - nr[k + 1], path[k + 1] + nr[k + 1]]
+                zq = [zs[k], zs[k], zs[k + 1], zs[k + 1]]
+                v = [self.P(float(a[0]), float(a[1]), z_) for a, z_ in zip(q, zq)]
+                m.face([v[0], v[1], v[2]], np.array([0, 0, 1.0]), tint=tint)
+                m.face([v[0], v[2], v[3]], np.array([0, 0, 1.0]), tint=tint)
+                self.stats["yellow_return_tris"] = self.stats.get("yellow_return_tris", 0) + 2
+
+        mouths_done = 0
+        free0 = free.copy()                      # the cuts as they were: other mouths' cuts are never crossed
+        pieces = []
+        for cls, d0, ed0 in getattr(sc, "_side_pieces", []) or []:
+            if cls not in GIVE_WAY_CLASSES:
+                continue
+            d0, ed0 = np.asarray(d0, float), np.asarray(ed0, float)
+            _, i0 = tree.query(d0)
+            o0 = sc.map_offset(i0, (d0[:, 0] - sc.pe[i0]) * sc.le[i0] + (d0[:, 1] - sc.pn[i0]) * sc.ln[i0])
+            on = ((o0 > 0) == (col == 0)) | (ed0 < 0)
+            # the run of the piece on this side that meets the course, from the course outwards
+            best = None
+            for run in _runs(on):
+                if ed0[run].min() < 3.0 and (best is None or len(run) > len(best)):
+                    best = run
+            if best is None or len(best) < 3:
+                continue
+            d, ed = d0[best], ed0[best]
+            if ed[0] > ed[-1]:
+                d, ed = d[::-1], ed[::-1]
+            k0 = int(np.argmin(np.abs(ed)))
+            r0 = int(tree.query(d[k0])[1])
+            if sc.pit_rows[r0] and col == getattr(sc, "pit_side", 0):
+                continue
+            if free0[r0]:
+                continue                                  # not a public mouth the course's yellows stop at
+            pieces.append((cls, d0, d, ed, k0, r0))
+        for cls, d0, d, ed, k0, r0 in pieces:
+            w = SIDE_ROAD_WIDTH[cls]
+            owned = jl is not None and jl.owns_line(d0)
+            rib = None if owned else (d, *ribbon(d, ed, w), w)       # (d, normals, left z, right z, width)
+            # the cut the course's yellow has at this mouth (scenery.mouth_gw rows); where two mouths share one cut, the
+            # yellow comes round only the outer corners (the first mouth's near one, the last mouth's far one)
+            ca, cb = r0, r0
+            while ca > 0 and not free0[ca - 1]:
+                ca -= 1
+            while cb < n - 1 and not free0[cb + 1]:
+                cb += 1
+            others = [r_ for *_, r_ in pieces if r_ != r0 and ca <= r_ <= cb]
+            first_in_cut = not any(r_ < r0 for r_ in others)
+            last_in_cut = not any(r_ > r0 for r_ in others)
+            # the side road's direction away from the course, and its two kerb lines
+            cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+            s0 = cum[k0]
+            s_edge = float(np.interp(0.0, ed, cum)) if np.all(np.diff(ed) > 0) else s0     # where it leaves the edge
+            k8 = int(np.searchsorted(cum, s0 + 8.0))
+            u = d[min(k8, len(d) - 1)] - d[k0]
+            if np.linalg.norm(u) < 1.0:
+                continue
+            u = u / np.linalg.norm(u)
+            nu = np.array([-u[1], u[0]])
+            rows_k = frow(np.array([d[k0, 0] + nu[0] * w / 2, d[k0, 0] - nu[0] * w / 2]),
+                          np.array([d[k0, 1] + nu[1] * w / 2, d[k0, 1] - nu[1] * w / 2]))
+            near_sign = 1.0 if rows_k[0] < rows_k[1] else -1.0       # the kerb line nearer the start of the lap
+            radius = min(MOUTH_SPLAY_M.get(cls, 3.0), rmax)
+            drew = False
+            for corner, ksign in (("near", near_sign), ("far", -near_sign)):
+                # a yellow line arriving at this corner: the course rows before (near) or after (far) the cut
+                if corner == "near":
+                    lo_ = max(ca - reach, 0)
+                    has = np.flatnonzero((yel[lo_:ca] >= 1) & free0[lo_:ca])     # a yellow drawn up to the cut
+                    if not len(has) or not first_in_cut:
+                        continue
+                    v = int(yel[lo_ + has[-1]])
+                else:
+                    hi_ = min(cb + 1 + reach, n)
+                    has = np.flatnonzero((yel[cb + 1:hi_] >= 1) & free0[cb + 1:hi_])
+                    if not len(has) or not last_in_cut:
+                        continue
+                    v = int(yel[cb + 1 + has[0]])
+                lines, why = [], ""
+                f1 = None
+                for j in range(v):
+                    q = float(yin[min(max(ca if corner == "near" else cb, 0), n - 1)]) + 0.0375 + 0.15 * j
+                    # the corner X of the course's line and the side road's kerb line, both q inside their kerbs
+                    c0 = course_pt(float(r0), q)
+                    tc = np.array([sc.te[r0], sc.tn[r0]])
+                    kp = d[k0] + ksign * nu * (w / 2 - q)
+                    A = np.c_[tc, -u]
+                    if abs(np.linalg.det(A)) < 0.2:
+                        why = "side road runs along the course"
+                        break
+                    ab = np.linalg.solve(A, kp - c0)
+                    X = c0 + tc * ab[0]
+                    if f1 is None:
+                        fX = float(frow(np.array([X[0]]), np.array([X[1]]))[0])
+                        f1 = math.floor(fX - radius / step) if corner == "near" else math.ceil(fX + radius / step)
+                        f1 = int(min(max(f1, 0), n - 1))
+                    T1 = course_pt(float(f1), q)
+                    sX = float(np.dot(X - kp, u))
+                    T2 = kp + u * (sX + radius)
+                    bez = [(1 - s) ** 2 * T1 + 2 * (1 - s) * s * X + s ** 2 * T2 for s in np.linspace(0, 1, 13)]
+                    # on along the side road's kerb line to into_m beyond the course's edge
+                    s_end = s_edge + into
+                    kline = d + ksign * np.c_[-np.gradient(d, axis=0)[:, 1], np.gradient(d, axis=0)[:, 0]] / np.maximum(
+                        np.linalg.norm(np.gradient(d, axis=0), axis=1, keepdims=True), 1e-9) * (w / 2 - q)
+                    s_T2 = s0 + float(np.dot(T2 - d[k0], u))
+                    along = [np.array([np.interp(s_, cum, kline[:, 0]), np.interp(s_, cum, kline[:, 1])])
+                             for s_ in np.arange(s_T2 + 0.5, min(s_end, cum[-1]) + 1e-6, 0.5)]
+                    path = np.array(bez + along)
+                    zs = [tarmac_z(p_, rib) for p_ in path]
+                    good = len(zs)
+                    for k_, z_ in enumerate(zs):
+                        if z_ is None:
+                            good = k_
+                            break
+                    path, zs = path[:good], zs[:good]
+                    # how far into the side road the line got (metres beyond the course's edge, along the side road)
+                    got = s0 + float(np.dot(path[-1] - d[k0], u)) - s_edge if len(path) else -1.0
+                    if len(path) < 3 or got < 1.5:
+                        why = "no built tarmac round the corner"
+                        break
+                    lines.append((path, zs, q, got))
+                if why or len(lines) < v:
+                    self.stats["yellow_returns_not_drawn"] = self.stats.get("yellow_returns_not_drawn", 0) + 1
+                    self.log.append(("yellow_return_not_drawn_" + side + "_" + corner, float(ca if corner == "near" else cb),
+                                     "%s (%s%s)" % (why, cls, ", junction layout" if owned else "")))
+                    continue
+                # the course's line now ends at f1 (near) or starts there (far), filling any gap to it
+                if corner == "near":
+                    last = lo_ + int(has[-1])
+                    yel[last:f1] = np.where(yel[last:f1] >= 1, yel[last:f1], v)
+                    free[last:f1] = True
+                    free[f1:ca] = False
+                else:
+                    first = cb + 1 + int(has[0])
+                    yel[f1:first + 1] = np.where(yel[f1:first + 1] >= 1, yel[f1:first + 1], v)
+                    free[f1:first + 1] = True
+                    free[cb + 1:f1] = False
+                for path, zs, q, got in lines:
+                    strip(path, zs, float(f1), sgn * (self.half(f1) - q))
+                    self.stats["yellow_return_m"] = round(self.stats.get("yellow_return_m", 0.0) + float(
+                        np.linalg.norm(np.diff(path, axis=0), axis=1).sum()), 1)
+                self.stats["yellow_return_corners"] = self.stats.get("yellow_return_corners", 0) + 1
+                self.log.append(("yellow_return_" + side + "_" + corner, float(f1),
+                                 "T-101 rule: %d line(s) %.1f m into the side road (%s)" % (len(lines), lines[0][3], cls)))
+                drew = True
+            mouths_done += int(drew)
+        self.stats["yellow_return_mouths"] = self.stats.get("yellow_return_mouths", 0) + mouths_done
+        return yel, free
 
     def log_stations(self, feature):
         """Stations (on this build's map line) of one-off rows of a feature in the roadside log."""
@@ -757,19 +1017,76 @@ class Paint:
             pub = mouth_gw[:, col] | (sc.pit_rows if col == pit_side else False)
             free_s = np.where(seen_e, ~pub, free)
             free_b = np.where(seen_e, True, free)
+            broken = edge[:, col] == "broken"
+            ysd = c.get("yellow_side_dashes_are_kerb") or {}
+            ysd = ysd if isinstance(ysd, dict) else {"enabled": bool(ysd)}
+            if ysd.get("enabled", False):
+                # T-101 fix 1 (19 Dec 2026, docs/yellow-lines.md fault 1): the survey's "white dashes beside double
+                # yellow" are, nearly everywhere, the black-and-white blocks painted on the kerb with the yellows just
+                # inside them; there is no white line on the carriageway (SEEN 2023 onboard 482.9 s Kirk Michael, 639.2 s
+                # Sulby, 770.0 and 781.3 s Ramsey, 24.4 s Bray Hill; 2022 car film 1,336.9 and 2,158.0 s). So a broken
+                # edge line under a yellow line is drawn as kerb paint (1 m black and white blocks at 0-0.15 m) where no
+                # kerb paint is logged, and not as dashes; except where the frames show a plain kerb (plain_kerb_m:
+                # neither) or a real broken edge line (keep_dashes_m). The same misreading was fixed on Bray Hill by hand
+                # on 14 Dec (kerb_pass_14dec). false = the dashes of 0.40.4
+                def listed(key):
+                    m_ = np.zeros(n, bool)
+                    for a_, b_, s_, *_ in ysd.get(key) or []:
+                        if s_ == "LR"[col]:
+                            m_ |= (sc.st >= float(a_) - 3.0) & (sc.st <= float(b_) + 3.0)
+                    return m_
+                dk = broken & (yellow[:, col] >= 1) & ~listed("keep_dashes_m")
+                plain = listed("plain_kerb_m")
+                for run in _runs(dk & free_b):
+                    self.stats["yellow_side_dash_runs_removed"] = self.stats.get("yellow_side_dash_runs_removed", 0) + 1
+                    self.stats["yellow_side_dash_m_removed_" + "LR"[col]] = (
+                        self.stats.get("yellow_side_dash_m_removed_" + "LR"[col], 0) + len(run) * step)
+                    self.log.append(("yellow_side_dashes_removed_" + "LR"[col] + ("_plain_kerb" if plain[run].all() else "_kerb_paint"),
+                                     (run[0] + run[-1]) / 2, "%.0f m, T-101" % (len(run) * step)))
+                self.stats["yellow_side_kerb_added_m"] = self.stats.get("yellow_side_kerb_added_m", 0) + float(
+                    (dk & ~plain & (kerb[:, col] == "") & free_b).sum() * step)
+                kerb[dk & ~plain & (kerb[:, col] == ""), col] = "bw"
+                broken = broken & ~dk
             for run in _runs((edge[:, col] == "solid") & free_s):
                 self.band("line_white", run[0], run[-1] + 1, *at(ins, ins + W))
-            for run in _runs((edge[:, col] == "broken") & free_b):            # diagram 1010
+            for run in _runs(broken & free_b):                                # diagram 1010
                 self.dashes("line_white", run[0], run[-1] + 1, *at(ins, ins + W), 1.0, 1.0)
             self.stats["edge_solid_km"] = self.stats.get("edge_solid_km", 0) + km((edge[:, col] == "solid") & free_s)
-            self.stats["edge_broken_km"] = self.stats.get("edge_broken_km", 0) + km((edge[:, col] == "broken") & free_b)
+            self.stats["edge_broken_km"] = self.stats.get("edge_broken_km", 0) + km(broken & free_b)
             yi = c["yellow_inset_m"]
             free_y = ~pub if self.survey else free                          # yellows run across drives (films)
-            for run in _runs((yellow[:, col] >= 1) & free_y):               # diagrams 1017 / 1018.1, 75 mm lines
-                self.band("line_yellow", run[0], run[-1] + 1, *at(yi, yi + 0.075))
-            for run in _runs((yellow[:, col] == 2) & free_y):
-                self.band("line_yellow", run[0], run[-1] + 1, *at(yi + 0.15, yi + 0.225))
-            self.stats["yellow_km"] = self.stats.get("yellow_km", 0) + km((yellow[:, col] >= 1) & free_y)
+            yt = c.get("yellow_tight") or {}
+            yrc = c.get("yellow_junction_returns") or {}
+            if not yt.get("enabled", False) and not yrc.get("enabled", False):     # as 0.40.4
+                for run in _runs((yellow[:, col] >= 1) & free_y):               # diagrams 1017 / 1018.1, 75 mm lines
+                    self.band("line_yellow", run[0], run[-1] + 1, *at(yi, yi + 0.075))
+                for run in _runs((yellow[:, col] == 2) & free_y):
+                    self.band("line_yellow", run[0], run[-1] + 1, *at(yi + 0.15, yi + 0.225))
+                self.stats["yellow_km"] = self.stats.get("yellow_km", 0) + km((yellow[:, col] >= 1) & free_y)
+            else:
+                # T-101 fix 3 (yellow_tight): the films show the pair tight to the kerb, the near line about 0.10-0.15 m
+                # off it (ESTIMATED from the 75 mm lines in the 2022 car film at 106.5, 1,818 and 2,148 s); 0.40.4 drew it
+                # 0.25 m off. Where kerb paint lies at 0-0.15 m the near line keeps clear of it.
+                if yt.get("enabled", False):
+                    yin = np.where(kerb[:, col] != "", float(yt.get("beside_kerb_paint_m", 0.20)), float(yt.get("inset_m", 0.12)))
+                else:
+                    yin = np.full(n, float(yi))
+                yel, free_yc = yellow[:, col].copy(), free_y.copy()
+                if yrc.get("enabled", False) and self.survey:
+                    yel, free_yc = self.yellow_returns(col, sgn, yel, free_yc, yin, yrc)
+                rows_ = np.arange(n)
+
+                def aty(d0, d1, sgn=sgn, yin=yin):
+                    return sorted_pair(lambda f: sgn * (self.half(f) - float(np.interp(f, rows_, yin)) - d1),
+                                       lambda f: sgn * (self.half(f) - float(np.interp(f, rows_, yin)) - d0), sgn)
+                for run in _runs((yel >= 1) & free_yc):
+                    self.band("line_yellow", run[0], run[-1] + 1, *aty(0.0, 0.075))
+                for run in _runs((yel == 2) & free_yc):
+                    self.band("line_yellow", run[0], run[-1] + 1, *aty(0.15, 0.225))
+                self.stats["yellow_km"] = self.stats.get("yellow_km", 0) + km((yel >= 1) & free_yc)
+            # T-101: metres of yellow line along the course, per side (a report figure; the returns are counted apart)
+            ym_ = (yel >= 1) & free_yc if (yt.get("enabled", False) or yrc.get("enabled", False)) else (yellow[:, col] >= 1) & free_y
+            self.stats["yellow_course_" + "LR"[col] + "_m"] = round(float(ym_.sum() * step), 1)
             free_k = free_y          # painted kerbs run past drives too (review-v16q: 4 of 9.9 km surveyed were cut)
             for run in _runs((kerb[:, col] == "w") & free_k):
                 self.band("line_white", run[0], run[-1] + 1, *at(0.0, 0.15))
