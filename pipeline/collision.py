@@ -39,7 +39,7 @@ from scipy.spatial import cKDTree
 SOLID = ("Buildings", "Walls", "Hedges", "RaceDay", "Poles")       # Bridges stay as drawn
 DEFAULTS = {"mesh": True, "solid_reach_m": 12.0, "solid_tol_m": 0.12, "solid_segment_m": 25.0, "solid_grow_m": 0.03,
             "solid_close_m": 0.25, "solid_lid_below_m": 1.6, "pass_through": ["fence_wire"], "trunks": True,
-            "trunk_reach_m": 12.0, "trunk_height_m": 3.0, "terrain_band_m": 150.0, "hedge_leaf_inset_m": 0.0}
+            "trunk_reach_m": 12.0, "trunk_height_m": 3.0, "terrain_band_m": 150.0, "hedge_leaf_inset_m": 0.0, "hedge_leaf_tol_m": 0.0}
 TRUNK_MAT = "coll_tree"                 # config/surfaces.yaml: wall (hard)
 
 
@@ -148,7 +148,7 @@ def inset_outline(shape, d):
     return shapely.union_all(out) if out else shape
 
 
-def proxy(v, faces, c, road_poly=None, notes=None, inset=0.0):
+def proxy(v, faces, c, road_poly=None, notes=None, inset=0.0, tol=0.0):
     """Triangles (corner coordinates) of the collision shape for one drawn object. notes (a dict, T-067): filled with
     `closing` (which way closed the gaps, close_gaps) and `footprint_m2` (the outline's area before the road is cut
     out), so the caller can count the outlines whose closing failed and the objects left with no collision."""
@@ -157,6 +157,12 @@ def proxy(v, faces, c, road_poly=None, notes=None, inset=0.0):
     shape, how = close_gaps(shape, close)
     shape = shape.simplify(c["solid_tol_m"])
     shape = inset_outline(shape, inset)
+    if tol > c["solid_tol_m"]:
+        # collision.hedge_leaf_tol_m (0.40.0): the leaves give, so their outline need not follow each bush of hedges
+        # round 3 (the lap's hedge outlines took 90,089 triangles at 0.12 m, where hedges and walls together took
+        # 168,716 in 0.39.1). An outline that would vanish keeps the fine one.
+        coarse = shape.simplify(tol)
+        shape = coarse if (not coarse.is_empty and coarse.area >= 0.8 * shape.area) else shape
     if notes is not None:
         notes["closing"], notes["footprint_m2"] = how, float(shape.area)
     if road_poly is not None:
@@ -289,7 +295,8 @@ def main(section="lap", config=None):
             mats.add(mat)
             notes = {}
             tris = proxy(np.vstack(vs), fs, c, road_poly, notes,
-                         inset=float(c["hedge_leaf_inset_m"]) if resp.get(mat, "wall") == "hedge" else 0.0)
+                         inset=float(c["hedge_leaf_inset_m"]) if resp.get(mat, "wall") == "hedge" else 0.0,
+                         tol=float(c["hedge_leaf_tol_m"]) if resp.get(mat, "wall") == "hedge" else 0.0)
             if notes["closing"] != 0:                             # T-067: the grow-and-shrink needed a fallback
                 fallback.append(f"{chunk} ({'outline kept as it was' if notes['closing'] < 0 else 'way ' + str(notes['closing'] + 1)})")
             if not tris:                                          # drawn, taken off the drawn collision, nothing put back

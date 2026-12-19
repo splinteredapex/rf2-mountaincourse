@@ -1010,6 +1010,43 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     - {feature: masonry_shelter, side: R, from_m: 58455, to_m: 58485, switch: cronk_ny_mona_layout,
        why: "Cronk-ny-Mona: the shelter is on the lane's corner (SEEN 2022 car film 3,154.5-3,155.4 s; MAP building 1476598459), not 105 m on"}
   gate_dedupe_m: 25
+  # Piers and gates (T-083, 19 Dec 2026; docs/piers-and-gates.md). Chris, drive of 0.39.1: "Random stone wall columns at
+  # side road entrances throughout course not connected to a wall", "Random brown roadside gates need reviewing", "Review
+  # gate on inside of left hand band at Black Hut". tools/lone_piers.py on 0.39.1: 639 piers, 226 joined to no wall
+  # (167 from _junction_ends: a pier each side of every farm or private mouth whatever the edge, looks drawn one by one;
+  # 59 from _gateposts' drive posts, 1 m off the edge whatever the wall's setback); 73 gates, 24 in dark brown pole_wood.
+  # SEEN: the Black Dub forecourt (14,465-14,505 R, 2022 car film 879-881 s) has no piers, where 0.39.1 stood four; the
+  # films' timber gates are pale or weathered grey, not dark brown (2023 onboard 581.6 s at 28,300 R: pale timber gate
+  # between white piers; 984.5 s at 47,465 L, the Black Hut: weathered silver timber five-bar gate with white notices on a
+  # timber post); galvanised gates are the most common kind (survey notes: 63 metal, 46 timber, 16 white; 2022 car film
+  # 444 s at 6,715 R: galvanised tubular gate in a hedge, no piers).
+  # - enabled: false = every pier and gate as 0.39.1 (all the parts below off).
+  # - piers_need_wall: a gatepost from _junction_ends or _gateposts stands only if a wall, bank, hedge or fence drawn by the
+  #   scenery (edge_log; not a race barrier, not the grass verge) comes within join_m of its face; else it moves onto the
+  #   end of such a wall if one ends within snap_m, else it is not drawn. A pier joined to a stone wall is stone, to a
+  #   white wall white (look_from_wall). _junction_ends draws one look per mouth, not one per pier.
+  # - gate_needs_note: a film field_gate row draws a gate leaf only if its note names a gate (or is empty); "gap in hedge",
+  #   "sandy track into field", "yellow barrier across field entrance" stay open. A note naming piers or pillars and no gate
+  #   gets the pair of piers instead (they must join a wall like any other).
+  # - gate_looks: the leaf's look from the note's words for the gate itself: metal, galvanised or steel = steel_grey;
+  #   "white gate", "white timber gate", "white-painted" = steel_white ("white notices", "white house" do not count);
+  #   timber or wooden = timber_look. No word = steel_grey (galvanised, the commonest; was one in three dark brown by index).
+  #   timber_look / post_look: sill_stone, the atlas's pale warm grey (0.72, 0.70, 0.66), the nearest flat look to weathered
+  #   timber (ESTIMATED; pole_wood, 0.36, 0.28, 0.20, read as the "brown gates"). Posts were always pole_wood.
+  # - rule_gates_need_film: dressing's field gates at map tracks (16 on 0.39.1, every one a rule) stand only where a film
+  #   row within film_match_m names a gate on that side (a word "gate", not "gateway", "gatepost" or "gate piers"); with no
+  #   film reading that side, none. Garden gates in rule-made front walls likewise.
+  piers_gates:
+    enabled: true
+    piers_need_wall: true
+    join_m: 1.0
+    snap_m: 2.5
+    look_from_wall: true
+    gate_needs_note: true
+    gate_looks: true
+    timber_look: sill_stone
+    post_look: sill_stone
+    rule_gates_need_film: true
   # Shading (12 Dec, Chris: "the polygonal nature of the rendering"): curved surfaces carry smooth normals in the OBJs
   # (pipeline/normals.py: banks, cut slopes, hedges, trunks, dome crowns; leaf and shrub cards lit as a volume; the
   # ground via corridor.smooth_crease_deg). false = no normals written, every scenery face faceted as before.

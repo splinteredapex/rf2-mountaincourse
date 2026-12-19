@@ -18,6 +18,7 @@ import shapely
 import yaml
 from shapely.geometry import Point
 
+import piers_gates as pg_mod
 import street_furniture as sf
 
 from styles import rng_for
@@ -890,7 +891,12 @@ class Dressing:
                     if typ != "hedge" or kind == "drive":
                         sf.gate_pillars(self.lay, np.array([x, y]), t, z, self.P, g, look=look,
                                         h=max(spec["h"] + 0.2, 1.0))
-                    if kind == "gate":
+                    if kind == "gate" and pg_mod.part(sc.c, "rule_gates_need_film") and not any(
+                            pg_mod.names_gate(o_[1].get("notes", "")) for o_ in
+                            (self.survey_near("opening", None, "LR"[col], float(sc.st[hi]), 20.0) if self.survey_rows() else [])):
+                        # T-083: no film row names a gate here: the gap between the pillars stays open
+                        self.film_stats["garden_gates_no_film_gate"] = self.film_stats.get("garden_gates_no_film_gate", 0) + 1
+                    elif kind == "gate":
                         sf.garden_gate(self.lay, np.array([x, y]), t, z, self.P, w=g)
                     self.log("driveway" if kind == "drive" else "garden_gate", hi, col, "rule")
                     if kind == "drive":
@@ -932,10 +938,20 @@ class Dressing:
                     rr = rng_for(("fgate", round(p.x, 1), round(p.y, 1)))
                     if mapped is None and rr.random() > c["share_without_map_gate"]:
                         continue
+                    s_lap = float(sc.st[i])
+                    if pg_mod.part(sc.c, "rule_gates_need_film"):
+                        # T-083 (scenery.piers_gates.rule_gates_need_film): a gate stands here only where a film row on
+                        # this side names one (16 of 16 on 0.39.1 were the rule's: five-bar gates across public lanes
+                        # and drives the films show open); with no film reading the side, none
+                        fm_ = float(c.get("film_match_m", 35.0))
+                        op_ = [o_ for o_ in (self.survey_near("opening", None, "LR"[col], s_lap, fm_) if self.survey_rows() else [])
+                               if pg_mod.names_gate(o_[1].get("notes", ""))]
+                        if not op_ or op_[0][1]["value"] == "field_gate" and c.get("skip_if_film_gate", True):
+                            self.film_stats["field_gates_no_film_gate"] = self.film_stats.get("field_gates_no_film_gate", 0) + 1
+                            continue
                     # the films decide (furniture audit, 13 Dec 2026): where a film reads this side, a gate stands only
                     # if the film shows a field gate, lane or drive within film_match_m; a public road or car park mouth
                     # gets none. 107 of 144 gates stood in an unbroken wall or hedge (e.g. 1,716 L on Bray Hill, 10,550 L)
-                    s_lap = float(sc.st[i])
                     if c.get("film_check", True) and self.survey_rows() and self.film_covers("LR"[col], s_lap):
                         op = self.survey_near("opening", None, "LR"[col], s_lap, float(c.get("film_match_m", 35.0)))
                         o_ = op[0][1] if op else None
@@ -968,7 +984,12 @@ class Dressing:
                         n_ = op[0][1].get("notes", "").lower()      # the look the film gives, where it gives one
                         look = "pole_wood" if re.search(r"timber|wood", n_) else "steel_white" if "white" in n_ else \
                             "steel_grey" if re.search(r"metal|galvan|steel", n_) else look
-                    sf.five_bar_gate(self.lay, np.array([q.x, q.y]), across, z, self.P, look=look)
+                    post_ = "pole_wood"
+                    pgc_ = pg_mod.cfg(sc.c)
+                    if pgc_ and pgc_.get("gate_looks", True) and pgc_.get("rule_gates_need_film", True):
+                        look = pg_mod.gate_look(op_[0][1].get("notes", ""), pgc_.get("timber_look", "sill_stone"))
+                        post_ = pgc_.get("post_look", "pole_wood")
+                    sf.five_bar_gate(self.lay, np.array([q.x, q.y]), across, z, self.P, look=look, post=post_)
                     done.append((i, col))
                     self.log("field_gate", i, col, "map" if mapped is not None else "map track, gate by rule", r["class"])
 
