@@ -3262,3 +3262,14 @@ The Nook's is two rows of smaller fronds every 1.2 m, all fern, with no foot str
 +0.23 / +0.19 at 59,610 / 59,650 / 59,700, 59,850 +0.02 (section 59.3-59.95). It reads as faint fronds over the lower
 bank, not the film's full cover (SEEN 2023 1231.8-1234.4 s). Glen Helen and the eight other sections byte-identical to
 the first T-012 result; `track.obj` and the collision set unchanged.
+
+## 19 Dec, 21:27: T-012 part 2, a grass skirt at the hedge's foot by the kerb and a continuous band (section builds only, no game run)
+
+No road paint, surface or line changed. Two switches, both on (`scenery.verge_foot.skirt` and `.band`; false = lap
+0.40.15). The skirt puts long-grass cards on the lower face of a hedge or hedge bank that stands at the kerb, never nearer
+the road than the face, where the June films show growth there. It lands at 33,200-33,900 R (269 m) in the nine study
+sections; elsewhere our hedges stand 1-2 m off the edge, behind footways, or the film shows bare earth (9,050 R). The
+band fills SEEN long-grass verges at least 1 m wide with wider cards (18,500 R, 2,508-3,129, 56,600-57,400, 9,620-9,890).
+Its sod ground strip barely shows and costs +7 objects in the 18,500 view, so it ships off. Alpha rises: 33,300 +0.122,
+18,500 +0.284, 18,600 +0.070, 56,800 +0.068, all else at most +0.004 (59,610-59,850 and 13,500-13,850 at most +0.004).
+`track.obj` and the collision set unchanged; switches off byte-identical. Detail: `docs/verges.md`, part 2.
