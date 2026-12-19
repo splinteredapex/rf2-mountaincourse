@@ -579,6 +579,23 @@ def swap_numbers(line, pairs, where):
     return line
 
 
+def after_text(column, pairs):
+    """The ledger's `column` text of one config line (its stations as they were) with every (before, after) pair of
+    that line applied: the text the re-keyed line holds."""
+    return swap_numbers(column, pairs, "ledger column")
+
+
+def locate_line(lines, hint, text, where):
+    """Index of the line holding `text`: the ledger's own line if it still does, else the nearest line that does
+    (lines above it were added or removed since the re-key). Stops if no line holds it."""
+    if 0 <= hint < len(lines) and text in lines[hint]:
+        return hint
+    hits = [k for k, ln in enumerate(lines) if text in ln]
+    if not hits:
+        sys.exit(f"{where}: no line holds '{text}' (ledger line {hint + 1}): stop")
+    return min(hits, key=lambda k: abs(k - hint))
+
+
 def cmd_undo(a):
     """Puts every ledger move back: data rows by line and column, config numbers by line."""
     led = fs.read_csv(LEDGER)
@@ -607,10 +624,13 @@ def cmd_undo(a):
                 edit_fields(p, edits)
         else:
             lines = p.read_bytes().decode("utf-8").split("\n")
-            per = {}
+            per, col = {}, {}
             for r in rs:
                 per.setdefault(int(r["line"]) - 1, []).append((r["after"], r["before"]))
+                col[int(r["line"]) - 1] = r["column"]
             for i, pairs in per.items():
+                # the ledger's line number is a hint: the config files are edited every day and lines move
+                i = locate_line(lines, i, after_text(col[i], [(b_, a_) for a_, b_ in pairs]), f"undo {f}")
                 lines[i] = swap_numbers(lines[i], pairs, f"undo {f}:{i + 1}")
             if not a.dry_run:
                 p.write_bytes("\n".join(lines).encode("utf-8"))

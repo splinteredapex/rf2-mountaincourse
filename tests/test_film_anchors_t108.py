@@ -143,12 +143,33 @@ def test_ledger_matches_the_data():
 
 
 def test_ledger_matches_the_config():
-    lines = {}
+    """Every config move of the ledger stands in its file. The ledger's line number is only a hint (coordinator,
+    19 Dec: three comment lines added to config/signs.yaml moved line 149 and failed this test): the line is found by
+    its re-keyed text, as `film_rekey.py undo` finds it."""
+    import film_rekey as fr
+    groups = {}
     for r in _ledger():
-        if r["file"].startswith("data/"):
+        if r["file"].startswith("data/") or r["rule"] == "left" or r["before"] == "":
             continue
-        ls = lines.setdefault(r["file"], (ROOT / r["file"]).read_text(encoding="utf-8").split("\n"))
-        assert re.search(rf"(?<![0-9.]){r['after']}(?![0-9])", ls[int(r["line"]) - 1]), r
+        groups.setdefault((r["file"], int(r["line"]), r["column"]), []).append((r["before"], r["after"]))
+    assert groups
+    lines = {}
+    for (f, line, column), pairs in groups.items():
+        ls = lines.setdefault(f, (ROOT / f).read_text(encoding="utf-8").split("\n"))
+        text = fr.after_text(column, pairs)
+        assert any(text in ln for ln in ls), (f, line, text)
+        i = fr.locate_line(ls, line - 1, text, f)
+        assert abs(i - (line - 1)) < 400, (f, line, i + 1, text)
+
+
+def test_ledger_line_is_a_hint():
+    import film_rekey as fr
+    ls = ["a", "  - {from_m: 10, to_m: 25}", "b", "  - {from_m: 10, to_m: 25, t105: true}"]
+    text = fr.after_text("from_m: 10, to_m: 20", [("20", "25")])
+    assert text == "from_m: 10, to_m: 25"
+    assert fr.locate_line(ls, 1, text, "t") == 1          # still on its line
+    assert fr.locate_line(["x", "y"] + ls, 1, text, "t") == 3   # two lines added above: the nearest holder
+    assert fr.locate_line(ls, 2, text, "t") in (1, 3)
 
 
 def test_mouth_fix_keys_still_match_their_rows():
