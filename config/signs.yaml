@@ -146,7 +146,7 @@ mile_boards_film:
   - {mile: 14, station_m: 22650, side: R, t_s: 1311.3}  # low
   - {mile: 17, station_m: 27405, side: R, t_s: 1582.0}  # the film's own caption agrees (1,579-1,582 s)
   - {mile: 18, station_m: 29080, side: R, t_s: 1676.4}
-  - {mile: 19, station_m: 30575, side: L, t_s: 1751.0}  # med
+  - {mile: 19, station_m: 30563, side: L, t_s: 1751.0}  # med
   - {mile: 21, station_m: 33930, side: L, t_s: 1937.0}
   - {mile: 25, station_m: 40380, side: L, t_s: 2317.5}
 osm_milestones: true           # Manx milestones mapped in OSM, where the film log has none within 80 m

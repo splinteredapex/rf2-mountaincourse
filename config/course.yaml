@@ -1415,7 +1415,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # 28,621 L has "about 6 seated in shade under trees" (verge, set-back 2). The 2023 edge row (28,585-28,662 L, hedge bank
     # at set-back 0) left no verge, so the verge-seated rule could seat nobody and the bank hid the rest. ESTIMATED: the
     # verge's width (set-back 2: the bank's near face about 1.3 m off the road). enabled: false = as staging-0.28.
-    - {from_m: 28595, to_m: 28662, side: L, value: hedge_bank, height: high, setback: "2", enabled: true,
+    - {from_m: 28637, to_m: 28706, side: L, value: hedge_bank, height: high, setback: "2", enabled: true,
        why: "28,600 L: SEEN 2023 onboard 587.0 s, a metre or more of shaded verge in front of the hedge bank, people seated there"}
     # to_m 2830 (15 Dec, review-v0.28.0 finding 7, the film check's only regression: 2,840 L "extra" wall): the wall ends
     # where the hoarding does; from 2,837 the 2023 row has the block-paved forecourt of the cream house, no wall (83.7 s).
@@ -1507,7 +1507,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # 1163.0 s (56,370), 1165.46 s (56,500) and 1165.6 s (56,510): a bank under long, seeding grass about 1.2-1.5 m to its
     # top, gorse bushes standing out of it here and there, no clipped hedge and no stone showing. ESTIMATED: the height
     # (the rider for scale). The dry turf and grass clumps come from scenery.rough_verges_survey. enabled: false = 0.30.0.
-    - {from_m: 56245, to_m: 56599, side: R, value: sod_bank, height: mid, setback: "1", top: "S", enabled: true,
+    - {from_m: 56245, to_m: 56590, side: R, value: sod_bank, height: mid, setback: "1", top: "S", enabled: true,
        why: "Brandish approach right: SEEN 2023 onboard 1163.0-1165.6 s, a long-grass bank about 1.2-1.5 m with gorse, not a tall hedge bank (review-v0.29.0 finding 8)"}
     # ---- 2022 road-car film (15 Dec; switch car2022_edges; docs/film-2022-car-findings-1.md and -2.md). The leafless
     # April 2022 lap (video_car2022, slow, open roads) shows the edge itself where the race films see summer growth or
@@ -1755,7 +1755,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # Lowland rough verges (review-v0.27.0 finding 10): the 2 m verge in the moor verge's straw turf (moor_verge: the
       # scrub maps, no heather; no new texture), not the mown grass_verge. Same stretches as the moor_cover patches above.
       # SEEN: rough or dry grass in the 2023 rows quoted there. enabled: false = as 0.27.0.
-      - {from: 56750, to: 57090, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish left, dry grass verge (2023 1168.8 s)"}
+      - {from: 56736, to: 57080, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish left, dry grass verge (2023 1168.8 s)"}
       - {from: 56790, to: 57030, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish right, rough grass bank (2023 1169.4 s)"}
       - {from: 16860, to: 17085, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Cronk-y-Voddy left, long grass verge (2023 359.4 s)"}
       - {from: 16825, to: 17150, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Cronk-y-Voddy right, low grass bank (2023 358.8 s)"}
@@ -1763,8 +1763,8 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # Brandish approach (15 Dec, review-v0.29.0 finding 8): SEEN 2023 onboard 1165.46-1165.75 s (56,500-56,520), long
       # seeding grass on both verges 300 m before the stretch above; left 56,429-56,749 is the survey's "low grass bank,
       # open fields beyond" (high), right 56,599-56,790 "hedge on bank, big grass field beyond" (high). enabled: false = 0.30.0.
-      - {from: 56430, to: 56750, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish approach left, long grass (2023 1165.46-1165.75 s)"}
-      - {from: 56599, to: 56790, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish approach right, long grass (2023 1165.75-1168.4 s)"}
+      - {from: 56426, to: 56736, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish approach left, long grass (2023 1165.46-1165.75 s)"}
+      - {from: 56590, to: 56775, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish approach right, long grass (2023 1165.75-1168.4 s)"}
   moor_cover:
     draw: true
     bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]   # v1 (v16w) clumps of veg_shrubs, when v2 is off
@@ -1857,22 +1857,22 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # scrub"): low tussock, rush, dead bracken and a little gorse from the kerb out, dry khaki tints, no heather. SEEN: the
       # survey rows quoted per entry (2023 onboard, high or med). ESTIMATED: the mix, density, sizes and how far out.
       # The verge itself takes the moor verge's straw turf (verge_strips below). enabled: false = as 0.27.0.
-      - {from_m: 56750, to_m: 57090, side: L, from_edge_m: 0.3, to_edge_m: 6, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+      - {from_m: 56736, to_m: 57080, side: L, from_edge_m: 0.3, to_edge_m: 6, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
          foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
          mix: {tussock: 0.65, rush: 0.1, bracken: 0.15, gorse: 0.1}, enabled: true,
          why: "Brandish left: 2023 1168.8 s 'dry grass verge about 1 m wide then open field; very open' (high)"}
-      - {from_m: 56790, to_m: 57030, side: R, from_edge_m: 0.3, to_edge_m: 5, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+      - {from_m: 56775, to_m: 57017, side: R, from_edge_m: 0.3, to_edge_m: 5, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
          foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
          mix: {tussock: 0.6, rush: 0.1, bracken: 0.1, gorse: 0.2}, enabled: true,
          why: "Brandish right: 2023 1169.4-1170.8 s 'low rough grass bank with gorse', 'grass verge' (med)"}
       # Brandish approach (15 Dec, review-v0.29.0 finding 8): as the verge_strips entries of the same stations. SEEN 2023
       # onboard 1165.46-1165.75 s long seeding grass both sides; ESTIMATED: mix and density (the Brandish entries'). The
       # right bank 56,245-56,599 comes from scenery.rough_verges_survey. enabled: false = 0.30.0.
-      - {from_m: 56430, to_m: 56750, side: L, from_edge_m: 0.3, to_edge_m: 5, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+      - {from_m: 56426, to_m: 56736, side: L, from_edge_m: 0.3, to_edge_m: 5, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
          foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
          mix: {tussock: 0.75, rush: 0.1, bracken: 0.1, gorse: 0.05}, enabled: true, bank_moor: true,
          why: "Brandish approach left: 2023 1165.46-1165.75 s long seeding grass on a low grass bank"}
-      - {from_m: 56599, to_m: 56790, side: R, from_edge_m: 0.3, to_edge_m: 4, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+      - {from_m: 56590, to_m: 56775, side: R, from_edge_m: 0.3, to_edge_m: 4, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
          foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
          mix: {tussock: 0.7, rush: 0.1, bracken: 0.1, gorse: 0.1}, enabled: true,
          why: "Brandish approach right: 2023 1165.75-1168.4 s long grass before the hedge on bank"}
@@ -2737,7 +2737,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # T-047 (switch milntown_gate): Milntown's gate is the mapped drive at 37,180 R (Chris's pin, lap 37,179); the 2023 and
     # Harrison rows place the same white piers 23-27 m late (the films' timing runs 25-40 m late here, as at 36,900), where
     # they cut a second opening with two rule posts in the estate wall. The landmark draws the gate at the drive.
-    - {at_m: 37203, side: R, film: video_2023, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (2023 753.0-753.1 s runs late)"}
+    - {at_m: 37188, side: R, film: video_2023, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (2023 753.0-753.1 s runs late)"}
     - {at_m: 37207, side: R, film: video_harrison, switch: milntown_gate, why: "Milntown gate drawn at the mapped drive, 37,180 (Harrison 615.5 s runs late)"}
     # 0.34: superseded by the Nook re-fit (data/film_anchors.csv 1227.6 s = 59,487): the row now stands at 59,477 R, on the
     # map's mouth, so nothing is left at 59,422 to drop: off, kept for the record (true would match nothing).
@@ -2745,7 +2745,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # T-081 (switch cronk_ny_mona_layout): the 2023 row's "wide tarmac mouth to the right ... near stone bus shelter" at
     # 58,442 R is Johnny Watterson's Lane, which the 2022 car film and the map place at lap 58,354-58,378 (the 2023 timing
     # runs about 50 m late here); cut at 58,442 it left a gap in the hedge and a lone pier. The layout draws the lane.
-    - {at_m: 58442, side: R, film: video_2023, switch: cronk_ny_mona_layout,
+    - {at_m: 58387, side: R, film: video_2023, switch: cronk_ny_mona_layout,
        why: "Johnny Watterson's Lane, placed 50 m late by the 2023 film; the hedge runs on (SEEN 2022 car film 3,158.9 s)"}
   # Ivy faces (15 Dec, review-v0.30.0 finding 7, plan 9): a tall hedge or hedge bank whose film note names ivy covering
   # it is drawn as a leafy face from the ground (the hedge, no bank under it), in the leaf material tinted darker and bluer

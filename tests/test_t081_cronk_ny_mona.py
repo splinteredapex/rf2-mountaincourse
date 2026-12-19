@@ -50,7 +50,7 @@ def test_layout_switch_and_its_fixes_are_documented():
     assert all(a["to_m"] == b["from_m"] for a, b in zip(fixes, fixes[1:]))
     assert fixes[0]["from_m"] < 58354 and fixes[0]["to_m"] >= 58378
     drops = [d for d in sc["survey_opening_drops"] if d.get("switch") == "cronk_ny_mona_layout"]
-    assert drops and drops[0]["at_m"] == 58442 and drops[0]["side"] == "R"
+    assert drops and drops[0]["at_m"] == 58387 and drops[0]["side"] == "R"
     types = [t for t in sc["house_types"]["semi_1930s"]["forms_v031"]["types"] if t.get("switch") == "cronk_ny_mona_layout"]
     assert len(types) == 2 and sum(t["type"] == "bungalow" for t in types) == 2
     rng = [r for r in sc["house_types"]["semi_1930s"]["forms_v031"]["ranges"] if isinstance(r, dict) and r.get("switch") == "cronk_ny_mona_layout"]
@@ -71,10 +71,10 @@ def test_paint_rows_tagged_and_drawn():
            if "[Cronk-ny-Mona 0.40]" in r["notes"]]
     assert len(add) == len(NEW) and all("T-081" in r["basis"] and "SEEN" in r["basis"] for r in add)
     # the replaced rows are the 2023 film's, all within the junction's stretch, and none is also a new row
-    assert len(OLD) == 10 and all(r["film"] == "video_2023" and 58250 <= float(r["station_from_m"]) <= 58520 for r in OLD)
+    assert len(OLD) == 10 and all(r["film"] == "video_2023" and 58200 <= float(r["station_from_m"]) <= 58520 for r in OLD)  # T-108: 58,250 before the anchors
     assert not any("[Cronk-ny-Mona 0.40]" in r["notes"] for r in OLD)
     # no give-way line on the course's right edge past the lane any more: the one the 2023 film put at 58,442 is retired
-    assert any(r["kind"] == "give_way" and r["station_from_m"] == "58442" for r in OLD)
+    assert any(r["kind"] == "give_way" and r["station_from_m"] == "58365" for r in OLD)   # T-108: 58,442 before the anchors
     assert not any(r["kind"] == "give_way" for r in NEW)
     hatch = sorted((float(r["station_from_m"]), float(r["station_to_m"])) for r in NEW if r["kind"] == "centre"
                    and r["value"] == "hatch")
