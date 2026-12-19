@@ -1411,19 +1411,41 @@ class Scenery:
         gap = max(1, int(30 / step))
         for k in range(2):
             pav[:, k] = binary_closing(pav[:, k], np.ones(gap)) & binary_opening(pav[:, k], np.ones(gap))
+        pav_map = pav.copy()
+        # T-011: the films decide where they were asked (data/ground_strip_survey.csv, pipeline/ground_strip.py): a film
+        # row's pavement is drawn at the film's width, a film row's verge, wall at the tarmac, hard shoulder or forecourt
+        # has none; the map rule above (ESTIMATED) only where no film row speaks. scenery.pavements_film.enabled: false =
+        # the map rule alone, as 0.40.4.
+        self.pav_w = np.full((nst, 2), float(self.c["pavement_width_m"]))
+        fs = getattr(self, "film_strip", None)
+        if fs is not None:
+            code_, w_ = fs
+            pav = np.where(code_ == 1, True, np.where(code_ == 2, False, pav))
+            self.pav_w = np.where(code_ == 1, w_, self.pav_w)
         pav[self.pit_rows, getattr(self, "pit_side", 0)] = False   # 0 = left, 1 = right
         self.pav_area = pav.copy()                                 # built-up stretches, junction mouths included
         pav[self.junctions()] = False                              # dropped kerb across every junction mouth
         self.pav = pav
         self.stats["pavement_km"] = round(float(pav.sum() * step / 1000), 2)
+        if fs is not None:
+            import ground_strip
+            self.stats["ground_strip"] = ground_strip.coverage(self.st, fs[0], pav, pav_map)
+            self.pav_map = pav_map
         return pav
+
+    def pw_at(self, i, col):
+        """The pavement's width at row(s) i on side col (0 left, 1 right): the film's (T-011) or pavement_width_m."""
+        pw_ = getattr(self, "pav_w", None)
+        if pw_ is None:
+            return self.c["pavement_width_m"]
+        return pw_[i, col]
 
     def kerb_raise(self, off2, h2, side):
         """Height to add to each corridor vertex for kerbs and pavements."""
         beyond = np.abs(off2) - h2
         lr = (off2 < 0).astype(int)                       # 0 left, 1 right
         has = np.where(lr == 0, self.pav[:, :1], self.pav[:, 1:])
-        width = self.c["pavement_width_m"]
+        width = np.where(lr == 0, self.pav_w[:, :1], self.pav_w[:, 1:])      # T-011: the film's width per row
         on = has & (beyond >= self.c["kerb_m"] - 1e-6) & (beyond <= width + 1e-6)
         return np.where(on, self.c["kerb_height_m"], 0.0)
 
@@ -1434,7 +1456,8 @@ class Scenery:
         lo, hi = np.minimum(beyond_a, beyond_b), np.maximum(beyond_a, beyond_b)
         kerb = self.c["kerb_m"]
         mats = np.where(has & (hi <= kerb + 1e-6), "kerb", mats)
-        mats = np.where(has & (lo >= kerb - 1e-6) & (hi <= self.c["pavement_width_m"] + 1e-6), "pavement", mats)
+        pw_ = self.pav_w[rows, 0 if side_left else 1]                       # T-011: the film's width per row
+        mats = np.where(has & (lo >= kerb - 1e-6) & (hi <= pw_ + 1e-6), "pavement", mats)
         if hasattr(self, "junc"):          # junction mouths: tarmac from the road edge to the end of the bellmouth
             jm_ = self.junc[rows, 0 if side_left else 1] & (hi <= self.c["mouth_depth_m"] + 1e-6)
             lo_only = getattr(self, "junc_layout_only", None)
@@ -1728,7 +1751,7 @@ class Scenery:
                     # cells, mostly mapped and house-front walls): pushed back up to 2.5 m, dropped past that
                     i_, o_, _ = surface.station_offset(d[:, 0], d[:, 1])
                     col_ = np.where(o_ > 0, 0, 1)
-                    need = self.c["pavement_width_m"] + 0.15 - (np.abs(o_) - self.half[i_])
+                    need = self.pw_at(i_, col_) + 0.15 - (np.abs(o_) - self.half[i_])
                     onp = self.pav[i_, col_] & (need > 0) & keep
                     if onp.any():
                         sg_ = np.where(o_ > 0, 1.0, -1.0)
@@ -7490,7 +7513,7 @@ class Scenery:
         step = float(np.median(np.diff(self.st)))
         runs = 0
         for side, col in ((1.0, 0), (-1.0, 1)):
-            first = np.where(self.pav[:, col], c["pavement_width_m"] + 0.5, 1.0)
+            first = np.where(self.pav[:, col], self.pw_at(slice(None), col) + 0.5, 1.0)
             o = self.half[:, None] + offs[None, :]
             v = sample(self.pe[:, None] + side * self.le[:, None] * o, self.pn[:, None] + side * self.ln[:, None] * o)
             ok = (v >= lo) & (v <= hi) & (offs[None, :] >= first[:, None])
@@ -8358,7 +8381,7 @@ class Scenery:
                     if mat == "hedge" and self.c.get("hedge_bank_from_film", True):
                         film_bank = val[sub[0]] == "hedge_bank"
                     foot = (max(w + 0.6, 1.4) if film_bank is not False else w) if mat == "hedge" else w
-                    back = np.maximum(max(back, 0.15), np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.15, 0.0))
+                    back = np.maximum(max(back, 0.15), np.where(self.pav[k, col], self.pw_at(k, col) + 0.15, 0.0))
                     o = self.half[k] + back + foot / 2
                     ip_ = getattr(self, "island_edge_pull", None)
                     if ip_ is not None and self.c.get("survey_edges_behind_islands", True):
@@ -8748,7 +8771,7 @@ class Scenery:
             _, i_mid = at((a_s + b_s) / 2, 0.0, sg)
             back = max(SURVEY_SETBACK.get(str(p_.get("setback", "1")), 1.0), 0.15)
             if self.pav[i_mid, col]:
-                back = max(back, self.c["pavement_width_m"] + 0.15)
+                back = max(back, float(self.pw_at(i_mid, col)) + 0.15)
             ow = float(p_.get("outer_w_m", 0.4))
             pw = float(p_.get("path_w_m", 1.2))
             bw = 0.5
@@ -8896,7 +8919,7 @@ class Scenery:
 
                 def off_at(s_):
                     _, i = at(s_, 0.0)
-                    back = max(float(r_.get("back_m", 1.0)), self.c["pavement_width_m"] + 0.15 if self.pav[i, col] else 0.0)
+                    back = max(float(r_.get("back_m", 1.0)), float(self.pw_at(i, col)) + 0.15 if self.pav[i, col] else 0.0)
                     return sg * (self.half[i] + back + w / 2), i
                 # the wall in lengths between gates
                 cuts = [a_] + [x for g in gates for x in g] + [b_]
@@ -9114,7 +9137,7 @@ class Scenery:
                         # "behind the railings / wall / fence" in the row: a line of small trees just inside the boundary
                         # (St Ninian's school front, 2023 film 22.0-22.6 s), not 3-5 m back where the building stands
                         tight_ = bool(re.search(r"behind the (railings|wall|fence)", str(note[i]).lower()))
-                        o = self.half[i] + (self.c["pavement_width_m"] if self.pav[i, col] else 0.0) + \
+                        o = self.half[i] + (float(self.pw_at(i, col)) if self.pav[i, col] else 0.0) + \
                             (rr.uniform(1.1, 1.5) if tight_ else rr.uniform(lo_d, hi_d))
                         x_, y_ = float(self.pe[i] + sg * self.le[i] * o), float(self.pn[i] + sg * self.ln[i] * o)
                         # kinds, size and spacing from the row's own words ("long tree tunnel", "scattered ash trees",
@@ -9428,7 +9451,7 @@ class Scenery:
                         continue
                     k = run[::every]
                     gap = np.array([self.flavour(int(i)).get("edge_to_boundary_m", 1.0) for i in k])
-                    o = self.half[k] + np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.3, gap) + w / 2
+                    o = self.half[k] + np.where(self.pav[k, col], self.pw_at(k, col) + 0.3, gap) + w / 2
                     d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
                     for p0 in range(0, len(d) - 1, 100):           # pieces of about 200 m, so they cull well
                         self._wall(lay, d[p0:p0 + 101], h, w, mat, surface, P)

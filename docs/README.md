@@ -24,6 +24,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | Doc | For |
 | --- | --- |
 | `scenery.md` | The scenery layer: buildings, walls, hedges, banks, trees, junctions, villages, far distance. The longest doc: search it by heading |
+| `pavements.md` | **Living.** T-011: the ground strip between the road edge and the wall or hedge (pavement, verge, none) from the films: diagnosis, survey, rule, coverage |
 | `junction-layouts.md` | Junctions drawn from a plan (arms, kerbs, level, signals, markings): how, the switch, the method for the next junction. Per junction: `junctions/<name>.md` (Ballacraine, Quarterbridge, Braddan, Signpost, Cronk-ny-Mona, Creg-ny-Baa Back Road, Parliament Square, Governor's Bridge roundabout `junctions/governors-roundabout.md`); race barriers at the six mouths against the 2023 film: `junctions/race-barriers-t056.md`; Bray Hill's side roads 540-810 m (where the mouths are, their corners, garden walls stopping at them, T-099): `junctions/bray-hill-side-roads.md` |
 | `stone-walls.md` | Stone walls: the nine kinds of top the films show, where each is, how they are drawn, the switch |
 | `mountain-edge.md` | The Mountain's marker posts and wire fences (T-084): the film counts per run, the rows and the one-fence rule behind their switches, `tools/marker_posts.py` and `tools/fence_runs.py` with before and after counts |

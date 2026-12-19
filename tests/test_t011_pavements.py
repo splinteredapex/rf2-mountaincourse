@@ -1,0 +1,95 @@
+"""T-011: pavements from the films' ground-strip survey (pipeline/ground_strip.py, docs/pavements.md)."""
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "pipeline"))
+
+import ground_strip  # noqa: E402
+
+COLS = ["station_from_m", "station_to_m", "side", "strip", "width_m", "kerb", "surface", "behind", "film", "t_from_s",
+        "t_to_s", "confidence", "status", "notes"]
+
+
+def _write(tmp_path, rows):
+    p = tmp_path / "data" / "gs.csv"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, COLS)
+        w.writeheader()
+        for r in rows:
+            w.writerow({**{c: "" for c in COLS}, **r})
+    return p
+
+
+def _cfg(**kw):
+    return {"scenery": {"pavements_film": {"enabled": True, "file": "data/gs.csv", **kw}}}
+
+
+def test_switch_off_returns_none(tmp_path):
+    assert ground_strip.film_strip({"scenery": {"pavements_film": {"enabled": False}}}, tmp_path, np.arange(10.0)) is None
+    assert ground_strip.film_strip({"scenery": {}}, tmp_path, np.arange(10.0)) is None
+
+
+def test_codes_and_widths(tmp_path):
+    _write(tmp_path, [
+        dict(station_from_m=0, station_to_m=20, side="L", strip="pavement", width_m=1.4, confidence="med"),
+        dict(station_from_m=20, station_to_m=40, side="L", strip="verge", width_m=1.0, confidence="med"),
+        dict(station_from_m=40, station_to_m=60, side="L", strip="pavement", width_m=0.6, confidence="low"),  # edge strip
+        dict(station_from_m=0, station_to_m=60, side="R", strip="unclear", width_m=0, confidence="low"),
+    ])
+    st = np.arange(0.0, 80.0, 2.0)
+    code, width = ground_strip.film_strip(_cfg(min_width_m=0.8), tmp_path, st)
+    assert (code[st < 20, 0] == 1).all() and np.allclose(width[st < 20, 0], 1.4)
+    assert (code[(st >= 20) & (st < 40), 0] == 2).all()
+    assert (code[(st >= 40) & (st < 60), 0] == 2).all()           # narrower than min_width_m: verge
+    assert (code[st >= 60, 0] == 0).all()                         # no row: the map rule
+    assert (code[:, 1] == 0).all()                                # unclear: the map rule
+
+
+def test_widen_to_wall_at_back(tmp_path):
+    _write(tmp_path, [dict(station_from_m=0, station_to_m=20, side="L", strip="pavement", width_m=1.2, behind="wall",
+                           confidence="med"),
+                      dict(station_from_m=20, station_to_m=40, side="L", strip="pavement", width_m=1.2, behind="verge",
+                           confidence="med")])
+    st = np.arange(0.0, 40.0, 2.0)
+    cells = {("L", c): ("stone_wall", "2", "") for c in range(4)}  # the wall 2.0 m out
+    code, width = ground_strip.film_strip(_cfg(widen_to_edge_max_m=1.0), tmp_path, st, cells)
+    assert np.allclose(width[st < 20, 0], 2.0 - 0.15)               # up to the wall, no grass strip
+    assert np.allclose(width[st >= 20, 0], 1.2)                     # grass behind: kept at the film's width
+
+
+def test_columns_move_only_on_film_pavement():
+    side = np.array([0.05, 0.5, 2.0, 5.0, 9.0])
+    sl = np.tile(side, (4, 1))
+    sr = sl.copy()
+    code = np.array([[1, 0], [2, 1], [0, 0], [1, 1]], np.int8)
+    width = np.array([[1.3, 0], [0, 6.0], [0, 0], [0.6, 1.8]])
+    nl, nr = ground_strip.pavement_columns(sl, sr, side, (code, width), 2.0)
+    assert np.isclose(nl[0, 2], 1.3) and np.isclose(nl[1, 2], 2.0) and np.isclose(nl[2, 2], 2.0)
+    assert np.isclose(nl[3, 2], 0.7)                                # clipped clear of the 0.5 column
+    assert np.isclose(nr[1, 2], 4.5)                                # clipped short of the 5 m column
+    assert np.allclose(np.delete(nl, 2, axis=1), np.delete(sl, 2, axis=1))
+
+
+def test_config_switch_on():
+    cfg = yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8"))
+    pf = cfg["scenery"]["pavements_film"]
+    assert pf["enabled"] is True and (ROOT / pf["file"]).exists()
+
+
+def test_survey_file_tiles_each_side():
+    rows = list(csv.DictReader((ROOT / "data/ground_strip_survey.csv").open(encoding="utf-8")))
+    assert rows and set(rows[0]) == set(COLS)
+    for sd in ("L", "R"):
+        rs = sorted((float(r["station_from_m"]), float(r["station_to_m"])) for r in rows if r["side"] == sd)
+        for (a0, b0), (a1, b1) in zip(rs, rs[1:]):
+            assert b0 <= a1 and a0 < b0
+        for r in rows:
+            assert r["strip"] in ("pavement", "verge", "none", "hard_shoulder", "forecourt", "unclear")
+            assert r["status"] in ("SEEN", "ESTIMATED")
+            assert r["film"] and r["t_from_s"]

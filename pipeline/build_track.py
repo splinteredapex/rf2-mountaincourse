@@ -1469,6 +1469,16 @@ def build(section_name: str, config=None, profile_only=False):
     fit_r = np.minimum(fit_r, gaussian_filter1d(fit_r, win / 4, mode="nearest"))
     h2 = half[:, None]
     side_l, side_r = verge_strip_columns(cfg, side, s_map, to_new)
+    # T-011: the films' ground strip (data/ground_strip_survey.csv): where a film shows a pavement, the corridor column at
+    # the pavement's edge moves to the film's width (scenery.pavements_film; false = as 0.40.4)
+    film_strip_ = None
+    if cfg.get("scenery") and (cfg.get("scenery") or {}).get("pavements_film", {}).get("enabled", False):
+        import ground_strip
+        from scenery import film_edge_cells
+        film_strip_ = ground_strip.film_strip(cfg, work, st, film_edge_cells(work / "data/roadside_survey.csv"))
+        if film_strip_ is not None:
+            side_l, side_r = ground_strip.pavement_columns(side_l, side_r, side, film_strip_,
+                                                           float((cfg.get("scenery") or {}).get("pavement_width_m", 2.0)))
     off2 = np.concatenate([-(h2 + side_r[:, ::-1] * fit_r[:, None]), unit * h2, h2 + side_l * fit_l[:, None]], axis=1)
     E = pe[:, None] + le[:, None] * off2
     N = pn[:, None] + ln[:, None] * off2
@@ -1590,6 +1600,8 @@ def build(section_name: str, config=None, profile_only=False):
         pe0, pn0 = pe0[core], pn0[core]      # the line before the islands, trimmed the same (ease_shift needs its length)
         width, half, h2, zc, delta, delta_ground, heading, pit_shift, road_surface = (a_[core] for a_ in (width, half, h2, zc, delta, delta_ground, heading, pit_shift, road_surface))
         tilt, crown_f = tilt[core], crown_f[core]
+        if film_strip_ is not None:
+            film_strip_ = tuple(a_[core] for a_ in film_strip_)
         off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r = (a_[core] for a_ in (off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r))
         nst = len(st)
         closure_mm = 1000 * float(max(np.abs(E[-1] - E[0]).max(), np.abs(N[-1] - N[0]).max(), np.abs(Z[-1] - Z[0]).max()))
@@ -1630,6 +1642,7 @@ def build(section_name: str, config=None, profile_only=False):
         scn.exit_lane = (pit or {}).get("exit_lane") or {}      # pit.exit_lane: the pit wall, stands and hut end there
         if pit and (closed or sec.get("grandstand")):   # grandstand: true on a test section that ends at the lap end
             scn.add_grandstand(track.get("grandstand"), pit["width_m"])
+        scn.film_strip = film_strip_                       # T-011: the films' pavements (None: the map rule alone)
         scn.pavements()
         Z = Z + scn.kerb_raise(off2, h2, side)
 
