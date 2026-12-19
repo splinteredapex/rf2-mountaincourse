@@ -4,10 +4,10 @@ title: Race-week circuit dressing wherever the films confirm it - marshals' huts
 lane: objects
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: race-dressing-3
+owner: race-dressing-4 (Opus agent)
+branch: race-dressing-4
 needs_chris:
 validated_by: reviewer against the race films, then Chris's drive
 updated: 2026-12-19
@@ -66,3 +66,4 @@ huts, tyre walls or bales standing alone away from an edge: a film pass for thos
 - 2026-12-19: ready. 0.40.9 lap (slice 2) - race-week objects 614 to 661, by material no people, vehicles, tents, toilets, flags or bunting; the Bungalow's blue block run seen in a render. FAULT LEFT - a blue board on end still stands on Governor's island on the lap (RaceDay_240_board_blue, render at 59,840) though the section build showed it gone. Rest as listed above
 - 2026-12-19: claimed by race-dressing-3 (Opus agent)
 - 2026-12-19: released: Slice 3 merged 19 Dec 19:13 (d9c1e60, 959 tests) - scenery.bridge_parapet_mouth_cut (four cuts - Milntown 36,886-36,897 R, Greeba 10,576 R, Quarterbridge 1,950-1,957 L, Union Mills 4,174-4,177 R), Governor's rubble pillar, printed padded block and stub (config/landmarks.yaml), race_day.slice3 (sentry box 59,806 L, Bungalow bales 49,627 R, Sulby yard panels, St Ninian's air fence, Barregarrow blocks, five mouth closures, seven object pads, five scaffold stands). Lap 0.40.14 must show - no walls_on_pad or feet_on_pad row at 36,870-36,900 R, every new pad row a mouth closure, film check holding, the start's stands against the pit rows. Left - block against the pillar needs road lane's road.islands clear_margin_m, Kirk Michael's second stand, closures 225 R and 3,750 L, primitive sentry box, bales and St Ninian's fence, a 37-face turf to rock patch at 15,799 L when slice 3 is on (unexplained)
+- 2026-12-19: claimed by race-dressing-4 (Opus agent)

@@ -4,9 +4,9 @@ title: 'The Governor''s roundabout as a layout: its ring, the A18''s two-lane en
 lane: road
 sections: [all]
 priority: 2
-status: in-progress
+status: ready
 depends: []
-owner: governors-4 (Opus agent)
+owner:
 branch: governors-4
 needs_chris:
 validated_by: the renders beside the films, then a build Chris sees
@@ -46,3 +46,4 @@ The course line, heights, width and camber stay frozen (the lane cannot be measu
 - 2026-12-19: ready. third part - full tests 897 passed, 4 skipped at 0a20e96; for lap 0.40.11
 - 2026-12-19: ready. Lap 0.40.11 - third part shown - the nose painted on the tarmac, no ring wall on tarmac (Walls_239 gone), no pillar or bale rows over the pad in feet_on_pad. Left - ring markings, the pillar island, the A18 meeting the ring 8 m off
 - 2026-12-19: claimed by governors-4 (Opus agent)
+- 2026-12-19: released: Fourth part merged 19 Dec 20:55 (bd10699, 985 tests) - road.islands keep_looks (the pillar island's clearing keeps the padded block and its print), scenery.governors_entry_seen (Governor's Road entry - one row of long dashes, paved splitter; no paint on the ring itself, two films agree), scenery.governors_a18_mouth (tarmac, kerb and footway on the A18's east side to the ring; kerb meets the ring at 125 degrees, films 104, a stone wall is in the way). RaceSurface 7 of 7 the same, course paint unchanged. Lap 0.40.15 must show - the print on the block, give-way still at 59,859, mile board 37 at 59,389, no tree in the block. Left - the rule mouth at 59,985-59,999 L through the hedge (moving it moves the course's rule give-way), objects lane - block to about 2.1 m from the pillar centre, the ring's north-east wall return 2-3 m out, closure board and cones on the pad's height; edge lane - lamp pole and grit bin on the A18 tarmac at 59,835-59,840 L
