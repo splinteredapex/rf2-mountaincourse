@@ -3214,3 +3214,24 @@ backed up to `out/backup/build_lap_v0.40.13`. Full record: `docs/changes/CHANGES
   Harrison rows changed nothing visible there. Milntown's mouth is still walled (fixed in 0.40.14).
 - **Road paint changed in this build:** the Bungalow only; reason in the section "19 Dec, 18:24" above.
 
+## 19 Dec, 20:08: Sulby crossroads and the Bungalow's objects (T-103), section builds only, no game run
+
+Section builds only (30.3-31.3 km and 48.9-50.2 km), no game run, no lap build, no export. No change to the road
+paint, surface, line, heights, camber or grip: with every T-103 switch on, `track.obj` keeps every vertex and face;
+only vertex colours of contact darkening differ on the verges and pads where walls, the fence, the board and the
+blocks moved or went (Sulby 152, Bungalow 35). Switches off: both files byte-identical with the base builds.
+
+- Sulby crossroads (`docs/landmarks/sulby-crossroads.md`): the spired church is Sulby Methodist (the review's "St
+  Stephen's" is the white chapel at 31,166). Built on its map outline with tower, broached spire, lancets and porch;
+  its lawn cleared of trees so the spire stands clear (SEEN 2022 car 1,767.9-1,770.8 s, 2023 625.9-626.7 s, 360 lap
+  2,021.0-2,024.0 s, Harrison 512.2-512.8 s). The corner house grey under a steep dark roof; the pink-awning shop of
+  2022-23 is gone by 2025 and is not drawn. The two "lone piers" were a mapped wall drawn as rubble and the rule's
+  junction return: both gone, a low white wall drawn (2022 car 1,769.2 s).
+- The Bungalow (`docs/landmarks/bungalow.md`): the riders' crossing signal at the stop line 49,622 L with its heads one
+  above the other and the cross between (was side by side at 49,640 L); two signals for the other way at 49,655 L and
+  49,660 R. With T-110's forecourt: no tram fence, ballast or rails on the pad; the railway board on the grass; the
+  blue blocks across the station's front with open tarmac before them (2023 1,027.4-1,028.4 s); race runs and pieces
+  stand on the pads' own height lap-wide.
+- What the next lap build must show: the spire above the trees from 30,860 on and the church at 1,769.2 s as the car
+  film; no rubble stubs at the near right corner; at the Bungalow an open crossing, the stacked signal at the stop line,
+  the blue blocks set back across the station front.

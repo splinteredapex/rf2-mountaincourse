@@ -21,7 +21,11 @@ each footprint's corners in u, v). Each block:
            ends: true (gable ends drawn), kneelers: {look, w, h}, barge: {look, w} (boards up the gable rakes),
            high: back | front | start | end (lean: the side the lean-to rises to)}
     faces: {front | back | start | end | cant: {openings, grid, bands, panels, signs, eyebrows}}
-           positions along a face are u on front/back, v on start/end, a share (0-1) on the cant
+           positions along a face are u on front/back, v on start/end, a share (0-1) on the cant;
+           an opening's kind: window (default), door, arched, shop, lancet (a pointed church window or door: glass,
+           head, bars, surround; T-103)
+    spire: {h, sides: 8 | 4, over, look}  a slated spire on the block's wall top, octagonal with corner broaches or
+                                       a pyramid (a church tower: roof type none; T-103, Sulby Methodist Church)
     chimneys: [{u, v, z0, top, size, pots, look, pot_look}]    (z0 / top in m above the highest ground)
     canted_bays: [{face, at, w, depth, storeys, sh, top, pitch, look, above_eave}]
     porticos: [{face, at, w, depth, h, cols, col_look, top_look, rail}]
@@ -152,6 +156,11 @@ def _opening(lay, c, F, face, a, b, out, t, op, zg, frame, wstyle):
             M.window(lay, c, mid, t, out, z0, w, h, _P[0], fr, style=op.get("style", wstyle), sill_look=op.get("sill_look", "sill_stone"))
         M.arch_head(lay, c, mid, t, out, z0 + h, w, _P[0], fr, op.get("hood", "trim_black"), float(op.get("hood_w", 0.13)),
                     int(op.get("segments", 7)))
+    elif kind == "lancet":                                       # a pointed church window or door (T-103, Sulby)
+        # glass: the look inside the surround (`door_red` for a pointed door), head: the point's height / width,
+        # bars: glazing bars as landmark_models.lancet (mullions, transoms, y), surround: the dressed-stone frame
+        M.lancet(lay, c, mid, t, out, z0, w, h, _P[0], surround=op.get("surround", "sill_stone"), glass=op.get("glass", "window"),
+                 head=float(op.get("head", 0.9)), bars=op.get("bars"))
     elif kind == "shop":                                         # a big plate-glass pane in a dark frame
         M.rect(lay, fr, c, mid - t * (w / 2 + 0.12), mid + t * (w / 2 + 0.12), z0 - 0.12, z0 + h + 0.12, out, _P[0], 0.03)
         M.rect(lay, "win:" + op.get("style", "shopfront"), c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, _P[0], 0.05)
@@ -401,6 +410,8 @@ def _block(lay, lm, F, bl, o, c):
                 a_, b_ = ring[j], ring[(j + 1) % n_]
                 lay.look("Roofs", tu.get("cap_look", "lead_grey"), c[0], c[1], [P(*a_, zt), P(*b_, zt), P(*xy, zt + cap)],
                          np.array([*((a_ + b_) / 2 - xy), 0.5]), corners=False)
+    if bl.get("spire"):
+        _spire(lay, F, bl, ze, c)
     for cb in bl.get("canted_bays") or []:
         a, b, out, t = faces[cb.get("face", "front")]
         mid = _point(F, cb.get("face", "front"), a, b, cb["at"])
@@ -441,6 +452,41 @@ def _block(lay, lm, F, bl, o, c):
         for e_, w_, s_ in ((e0, p0, -1), (e1, p1, 1)):
             lay.textured(KIND, wall, c[0], c[1], [P(*w_, z_), P(*e_, z_), P(*w_, z_ + rise)], np.array([*(t * s_), 0.0]), corners=False)
     return zr
+
+
+def _spire(lay, F, bl, ze, c):
+    """A slated spire on a tower block (T-103, Sulby Methodist Church; see the module docstring): `spire: {h, sides,
+    over, look}`. sides 8 (default): an octagonal spire on the square tower, with a broach (a sloping triangle) at each
+    of the tower's corners; sides 4: a plain pyramid. Its foot stands `over` metres beyond the walls (an eaves flare)
+    at the wall top. 8 sides draw 12 triangles, 4 sides draw 4."""
+    P = _P[0]
+    sp = bl["spire"]
+    u0, u1, v0, v1 = (float(x) for x in bl["rect"])
+    um, vm = (u0 + u1) / 2, (v0 + v1) / 2
+    ov = float(sp.get("over", 0.2))
+    hu, hv = (u1 - u0) / 2 + ov, (v1 - v0) / 2 + ov
+    zt = ze + float(sp.get("h", 6.0))
+    apex = F.w(um, vm)
+    look = sp.get("look", "slate_dark")
+    n = int(sp.get("sides", 8))
+    if n == 4:
+        ring = [F.w(um + a * hu, vm + b * hv) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    else:
+        r = min(hu, hv)
+        ring = [F.w(um + r * math.cos(2 * math.pi * k / n), vm + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    for k in range(len(ring)):
+        a, b = ring[k], ring[(k + 1) % len(ring)]
+        nrm = (a + b) / 2 - apex
+        lay.look("Roofs", look, c[0], c[1], [P(*a, ze), P(*b, ze), P(*apex, zt)], np.array([*nrm, 0.6]), corners=False)
+    if n == 8:                                                   # broaches over the tower's four corners
+        zb = ze + (zt - ze) * 0.2
+        r = min(hu, hv)
+        for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            q = F.w(um + a * hu, vm + b * hv)
+            e0, e1 = F.w(um + a * r, vm), F.w(um, vm + b * r)
+            top = F.w(um + a * r * 0.62, vm + b * r * 0.62)
+            lay.look("Roofs", look, c[0], c[1], [P(*e0, ze), P(*q, ze), P(*e1, ze), P(*top, zb)], np.array([*(q - apex), 1.0]),
+                     corners=False)
 
 
 def _rooflights(lay, F, bl, ze, c):

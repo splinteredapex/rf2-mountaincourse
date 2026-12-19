@@ -7437,7 +7437,9 @@ class Scenery:
                         out = max(out, 0.6)
                     o_ = side * (self.half[i] + out)
                     x, y = self.pe[i] + self.le[i] * o_, self.pn[i] + self.ln[i] * o_
-                    z = float(surface(x, y)[0])
+                    # kinds that stand on a junction layout's tarmac at its own height (street_furniture.ON_PADS, T-103:
+                    # the Bungalow's crossing signals on the forecourt and the kerbed island)
+                    z = float((self._on_pads(surface) if ft in sf.ON_PADS else surface)(x, y)[0])
                     t = np.array([self.te[i], self.tn[i]])
                     f = -side * np.array([self.le[i], self.ln[i]])
                     if ft == "milestone" and not single:                # Mountain edge markers

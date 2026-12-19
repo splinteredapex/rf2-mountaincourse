@@ -830,6 +830,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   junction_return_drops:
     - {from_m: 7645, to_m: 7685, side: R, switch: crosby_corner_r3,
        why: "The Crosby's side road: SEEN 2022 car film 501.5-502.7 s, hedge to the near corner, palisade from the far one, no stone returns"}
+    # Sulby crossroads, near right corner (T-103, switch sulby_piers_t103): the rule's 45-degree rubble return at Sulby Glen
+    # Road's near corner stood alone on the pavement (lap about 30,927 R). SEEN 2022 car film 1,769.2 s and April 2025
+    # 360 lap 2,021.0 s: open pavement round the kerb's curve, a white post and the shop's low white wall; no rubble.
+    - {from_m: 30922, to_m: 30934, side: R, switch: sulby_piers_t103,
+       why: "Sulby crossroads, shop corner: open pavement round the kerb, no rubble return (2022 1,769.2 s; 360 lap 2,021.0 s)"}
   # ramsey_fuel_r2 (T-086, 19 Dec 2026, Chris after 0.39.1: "Petrol station after parliament square needs improving"):
   #   the filling station on the right after Parliament Square as the 2023 onboard (778.3-779.3 s) shows it: the white
   #   canopy with the broad red band and Manx Petroleum's emblem, the SPAR fascia under it, the tall white pole sign at
@@ -1063,6 +1068,34 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   Andrews" a one-storey flat-roofed cream hall (was a two-storey rubble church with a spire), St Ninian's tower
   #   large and dark grey (was 22 m, 5.5 m, warm stone). docs/landmarks/bray-hill.md
   bray_churches: true
+  # T-103 (19 Dec 2026), Sulby crossroads, docs/landmarks/sulby-crossroads.md:
+  # sulby_methodist_t103: the spired Methodist church on the far right corner as the films show it (tower and spire at
+  #   the road gable, the big traceried window, porch, lancets; config/landmarks.yaml "Sulby Methodist Church, T-103");
+  #   false = the plain stone block of 0.40.13.
+  sulby_methodist_t103: true
+  # sulby_corner_house_t103: the near right corner building grey under a steep dark roof (2022-2025 films; the pink-awning
+  #   shop of 2022-23 is gone by 2025, so not drawn); false = the white house with a brown tile roof of 0.40.13.
+  sulby_corner_house_t103: true
+  # sulby_piers_t103: the two lone rubble stubs at the near right corner go (the map's wall w1197716931 recast to none in
+  #   mapped_barriers_as; the rule's splayed return dropped in junction_return_drops) and the low white rendered wall the
+  #   2022 car film shows is drawn on the mapped wall's line (config/landmarks.yaml "Sulby crossroads, shop's low white
+  #   wall"); false = the two rubble stubs of 0.40.13.
+  sulby_piers_t103: true
+  # bungalow_signals_t103: the Bungalow tram crossing's road signals where four films put them (data/roadside_reference.csv,
+  #   last rows): the riders' signal at the stop line 49,622 L, its two heads one above the other with the St Andrew's
+  #   cross between; two signals for the other way, backs to the riders, 49,655 L and 49,660 R on the kerbed wedge.
+  #   false = 0.40.13: one riders' signal at 49,640 L (heads side by side), one other-way signal at 49,667 L.
+  bungalow_signals_t103: true
+  # bungalow_pads_t103: the Bungalow's objects where the films put them now T-110's forecourt is tarmac (T-103): no tram
+  #   ballast, rails, fence or gate on the layout's pad (config/landmarks.yaml Snaefell Mountain Railway clear_pads), the
+  #   railway board on the grass 16 m past the edge, the blue blocks across the station's front with open tarmac before
+  #   them and the bales in front of them (config/dressing.yaml race_day.bungalow_t103). SEEN 360 lap 3,142-3,151 s,
+  #   Mountain film 313-320 s, 2022 car film 2,741-2,746 s, 2023 onboard 1,027.4-1,028.4 s. false = as 0.40.13.
+  bungalow_pads_t103: true
+  # race_runs_on_pads_t103: race runs (blocks, air fence, boards, tape) and race_day.pieces stand on a junction layout's
+  #   tarmac at the pad's own height, lap-wide, as barrier panels have since T-082 (the Bungalow's blocks and bales stood
+  #   0.07-0.14 m into the forecourt). false = on the ground under the pad, as 0.40.13.
+  race_runs_on_pads_t103: true
   # signpost_bungalows: Signpost Corner's houses (58,800-58,960) as the bungalows and chalet the 2023 onboard shows
   #   (1208.7-1210.2 s); was two-storey houses on the left. docs/landmarks/signpost-to-governors.md
   signpost_bungalows: true
@@ -1639,6 +1672,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     - {from_m: 22819, to_m: 22894, side: R, value: stone_wall, height: mid, setback: "1", rail: "steel_grey+V+H1.4|TOP",
        switch: car2022_edges,
        why: "Kirk Michael school right: rubble wall with a tall steel mesh fence on top, SEEN car2022 1322.2 s and 2023 onboard 477.9 s"}
+    # Sulby crossroads, near right corner (T-103, switch sulby_piers_t103; lap stations, as the survey): with the map's
+    # corner wall recast (mapped_barriers_as w1197716931) the 2023 row's trimmed hedge (30,893-30,939 R) ran on to the
+    # mouth across the shop's forecourt. SEEN 2022 car film 1,769.2 s: the hedge on its low grey wall ends at a stone pier,
+    # then the shop's low white wall (config/landmarks.yaml), a bench and open pavement round the kerb; April 2025 360 lap
+    # 2,021.0 s the same open corner. ESTIMATED: the hedge's end (+-2 m).
+    - {from_m: 30917, to_m: 30936, side: R, value: pavement_only, switch: sulby_piers_t103,
+       why: "Sulby crossroads, shop corner: open pavement and the low white wall, no hedge (2022 car 1,769.2 s; 360 lap 2,021.0 s)"}
   # Kirk Michael front gardens, right (review-v0.26.0 finding 6, plan 9): the 2023 row 23,901-23,966 R (garden_wall_low)
   # drew one smooth grey-blue slab in front of the terrace. SEEN 2023 onboard 497.6 s (23,900): the stone house behind
   # a low grey stone wall with square piers, a red gate and clipped shrubs; 497.9 s (23,920): the white house behind short
@@ -2372,6 +2412,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # 0.39.1: "stone walls in front of Creg My Baa"). SEEN 2022 car film 3,003.9-3,006.5 s (frames at lap 55,400-55,450):
     # on that line stand timber planters with "The Creg" boards between them and black benches, on open tarmac; no wall.
     w908204540: {as: none, switch: creg_pub_front, why: "Creg-ny-Baa forecourt, downhill half: planters and boards, no wall (2022 car film 3,004.4-3,006.5 s)"}
+    # Sulby crossroads, the shop's corner wall (T-103; switch sulby_piers_t103): the map's 9 m wall across the shop's
+    # forecourt (map 30,922-30,926, 6-10 m right) drew a 1.2 m rubble stub that stood alone on the grass. SEEN 2022 car
+    # film 1,769.2 s: a low white rendered wall with white piers and a dark gate; April 2025 360 lap 2,021.0 s: a white
+    # post and a low white wall stub. Drawn instead by config/landmarks.yaml "Sulby crossroads, shop's low white wall".
+    w1197716931: {as: none, switch: sulby_piers_t103, why: "Sulby crossroads: the shop's low white wall, drawn by the landmark (2022 1,769.2 s)"}
     w908204541: {as: none, switch: creg_pub_front, why: "Creg-ny-Baa forecourt, uphill half: planters and boards, no wall (2022 car film 3,003.9-3,005.4 s)"}
     # Milntown's gate (junction-pads, 19 Dec 2026; switch milntown_gate). The map's east bellmouth wall starts at the map's
     # own gate, 2 m west of and 2 m behind the landmark's piers (config/landmarks.yaml "Milntown, estate gate", tied to
