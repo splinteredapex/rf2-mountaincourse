@@ -8857,6 +8857,8 @@ class Scenery:
         n_w = n_p = n_g = n_k = 0
         metres = 0.0
         v2_ = wall_v2(self.c)
+        # scenery.garden_walls_stop_at_mouths (T-099, 19 Dec): a piece does not cross a side road's mouth (_garden_piece_mouths)
+        stop_m = bool(self.c.get("garden_walls_stop_at_mouths", False)) and bool(self.__dict__.get("_junc_done"))
 
         def at(s_, off):
             i = int(np.argmin(np.abs(st0 - s_)))
@@ -8880,7 +8882,11 @@ class Scenery:
                     return sg * (self.half[i] + back + w / 2), i
                 # the wall in lengths between gates
                 cuts = [a_] + [x for g in gates for x in g] + [b_]
-                for s0_, s1_ in zip(cuts[::2], cuts[1::2]):
+                lens_ = list(zip(cuts[::2], cuts[1::2]))
+                pier_at = list(cuts)
+                if stop_m:
+                    lens_, pier_at, gates = self._garden_piece_mouths(col, a_, b_, w, off_at, at, lens_, pier_at, gates)
+                for s0_, s1_ in lens_:
                     if s1_ - s0_ < 0.3:
                         continue
                     ss = np.linspace(s0_, s1_, max(2, int(np.ceil((s1_ - s0_) / 2.0)) + 1))
@@ -8931,7 +8937,7 @@ class Scenery:
                 # piers at both ends and at each gate
                 if pc.get("piers", True):
                     ph_ = h + float(pc.get("pier_rise_m", 0.2))
-                    for s_ in cuts:
+                    for s_ in pier_at:
                         o_, i = off_at(s_)
                         q, _ = at(s_, o_)
                         lm_._abox(lay, "Walls", pc.get("pier_look", look), q[0], q[1], float(surface(*q)[0]) - 0.1, P,
@@ -8952,6 +8958,60 @@ class Scenery:
             m_ = (st0 >= float(r_["from_m"])) & (st0 < float(r_["to_m"]))
             self.lined[m_, col] = True                     # the edge is drawn: no rule fills here
         self.stats["front_garden_walls"] = {"lengths": n_w, "metres": int(metres), "piers": n_p, "gates": n_g, "pickets": n_k}
+
+    def _garden_piece_mouths(self, col, a_, b_, w, off_at, at, lens_, pier_at, gates):
+        """scenery.garden_walls_stop_at_mouths (T-099, 19 Dec 2026): a front-garden piece (and its planting and top hedge,
+        drawn per length) stops at the corners of a side road's mouth instead of running across its tarmac. The 0.40.3
+        lap had the hand pieces across High View Road (565 R), Inner Circle (672 R), Hildesley Road (737 L) and High View
+        Road's lower end (803 R) at the top of Bray Hill, walls and hedges up to 1.4 m tall on the mouth tarmac (tools/
+        walls_on_pad.py). SEEN 2023 onboard 24.6-24.7 s, 26.4 s, 27.4 s, 28.4-28.6 s and 2022 car film 55.0-55.2 s,
+        62.4-62.8 s: each mouth open from kerb to kerb, the garden walls ending at its corners. Blocked: a station in the
+        mouth's rows (junctions(): where the kerb drops and the verge is paved) or a wall point on a side road's or pad's
+        tarmac (_on_junction_tarmac; a slanted way's ribbon reaches past its rows). Each cut end gets a pier (the corner);
+        gates and piers inside a mouth go. Returns (lengths, pier stations, gates). ESTIMATED: the corner is the mouth
+        row's end (the bellmouth by class, +-3 m), not a measured kerb radius."""
+        step_ = 0.25
+        ss = np.arange(a_, b_ + 1e-6, step_)
+        blk = np.zeros(len(ss), bool)
+        pts = np.array([at(s_, off_at(s_)[0])[0] for s_ in ss])
+        idx = np.array([at(s_, 0.0)[1] for s_ in ss])
+        blk |= self.junc[idx, col]
+        # the wall's faces as well as its centre line: a ribbon edge under the wall's back or front face counts
+        for d_ in (-w / 2, 0.0, w / 2):
+            q_ = pts + d_ * np.c_[self.le[idx], self.ln[idx]]
+            blk |= self._on_junction_tarmac(q_[:, 0], q_[:, 1])
+        if not blk.any():
+            return lens_, pier_at, gates
+        # blocked intervals, each widened by a pier's half and a margin so the corner pier stands off the tarmac
+        pad_ = 0.3
+        mouths = [(float(ss[r[0]]) - pad_, float(ss[r[-1]]) + pad_) for r in _runs(blk)]
+        self.stats["garden_walls_mouth_cuts"] = self.stats.get("garden_walls_mouth_cuts", 0) + len(mouths)
+
+        def inside(s_):
+            return any(m0 <= s_ <= m1 for m0, m1 in mouths)
+        out_ = []
+        for s0_, s1_ in lens_:
+            segs = [(s0_, s1_)]
+            for m0, m1 in mouths:
+                nxt = []
+                for x0, x1 in segs:
+                    if m1 <= x0 or m0 >= x1:
+                        nxt.append((x0, x1))
+                        continue
+                    if m0 > x0:
+                        nxt.append((x0, m0))
+                    if m1 < x1:
+                        nxt.append((m1, x1))
+                segs = nxt
+            out_ += [(x0, x1) for x0, x1 in segs if x1 - x0 >= 0.3]
+        piers_ = [s_ for s_ in pier_at if not inside(s_)]
+        for x0, x1 in out_:
+            for e_ in (x0, x1):
+                if not any(abs(e_ - p_) < 0.05 for p_ in piers_):
+                    piers_.append(e_)
+        self.stats["garden_walls_mouth_metres"] = round(self.stats.get("garden_walls_mouth_metres", 0.0) + sum(
+            max(0.0, min(m1, b_) - max(m0, a_)) for m0, m1 in mouths), 1)
+        return out_, sorted(piers_), [g for g in gates if not inside((g[0] + g[1]) / 2)]
 
     def _tree_fixes(self):
         """Enabled scenery.survey_tree_fixes entries (from_m, to_m, side, trees: [{station_m, beyond_m, species, height_m}])."""

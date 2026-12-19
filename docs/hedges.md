@@ -463,3 +463,40 @@ Sheets (private; film frames | render off | render on): `work/hedge_mouths_t099/
   60,000; a junction layout matter. Not touched.
 - A general rule (no hedge on a side way's own ribbon at any depth) would clear the rest; T-098 left the near band to the
   mouth rows by design, so it is a decision for the coordinator.
+
+### Front-garden walls at the mouths, T-099 part 2 (19 Dec 2026)
+
+The front-garden walls (`scenery.front_garden_walls`, `Scenery._front_garden_walls`: hand pieces read off the films, each
+a low wall with piers, gates and a planting row or a clipped hedge on top) are described here because their hedges were
+the worst of the T-099 list. Switch: `scenery.garden_walls_stop_at_mouths` (on). `false` = as 0.40.4.
+
+**Rule** (`Scenery._garden_piece_mouths`): a piece, its planting and its top hedge do not cross a side road's mouth. Along
+each piece every 0.25 m, a point is blocked when its station is in a mouth's rows on that side (`junctions()`: the kerb
+drops and the verge is paved) or the wall's centre or either face lies on a side road's or pad's tarmac
+(`_on_junction_tarmac`: a slanted way's ribbon reaches past its rows). Blocked runs, widened by 0.3 m, are cut out of the
+piece's lengths; a pier stands at each cut end (the corner); gates and piers inside a mouth go. A piece that meets no
+mouth is drawn exactly as before. ESTIMATED: the corner is at the mouth row's end (bellmouth by class, +-3 m), not a
+measured kerb radius.
+
+**Where the mouths are** (`docs/junctions/bray-hill-side-roads.md`): by spacing in time from the crossroads both films
+show plainly (672 and 803 m), the 2023 onboard puts High View Road at 564-571 and the 2022 car film at 572-579; the map
+has 565. The first session's "588 / 594" were frame labels from interpolated alignments, and the 2023 "wide drive 594"
+is a forecourt after the road (2023 25.2-25.6 s, car 59-60 s). The map's mouths stand; none moved.
+
+| Road | Films' opening, abeam (SEEN) | Map | Cause of walls on tarmac | Change | Vertices on tarmac, section off -> on |
+| --- | --- | --- | --- | --- | --- |
+| High View Road 565 R | 2023 24.7 s; car 55.2 s (564-579 by spacing) | 565, 13 m mouth | Hand piece 553-589 R (concrete 1.0 m, planting) ran across | Cut 558.7-571.3 (the mouth rows 559-571, +0.3 m); piers at both corners | concrete 178 and hedge 176 (one object each over 563-737 R) -> 0 |
+| Inner Circle 672 R | 2023 26.45 s; car 62.7 s (the reference) | 672 | Piece 654-672 R (concrete, top hedge) ended in the mouth | Ends at the mouth's near corner | (in the above) -> 0 |
+| Hildesley Road 737 L | 2023 27.45 s; car 67.2 s (730-737) | 737 | Piece 690-737 L (stone_manx 1.0 m, planting) ended in the mouth | Ends at the near corner | stone 94 -> 0 |
+| High View Road 803 R | 2023 28.6 s; car 72.5 s (the reference) | 803 | Piece 773-803 R (render_dark_grey 0.8 m) ended in the mouth | Ends at the near corner | render 102 -> 0 |
+
+Section b099a (lap 0.0-1.3 km, map stations = lap stations here), switch off -> on: `walls_on_pad` all kinds 12 -> 8
+objects (the four garden walls gone; the 8 left are the section's own: its start and pit strip 22-40 L, St Ninian's
+406-407, a building at 963 L, and 1,180-1,198 in the last 300 m); `--kinds Hedges` 1 -> 0; `lone_piers --all` piers
+20 -> 20, not joined 0 -> 0, film piers 2 -> 2; `pad_on_road` 1 -> 1 (unchanged); `alpha_cost` 600: 68,768 -> 68,278
+triangles, 700: 77,802 -> 77,332 (alpha 0.448 = 0.448, 0.967 -> 0.973); scenery faces 216,544 -> 216,121 (-423). Stats:
+`garden_walls_mouth_cuts` 4, `garden_walls_mouth_metres` 32.8. Switch off: `scenery.obj` and `track.obj` byte-identical
+to the base section. Sheets (private): `work/bray_hill_mouths_t099/sheet_*.jpg`.
+
+Left over: corner returns round the kerb radius into the side road (SEEN at High View Road and Hildesley Road) are not
+built, only a pier at the cut end; the survey's own rows were not touched (none stood on these mouths).
