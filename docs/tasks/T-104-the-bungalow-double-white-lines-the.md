@@ -4,7 +4,7 @@ title: The Bungalow - double white lines, the level crossing's signals, the bale
 lane: road
 sections: [4B]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: bungalow
@@ -40,3 +40,4 @@ the same files.
 - 2026-12-19: claimed by bungalow (Opus agent)
 - 2026-12-19: released: Merged 19 Dec 18:54 (b14da3b, 948 tests) - markings.bungalow_paint_t104 (double white 49,610-49,671, stop lines 49,622 and 49,667, edges) and markings.tram_rail_grooves_t104 (rails as flush dark lines, track.obj byte-identical). Lap 0.40.13 must show signal_stop_line at 49,622 and 49,667 and tram_rail_grooves near 49,643 in road_paint_items.csv. Left - a Bungalow junction layout (forecourt, Sulby Glen Road's wide arm, hatched merge), the signals and bales briefs for the objects lane, a 2023 anchor at the rails (1,028.6 s = 49,644) for T-108
 - 2026-12-19: merged. Paint and rails merged for lap 0.40.13 - the junction's layout moves to its own task
+- 2026-12-19: checked. Lap 0.40.13 - double white over the crossing in the render at 49,634, 14 signal_stop_line items; rails' dark lines not visible from 10 m

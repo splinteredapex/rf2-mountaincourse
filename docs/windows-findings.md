@@ -3191,3 +3191,26 @@ byte-identical). The course's own vertices are never touched.
 - Sheets `work/bungalow/sheets/t110_{49600,49634,49650,49680,49667_left}.jpg` (private). 49,634 and 49,650: the
   forecourt, the yellow box and the island with its black-and-white kerb read as the 360 film. 49,680: the hatching
   and the Sulby mouth read as the film's ghost island. 49,667 left: the strip reads, a little wider than the film's.
+
+## 19 Dec, 20:10: build 0.40.13 (far houses, film anchors slice 2, hedge bush shapes, the Bungalow's paint), not exported
+
+Patch build, so this section stands for a review. Built 18:56 to 19:56 at `6f48f56`, checks and renders to 20:09;
+backed up to `out/backup/build_lap_v0.40.13`. Full record: `docs/changes/CHANGES_v0.40.13.md`. No game run.
+
+- **Counts (MEASURED, `out/logs/build_v0.40.13/compare.log`):** worst view 1,030,799 to 1,032,005 triangles, 733
+  objects; near hedge triangles 476,372 to 582,168 (+22.2 %, forecast 22 %), far 128,188; collision triangles 221,096
+  to 218,028 (hedge outlines drawn in); alpha unchanged (59,700 m 17.33); film check 97.19 to 97.24 % over all 12,150
+  station-sides, height misses 24 to 21, runs 22 to 20; AI lap unchanged.
+- **Marked lines, traced:** piers 284 to 276, film piers 24 to 23, gates 55 to 54. Every one that moved or went is in
+  28,100-29,520 m, the stretch slice 2's anchors at 28,581 and 29,568 re-placed (lists of both laps compared). The
+  lone pair of 0.40.10 at 28,706 R is gone. Not yet checked against the films: the gate at 28,332 R and single piers
+  at 28,317 R, 28,578 L and 29,520 L, all gone.
+- **Fault found:** the low rendered garden wall at 30,460 R (film row "low pale rendered garden wall by pavement")
+  is no longer built and its pier pair at 30,477 R stands alone. Five other station-sides left "agree" because film
+  rows moved onto them (3,860 R, 4,250 L filling-station fence, 4,290 R, 28,570 L, 29,450 L). To T-108.
+- **Renders (SEEN, offline):** bush shapes show on the lap as on the sections: rounded bushes above, upright dark joins
+  below that read as panels within 5 m. The Bungalow's double white runs over the crossing; the rails' lines do not
+  show from 10 m. The Nook at 59,480 and 59,530 is as lap 0.40.11 but for the hedge faces: slice 2's 17 m move of the
+  Harrison rows changed nothing visible there. Milntown's mouth is still walled (fixed in 0.40.14).
+- **Road paint changed in this build:** the Bungalow only; reason in the section "19 Dec, 18:24" above.
+
