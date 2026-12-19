@@ -2409,3 +2409,26 @@ Built 05:49-06:48 at `ce7275a`; backup `out/backup/build_lap_v0.40.3`; `docs/cha
   grab: the screens were asleep (HDR on for 3 of 3 screens, SDR white 240 nits). No result; to repeat with the screens
   awake.
 - **The road, its paint and the collision settings are unchanged.**
+
+## 19 Dec, 08:20: build 0.40.4 (patch; not exported, not seen in the game)
+
+Lap built 07:01-08:00 from `57af91c`; backed up `out/backup/build_lap_v0.40.4`; `docs/changes/CHANGES_v0.40.4.md`.
+No change to the road, its paint, surface or line. Read with `tools/build_compare.py` against 0.40.3 for the first time.
+
+- **MEASURED, better:** piers 264 -> 283 with the 21 film piers back and 38,859 L gone; worst view 1,016,347 triangles /
+  726 objects; leaf cost at the five places unchanged (10.25 / 9.95 / 14.50 / 12.97 / 17.52); film check 97.20 -> 97.25 %,
+  6 cells fixed, 0 lost; hedge objects on tarmac 15 -> 11; collision 219,842 triangles, 0 objects without an outline.
+- **MEASURED, not as the sections said:** three of T-090's walls are still 6-7 m back on the lap (13,760 R, 17,750 L,
+  24,610 L). A section build is not proof for a wall cell.
+- **FOUND:** the lone pier at 19,995 L is not in `piers_final_check.csv`: it is not made by the piers-and-gates rule
+  (`Walls_079_bld_stone`), so the rule's checks never see it. Its maker is still to find (T-094).
+- **SEEN offline:** St Ninian's brick is mauve, the films' is brown (T-044); Kate's outcrop is a flat grey slab (T-013);
+  a green strip at the foot of Parliament Square's corner building where the films have pavement.
+- **Chris, 08:05, on pavements** ("flat green patches between the kerbs and hedges in lots of places"): the films were
+  never asked about the ground in front of the wall or hedge. `scenery.pavements()` uses the map alone (mapped sidewalks,
+  buildings within 20 m), 18.3 km of side, always 2.0 m wide; the rest is grass. T-011 raised to priority 1 and started.
+- **Chris, 07:40, on Milntown:** the entrance is the estate's own access at 37,179 R (his pin and two 2010 Street View
+  screenshots, private), not Glen Auldyn Road at 36,890 where T-047 had put a board. T-047 reopened and started.
+- **Chris, 07:30, the 2018 official game's lap video:** what it teaches, as technique only: `docs/game-video-2018-technique.md`.
+- **HDR stills test** (T-088): ran 06:45 with the screens asleep, no frame; to repeat with the screens awake.
+
