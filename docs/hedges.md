@@ -592,3 +592,106 @@ Sheets (private; films | off | on, three screens; 18,500 also a close view): `wo
   with verge growth (T-012) or soften the gaps in `manx_banks`.
 - The lap build must show: `Hedges` triangles and alpha at the five standard places as 0.40.4; `walls_on_pad --kinds
   Hedges` unchanged; the collision report's hedge triangles unchanged; and on the drive, faces at 5-40 m.
+
+## Round 4, third part: rounded skyline, foot fixes, T-091 part 3 (19 Dec 2026)
+
+Chris after driving 0.40.x: "Hedges generally look too blocky and underdeveloped, especially Vs road". Three switches,
+all on, under `scenery.hedges_r4` (each `false` = exactly 0.40.8; proved byte-identical below).
+
+### What changed
+
+- **`skyline`** (`pipeline/hedge_bushes.py` `skyline_bump`, `_draw_sky`): on uncut hedges (not `clipped`, not said
+  clipped in the survey) the crown ridge gets a point every 1.0 m, raised and lowered by a union of rounded domes 1.5-2.8 m
+  apart (one dome per bush, its own seed per hedge). The domes' moving mean over 6 m is subtracted, so the mean top of
+  every 10 m cell stays the surveyed height (test: within 0.03 m), and they fade to nothing over 1.2 m at each end.
+  Amplitude 20 % of the height, 0.15-0.6 m; with the crests at 0.7-1.0 of it, a 2.4 m hedge rises and falls about
+  0.2 m from bush to bush, with an occasional notch to 0.4 m (subtle by design: larger swings lifted the film check's p90). The top edge on the road side stays at the 2 m survey points and follows the
+  domes at 0.8 of their height; dips are pulled 0.12 m in and darkened 20 %, normals follow the domes. The far side,
+  which the driver only sees from behind, becomes one slope from the ridge to the far foot, and the end caps two quads.
+  That saving pays for the fine ridge: Hedges triangles go **down** 2-6 % (table). The fringe cards (`hedge_edge`)
+  follow the same domes, so no new alpha. ESTIMATED: spacing and amplitude from the 2022 car film and 2023 onboard
+  (separate crowns of hawthorn, gorse and ash 1.5-3 m across rise and fall 0.2-0.6 m along banked hedges, e.g. car film
+  at 18,500 R and 33,300 R); `top_fine: true` would also put the top edge on the 1 m points (+10 % triangles, not used).
+- **`foot_ground`** (`hedge_bushes.foot_filled`): the "face must not raise a top" defect. On 0.40.5 bush_form filled the
+  foot from its neighbours' absolute heights, so on a slope the foot sank 0.04-0.17 m below its own ground (MEASURED at
+  1,800 L: third-lowest foot -0.29 -> -0.44 m). The film check measures height = top - foot, so the hedge read taller
+  although no top moved (p90 and max of the tops unchanged). Now each neighbour's drop below its own ground is used.
+- **`foot_clear`** (`hedges_r4.bank_floor`, the bank profile kept by `scenery._wall`): the flat grey-green panel low in
+  the face at 18,500 R. MEASURED at 18,504 R: the hedge foot stood 5.49 m out at +0.20 m while the bank's surface there is
+  about +0.5 m, so the foot was buried in the bank and the bank's plain face showed through as a panel about 1.1 m tall.
+  The foot is now lifted to the bank surface + 0.04 m wherever it would be inside the bank (the bulge row with it, kept
+  under the shoulder). The panel is down to a sloped band of about 0.5 m, the bank's own face below the hedge.
+
+### Proofs (section builds hs_a 18.2-18.8, hs_b 32.9-33.6, hs_c 11.9-12.6, hs_d 58.5-59.2, hs_e 36.3-37.0, hs_f 1.6-4.2, hs_g 59.5-60.3, hs_h 32.6-34.0, hs_i 9.2-10.0, hs_j 59.3-59.95 km)
+
+- Switches off: `scenery.obj`, `track.obj` and `lod1.obj` byte-identical to the 0.40.8 code on hs_a-hs_g (the whole
+  folder on hs_a and hs_e).
+- On: `track.obj` (RaceSurface, paint, line) byte-identical to the reference on all ten.
+- Hedge vertices more than 0.1 m inside the edge line where the road is under 7.5 m: 0 on all ten (worst +0.05 m), the
+  test extended to the new rows (`tests/test_t091_skyline.py`).
+- Hedge plan footprint (`collision.footprint` of every Hedges object): never grows more than 0.02 m2 a section; it
+  shrinks 0.2-1.8 m2 (the merged far slope).
+
+### Measurements (off = 0.40.8 -> on)
+
+| Section | Hedges triangles | Worst view in the section: station, all triangles; Hedges |
+| --- | --- | --- |
+| hs_a | 5,624 -> 5,468 | 18,450: 125,266 -> 125,170; 4,056 -> 3,960 |
+| hs_b | 6,592 -> 6,472 | 33,150: 247,918 -> 247,798 |
+| hs_c | 10,964 -> 10,634 | 11,900: 250,202 -> 249,872 |
+| hs_d | 12,428 -> 12,122 | 58,500: 227,924 -> 227,618 |
+| hs_e | 12,642 -> 12,402 | 36,300: 277,499 -> 277,259 |
+| hs_f | 29,578 -> 28,824 | 1,600: 604,022 -> 603,708; 7,736 -> 7,422 |
+| hs_g | 10,966 -> 10,682 | 59,750: 447,171 -> 446,887 |
+| hs_h | 21,010 -> 20,396 | 32,850: 325,789 -> 325,211 |
+| hs_i | 11,486 -> 10,830 | 9,200: 251,824 -> 251,168 |
+| hs_j | 18,196 -> 17,732 | 59,300: 326,565 -> 326,101 |
+
+Shrubs unchanged everywhere. `alpha_cost` at the standard places, all kinds, off -> on: 32,850 14.918 -> 14.917;
+33,300 5.642 -> 5.642; 18,500 2.759 -> 2.758; 9,590 3.532 -> 3.532; 59,580 13.995 -> 13.995; 59,700 15.977 -> 15.977.
+
+The six banks raised in 0.40.5 (film check `--heights-only`, height in m; bf0 = bush_form off):
+
+| Cell | Survey/frame | bf0 | 0.40.8 | On |
+| --- | --- | --- | --- | --- |
+| 36,660 R | 3.97 target band | 3.89 within | 3.91 above | 3.90 within |
+| 1,820 L | | 2.62 | 2.76 | 2.77 within |
+| 2,920 L | | 3.50 above | 3.54 above | 3.57 above |
+| 2,980 L | | 2.24 | 2.31 | 2.17 below |
+| 3,900 L | 3.0 (frame) | 3.49 | 3.54 | 3.66 above |
+| 59,990 R | | n/a | 1.81 | 1.76 within |
+
+The feet are back where bf0 had them (1,820 L and 3,900 L third-lowest foot -0.29 m; 3,920-3,960 L back to bf0's 2.95 and
+3.17). What is left in the table is the film check's top, a 90th percentile of the hedge's vertices: the fine ridge
+changes how many vertices sit near the top, so p90 moves +-0.1-0.15 in single cells while the hedge's maximum falls
+(1,820 L 2.96 -> 2.91 m) and the mean change per cell is -0.004 to -0.022 m over 661 cells. 2,920 L and 3,900 L were
+already 0.45-0.5 m over in bf0: their survey height is a data question, not this change. Height misses: 1.6-4.2 km 10 -> 8
+(3,380 L, 3,990 L, 4,000 L gone; 3,900 L new), 59.5-60.3 km 3 -> 3, 36.3-37.0 km unchanged.
+
+### Sheets (private; films | off | on, at 0.9 m, centre and side screen): `work/hedge_skyline/sheets/`
+
+- `s_18500R.jpg`: the far top now rises and falls in rounded humps; close to the car little change; the panel is reduced
+  to a low band. It still reads as a mass beside the film's row of separate trees.
+- `s_33300R.jpg`: the near hedge's skyline shows rounded crowns with notches; the faces are still 2-6 m faceted masses.
+- `s_36660R.jpg`, `s_1820L.jpg`, `s_2920L.jpg`, `s_32850R.jpg`: the top is above the frame or far off; no visible change.
+- `s_9590R.jpg`: clipped hedge, deliberately untouched. `s_59580L.jpg`: the near left is a grass bank, not a hedge, so
+  no change (the 2022 car frame there is mistimed, at Governor's).
+- `s_58870L.jpg`, `s_12235R.jpg`: the height questions below.
+
+### Two heights for the data owner (SEEN; not changed here, survey data is being re-placed)
+
+- **Signpost Corner 58,870 L:** 2022 car film 3,183.2 s (about 58,800) shows a tall clipped hedge on the left ending
+  before the junction; 3,185.8 s (58,840) and 3,187.7 s (58,870) show a grass bank of about 1 m with daffodils and a short
+  stone-faced piece, no hedge. The model draws a 3-4 m hedge bank there. Suggest: end the tall hedge at about 58,820 and
+  a 1 m grass bank 58,830-58,880 L.
+- **Ballacraine 12,235 R:** 2022 car film 755.2-757.8 s shows a low clipped hedge of 0.8-1.0 m on a red-kerbed bed in
+  front of the white cottage; the model shows a rounded mass of about 2 m. Suggest 1.0 m, clipped.
+- The 2023 onboard frames at both places are misaligned (the alignment is being redone): the car film is the witness.
+
+### What is left (ESTIMATED until driven)
+
+- The faces are still faceted masses 2-6 m long; the skyline is rounder only where the top is in view (from 15 m on).
+  The next step for the face is more points in the face itself, now affordable from the triangles the far side saved.
+- `far_merge: false` with the skyline on is not a supported combination (the old far face would not meet the new ridge).
+- The lap build must show: Hedges triangles not up in any view; alpha at the five places as 0.40.8; height misses not up;
+  `walls_on_pad --kinds Hedges` and the collision report's hedge triangles unchanged or down.

@@ -30,6 +30,18 @@ Parts:
                 (Scenery.junctions, scenery.junction_fixes) already decide where an edge stops, and a film's hedge that
                 runs on into a bellmouth stays. Pieces shorter than min_piece_m are dropped. Only lines that are cut
                 change (resampled every step_m); every other hedge is drawn as before.
+    foot_ground (T-091 third part, 19 Dec) bush_form's foot_fill (every point of the road foot as low as its lowest
+                neighbour) took the lowest neighbour's height above the sea, not its drop below its own ground: on a
+                slope the foot sank 0.04-0.25 m deeper into the ground than the usual 0.2 m (MEASURED, sections at
+                1,800-4,000 m and 36,660 m: the tops unchanged, the third-lowest foot vertex 0.04-0.17 m lower), and the
+                film check's height (foot to top) rose across its 0.6 m mark at six banks on lap 0.40.5. Now each point
+                takes its neighbours' drop below their own ground. The top is not touched.
+    foot_clear  (T-091 third part) on a hedge over its bank, a road-foot (or low bulge) point that stood inside the
+                bank's section is lifted to the bank's surface at its offset (+ margin_m), in the same plan. The hedge's
+                foot hung on masses and not in hollows (hedges_r3.soft_foot), so in a hollow the face ran from a foot
+                0.3 m inside the bank up to its bulge in front of it, and the bank's grassed face showed through the
+                lower metre of the hedge as a flat grey-green panel (SEEN render 18,500 R, 0.40.5 and section builds;
+                MEASURED 18,504 R: foot 0.20 m up at 5.49 m, the bank's face there 0.5 m up).
 
 SEEN: the review's measurements and renders; the 2023 onboard at 59,580 m (1,231.0 s: the bank under ferns and shrubs,
 no line). ESTIMATED: every size and rate here.
@@ -42,6 +54,9 @@ DEFAULTS = {
                   "max_pull_m": 0.6},
     "bank_seam": {"enabled": True, "ragged": 0.12, "every_m": [0.7, 1.6], "size": 0.8, "lift": 0.06},
     "mouth_cut": {"enabled": True, "beyond_m": 4.0, "step_m": 0.5, "min_piece_m": 1.0},
+    # T-091 third part: off unless the config turns them on (false = as 0.40.8)
+    "foot_ground": {"enabled": False},
+    "foot_clear": {"enabled": False, "margin_m": 0.04},
 }
 
 
@@ -155,4 +170,25 @@ def cut_pieces(d, on_tarmac, past_edge, p):
         for run in np.split(keep, np.flatnonzero(np.diff(keep) > 1) + 1):
             if len(run) >= 2 and s[run[-1]] - s[run[0]] >= float(p["min_piece_m"]):
                 out.append(q[run])
+    return out
+
+
+def bank_floor(foot_xy, prof, margin=0.04):
+    """Lowest height (m above the sea) each road-foot point of a hedge over its bank may stand at: the bank's surface at
+    the point's offset across the bank, + margin; -inf where the point stands beyond the bank's toe (on the verge).
+    prof: (d (m x 2) the bank's line, out (m x 2) unit vectors toward the road, offs (k x m) metres out from the line of
+    each ring of the road side, toe first (decreasing), hz (k x m) their heights above the sea, the toe at its ground)."""
+    foot_xy = np.asarray(foot_xy, float)
+    dB, outB, offs, hz = (np.asarray(a, float) for a in prof)
+    out = np.full(len(foot_xy), -np.inf)
+    if not len(dB):
+        return out
+    i = np.argmin(((foot_xy[:, None, :] - dB[None, :, :]) ** 2).sum(-1), axis=1)
+    off = np.einsum("ij,ij->i", foot_xy - dB[i], outB[i])
+    for q in range(len(foot_xy)):
+        o_, h_ = offs[:, i[q]], hz[:, i[q]]
+        if off[q] >= o_[0]:
+            continue                                   # in front of the bank's toe: on the verge
+        oo, hh = o_[::-1], h_[::-1]                     # increasing offsets for np.interp
+        out[q] = float(np.interp(off[q], oo, hh)) + margin
     return out

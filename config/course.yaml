@@ -2540,6 +2540,31 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     bush_form: {enabled: true, form: rows, geo: 0.35, clipped_k: 0.3, low_h: 0.42, up_h: 0.76, top_h: 0.97, jitter_h: 0.06, fullness: [0.45, 1.0],
                 gap_in: 0.35, dip: 0.07, core_m: 0.55, radial: 0.8, face: 0.45, up: 0.25, edge_dark: 0.22, foot_dark: 0.72,
                 low_dark: 0.9, uv_scale: 1.4, foot_fill: true}
+    # - skyline (T-091 third part, 19 Dec; pipeline/hedge_bushes.py, docs/hedges.md "Round 4, third part"): the outline of an
+    #   uncut hedge against the sky as separate rounded bushes, not straight 2-6 m masses. SEEN: the renders of 0.40.5 at
+    #   18,500 R, 33,300 R, 12,235 R, 58,870 L (straight top lines) beside the 2022 car film (1,094.0 s at 18,500 R: crowns
+    #   1-3 m across rising and falling 0.3-1 m). The crown ridge gets a point every step_m (the top edge too with top_fine,
+    #   +10 % hedge triangles; without, it keeps its 2 m points and rises and falls with the bushes there); domes
+    #   spacing_m apart (radius radius_k x the spacing, crests crest x the amplitude: rounded tops a little above the mean,
+    #   narrow notches well below it, as where two bushes meet) raise and lower them by up to amp_share of the height (amp_min_m
+    #   to amp_max_m; the top edge top_k of it), the dips drawn in dip_in_m and darker (dip_dark). Their moving mean over
+    #   mean_win_m is taken out: the mean height of every 10 m is the survey's, the skyline varies around it. The hedge's
+    #   fringe follows at its own points (fringe: points). Paid for on the far side (far_merge: its face and its half of the
+    #   crown become one slope to the ridge, unseen from the road). Needs bush_form (rows); clipped hedges are left as slabs.
+    #   ESTIMATED: every number. false = the top, far side and ends as 0.40.8.
+    skyline: {enabled: true, step_m: 1.0, spacing_m: [1.5, 2.8], radius_k: 0.6, crest: [0.7, 1.0], amp_share: 0.2, amp_min_m: 0.15,
+              amp_max_m: 0.6, top_k: 0.8, top_fine: false, mean_win_m: 6.0, dip_in_m: 0.12, dip_dark: 0.2, geo: 0.6, far_merge: true,
+              end_m: 1.2, fringe: points}
+    # - foot_ground (T-091 third part): bush_form's foot_fill took each point's lowest neighbour's height, so on a slope the
+    #   foot sank 0.04-0.25 m deeper than 0.2 m into the ground and the film check (foot to top) read six hedge banks
+    #   0.04-0.25 m taller on lap 0.40.5 (1,820 L, 2,920 L, 2,980 L, 3,900 L, 36,660 R, 59,990 R); the tops did not move
+    #   (MEASURED, sections). Now the neighbours' drop below their own ground. false = the foot as 0.40.8.
+    foot_ground: {enabled: true}
+    # - foot_clear (T-091 third part): on a hedge over its bank, a foot point inside the bank's section is lifted to the
+    #   bank's surface (+ margin_m), same plan; the low bulge stays above it. SEEN: a flat grey-green panel low in the face
+    #   at 18,500 R (renders of 0.40.5 and section builds): the bank's face showing through the hedge where the foot did
+    #   not hang (MEASURED 18,504 R: foot 0.20 m up, 0.3 m inside the bank). Needs bush_form. false = as 0.40.8.
+    foot_clear: {enabled: true, margin_m: 0.04}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over
