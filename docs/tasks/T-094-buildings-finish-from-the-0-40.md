@@ -4,10 +4,10 @@ title: Buildings finish from the 0.40.0 review - Ramsey school's range, the Blac
 lane: objects
 sections: [1B,2A,3B]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: buildings-r3
+owner: piers-r2 (Opus agent)
+branch: piers-r2
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-19
@@ -44,3 +44,4 @@ What the review of 0.40.0 found left over on the buildings Chris named (T-086, T
 - 2026-12-19: opened by the coordinator from review-v0.40.0 (plan items 10)
 - 2026-12-19: claimed by buildings-r3 (Opus agent)
 - 2026-12-19: ready. items 1 to 3 merged (buildings-r3 449e1b5, 693 tests), each behind a new switch (false = 0.40.1) - ramsey_school_r3 (the range one tall storey with a low set-back upper floor in mauve-brown brick, the hall's dark gate piers, a low stone wall and a hedge at the corner; the white wall there came from a 2023 row about 40 m late); black_dub_sheeted (the grey sheeted block with its theblackdub board on the map outline; the tall stand was a hand-set landmark, redrawn as the 2023 film's low timber terrace); crosby_corner_r3 (no rubble returns at the side road's corners via scenery.junction_return_drops, the palisade from 7,676 - its 22 vertices on tarmac gone). Section triangles down a few hundred each. LEFT - item 4 (piers 38,859 L and 19,995 L, Walls_155_bld_render at 38,851), item 5 (the curved grey shape at 38,200 R), the famous house (waits on Chris). To prove on a lap
+- 2026-12-19: claimed by piers-r2 (Opus agent)

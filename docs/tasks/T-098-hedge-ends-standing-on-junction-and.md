@@ -4,10 +4,10 @@ title: Hedge ends standing on junction and drive mouth tarmac (9,380-9,548 R, 34
 lane: edge
 sections: [1C,3B,4D]
 priority: 3
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: hedge-ends (Opus agent)
+branch: hedge-ends
 needs_chris:
 validated_by: measurement
 updated: 2026-12-19
@@ -35,3 +35,4 @@ bank; no bank is drawn under it (2022 car film 608.7 s, 2023 onboard 198.8 s).
 ## Log
 
 - 2026-12-19: opened by the coordinator from the T-091 hand-back
+- 2026-12-19: claimed by hedge-ends (Opus agent)
