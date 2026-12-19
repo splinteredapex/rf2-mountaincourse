@@ -58,6 +58,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `photo-sources.md` | Open photo libraries and the indexer (no Mapillary); the reference pack of 17 Dec 2026 |
 | `film-survey.md` | **Living.** How the films are surveyed every 10 m per side, and how film time becomes a station |
 | `paint-survey.md` | How the road paint was surveyed continuously from the 2023 film |
+| `film-placement-audit.md` | How far each film's time-to-station placement is off round the lap (T-108 step 1, 19 Dec): 191 map check points, offsets by stretch for the 2023 onboard, the 2022 car film and Harrison 2025, 68 PROPOSED anchors (not applied), the survey rows that would move; `data/film_placement_audit.csv` |
 | `film-witnesses.md` | Which films witness which stretch and kind of thing (T-108 step 5, 19 Dec): the films held and their use, the gaps, two films fetched (a 360-degree open-road lap of April 2025 and a race-fortnight drive of the Mountain), proposed anchors |
 | `race-dressing-audit.md` | Race-week circuit dressing in the two race films against the model (T-105, 19 Dec): inventory by kind (rows, drawn, switch, model quality), 471 film finds, the missing pieces ranked, what was read frame by frame; `data/race_dressing_audit.csv` |
 | `walls-on-pad-triage.md` | Triage of the 107 rows of the edges-on-side-road-tarmac check on 0.40.4 (T-096, 19 Dec): 25 places that block a side road, 46 that only clip, by kind of fix and lane; how the check should print; `data/walls_on_pad_triage.csv` |

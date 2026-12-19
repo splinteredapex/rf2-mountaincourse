@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris:
 validated_by: the Nook rows of the film check on a lap build
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 ## Objective
@@ -36,3 +36,4 @@ An anchor moves every survey row keyed to it, so this runs alone, by the coordin
 ## Log
 
 - 2026-12-18: opened by the coordinator from T-066's hand-over
+- 2026-12-19: ready. 19 Dec placement audit does NOT confirm the 23 m at the Nook - the lane mouth reads -4 m corrected in the 2023 onboard, so the alignment is right there within reading error (7 m). Re-examine what the 23 m rested on before any change
