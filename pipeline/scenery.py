@@ -1533,11 +1533,18 @@ class Scenery:
         self.pav_w = np.full((nst, 2), float(self.c["pavement_width_m"]))
         fs = getattr(self, "film_strip", None)
         if fs is not None:
-            code_, w_ = fs
+            code_, w_ = fs[0], fs[1]
             pav = np.where(code_ == 1, True, np.where(code_ == 2, False, pav))
             self.pav_w = np.where(code_ == 1, w_, self.pav_w)
         pav[self.pit_rows, getattr(self, "pit_side", 0)] = False   # 0 = left, 1 = right
         self.pav_area = pav.copy()                                 # built-up stretches, junction mouths included
+        # T-011 part 3: the road's own built-up test (the wear layer, road_age) keeps lap 0.40.8's pavements, so the
+        # witnesses change the ground strip and not the road's surface or its patches (RaceSurface as before)
+        self.pav_area_road = self.pav_area
+        if fs is not None and len(fs) > 3:
+            pr_ = np.where(fs[3] == 1, True, np.where(fs[3] == 2, False, pav_map))
+            pr_[self.pit_rows, getattr(self, "pit_side", 0)] = False
+            self.pav_area_road = pr_
         pav[self.junctions()] = False                              # dropped kerb across every junction mouth
         self.pav = pav
         self.stats["pavement_km"] = round(float(pav.sum() * step / 1000), 2)
@@ -1545,6 +1552,8 @@ class Scenery:
         if fs is not None:
             import ground_strip
             self.stats["ground_strip"] = ground_strip.coverage(self.st, fs[0], pav, pav_map)
+            if len(fs) > 2:                                # part 3: what the witnesses changed (metres per side)
+                self.stats["ground_strip_witnesses"] = ground_strip.witness_report(self.st, fs[2], pav)
             self.pav_map = pav_map
         return pav
 

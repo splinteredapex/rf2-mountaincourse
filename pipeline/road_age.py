@@ -242,7 +242,7 @@ class RoadAge(Paint):
 
     # ------------------------------------------------------------------ items
     def village(self):
-        pav = getattr(self.sc, "pav_area", None)
+        pav = getattr(self.sc, "pav_area_road", getattr(self.sc, "pav_area", None))   # T-011 part 3: as lap 0.40.8
         return np.zeros((self.n, 2), bool) if pav is None else pav
 
     def spaced(self, mask, gap_m):

@@ -1,0 +1,210 @@
+station_from_m,station_to_m,side,tag,osm_way_id,name,highway
+0.0,187.0,L,separate,136360189,Glencrutchery Road,trunk
+187.0,385.0,L,separate,1196319696,Glencrutchery Road,trunk
+385.0,963.0,L,separate,25988023,Bray Hill,trunk
+963.0,987.0,L,separate,528717350,Quarterbridge Road,trunk
+987.0,1088.0,L,no,1105363650,Quarterbridge Road,trunk
+1088.0,1282.0,L,separate,1105363649,Quarterbridge Road,trunk
+1282.0,1355.0,L,separate,1196319695,Quarterbridge Road,trunk
+1355.0,1707.0,L,no,25989313,Quarterbridge Road,trunk
+1707.0,1948.0,L,no,39187493,Quarterbridge Road,trunk
+1948.0,1952.0,L,separate,25986488,Peel Road,trunk
+1952.0,1969.0,L,separate,186060139,Quarterbridge,trunk
+2699.0,2775.0,L,separate,25987490,Union Mills Main Road,trunk
+4182.0,4213.0,L,separate,1196054123,Union Mills Main Road,trunk
+4795.0,5700.0,L,no,163463286,Peel Road,trunk
+6375.0,6460.0,L,separate,1195657414,Peel Road,trunk
+7503.0,7516.0,L,separate,38753835,Peel Road,trunk
+7516.0,7628.0,L,separate,1195657395,Crosby Main Road,trunk
+8971.0,9220.0,L,no,1305514015,Peel Road,trunk
+9220.0,9337.0,L,separate,1305514010,Peel Road,trunk
+9337.0,10556.0,L,no,166769707,Peel Road,trunk
+10570.0,10812.0,L,no,845468316,Peel Road,trunk
+10812.0,12167.0,L,no,165129772,Peel Road,trunk
+12167.0,12251.0,L,no,25988777,Peel Road,trunk
+12251.0,12948.0,L,no,25987903,,trunk
+12948.0,13065.0,L,no,42342460,Glen Helen Road,trunk
+13065.0,13093.0,L,no,165802048,Glen Helen Road,trunk
+15364.0,15526.0,L,no,1195661132,Glen Helen Road,trunk
+15526.0,16101.0,L,no,280419076,,trunk
+19074.0,19183.0,L,no,1195661137,,trunk
+22864.0,22966.0,L,separate,37948937,Kirk Michael Main Road,trunk
+22966.0,23644.0,L,separate,112575037,Kirk Michael Main Road,trunk
+23644.0,24098.0,L,separate,1197711972,Kirk Michael Main Road,trunk
+24098.0,24236.0,L,yes,83351288,,trunk
+24236.0,25034.0,L,yes,412956687,,trunk
+25034.0,25717.0,L,yes,1150985184,,trunk
+25717.0,26948.0,L,yes,165791835,Ballaugh Main Road,trunk
+26948.0,27094.0,L,separate,412956691,Ballaugh Main Road,trunk
+27094.0,27233.0,L,yes,412956690,Ballaugh Main Road,trunk
+27233.0,27407.0,L,yes,25987397,Ballaugh Main Road,trunk
+27407.0,27488.0,L,no,1197711980,Ballaugh Main Road,trunk
+27488.0,27503.0,L,no,25987835,Ballaugh Main Road,trunk
+27535.0,27905.0,L,yes,1177973822,Ballaugh Main Road,trunk
+27905.0,29017.0,L,yes,25987961,Ballaugh Main Road,trunk
+29017.0,29513.0,L,yes,1149476055,,trunk
+29513.0,29632.0,L,yes,436655771,,trunk
+29632.0,30801.0,L,yes,37948939,Sulby Main Road,trunk
+30801.0,30886.0,L,yes,1177939058,Sulby Main Road,trunk
+30935.0,31578.0,L,yes,412956683,Sulby Main Road,trunk
+31578.0,31669.0,L,yes,1197716935,Sulby Main Road,trunk
+31669.0,31741.0,L,yes,1197716936,Sulby Main Road,trunk
+31741.0,32243.0,L,separate,25988627,Sulby Main Road,trunk
+32720.1,32952.1,L,separate,412956698,Lezayre Road,trunk
+32952.1,33077.1,L,separate,412956703,Lezayre Road,trunk
+33077.1,34138.1,L,separate,1197716938,Lezayre Road,trunk
+34138.1,35671.1,L,yes,40700186,Lezayre Road,trunk
+35671.1,36879.1,L,yes,1313569867,Lezayre Road,trunk
+36890.1,37010.1,L,yes,1301270443,Lezayre Road,trunk
+37010.1,37624.1,L,separate,25988288,Lezayre Road,trunk
+37624.1,37799.1,L,yes,1301270444,Lezayre Road,trunk
+37799.1,37921.1,L,separate,1197716939,Lezayre Road,trunk
+37921.1,38139.1,L,separate,436655773,Lezayre Road,trunk
+38139.1,38198.1,L,yes,99350142,Parliament Square,trunk
+38198.1,38294.1,L,yes,25989252,Albert Road,trunk
+38294.1,38335.1,L,yes,412947466,Queen's Pier Road,trunk
+38335.1,38552.1,L,yes,25988205,Queen's Pier Road,trunk
+38552.1,38584.1,L,no,1197166904,May Hill,trunk
+38584.1,39103.1,L,yes,25988107,May Hill,trunk
+39355.1,39405.1,L,yes,1197166900,The Hairpin,trunk
+39405.1,39874.1,L,yes,25988494,Mountain Road,trunk
+39874.1,39990.1,L,yes,1197166899,Mountain Road,trunk
+39990.1,41072.1,L,no,1288083919,Mountain Road,trunk
+41072.1,42377.1,L,no,163040576,Mountain Road,trunk
+42377.1,42402.1,L,no,163040577,Mountain Road,trunk
+42402.1,42955.1,L,no,157535006,Mountain Road,trunk
+42955.1,42973.1,L,no,157535003,Mountain Road,trunk
+42973.1,43034.1,L,no,157535005,Mountain Road,trunk
+43034.1,43056.1,L,no,157535004,Mountain Road,trunk
+43056.1,43580.1,L,no,162961247,Mountain Road,trunk
+43580.1,43601.1,L,no,162961250,Mountain Road,trunk
+43601.1,43620.1,L,no,157535002,Mountain Road,trunk
+43620.1,43641.1,L,no,157535001,Mountain Road,trunk
+43641.1,45592.1,L,no,162961262,Mountain Road,trunk
+45592.1,45603.1,L,no,162961256,Mountain Road,trunk
+45603.1,45909.1,L,no,162961264,Mountain Road,trunk
+45909.1,45930.1,L,no,162961266,Mountain Road,trunk
+45930.1,48798.1,L,no,25987526,Mountain Road,trunk
+48848.1,49697.1,L,no,921520046,Mountain Road,trunk
+49697.1,50804.1,L,no,25988097,Mountain Road,trunk
+50804.1,54284.1,L,no,25986145,Mountain Road,trunk
+54284.1,55039.1,L,no,1288083920,Mountain Road,trunk
+55039.1,55425.1,L,no,1288083921,Mountain Road,trunk
+55425.1,55807.1,L,no,1288083922,Mountain Road,trunk
+55807.1,57003.1,L,no,25986367,Mountain Road,trunk
+57003.1,57815.1,L,no,186708041,Mountain Road,trunk
+59998.1,60104.1,L,separate,39187486,Glencrutchery Road,trunk
+60104.1,60612.1,L,separate,436480087,Glencrutchery Road,trunk
+0.0,187.0,R,separate,136360189,Glencrutchery Road,trunk
+187.0,385.0,R,no,1196319696,Glencrutchery Road,trunk
+385.0,963.0,R,separate,25988023,Bray Hill,trunk
+963.0,987.0,R,separate,528717350,Quarterbridge Road,trunk
+987.0,1088.0,R,separate,1105363650,Quarterbridge Road,trunk
+1088.0,1282.0,R,separate,1105363649,Quarterbridge Road,trunk
+1282.0,1355.0,R,separate,1196319695,Quarterbridge Road,trunk
+1355.0,1707.0,R,separate,25989313,Quarterbridge Road,trunk
+1707.0,1948.0,R,separate,39187493,Quarterbridge Road,trunk
+1948.0,1952.0,R,separate,25986488,Peel Road,trunk
+1952.0,1969.0,R,separate,186060139,Quarterbridge,trunk
+1969.0,1993.0,R,separate,186060138,Peel Road,trunk
+1993.0,2048.0,R,separate,1101185707,Peel Road,trunk
+2048.0,2089.0,R,separate,25988484,Peel Road,trunk
+2173.0,2627.0,R,separate,25988484,Peel Road,trunk
+2642.0,2699.0,R,separate,25987737,Braddan Bridge,trunk
+2699.0,2775.0,R,separate,25987490,Union Mills Main Road,trunk
+2775.0,3584.0,R,separate,369383395,Union Mills Main Road,trunk
+3584.0,4109.0,R,separate,163463276,Union Mills Main Road,trunk
+4109.0,4173.0,R,separate,845468320,Union Mills Main Road,trunk
+4173.0,4182.0,R,separate,845468319,Union Mills Main Road,trunk
+4182.0,4213.0,R,separate,1196054123,Union Mills Main Road,trunk
+4213.0,4296.0,R,separate,37880080,Union Mills Main Road,trunk
+4296.0,4422.0,R,separate,25987090,Peel Road,trunk
+4422.0,4500.0,R,separate,1469926421,Peel Road,trunk
+4500.0,4795.0,R,separate,163463285,Peel Road,trunk
+4795.0,5700.0,R,separate,163463286,Peel Road,trunk
+5700.0,6375.0,R,separate,1195657413,Peel Road,trunk
+6375.0,6460.0,R,separate,1195657414,Peel Road,trunk
+6460.0,7503.0,R,separate,38753836,Peel Road,trunk
+7503.0,7516.0,R,separate,38753835,Peel Road,trunk
+7516.0,7628.0,R,separate,1195657395,Crosby Main Road,trunk
+7628.0,7803.0,R,separate,413033578,Crosby Main Road,trunk
+7803.0,8168.0,R,separate,166769709,Peel Road,trunk
+8168.0,8971.0,R,separate,172088844,Peel Road,trunk
+8971.0,9220.0,R,separate,1305514015,Peel Road,trunk
+9220.0,9337.0,R,separate,1305514010,Peel Road,trunk
+9337.0,10556.0,R,separate,166769707,Peel Road,trunk
+10556.0,10570.0,R,separate,845468315,Peel Road,trunk
+10570.0,10812.0,R,separate,845468316,Peel Road,trunk
+10812.0,12167.0,R,separate,165129772,Peel Road,trunk
+12167.0,12251.0,R,separate,25988777,Peel Road,trunk
+12251.0,12948.0,R,no,25987903,,trunk
+12948.0,13065.0,R,no,42342460,Glen Helen Road,trunk
+13065.0,13093.0,R,no,165802048,Glen Helen Road,trunk
+13093.0,13107.0,R,separate,528717367,Glen Helen Road,trunk
+13107.0,13121.0,R,separate,528717366,Glen Helen Road,trunk
+13121.0,15364.0,R,separate,165802049,Glen Helen Road,trunk
+15364.0,15526.0,R,no,1195661132,Glen Helen Road,trunk
+15526.0,16101.0,R,no,280419076,,trunk
+16101.0,16176.0,R,separate,1195661133,,trunk
+16176.0,16771.0,R,separate,1167623842,,trunk
+16771.0,17553.0,R,separate,1167623841,Cronk-y-Voddy Straight,trunk
+17553.0,19074.0,R,separate,1195661136,,trunk
+19074.0,19183.0,R,no,1195661137,,trunk
+19183.0,20326.0,R,separate,280419075,,trunk
+20553.0,20877.0,R,separate,1195661138,,trunk
+20890.0,21833.0,R,separate,162744409,,trunk
+21870.0,21938.0,R,separate,162744409,,trunk
+22044.0,22614.0,R,separate,1108350126,Douglas Road,trunk
+22614.0,22864.0,R,separate,25986792,Douglas Road,trunk
+22864.0,22966.0,R,separate,37948937,Kirk Michael Main Road,trunk
+22966.0,23644.0,R,separate,112575037,Kirk Michael Main Road,trunk
+27407.0,27488.0,R,no,1197711980,Ballaugh Main Road,trunk
+27488.0,27503.0,R,no,25987835,Ballaugh Main Road,trunk
+29513.0,29632.0,R,yes,436655771,,trunk
+29632.0,30801.0,R,no,37948939,Sulby Main Road,trunk
+31669.0,31741.0,R,yes,1197716936,Sulby Main Road,trunk
+32261.0,32282.0,R,separate,1035163670,Sulby Bridge,trunk
+32282.0,32521.1,R,separate,527457426,,trunk
+32521.1,32638.1,R,separate,412956700,Lezayre Road,trunk
+32638.1,32720.1,R,separate,1197716937,Lezayre Road,trunk
+37799.1,37921.1,R,separate,1197716939,Lezayre Road,trunk
+37921.1,38139.1,R,separate,436655773,Lezayre Road,trunk
+38139.1,38198.1,R,yes,99350142,Parliament Square,trunk
+38198.1,38294.1,R,yes,25989252,Albert Road,trunk
+38294.1,38335.1,R,yes,412947466,Queen's Pier Road,trunk
+38335.1,38552.1,R,yes,25988205,Queen's Pier Road,trunk
+38552.1,38584.1,R,yes,1197166904,May Hill,trunk
+38584.1,39103.1,R,yes,25988107,May Hill,trunk
+39103.1,39215.1,R,yes,1197166903,May Hill,trunk
+39215.1,39325.1,R,yes,101184647,The Hairpin,trunk
+39990.1,41072.1,R,no,1288083919,Mountain Road,trunk
+41072.1,42377.1,R,no,163040576,Mountain Road,trunk
+42377.1,42402.1,R,no,163040577,Mountain Road,trunk
+42402.1,42955.1,R,no,157535006,Mountain Road,trunk
+42955.1,42973.1,R,no,157535003,Mountain Road,trunk
+42973.1,43034.1,R,no,157535005,Mountain Road,trunk
+43034.1,43056.1,R,no,157535004,Mountain Road,trunk
+43056.1,43580.1,R,no,162961247,Mountain Road,trunk
+43580.1,43601.1,R,no,162961250,Mountain Road,trunk
+43601.1,43620.1,R,no,157535002,Mountain Road,trunk
+43620.1,43641.1,R,no,157535001,Mountain Road,trunk
+43641.1,45592.1,R,no,162961262,Mountain Road,trunk
+45592.1,45603.1,R,no,162961256,Mountain Road,trunk
+45603.1,45909.1,R,no,162961264,Mountain Road,trunk
+45909.1,45930.1,R,no,162961266,Mountain Road,trunk
+45930.1,48798.1,R,no,25987526,Mountain Road,trunk
+48848.1,49697.1,R,no,921520046,Mountain Road,trunk
+49697.1,50804.1,R,no,25988097,Mountain Road,trunk
+50804.1,54284.1,R,no,25986145,Mountain Road,trunk
+54284.1,55039.1,R,no,1288083920,Mountain Road,trunk
+55039.1,55425.1,R,no,1288083921,Mountain Road,trunk
+55425.1,55807.1,R,no,1288083922,Mountain Road,trunk
+55807.1,57003.1,R,no,25986367,Mountain Road,trunk
+57003.1,57815.1,R,no,186708041,Mountain Road,trunk
+57999.1,58365.1,R,separate,25987278,Hillberry,trunk
+58365.1,58734.1,R,separate,25987899,Hillberry Road,trunk
+58734.1,58896.1,R,separate,25987630,Hillberry Road,trunk
+58896.1,59147.1,R,separate,183100046,Bemahague Road,trunk
+59147.1,59487.1,R,separate,160422259,Bemahague Road,trunk
+59998.1,60104.1,R,separate,39187486,Glencrutchery Road,trunk
+60104.1,60612.1,R,separate,436480087,Glencrutchery Road,trunk

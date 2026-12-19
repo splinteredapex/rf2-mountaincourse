@@ -657,6 +657,33 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     #   wall or hedge back to 4.1 m at 31 station-sides of the film check. low = every forecourt row, as lap 0.40.6.
     forecourt_min_confidence: high
     widen_to_edge_max_m: 1.0
+    # witnesses (T-011 part 3 with T-107 item 1, 19 Dec 2026; docs/pavements.md "Part 3"): two more witnesses per row and
+    #   side, the April 2025 360-degree lap (a film, read blind every 10 m, both sides; 8 % footway-call error) and the
+    #   course's own OpenStreetMap sidewalk tags (data/map_sidewalk_tags.csv, (c) OpenStreetMap contributors, ODbL).
+    #   Two agreeing sources, at least one a film, decide; a two-film (high) survey row is overridden only when BOTH the
+    #   360 lap and the map tag contradict it; one source alone or a split keeps the 0.40.8 code. Within end_margin_m of a
+    #   360 row's own footway end the 360 lap does not vote by itself (its alignment is +-10-20 m): the map's way end or
+    #   the survey sets the run end. A footway the 0.40.8 build did not draw is narrowed to stand in front of a surveyed
+    #   wall, hedge or bank (never pushes it back; not drawn under draw_min_m). false = exactly lap 0.40.8's pavements.
+    witnesses:
+      enabled: true
+      lap360_file: data/ground_strip_lap360_2025.csv
+      map_tags_file: data/map_sidewalk_tags.csv
+      end_margin_m: 20
+      override_min_confidence: med     # a 360 row overriding a two-film row must be at least this sure
+      draw_min_m: 0.7
+      fit_new_to_edge: true
+      default_width_m: 1.2
+    # contested_strip (coordinator's default, 19 Dec; Chris may overrule): the 1.0-1.3 m tarmac strip behind a low or
+    #   painted kerb in the country (SEEN 360 lap 26,750 L, 33,700 L, 11,750 R), where the witnesses add a footway at a
+    #   read width up to max_width_m, is drawn as a narrow kerbed footway at that width, not grass. false = those rows as
+    #   0.40.8 (the rest of the witnesses' verdicts stay).
+    contested_strip: {enabled: true, max_width_m: 1.3}
+    # narrow_strips (T-011 part 3, pavements.md "What is left" 2): a kerbed hard strip the films read narrower than
+    #   min_width_m (at least min_width_m here, raised kerb, tarmac or flags; no film reads verge or a wall at the tarmac
+    #   there) is drawn as a kerb and a hard strip at its width (at least draw_min_m, 0.1 m clear of the 0.5 m corridor
+    #   column), not grass. Never pushes a surveyed wall. false = grass to the tarmac as 0.40.8.
+    narrow_strips: {enabled: true, min_width_m: 0.5, draw_min_m: 0.6}
   # A data/building_fronts.csv row's wall_ground: the ground floor in another colour, the upper storey and gables in its
   # wall (review-v0.27.0 finding 2: the Glencrutchery Road house, navy cladding over a white ground floor, 2023 onboard
   # 1264.0 and 1264.5 s). Drawn by house types only. false = one colour, as 0.27.0.

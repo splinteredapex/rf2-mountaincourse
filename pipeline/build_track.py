@@ -1120,9 +1120,9 @@ def wear_zone(s_map, step, scn, track, root: Path):
     z = np.zeros(len(s_map), bool)
     if not c.get("enabled", False):
         return z
-    if c.get("villages", True) and scn is not None and getattr(scn, "pav_area", None) is not None \
-            and len(scn.pav_area) == len(z):
-        vil = np.asarray(scn.pav_area).any(axis=1)
+    pa_ = getattr(scn, "pav_area_road", getattr(scn, "pav_area", None)) if scn is not None else None   # T-011 part 3
+    if c.get("villages", True) and pa_ is not None and len(pa_) == len(z):
+        vil = np.asarray(pa_).any(axis=1)
         forms = set(c.get("built_forms") or [])
         sty = root / "data/scenery_style.csv"
         if forms and sty.exists():                       # only inside the stretches the film calls built-up
@@ -1477,8 +1477,11 @@ def build(section_name: str, config=None, profile_only=False):
         from scenery import film_edge_cells
         film_strip_ = ground_strip.film_strip(cfg, work, st, film_edge_cells(work / "data/roadside_survey.csv"))
         if film_strip_ is not None:
+            # narrow_strips (T-011 part 3): a kerbed strip of 0.6-0.8 m needs the column 0.1 m clear of the 0.5 m one
+            ns_ = ((cfg["scenery"]["pavements_film"].get("narrow_strips") or {}).get("enabled", False))
             side_l, side_r = ground_strip.pavement_columns(side_l, side_r, side, film_strip_,
-                                                           float((cfg.get("scenery") or {}).get("pavement_width_m", 2.0)))
+                                                           float((cfg.get("scenery") or {}).get("pavement_width_m", 2.0)),
+                                                           min_gap=0.1 if ns_ else 0.2)
     off2 = np.concatenate([-(h2 + side_r[:, ::-1] * fit_r[:, None]), unit * h2, h2 + side_l * fit_l[:, None]], axis=1)
     E = pe[:, None] + le[:, None] * off2
     N = pn[:, None] + ln[:, None] * off2
