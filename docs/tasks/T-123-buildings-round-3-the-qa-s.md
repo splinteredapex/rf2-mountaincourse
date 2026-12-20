@@ -4,7 +4,7 @@ title: Buildings round 3 - the QA's leftovers, a film row copying a neighbour's 
 lane: objects
 sections: [all]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: buildings-r3
@@ -44,3 +44,4 @@ What T-119's QA and T-120 left, in order:
 - 2026-12-20: claimed by buildings-r3 (Opus agent)
 - 2026-12-20: released: Merged (buildings-r3 09f51f5, merge 3063ca4; full suite passes) - scenery.film_match_t123 (9 outlines lose a wrongly copied look), qa_buildings_t123 and hand_typed_t123 (the houses behind the Old Courthouse white render and slate), tile_red_t123 (tile_red_brown). Left - a ten-place film check of the narrowed rows, QA actions 20, 21, 22, 29, 35, 36, 37, three buildings the map lacks that need a second film (19,040 L, 20,010-20,030 L, 26,840 R), dbbe8fd1's roof, tile_dark_brown on the Ramsey edge, Bray Hill's red tiles
 - 2026-12-20: merged. Coordinator's reading of the sheets - 22,980 the white houses behind the Courthouse match the 360 film; 38,950 the orange roofs now red-brown as the car film. For lap 0.40.21
+- 2026-12-20: checked. In lap 0.40.21 (built 05.47-06.59 from 20cb768) - stats and renders read, docs/changes/CHANGES_v0.40.21.md

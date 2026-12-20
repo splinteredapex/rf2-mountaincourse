@@ -3980,3 +3980,18 @@ Read again, not changed:
   block capitals, ending in a rounded end where the 2023 film's fence ends. Honest reading: close up the stand-in capitals
   read as nonsense words; at speed they read as lettering. Not seen in the game: check the new material's colour and
   print at Gorse Lea in the next drive.
+
+## 20 Dec, 07:25: build 0.40.21 (patch; not exported)
+
+Built 05:47 to 06:59 from `20cb768`; checks and renders to 07:19; backed up to `out/backup/build_lap_v0.40.21`.
+`docs/changes/CHANGES_v0.40.21.md`.
+
+- **Four marked lines, none new:** the Bray Hill filling station's shop on the crossroads' side-road tarmac
+  (`Buildings_001`, was `Walls_001`), the grey fence at 39,111 L (was `fence`), the clipped hedge at 59,985-59,999 L
+  (was `hedge`). Each stood on that tarmac in 0.40.20.
+- **Textures +52.0 MB, not the +30.4 the sessions reported:** `hedge_clipped` has a colour map and a game albedo of
+  22.4 MB each. Noted on T-118.
+- **Read in the renders:** the filling station (395), the 11th Milestone without the grey outbuilding (18,330), the
+  band cured at 33,300 R, no Mountain shelter drawn twice. **The Mountain Box's bales read as a black ball from the
+  approach (46,170)**: a brief for the objects lane.
+- Fence gaps (126 m left) and height misses (22) are 0.40.20's: T-124's fix is merged for 0.40.22.

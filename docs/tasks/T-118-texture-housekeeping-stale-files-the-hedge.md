@@ -41,3 +41,4 @@ whose stem appears in no `materials/*.json`, `textures/materials.json`, `.scn` o
 
 ## Log
 - 2026-12-20: ready. Added 20 Dec - hedge_clipped (T-091 round 5) is in stage group other because config group_members is tested against the plain config and the material only exists through its texture_budget item. Put it with hedge (walls) so ibl_switch flips them together
+- 2026-12-20: ready. Lap 0.40.21 - hedge_clipped writes c_hedge_clipped and smc_hedge_clipped_Alb at 22.4 MB each (textures plus 52.0 MB, not 30.4)

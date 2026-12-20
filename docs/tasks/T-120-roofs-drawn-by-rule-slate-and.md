@@ -4,7 +4,7 @@ title: Roofs drawn by rule - slate and tile shares as the films show
 lane: objects
 sections: [all]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: roofs-rule
@@ -40,3 +40,4 @@ kind of building and place, from what the films show, so no stretch reads as a s
 - 2026-12-20: claimed by roofs-rule (Opus agent)
 - 2026-12-20: released: Handed back (302a089) - roof_rule_t120 (44 rule-tiled roofs read in films, 10 really tiled; tiled rule roofs 410 to 196 lap-wide, 182 to 87 within 25 m; Ramsey edge zone tiled), qa_buildings_t120 (QA actions 1-19 and 23-34), barn_fix_t120 (25 barns become houses). Left - actions 20 21 22 29 31 35 36 37 (low confidence), the film-row-copies-a-neighbour fault, tile_red too orange (T-123)
 - 2026-12-20: merged. Merged 363963b (1,136 tests pass, 6 skipped). Built as the lap after 0.40.20. Render 58700 58377 38950 46170 47468 50792 54251 30719 42039 35371 54590. Check on the lap that no shelter is drawn twice (glazed_hut registers as a marshals' hut)
+- 2026-12-20: checked. In lap 0.40.21 (built 05.47-06.59 from 20cb768) - stats and renders read, docs/changes/CHANGES_v0.40.21.md

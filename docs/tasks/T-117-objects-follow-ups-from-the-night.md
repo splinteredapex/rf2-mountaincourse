@@ -4,7 +4,7 @@ title: Objects follow-ups from the night of 19-20 Dec - Bishopscourt's post box 
 lane: objects
 sections: [1A,1B,2C,3A,4B,4D]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: objects-fixes
@@ -44,3 +44,4 @@ Small faults in the objects lane found on the laps and sheets of 19 and 20 Dec, 
 - 2026-12-20: claimed by objects-fixes (Opus agent)
 - 2026-12-20: released: Handed back (e711018) - Bray Hill EVF, Crosby roofs, Glen Tramman store, Milntown sheeting, Bedstead scaffold, the 11th Milestone outline, the Victory Cafe's neighbour. Left - Bishopscourt post box and Bray's brick wall (edge lane briefs), Hailwood's sentry box right as drawn, K tree field cards (far lane, T-121)
 - 2026-12-20: merged. Merged a792c91 (1,119 tests pass, 6 skipped). Built as the lap after 0.40.20. Render 375 395 7530 25185 35050 36570 59105 18330 49470
+- 2026-12-20: checked. In lap 0.40.21 (built 05.47-06.59 from 20cb768) - stats and renders read, docs/changes/CHANGES_v0.40.21.md

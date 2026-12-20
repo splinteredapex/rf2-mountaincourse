@@ -4,7 +4,7 @@ title: Hedges round 4 - bushes with their own form on the narrow roads, the foot
 lane: edge
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: hedges-r5
@@ -70,3 +70,4 @@ has driven by then; (2) to (4) do not depend on it.
 - 2026-12-20: claimed by hedges-r5 (Opus agent)
 - 2026-12-20: released: Round 5 handed back (77bf7eb) - spray_tone (the band at 33,300 R was the leaning sprays, white and sky-lit), foot_on_bank, clipped_material (hedge_clipped, +22.4 MB), conker_tone. Triangles unchanged, +3-4 objects a view where clipped hedges stand, alpha unchanged
 - 2026-12-20: merged. Merged 1b8279c (1,126 tests pass after two end-of-scenery tests were loosened). Built as the lap after 0.40.20. Render 33300 33320 9590 35752 35880 35960. hedge_clipped is in stage group other (T-118)
+- 2026-12-20: checked. In lap 0.40.21 (built 05.47-06.59 from 20cb768) - stats and renders read, docs/changes/CHANGES_v0.40.21.md
