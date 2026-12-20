@@ -23,7 +23,9 @@ Materials=cem,wall,cmwl
 
 def test_hedge_leaves_have_their_own_soft_surface_and_banks_stay_in_wall():
     s = tdf.load_surfaces()
-    assert s["hedge"]["materials"] == ["hedge"] and "hedge" not in s["wall"]["materials"]
+    # hedge_clipped: hedges round 5 (T-091), a clipped hedge's own material, the same leaves (tests/test_t091_round5.py)
+    assert s["hedge"]["materials"] == ["hedge", "hedge_clipped"]
+    assert "hedge" not in s["wall"]["materials"] and "hedge_clipped" not in s["wall"]["materials"]
     for hard in ("bank", "stone_wall", "wall_house", "coll_tree", "bld_wall"):
         assert hard in s["wall"]["materials"], f"{hard} must stay immovable"
     assert s["hedge"]["stock"] == "HayB" and s["hedge"]["set"]["Spring"] > 0 and s["hedge"]["set"]["Damper"] > 0

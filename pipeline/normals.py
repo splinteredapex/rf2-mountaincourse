@@ -35,6 +35,7 @@ SMOOTH = {
     ("Spectators", "moor_bank"): ("ground", 72.0),
     ("Walls", "moor_earth"): ("ground", 72.0),      # bare earth scars on those faces (scenery.mountain_scars)
     ("Hedges", "hedge"): ("hedge", 100.0),          # round over the top: a hedge has no arris
+    ("Hedges", "hedge_clipped"): ("hedge", 100.0),  # hedges round 5 (T-091): a clipped hedge in its own material, as hedge
     ("Trees", "tree_bark_rough"): ("trunk", 100.0),
     ("Trees", "tree_bark_smooth"): ("trunk", 100.0),
     ("Trees", "tree_bark_plates"): ("trunk", 100.0),
