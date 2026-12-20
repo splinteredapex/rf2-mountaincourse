@@ -3928,3 +3928,9 @@ Read again, not changed:
 - **Edge-lane geometry, by the render only:** the lone stone-wall stub at the junction mouth 22,860 L, the wall cube
   26,984 R, the hedge block on the hedge top at 32,950 R (hedge material), the stone pillar 60,599 R: none is an objects
   file's; not checked in the data.
+- **Renders** (section builds oq_a, oq_d, oq_f, oq_g, oq_i; textures of lap 0.40.20 plus the section's own
+  `air_fence_print_red`): Glen Vine reads as a row of low cottages behind gardens (stacks still small); 7,636 L a dark
+  green store as both films; Sulby's bungalow beige under a brown tiled roof; Gorse Lea a red cushion in modules with white
+  block capitals, ending in a rounded end where the 2023 film's fence ends. Honest reading: close up the stand-in capitals
+  read as nonsense words; at speed they read as lettering. Not seen in the game: check the new material's colour and
+  print at Gorse Lea in the next drive.

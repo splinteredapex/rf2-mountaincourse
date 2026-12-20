@@ -446,7 +446,7 @@ the platform item `texture_budget.items.air_fence_print_t129` in `config/materia
   5 m. The capitals are our own stand-in and spell nothing: the sponsor's mark is partner art (none in the repo).
   - SEEN: colour, lettering colour and place, form (2023 234.2-234.9 s). ESTIMATED: height +-0.1 m, letter size, spacing.
   - Not drawn: the last 15 m "plain white and red sections" of the survey note.
-  - Cost: one material (colour 4096 x 512, spec and normal 2048 x 256, about 13 MB with mips); collides as `air_fence`
+  - Cost: one material (colour 4096 x 512, spec and normal 2048 x 256: 3.7 MB of DDS with mips, measured); collides as `air_fence`
     (`config/surfaces.yaml`). The cushion is about 28 triangles a metre against the board's 12: about +1,300 triangles.
 - **Kate's Cottage, 54,680 R: the green cabin is dropped.** The 2023 row "dark green cabin or container behind the
   marshals" (med, 1,128.7 s) drew a green steel cabin beyond the wall. Neither the 2023 onboard (1,127.3-1,129.1 s) nor
