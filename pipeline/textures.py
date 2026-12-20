@@ -550,6 +550,61 @@ def cc0_detail(dname, C, n):
     return g, tile, ao ** (1 - bake)
 
 
+# ----------------------------------------------------------------------------- T-113 round 2: photographic leaf fill
+def _blur_masked(a, cov, sigma):
+    """Normalised gaussian blur of a (H, W[, C]) over the covered texels only (cov 0..1): the masses' own colour and
+    light carried a little past their edge, never the clear texels' colour."""
+    w = texgen.blur(cov, sigma)
+    num = texgen.blur(a * (cov[..., None] if a.ndim == 3 else cov), sigma)
+    return num / np.clip(w, 1e-4, None)[..., None] if a.ndim == 3 else num / np.clip(w, 1e-4, None)
+
+
+def photo_fill(rgba, e, seed=0):
+    """Leaf-scale light and shade of a CC0 photo under a drawn leaf texture's masses (T-113 round 2, config/materials.yaml
+    settings.photo_fill.<atlas>): out = the drawing blurred over `keep_px` (its masses, their lit tops and dark hearts, its
+    colour) x the photo's own detail finer than that (each leaf's light and the dark gaps between leaves: the photo
+    divided by its blur over keep_px), the photo tile scaled by `scale` and tiled over the atlas, on green texels only
+    (limbs, stems and bark keep their drawing). Alpha untouched, so the
+    cards' outlines, the trims (data/atlas_trim.json) and the leaf overdraw stay exactly as drawn. Keys: set (assets/cc0
+    folder), scale (the photo tile is resized by it: leaf size in the atlas / in the photo), keep_px (texels), strength
+    (exponent on the photo's detail), chroma (share of the photo's own hue variation kept), block_px (atlas cell, done one
+    at a time), green_min (green over red and blue for a full leaf texel). Returns a new RGBA array."""
+    folder = CC0 / e["set"]
+    im = Image.open(folder / "albedo.jpg").convert("RGB")
+    k = float(e.get("scale", 1.0))
+    n = max(16, int(round(im.size[0] * k)))
+    P = np.asarray(im.resize((n, n), Image.LANCZOS), float) / 255.0
+    H, W = rgba.shape[:2]
+    rng = np.random.default_rng(seed)
+    dy, dx = int(rng.integers(n)), int(rng.integers(n))
+    P = np.take(np.take(P, (np.arange(H) + dy) % n, 0), (np.arange(W) + dx) % n, 1)
+    keep = float(e.get("keep_px", 24))
+    Wl = np.array([0.2126, 0.7152, 0.0722])
+    Lp = P @ Wl
+    hf = Lp / np.clip(texgen.blur(Lp, keep), 1e-4, None)
+    hf = np.clip(hf, 0.05, 3.0) ** float(e.get("strength", 1.0))
+    cp = P / np.clip(Lp, 1e-4, None)[..., None]
+    cp = cp / np.clip(texgen.blur(cp, keep), 1e-4, None)
+    cp = 1 + float(e.get("chroma", 0.3)) * (cp - 1)
+    out = rgba.copy()
+    B = int(float(e.get("block_px", 0))) or max(H, W)            # atlases: one cell at a time (cells are padded, alpha 0 between)
+    for y0 in range(0, H, B):
+        for x0 in range(0, W, B):
+            sl = (slice(y0, y0 + B), slice(x0, x0 + B))
+            a = rgba[sl]
+            cov = (a[..., 3] > 0.02).astype(float)
+            if not cov.any():
+                continue
+            lf = _blur_masked(a[..., :3], cov, keep)
+            rgb = np.clip(lf * hf[sl][..., None] * cp[sl], 0, 1)
+            # leaves only: the drawn limbs, stems and bark (not green) keep their drawing
+            d = a[..., :3]
+            leaf = np.clip((d[..., 1] - np.maximum(d[..., 0], d[..., 2])) / float(e.get("green_min", 0.03)), 0, 1)[..., None]
+            rgb = d + leaf * (rgb - d)
+            out[sl][..., :3] = np.where(cov[..., None] > 0, rgb, lf)
+    return out
+
+
 # ----------------------------------------------------------------------------- build
 def read_materials(build: Path):
     names = []
@@ -897,12 +952,19 @@ def tree_atlases(tex, put, keep=None, grade=None):
     foliage levels (materials_json.calibrate, over the leaf texels only)."""
     import trees
     import leafart
+    import texbudget
     out = {}
     src = "leaf scans (pipeline/leafart.py)" if trees.LEAF_ART and leafart.have_photos() else "pipeline/trees.py"
     for mat, kind in (("veg_crowns", "crowns"), ("veg_clusters", "clusters"), ("veg_shrubs", "shrubs")):
         a = trees.shrub_atlas() if kind == "shrubs" else trees.atlas(kind)
         if kind != "shrubs":
             _trim_check(mat, a)
+        S_ = texbudget.load()["settings"]
+        pf = (S_.get("photo_fill") or {}).get(mat)                       # T-113 round 2 (config/materials.yaml)
+        if pf and pf.get("enabled", True):
+            f_ = float(S_.get("leaf_atlas_scale", 1)) / 2.0              # the numbers are for leaf_atlas_scale 2
+            pf = {**pf, **{k_: float(pf[k_]) * f_ for k_ in ("scale", "keep_px", "block_px") if k_ in pf}}
+            a = photo_fill(a, pf, seed=sum(map(ord, mat)))
         if grade and grade.get(mat):
             a = materials_json.calibrate(a, grade[mat], a[..., 3] >= ALPHA_REF / 255)
         if keep is not None:
@@ -1221,6 +1283,11 @@ def hedge_edge(tex, put, length_m=HEDGE_EDGE_M[0], height_m=HEDGE_EDGE_M[1], kee
     cfg = texbudget.load()
     fw, fh = (int(v) for v in cfg["settings"].get("hedge_edge_px", [2048, 256]))   # texture_budget: [4096, 512]
     rgba = leafart.fringe(fw, fh, length_m, height_m, np.random.default_rng(17))
+    pf = (cfg["settings"].get("photo_fill") or {}).get("hedge_edge")             # T-113 round 2 (config/materials.yaml)
+    if pf and pf.get("enabled", True):
+        f_ = fw / 4096.0                                                  # the numbers are for hedge_edge_px [4096, 512]
+        pf = {**pf, **{k_: float(pf[k_]) * f_ for k_ in ("scale", "keep_px") if k_ in pf}}
+        rgba = photo_fill(rgba, pf, seed=17)
     g = (cfg["settings"].get("leaf_grade") or {}).get("hedge_edge")
     if g:
         rgba = materials_json.calibrate(rgba, g, rgba[..., 3] >= ALPHA_REF / 255)

@@ -42,7 +42,12 @@ PLAIN, BW, WHITE, RW = 0, 1, 2, 3
 KIND = "Markings"
 DEFAULTS = {"enabled": False, "data": "data/kerb_form_survey.csv", "height_default_m": 0.12, "height_min_m": 0.06,
             "height_max_m": 0.17, "block_default_m": 1.0, "dropped_m": 0.025, "top_m": 0.16, "proud_m": 0.012,
-            "batter_m": 0.012, "round_m": 0.035, "below_m": 0.02, "faded_as": "black/white", "material_plain": "kerb"}
+            "batter_m": 0.012, "round_m": 0.035, "below_m": 0.02, "faded_as": "black/white", "material_plain": "kerb",
+            "kerb_paint_t113": False}
+# kerb_paint_t113 (T-113 round 2, 20 Dec 2026): the skin's white and black blocks in painted-concrete materials
+# (config/materials.yaml texture_budget.items.photo_kerb_paint: kerb_paint_white / kerb_paint_black, the kerbstone's
+# CC0 concrete grain under the paint) instead of the road paint's line_white and the atlas black. False = 0.40.16's skin.
+PAINT_T113 = ("kerb_paint_white", "kerb_paint_black")
 
 
 def cfg(scenery_c: dict) -> dict:
@@ -186,6 +191,7 @@ def draw(sc, lay, surface, P, c: dict) -> dict:
              "flush_m": 0.0, "unread_m": 0.0, "raised_in_mouth_m": 0.0, "triangles": 0, "runs": 0}
     top_m, proud, batter, rnd, below = (float(c[k]) for k in ("top_m", "proud_m", "batter_m", "round_m", "below_m"))
     plain_mat = str(c["material_plain"])
+    white_mat, black_mat = PAINT_T113 if c.get("kerb_paint_t113") else ("line_white", BLACK)
     tri0 = sum(m.tris for (nm, _), m in lay.parts.items() if nm.startswith(KIND + "_"))
     for col, sgn in ((0, 1.0), (1, -1.0)):
         form = fm.form[:, col]
@@ -254,9 +260,9 @@ def draw(sc, lay, surface, P, c: dict) -> dict:
                 if code == PLAIN:
                     mat = plain_mat
                 elif is_white[q]:
-                    mat = "line_white"
+                    mat = white_mat
                 else:
-                    mat = {BW: BLACK, RW: "line_red", WHITE: plain_mat}[code]
+                    mat = {BW: black_mat, RW: "line_red", WHITE: plain_mat}[code]
                 if mat == plain_mat and not is_lone:
                     continue                # a gap between white blocks on a pavement kerb: the corridor's kerb shows
                 out = np.array([sgn * le[i0], sgn * ln[i0], 0.0])        # away from the road
@@ -274,7 +280,7 @@ def draw(sc, lay, surface, P, c: dict) -> dict:
                     continue
                 e_, n_, z_, i0 = at(p_end)
                 t_ = np.array([sc.te[run[i0]], sc.tn[run[i0]], 0.0]) * dirn
-                mat = plain_mat if code == PLAIN else "line_white"
+                mat = plain_mat if code == PLAIN else white_mat
                 pts = [P(e_[p_], n_[p_], z_[p_]) for p_ in range(5)]
                 _face(lay, mat, float(e_[0]), float(n_[0]), [pts[0], pts[1], pts[2], pts[3]], t_)
                 _face(lay, mat, float(e_[0]), float(n_[0]), [pts[0], pts[3], pts[4]], t_)

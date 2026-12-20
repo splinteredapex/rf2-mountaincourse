@@ -537,6 +537,40 @@ texture_budget:
     # 9,590, 18,500, 25,300, 35,880 and 59,480), so not clearly better; true = the trial's chroma, for a look in the game.
     photo_grass_colour: {on: false, set: {cc0.details.verge.chroma: 0.4, cc0.details.sod.chroma: 0.4,
                                          cc0.details.pasture.chroma: 0.3, cc0.details.lawn.chroma: 0.3}}
+    # ---- T-113 round 2 (20 Dec 2026, docs/photo-textures.md "Round 2"): the hedge face, bark and kerbs from CC0 photos.
+    # photo_hedge_face: the hedge face's grain (c_hedge, s_hedge, n_hedge; the hedge and the lower face of shaped hedges)
+    #   from CC0 photographs of a beech hedge (Wikimedia Commons, author Abraham, 2025), quilted into a seamless 4 m tile by
+    #   tools/photo_tile.py (assets/cc0/hedge_photo): real leaves with dark gaps between them, in place of hedge_mass's
+    #   stamped leaf scans in drawn light masses (the lime-and-black blotches of 0.40). Recoloured to the hedge's own
+    #   colour (materials.hedge.colour, hedge_face_v4) with part of the photo's own hue kept (chroma). ESTIMATED: the
+    #   photo's scale (leaves 5-8 cm, from the beech leaves' size), chroma, normal. Same map sizes:
+    #   +0 MB. false = the hedge_mass grain of 0.40.16.
+    photo_hedge_face: {on: true, set: {cc0.details.hedge: {set: hedge_photo, size: 4096, chroma: 0.35, normal: 0.6}}}
+    # photo_bark: smooth bark (beech, sycamore, rowan, holly: tree_bark_smooth) from ambientCG Bark005, a smooth grey beech
+    #   trunk with green algae, in place of chinese_hackberry_bark, whose pale lichen spots read as blotches (25,300) and,
+    #   with the light colour, as a concrete pillar (the Conker Fields' beech at 35,960 L, T-111 sheet). Colour
+    #   [115, 112, 104] -> [94, 92, 84]: the films' great beech trunks are mid grey under their crowns (2022 car film
+    #   2,033-2,038 s, 2023 onboard 729.1-729.7 s). ESTIMATED: the scan's real size (2 m), colour, chroma. Same map sizes:
+    #   +0 MB. false = the smooth bark of 0.40.16.
+    photo_bark: {on: true, set: {cc0.details.bark_smooth: {set: Bark005, size: 2048, chroma: 0.45, even_m: 0.6},
+                                 materials.tree_bark_smooth.colour: [94, 92, 84]}}
+    # photo_kerb_tone: the plain kerbstone a step darker again ([110, 109, 104] -> [98, 97, 92]): round 1 rendered it 184
+    #   against the road's 151 at 35,880 (sunlit); the 2022 car film and 2023 onboard show a mid-grey concrete only a
+    #   little lighter than the tarmac. ESTIMATED: the level (offline renders; judge in the game). false = round 1's kerb.
+    photo_kerb_tone: {on: true, set: {materials.kerb.colour: [98, 97, 92]}}
+    # photo_hedge_edge: the hedge's ragged top (hedge_edge, the cut-out fringe strip) takes the same photo's leaves under its
+    #   drawn sprays' light and colour (pipeline/textures.photo_fill): alpha, outline and leaf overdraw exactly as drawn, so
+    #   the top matches the photographic face below it. false = the stamped-leaf fringe of 0.40.16.
+    photo_hedge_edge: {on: true, set: {settings.photo_fill.hedge_edge: {set: hedge_photo, scale: 0.5, keep_px: 30, chroma: 0.3}}}
+    # photo_clusters: the near leaf clusters (veg_clusters) the same way: each drawn mass keeps its shape, its lit top, dark
+    #   heart and colour (and the cards their trims and alpha), the leaf-scale light and shade and the dark gaps between
+    #   leaves come from the photo; limbs and bark keep their drawing. scale: the photo's leaves to the drawn leaves' size
+    #   (~30 px a leaf at leaf_atlas_scale 2). ESTIMATED: scale, keep_px, chroma. false = the stamped-leaf clusters of 0.40.16.
+    photo_clusters: {on: true, set: {settings.photo_fill.veg_clusters: {set: hedge_photo, scale: 0.53, keep_px: 40, chroma: 0.3, block_px: 1024}}}
+    # photo_crowns: the same fill on the tree crowns (veg_crowns, ~8 px a leaf). OFF (T-113 round 2 review): at 1:1 it flattens
+    #   the drawn sub-clumps into an even leaf blanket and against the sky at 2,200 and 35,880 it is no better; the crowns'
+    #   limit is the card shapes and the mass form (edge lane), not the leaf texture. true = the fill as tried.
+    photo_crowns: {on: false, set: {settings.photo_fill.veg_crowns: {set: hedge_photo, scale: 0.15, keep_px: 12, chroma: 0.3, block_px: 1024}}}
 
 pbr:
   enabled: true
