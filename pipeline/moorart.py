@@ -376,12 +376,14 @@ def mound(m0, m1, P, rng, look, x, y, z, h, r, tint, foot=0.62, facing=None, par
         clump(None, m1, P, rng, look, x, y, z, h, r, tint, foot=foot, facing=facing, cards=0)
 
 
-def ribbon(mesh, P, pts, z, heights, toward, strip, tint_foot, tint_top, lean_m=0.10, u_per_m=0.5, u_start=0.0):
+def ribbon(mesh, P, pts, z, heights, toward, strip, tint_foot, tint_top, lean_m=0.10, u_per_m=0.5, u_start=0.0,
+           v_from=0.0):
     """A run of long-grass strip quads standing on pts (n, 2) at ground heights z (n,), each `heights` tall (n,), facing
     the road (`toward` (n, 2) unit vectors from the grass to the road) and leaning a little away from it. Single-sided:
     the riders see it from the road. UVs run along the strip (u_per_m strips a metre) and wrap: the strip tiles.
-    u_start: the u to begin at (a run cut into pieces carries on where the last piece stopped). Returns the u reached."""
+    u_start: the u to begin at (a run cut into pieces carries on where the last piece stopped). v_from: the share of the strip's height left off at its foot (0 = the whole strip). Returns the u reached."""
     u0, v0, u1, v1 = strip_rect(strip)
+    v0 = v0 + float(v_from) * (v1 - v0)     # T-134: the strip's solid base left out (the card starts in the blades)
     uu = float(u_start)
     upv = np.array([0.0, 0.0, 1.0])
     for i in range(len(pts) - 1):

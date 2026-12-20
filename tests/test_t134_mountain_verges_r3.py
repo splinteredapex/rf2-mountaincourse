@@ -127,19 +127,60 @@ def banded():
 def test_band_continuous_at_the_tarmac_low_and_clear_of_the_fence(banded):
     sc, surf, lay, (n0, n1) = banded
     assert lay.kinds == {"MoorCover"}
-    assert 700 < n0 < 1200                                  # 6 rows x 200 m at 1 m: short dips, the outer row cut at the fence
-    assert 0 < n1 < 0.1 * n0                                # the far level: one row, every third sample
+    assert 1000 < n0 < 2600                                 # about 10 card-metres a metre of road, cut at the fence
+    assert 0 < n1 < 0.2 * n0                                # the far level: a quarter of the pieces, end to end
     f0 = [f[1] for f in lay.faces if f[0] == 0]
     feet = np.concatenate([f[:2] for f in f0])[:, :2]
     _, o, _ = surf.station_offset(feet[:, 0], feet[:, 1])
     past = o - 3.3
-    assert past.min() > 0.04 and past.max() < 2.0 - 0.4 + 0.01   # from the edge line, not on the tarmac; 0.4 m clear of the fence at 2 m
+    assert past.min() > 0.03 and past.max() < 2.0 - 0.4 + 0.01   # from the edge line, not on the tarmac; 0.4 m clear of the fence at 2 m
     tops = np.concatenate([f[2:] for f in f0])
-    assert tops[:, 2].max() <= 0.35 - 0.05 + 1e-6          # never over 0.35 m (feet 0.05 m below the ground)
-    assert tops[:, 2].std() > 0.02                         # a soft irregular top, not a board
-    # coverage: the near row stands over most of the 200 m
-    s_near = np.unique(np.round(surf.station_offset(feet[past < 0.4, 0], feet[past < 0.4, 1])[0]))
+    assert tops[:, 2].max() <= BAND["max_h_m"] - 0.05 + 1e-6   # never over max_h_m (feet 0.05 m below the ground)
+    assert tops[:, 2].std() > 0.03                         # tops vary card by card
+    # the near half-metre covered along most of the 200 m
+    s_near = np.unique(np.round(surf.station_offset(feet[past < 0.5, 0], feet[past < 0.5, 1])[0]))
     assert len(s_near) > 0.8 * 200
+
+
+def test_band_is_short_slanted_pieces_not_rows(banded):
+    """The coordinator's reading of round 3's first pass: six long rows read as terraces. Now short pieces slanting
+    across the band at varied offsets: no offset holds a long run of cards along the road."""
+    sc, surf, lay, _ = banded
+    f0 = [f[1] for f in lay.faces if f[0] == 0]
+    a = np.array([f[0, :2] for f in f0])
+    b = np.array([f[1, :2] for f in f0])
+    _, oa, _ = surf.station_offset(a[:, 0], a[:, 1])
+    _, ob, _ = surf.station_offset(b[:, 0], b[:, 1])
+    slant = np.abs(ob - oa)
+    assert (slant > 0.05).mean() > 0.5                     # most cards cross the band at an angle
+    hist, _ = np.histogram(oa - 3.3, bins=np.arange(0.0, 2.0, 0.1))
+    assert hist.max() < 3.0 * hist[hist > 0].mean()        # no row: the offsets spread, no level ridges
+
+
+def test_band_pieces_settings():
+    pc = CFG["scenery"]["mountain_band"]["pieces"]
+    assert 0.0 <= pc["v_from"] <= 0.35                     # a little of the strip's foot left off
+    lo, hi = pc["len_m"]
+    assert 0.5 <= lo < hi <= 5.0 and pc["slant"] > 0       # short pieces at an angle, not long rows
+    assert pc["edge_pow"] >= 1.0                           # more of them at the edge
+
+
+def test_ribbon_v_from_default_unchanged():
+    import moorart
+
+    class M:
+        def __init__(self):
+            self.uv = []
+
+        def face(self, pts, n, uv, tint=None, vn=None):
+            self.uv.append(uv)
+    m0, m1 = M(), M()
+    pts, z, h = np.array([[0.0, 0.0], [1.0, 0.0]]), np.zeros(2), np.full(2, 0.3)
+    tw = np.array([[0.0, 1.0], [0.0, 1.0]])
+    t = [(1.0, 1.0, 1.0)] * 2
+    moorart.ribbon(m0, lambda *q: q, pts, z, h, tw, "fringe_green", t, t)
+    moorart.ribbon(m1, lambda *q: q, pts, z, h, tw, "fringe_green", t, t, v_from=0.0)
+    assert m0.uv == m1.uv and m0.uv[0][0][1] == moorart.strip_rect("fringe_green")[1]   # the lowland swards as before
 
 
 def test_band_not_off_the_mountain_and_off_restores():
