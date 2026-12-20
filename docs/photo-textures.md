@@ -357,3 +357,102 @@ where a window faces the driver.
 Shopfront glass at Parliament Square and Bray Hill (reflection reads as glass, no obvious repeat along one shop row);
 whether the house glass is dark enough against the films (`level`); the doors at 5-15 m in Kirk Michael and Ballaugh;
 slate rows on near roofs and any moire at distance (the 8 m tile at 128 px a metre).
+
+## Buildings, round 2 (T-115, 20 Dec 2026): weathered walls and painted trims
+
+Round 1's sheets read as "flat-coloured boxes": the gap was the walls, not the glass. Two `texture_budget.items`
+switches in `config/materials.yaml`, directly after `photo_roofs`, each **on**; `on: false` = 0.40.18 byte for byte.
+Code: `pipeline/bldphoto.py` (round 2 block: `walls_cfg`, `weather`, `wall_albedo`, `trims_cfg`, `trim_cells`), one marked
+hook in `pipeline/textures.py` (the IBL scenery write), an `albedo_uv` argument in `pipeline/materials_json.py`
+(`write_scenery`, `standard_json`; None = as before) and one marked hook in `pipeline/styles.py` `write_atlases`.
+
+### Audit (0.40.18 lap backup, offline, eye 0.9 m, `--depth-grid 8`; share of the screen)
+
+| Material | Mean | 400 | 3,137 | 7,560 | 23,300 | 27,450 | 38,140 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| bld_render | 12.6 % | 4.8 | 0.0 | 10.6 | 26.3 | 7.0 | 26.8 |
+| bld_wall | 3.2 % | 8.8 | 0.1 | 0.7 | 1.3 | 1.0 | 7.3 |
+| bld_slate | 1.0 % | 2.0 | | 0.8 | 0.3 | 1.6 | 1.3 |
+| bld_pebbledash | 0.6 % | 2.9 | | | 0.3 | | 0.1 |
+| bld_brick_buff | 1.2 % | 7.2 | | | | | |
+| bld_tile | about 0.6 % | 0.9 | | 1.0 | | | 0.3 |
+
+bld_wall at Bray Hill and Parliament Square: the signal and lamp poles, the white frames of the gantries and stands,
+window surrounds, sills, fascias (mask `work/bld_photo2/audit/m400.jpg`).
+
+**Finding:** in the game `bld_render` is L2IBLSTANDARD (`pbr.scenery.materials.bld_render: {standard: true}`, the
+vertex-colour test material of v16r) with the grain's albedo alone on UV_B, a 4 m tile of one even tone. Its 32 m wall
+macro (`macro: {gen: wall ...}`) is drawn only by the legacy shader, which the game no longer uses for it: every
+rendered house on the lap was one flat tone with a fine speckle. The other house families are BLEND and draw their
+macro through Overlay (512 px over 32 m).
+
+**Films (observation only; 2023 onboard and the 2022 car film at 23,300, 38,140, 7,560):** the painted render is kept
+clean, but never one tone: a gable drifts paler and greyer across its width and toward its eaves; no heavy stains;
+smooth at 10-40 m (no speckle). Rain runs under sills are too fine to resolve in the films at these distances
+(ESTIMATED from how rendered walls weather; kept faint).
+
+### Items (both on)
+
+| Switch | What | Source | `on: false` restores |
+| --- | --- | --- | --- |
+| `photo_walls_weather` | `bld_render`'s IBL albedo becomes one 2048 px map over the macro's 32 m tile on UV_A (the mesh's UV_A is already 1/32: no export), the grain repeated inside it, times a weathering layer of mean 1: broad tone drift (std 0.05, 1.5-10 m, taller than wide), soft repair patches, and faint rain runs, each a crop of a leak decal 0.5-1.5 m wide and 1.2-3.5 m tall with its top faded in, darkening 8-18 %, blue a little more (a warm grey run). The UVs are world metres (`scenery.metre_uvs`), so every wall shows its own part of the 32 m map: no two neighbours carry the same mark, and the map repeats only every 32 m along a terrace. Normal, AO and roughness stay on the grain's UV_B | ambientCG `Leaking001`-`005` (CC0), masks in `assets/cc0/weathering/leak_00N/` | the grain albedo on UV_B |
+| `photo_trims` | The `bld_wall` atlas cells (each quad face maps a whole cell, `styles.cell_uv`) take a painted part's light and shade, mean kept at the cell colour: grime toward the foot of each face (x0.88 at the foot, over its lower 20 %), a faint shadow line under its top (5 %), the brightness grain of the white_stucco_02 scan (std 0.04). No side rim (it would stripe a pole's facets). Lamps, lenses, window and shopfront cells unchanged | Poly Haven `white_stucco_02` (CC0), already in `assets/cc0` | the flat atlas |
+
+Decals: `python -I tools/cc0_import.py <download> 1024 --decal --name leak_00N` (new mode: the opacity mask and the
+stain's mean colour only; `source.json`; credits section "Weathering decals"). ambientCG lists them as "Decal, a photo
+texture with PBR maps"; its API gives the creation method as PBRProcedural, so how much is photographed is not stated.
+Searched and not used: Poly Haven plaster and concrete-wall scans (2-4 m tileable scans, even by design: no wall-scale
+marks), ambientCG `Leaking006`, `010A`, `011A` (stains below a pipe outlet), `007`-`009` (a splash band at the foot: it
+needs the wall's foot, and v is world height, not height above the ground), `012A`-`019A` (near-white, too faint),
+`PaintedMetal004/006/009/017` (rust and a danger sign: Manx trims are kept painted).
+
+### Readings (offline, 1280 x 720 a screen, eye 0.9 m; sheets `work/bld_photo2/sheets2/`, private)
+
+The offline renderer draws the IBL albedo as the game's JSON says (albedo on UV_A here), x vertex colour; not the game.
+
+- 23,300 Kirk Michael (`sheet_23300`): the cream gable and the terrace at 8-20 m lose the even "sandpaper" speckle and
+  read as smooth painted render with a soft vertical drift (a paler and a greyer band down the gable), faint runs on the
+  upper storey of the terrace. **Better**, closer to the films' clean smooth render; the houses are still boxes (no
+  plinths, no sills on gables: geometry, not texture). Changed pixels 6.1 %.
+- 38,140 Parliament Square (`sheet_38140`): the white shop fronts and their parapet carry a soft grey drift, the green
+  and cream gables faint runs from the eaves, the Swan smoother. **Better** (less sterile); no repeat along the shop row.
+  10.8 %.
+- 27,450 Ballaugh (`sheet_27450`): the shaded white gables at 30-60 m show grey vertical drift, the strongest effect at
+  the six places; reads as weathered gables, at the edge of dirty. **Better, judge in the game**: if it reads dirty,
+  `tone` 0.05 -> 0.03.
+- 7,560 Crosby (`sheet_7560`): faint drift on the cream house at 40-80 m; the sunlit white gables clip to white in the
+  render and do not change; roofs unchanged. **The same to slightly better.**
+- 400 Bray Hill (`sheet_400`): the white shop wall smoother; the cream shopfront frame and the white posts (bld_wall)
+  darker toward their feet. **A small gain**; signal poles the same. 2.2 %.
+- 3,137 Union Mills: no rendered wall or trim in view; unchanged (no sheet).
+- Tuning (recorded): a first pass with runs at 14-30 % and 3.5 per 100 m2 read dirty at Kirk Michael (a brown run
+  mid-wall on a plain wall at 12 m, dark runs on the terrace's upper storey; `work/bld_photo2/ab/final`), so the runs
+  were calmed to 8-18 %, 3 per 100 m2, and less warm. Nothing read worse at the settled values.
+
+### Budgets and proofs
+
+- Texture memory: `smc_bld_render_Alb.dds` 2048 px either way, 5,592,580 bytes (5.3 MiB) on and off: **+0 MB**.
+  `px: 4096` keeps the grain's 7.8 mm texel in the albedo for +16 MB (21.3 MiB): compared at 1920 x 1080 at 23,300 (`work/bld_photo2/ab/c_px.jpg`),
+  no difference a driver sees at 5 m and over; the grain's relief is in the normal map on UV_B either way.
+  `bld_wall.tga` the same 512 px: +0 MB. Repo +1.2 MB (five decal masks).
+- Draw calls and objects **+0**: no new material, no geometry. Triangles +0.
+- `photo_walls_weather` needs only `textures.py lap --only smc_` and the JSONs (no Blender export: the mesh's UV_A is
+  unchanged). `photo_trims` is written by the lap build (`styles.write_atlases`) and reaches the game with the export.
+- Off: `tests/test_bld_photo_r2.py` (the config with both off equals the config without them; the JSON with
+  `albedo_uv` None equals the old one; the atlases with the hook off are byte-identical to the code without it).
+  On a texture build with both off, `smc_bld_render_Alb.dds` and `materials/bld_render.json` equal lap 0.40.18's
+  (measured: `smc_bld_render_Alb.dds`, `bld_wall.tga`, `bld_roof.tga`, `veg_leaf.tga`,
+  `materials/bld_render.json` and `materials.json` byte-identical; on, the only JSON change is `ALBEDOUV` UV_B -> UV_A).
+
+### Left off, and why
+
+- Roofs (`bld_tile`, `bld_slate`): 0.6-1.0 % of the screen. The orange-brown hipped roof at Crosby (7,560) reads flat
+  mainly by its colour, and the houses in view in the films at 7,560 have grey roofs: worth checking the roof look
+  there (a data question, not a texture one). A roof weathering through the BLEND overlay is possible (same layer, `macro` gen) but was not tried.
+- Brick and pebble-dash (`bld_brick_buff` 7.2 % at Bray Hill, `bld_pebbledash` 2.9 %): already CC0 scans with their own
+  macro drawn through Overlay; no sheet showed a gain worth a change at 5-40 m.
+- A damp band or splash line at the foot of each wall: the wall UV's v is world height, so a texture cannot find the
+  foot. The lap's contact AO (`course.yaml` `contact_ao.objects` Buildings, x0.75 at the foot to 1 at 1.2 m) already
+  darkens it by vertex colour.
+- Rain runs starting exactly under sills and copings: the same reason (no anchor in the UVs); they fall where the 32 m
+  map puts them.

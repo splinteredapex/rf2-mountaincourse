@@ -2141,9 +2141,14 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True, co
                 A, B = [1 / mt, 1 / mt], [1 / dtile, 1 / dtile]
             e["uv"] = {"UV_A": A, "UV_B": B, "UV_C": A, "UV_D": B}
             if name in pbr_scen and not road:
+                import bldphoto                        # T-115 round 2 photo_walls_weather: None when the switch is off
+                PWW = bldphoto.walls_cfg() if pbr_scen[name].get("standard") else None
+                alb_, alb_uv = np.clip(rgb_d * target, 0, 1), None
+                if PWW and name in (PWW.get("materials") or []):   # the albedo over the macro tile, weathered (UV_A)
+                    alb_, alb_uv = bldphoto.wall_albedo(PWW, name, alb_, dtile, mt), "UV_A"
                 pbr_docs[name] = materials_json.write_scenery(
-                    name, put, kind, dname, np.clip(rgb_d * target, 0, 1), detail(dname), macro, PS,
-                    pbr_scen[name], vcol_on(name, spec, pbr_scen[name]), put_bc5)
+                    name, put, kind, dname, alb_, detail(dname), macro, PS,
+                    pbr_scen[name], vcol_on(name, spec, pbr_scen[name]), put_bc5, albedo_uv=alb_uv)
                 e["pbr"] = pbr_docs[name]["shader"]
         else:   # bump: one colour texture with the grain baked in
             col = rgb_d * target

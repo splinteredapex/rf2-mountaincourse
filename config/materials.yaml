@@ -556,6 +556,41 @@ texture_budget:
     #   35 px a course): +0 MB. ESTIMATED: slate size, from standard slate sizes (the films show slate rows only as a
     #   texture at 10-40 m). bld_slate and roof_slate. on: false = the 4 m tile.
     photo_roofs: {on: true, set: {cc0.details.slate.tile_m: 8}}
+    # ---- T-115 round 2 (20 Dec 2026, docs/photo-textures.md "Buildings, round 2"): the walls and the trims
+    # photo_walls_weather: the rendered walls (bld_render: 12.6 % of the screen at six village places, 26 % at Kirk
+    #   Michael and Parliament Square; audit 0.40.18). In the game bld_render is L2IBLSTANDARD with the grain alone on
+    #   UV_B (a 4 m tile), so its 32 m macro never reached the screen and every wall was one even tone. Now its albedo is
+    #   one map over the macro's 32 m tile on UV_A (the mesh's own UV_A, 1/32: no export needed), the same grain repeated
+    #   inside it (px 2048: 1.6 cm a texel; the grain's relief stays in its normal map on UV_B), times a wall-scale
+    #   weathering layer: broad
+    #   tone drift and soft repair patches, and rain streaks from CC0 ambientCG leak decals (assets/cc0/weathering),
+    #   each a crop of a decal at its own width and drop, the top faded in. Luminance (mean 1) and a little warmth: each
+    #   house keeps its paint (vertex colour). The UVs are world metres, so each wall shows its own part of the 32 m map.
+    #   SEEN (car film 2022, Kirk Michael 23,300; 2023 onboard and car film, Parliament Square 38,140 and Crosby 7,560):
+    #   the painted render is kept clean, but never one tone: broad pale and grey drifts across a gable and greyer toward
+    #   its eaves; no heavy stains. The rain runs are too fine to resolve in the films at 10-40 m: ESTIMATED from the
+    #   decals (typical of rendered walls), kept faint. ESTIMATED: every amount and size below, judged
+    #   on the offline sheets (work/bld_photo2/sheets2). Cost: smc_bld_render_Alb stays 2048 px (4 m -> 32 m
+    #   a side; the same 5,592,580 bytes: +0 MB; px 4096 would keep the grain's 7.8 mm texel for +16 MB), no draw call, no
+    #   geometry, no export (textures and JSONs only: `textures.py lap --only smc_`).
+    #   on: false = the 0.40.18 grain albedo on UV_B (byte-identical).
+    photo_walls_weather: {on: true, set: {cc0.bld_photo.walls: {materials: [bld_render], px: 2048,
+        tone: 0.05, tone_m: [1.5, 10.0], tone_aniso: 2.5, patches: 0.6, patch_m: [0.8, 3.0], patch_amp: 0.03,
+        decals: [leak_001, leak_002, leak_003, leak_004, leak_005], density: 3.0, width_m: [0.5, 1.5], drop_m: [1.2, 3.5],
+        crop: [0.12, 0.3], fade: 0.25, streak: [0.08, 0.18], dirt: [1.0, 1.0, 1.08]}}}
+    # photo_trims: the bld_wall atlas (3.2 % of the screen, 8.8 % at Bray Hill and 7.3 % at Parliament Square: signal and
+    #   lamp poles, the white frames of the stands and gantries, window surrounds, sills, fascias, chimneys) was one flat
+    #   colour per part, the clearest "model" look beside the photographic walls. Each cell now carries a painted part's
+    #   light and shade, its mean kept at its colour: grime toward the foot of each face, a faint shadow line under its
+    #   top, and the brightness grain of the white_stucco_02 scan already in assets/cc0 (Poly Haven, CC0), stretched with
+    #   the face as paint runs are. No rim at the sides (a pole's facets are side-by-side quads: it would stripe them).
+    #   Lamps, lenses, window and shopfront cells unchanged. SEEN (2023 onboard and car film, Bray Hill 400 and
+    #   Parliament Square 38,140): poles, frames and fascias are not one flat tone (light falls off down them; road
+    #   grime at their feet is too fine to resolve). ESTIMATED: the shading and every amount. The atlas is written
+    #   by the lap build (styles.write_atlases), so it shows after the next lap build and export. Same 512 px TGA: +0 MB,
+    #   no draw call. on: false = the flat atlas of 0.40.18 (byte-identical).
+    photo_trims: {on: true, set: {cc0.bld_photo.trims: {foot: 0.12, foot_h: 0.2, head: 0.05, head_h: 0.06,
+        scan: white_stucco_02, grain: 0.04}}}
     # tarmac_grain_t040 (T-040, 18 Dec; Chris after driving 0.36.0, 17 Dec: "Tarmac grain needs slightly smoothing; it's a
     # little repetitive on the eyes, especially with HDR off"; reason in docs/windows-findings.md "18 Dec, tarmac grain
     # (T-040)"). CAUSE (measured, work/tarmac_t040): the 2 m grain's light chips (6 % of chips at 1.7x) stored up to 2.4x

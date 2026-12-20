@@ -62,3 +62,17 @@ leaves of the `bld_window` / `bld_door` atlases from crops of them (the drawn fr
 | `building/lace_bay_pgh` | File:Front window, house on Jane Street, South Side. 2021-10-02.jpg | Wikimedia Commons | Cbaile19 | https://commons.wikimedia.org/wiki/File:Front_window,_house_on_Jane_Street,_South_Side._2021-10-02.jpg | CC0 | 2026-12-20 | crop [0, 0, 2754, 3442] -> 1600 px |
 | `building/sashes_pgh` | File:Windows, 2120 East Carson Street, South Side, 2026-03-05.jpg | Wikimedia Commons | Cbaile19 | https://commons.wikimedia.org/wiki/File:Windows,_2120_East_Carson_Street,_South_Side,_2026-03-05.jpg | CC0 | 2026-12-20 | crop [0, 0, 4000, 3000] -> 1600 px |
 | `building/shop_reflections_pgh` | File:Sharpsburg reflected in the window of a building on Main Street, 2023-07-30.jpg | Wikimedia Commons | Cbaile19 | https://commons.wikimedia.org/wiki/File:Sharpsburg_reflected_in_the_window_of_a_building_on_Main_Street,_2023-07-30.jpg | CC0 | 2026-12-20 | crop [0, 0, 4320, 3240] -> 1600 px |
+
+## Weathering decals (rain streaks on rendered walls, T-115 round 2 `cc0.bld_photo.walls`)
+
+ambientCG decals of water staining ("a photo texture with PBR maps" on its pages; its API lists the creation method as
+PBRProcedural, so how much is photographed is not stated). Only the stain's mask and mean colour are stored;
+`pipeline/bldphoto.py` lays crops of them over the rendered walls' albedo as darkening, the house keeps its paint.
+
+| Folder | Decal | Library | Author | URL | Licence | Fetched | Stored |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `weathering/leak_001` | Leaking 001 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Leaking001 | CC0 1.0 (public domain dedication) | 2026-12-20 | mask 1024 px |
+| `weathering/leak_002` | Leaking 002 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Leaking002 | CC0 1.0 (public domain dedication) | 2026-12-20 | mask 1024 px |
+| `weathering/leak_003` | Leaking 003 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Leaking003 | CC0 1.0 (public domain dedication) | 2026-12-20 | mask 1024 px |
+| `weathering/leak_004` | Leaking 004 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Leaking004 | CC0 1.0 (public domain dedication) | 2026-12-20 | mask 1024 px |
+| `weathering/leak_005` | Leaking 005 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Leaking005 | CC0 1.0 (public domain dedication) | 2026-12-20 | mask 1024 px |

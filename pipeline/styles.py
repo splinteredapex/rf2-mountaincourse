@@ -329,6 +329,11 @@ def write_atlases(folder: Path):
         for i, (_, rgb) in enumerate(cells):
             r, c = divmod(i, GRID)
             img[r * CELL_PX:(r + 1) * CELL_PX, c * CELL_PX:(c + 1) * CELL_PX] = np.round(np.array(rgb) * 255)
+        if name == "bld_wall":                     # T-115 round 2 photo_trims: None when the switch is off
+            import bldphoto
+            PT = bldphoto.trims_cfg()
+            if PT:
+                img = bldphoto.trim_cells(PT, img, [n for n, _ in cells], GRID, CELL_PX)
         size = img.shape[0]
         head = bytes([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, size & 255, size >> 8, size & 255, size >> 8, 24, 0])
         (folder / f"{name}.tga").write_bytes(head + np.flipud(img)[:, :, ::-1].tobytes())   # bottom-up, BGR

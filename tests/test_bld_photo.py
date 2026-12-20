@@ -60,7 +60,7 @@ def test_switches_off_restore_the_base_exactly():
     base, off = _without(), _applied(off=NAMES)
     off.pop("texture_budget"), base.pop("texture_budget")
     assert off == base
-    assert "bld_photo" not in base["cc0"]
+    assert not {"windows", "doors"} & set(base["cc0"].get("bld_photo") or {})   # round 2 adds walls / trims beside them
     assert "tile_m" not in base["cc0"]["details"]["slate"]          # the scan's own 4 m tile
     for k in NAMES:
         one = _applied(off=[k])
