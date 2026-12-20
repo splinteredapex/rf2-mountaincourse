@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 02:40 (**0.40.19 building; two element sessions at work; nothing exported**).
+Last updated: 20 Dec 2026, 02:40 (**0.40.19 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -40,10 +40,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   **Show him the sheets of all three rounds** (`work/photo_textures/sheets/`, `sheets2/`, `sheets3/`), the moor's
   and the buildings'. Honest reading: round 1 modest; round 2 real on clipped hedges; round 3 breaks the wallpaper;
   buildings barely change (the gap there is flat walls and single buildings, not glass).
-- **At work (two; one slot free):** `banks-2` (T-013 round 2, edge: bank ends tapered, the Mountain's cut-bank faces
-  given shape, Kate's outcrop, Kerrowmoar's foot). `moor-far` (T-064, far: the moor's hillsides at 100 m to 3 km:
-  the overlay's speckle, heather, grass and bracken pattern from the films; sea and far coast not touched).
-  Queued on T-091 (edge): the fringe band at 33,300 R, a clipped-hedge material, crowns' card shapes.
+- **At work (three):** `bld-photo-2` (T-115 round 2, objects: the buildings' walls, trims and roofs). `banks-2`
+  (T-013 round 2, edge: bank ends tapered, the Mountain's cut-bank faces given shape, Kate's outcrop, Kerrowmoar's
+  foot). `moor-far` (T-064, far: the moor's hillsides at 100 m to 3 km: the overlay's speckle, heather, grass and
+  bracken from the films; sea and far coast not touched). Queued on T-091 (edge): the fringe band at 33,300 R.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -96,4 +96,4 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.14` to `v0.40.18`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `banks-2`, `moor-far`. Merged, to remove when `work/` is quiet: 38.
+`staging-0.39`, `trees-r4`; at work `banks-2`, `moor-far`, `bld-photo-2`. Merged, to remove when `work/` is quiet: 38.
