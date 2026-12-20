@@ -42,3 +42,12 @@ ESTIMATED: the stations (+-5 m), the canopy's height (4.3 m), the forecourt's de
 - The shopfront frame reads heavy and red. The film shows glazing under a red fascia. This is the generic shopfront
   model and is left as it is.
 - Sheet: `work/objects_fixes/sheets/sheet_bray_400.jpg` (private).
+
+## T-122 (20 Dec 2026): the brick wall, tried and left off
+
+`scenery.fences_t122.bray_wall` (off). SEEN car film 39.5-42.5 s: the tall slate wall ends at the crossroads' right arm;
+across it, at the forecourt's corner by the totem, a low red-brick wall of about 0.7 m runs along the kerb. A fix entry
+(brick wall, 386-400 R, 0.7 m) drew only a short brick stub behind the race boards: the low stone piece in front of the
+pumps by the totem is not a survey edge and stays. Our map has no right arm there, so the slate wall and the forecourt
+meet. For the objects lane: find what draws that stone piece (a map wall or the landmark's ground), and the right arm.
+
