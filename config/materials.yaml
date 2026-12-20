@@ -650,6 +650,19 @@ texture_budget:
     #   as round 2 (sheets3/11); the crowns' limit is the card shapes (edge lane). true = the fill as tried.
     photo_crowns_detail: {on: false, set: {settings.photo_fill.veg_crowns: {set: hedge_photo, scale: 0.15, keep_px: 5, replace: 0.5,
                                                                          strength: 0.8, chroma: 0.3, block_px: 1024}}}
+    # ---- T-064 moor_far (20 Dec, far lane): the open moor's hillsides at 100 m to 3 km ----
+    # moor_far_luma: the open moor's IBL overlay (smc_scrub/moor_grass/moor_verge_Ova, the 256 m moor mosaic at 512 px)
+    #   carries brightness only. CAUSE (verified, renders work/moor_far, private): the overlay is the mosaic divided by
+    #   its mean per channel, so its colour layers (heather and sward against straw, and the 7-40 m drift's
+    #   orange-against-blue hue term) became per-channel multipliers, blue +-7 % against red +-4 % (chroma std 0.035 /
+    #   0.022 of the map): a fine orange-and-blue speckle over every hillside at 100-500 m (0.40.17 render 44,800 R).
+    #   With the overlay grey (no macro) the speckle goes and the hill turns smooth; with brightness only it goes and
+    #   the tussock and drift texture stays. The hue is left to the moor's measured colours (moor_film, the vertex
+    #   colour of moor_measured), which this does not touch. Same files and sizes: +0 MB, no geometry. ESTIMATED: 0
+    #   (0.35 tried: speckle fainter, still there). false = the overlay in colour, as 0.40.17.
+    moor_far_luma: {on: true, set: {pbr.scenery.materials.scrub.overlay_chroma: 0.0,
+                                    pbr.scenery.materials.moor_grass.overlay_chroma: 0.0,
+                                    pbr.scenery.materials.moor_verge.overlay_chroma: 0.0}}
     # photo_verge: the grass beside the road in clumps. SEEN in round 2's renders at 35,880 and 18,500: the verge, the
     #   fields and the lawns mip to one flat smooth green past about 10 m, where the 2023 onboard (35,880, 18,500) shows
     #   darker tussocks and lighter patches 0.3-1.5 m across all the way to the hedge. The CC0 grass scans stay the grain;
@@ -1463,6 +1476,15 @@ moor_measured:
   ref_stations: [42500, 55500]
   ref_m: 1500
   ref_max_gr: 1.25
+  # near_reach (T-064 moor_far, 20 Dec): the measured pattern eased in from from_m to to_m from the centre line instead
+  # of 40-160 m (the made-up drifts hand over over the same distances; the film tone keeps 40-160). SEEN: the 2023
+  # onboard at 54,200 m (1,116.7 s) shows dark heather from about 20-30 m off the road on the right (Kate's), and
+  # Sentinel-2 (16 May 2025) shows the same heather block reaching the road there; the 0.40.17 render drew straw to
+  # 160 m on that side (depth grid: 86 % of the right screen's moor is moor_grass at 30-160 m, where the old ease left
+  # the measured colour at 0-0.5). The moor verge (moor_verge, 5 m) is not a listed material: it stays green.
+  # ESTIMATED: from_m 20 (one 20 m Sentinel-2 pixel clear of the tarmac with its smoothing), to_m 70.
+  # enabled: false = 40-160 m, as 0.40.17.
+  near_reach: {enabled: true, from_m: 20, to_m: 70}
   # film_tone: an (r, g, b) multiplier on each listed material's whole vertex colour. ESTIMATED from the ten
   # film | before | after sheets (tools/mountain_views.py): the offline render of the legacy moor was 15-20 degrees
   # greener in hue than the 2023 film's slopes (render hue 69-74, film 50-56) and its verge a lime flush. Warmer, less

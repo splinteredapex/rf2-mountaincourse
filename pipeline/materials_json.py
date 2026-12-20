@@ -458,6 +458,13 @@ def normal_slot(put_bc5, dname, nm, P):
     return f"n_{dname}"
 
 
+def _overlay_chroma(ov, k):
+    """T-064 moor_far_luma (20 Dec): an overlay multiplier (H, W, 3, mean 1 a channel) with its colour shifts scaled
+    by k about its own brightness (Rec. 709 luma): 0 = brightness only (every channel the same), 1 = unchanged."""
+    y = (ov @ np.array([0.2126, 0.7152, 0.0722]))[..., None]
+    return y + float(k) * (ov - y)
+
+
 def write_scenery(name, put, kind, dname, col, grain, macro, P, m, vcol, put_bc5=None):
     """Maps and JSON for one scenery material (`two_stage` -> BLEND, `bump` -> STANDARD).
     col = the finished colour (sRGB 0..1, the grain times the material's colour);
@@ -476,7 +483,10 @@ def write_scenery(name, put, kind, dname, col, grain, macro, P, m, vcol, put_bc5
         # texture_budget moor_face_v2: its heather and straw drifts at 3 cm a texel instead of 6)
         op = int(m.get("overlay_px", 512))
         ov = _resize(macro, (op, op)) if macro.shape[0] > op else macro
-        ov = np.clip(float(m.get("overlay", P.get("overlay", 1.0))) * (ov / ov.reshape(-1, 3).mean(0) - 1) * 0.5 + 0.5, 0, 1)
+        ov = ov / ov.reshape(-1, 3).mean(0)
+        if "overlay_chroma" in m:   # T-064 moor_far_luma: the overlay's colour shifts x this (0 = brightness only)
+            ov = _overlay_chroma(ov, float(m["overlay_chroma"]))
+        ov = np.clip(float(m.get("overlay", P.get("overlay", 1.0))) * (ov - 1) * 0.5 + 0.5, 0, 1)
         ovl = ov @ [0.2126, 0.7152, 0.0722]
         ra = np.clip(0.5 + float(P.get("overlay_rough", 0.3)) * (ovl.mean() - ovl), 0, 1)   # darker = damper = smoother
         put(f"smc_{name}_Ova.dds", np.dstack([ov, ra]), coverage=False)

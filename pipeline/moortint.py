@@ -119,12 +119,23 @@ def reference():
     return np.median(c[keep], axis=0) if keep.any() else np.median(c, axis=0)
 
 
-def weight(e, n):
-    """0 at from_m from the course centre line, easing to 1 at to_m (smoothstep)."""
+def reach(tone=False):
+    """(from_m, to_m) of the measured pattern's ease-in. near_reach (T-064 moor_far, 20 Dec), when on, brings the
+    pattern (and the made-up drifts' hand-over, vcol.colours) nearer the road; the film tone (tone=True) keeps
+    from_m / to_m. Off, or tone: from_m, to_m as before."""
     st = settings()
+    nr = st.get("near_reach") or {}
+    if not tone and nr.get("enabled", False):
+        return float(nr.get("from_m", 20.0)), float(nr.get("to_m", 70.0))
+    return float(st.get("from_m", 40.0)), float(st.get("to_m", 160.0))
+
+
+def weight(e, n, tone=False):
+    """0 at from_m from the course centre line, easing to 1 at to_m (smoothstep). tone: the film tone's distances
+    (reach)."""
     tree, _, _ = _road()
     d, _ = tree.query(np.c_[e, n])
-    a, b = float(st.get("from_m", 40.0)), float(st.get("to_m", 160.0))
+    a, b = reach(tone)
     t = np.clip((d - a) / max(b - a, 1e-6), 0, 1)
     return t * t * (3 - 2 * t)
 
@@ -174,7 +185,7 @@ def film_tone(material, xy=None):
     import fieldtint
     if xy is None or k == 1.0 or fieldtint.ORIGIN[0] is None:
         return tone
-    w = weight(*(np.asarray(xy, float).reshape(-1, 2) + np.array(fieldtint.ORIGIN[0])).T)
+    w = weight(*(np.asarray(xy, float).reshape(-1, 2) + np.array(fieldtint.ORIGIN[0])).T, tone=True)
     share = k + (1 - k) * np.asarray(w, float).reshape(-1)
     return 1 + (tone - 1)[None, :] * share[:, None]
 
