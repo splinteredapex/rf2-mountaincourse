@@ -4208,6 +4208,102 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                     materials: [moor_verge, moor_grass, scrub], seam: moor_grass, chroma: [1.0, 1.03, 0.92],
                     chroma_k: 0.9, value: 1.0, edge_materials: [moor_verge], half_width_m: 3.5, edge_m: 1.0,
                     edge_soft_m: 0.8, edge_rgb: [0.97, 1.0, 0.93]}
+  # T-128 (20 Dec, edge lane; pipeline/edge_heights.py, docs/hedges.md "T-128"): edges drawn too tall, from the QA of lap
+  # 0.40.20 (docs/reviews/qa-lap-v0.40.20.md edge action 1). MEASURED lap-wide in the 0.40.20 meshes
+  # (tools/edge_height_audit.py): 33.3 km of film hedge side-cells stand over 2 m; 8.7 km of them where every other film
+  # reads the edge lower. Each part its own switch; enabled: false on the block or a part = as lap 0.40.21.
+  # - contested: a class-high film hedge with no stated height, where every other film's row reads lower in at least
+  #   `share` of the run, at height_m (ESTIMATED: the films' common ground, kept inside the survey's high class, over 1.5 m; sampled 18,125 L, 27,765 L, 33,125 L: clipped
+  #   hedges about 1.5 m in both films). false = 2.3-3.0 m.
+  # - clipped: a class-high hedge the note calls clipped, trimmed, neat or privet, no stated height, at height_m
+  #   (ESTIMATED). false = 2.3-2.4 m.
+  # - trees_word: "hedge and trees" no longer makes a 3.0 m tall hedge (the trees are planted as trees). false = 3.0 m.
+  # - ivy_in_places: see below.
+  # - fixes: the QA's stations read off both films (SEEN per entry; heights ESTIMATED with the rider, the car or a field
+  #   gate for scale). false = the survey rows' edges there.
+  edge_heights_t128:
+    enabled: true
+    contested: {enabled: true, height_m: 1.8, share: 0.5, vary: 0.08}
+    clipped: {enabled: true, height_m: 1.9, vary: 0.06}
+    trees_word: {enabled: true}
+    # ivy_in_places: the wall ivy at `share` of its rate where the note puts ivy only "in places" (Ballahutchin 4,726-
+    # 4,898 L: curtains every metre or two against bare rubble in 2023 122.4-123.7 s, car2022 322.4-326.4 s). false = full.
+    ivy_in_places: {enabled: true, share: 0.2}
+    fixes:
+      enabled: true
+      entries:
+        # Ballahutchin (4,850), left: a dark dry-stone rubble wall lower than the metal field gate in it, open fields
+        # behind. SEEN 2023 122.4-123.7 s, car2022 322.4-326.4 s (both agree); the 2023 row's "mid" drew 1.15 m with ivy
+        # curtains the films do not show. ESTIMATED: 0.9 m (the gate, about 1.1 m, for scale); the gate gap +-3 m.
+        - {from_m: 4720, to_m: 4849, side: L, value: stone_wall, height: mid, setback: "1", top: "@0.9@",
+           why: "Ballahutchin left: low dark rubble wall, fields behind, SEEN 2023 122.4-123.7 s, car2022 322.4-326.4 s"}
+        - {from_m: 4849, to_m: 4856, side: L, value: open_grass, height: low, setback: "1",
+           why: "Ballahutchin left: the metal field gate's opening, SEEN 2023 123.1 s, car2022 324.6 s"}
+        - {from_m: 4856, to_m: 4905, side: L, value: stone_wall, height: mid, setback: "1", top: "@0.9@",
+           why: "Ballahutchin left: low dark rubble wall after the gate, SEEN 2023 123.4-123.7 s, car2022 325.4 s"}
+        # Ballahutchin, right: a wide grass verge, a post-and-wire fence, an open field and single trees; no hedge.
+        # SEEN 2023 122.4-123.4 s, car2022 322.4-325.4 s; the 2023 row "hedge and trees" (class high) drew a 3.0 m hedge.
+        # The trees stay (the survey's trees rows). ESTIMATED: the fence's set-back (3-5 class), the ends +-10 m.
+        - {from_m: 4800, to_m: 4905, side: R, value: fence_post_wire, height: low, setback: "3-5",
+           why: "Ballahutchin right: grass verge, wire fence, open field, single trees, SEEN 2023 122.4-123.4 s, car2022 322.4-325.4 s"}
+        # Cronk-y-Voddy (16,800), left: a clipped hawthorn hedge about 1 m on a low grass bank, open upland fields beyond.
+        # SEEN 2023 357.8-359.1 s (the rider's back for scale); car2022 1,006.5-1,010.3 s a low grass bank with gorse.
+        # Drawn 1.1 m body + 0.25 m fringe. ESTIMATED: 1.0 m total.
+        - {from_m: 16768, to_m: 16861, side: L, value: hedge, height: mid, setback: "1", top: "@1.0@",
+           notes: "clipped hawthorn hedge on a low grass bank",
+           why: "Cronk-y-Voddy left: clipped hedge about 1 m on a low bank, open fields beyond, SEEN 2023 357.8-359.1 s, car2022 1006.5-1010.3 s"}
+        # Cronk-y-Voddy, right: a grass bank with hawthorn and sycamore grown up out of it (the tall growth in 2023
+        # 357.8-358.8 s, leafless in car2022 1,006.5-1,007.4 s, which runs about 25 m late here), not a clipped 3 m
+        # hedge wall; from 16,823 a low grass bank (both films). The trees: the survey's trees rows. ESTIMATED: the bank's
+        # class (mid), the scrub on its top.
+        - {from_m: 16768, to_m: 16823, side: R, value: sod_bank, height: mid, setback: "1", top: "S",
+           notes: "grass bank with hawthorn scrub, hawthorn and sycamore close",
+           why: "Cronk-y-Voddy right: grass bank under hawthorn and sycamore, SEEN 2023 357.8-358.8 s, car2022 1006.5-1007.4 s"}
+        # Cronk Urleigh (21,740), left: the long white-painted wall. 2023 row "~1.2-1.5 m" (452.2 s); car2022 about 1.6 m
+        # (1,254.8-1,260.6 s, the earlier fix). SEEN both; ESTIMATED 1.4 m (between the two readings).
+        - {from_m: 21655, to_m: 21758, side: L, value: rendered_wall, height: high, setback: "0", top: "W@1.4@",
+           why: "Cronk Urleigh left: white-painted wall 1.2-1.6 m, SEEN 2023 452.2-454.0 s, car2022 1254.8-1260.6 s"}
+        # Cronk Urleigh, right: a short whitewashed wall section with a timber hoarding behind it (2023 453.3 s), then dark
+        # slate rubble about 1 m to the farm lane (2023 453.6-454.5 s; car2022 1,259.5-1,261.7 s slate wall throughout).
+        # The 2023 rows put the white wall at 21,707-21,718 ("~2-3 m", the hoarding counted) and 21,733-21,754.
+        # ESTIMATED: the white section's ends +-5 m, 1.3 m; the rubble 1.0 m.
+        - {from_m: 21700, to_m: 21724, side: R, value: stone_wall, height: mid, setback: "1", top: "W@1.3@",
+           why: "Cronk Urleigh right: short whitewashed wall section, SEEN 2023 453.1-453.4 s"}
+        - {from_m: 21724, to_m: 21762, side: R, value: stone_wall, height: mid, setback: "1", top: "@1.0@",
+           why: "Cronk Urleigh right: dark slate rubble wall about 1 m, SEEN 2023 453.6-454.5 s, car2022 1259.5-1261.7 s"}
+        # Handley's (19,010), right: the drive with its grassy island at about 19,000, then a grass bank with daffodils
+        # under ash trees to 19,060. SEEN 2023 396.8-397.6 s, car2022 1,119.4-1,121.7 s (both). The 2023 row "dense hedge
+        # with ferns and trees" (18,966-19,079, class high) drew a 3-4 m hedge across the drive and the bank. The dense
+        # hedge before the drive (18,966-18,995, 2023 396.5 s) stays. ESTIMATED: the drive's width, the bank's class.
+        - {from_m: 18995, to_m: 19004, side: R, value: open_grass, height: low, setback: "1",
+           why: "Handley's right: the drive with its grassy island, SEEN 2023 396.8 s, car2022 1119.4 s"}
+        - {from_m: 19004, to_m: 19060, side: R, value: sod_bank, height: mid, setback: "1", top: "ST",
+           notes: "grass bank with ferns, daffodils and scrub, ash trees",
+           why: "Handley's right: grass bank under ash trees, SEEN 2023 397.0-397.6 s, car2022 1119.7-1121.7 s"}
+        # Glen Tramman approach (34,115), left: trees over a hedge bank with the open field showing under them (2023
+        # 691.4-691.8 s), then the low white-capped concrete culvert parapet before Bernahara Road (car2022 1,946.1-1,947.2 s;
+        # 2023 692.2 s growth over it). The 2023 row "tall green bank hedge" drew a 3.4-3.9 m closed mass. ESTIMATED: the
+        # bank's class (mid), the parapet's ends +-5 m.
+        - {from_m: 34040, to_m: 34104, side: L, value: hedge_bank, height: mid, setback: "2", top: "T",
+           notes: "hedge bank under trees, field beyond",
+           why: "Glen Tramman left: hedge bank under trees, field beyond, SEEN 2023 691.4-691.8 s, car2022 1945.1 s"}
+        - {from_m: 34104, to_m: 34141, side: L, value: bridge_parapet, height: low, setback: "1",
+           why: "Glen Tramman left: low white-capped concrete culvert parapet, SEEN car2022 1946.1-1947.2 s"}
+        # Milntown junction (37,171), left: a clipped hedge about 1 m behind the footway and a wide grass verge (the bin,
+        # the bench and a tree on the verge), either side of the side road. SEEN 2023 752.3-753.3 s, car2022 2,097.7-
+        # 2,101.7 s. The rows' set-back "2" put a 1.2 m hedge at the back of the footway. ESTIMATED: 4.5 m from the road
+        # edge (footway and verge), 1.0 m.
+        - {from_m: 37086, to_m: 37154, side: L, value: hedge, height: mid, setback: "4.5", top: "@1.0@",
+           notes: "clipped hedge behind a wide grass verge",
+           why: "Milntown left: clipped hedge about 1 m behind footway and wide verge, SEEN 2023 752.3-752.7 s, car2022 2097.7-2099.0 s"}
+        - {from_m: 37169, to_m: 37204, side: L, value: hedge, height: mid, setback: "4.5", top: "@1.0@",
+           notes: "clipped hedge behind a wide grass verge",
+           why: "Milntown left: clipped hedge about 1 m behind footway and wide verge, SEEN 2023 753.0-753.3 s, car2022 2100.4-2101.7 s"}
+        # Tower Bends (40,390), right: a grey mossy dry slate wall about 1.2 m (car2022 2,317.6-2,320.1 s), with a hedge
+        # grown up on and behind it in June (2023 844.6-845.6 s, to about 1.8 m). The 2023 row's class high drew 1.9 m of
+        # wall. The slates-on-end coping stays (data/wall_tops.csv, SEEN 2023 842.6 s). ESTIMATED: both heights.
+        - {from_m: 40386, to_m: 40476, side: R, value: stone_wall, height: mid, setback: "0", top: "h~1.8~@1.2@",
+           why: "Tower Bends right: grey mossy dry slate wall about 1.2 m, hedge on and behind it, SEEN car2022 2317.6-2320.1 s, 2023 844.6-845.6 s"}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand

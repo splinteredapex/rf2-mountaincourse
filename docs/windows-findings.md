@@ -3911,3 +3911,16 @@ The verge still reads smooth: the grain is fine and even, and the tussock clumps
 
 - In the game: the verge on the Mountain, 43-56 km, in sun: olive-straw like the hill, no lawn strip; no line where the
   verge meets the moor. Lowland verges (Brandish's rough verges, 56,426 m on, use moor_verge) unchanged by design.
+
+## 20 Dec 2026: T-128, edges drawn too tall or closed (section builds only; no lap build, no game run)
+
+No change to the road's paint, surface or line. Measured lap-wide in the 0.40.20 meshes (`tools/edge_height_audit.py`):
+33.3 km of film-hedge side-cells stand over 2 m; 8.7 km of them where every other film reads the edge lower, 3.3 km made
+3.0 m by the word "trees" alone, 6.0 km the open-ended class high drawn 2.3-2.4 m. `scenery.edge_heights_t128`
+(docs/hedges.md "T-128"): contested class-high hedges at 1.8 m, clipped ones at 1.9 m, "trees" no longer tall, wall
+ivy "in places" at a fifth, and fixes read off both films at 16,800, 4,850, 21,740, 19,010, 34,115, 37,171 and 40,390.
+About 8.75 km of hedge lowered lap-wide (ESTIMATED from the meshes). Sections 16.0-17.3, 4.4-5.3, 21.3-22.1, 18.7-19.3,
+29.7-30.3, 33.8-34.4, 36.85-37.45, 40.05-40.65 km built off and on; sheets in work/edge_heights/sheets/ (private).
+Note for reviewers: the offline renders' eye (0.9 m) sits well below the 2023 onboard's camera and the 2022 car's,
+so a 1 m edge reads taller in a render than in the films. In the game: Cronk-y-Voddy should read open over a low
+hedge on the left and a bank under trees on the right; Ballahutchin open on the right.
