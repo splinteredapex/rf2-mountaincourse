@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 10:46 (**0.40.24 building; two sessions finishing; then merge, build, export, close**).
+Last updated: 20 Dec 2026, 11:25 (**0.40.24 building; two sessions finishing; then merge, build, export, close**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -41,8 +41,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   17,160 R) and T-138 (`far_land.june_fields_t138`; `scenery.far_walls_t138`, about +60-100 objects; the sea pinned by a test).
 - **Kerb QA** (T-142, `docs/reviews/qa-kerb-paint-v0.40.23.md`): 93 % of T-135's changes confirmed in three films. Wrong:
   421 m plain kerb, 188 m real line on tarmac, three kept lines, about 800 m of solid line lost, 1,258 m of painted kerb
-  not built, Cronk-y-Voddy's pattern (white blocks, 4-5 m gaps). **For Chris: Greeba 9,884-10,063 R raised or flat;
-  May Hill 38,462-38,530 L and 10,745-10,755 R painted or plain (left painted).**
+  not built, Cronk-y-Voddy's pattern (white blocks, 4-5 m gaps). **Chris, 11:20: Greeba 9,884-10,063 R is a raised kerb,
+  painted; May Hill 38,462-38,530 L and 10,745-10,755 R are painted. And: no check lap, one final version (0.40.25).**
 - **At work (two, the last today):** `kerb-fixes` (T-143, road: the QA's high and medium corrections behind a switch).
   `hedge-bodies` (T-140, edge: the black rectangle at 44,301, the wall at 53,469 L, dark near walls, then the flat hedge
   bodies; its steps 3 and 4 dropped on Chris's word and stay in the task). T-141 (objects) was stopped at launch: ready.

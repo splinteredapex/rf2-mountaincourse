@@ -45,3 +45,4 @@ and edge lines Chris asked about on 20 Dec are right everywhere a film can show 
 
 ## Log
 - 2026-12-20: claimed by kerb-fixes (Opus agent)
+- 2026-12-20: Chris, about 11.20 - Greeba 9,884-10,063 R is a raised kerb painted black and white; May Hill 38,462-38,530 L and Glen Helen 10,745-10,755 R are painted in race week. Passed to the session. He also said to skip the check lap and build one final version
