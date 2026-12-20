@@ -4,10 +4,10 @@ title: Edges too open - hedges and banks the films show that the build leaves as
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: edges-open (Opus agent)
+branch: edges-open
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -35,6 +35,9 @@ and mown lawn off the open moor-edge rows, and settle the edge kinds the QA foun
 - Check T-128 and T-131 (laps 0.40.22 and 0.40.23) did not open any of these: some of "too open" may be their doing.
 - Lap 0.40.22 (`chk_fence_runs.log`): a new 50 m open fence gap at 51,434-51,484 L where a bank run-out now ends
   (T-124), and 4 m at 48,830-48,834 R. Close them.
+- From T-133's sheets: 56,300 L is a stone-faced bank in the films, drawn as a sod-bank mound; 58,360 L is drawn as a
+  clipped slab on a "clipped" note where the 2023 frame shows it untrimmed; 10,640 L is drawn as a tall dark hedge mass
+  where 2023 (219.8 s) shows a line of trees over a verge and car 2022 (667.3 s) a timber gate and stone wall.
 - `pipeline/edge_kinds.py`, `pipeline/edge_heights.py`, `docs/hedges.md`. Data rows append only.
 
 ## Acceptance
@@ -44,3 +47,4 @@ and mown lawn off the open moor-edge rows, and settle the edge kinds the QA foun
 - Sheets before and after beside both films at eye 1.2 m. Behind a switch, on. Full tests pass. Film check not lower.
 
 ## Log
+- 2026-12-20: claimed by edges-open (Opus agent)
