@@ -4,9 +4,9 @@ title: The Mountain's verges round 2 - rough, not mown - tussock and rush tufts 
 lane: far
 sections: [4A,4B]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: mountain-verges-2 (Opus agent)
+owner:
 branch: mountain-verges-2
 needs_chris:
 validated_by:
@@ -39,3 +39,5 @@ and a coarser ground pattern (straw clumps, peat patches) with real grain at 2-1
 
 ## Log
 - 2026-12-20: claimed by mountain-verges-2 (Opus agent)
+- 2026-12-20: released: Handed back (mountain-verges-2 6e34159, merged de94a65; its suite 1,186 passed) - scenery.mountain_tufts (tussock and rush cards from veg_moor on 42,700-55,950, densest in the first 1.2 m, no shadow or collision, kept off tarmac and 0.4 m clear of fences) and texture_budget.items.moor_verge_rough (moor_verge on its own 64 m mosaic at 2048 px; the old 512 px overlay was about 50 cm a texel, which is why the verge looked mown). At 47,250 objects 8 to 30, triangles plus 17,490, leaf overdraw 0.04 to 0.94 screens; at 45,320 plus 12,468 and 0.06 to 0.47; plus 10.9 MB. Needs the export. Coordinator's reading of sheet 47,250 - a clear gain, the verge reads rough to the fence on both sides; still separate clumps on smooth turf, not the film's continuous long grass in the first metre. The texture also reaches the lowland moor_verge strips (Brandish 56,736-57,080, Cronk-y-Voddy 16,825-17,150, the Bungalow green) - accepted for the drive, the film shows rough dry grass there; a separate Mountain material is the clean fix (platform). Left - a continuous long-grass band at the tarmac (fringe gap_share), pop-in at 60-90 m and fps on the Mountain to judge in the game. Briefs - edge - scenery.mouth over-marks mapped tracks within 9 m (blanks the fringe at 47,230-47,330 R); fence posts' size and tone are code in scenery.py
+- 2026-12-20: merged. Full suite to run. For lap 0.40.23

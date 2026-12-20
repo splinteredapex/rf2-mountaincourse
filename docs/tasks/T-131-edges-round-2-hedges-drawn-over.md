@@ -4,9 +4,9 @@ title: Edges round 2 - hedges drawn over film rows of another kind (6.8 km), the
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: edge-kinds (Opus agent)
+owner:
 branch: edge-kinds
 needs_chris:
 validated_by:
@@ -36,3 +36,5 @@ shows about 6 m back at 19,010 R where the films have a timber rail; the flat he
 
 ## Log
 - 2026-12-20: claimed by edge-kinds (Opus agent)
+- 2026-12-20: released: Handed back (edge-kinds c91149c, merged 138612e; its suite 1,195 passed) - the premise mostly did not hold - of 7.07 km of hedge over a row of another kind, 5.4 km is the winning film note itself putting a hedge on or behind the wall, bank or fence, confirmed in both films at nine places; 0.92 km is a race barrier with another film's hedge behind. The real fault is 1.1 km where every other film reads the wall or bank bare. scenery.edge_kinds_t131 - contested_top (that hedge drawn as low growth - 0.4 m over a wall, 0.55 m on a bank, 1.2 m behind a fence; about 0.9 km) and fixes (Handley's 19,004-19,045 R a sod bank with a timber post-and-rail). hedge_barrier_check 0; film heights 0 misses. Left - the cream wall 6 m back at Handley's (a Walls wall_house mesh nobody could trace - landmark or building-pad wall); the flat hedge-wall form at 30,040 R (its own task - set back, leaned, broken with trunks); walls at 37,275 R and 40,610 R read taller than the films
+- 2026-12-20: merged. Full suite to run. For lap 0.40.23
