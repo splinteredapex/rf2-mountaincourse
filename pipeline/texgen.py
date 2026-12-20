@@ -756,7 +756,7 @@ DETAIL = {f.__name__: f for f in (leaf_mass, hedge_mass, bark_smooth, bark_birch
 
 
 # ----------------------------------------------------------------------------- macro (base) generators
-def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None, rough_earth=None):
+def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None, rough_earth=None, tufts=None):
     """Large-scale tonal and hue drift across a field or hillside (64 m tile).
     rough_earth (15 Dec, review-v0.30.0 finding 6: Windy's bare-earth strip was smooth and even where the 2023 film,
     1077.0 s, shows pale grey-beige earth broken by dark wet hollows, ruts and grass tufts): {wet: share of the ground in
@@ -781,6 +781,20 @@ def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None, rough_ear
         tthr = np.quantile(t_, 1.0 - float(re_.get("tufts", 0.06)))
         tuft = np.clip((t_ - tthr) * 5.0, 0, 1)
         rgb = mix(rgb, rgb * np.array([0.84, 0.94, 0.70]), tuft[..., None] * np.ones(3))
+    if tufts:
+        # T-113 round 3 (photo_verge): grass in clumps as the films show it beside the road and in the fields (2023
+        # onboard at 18,500 and 35,880: darker tussocks and lighter flattened or flowering patches 0.3-1.5 m across), so
+        # the sward does not mip to one flat green past 10 m. amp: the clumps' light and shade; size_m: [lo, hi] metres;
+        # dark: share of the area in darker tussocks (a little bluer), their extra darkening dark_k. Drawn last.
+        t_ = dict(tufts)
+        lo_, hi_ = (float(v) for v in t_.get("size_m", [0.3, 1.5]))
+        mot = noise(shape, size_m, rng, f_lo=1.0 / hi_, f_hi=1.0 / lo_, beta=1.8)
+        rgb = rgb * (1 + float(t_.get("amp", 0.12)) * mot)[..., None]
+        c_ = noise(shape, size_m, rng, f_lo=1.0 / hi_, f_hi=1.5 / lo_, beta=2.0)
+        thr = np.quantile(c_, 1.0 - float(t_.get("dark", 0.2)))
+        tus = np.clip((c_ - thr) * 3.0, 0, 1)
+        k_ = float(t_.get("dark_k", 0.2))
+        rgb = rgb * (1 - k_ * tus[..., None] * np.array([1.0, 0.95, 0.85]))
     return rgb
 
 
@@ -1238,5 +1252,71 @@ def macro_paint_wear(shape, size_m, rng, var=0.06, hue=0.0, grime=0.10, grime_rg
     return np.clip(rgb, 0.02, None).astype(np.float64)
 
 
+def macro_hedge(shape, size_m, rng, lump_m=(1.4, 4.2), cover=1.6, squash=0.8, light=(0.25, 0.75, 0.6), lit=0.9,
+                deep=1.6, amp=0.22, hue=0.05, fine=0.06, warp=0.2, clump=0.12):
+    """T-113 round 3: a hedge face's light and shade in bushes, as a macro multiplied over the photographic leaf tile
+    (the hedge's sBase / IBL overlay, its own UV scale, 64-128 m a tile: no repeat a rider can follow). The 4 m leaf
+    tile carries leaves only (photo_hedge_face evens the photo's light); this carries the masses the films show (2023
+    onboard at 9,590 and 33,300 R: lumps 1-3 m across lit from above, dark hollows between and under them).
+    Domes lump_m across (UV metres: the hedge's face UVs are metres x uv_scale 1.4), cover x the area, squash: height
+    over width; their union is a height field, shaded by a light from above and in front (light: across, up, out) with
+    lit x its slope, the hollows (below the field's local mean) darkened by deep. Normalised to mean 1 with a standard
+    deviation of amp; hue: the lit tops a little warmer, the hollows a little bluer; fine: soft sub-lump mottle; warp,
+    clump: the outlines and tops broken up (below).
+    Image row 0 is the top (high v), so up is -row. Periodic."""
+    h, w = shape
+    W, H = size_m
+    px = w / W
+    A = W * H
+    rad = []
+    area = 0.0
+    while area < cover * A:
+        r = float(rng.uniform(*lump_m)) / 2
+        rad.append(r)
+        area += np.pi * r * r * squash
+    n = len(rad)
+    pts = rng.random((n, 2)) * [W, H]
+    hf = np.zeros((h, w))
+    for (cx, cy), r in zip(pts, rad):
+        rx, ry = r, r * squash
+        x0, x1 = int(np.floor((cx - rx) * px)), int(np.ceil((cx + rx) * px))
+        y0, y1 = int(np.floor((cy - ry) * px)), int(np.ceil((cy + ry) * px))
+        xs = np.arange(x0, x1 + 1)
+        ys = np.arange(y0, y1 + 1)
+        dx = ((xs + 0.5) / px - cx) / rx
+        dy = ((ys + 0.5) / px - cy) / ry
+        d2 = dx[None, :] ** 2 + dy[:, None] ** 2
+        z = np.sqrt(np.clip(1 - d2, 0, None)) * ry * (0.7 + 0.6 * rng.random())
+        yi, xi = np.ix_(ys % h, xs % w)
+        hf[yi, xi] = np.maximum(hf[yi, xi], z)
+    # the outlines and tops broken up: a domain warp (warp UV m, about 1 m features) and clumps of growth (clump x the
+    # height, 0.5-1.4 m), so the masses are leafy bushes, not smooth balls
+    if warp:
+        wx = noise(shape, size_m, rng, f_lo=0.4, f_hi=2.0, beta=2.0) * warp * px
+        wy = noise(shape, size_m, rng, f_lo=0.4, f_hi=2.0, beta=2.0) * warp * px
+        yy, xx = np.mgrid[0:h, 0:w]
+        hf = hf[(yy + wy).astype(int) % h, (xx + wx).astype(int) % w]
+    if clump:
+        hf = hf + clump * float(np.mean(rad)) * squash * noise(shape, size_m, rng, f_lo=0.7, f_hi=2.0, beta=1.8) * (hf > 0)
+    hf = blur(hf, 0.06 * px)
+    gy, gx = np.gradient(hf, 1.0 / px)
+    up_slope = -gy                       # d(height)/d(v): rows run down
+    L = np.asarray(light, float)
+    L = L / np.linalg.norm(L)
+    nrm = np.stack([-gx, -up_slope, np.ones_like(hf)], -1)
+    nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
+    lam = np.clip(nrm @ L, 0, 1)
+    shade = (1 - lit) + lit * lam / max(float(lam.mean()), 1e-6)
+    hol = blur(hf, 0.8 * px) - hf        # hollows: below the local mean height
+    shade = shade * np.clip(1 - deep * np.clip(hol, 0, None), 0.25, 1)
+    shade = shade * (1 + fine * noise(shape, size_m, rng, f_lo=1.0, f_hi=4.0, beta=1.6))
+    lum = shade / shade.mean()
+    lum = 1 + (lum - 1) * (amp / (lum.std() + 1e-9))
+    t = np.clip(lum - 1, -1, 1)
+    rgb = np.stack([lum * (1 + hue * t), lum, lum * (1 - 1.5 * hue * t)], -1)
+    return np.clip(rgb, 0.05, None)
+
+
 MACRO = {"ground": macro_ground, "road": macro_road, "wall": macro_wall, "moor_mosaic": macro_moor_mosaic,
          "moor_face": macro_moor_face, "paint_wear": macro_paint_wear}   # paint_wear: T-041 (worn road paint)
+MACRO["hedge"] = macro_hedge   # T-113 round 3 (photo_hedge_masses)

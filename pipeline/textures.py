@@ -568,7 +568,10 @@ def photo_fill(rgba, e, seed=0):
     cards' outlines, the trims (data/atlas_trim.json) and the leaf overdraw stay exactly as drawn. Keys: set (assets/cc0
     folder), scale (the photo tile is resized by it: leaf size in the atlas / in the photo), keep_px (texels), strength
     (exponent on the photo's detail), chroma (share of the photo's own hue variation kept), block_px (atlas cell, done one
-    at a time), green_min (green over red and blue for a full leaf texel). Returns a new RGBA array."""
+    at a time), green_min (green over red and blue for a full leaf texel), replace (round 3: the share of the drawing's
+    own detail finer than keep_px that the photo's replaces; 1, the default, all of it; below 1 the drawn sub-clumps stay
+    and the photo's leaves are laid under them), cells (round 3: only these block_px cells, row-major; the broadleaf
+    bushes of veg_shrubs, not its gorse, fern or grass). Returns a new RGBA array."""
     folder = CC0 / e["set"]
     im = Image.open(folder / "albedo.jpg").convert("RGB")
     k = float(e.get("scale", 1.0))
@@ -588,15 +591,20 @@ def photo_fill(rgba, e, seed=0):
     cp = 1 + float(e.get("chroma", 0.3)) * (cp - 1)
     out = rgba.copy()
     B = int(float(e.get("block_px", 0))) or max(H, W)            # atlases: one cell at a time (cells are padded, alpha 0 between)
+    only = e.get("cells")                                         # round 3: these cells only (row-major), or all
     for y0 in range(0, H, B):
         for x0 in range(0, W, B):
+            if only is not None and (y0 // B) * ((W + B - 1) // B) + x0 // B not in only:
+                continue
             sl = (slice(y0, y0 + B), slice(x0, x0 + B))
             a = rgba[sl]
             cov = (a[..., 3] > 0.02).astype(float)
             if not cov.any():
                 continue
             lf = _blur_masked(a[..., :3], cov, keep)
-            rgb = np.clip(lf * hf[sl][..., None] * cp[sl], 0, 1)
+            rep = float(e.get("replace", 1.0))   # T-113 round 3: share of the drawing's own fine detail replaced (1: all)
+            base = lf if rep == 1.0 else a[..., :3] * (1 - rep) + lf * rep
+            rgb = np.clip(base * hf[sl][..., None] * cp[sl], 0, 1)
             # leaves only: the drawn limbs, stems and bark (not green) keep their drawing
             d = a[..., :3]
             leaf = np.clip((d[..., 1] - np.maximum(d[..., 0], d[..., 2])) / float(e.get("green_min", 0.03)), 0, 1)[..., None]
@@ -1291,6 +1299,16 @@ def hedge_edge(tex, put, length_m=HEDGE_EDGE_M[0], height_m=HEDGE_EDGE_M[1], kee
     g = (cfg["settings"].get("leaf_grade") or {}).get("hedge_edge")
     if g:
         rgba = materials_json.calibrate(rgba, g, rgba[..., 3] >= ALPHA_REF / 255)
+    fs_ = cfg["settings"].get("hedge_edge_shade")                                 # T-113 round 3 (photo_fringe_shade)
+    if fs_ and fs_.get("enabled", True):
+        # the strip's foot in the hedge's own shade: where a tall hedge's fringe hangs over its face (sink up to 0.72 m)
+        # its lower part stood out as a lit band above the darker face (33,300 R); the sprays against the sky keep their
+        # light. Darkened by `dark` at v 0, eased to none at to_v (image row 0 is the top, v 1)
+        v_ = 1.0 - (np.arange(fh) + 0.5) / fh
+        t_ = np.clip(v_ / float(fs_.get("to_v", 0.7)), 0.0, 1.0)
+        k_ = 1.0 - float(fs_.get("dark", 0.4)) * (1.0 - t_ * t_ * (3 - 2 * t_))
+        rgba = rgba.copy()
+        rgba[..., :3] *= k_[:, None, None]
     put("hedge_edge.dds", rgba)
     if keep is not None:
         keep["rgba"] = rgba

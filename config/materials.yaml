@@ -571,6 +571,50 @@ texture_budget:
     #   the drawn sub-clumps into an even leaf blanket and against the sky at 2,200 and 35,880 it is no better; the crowns'
     #   limit is the card shapes and the mass form (edge lane), not the leaf texture. true = the fill as tried.
     photo_crowns: {on: false, set: {settings.photo_fill.veg_crowns: {set: hedge_photo, scale: 0.15, keep_px: 12, chroma: 0.3, block_px: 1024}}}
+    # ---- T-113 round 3 (20 Dec 2026, docs/photo-textures.md "Round 3")
+    # photo_hedge_masses: the hedge face's light and shade in bushes, back over the photographic leaves. Round 2's photo
+    #   tile is evened (leaves only), so tall hedges read as an even wallpaper (9,590 R, 18,450 R) where the films show
+    #   broad masses (2023 onboard at 9,590 and 33,300 R: lumps 1-3 m across lit from above, dark hollows between and under
+    #   them). The hedge goes two-stage (L2IBLSTANDARDBLEND, as the banks and the ground): the 4 m leaf tile on UV_B, times
+    #   a 128 m macro of bushes on UV_A (texgen.macro_hedge: domes 1-3 m, lit from above, hollows dark, +-40 % in linear
+    #   light: the game's Overlay; +-22 % read as nothing in the 33,300 render), so the
+    #   masses never repeat within 90 m along a hedge; the bush-by-bush vertex colour (hedges_r4.bush_light) still over it.
+    #   Same OBJ, same UVs, same draw calls. ESTIMATED: every number. false = the hedge of round 2 (bump, the leaf tile only).
+    photo_hedge_masses: {on: true, set: {materials.hedge.shader: two_stage, materials.hedge.macro: {gen: hedge, tile_m: 128, size: 1024, amp: 0.4},
+                                         pbr.scenery.materials.hedge.overlay_px: 1024}}
+    # photo_fringe_shade: the hedge's top fringe (hedge_edge) darker at the strip's foot (x0.55 at v 0, eased to none at
+    #   v 0.75), in the hedge's own shade. SEEN (33,300 R, rounds 1-3, a material-coloured render): the band where a tall
+    #   hedge's lighter top met its darker face is the fringe strip hanging over the face (sunk up to 0.72 m), lifted and
+    #   lit as the crown; the sprays against the sky keep their light. ESTIMATED: dark, to_v. false = the fringe of round 2.
+    photo_fringe_shade: {on: true, set: {settings.hedge_edge_shade: {dark: 0.45, to_v: 0.75}}}
+    # photo_shrubs: the broadleaf bushes of the shrub atlas (veg_shrubs cells 10-15: the hedge-top bushes and berried
+    #   shrubs; not its gorse, broom, fern sprays or grass) filled with the hedge photo's leaves as the clusters are
+    #   (textures.photo_fill, alpha untouched). Cures the band at 33,300 R where the lighter, painterly drawn bushes on top
+    #   met the photographic face below. ESTIMATED: scale, keep_px. false = the drawn shrubs of round 2.
+    photo_shrubs: {on: true, set: {settings.photo_fill.veg_shrubs: {set: hedge_photo, scale: 0.5, keep_px: 24, chroma: 0.3, block_px: 1024,
+                                                                    cells: [10, 11, 12, 13, 14, 15]}}}
+    # photo_crowns_detail: round 2's crown fill (photo_crowns, off: it flattened the drawn sub-clumps) the other way round:
+    #   the drawing's light and shade kept down to keep_px (5 texels, under a sub-clump), half of its own stamped-leaf
+    #   detail kept (replace 0.5), the photo's leaves only finer than that and softened (strength 0.8). Alpha untouched.
+    #   ESTIMATED: every number. OFF (round 3 review): against the sky at 2,200 and 35,880 the crowns render the same
+    #   as round 2 (sheets3/11); the crowns' limit is the card shapes (edge lane). true = the fill as tried.
+    photo_crowns_detail: {on: false, set: {settings.photo_fill.veg_crowns: {set: hedge_photo, scale: 0.15, keep_px: 5, replace: 0.5,
+                                                                         strength: 0.8, chroma: 0.3, block_px: 1024}}}
+    # photo_verge: the grass beside the road in clumps. SEEN in round 2's renders at 35,880 and 18,500: the verge, the
+    #   fields and the lawns mip to one flat smooth green past about 10 m, where the 2023 onboard (35,880, 18,500) shows
+    #   darker tussocks and lighter patches 0.3-1.5 m across all the way to the hedge. The CC0 grass scans stay the grain;
+    #   their macros (texgen.macro_ground) gain `tufts`, at a resolution that holds them: the verge 64 m at 1024 (6 cm a
+    #   texel; IBL overlay 1024), the fields 256 m at 1024 (overlay 1024, 25 cm: larger clumps), the lawns 32 m
+    #   (mown: softer). Amplitudes are in linear light (the game's Overlay): +-14 % read as nothing in the first
+    #   renders at 35,880 and 18,450, so +-30 % (verge), +-25 % (fields). The drift and patches as before. ESTIMATED: every number. false = the grass of round 2.
+    photo_verge: {on: true, set: {materials.grass_verge.macro: {gen: ground, tile_m: 64, size: 1024, var: 0.12, hue: 0.06, patches: [1.15, 1.05, 0.8],
+                                                                tufts: {amp: 0.3, size_m: [0.3, 1.5], dark: 0.25, dark_k: 0.35}},
+                                  materials.field.macro: {gen: ground, tile_m: 256, size: 1024, var: 0.14, hue: 0.06,
+                                                          tufts: {amp: 0.25, size_m: [0.6, 3.0], dark: 0.2, dark_k: 0.3}},
+                                  materials.lawn.macro: {gen: ground, tile_m: 32, size: 1024, var: 0.08, hue: 0.04,
+                                                         tufts: {amp: 0.12, size_m: [0.4, 2.0], dark: 0.1, dark_k: 0.15}},
+                                  pbr.scenery.materials.grass_verge.overlay_px: 1024, pbr.scenery.materials.field.overlay_px: 1024,
+                                  pbr.scenery.materials.lawn.overlay_px: 1024}}
 
 pbr:
   enabled: true
