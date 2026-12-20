@@ -71,7 +71,7 @@ def test_forms_precedence_and_heights():
 
 def test_survey_totals():
     """The survey as the build reads it: about 13.5 km raised, 0.6 km none, 0.25 km dropped, 0.2 km flush."""
-    rows = [r for r in kb.load(ROOT / "data/kerb_form_survey.csv") if not r["id"].startswith("T111")]   # T-111's own rows
+    rows = [r for r in kb.load(ROOT / "data/kerb_form_survey.csv") if not r["id"].startswith(("T111", "T143"))]   # T-111's and T-143's own rows
     m = {}
     for r in rows:
         m[r["form"]] = m.get(r["form"], 0) + r["b"] - r["a"]

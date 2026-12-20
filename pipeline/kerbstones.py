@@ -121,21 +121,28 @@ class Forms:
         # with a prefix switched false is left out, so a place task's rows come and go with its switch (T111: the
         # Conker Fields' painted kerbs, docs/landmarks/k-tree.md). Rows with no listed prefix are always read.
         offs = tuple(str(k_) for k_, v_ in (c.get("row_switches") or {}).items() if v_ is False)
-        for f in ORDER:
-            for j, r in enumerate(rows):
-                if r["form"] != f or (offs and str(r.get("id", "")).startswith(offs)):
+        # supersede_prefix (T-143, scenery.kerb_fixes_t143 kerb_form_prefix): rows whose id starts with it are corrections
+        # appended to the survey (rows are pinned by line, never edited). With supersede_on they are read after every other
+        # row, in file order, and win whatever their form (a raised row over an earlier `none`); without, they are left out.
+        sup = str(c.get("supersede_prefix") or "")
+        late = [j for j, r in enumerate(rows) if sup and str(r.get("id", "")).startswith(sup)]
+        order = [(f, j) for f in ORDER for j, r in enumerate(rows) if r["form"] == f and j not in late
+                 and not (offs and str(r.get("id", "")).startswith(offs))]
+        if c.get("supersede_on", False):
+            order += [(rows[j]["form"], j) for j in late]
+        for f, j in order:
+            r = rows[j]
+            on = (st >= r["a"]) & (st < r["b"]) if r["b"] - r["a"] >= 1.0 else np.abs(st - (r["a"] + r["b"]) / 2) <= 0.5
+            for col in ([0] if r["side"] == "L" else [1] if r["side"] == "R" else [0, 1]):
+                self.form[on, col] = f
+                if f != RAISED:
                     continue
-                on = (st >= r["a"]) & (st < r["b"]) if r["b"] - r["a"] >= 1.0 else np.abs(st - (r["a"] + r["b"]) / 2) <= 0.5
-                for col in ([0] if r["side"] == "L" else [1] if r["side"] == "R" else [0, 1]):
-                    self.form[on, col] = f
-                    if f != RAISED:
-                        continue
-                    h = float(r["height"]) if r["height"] else float(c["height_default_m"])
-                    self.height[on, col] = min(max(h, float(c["height_min_m"])), float(c["height_max_m"]))
-                    w_, d_ = parse_block(r["block"], float(c["block_default_m"]))
-                    self.white[on, col], self.dark[on, col] = w_, d_
-                    self.paint[on, col] = paint_code(r["colours"], c["faded_as"])
-                    self.rowid[on, col] = j
+                h = float(r["height"]) if r["height"] else float(c["height_default_m"])
+                self.height[on, col] = min(max(h, float(c["height_min_m"])), float(c["height_max_m"]))
+                w_, d_ = parse_block(r["block"], float(c["block_default_m"]))
+                self.white[on, col], self.dark[on, col] = w_, d_
+                self.paint[on, col] = paint_code(r["colours"], c["faded_as"])
+                self.rowid[on, col] = j
 
 
 def lone_mask(forms: Forms, pav, junc, pit_rows, pit_side: int):

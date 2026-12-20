@@ -4194,3 +4194,56 @@ from the line go to their own objects per 2 km cell, without the foot darkening,
 2,300 m not drawn. Sections: +14 to +27 objects, LOD0 triangles equal. Details, counts and what still looks dark:
 docs/far-view.md "T-138". In the game: 52,800-53,500 R (no orange field), 44,300-44,800 R (no black line on the hill),
 and whether far wall cells pop when driving the Mountain.
+
+## 20 Dec 2026, 11:21: T-143, kerb paint corrections from the second reading (lap scans and section builds; no lap build, no game run)
+
+Road paint only. No change to the road line, heights, width, camber, surface, centre lines, yellow lines or give-way lines.
+
+- **Switch:** `scenery.kerb_fixes_t143`, on. `false` restores lap 0.40.24's kerb paint and edge lines; a lap scan showed
+  them byte-identical.
+- **Source:** the independent QA of T-135 (T-142). Each correction was read again by this session in the 2023 race
+  onboard, the witness for race-week paint, and applied only at high or medium confidence. Where the reading did not
+  settle it, Chris's rule (a raised kerb is painted, no broken line beside it) stands.
+
+Reason for each kind of change:
+- **Plain kerbs** (`plain_m`, 21 runs, 679 m): SEEN in the 2023 race onboard a plain kerb and no line on the tarmac.
+  - Crosby after K017: 161.37 s.
+  - Kirk Michael, Methodist chapel to the parish church: 486.4-487.6 s.
+  - Sulby Methodist church: 627.1 s.
+  - Conker Fields: 727.0 s.
+  - Others: listed in docs/kerb-form.md "T-143".
+- **Lines on the tarmac** (`line_m`, 8 runs, 246 m): SEEN a broken line flat on the tarmac in front of a plain kerb, or
+  across a mouth.
+  - Highlander 8,008-8,085 R, 0.75 m in: 171.2 s.
+  - 22,062-22,150 R: 462.1 s.
+- **Kept lines that were wrong** (`painted_m`):
+  - The Mitre forecourt 23,005-23,035 R, painted: 481.55 s.
+  - C07 19,655-19,678 R, painted: 410.16 s.
+- **Solid edge lines** (`solid_m`, 17 runs, 678 m): SEEN a solid line on the tarmac beside a painted kerb. Places
+  include Rhencullen, Cruickshank's, the Hairpin, the Gooseneck and Hillberry.
+  - T-135 had dropped these with the dashes.
+  - They are drawn at the inset seen; the kerb keeps its paint.
+- **New painted kerbs** (kerb-form rows T143-01 to T143-09): SEEN a black and white or white-block kerb where the build
+  stood none.
+  - N02, 94.6 s.
+  - Crosby, 160.8 s.
+  - Cronk-y-Voddy: a low kerb with white blocks and long plain gaps, 355-366 s.
+  - Barregarrow N04 and N09: raised is ESTIMATED; 0.06 m high.
+  - The Mitre and K041's end: 481.6-485.2 s.
+  - N05 (24,839-24,980 L) was built and then taken out: the 2022 car film shows a line on the tarmac and no kerb there.
+
+In the game:
+- the Mitre forecourt and Kirk Michael village (painted, then plain with yellows, then painted again);
+- the Highlander's inset line;
+- Cronk-y-Voddy's sparse white blocks (16.1-17.4 km R; cannot be section-built);
+- Barregarrow's low kerbs (they should not stand proud);
+- the solid lines at Rhencullen and Ramsey Hairpin.
+
+Settled by Chris (20 Dec, about 10:55; his word, not a film reading):
+- **Greeba K025, 9,884-10,063 R:** a raised kerb painted black and white, no line beside it. Built as kerb-form row
+  T143-11; the height is ESTIMATED by the rule.
+- **May Hill 38,462-38,530 L:** stays painted.
+- **Glen Helen 10,745-10,755 R:** stays painted.
+
+Still open: the A32 start 16,480-16,540 R, and the others listed in docs/kerb-form.md "T-143".
+In the game, also: Greeba Castle 9.9-10.1 km R (a painted kerb, no band on the tarmac).
