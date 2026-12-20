@@ -1677,6 +1677,9 @@ def build(section_name: str, config=None, profile_only=False):
         scn.film_strip = film_strip_                       # T-011: the films' pavements (None: the map rule alone)
         scn.pavements()
         Z = Z + scn.kerb_raise(off2, h2, side)
+        # T-136 (edge lane; scenery.edges_open_t136.level_verge): the verge before a film edge set back from the road held
+        # level with it, where the 30 m grid let it fall away. Off: Z unchanged
+        Z = scn.level_verges(Z, off2, h2)
 
     # ---- lighter verges: beyond corridor.coarse_from_m the strip needs a row only every coarse_rows
     # stations. The rows in between are moved onto the straight line between the kept rows, so the fine

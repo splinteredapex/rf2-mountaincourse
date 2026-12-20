@@ -56,6 +56,7 @@ import hedges_r5
 import fences_t122
 import edge_heights
 import edge_kinds
+import edges_open
 import hedge_bushes
 import hedge_forms
 
@@ -1620,6 +1621,43 @@ class Scenery:
                 raise_[kd, ci] = float(self.kerbstone_cfg["dropped_m"])
             self.stats["kerbstone_rows"] = int(self.kerbstone.sum())
         return raise_
+
+    def level_verges(self, Z, off2, h2):
+        """T-136 (scenery.edges_open_t136.level_verge; pipeline/edges_open.py): the corridor heights Z with the verge in
+        front of a film edge set back from the road held level with the road out to the edge's back, where the 30 m
+        grid lets it fall away (Doran's Bend 13,190-13,260 R: the hedge bank's foot 1.2 m under the road, its top hidden).
+        Called by build_track after kerb_raise, before the ground mesh is made. Off: Z unchanged (as lap 0.40.23)."""
+        p = edges_open.part(self.c, "level_verge")
+        path = getattr(self, "work", self.root) / "data/roadside_survey.csv"
+        if p is None or not path.exists():
+            return Z
+        rank = with_car2022({("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+                             ("video_harrison", "med"): 2, ("video_2023", "low"): 1})
+        rows = list(csv.DictReader(path.open(encoding="utf-8")))
+        fixes = [f_ for f_ in (self.c.get("survey_edge_fixes") or []) + fences_t122.edge_fixes(self.c) +
+                 edge_heights.edge_fixes(self.c) + edge_kinds.edge_fixes(self.c) + edges_open.edge_fixes(self.c)
+                 if fix_on(self.c, f_) and f_.get("value") in SURVEY_EDGE]
+        frames = []
+        fh_path = getattr(self, "work", self.root) / "data/edge_heights_film.csv"
+        if self.c.get("film_edge_heights", True) and fh_path.exists():
+            frames = [f_ for f_ in csv.DictReader(fh_path.open(encoding="utf-8"))
+                      if str(f_.get("enabled") or "true").strip().lower() != "false" and f_.get("value") in SURVEY_EDGE
+                      and switch_on(self.c, f_.get("switch"))]
+        n10 = int(self.st[-1] // 10) + 1
+        win = edges_open.winners(rows, rank, fixes, frames, n10)
+        reach = edges_open.level_reach(p, win, self.st, setback_m)
+        skip = np.zeros((len(self.st), 2), bool)
+        skip |= self.junctions()
+        if self.pit_rows is not None:
+            skip[self.pit_rows, getattr(self, "pit_side", 0)] = True
+        cut_ = np.array([bool(self.flavour(i).get("cut_slope_banks")) for i in range(len(self.st))])
+        skip[cut_] = True                        # the open moor's banks are the hillside cut back (_cut_slope)
+        step = float(np.median(np.diff(self.st))) if len(self.st) > 1 else 1.0
+        Z2, raised = edges_open.level_ground(p, Z, off2, h2, reach, skip, step)
+        self.stats["t136_level_verge_m"] = int(round(raised))
+        self.stats["t136_level_verge_lift_max_m"] = round(float(np.max(Z2 - np.asarray(Z, float))), 2) if len(Z2) else 0.0
+        print(f"level verges (T-136): {int(round(raised))} m of road side held level before a set-back film edge")
+        return Z2
 
     def face_material(self, beyond_a, beyond_b, side_left, rows, default_mat, e, n):
         """Material for corridor faces between offsets beyond_a..beyond_b (distances past the road edge)."""
@@ -8558,7 +8596,8 @@ class Scenery:
         k = np.asarray(k, int)
         o = np.asarray(o, float)
         out = np.zeros(len(k), bool)
-        runs = [r for r in (self.c.get("open_runs") or []) if r.get("enabled", True) and what in r.get("drop", ["trees"])]
+        runs = [r for r in (self.c.get("open_runs") or []) + edges_open.open_runs(self.c)     # T-136 entries after the list's
+                if r.get("enabled", True) and what in r.get("drop", ["trees"])]
         if not runs or not len(k):
             return out
         s = self.st[k]
@@ -8575,7 +8614,7 @@ class Scenery:
 
     def _open_run_at(self, x, y):
         """_open_run_mask for one point (east, north): the nearest centre-line row and the signed offset (+ left)."""
-        if not self.c.get("open_runs"):
+        if not self.c.get("open_runs") and not edges_open.open_runs(self.c):
             return False
         if getattr(self, "_or_tree", None) is None:
             from scipy.spatial import cKDTree as _KD
@@ -9054,7 +9093,8 @@ class Scenery:
         # T-122 (scenery.fences_t122 shape, bray_wall): the films' fence shapes and the Bray brick wall, as fix entries after
         # the config's own (later claims win); [] with them off
         for f_ in (self.c.get("survey_edge_fixes") or []) + fences_t122.edge_fixes(self.c) + edge_heights.edge_fixes(self.c) + \
-                edge_kinds.edge_fixes(self.c):
+                edge_kinds.edge_fixes(self.c) + edges_open.edge_fixes(self.c):
+            # (T-136, scenery.edges_open_t136.fixes: the QA's too-open places and edge kinds, after T-131's; [] when off)
             if not fix_on(self.c, f_) or f_.get("value") not in SURVEY_EDGE:
                 continue
             for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
@@ -9183,6 +9223,9 @@ class Scenery:
             gap = np.zeros(len(st0), bool)
             for a_, b_, *_ in gaps.get(side, []):
                 gap |= (st0 >= a_) & (st0 <= b_)
+            # T-136 (scenery.edges_open_t136.fence_through): a moor fence set back 5+ m runs on behind a lay-by the film
+            # saw (51,434-51,484 L); the opening cuts the edges at the road, not that fence. [] / off: as lap 0.40.23
+            gap &= ~edges_open.fence_through(self.c, side, st0, val, sbk)
             if "survey_gap" not in self.__dict__:
                 self.survey_gap = np.zeros((len(st0), 2), bool)   # the films' openings (T-084: no fence closes them)
             self.survey_gap[:, col] = gap
