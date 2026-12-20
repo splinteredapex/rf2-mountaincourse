@@ -1,0 +1,46 @@
+---
+id: T-115
+title: Buildings from photographs - windows, doors and roofs
+lane: objects
+sections: [1A,1B,2C,3B]
+priority: 1
+status: in-progress
+depends: []
+owner: bld-photo (Opus agent)
+branch: bld-photo
+needs_chris:
+validated_by:
+updated: 2026-12-20
+---
+
+## Objective
+
+Chris, 19 Dec 2026, after part of a lap of another TT course in the normal game: its "texture usage is much better", likely
+"more photography, rather than building vectors within the model"; and at bedtime "the photographic textures work is going
+to be critical to improve the quality of our product". T-113 did kerbs, footways, walls, hedges and bark; T-114 the moor.
+The houses at the roadside still carry drawn windows (`bld_window`, a 4 x 2 atlas), drawn doors (`bld_door`) and
+generated roofs. Fill them from CC0 or public-domain photographs so a house at 5 to 40 m reads as a photograph of a house:
+glazing bars, sills, reflections and curtains, panelled doors, slates with their real unevenness.
+Road surface and road paint are not touched. Films and Chris's photos are for observation only.
+
+## Start from
+
+- `docs/photo-textures.md` (rounds 1 and 2, T-114: method, `tools/photo_tile.py`, `tools/cc0_import.py`, licence rules),
+  `docs/textures.md` ("Buildings use textured families", `bld_window`, `bld_door`), `docs/scenery.md` "Village depth".
+- `pipeline/textures.py` `windows()` and `doors()`, `pipeline/styles.py` (`WINDOW_CELL`, door colours, roof families),
+  `pipeline/house_types.py`, `pipeline/plantphoto.py` (the pattern: a photo fills a drawn cell, the cell keeps its outline,
+  UVs and mean colour).
+- Audit first: share of the screen held by windows, doors and roofs in the village sections (Bray Hill 400, Union Mills
+  3,137, Crosby, Kirk Michael 23,000 to 24,000, Ballaugh, Sulby, Ramsey 37,800 to 38,400) on the newest lap backup.
+
+## Acceptance
+
+- Each part ON behind its own switch in `config/materials.yaml` `texture_budget.items`, with a comment saying what `false`
+  restores; switched off, the textures are byte-identical to before.
+- Every source CC0 or public domain, with a `source.json` and a row in `assets/cc0/CREDITS.md`; no CC-BY, no game or map art.
+- Same atlases, UVs and draw calls unless a sheet proves the gain; texture MB and draw-call change reported.
+- Before and after sheets beside the films at five village places at least, read critically, in `work/bld_photo/sheets/`.
+- Tests for the switches, the sources and the off state; the full suite passes.
+
+## Log
+- 2026-12-20: claimed by bld-photo (Opus agent)
