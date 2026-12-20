@@ -2010,3 +2010,93 @@ def site_cabin(lay, x, y, z, t, f, P, look="metal_green", kind="RaceDay", w=3.0,
     rect(lay, "steel_grey", c, front + t * (w * 0.12), front + t * (w * 0.12 + 0.9), z0 + 0.02, z0 + 2.0, f, P, 0.03, kind)
     q = front + t * (w * 0.12 + 0.75)
     _abox(lay, kind, "trim_black", *(q + f * 0.05), z0 + 0.95, P, 0.05, 0.06, 0.15, hd)    # door handle
+
+
+# ---------------------------------------------------------------------- T-105 slice 5: marshals' huts at the corners
+def _tilted_slab(lay, kind, look, c, corners, zz, th, P, wall_look=None):
+    """A thin roof slab over four plan corners (in order round the plan) at heights zz: top, underside, and its four
+    edges (the fascia) in wall_look or the slab's look. 12 triangles."""
+    top_ = [P(*corners[k], zz[k] + th) for k in range(4)]
+    bot_ = [P(*corners[k], zz[k]) for k in range(4)]
+    a, b = np.r_[corners[1] - corners[0], zz[1] - zz[0]], np.r_[corners[3] - corners[0], zz[3] - zz[0]]
+    up = np.cross(a, b)
+    if up[2] < 0:
+        top_, bot_, up = top_[::-1], bot_[::-1], -up
+    lay.look(kind, look, c[0], c[1], top_, up, corners=False)
+    lay.look(kind, look, c[0], c[1], bot_[::-1], -up, corners=False)
+    for k in range(4):
+        j = (k + 1) % 4
+        nn = np.array([*((corners[k] + corners[j]) / 2 - c), 0.0])
+        lay.look(kind, wall_look or look, c[0], c[1], [P(*corners[k], zz[k]), P(*corners[j], zz[j]),
+                                                       P(*corners[j], zz[j] + th), P(*corners[k], zz[k] + th)], nn)
+
+
+def steel_store(lay, x, y, z, t, f, P, w=2.4, d=2.2, h=2.3, units=1, look="metal_green", kind="RaceDay", vent=False,
+                door_to_road=False, sink=0.3):
+    """A marshals' green steel store, the kind standing in a field behind a gate or on hard-standing at a junction
+    (T-105 slice 5; SEEN 360 lap 1,334.0 s at 18,350 R: a plain box of vertical ribbed sheeting, no window on the road
+    face, a flat roof with a thin lip; 1,434.8 s at Barregarrow, 20,340 R, with a white vent dome on its roof; the 2023
+    onboard 731.5 s at Sky Hill, 36,090 L: two side by side, a door open to the road). `w` along the road (all units),
+    `d` toward it (f), `h` to the roof. The walls go `sink` metres below z so the box sits on sloping ground with no gap.
+    ESTIMATED: every size (about a 8 ft store), the rib pitch 0.3 m. About 45 triangles a unit."""
+    c = np.array([x, y], float)
+    t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
+    f = np.asarray(f, float) / max(np.linalg.norm(f), 1e-9)
+    hd = _hd(t)
+    uw = w / max(units, 1)
+    for k in range(max(units, 1)):
+        cu = c + t * (-w / 2 + uw * (k + 0.5))
+        _abox(lay, kind, look, cu[0], cu[1], z - sink, P, uw - 0.04, d, h + sink, hd)
+        _abox(lay, kind, look, cu[0], cu[1], z + h, P, uw + 0.04, d + 0.08, 0.07, hd)            # roof lip
+        for b in (-1.0, 1.0):                                                                     # ribs, road face and back
+            q = cu + f * b * (d / 2)
+            for u in np.arange(-uw / 2 + 0.3, uw / 2 - 0.15, 0.3):
+                rect(lay, "trim_black", cu, q + t * (u - 0.02), q + t * (u + 0.02), z + 0.03, z + h - 0.05, f * b, P,
+                     0.012, kind)
+        if door_to_road and k == 0:                                                               # the door, open: dark
+            q = cu + f * (d / 2)
+            rect(lay, "trim_black", cu, q - t * 0.45, q + t * 0.45, z + 0.02, z + 1.95, f, P, 0.02, kind)
+    e = c - t * (w / 2)                                                                           # a door on the near end
+    rect(lay, "steel_grey", c, e + f * 0.45, e - f * 0.45, z + 0.02, z + 1.95, -t, P, 0.02, kind)
+    if vent:                                                                                      # the white vent dome
+        _octo(lay, "steel_white", x, y, z + h + 0.07, z + h + 0.22, 0.22, 0.12, P=P, kind=kind, sides=6)
+
+
+def timber_hut(lay, x, y, z, t, f, P, w=2.4, d=1.9, h=2.25, roof="mono", hatch=False, wall="timber_dark",
+               roof_look="felt_dark", kind="RaceDay", sink=0.3):
+    """A small marshals' timber hut (T-105 slice 5): stained boarding with cover strips, a door on the end that faces
+    the oncoming riders, and either a felt roof falling to the back (roof="mono"; SEEN 360 lap 950.6-950.9 s, Gorse Lea
+    11,365 L: a brown box with a flat roof over-sailing its front, behind the bales) or a pitched slate roof along the
+    road with a serving hatch and sill to the road (roof="gable", hatch=True; SEEN car 2022 2,256.5 s and 360 lap
+    2,616.8-2,617.6 s, Ramsey Hairpin 39,336 R, beside the "2" board). `w` along the road, `d` toward it (f). Walls go
+    `sink` below z for sloping ground. ESTIMATED: every size. About 60-75 triangles."""
+    c = np.array([x, y], float)
+    t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
+    f = np.asarray(f, float) / max(np.linalg.norm(f), 1e-9)
+    hd = _hd(t)
+    _abox(lay, kind, wall, x, y, z - sink, P, w, d, h + sink, hd, top=roof != "mono")
+    front = c + f * (d / 2)
+    for u in np.arange(-w / 2 + 0.3, w / 2 - 0.15, 0.3):                                          # cover strips, road face
+        rect(lay, wall, c, front + t * (u - 0.025), front + t * (u + 0.025), z, z + h - 0.02, f, P, 0.015, kind)
+    if hatch:                                                                                     # hatch and sill
+        rect(lay, "trim_black", c, front - t * (w * 0.32), front + t * (w * 0.32), z + 1.05, z + 1.8, f, P, 0.02, kind)
+        q = front + f * 0.1
+        _abox(lay, kind, "timber_dark", q[0], q[1], z + 1.0, P, w * 0.7, 0.25, 0.05, hd)
+    e = c - t * (w / 2)                                                                           # door on the near end
+    rect(lay, "door", c, e + f * 0.4, e - f * 0.4, z, z + 1.95, -t, P, 0.02, kind)
+    if roof == "mono":                                                                            # falls 0.2 m to the back
+        corners = [c + t * su * (w / 2 + 0.12) + f * sf_ for su, sf_ in ((-1, -(d / 2 + 0.1)), (1, -(d / 2 + 0.1)),
+                                                                         (1, d / 2 + 0.3), (-1, d / 2 + 0.3))]
+        _tilted_slab(lay, kind, roof_look, c, corners, [z + h - 0.2, z + h - 0.2, z + h, z + h], 0.08, P, wall_look=wall)
+    else:                                                                                         # gable along the road
+        rise, ov = 0.7, 0.2
+        p0, p1 = c - t * (w / 2 + ov), c + t * (w / 2 + ov)
+        n = f
+        for s in (1, -1):
+            e0, e1 = p0 + n * s * (d / 2 + ov), p1 + n * s * (d / 2 + ov)
+            pts = [P(*e0, z + h - 0.1), P(*e1, z + h - 0.1), P(*p1, z + h + rise), P(*p0, z + h + rise)]
+            lay.look(kind, roof_look, x, y, pts if s > 0 else pts[::-1], np.array([*(n * s), 1.0]), corners=True)
+        for p, s in ((c - t * w / 2, -1), (c + t * w / 2, 1)):                                    # the gable ends
+            a, b = p - n * d / 2, p + n * d / 2
+            tri = [P(*a, z + h), P(*b, z + h), P(*p, z + h + rise * (d / 2) / (d / 2 + ov) + 0.05)]
+            lay.look(kind, wall, x, y, tri if s > 0 else tri[::-1], np.array([*(t * s), 0.0]), corners=False)

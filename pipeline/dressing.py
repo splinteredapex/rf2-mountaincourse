@@ -1457,6 +1457,8 @@ class Dressing:
             self.slice4_mouth_closures()
         if self.film_on and self.slice3("stands"):
             self.scaffold_stands()
+        if self.slice5("marshal_huts"):
+            self.slice5_huts()
         if self.film_on:
             self.film_padding()
             self.film_screens()
@@ -1563,8 +1565,13 @@ class Dressing:
             fs[k] = fs.get(k, 0) + 1
 
         scaff = [r for r in self.film.unique("furniture", ("scaffold",))] if new_models else []
+        moved5 = self._slice5_replaced()             # T-105 slice 5: survey hut rows a data/marshal_huts.csv row replaces
         for r in self.film.unique("marshal", ("post", "hut")):
             if not sc.st[0] - 5 <= (r["a"] + r["b"]) / 2 <= sc.st[-1] + 5:
+                continue
+            if r["value"] == "hut" and any(abs((r["a"] + r["b"]) / 2 - s5) < 8.0 and r["side"] in (sd5, "B")
+                                           for s5, sd5 in moved5):
+                count("slice5_survey_hut_replaced")      # drawn where the films put it, by slice5_huts
                 continue
             n_ = r["notes"].lower()
             is_tent = r["value"] == "hut" and bool(re.search(r"gazebo|canopy|tent", n_))
@@ -1805,6 +1812,97 @@ class Dressing:
     def slice4(self, name):
         """config/dressing.yaml race_day.slice4.<name> (T-105 slice 4): false or missing = as lap 0.40.15."""
         return bool(((self.c.get("race_day") or {}).get("slice4") or {}).get(name, False))
+
+    def slice5(self, name):
+        """config/dressing.yaml race_day.slice5.<name> (T-105 slice 5): false or missing = as lap 0.40.15."""
+        return bool(((self.c.get("race_day") or {}).get("slice5") or {}).get(name, False))
+
+    def _slice5_path(self):
+        cfg = (self.c.get("race_day") or {}).get("slice5_huts") or {}
+        rel = str(cfg.get("file", "data/marshal_huts.csv"))
+        for base in (Path(getattr(self.sc, "root", "")), Path(__file__).resolve().parents[1]):
+            if (base / rel).exists():
+                return base / rel
+        return None
+
+    def _slice5_replaced(self):
+        """[(station, side)] of the race survey's hut rows a data/marshal_huts.csv row replaces (replaces_survey_m: the
+        survey row stood about 60 m from where the films put the store), with race_day.slice5.marshal_huts on."""
+        p = self._slice5_path() if self.slice5("marshal_huts") else None
+        if p is None:
+            return []
+        return [(float(r["replaces_survey_m"]), r["side"]) for r in csv.DictReader(p.open(encoding="utf-8"))
+                if (r.get("replaces_survey_m") or "").strip()]
+
+    def slice5_huts(self):
+        """race_day.slice5.marshal_huts (T-105 slice 5, 19 Dec 2026): the marshals' huts and stores at the named corners
+        that two films show (or one very clearly), from data/marshal_huts.csv (race_day.slice5_huts.file): station, side,
+        beyond_m (centre, metres past the road edge), kind (timber_hut | steel_store) and its size, roof and face. SEEN:
+        film and time in each row; ESTIMATED: the sizes, set-back and +-10 m along the road. Not drawn where a hut is
+        already drawn on that side within the row's dedupe_m (the film rows' huts, sentry boxes, landmark huts, the
+        roadside log). The footprint is kept off side roads and mapped buildings (slid up to 6 m along the road and 3 m
+        out); the walls go 0.3 m into the ground below the lowest corner, so no foot floats on a slope. RaceDay (solid)."""
+        import csv as _csv
+        path = self._slice5_path()
+        if path is None:
+            return
+        fs = self.film_stats
+
+        def count(k):
+            fs[k] = fs.get(k, 0) + 1
+        drawn = [(float(s_), 0 if sd == "L" else 1) for k_, s_, sd, *_ in self.items
+                 if re.search(r"hut|sentry|cabin|shelter", k_)]
+        drawn += list(self._landmark_huts())
+        drawn += [(m_, c2) for k2, m_, c2 in getattr(self.sc, "_log_points", []) if k2 == "marshal_hut"]
+        zs_ = self.zs()
+        side_road = getattr(self.sc, "on_side_road", None)
+        for r in _csv.DictReader(path.open(encoding="utf-8")):
+            m_ = float(r["station_m"])
+            j = self.idx(m_)
+            if j is None:
+                continue
+            m_new = float(self.to_new(np.array([m_]))[0]) if self.to_new is not None else m_
+            if abs(float(self.s_map[j]) - m_new) > 5.0:
+                continue                                    # outside this section
+            col = 0 if r["side"] == "L" else 1
+            if any(c2 == col and abs(s2 - m_) < float(r.get("dedupe_m") or 30) for s2, c2 in drawn):
+                count("slice5_hut_already_drawn")
+                continue
+            w, d, h = float(r["w_m"]), float(r["d_m"]), float(r["h_m"])
+            beyond0 = float(r["beyond_m"])
+            got = None
+            for db in (0.0, 1.0, 2.0, 3.0):
+                for dj in (0, 2, -2, 4, -4, 6, -6):
+                    jj = int(np.clip(j + int(round(dj / max(self.step, 0.5))), 0, len(self.sc.st) - 1))
+                    x, y, _, t, f = self.at(jj, col, beyond0 + db)
+                    cs = np.array([[x, y] + t * su * w / 2 + f * sf_ * d / 2 for su in (-1, 1) for sf_ in (-1, 1)] + [[x, y]])
+                    if side_road is not None and bool(np.any(side_road(cs[:, 0], cs[:, 1]))):
+                        continue
+                    if self.btree is not None and len(self.btree.query(Point(x, y).buffer(max(w, d) / 2 + 0.3), predicate="intersects")):
+                        continue
+                    got = (jj, x, y, t, f, cs)
+                    break
+                if got:
+                    break
+            if got is None:
+                count("slice5_hut_no_room")
+                continue
+            jj, x, y, t, f, cs = got
+            z = float(np.min(zs_(cs[:, 0], cs[:, 1])))
+            if r["kind"] == "steel_store":
+                sf.steel_store(self.lay, x, y, z, t, f, self.P, w=w, d=d, h=h, units=int(r.get("units") or 1),
+                               look=r.get("look") or "metal_green", vent=r.get("vent") == "1",
+                               door_to_road=r.get("door_to_road") == "1")
+            elif r["kind"] == "timber_hut":
+                sf.timber_hut(self.lay, x, y, z, t, f, self.P, w=w, d=d, h=h, roof=r.get("roof") or "mono",
+                              hatch=r.get("hatch") == "1", wall=r.get("look") or "timber_dark",
+                              roof_look="slate_grey" if r.get("roof") == "gable" else "felt_dark")
+            else:
+                count("slice5_hut_unknown_kind")
+                continue
+            drawn.append((m_, col))
+            self.log("slice5_marshal_hut", jj, col, "seen (data/marshal_huts.csv): " + r["seen"][:60], r["kind"])
+            count("slice5_" + r["kind"])
 
     def slice3(self, name):
         """config/dressing.yaml race_day.slice3.<name> (T-105 slice 3): false or missing = as lap 0.40.12."""

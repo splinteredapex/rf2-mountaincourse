@@ -1034,6 +1034,14 @@ race_day:
   # water, blocks, sheet) before a hedge.
   # ESTIMATED
   slice4_keepout: {gap_m: 0.1, min_share: 0.35, hedge_bulge_m: 0.35}
+  # slice5 (T-105 slice 5, 19 Dec 2026): marshals' huts at the named corners, from a survey of 74 named corners and the
+  # survey's 18,409 R row in the 2023 onboard, the 2022 car film and the 2025 360 lap (docs/race-dressing.md "Slice 5").
+  # Appended at the end of race_day so no pinned line moves.
+  #   marshal_huts: the huts and stores in data/marshal_huts.csv that two films show (or one very clearly): Gorse Lea's
+  #     timber hut 11,365 L, the green steel stores at 18,350 R, Barregarrow 20,340 R and Sky Hill 36,090 L (two), and
+  #     the Ramsey Hairpin hut 39,336 R; RaceDay (solid), our own geometry, existing materials. false = as lap 0.40.15
+  slice5: {marshal_huts: true}
+  slice5_huts: {file: data/marshal_huts.csv}
 
 woodland:
   # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards
