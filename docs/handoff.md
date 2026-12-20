@@ -25,8 +25,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   round 5 (T-091), buildings by rule and round 3 (T-120, T-123), the K tree's field (T-121), fences (T-122). Worst view
   1,036,303 / 737; textures 2,216.7 MB (+52: `hedge_clipped` writes two 22.4 MB maps, T-118); film check 97.18 %. Four marked
   lines, all existing objects under new names. The Mountain Box's bales read as a black ball from the approach (46,170).
-- **0.40.22 is building** (from `staging-0.40`; logs `out/logs/build_v0.40.22/`; renders `work/review_builds/v0.40.22/`;
-  1,198 tests). Its contents are the "Merged for lap 0.40.22" list below plus **T-129** (`scenery.qa_buildings_t129`: Glen
+- **0.40.22 is building** (started 07:22 from `staging-0.40` at `e88aa9c`; logs `out/logs/build_v0.40.22/`; 1,198
+  tests). Its contents are the "In lap 0.40.22 too" list below plus **T-129** (`scenery.qa_buildings_t129`: Glen
   Vine's cottages, the green store at 7,636 L, Sulby's bungalow; `race_day.t129`: Gorse Lea's air fence a cushion ending at
   11,539, Kate's cabin dropped; Milntown's bench and bin; **the cushion's stand-in lettering is OFF, it read as nonsense
   words: a card**). Must show: left fence gaps under 126 m, height misses under 22, `tools/edge_height_audit.py` hedge
@@ -95,5 +95,5 @@ Answered 20 Dec, 06:00: export at 15:00; the logger commit stays; Sulby's corner
 
 ## Housekeeping
 
-20 Dec, 07:25: 279 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.17` to `v0.40.21`. Worktrees: `staging-0.40`,
+20 Dec, 07:21: 279 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.17` to `v0.40.21`. Worktrees: `staging-0.40`,
 `staging-0.39`, `trees-r4`; at work `mountain-verges-2`, `edge-kinds`. Merged, to remove when quiet: 54.

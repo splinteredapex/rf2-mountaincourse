@@ -3981,7 +3981,7 @@ Read again, not changed:
   read as nonsense words; at speed they read as lettering. Not seen in the game: check the new material's colour and
   print at Gorse Lea in the next drive.
 
-## 20 Dec, 07:25: build 0.40.21 (patch; not exported)
+## 20 Dec, 07:21: build 0.40.21 (patch; not exported)
 
 Built 05:47 to 06:59 from `20cb768`; checks and renders to 07:19; backed up to `out/backup/build_lap_v0.40.21`.
 `docs/changes/CHANGES_v0.40.21.md`.
