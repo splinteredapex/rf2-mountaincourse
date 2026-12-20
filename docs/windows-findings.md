@@ -3853,3 +3853,12 @@ code (grip-and-events 363963b): all 46 files byte for byte the same (`build_info
 
 - ESTIMATED until driven: the limits (14 m, 12 m2), the albedo. In the game: Kirk Michael behind the Courthouse, Ramsey's
   red roofs, 6,392 / 6,415 L (no longer green).
+
+## 20 Dec, 06:00: three cards answered by Chris
+
+- **Export:** "Newest clean lap, 15:00". The last lap of the day must be built, read and backed up by 14:45; the export
+  starts at 15:00 and is installed by about 17:30 for his evening test.
+- **The logger commit** (`6d09caf`, Course Logger 1.1.0, pushed straight to `origin/grip-and-events` at 05:35 from a cloud
+  session; merged in as `d61cd35`): "Keep it". T-023 is merged; the app build and a test recording are still owed.
+- **Sulby crossroads, near right corner:** "The 2025 house". It stays as built (`sulby_corner_house_t103`, a plain grey
+  new house, SEEN April 2025 film); the cream shop with the pink awning of the 2022 and 2023 films is not drawn.

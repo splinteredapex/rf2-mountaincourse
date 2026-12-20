@@ -32,3 +32,4 @@ The phone logger's 1.1.0 fixes sit on an unmerged branch (pull request 13) and n
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-20: merged. Not merged by the coordinator - the commit 6d09caf (the same patch as pull request 13) was pushed straight to origin/grip-and-events at 05.35 on 20 Dec by a cloud session. Kept and merged in (d61cd35); full suite passes. Chris to confirm it was his word (card in the handoff); the app build and a test recording are still owed
+- 2026-12-20: merged. Chris, 20 Dec 06.00 (card) - keep it

@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 05:54 (**0.40.21 building since 05:47; three sessions at work; nothing exported**).
+Last updated: 20 Dec 2026, 05:54 (**0.40.21 building since 05:47; three sessions at work; export at 15:00 on Chris's word**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -8,7 +8,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 ## State
 
 - **Chris, 19 Dec, 17:50-17:55: work autonomously through the night, no usage stop line; he tests on the evening of
-  20 Dec** (`python tools/usage_proxy.py --since 2026-12-19T17:50` for the morning note). **No export without his word.**
+  20 Dec** (`python tools/usage_proxy.py --since 2026-12-19T17:50` for the morning note). 
+  **Chris, 20 Dec, 06:00 (card): export the newest clean lap at 15:00.**
 - **Film anchors** (T-108): 55 in; `tools/film_rekey.py` pins **data rows by line: append, never insert** (also `race_day`).
 - **0.40.12 to 0.40.18** (`docs/changes/`; far land and houses **need the export**). Leaf overdraw at 59,700 is the lap's
   highest (17.58): `scenery.verge_foot` and the Nook's `fern_banks` are the first fps switches.
@@ -34,7 +35,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   left off). Must show: `t122_*` and `hedges_r5_*` stats, `far_wood_cells_parkland_open` about 125, textures about +30 MB,
   **no Mountain shelter drawn twice** (`glazed_hut` registers as a hut), the green store still at the 11th Milestone. Then back
   up, records, delete `build_lap_v0.40.16`, version 0.40.22. **An export takes about 2 h 15 min: for the evening of 20 Dec,
-  start by late afternoon, on his word.**
+  the last lap must be built, read and backed up by 14:45.**
 - **Chris, 19 Dec, 22:35: photo textures are "critical". Show him the sheets**: `work/photo_textures/sheets/` to `sheets4/`,
   `work/moor_photo/`, `work/bld_photo2/`, `work/banks_2/`, `work/hedges_r5/`, `work/roofs_rule/`, `work/fences_edges/`.
 - **At work (three, launched 05:55):** `bank-runouts` (T-124, edge: the fence across a bank's run-out, run-outs kept outside
@@ -43,7 +44,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   report `docs/reviews/qa-lap-v0.40.20.md`; its actions become tasks). **New config appends at the end of `scenery:`: keep
   both sides.** T-118 waits for the drive.
 - **A commit nobody here made:** `6d09caf` "Course Logger 1.1.0" reached `origin/grip-and-events` at 05:35 on 20 Dec from a
-  cloud session (the patch of closed pull request 13; logger files, `pipeline/check_run.py`). Merged in, not removed: card 3.
+  cloud session (the patch of closed pull request 13; logger files, `pipeline/check_run.py`). Merged in; Chris, 20 Dec 06:00: keep it.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -57,7 +58,7 @@ after the drive). 3. Mountain views (T-064). 4. Photo textures (round 5, T-125).
 
 ## Waiting on Chris
 
-Only he can: **say when to export** (card, 19 Dec 21:55: not tonight, tomorrow as planned); judge the photo-texture
+Only he can: judge the photo-texture
 sheets; a photo of the Bungalow forecourt's "AHEAD ONLY"; where the yellow lines looked wrong and the six photos in
 `docs/yellow-lines.md`; whether the board at the Glen Auldyn Road corner is a Milntown board; wake the screens for the
 HDR test (T-088); on the next drive: an fps capture, Braddan with Shadows on Low (T-092), the far sea from Kate's and
@@ -69,10 +70,8 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 1. After the next drive, which overnight defaults to reverse: Mountain race-period signs covered; far hedges to 2 km, Onchan's
    ground to 3.4 km; the Crosby moved 24 m; the Creg's forecourt walls gone; rule piers capped 0.3 m over their wall; the
    bank at 9,590 R, the far coast's white strip and hedge blossom not drawn (`python tools/switches.py --since 3e68b63`).
-2. Sulby's near right corner: the cream shop with the pink awning (2022 and 2023 films) or the new house going up in
-   April 2025? Built as the 2025 house, plain grey (`sulby_corner_house_t103`); the shop would be SEEN in two films.
-3. Logger 1.1.0 reached `grip-and-events` from a cloud session at 05:35 on 20 Dec (T-023). Was that his word? Keep it
-   (default, taken), or revert the one commit.
+
+Answered 20 Dec, 06:00: export at 15:00; the logger commit stays; Sulby's corner stays the 2025 house (findings, T-103).
 
 ## Hazards (read before touching these)
 
