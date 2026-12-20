@@ -4,10 +4,10 @@ title: The black curve over the moor at 44,300-44,810 and the yellow-orange fiel
 lane: far
 sections: [4A,4B]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: far-colours (Opus agent)
+branch: far-colours
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -31,3 +31,4 @@ and 44,810, and a yellow-orange field at 52,839. Find what draws each and put it
 
 ## Log
 - 2026-12-20: ready. Traced by mountain-verges-3 - the black curve is Walls_181_wall_moor (and 183, 185), a mapped hill wall 400-1,400 m away drawn black, edge lane shared wall code; the orange field is the far land's May 2025 image, wants a hue clamp in pipeline/farland.py
+- 2026-12-20: claimed by far-colours (Opus agent)
