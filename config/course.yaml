@@ -4627,6 +4627,42 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
         - {from_m: 51425, to_m: 51495, side: L,
            why: "51,434-51,484 L: the fence posts run on along the bank top behind the gravel lay-by (2023 1064.5-1064.9 s; car 2822.3-2823.4 s)"}
 
+  # T-140 step 1 (20 Dec 2026, edge lane; pipeline/wall_faults.py, pipeline/far_walls.py mid_part; docs/stone-walls.md "T-140"):
+  # three wall and bank faults seen in lap 0.40.23's renders. enabled: false (block or part) = as lap 0.40.23.
+  # - peat_foot: the black rectangle in the left bank at 44,301 was the bare-earth scar row 44,170-44,342 L of
+  #   data/moor_scars.csv (kind peat, band foot): a foot-band scar painted the whole foot band (the drain's side, 0.6 m)
+  #   and a share of the cut face, 0.85 m tall for 170 m, near-black in the face's shade (MEASURED: section build, render
+  #   --depth-grid, Walls/moor_earth). SEEN 2023 onboard 928.6-930.2 s: a narrow dark peaty drain at the toe, grass on the
+  #   face above. Now a foot-band scar of `kinds` stands at most max_m above the foot row (the turf face above it), in
+  #   `tint` (a wet dark brown). ESTIMATED: max_m, tint. false = as 0.40.23.
+  # - wall_shift: mapped walls moved toward the road where the films put them nearer than the map (after they mark the
+  #   side, so nothing else changes): points further than to_off_m from the centre line, in from_m-to_m on `side`, go
+  #   to to_off_m plus keep_k of their excess, faded over fade_m; points further than reach_m (a wall turning away up
+  #   the hill) stay. false = the map's line.
+  # - mid_walls: walls 30-150 m from the centre line (the far walls' band starts at 150 m) read black from 100-400 m
+  #   ahead (Walls_007 on the skyline at 44,810 L, 61-149 m out; 41,500, 56-60 m; 55,000): same cause as the far walls
+  #   (the shaded face, dark slate, contact darkening). In their own objects (no object added): contact darkening lifted
+  #   by up to `lift`, shading normal bent toward the sky by up to `bend`, eased in from from_m (ramp ** pow); the far
+  #   walls' bend then starts from `bend` at 150 m. Walls within from_m of the line (every wall beside the car) untouched.
+  #   ESTIMATED: every number. false = as lap 0.40.23.
+  wall_faults_t140:
+    enabled: true
+    peat_foot: {enabled: true, max_m: 0.3, tint: [0.36, 0.31, 0.28], kinds: [peat]}
+    wall_shift:
+      enabled: true
+      entries:
+        # 33rd Milestone, left: the dry-stone wall on the crest of the heather bank. SEEN: 2023 onboard 1101.4-1105.4 s
+        # (row 53,428-53,635: "wall 4-8 m behind on top of slope"; at 1103.0 s the keep-right sign of 53,533, set back
+        # 3-5 m, stands just in front of it); 2022 car film 2910.4-2912.0 s ("dry-stone wall top on the bank");
+        # Harrison 908.4-909.5 s ("stone wall on top of grass bank", set-back 1); 2025 360 film 3342.8-3345.7 s (the wall
+        # on the bank's crest). The map's wall stood 11-13.7 m from the centre line, its foot 1.1-1.8 m up the rising
+        # ground (MEASURED, section build), 14-18 m at 53,540-53,600. ESTIMATED: 9.0 m (+-1.5) plus a quarter of the
+        # map's excess (keep_k: the wall keeps its wander), the ends (faded over 40 m); to 53,690 so the map's bulge to 19 m
+        # at 53,600-53,640 (2023 row to 53,635: 4-8 m behind) comes in with it.
+        - {from_m: 53380, to_m: 53690, side: L, to_off_m: 9.0, keep_k: 0.25, fade_m: 40, reach_m: 18, enabled: true,
+           why: "33rd Milestone left: the wall on the bank's crest (2023 1101.4-1105.4 s; car 2910.4-2912.0 s; 2025 3342.8-3345.7 s)"}
+    mid_walls: {enabled: true, from_m: 30, bend: 0.35, pow: 0.35, lift: 1.0}
+
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
     closed: true

@@ -59,6 +59,7 @@ import edge_kinds
 import edges_open
 import hedge_bushes
 import hedge_forms
+import wall_faults
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -1967,6 +1968,15 @@ class Scenery:
                     mark(lined_hard, d, 0.0, 8.0, 2)
                     mark(self.lined_back, d, 3.0, 8.0, 2)
                 mark(lined_close, d, 0.0, 3.0, 2)
+                ws_ = wall_faults.part(self.c, "wall_shift")
+                if ws_ is not None and mat != "fence_wire":
+                    # T-140 wall_shift: a mapped wall the films put nearer the road, moved after it marked the side
+                    # (nothing else on that side changes)
+                    i_w, o_w, _ = surface.station_offset(d[:, 0], d[:, 1])
+                    d, mv_ = wall_faults.shift_wall(d, np.asarray(self.st)[i_w], o_w, self.le[i_w], self.ln[i_w],
+                                                    ws_.get("entries"))
+                    if mv_ > 0:
+                        self.stats["wall_faults_t140_shift_max_m"] = round(max(self.stats.get("wall_faults_t140_shift_max_m", 0.0), mv_), 2)
                 keep = (edge_dist(d[:, 0], d[:, 1]) >= clear) & ~self.in_pit_strip(surface, d)
                 if hasattr(self, "pav") and self.c.get("walls_behind_pavement", True):
                     # a mapped wall in a pavement cell stands behind the pavement, not on it (review-v16k 5a: 464
@@ -7682,11 +7692,22 @@ class Scenery:
         # bare earth on the face where data/moor_scars.csv puts it (scenery.mountain_scars): the toe-to-brow band is cut
         # in three across (grass, earth, grass) at the scar's lower and upper edges, in its own material
         sc_lo, sc_hi, sc_kind = self._scar_profile(s_, sg) if moor else (None, None, None)
+        pf_ = wall_faults.part(self.c, "peat_foot", wall_faults.PEAT_DEFAULTS) if sc_lo is not None else None
+        if pf_ is not None and (~np.isnan(sc_lo)).any():
+            # T-140 peat_foot: a foot-band scar (the peaty drain at the toe) at most max_m up the face, not a share of it
+            # (44,170-44,342 L stood 0.5 m up a 2-3 m face for 170 m: the black rectangle at 44,301)
+            hi0_ = sc_hi
+            sc_hi = wall_faults.cap_foot_scars(sc_lo, sc_hi, sc_kind, (self._scar_cfg().get("kinds") or {}).keys(), za, zb, pf_,
+                                               z_foot=zf - 0.2)
+            self.stats["wall_faults_t140_peat_foot_m"] = self.stats.get("wall_faults_t140_peat_foot_m", 0) + \
+                int(np.sum(np.nan_to_num(hi0_ - sc_hi) > 1e-6) * 2)
         scar_m, sc_tints = None, None
         if sc_lo is not None and (~np.isnan(sc_lo)).any():
             c_ = self._scar_cfg()
             scar_m = lay.mesh("Walls", str(c_.get("material", "moor_earth")), fx[mid_k], fy[mid_k])
             sc_tints = [np.asarray(v_, float) for v_ in (c_.get("kinds") or {}).values()]
+            if pf_ is not None:
+                sc_tints = wall_faults.foot_tint(sc_tints, (c_.get("kinds") or {}).keys(), pf_)
             sc_ph = rng_for(("moor_scar_tone", int(s_[0]), int(sg))).uniform(0, 2 * np.pi, 2)
             sc_var = float(c_.get("tone_var", 0.08))
             sc_sub = max(1, int(c_.get("sub", 4)))
@@ -7708,6 +7729,21 @@ class Scenery:
                 m_ = rk if b_ == 0 and rock_a[i] and rock_a[j] else face if b_ < 3 else top
                 if scar_ij and b_ == 0 and m_ is face and sc_lo[i] <= 0.0 and sc_lo[j] <= 0.0:
                     m_ = scar_m                                  # a scar down to the toe: the foot band too
+                    fi_, fj_ = wall_faults.foot_band_split(z0_[i], z0_[j], z1_[i], z1_[j], int(sc_kind[i]),
+                                                           (self._scar_cfg().get("kinds") or {}).keys(), pf_)
+                    if fi_ < 1.0 or fj_ < 1.0:
+                        # T-140 peat_foot: the peat only max_m up the drain's side, the turf face above it
+                        def fat(r_, f_):
+                            return P(x0[r_] + (x1[r_] - x0[r_]) * f_, y0[r_] + (y1[r_] - y0[r_]) * f_, z0_[r_] + (z1_[r_] - z0_[r_]) * f_)
+
+                        def fv(r_, f_):
+                            return (su[r_], vv[0][r_] + (vv[1][r_] - vv[0][r_]) * f_)
+                        scar_m.face([fat(i, 0.0), fat(j, 0.0), fat(j, fj_), fat(i, fi_)], nn,
+                                    uv=[fv(i, 0.0), fv(j, 0.0), fv(j, fj_), fv(i, fi_)],
+                                    tint=[sc_tint(i, 0.0), sc_tint(j, 0.0), sc_tint(j, 0.0), sc_tint(i, 0.0)])
+                        face.face([fat(i, fi_), fat(j, fj_), fat(j, 1.0), fat(i, 1.0)], nn,
+                                  uv=[fv(i, fi_), fv(j, fj_), fv(j, 1.0), fv(i, 1.0)])
+                        continue
                     m_.face([P(x0[i], y0[i], z0_[i]), P(x0[j], y0[j], z0_[j]), P(x1[j], y1[j], z1_[j]), P(x1[i], y1[i], z1_[i])],
                             nn, uv=[(su[i], vv[0][i]), (su[j], vv[0][j]), (su[j], vv[1][j]), (su[i], vv[1][i])],
                             tint=[sc_tint(i, 0.0), sc_tint(j, 0.0), sc_tint(j, 0.0), sc_tint(i, 0.0)])
@@ -7725,6 +7761,8 @@ class Scenery:
                     jit = rng_for(("moor_scar_fine", int(round(s_[i] * 10)), int(sg))).uniform(-1.0, 1.0, (2, sc_sub + 1))
                     lo_w = np.where(lo_w > 0.0, np.clip(lo_w + fine * jit[0], 0.02, 0.97), 0.0)
                     hi_w = np.maximum(np.clip(hi_w + fine * jit[1], 0.02, 0.97), lo_w)
+                    if pf_ is not None:                  # T-140 peat_foot: a scar capped to nothing leaves no sliver
+                        hi_w = np.where(sc_hi[i] + (sc_hi[j] - sc_hi[i]) * ws <= 1e-6, lo_w, hi_w)
 
                     def at(f_, w_):
                         xa, ya, za_ = x0[i] + (x0[j] - x0[i]) * w_, y0[i] + (y0[j] - y0[i]) * w_, z0_[i] + (z0_[j] - z0_[i]) * w_

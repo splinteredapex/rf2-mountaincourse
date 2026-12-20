@@ -55,8 +55,9 @@ def _face_normal(V, f):
     return n / max(np.linalg.norm(n), 1e-12)
 
 
-def _take(m, faces, Mesh, bend_k=None, lift=False):
-    """A new Mesh holding `faces` of m (vertices, UVs, tints copied). bend_k per face: shading normal bent to the sky."""
+def _take(m, faces, Mesh, bend_k=None, lift=False, lift_k=None):
+    """A new Mesh holding `faces` of m (vertices, UVs, tints copied). bend_k per face: shading normal bent to the sky.
+    lift: every tint white (no contact darkening); lift_k (per face, 0..1, T-140): the tint that share of the way to white."""
     out = Mesh()
     V = np.asarray(m.v, float)
     for fi in faces:
@@ -64,7 +65,11 @@ def _take(m, faces, Mesh, bend_k=None, lift=False):
         k = len(out.v)
         out.v.extend(m.v[i] for i in f)
         out.vt.extend(m.vt[i] for i in f)
-        out.vc.extend((1.0, 1.0, 1.0) if lift else m.vc[i] for i in f)
+        if lift_k is not None and not lift:
+            a_ = float(lift_k[fi])
+            out.vc.extend(tuple(float(c_ + (1.0 - c_) * a_) for c_ in m.vc[i]) for i in f)
+        else:
+            out.vc.extend((1.0, 1.0, 1.0) if lift else m.vc[i] for i in f)
         given = getattr(m, "vn_given", {}) or {}
         if bend_k is not None:
             n = _face_normal(V, f)
@@ -79,7 +84,7 @@ def _take(m, faces, Mesh, bend_k=None, lift=False):
                     out.vn_given[k + q] = given[i]
         out.f.append(list(range(k, k + len(f))))
         out.tris += len(f) - 2
-    out.tinted = bool(m.tinted) and not lift
+    out.tinted = (bool(m.tinted) and not lift) or (lift_k is not None and bool(m.tinted))
     near = set(m.near_f)
     out.near_f = [j for j, fi in enumerate(faces) if fi in near]
     return out
@@ -97,11 +102,35 @@ def _append(tgt, src):
     tgt.tinted = tgt.tinted or src.tinted
 
 
+MID_DEFAULTS = dict(enabled=False, from_m=30.0, bend=0.35, pow=0.35, lift=1.0)
+
+
+def mid_part(c):
+    """T-140 (edge lane, 20 Dec 2026): scenery.wall_faults_t140.mid_walls over MID_DEFAULTS, or None when off.
+
+    The walls between from_m (30 m) and the far walls' own from_m (150 m) from the centre line still read black from
+    100-400 m ahead (QA of lap 0.40.23 and T-138's sheets: Walls_007 on the skyline at 44,810 L, 61-149 m from the line;
+    two lines at 41,500, 56-60 m; a segment at 55,000), for the far walls' reason (MEASURED: the face the road sees is the
+    shaded one, dark slate, darkened again at the foot). Their faces stay in their own objects (no object added); their
+    contact darkening is taken off by up to `lift` and their shading normal bent toward the sky by up to `bend`, both
+    eased in from from_m (ramp ** pow), and the far walls' bend starts from `bend` at 150 m, so there is no step.
+    Walls within from_m of the line (every wall beside the car) are untouched. ESTIMATED: every number."""
+    w = (c or {}).get("wall_faults_t140")
+    if not isinstance(w, dict) or not w.get("enabled", True):
+        return None
+    p = w.get("mid_walls")
+    if p is None or p is False:
+        return None
+    p = {**MID_DEFAULTS, **(p if isinstance(p, dict) else {"enabled": bool(p)})}
+    return p if p.get("enabled", False) else None
+
+
 def apply(sc_obj, lay, Mesh):
     """Called once by scenery.Scenery.build after the contact darkening (scenery._contact_objects). sc_obj: the
     Scenery (its config `c`, centre line `pe`, `pn`, `stats`); lay: the Layer; Mesh: scenery.Mesh."""
     c = {**DEFAULTS, **(sc_obj.c.get("far_walls_t138") or {})}
-    if not c["enabled"]:
+    mid = mid_part(sc_obj.c)
+    if not c["enabled"] and mid is None:
         return
     from scipy.spatial import cKDTree
     from_m = max(float(c["from_m"]), MIN_M)
@@ -127,13 +156,24 @@ def apply(sc_obj, lay, Mesh):
                 continue
             P = _centroids(m)
             d = kd.query(P[:, :2])[0]
-            far = d >= from_m
-            if not far.any():
+            far = (d >= from_m) if c["enabled"] else np.zeros(len(d), bool)
+            mid_m = (d >= max(float(mid["from_m"]), 25.0)) & ~far & (d < from_m) if mid is not None else np.zeros(len(d), bool)
+            if not far.any() and not mid_m.any():
                 continue
-            gone = (d >= drop_m) if drop_m else np.zeros(len(d), bool)
-            keep_i = [i for i in range(len(m.f)) if not far[i]]
+            gone = (d >= drop_m) if (drop_m and c["enabled"]) else np.zeros(len(d), bool)
+            keep_i = [i for i in range(len(m.f)) if not far[i] and not mid_m[i]]
             move_i = [i for i in range(len(m.f)) if far[i] and not gone[i]]
-            bend = float(c["bend"]) * np.clip((d - from_m) / (full_m - from_m), 0.0, 1.0)
+            b0 = 0.0
+            if mid is not None:
+                # T-140 mid_walls: the band between mid from_m and from_m, in place, eased in; the far bend starts there
+                mf = max(float(mid["from_m"]), 25.0)
+                rmp = np.clip((d - mf) / max(from_m - mf, 1.0), 0.0, 1.0) ** float(mid["pow"])
+                b0 = float(mid["bend"])
+                bend_mid, lift_mid = b0 * rmp, float(mid["lift"]) * rmp
+                mid_i = [i for i in range(len(m.f)) if mid_m[i]]
+                if not is_lod1:
+                    st["mid_faces"] = st.get("mid_faces", 0) + len(mid_i)
+            bend = b0 + (max(float(c["bend"]), b0) - b0) * np.clip((d - from_m) / (full_m - from_m), 0.0, 1.0)
             if move_i:
                 # far faces by cell_m cell of the ground, each cell its own object (same chunk name, so LOD1 pairs with
                 # LOD0 by key): small radii for the game's culling and LOD, and no object past MAX_TRIS
@@ -171,10 +211,12 @@ def apply(sc_obj, lay, Mesh):
                     if not is_lod1:
                         st["tris_moved"] += far_m.tris
                 st["lod1_faces_moved" if is_lod1 else "faces_moved"] += len(move_i)
-            if not is_lod1:
+            if not is_lod1 and far.any():
                 st["faces_dropped"] += int(gone.sum())
                 st["objects_split"] += 1
             parts[key] = _take(m, keep_i, Mesh) if keep_i else Mesh()
+            if mid is not None and mid_i:
+                _append(parts[key], _take(m, mid_i, Mesh, bend_k=bend_mid, lift_k=lift_mid))
         parts.update(made)
     for k_ in [k_ for k_, m_ in lay.parts.items() if k_[0].startswith("Walls") and not m_.f and k_[1].split("#")[0] in mats]:
         lod1.pop(k_, None)                       # a wall object left empty: its far level goes with it

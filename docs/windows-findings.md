@@ -4194,3 +4194,15 @@ from the line go to their own objects per 2 km cell, without the foot darkening,
 2,300 m not drawn. Sections: +14 to +27 objects, LOD0 triangles equal. Details, counts and what still looks dark:
 docs/far-view.md "T-138". In the game: 52,800-53,500 R (no orange field), 44,300-44,800 R (no black line on the hill),
 and whether far wall cells pop when driving the Mountain.
+
+## 20 Dec 2026, 11:22: T-140 step 1, three wall faults on the Mountain (section builds and offline renders; no lap build, no game run)
+
+No change to the road's paint, surface, line, heights, width or camber. Switch `scenery.wall_faults_t140` (on; false =
+lap 0.40.23). The black rectangle in the left bank at 44,301 was the foot-band peat scar (data/moor_scars.csv
+44,170-44,342 L) painted up the whole drain side and part of the cut face in near-black: now 0.3 m of wet dark brown at
+the drain (SEEN 2023 928.6-930.2 s). The wall at 53,469 L stood 11-19 m out and 2.6-4.8 m up: moved to about 9-11 m,
+on the bank's crest, top 2.1-3.0 m over the road (SEEN 2023 1101.4-1105.4 s, car 2022 2910.4-2912.0 s, 2025 360
+3342.8-3345.7 s). Walls 30-150 m from the line (41,500, 44,810 L, 55,000) no longer read black from 100-400 m: foot
+darkening lifted and normals bent toward the sky, eased in with distance; walls beside the car untouched. No object
+added. Details: docs/stone-walls.md "T-140". In the game: 44,300 L (a thin dark drain, not a black slab), 53,400-53,650 L
+(the wall on the bank's crest, no kink at its ends), and the Mountain's walls 50-150 m off from a distance.
