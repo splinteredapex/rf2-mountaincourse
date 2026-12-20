@@ -25,7 +25,7 @@ ITEMS = {k: v for k, v in RAW["texture_budget"]["items"].items() if k.startswith
 ROAD_MATS = [m for m, s in RAW["materials"].items() if isinstance(s, dict) and m != "pavement"
              and (s.get("uv") == "road" or s.get("detail") in textures.PROTECTED_DETAILS or m.startswith("line_"))]
 # items left off on the evidence of the trial renders (docs/photo-textures.md): no visible gain at the driver's eye
-OFF_BY_EVIDENCE = {"photo_grass_colour", "photo_crowns"}   # crowns: round 2 review, the fill flattens the drawn sub-clumps
+OFF_BY_EVIDENCE = {"photo_grass_colour", "photo_crowns", "photo_crowns_detail"}   # crowns: round 2 review, the fill flattens the drawn sub-clumps
 
 
 def _applied(off=()):
@@ -75,7 +75,9 @@ def test_road_surface_and_paint_untouched():
             assert not (parts[0] == "materials" and parts[1] in ROAD_MATS), (k, path)
             dname = parts[1] if parts[0] == "details" else (parts[2] if parts[:2] == ["cc0", "details"] else None)
             assert dname not in textures.PROTECTED_DETAILS, (k, path)
-            assert not parts[0] == "pbr", (k, path)          # no shader or material-file change
+            # pbr: only a scenery material's own entry (round 3: the overlay size of the hedge and the grass), never the
+            # road's PBR block or a road material
+            assert not parts[0] == "pbr" or (parts[1:3] == ["scenery", "materials"] and parts[3] not in ROAD_MATS), (k, path)
 
 
 def test_new_details_are_complete_and_credited():

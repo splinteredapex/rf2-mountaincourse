@@ -236,3 +236,48 @@ banding or shimmer before or after. T-114 does not change the far look; the oran
 The verge and moor grain at 2-30 m in sun (no glitter; stalks visible), the cut faces at 41,000, 44,800 and 54,200
 (grass, not camouflage; enough heather on the high banks?), the gorse and bilberry cards beside the road, and the
 hillsides at speed for any shimmer.
+
+## Round 3 (20 Dec 2026): light and shade across the hedge, the grass in clumps
+
+The coordinator's reading of round 2: the clipped hedges read as real leaves, but the tall field hedges (9,590 R, 18,450 R)
+were an even wallpaper beside the films' broad masses, and at 33,300 R a lighter band ran along the top of the face.
+No new photographs: every change is generated or reuses round 2's CC0 hedge photo. Sheets (before = round 2, after,
+films for observation) and 1:1 swatches in `work/photo_textures/sheets3/`; offline renders, 1920 x 1080 a screen, 0.9 m eye.
+
+| Item (`texture_budget.items`) | What | State |
+| --- | --- | --- |
+| `photo_hedge_masses` | the hedge goes two-stage (L2IBLSTANDARDBLEND, as the banks): the 4 m photo leaf tile on UV_B times a 128 m macro of bushes on UV_A (`texgen.macro_hedge`: domes 1-3 m, broken outlines, lit from above, dark hollows, +-40 % in linear light) | **on** |
+| `photo_fringe_shade` | the fringe strip (`hedge_edge`) darker at its foot (x0.55 at v 0, none by v 0.75) | **on** |
+| `photo_shrubs` | the shrub atlas's broadleaf bushes (cells 10-15) filled with the photo's leaves, as the clusters (alpha untouched) | **on** |
+| `photo_verge` | `tufts` in the grass macros (verge 64 m, fields 256 m, lawns 32 m; IBL overlay 1024): clumps 0.3-3 m, +-25-30 % | **on** |
+| `photo_crowns_detail` | the crown fill the other way round (drawing kept down to 5 texels, half its own detail kept, photo leaves finer) | **off**: renders the same as round 2 against the sky |
+
+Readings:
+
+- Tall hedge, 9,590 R and the grazing view at 9,560: the even wallpaper is gone; lit masses and dark hollows run along the
+  face with no repeat visible down the hedge. Clearly better and closer to the films (2023 onboard, 2022 car film).
+  The masses read a little like soft dapple rather than separate bushes; the bush geometry (edge lane) carries the rest.
+- Clipped hedges (33,300 L, 35,880 R): now mottled too (one material, so they cannot be told apart in the texture);
+  acceptable beside the 2022 car film at 33,300 L, but the strongest it should be. If the game reads it as camouflage,
+  lower `amp` (0.4) first.
+- The band at 33,300 R: a material-coloured render showed it is the fringe strip hanging over the face of a tall hedge (sunk
+  up to 0.72 m), toned and lit as the crown, not the shrub cards. The shade softens it; it is not gone. The cure is in
+  scenery.py (brief below).
+- Grass, 35,880 and 18,500: the parkland field and the verge now show clumps where they were one flat green. 25,190 (field
+  material) likewise. Moderate; judge in the game.
+- Crowns (2,200, 35,880 against the sky): no visible difference; left off.
+- Not done: the Conker Fields' ivy and stone (item 4): its materials are lap-wide (stone wall, ivy), so it belongs with the
+  edge lane's bank.
+
+Budgets (p3e pack, on against off): in the game (IBL maps) +4.6 MB (four 1024 overlays); the legacy maps the IBL shaders do
+not use: c_hedge becomes d_hedge (same size), s_hedge -1.3 MB, b_hedge +1.4 MB. Repo +0 (no new assets). Draw calls
+unchanged; alpha unchanged (no geometry or alpha changed; lap 0.40.16: 59,700 = 17.562 screens, 33,300 = 5.931, 13,500 =
+14.717). The hedge's shader becomes BLEND: one more texture sample a pixel on the hedge (the banks already pay it).
+Switch-off proof: with the round 3 items off, every DDS they touch is byte-identical to round 2 (hedge maps against the
+round 2 pack; shrubs, grass maps and crowns against lap 0.40.16).
+
+Code: `pipeline/texgen.py` `macro_hedge` (new), `macro_ground` (`tufts`, default none), `MACRO["hedge"]`;
+`pipeline/textures.py` `photo_fill` (`replace`, `cells`; defaults as round 2), `hedge_edge` (`settings.hedge_edge_shade`).
+
+What to judge in the game: the hedge masses at speed (any 90 m repeat, shimmer), clipped hedges not too mottled, the fringe
+band at 33,300 R, the grass clumps at grazing angles, and that the BLEND hedge loads (the banks use the same shader).

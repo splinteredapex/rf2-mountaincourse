@@ -3526,3 +3526,14 @@ hedge's lower face (T-091), the K tree and the Conker Fields (T-111), Bishopscou
 - Road paint: the edge dashes off the tarmac at the Conker Fields' left kerb (reason in "19 Dec, 22:44: the Conker
   Fields' left kerb and edge paint"). Road surface and line: none.
 - ESTIMATED until driven: everything above. Not seen in the game.
+
+## 20 Dec, 02:07: photo textures round 3 (T-113): hedge masses, fringe shade, shrubs, grass clumps; offline renders only, no game run
+
+Branch `photo-textures-3`. Full record: `docs/photo-textures.md` "Round 3". No lap build, no export, no game run.
+- **Road surface and road paint: unchanged.** No item touches a road material or its maps.
+- On: the hedge two-stage with a 128 m macro of bushes over the photo leaves (BLEND shader, as the banks), the fringe darker
+  at its foot, the shrub atlas's broadleaf bushes in photo leaves, the grass macros with clumps. Off: a second try at the
+  crowns (no visible change).
+- In the game: +4.6 MB of IBL maps; alpha and draw calls unchanged; with the items off the touched DDS are byte-identical
+  to round 2.
+- To check in the game: the hedge masses at speed, clipped hedges not too mottled, the band at 33,300 R, the grass.
