@@ -4,9 +4,9 @@ title: Photo-texture trial - CC0 photographic textures off the road (kerbs, wall
 lane: platform
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: photo-textures-3 (Opus agent)
+owner:
 branch: photo-textures-3
 needs_chris:
 validated_by: Chris, on before/after renders and then a drive
@@ -42,3 +42,5 @@ materials (`assets/cc0`: stone walls, bark, grass, roofs); kerbs, fences, foliag
 - 2026-12-19: claimed by photo-textures-2 (Opus agent)
 - 2026-12-20: released: round 2 merged (photo-textures-2 0f5945b, 1,051 tests) - texture_budget.items photo_hedge_face, photo_hedge_edge, photo_clusters (a CC0 beech hedge photograph quilted to a seamless 4 m tile under the hedge's own light and colour; alpha byte-identical; the lime blotches gone, 9,590 R too), photo_bark (ambientCG Bark005 on bark_smooth), photo_kerb_tone, and raised_kerbs_t109.kerb_paint_t113 (painted kerbs on kerb_paint_white and kerb_paint_black, up to +2 draw calls a Markings chunk with painted kerbs); photo_crowns shipped off (flattens the crowns' sub-clumps). +0 MB textures, +15.9 MB repo. Coordinator's reading - clipped hedges read as real leaves (33,300 L, 33,150); tall hedges at 9,590 R and 18,450 R read as even wallpaper, they need light and shade across the face. Round 3 - that macro light and shade, verge and field grass, crowns
 - 2026-12-20: claimed by photo-textures-3 (Opus agent)
+- 2026-12-20: released: Round 3 merged (photo-textures-3 c8bc074, 1,066 tests pass) - photo_hedge_masses (hedge two-stage, a 128 m macro of bush masses at +-40 % over the photo leaves), photo_fringe_shade, photo_shrubs, photo_verge on; photo_crowns_detail off (no visible change). +4.6 MB, no draw calls, alpha unchanged. Coordinator's reading of the sheets - tall hedge wallpaper gone at 9,590 R (reads as dapple close up, upright bands looking along it), clipped hedges mottled too at 33,300 L (lower amp first if it reads as camouflage in the game), band at 33,300 R softened not gone, grass clumps modest. Waits for lap 0.40.19
+- 2026-12-20: merged. Rounds 1 to 3 merged; buildings carry on as T-115. Round 3 waits for lap 0.40.19 (renders 9,590 18,450 33,300 35,880 18,500 3,137 13,327)
