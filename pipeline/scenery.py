@@ -1979,6 +1979,7 @@ class Scenery:
         self._roadside(lay, surface, P)
         src["old_log"] = self.lined & ~src["map"] & ~src["film"] & ~src["canopy"]
         self._edge_coverage(src, out)
+        self._kerb_edge_t135(lay, surface, P)                       # T-135: before the log's and the survey's kerbs
         self._log_items(lay, surface, P)
         if getattr(self, "kerbstone", None) is not None:          # T-109: the painted raised kerbs (pipeline/kerbstones.py)
             import kerbstones
@@ -2123,6 +2124,8 @@ class Scenery:
             for i in zebras:
                 paint.map_zebra(i)
             paint.write_log(out / "road_paint_items.csv")
+            if getattr(self, "kerb_edge_t135", None) is not None:      # T-135: the broken edge line beside the kerbs
+                paint.write_kerb_edge(out / "kerb_edge_paint.csv")
         else:
             self._centre_line(lay, surface, P)
 
@@ -7983,6 +7986,107 @@ class Scenery:
             self.stats["painted_kerb_on_pavement_m"] = round(self.stats.get("painted_kerb_on_pavement_m", 0.0) + float(pv.sum()), 1)
             self.stats["painted_kerb_m"] = round(self.stats.get("painted_kerb_m", 0.0) + float(len(run)), 1)
 
+    def _kerb_edge_t135(self, lay, surface, P):
+        """T-135 (scenery.kerb_edge_paint_t135; Chris, 20 Dec 2026, 07:44: "if we're modelling a raised kerb, it's likely
+        that it has black and white paint, rather than a broken painted line next to it"; docs/kerb-form.md "T-135").
+        Per row and side, where the paint survey reads a broken white edge line and the build stands a raised kerb (the
+        pavement's own kerb, scenery.pav, or a lone kerbstone, self.kerbstone): the kerb is painted black and white
+        (pipeline/kerbstones.py skins it; 1 m blocks where no kerb-form row gives its own) and markings.py draws neither
+        the dashes nor a flat band. Not where the dashes are real or the kerb is read plain:
+        - a mapped mouth, drive or track (self.junc): the dashes cross it (diagram 1010);
+        - a kerb-form row read none, dropped, flush or unread, or raised but plain (data/kerb_form_survey.csv, SEEN);
+        - T-101's plain_kerb_m and keep_dashes_m (markings.yellow_side_dashes_are_kerb) and this switch's own
+          keep_dashes_m (a frame shows a line on the tarmac away from the kerb).
+        This switch's plain_kerb_m (frames show a plain kerb and no line): no dashes and no paint.
+        Sets self.kerb_edge_t135 (the per-row reading, for markings.py's build/<section>/kerb_edge_paint.csv, written with
+        the switch on or off) and self.kerb_t135 (the rows changed; None while the switch is off: lap 0.40.22's paint)."""
+        import kerbstones
+        self.kerb_t135 = None
+        self.kerb_t135_plain = None
+        self.kerb_edge_t135 = None
+        kc = self.c.get("kerb_edge_paint_t135") or {}
+        kc = kc if isinstance(kc, dict) else {"enabled": bool(kc)}
+        mcfg = getattr(self, "markings_cfg", None) or {}
+        if getattr(self, "kerbstone", None) is None or not mcfg.get("enabled", True):
+            return                                     # no raised kerbs or no road paint: nothing to read
+        paint = Paint(self, lay, surface, P, mcfg)
+        edge, yellow, _kerb, esrc = paint.side_arrays(paint.rows())
+        n = len(self.st)
+        fm = self.kerb_forms
+        ysd = mcfg.get("yellow_side_dashes_are_kerb") or {}
+        ysd = ysd if isinstance(ysd, dict) else {"enabled": bool(ysd)}
+
+        def listed(items, col):
+            m_ = np.zeros(n, bool)
+            for a_, b_, s_, *_ in items or []:
+                if s_ == "LR"[col]:
+                    m_ |= (self.st >= float(a_) - 3.0) & (self.st <= float(b_) + 3.0)
+            return m_
+        why = np.full((n, 2), "", dtype=object)
+        stands = np.full((n, 2), "none", dtype=object)
+        mask = np.zeros((n, 2), bool)
+        pit_side = getattr(self, "pit_side", 0)
+        for col in (0, 1):
+            brk = edge[:, col] == "broken"
+            pav = self.pav[:, col] & ~self.junc[:, col]
+            lone = self.kerbstone[:, col]
+            stands[pav, col] = "pavement kerb"
+            stands[lone & ~pav, col] = "lone kerbstone"
+            f_ = fm.form[:, col]
+            w = why[:, col]
+            w[brk] = "ok"
+            w[brk & ~pav & ~lone] = "no kerb built"
+            # the mouths the build cuts (self.junc: every mapped road, lane, track and drive; the kerb drops there). Not
+            # self.mouth: it also marks mapped footways along the kerb, which are no mouth
+            w[brk & self.junc[:, col]] = "mouth, drive or track (dashes across it)"
+            if col == pit_side:
+                w[brk & self.pit_rows] = "pit strip"
+            w[(w == "ok") & (f_ == kerbstones.NONE)] = "kerb form none (films: no paint)"
+            w[(w == "ok") & (f_ == kerbstones.DROPPED)] = "kerb form dropped (drive or crossing)"
+            w[(w == "ok") & (f_ == kerbstones.FLUSH)] = "kerb form flush paint"
+            w[(w == "ok") & (f_ == kerbstones.UNREAD)] = "kerb form unread"
+            w[(w == "ok") & (f_ == kerbstones.RAISED) & (fm.paint[:, col] == kerbstones.PLAIN)] = "kerb form raised, plain"
+            if ysd.get("enabled", False):
+                w[(w == "ok") & listed(ysd.get("plain_kerb_m"), col)] = "T-101 plain_kerb_m (SEEN plain)"
+                w[(w == "ok") & listed(ysd.get("keep_dashes_m"), col)] = "T-101 keep_dashes_m (SEEN line)"
+            w[(w == "ok") & listed(kc.get("keep_dashes_m"), col)] = "T-135 keep_dashes_m (SEEN line)"
+            mask[:, col] = w == "ok"
+        self.kerb_edge_t135 = {"why": why, "stands": stands, "yellow": yellow, "esrc": esrc, "rows": mask.copy(),
+                               "enabled": bool(kc.get("enabled", False))}
+        step = float(np.median(np.diff(self.st)))
+        self.stats["kerb_edge_t135"] = {"candidate_m_" + "LR"[c_]: round(float(mask[:, c_].sum() * step), 1) for c_ in (0, 1)}
+        if not kc.get("enabled", False):
+            return
+        self.kerb_t135 = mask
+        # the new rows' blocks: those of the nearest painted raised kerb-form row on that side within inherit_m (the films'
+        # own block lengths: Glen Helen's 1 m white and 2 m black runs between K028, K029 and K030), else black and white
+        # at block_default_m (1 m). ESTIMATED
+        reach = float(kc.get("inherit_m", 300.0))
+        inherited = 0.0
+        for col in (0, 1):
+            new_ = np.flatnonzero(mask[:, col] & (fm.form[:, col] != kerbstones.RAISED))
+            src = np.flatnonzero((fm.form[:, col] == kerbstones.RAISED) & (fm.paint[:, col] != kerbstones.PLAIN))
+            fm.paint[new_, col] = kerbstones.BW
+            if not len(new_) or not len(src):
+                continue
+            j = np.clip(np.searchsorted(self.st[src], self.st[new_]), 1, len(src) - 1) if len(src) > 1 else np.zeros(len(new_), int)
+            if len(src) > 1:
+                j = np.where(np.abs(self.st[src[j - 1]] - self.st[new_]) <= np.abs(self.st[src[j]] - self.st[new_]), j - 1, j)
+            near = src[j]
+            ok = np.abs(self.st[near] - self.st[new_]) <= reach
+            for a_ in ("white", "dark", "paint"):
+                getattr(fm, a_)[new_[ok], col] = getattr(fm, a_)[near[ok], col]
+            inherited += float(ok.sum() * step)
+        self.stats["kerb_edge_t135"]["blocks_inherited_m"] = round(inherited, 1)
+        # plain_kerb_m: runs whose frames show the kerb plain and no line on the tarmac: no dashes and no paint (a raised
+        # kerb-form row keeps its own survey reading)
+        self.kerb_t135_plain = np.zeros((n, 2), bool)
+        for col in (0, 1):
+            pl_ = mask[:, col] & listed(kc.get("plain_kerb_m"), col) & (fm.form[:, col] != kerbstones.RAISED)
+            fm.paint[pl_, col] = kerbstones.PLAIN
+            self.kerb_t135_plain[:, col] = pl_
+        self.stats["kerb_edge_t135"]["plain_m"] = round(float(self.kerb_t135_plain.sum() * step), 1)
+
     def _log_items(self, lay, surface, P):
         """One-off roadside items from the film log and the 2008 circuit guide (data/roadside_reference.csv),
         modelled in pipeline/street_furniture.py: milestones and Mountain marker posts, traffic signals,
@@ -8049,6 +8153,9 @@ class Scenery:
                         self.stats["log_kerb_rows_to_t109"] = self.stats.get("log_kerb_rows_to_t109", 0) + int(
                             (~np.isin(fk_, (0, 5))).sum())
                         k = k[np.isin(fk_, (0, 5))]
+                        t135_ = getattr(self, "kerb_t135", None)
+                        if t135_ is not None:      # T-135: that kerb is skinned by pipeline/kerbstones.py already
+                            k = k[~t135_[k, col]]
                     if len(k) < 2:
                         continue
                     o = self.half[k] + (max(out, 0.15) if ft == "railings" else 0.1)

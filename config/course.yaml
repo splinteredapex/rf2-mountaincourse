@@ -4375,6 +4375,27 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                   max_h_m: 0.35, gap_share: 0.04, tone: [0.88, 1.0, 0.92], tone_straw: [0.90, 0.88, 0.84],
                   tint_share: 0.85, foot: 0.85, lean_m: 0.06, clear_m: 0.4, far_every: 4, max_drop_m: 1.0, max_rise_m: 1.0}
 
+  # T-135 (20 Dec 2026, road lane; Chris, 07:44: "if we're modelling a raised kerb, it's likely that it has black and white
+  # paint, rather than a broken painted line next to it"; reason in docs/windows-findings.md 20 Dec 07:50; docs/kerb-form.md
+  # "T-135"). Where the paint survey reads a broken white edge line and the build stands a raised kerb (a pavement's own
+  # kerb or a T-109 lone kerbstone), the kerb carries black-and-white paint on its face and top (pipeline/kerbstones.py
+  # skin, its blocks those of the nearest painted kerb-form row on that side within inherit_m, else 1 m black and white)
+  # and no dashes and no flat band are drawn (pipeline/markings.py).
+  # The dashes stay across mapped mouths, drives and tracks, on kerb-form rows read none, dropped, flush, unread or plain,
+  # on T-101's lists, and on keep_dashes_m: [from_m, to_m, side, why] runs where a frame shows a line on the tarmac away
+  # from the kerb; plain_kerb_m: runs whose frames show a plain kerb and no line on the tarmac (no dashes, no paint).
+  # Every run is listed in build/<section>/kerb_edge_paint.csv (written on or off). ESTIMATED: Chris's rule
+  # where no frame settles it; the 1 m blocks. enabled: false = the paint of lap 0.40.22.
+  kerb_edge_paint_t135:
+    enabled: true
+    inherit_m: 300
+    keep_dashes_m:
+      - [23020, 23030, R, "SEEN 2023 481.3 s (T-101's kept line 22,998-23,020 R): the broken edge line on the tarmac runs on to the plain kerb at 23,030"]
+    plain_kerb_m:
+      - [19499, 19678, R, "SEEN 2023 408.0 s: plain kerb and footway, no white on the kerb or the tarmac"]
+      - [23880, 23970, R, "SEEN 2023 497.0 s, car2022 1392.0 s: plain kerb, no white (as T-101's 23,731-23,863 R)"]
+      - [60130, 60214, L, "SEEN 2023 1257.6 s: plain kerb and footway, no white"]
+
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
     closed: true

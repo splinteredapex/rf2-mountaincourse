@@ -262,3 +262,135 @@ Chris, 19 Dec 2026: "Make the raised kerbs solid at real height". `pipeline/kerb
   the step-1 list did not include (`data/road_markings.csv`, e.g. 35,700 L, 54,200 L, 59,950-60,050 B white) keep the
   flat band; the map-rule bellmouths that swallow surveyed raised runs (Tromode Road 939-963 R; 312 m of 4,086 m on the
   seven sections).
+
+## T-135: raised kerbs beside the survey's broken edge line (20 Dec 2026; switch `scenery.kerb_edge_paint_t135`)
+
+Chris, 20 Dec 2026, 07:44: "I think we're confusing black and white painted kerbs for a broken white painted line at the
+edge of the road in a lot of places. [...] As a general rule, if we're modelling a raised kerb, it's likely that it has
+black and white paint, rather than a broken painted line next to it." The reason for the paint change is in
+`docs/windows-findings.md` (20 Dec, 07:50).
+
+**What the build does now.** Where the paint survey's edge line is broken and the build stands a raised kerb (the
+pavement's own kerb, `scenery.pav`, or a T-109 lone kerbstone), `scenery._kerb_edge_t135` marks the row;
+`pipeline/kerbstones.py` paints that kerb's face and top (its skin) and `pipeline/markings.py` draws neither the dashes
+nor a flat band. The new rows take the blocks of the nearest painted kerb-form row on that side within 300 m
+(`inherit_m`; 3,957 m of them, so Glen Helen keeps K029/K030's 1 m white and 2 m black), else 1 m black and white.
+The dashes stay:
+- across every mouth, drive and track the build cuts (`scenery.junc`): the kerb drops there and the line is diagram 1010;
+- on kerb-form rows read `none`, `dropped`, `flush_paint` (K025), `unread`, or raised but plain;
+- on T-101's `plain_kerb_m` and `keep_dashes_m`, and on this switch's own `keep_dashes_m`;
+- wherever no kerb is built (3.1 km R and 1.0 km L, Cronk-y-Voddy's lone strips, the country).
+
+`plain_kerb_m` (new): runs whose frames show a plain kerb and no line on the tarmac get neither dashes nor paint.
+
+**The report.** Every build writes `build/<section>/kerb_edge_paint.csv`, on or off: one row per run of the survey's
+broken edge line, with what stands there (pavement kerb, lone kerbstone, none), what the survey read, what the switch-off
+build draws, what is drawn now and why. The figures below are from it, for the lap (a lap scan: `build_track.py lap` run
+to the paint, both switch settings, 20 Dec).
+
+### Totals (lap, MEASURED from the build's own rows)
+
+| | Switch off (lap 0.40.22 paint) | On |
+| --- | ---: | ---: |
+| `edge_broken_km` (broken white edge line drawn) | 15.72 | 5.26 |
+| Broken line drawn along a raised kerb the build stands (the "guilty" list), mouths left out | 10.85 km: 4.30 L, 6.55 R (of which 0.44 L and 1.05 R beside a kerb T-109 already painted: line and paint both) | 0.39 km (26 m L, 361 m R), every metre listed below as kept |
+| Flat kerb band on the tarmac (`kerb_paint_m`) | 1,729 m | 1,537 m |
+| New painted kerb (skin on a kerb that was plain) | | 8.65 km (3.75 L, 4.90 R) |
+| Plain kerb, line taken away, no paint (`plain_kerb_m`) | | 353 m |
+| Give-way lines at side roads (`side_road_give_ways` / half width) | 108 / 96 | 108 / 96 |
+| Solid edge line, yellow lines | 61.59 km, 6.46 km | unchanged |
+
+Of the survey's broken line, the build still draws it across mouths and drives (0.29 km L, 0.33 km R; T-101 already
+removed 0.15 km L and 0.07 km R there) and along the 4.2 km with no kerb.
+
+### Runs changed (lap stations, merged where under 30 m apart; SEEN with the film and time, else ESTIMATED)
+
+Films were read for every run of 40 m or more: `video_2023`, `video_car2022` and the April 2025 360 lap, three to four
+stations a run (`work/kerb_paint/fr/`, not committed). "Already painted" = T-101 or T-109 painted the kerb before, so
+only a doubled line goes (or nothing visible changes).
+
+| Side | Stations | m | What the frames show | Confidence |
+| --- | --- | ---: | --- | --- |
+| L | 316-377 | 61 | Bray Hill: black-and-white kerb blocks (2023 20.7 s) | high |
+| L | 22,899-24,000 | 883 | Kirk Michael: T-101's kerb paint already; nothing visible changes | (T-101) |
+| L | 24,060-24,721 | 609 | Rhencullen: raised kerb, black and white, tarmac footway (2023 505.3 s, car 1,418.3 s) | high |
+| L | 24,980-25,308 | 328 | Raised kerb and footway; white on the kerb line (car 1,455.5 s; 360 1,721.9 s) | med |
+| L | 30,944-31,007 | 63 | Kerb and footway (360 2,039.5 s) | med |
+| L | 31,815-32,230 | 404 | Sulby: black-and-white raised kerb, tarmac footway (car 1,832.7 and 1,839.5 s) | high |
+| L | 32,743-33,195 | 445 | Kerrowmoar: raised kerb, footway, white blocks with dark gaps on the kerb face (2023 664.6, 665.6, 672.0 s full size; 360 2,165.5 s) | high |
+| L | 33,265-33,570 | 305 | Raised kerb, footway, white blocks on the kerb, not on the tarmac (car 1,904.9, 1,907.5 s; 2023 678.0 s full size) | high |
+| L | 34,226-34,310 | 84 | Kerb and footway (car 1,954.0 s) | med |
+| L | 34,507-34,621 | 114 | Black-and-white kerb (2023 699.9 s) | high |
+| L | 34,925-35,312 | 365 | Kerb with footway, white blocks (360 2,317.5, 2,324.4 s) | med |
+| L | 36,040-37,185 | 958 | Lezayre Road: black-and-white raised kerb, footway (360 2,419.5, 2,431.3, 2,383.5 s; 2023 745.7 s) | high |
+| L | 37,655-37,793 | 138 | Ramsey: black-and-white kerb (car 2,136.5, 2,141.0 s) | high |
+| L | 37,833-38,122 | 255 | Parliament Square: already painted (T-101) | (T-101) |
+| L | 38,410-38,621 | 188 | May Hill: kerb paint at the kerb (car 2,198.6 s); 113 m already painted | med |
+| L | 38,769-38,828 | 59 | Ramsey Hairpin approach: black and white (360 2,575.4 s) | high |
+| L | 60,130-60,214 | 84 | Glencrutchery Road: **plain kerb, no line** (2023 1,257.6 s) | SEEN plain |
+| R | 1,470-1,546 | 69 | Bray Hill: already painted (T-101) | (T-101) |
+| R | 1,914-2,090 | 176 | Quarterbridge: black and white (360 361.8 s) | high |
+| R | 2,666-2,830 | 164 | Braddan Bridge: black and white on the kerb (2023 80.1 s; 360 418.9 s) | high |
+| R | 2,880-3,415 | 494 | Braddan to Union Mills: white blocks with dark gaps on the kerb in front of the footway (360 449.9 s; 2023 89.1 s and car 228.2 s at full size) | high |
+| R | 3,623-3,790 | 167 | Black and white kerb along the verge (360 477.4, 482.5 s) | high |
+| R | 3,980-4,291 | 285 | Union Mills: black and white (2023 106.3 s; 360 499.8-512.4 s) | high |
+| R | 4,340-4,407 | 67 | Black and white (2023 115.3 s) | high |
+| R | 5,196-5,279 | 83 | Glen Vine: black and white (2023 129.1 s) | high |
+| R | 5,922-5,988 | 55 | Black and white at the corner (2023 140.3 s) | high |
+| R | 7,138-7,285 | 147 | Crosby: black and white (2023 159.0 s) | high |
+| R | 8,008-8,085 | 77 | Kerb with dashes along it (2023 171.6 s) | med |
+| R | 8,784-8,940 | 156 | Black and white (2023 182.8, 184.1 s) | high |
+| R | 9,170-9,254 | 84 | White at the kerb, footway (2023 189.9 s) | med |
+| R | 9,339-9,462 | 123 | Black and white (2023 193.8, 195.3 s) | high |
+| R | 9,677-9,757 | 80 | Black and white (2023 201.3 s) | high |
+| R | 10,306-10,422 | 116 | White at the kerb, footway (2023 213.5 s) | med |
+| R | 10,680-10,755 | 68 | Black and white (2023 221.7 s; 360 907.7 s) | high |
+| R | 11,064-11,247 | 183 | Black and white (2023 228.8 s) | high |
+| R | 13,126-13,571 | 431 | Glen Helen: white blocks, dark between, on the kerb (2023 275.7 s); blocks from K028/K029 | high |
+| R | 14,146-15,073 | 771 | Glen Helen: white blocks on the kerb, tarmac footway (2023 296.3, 303.0, 315.7 s); 1 m white, 2 m black from K029/K030 | med |
+| R | 16,317-17,403 | 994 | Cronk-y-Voddy: white blocks on a low kerb in front of the hard strip, not on the tarmac (2023 355.0 s at full size; 360 1,254.9 s). The brief expected a real edge line here; the frames say kerb | high |
+| R | 19,253-19,370 | 117 | Kerb and footway (car 1,136.3 s) | low |
+| R | 19,499-19,678 | 179 | **Plain kerb and footway, no line** (2023 408.0 s) | SEEN plain |
+| R | 22,062-22,150 | 88 | White blocks at the kerb (2023 462.1 s) | med |
+| R | 22,682-22,928 | 219 | Kirk Michael approach: black and white (car 1,319.8 s) | high |
+| R | 23,880-23,970 | 90 | **Plain kerb, no line** (2023 497.0 s; car 1,392.0 s), as T-101's 23,731-23,863 R | SEEN plain |
+| R | 32,261-32,495 | 184 | Sulby: black and white (car 1,849.0 s; 2023 655.2 s) | high |
+| R | 38,075-38,330 | 137 | Ramsey: black and white (2023 773.8, 781.5 s); mostly already painted | high |
+| R | 38,530-38,598 | 57 | May Hill: kerb paint (2023 789.7 s) | med |
+| R | 38,830-38,951 | 103 | Ramsey Hairpin: black and white (2023 798.1 s; car 2,224.7 s) | high |
+| R | 59,016-59,091 | 75 | White blocks on the kerb (2023 1,217.0 s) | med |
+| R | 60,628-60,705 | 77 | White blocks at the kerb by the barriers (2023 1,265.4 s) | med |
+
+Shorter runs (under 40 m: 34 runs, 671 m in all; `kerb_edge_paint.csv`) were not looked at one by one: Chris's rule
+decides them (ESTIMATED). Among them the Gooseneck K080 (40,900-40,934 R) and Hillberry K085 (57,784-57,801 R), where
+T-109 already stood a painted lone kerbstone and the line beside it was a double.
+
+### Broken line kept beside a raised kerb
+
+| Side | Stations | m | Why |
+| --- | --- | ---: | --- |
+| R | 22,998-23,030 | 33 | SEEN a broken edge line on the tarmac, no kerb paint (2023 481.3 s; T-101 `keep_dashes_m` and T-135's 23,020-23,030 R) |
+| R | 9,884-10,063 (K025) and others | 179 | Kerb-form `flush_paint`: the line is on the tarmac about 1 m in from the verge (SEEN 2023 205.4 s) |
+| L/R | kerb-form `none` rows | 116 | The films show no kerb paint (K017 end, K026, K041 and others) |
+| L/R | kerb-form `dropped` rows | 39 | Drives and crossings: kerb lowered, no paint |
+| R | kerb-form `unread` | 15 | K092 Governor's road and K016 end |
+| R | T-101 `plain_kerb_m` | 5 | SEEN plain kerb |
+
+### Checked on section builds (20 Dec; not committed: `work/kerb_paint/sheets/`)
+
+Six sections built with the switch off and on (35.85-37.75, 23.95-24.85, 31.70-33.70, 2.85-4.45, 13.00-15.20 and
+7.00-9.60 km), rendered beside the 2023 and 2022 frames at 36,150, 36,860 (Milntown) L, 24,300 L, 31,900, 32,900,
+33,400 L, 3,100, 3,700, 4,150, 13,400, 14,400, 14,900, 7,200, 8,850 and 9,400 R. On every sheet the switch-on kerb
+is painted, the dashes beside it are gone and no flat band lies under the skin; where the switch-off build had both
+(Rhencullen, Crosby, Greeba Castle, Union Mills) only the double goes. At full size the films show the white on the kerb
+face, with the footway behind, at Milntown (2023 747.4 s), Kerrowmoar (665.6 s), Sulby (car 1,907.5 s) and Braddan
+(2023 89.1, 99.1 s). At the side road at 36,983-37,006 L (sheet `lez36975`) the painted kerb stops at the mouth and the dashes run across it.
+Lezayre section: broken edge line 1.26 -> 0.20 km, 1,064 m of new kerb skin.
+
+### Not done, or still to check
+
+- The QA's call to take the paint off at 23,928 L, 26,984 L, 29,022 L and 59,870 L is not acted on (Chris's rule).
+- The pavement mask is the build's (film strip, then the map rule): where a map-rule pavement stands in front of what is
+  really a verge with a real edge line, the rule paints a kerb that is not there. None was found in the frames read.
+- Blocks are 1 m black and white where no kerb-form row is within 300 m (ESTIMATED); the country kerbs of Cronk-y-Voddy
+  are white blocks with long plain gaps (2023 355.0 s), inherited from K031 there only near its end.
