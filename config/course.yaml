@@ -4497,6 +4497,114 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     relief: {enabled: true, scale_m: [1.3, 0.55], weights: [1.0, 0.5], tilt: 0.55, dark: 0.22, lift: 0.06,
              kinds: {hedge: 1.0, bank: 0.6, grass_verge: 0.45, moor_bank: 0.0}, seed: 133}
 
+  # T-136 (20 Dec 2026, edge lane; pipeline/edges_open.py, docs/hedges.md "T-136"): edges too open. The QA of lap 0.40.21
+  # (docs/reviews/qa-lap-v0.40.21.md, edge action 2) found lawn or park trees at 10 of 60 stations where both films show
+  # a hedge, a hedge bank or scrub. enabled: false (block or part) = as lap 0.40.23.
+  # - level_verge: why rows such as Doran's Bend 13,188-13,254 R were not seen. They were drawn, sunk: the corridor ground
+  #   may fall at 1 in 2 from 2 m past the edge (corridor.shoulder_m, elevation.max_bank_slope) and the 30 m grid has the
+  #   land there 1-4 m under the road, so an edge the films set back 2-5 m stood with its foot up to 1.2 m under the road
+  #   and its top hidden behind the verge (lap 0.40.22: 1.7 km of side-cells of film hedge, hedge bank or sod bank with
+  #   the foot over 0.7 m down; walls the same, Laurel Bank 14,135-14,210 R). SEEN: the verge level with the road before
+  #   the bank at Doran's Bend (2023 271.2 s, car2022 811.1 s), 12,760 L (2023 262.5 s, car 786.8 s), Laurel Bank R
+  #   (2023 287.5 s and 295.8 s, the wide verge and the tarmac before the slate wall; car 846.1 s, 862.8 s), Quarry Bends
+  #   29,930-30,140 L (2023 610.9 s, car 1722.2 s). The ground out to the edge's back (+ pad_m, and the next corridor column) is held
+  #   no lower than drop_m under the road's edge, faded over fade_m; only raised; not where the winning row's note says
+  #   the ground falls (`falls`), on the moor's cut banks, the pit strip or a junction mouth. ESTIMATED: drop_m, pad_m.
+  #   false = the verge falls as lap 0.40.23 (the edge sunk).
+  edges_open_t136:
+    enabled: true
+    level_verge: {enabled: true, min_setback_m: 2.0, drop_m: 0.15, pad_m: 0.6, fade_m: 10.0, min_drop_m: 0.25}
+    # fixes: survey_edge_fixes-form entries read off both films at the QA's places (2023 onboard and 2022 car film times;
+    # frames in work/edges_open/f, private). Later claims win over T-131's; data/edge_heights_film.csv rows still win over
+    # these. Each entry: what both films show (SEEN), the QA's place, ESTIMATED: the ends (+-10 m) and heights read with the
+    # rider or car for scale. false = the edges as lap 0.40.23.
+    fixes:
+      enabled: true
+      entries:
+        - {from_m: 3056, to_m: 3239, side: L, value: hedge_bank, height: high, setback: "2", top: "T@2.4@",
+           notes: "steep grass bank with a hawthorn and bramble hedge and trees on top, ivy",
+           why: "3,210 L: a steep grass bank with hedge and trees close behind a narrow verge (2023 88.3-91.1 s, the row's ~2.5 m; car 223.1-233.9 s, cutting 3-4 m); drawn 4 m back behind a flat verge"}
+        - {from_m: 6060, to_m: 6077, side: R, value: stone_wall, height: low, setback: "1", top: "h~1.8~@0.6@",
+           notes: "hedge over a low stone wall",
+           why: "6,071 R: hedge on a stone-faced base either side of the timber field gate (2023 141.3-143.3 s; car 388.4-393.4 s); drawn a close-board fence"}
+        - {from_m: 6090, to_m: 6114, side: R, value: stone_wall, height: low, setback: "1", top: "h~1.9~@0.6@",
+           notes: "hedge over a low stone wall, white house behind",
+           why: "6,071 R: hedge above a low stone wall after the gate (2023 142.6 s; car 390.0-392.4 s); drawn a close-board fence"}
+        - {from_m: 11074, to_m: 11100, side: L, value: hedge, height: mid, setback: "1", top: "@1.6@",
+           notes: "clipped hedge and evergreen shrubs, a red-leaved shrub",
+           why: "11,100 L: clipped hedge and shrubs (2023 227.6-228.6 s; car 688.3-691.1 s); the 2023 slate wall rows here are the right side's wall and barns"}
+        - {from_m: 11100, to_m: 11119, side: L, value: stone_wall, height: low, setback: "0", top: "h~1.4~@0.6@",
+           notes: "low stone wall with shrubs behind",
+           why: "11,100 L: a low stone wall with a drive at 11,110 (car 691.1 s; 2023 229.0 s)"}
+        - {from_m: 11119, to_m: 11134, side: L, value: hedge, height: mid, setback: "0", top: "@1.6@",
+           notes: "shrubs and flowering trees, forsythia and magnolia, on a low wall",
+           why: "11,100 L: shrubs and flowering trees on a low wall (car 692.0-693.6 s; 2023 229.6 s)"}
+        - {from_m: 14229, to_m: 14272, side: R, value: hedge, height: mid, setback: "1", top: "@1.5@",
+           notes: "clipped hedge at the pavement, car park behind",
+           why: "Laurel Bank chalet 14,240 R: a clipped hedge of about 1.5 m (2023 297.0-297.3 s, the paling fence's row; car 866.6-866.9 s); nothing drawn (the building's yard wall only)"}
+        - {from_m: 15184, to_m: 15243, side: R, value: stone_wall, height: low, setback: "1", top: "@0.9@",
+           notes: "mossy dry stone wall under trees, narrow grass verge",
+           why: "15,205 R: a mossy dry-stone wall of about 0.9 m (car 908.8-919.1 s); 2023 319.2-319.7 s low and shaded under the trees; drawn a clipped hedge"}
+        - {from_m: 16229, to_m: 16274, side: R, value: sod_bank, height: mid, setback: "1", top: "S@1.2@",
+           notes: "rough grass bank with flowering gorse and a hawthorn",
+           why: "16,285 R: a rough grass bank with gorse (2023 348.5-349.5 s; car 978.4-983.4 s); drawn a clipped hedge"}
+        - {from_m: 16278, to_m: 16305, side: R, value: sod_bank, height: low, setback: "1",
+           notes: "low grass bank in front of the farmhouse",
+           why: "16,285 R: low grass bank to the farm lane (car 983.0 s; 2023 349.9 s); drawn a clipped hedge"}
+        - {from_m: 17154, to_m: 17180, side: R, value: stone_wall, height: low, setback: "1", top: "@0.8@",
+           notes: "low stone garden wall with shrubs, white houses behind",
+           why: "17,160 R: low stone garden walls of the houses (2023 364.0-364.4 s; car 1025.7-1026.1 s); drawn a 2.3 m hedge"}
+        - {from_m: 21353, to_m: 21443, side: L, value: hedge_bank, height: mid, setback: "1", top: "T@2.2@",
+           notes: "hedge on a grass bank with ivy-clad trees and bushes",
+           why: "21,375 L: hedge with ivy-clad trees (2023 445.6-446.0 s; car 1239.4-1242.4 s); drawn a 0.3 m grass bank"}
+        - {from_m: 31387, to_m: 31518, side: R, value: hedge, height: mid, setback: "2", top: "@1.4@",
+           notes: "hedge of about 1.4 m with shrubs, avenue trees behind",
+           why: "31,510 R: a hedge of about 1.5 m behind the verge (2023 632.9-634.5 s; car 1797.5-1800.9 s); drawn 0.5-0.8 m"}
+        - {from_m: 33520, to_m: 33535, side: R, value: hedge, height: high, setback: "0", top: "@2.8@",
+           notes: "tall clipped hedge",
+           why: "33,532 R: the tall hedge starts at about 33,520 (2023 680.8-681.8 s; car 1915.6-1918.7 s); drawn a 2.4 m white wall"}
+        - {from_m: 34601, to_m: 34641, side: L, value: stone_wall, height: low, setback: "1", top: "h~2.0~@0.5@",
+           notes: "low slate base topped with a garden hedge and shrubs",
+           why: "34,624 L: a hedge on a low stone base (2023 700.5-700.9 s; car 1969.2-1970.7 s, the fence beyond); drawn a 1.1 m wall"}
+        - {from_m: 35587, to_m: 35621, side: R, value: hedge, height: high, setback: "1", top: "@2.0@",
+           notes: "untrimmed hedge with mature trees",
+           why: "35,642 R: an untrimmed hedge of about 2 m (2023 723.0-723.4 s; car 2014.6-2018.5 s); drawn 1.0 m clipped"}
+        - {from_m: 35638, to_m: 35679, side: R, value: hedge, height: high, setback: "1", top: "@2.0@",
+           notes: "untrimmed hedge on a low bank",
+           why: "35,642 R: an untrimmed hedge of about 2 m after the car-park gap (2023 723.9 s; car 2018.5-2020.0 s); drawn 0.9 m"}
+        - {from_m: 41578, to_m: 41680, side: L, value: sod_bank, height: mid, setback: "1", top: "S@1.2@",
+           notes: "grass bank with a continuous belt of flowering gorse on top",
+           why: "41,617 L: a continuous gorse belt on the bank (2023 876.3-876.8 s; car 2380.1-2382.2 s); drawn a 0.5 m bank and two clumps"}
+        - {from_m: 58004, to_m: 58143, side: L, value: sod_bank, height: mid, setback: "1", top: "S@1.2@",
+           notes: "grass bank of 1-1.5 m with long grass, hawthorn and gorse",
+           why: "58,055 L: a grass bank of 1-1.5 m with hawthorns (car 3128.8-3131 s; 2023 1190.9 s); drawn 0.4 m"}
+        - {from_m: 58010, to_m: 58100, side: R, value: sod_bank, height: mid, setback: "2", top: "S",
+           notes: "rough grass bank with gorse and hawthorns behind the footway",
+           why: "58,055 R: grass and scrub bank behind the narrow footway (2023 1190.7 s; car 3128.8 s); nothing drawn"}
+        # fence gaps (lap 0.40.22 chk_fence_runs, open gaps): the moor fence runs on along the bank top behind the lay-by.
+        - {from_m: 51430, to_m: 51490, side: L, value: fence_post_wire, height: mid, setback: "5+",
+           notes: "post and wire fence along the moor behind the gravel lay-by",
+           why: "51,434-51,484 L: the fence posts run on behind the lay-by (2023 1064.5-1064.9 s; car 2822.3-2823.4 s); a 50 m open gap since T-124's run-out"}
+        - {from_m: 48826, to_m: 48840, side: R, value: fence_post_wire, height: mid, setback: "5+",
+           notes: "post and wire fence along the moor",
+           why: "48,830-48,834 R: a 4 m open gap in the moor fence (chk_fence_runs, lap 0.40.22); ESTIMATED: the fence runs on (2023 1010.4 s, Graham Memorial's hut nearer the road)"}
+    # open_runs: scenery.open_runs-form entries (the canopy data's park trees dropped; the survey's own tree rows stay).
+    # false = the trees as lap 0.40.23.
+    open_runs:
+      enabled: true
+      entries:
+        - {from_m: 18137, to_m: 18275, side: L, to_edge_m: 150, enabled: true,
+           why: "18,265 L: a wide rough verge falling to fields and the sea, scattered thorn and gorse, no trees (2023 380.1 s, row 'tree none'; car 1074.2 s)"}
+        - {from_m: 58004, to_m: 58143, side: B, to_edge_m: 60, enabled: true,
+           why: "58,055: banks with hawthorns and scrub, fields beyond, no park trees (2023 1190.7-1190.9 s; car 3128.8 s); the survey's tree rows keep theirs"}
+    # fence_through: where a film opening (a lay-by) leaves a post-and-wire fence set back 5+ m standing behind it (the
+    # fixes' fence rows above); false = the opening cuts it, as lap 0.40.23.
+    fence_through:
+      enabled: true
+      entries:
+        - {from_m: 51425, to_m: 51495, side: L,
+           why: "51,434-51,484 L: the fence posts run on along the bank top behind the gravel lay-by (2023 1064.5-1064.9 s; car 2822.3-2823.4 s)"}
+
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
     closed: true

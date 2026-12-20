@@ -1503,3 +1503,130 @@ on any of the eleven sections (the same 0-3 misses off and on). `hedge_barrier_c
 - Far lane: `MoorTall` mounds (`moorart.mound`, 56,300 R) are faceted domes.
 - T-136: 56,300 L is a stone-faced bank drawn as a sod-bank mound.
 - The soft blurred band half way up shaggy hedges (33,300 R): the face sprays' texture at a distance (mip), not the form.
+
+## T-136: edges too open (20 Dec 2026, edge lane)
+
+The QA of lap 0.40.21 (`docs/reviews/qa-lap-v0.40.21.md`, edge action 2) found lawn or park trees where both films show
+a hedge, a hedge bank or scrub, hedges drawn over other kinds, and walls or fences where the films show a hedge.
+Switch `scenery.edges_open_t136` (all parts on; `enabled: false` on the block or a part = as lap 0.40.23); code
+`pipeline/edges_open.py`, the hook `Scenery.level_verges` called from `pipeline/build_track.py` after `kerb_raise`.
+
+### Why film rows such as Doran's Bend 13,188-13,254 R were not seen (lap-wide)
+
+MEASURED (`tools/edge_height_audit.py` on lap 0.40.22 against the winning survey row per 10 m cell; private census in
+`work/edges_open/`): the rows were drawn, but sunk. The corridor ground holds within 0.3 m of the road for
+`corridor.shoulder_m` (2 m) past the edge and may then fall at `elevation.max_bank_slope` (1 in 2); the 30 m elevation
+grid has the land beside the road 1-4 m lower in glens and on the outsides of bends. An edge the films put behind a verge
+(set-back 2 or 3-5) stands 3-6 m out, down that fall. At Doran's Bend the hedge bank's foot was 1.2 m under the road and
+its top 0.2-0.3 m over it, hidden behind the verge's brow: the rider saw lawn. Lap 0.40.22: 1.7 km of side-cells with a
+film hedge, hedge bank or sod bank set back stood with the foot more than 0.7 m down (hedge 1.37 km, sod bank 0.22,
+hedge bank 0.12), and set-back walls the same (Laurel Bank 14,135-14,210 R: a 1.2 m slate wall 0.3 m over the road).
+SEEN, the verge in front of such edges is level with the road: Doran's Bend (2023 271.2 s, car 811.1 s), 12,760 L (2023
+262.5 s, car 786.8 s), Laurel Bank R (2023 287.5 and 295.8 s; car 846.1 and 862.8 s), Quarry Bends 29,930-30,140 L
+(2023 610.9 s, car 1722.2 s).
+
+Fix, `level_verge`: where the winning row of a cell (survey rank, then the fixes and frame rows, as `_survey_edges` takes
+them) is a hedge, hedge bank, sod bank or wall set back 2 m or more and its note does not say the ground falls (fall,
+drops, below the road, ditch, dip, embankment ...), the corridor ground out to the edge's back + 0.6 m (and the next
+corridor column) is held no lower than 0.15 m under the road's edge, faded over 10 m along the road. Only raises; not in
+junction mouths, the pit strip or on the open moor's cut banks (`cut_slope_banks`). The land behind the edge falls as
+before. ESTIMATED: drop_m, pad_m, fade_m.
+
+Metres (side-metres of road where the ground was lifted more than 0.25 m before a set-back film edge):
+- Lap-wide, ESTIMATED upper bound (`work/edges_open/lapheld.py`, private: the lap's corridor profile with no junction,
+  pit or moor-bank skip): 6.6 km of road side; by the winning kind hedge 4.0 km, hedge bank 0.65, sod bank 0.27, walls
+  1.68 (stone 1.33). Largest lift 3.5 m (the yard at 3,370 R, Laurel Bank 14,170 R; both films show those yards level
+  with the road).
+- MEASURED on the section builds (the build's own count, skips applied): 10.7-14.4 km 1,400 m; 2.7-6.3 km 865;
+  1.6-2.6 km 425; 29.7-31.7 km 639; 33.2-35.8 km 589; 57.8-58.3 km 90; 40.3-40.8 km 40; 14.9-16.35 km 32; 0-0.6 km 6;
+  none on the Mountain sections (41, 48, 51, 55 km: cut banks skipped) or at 18.1, 21.0 km. About 4.1 km over 25 km of
+  sections.
+- Edge tops at the worst places (`tools/edge_height_audit.py`, section builds off -> on): Doran's Bend 13,190-13,250 R
+  hedge 0.2-0.3 -> 1.0-1.1 m over the road (bank -0.7 -> +0.1); Laurel Bank 13,800-13,920 R clipped hedge 0.4 -> 1.1;
+  14,130-14,200 R slate wall 0.3 -> 0.9-1.0 (hedge behind -1.0..0.3 -> 0.5-1.1); 12,720-12,800 L 0.3-0.5 -> 0.9-1.1;
+  Quarry Bends 29,930-30,130 L 0.3 -> 0.9-1.0; 31,440-31,510 R 0.4-0.6 -> 0.8-1.3.
+
+### The QA's places (both films' frames: `work/edges_open/f`, private; sheets `work/edges_open/sheets/<lap m>.jpg`)
+
+Sections built with `edges_open_t136.enabled: false` (off: lap 0.40.23's config) and on; renders at eye 1.2 m.
+"Fix" names the part of `edges_open_t136`. SEEN = in both films' frames at the times given; ESTIMATED = heights read with
+the rider or car for scale, and the ends (+-10 m).
+
+| Place | Films (2023 onboard s; 2022 car s) | Drawn before | Drawn now | Fix, and the QA |
+| --- | --- | --- | --- | --- |
+| 13,190-13,250 R Doran's | verge level, hedge bank with trees (271.2; 811.1) | hedge top 0.2-0.3 m, foot -1.2 | 1.0-1.1 m, verge level | level_verge; QA right |
+| 14,229-14,272 R | clipped hedge ~1.5 m at the pavement (297.0-297.3; 866.6-866.9) | an open brown rail fence 0.7-0.9 m (the 2023 "paling fence" row) | clipped hedge 1.4 m | fixes; QA right |
+| 14,130-14,200 R | wide tarmac verge, slate wall ~1.2 m (295.0-295.8; 862.8) | wall 0.3 m over the road | 0.9-1.0 m | level_verge |
+| 31,387-31,518 R | hedge ~1.5 m behind the verge (632.9-634.5; 1797.5-1800.9) | 0.4-0.6 m | 0.8-1.3 m | fixes + level_verge; QA right |
+| 3,056-3,239 L | narrow verge, steep bank with hedge and trees (88.3-91.1; 223.1-233.9) | hedge bank 3.4-4.0 m set back 4 m behind a flat verge | set back 2 m, 2.6-3.1 m (the 2023 row's ~2.5 m) | fixes; QA right |
+| 21,353-21,443 L | hedge with ivy-clad trees (445.6-446.0; 1239.4-1242.4) | grass bank 0.3 m (2023 med row "rough grass/bracken bank") | hedge bank 1.7-2.5 m with trees | fixes; QA right |
+| 12,070 L | low bank, open golden field, spectators (242.7-243.8); bank with ivy-clad trees, no hedge (733.6-745.2) | low bank, trees | unchanged | QA wrong: a hedge was tried on the section and taken out |
+| 250 R | the hedge ends at the white drive pier (258), then the slate wall (19.0-19.3; 31.2-32.7) | as the films | unchanged | QA wrong: the lawn is the drive; a hedge tried and taken out (film_check: a new miss at 260 R) |
+| 7,121 R | tall hedge on a bank to ~7,135, then the castellated house's wall (157.4-158.5; 467.0-471.9) | hedge 2.5-3.5 m to 7,130, wall 1.1 m | unchanged | QA wrong (or its frame was past 7,130) |
+| 1,105 L | tall dense hedge (34.1; 100.9) | hedge 2.1-2.5 m on a bank | unchanged | the form is T-140 |
+| 15,184-15,243 R | mossy dry-stone wall ~0.9 m (319.2-319.7, shaded; 908.8-919.1) | clipped hedge 1.1-1.2 m | stone wall 0.7-0.8 m | fixes; QA right |
+| 16,229-16,305 R | rough grass bank with gorse and a hawthorn (348.5-349.9; 978.4-983.4) | clipped hedge 1.1-1.3 m on a 0.4 m bank | grass bank 0.8-1.0 m with gorse, low bank to the farm lane | fixes; QA right |
+| 17,154-17,180 R | low stone garden walls, white houses (364.0-364.4; 1025.7-1026.1) | hedge 2.0-2.3 m | stone wall 0.8 m (ESTIMATED: not built; sections over 16.4-17.2 km crash) | fixes; QA right |
+| 35,587-35,679 R | untrimmed hedge ~2 m (723.0-723.9; 2014.6-2020.0) | clipped 0.9-1.1 m | 1.3-2.2 m | fixes; QA right |
+| 11,074-11,134 L | clipped hedge, shrubs, a red-leaved shrub; a low wall 11,100-11,119 (227.6-229.6; 688.3-693.6) | slate wall 1.1 m (the 2023 rows here are the right side's wall and barns) | hedge 1.5-1.6 m, low wall 0.5 m with shrubs | fixes; QA right |
+| 33,520-33,535 R | tall clipped hedge from ~33,520 (680.8-681.8; 1915.6-1918.7) | white wall 2.4 m | hedge 2.8-2.9 m | fixes; 33,507-33,520 keeps the 2023 row's 2.5 m wall (film_check) |
+| 34,601-34,641 L | hedge on a low stone base, fence beyond (700.5-700.9; 1969.2-1970.7) | wall 1.1 m under hedge 2.0-2.2 | base 0.5 m, hedge 2.1-2.3 | fixes; QA right |
+| 6,060-6,114 R | hedge over a low stone base either side of the five-bar gate (141.3-143.3; 388.4-393.4) | close-board fence 1.1-1.5 m | hedge 1.8-2.4 m over a 0.5 m base; the gate's boards stay | fixes; QA right |
+| 41,578-41,680 L | bank with a continuous belt of flowering gorse (876.3-876.8; 2380.1-2382.2) | bank 0.5-0.7 m, two clumps | bank 1.0-1.4 m, scattered gorse | fixes; the continuous belt is not reached (left) |
+| 58,004-58,143 L | grass bank 1-1.5 m, long grass, hawthorn (1190.9; 3128.8) | bank 0.4 m, park trees | bank 0.9 m with scrub; 19 park trees dropped | fixes + open_runs |
+| 58,010-58,100 R | grass and scrub bank behind the footway, wind-bent trees (1190.7; 3128.8) | nothing | bank 0.7-0.9 m with scrub | fixes |
+| 18,265 L | wide rough verge, scattered thorn and gorse, open to the sea (380.1; 1074.2) | mown verge, field tree rows 30-150 m out | 3 canopy trees dropped, the rest unchanged | open_runs; left (below) |
+| 55,840 R | untrimmed hedge bank, wind-bent hawthorns 3-5 m (1154.7-1155.5; 3028.5) | big broadleaves | unchanged | left (below) |
+| 40,680 L | low slate wall with scrub and gorse, clipped sod hedge (849.5-851.2; 2330.8-2335.5) | slim conifers behind the wall | unchanged | left (below) |
+| 55,010, 46,794, 47,812, 51,925 | heather and gorse banks (55,010: 1132.0-1135.5; 2976.3-2985.0) | moor cut banks with patchy, ridged faces | unchanged | left (below) |
+
+Not changed by T-128 or T-131: the audit of lap 0.40.21 against 0.40.22 shows no cell at these places went from drawn to
+nothing; four cells were lowered by T-128's lap-wide rules (7,100 R 3.7 -> 2.5 m, 12,000 L 3.3 -> 1.7, 17,160-17,170 R
+4.1 -> 2.3, 11,070 L 2.8 -> 1.9), none of them a place the QA called open. Ballahutchin 4,850 stays open.
+
+### Fence gaps (lap 0.40.22 `chk_fence_runs`)
+
+- 51,434-51,484 L: both films show the moor fence running on along the bank top behind the gravel lay-by (2023
+  1064.5-1064.9 s; car 2822.3-2823.4 s). A fence fix (set back 5+) and `fence_through` (the lay-by and car-park openings
+  no longer cut a 5+ m wire fence there): `tools/fence_runs.py` on the 51.1-51.7 km section, open gap 52 m -> 0.
+- 48,830-48,834 R: a fence fix closes it; open gap 8 m -> 0 (48.5-49.0 km section). ESTIMATED: the fence runs on (the
+  Graham Memorial hut stands nearer the road, 2023 1010.4 s).
+
+### Checks (section builds, off -> on)
+
+- `film_check --heights-only` on 16 sections: equal on 13; 2.7-6.3 km 8 -> 6 misses, of which one moves 10 m (2,990 ->
+  3,000 L, the 2023 row's "~2.5 m" hedgerow drawn 3.2 m on the level verge); 51.1-51.7 km 1 -> 0. The two fixes that made
+  a new miss (250 R hedge, 33,507-33,520 R white wall at 1.3 m) were taken out; those two sections were not rebuilt
+  after (the fixes' cells return to lap 0.40.23's rows).
+- `hedge_barrier_check`: 0 inside on every section (14.9-16.35 km: the same 8 vertices in 3 clusters off and on).
+- `fence_runs`: above; no doubles added.
+- Budgets (`tools/alpha_cost.py`, eye at the station; `tools/view_budget.py`, worst 180-degree view of the section):
+
+| Station | Triangles off / on | Leaf overdraw (screens) off / on |
+| --- | --- | --- |
+| 2,000 (the lap's worst view) | 223,054 / 223,054 | 11.667 / 11.684 |
+| 13,500 | 165,808 / 166,208 | 14.369 / 14.363 |
+| 59,700 | 213,190 / 213,190 | 16.878 / 16.878 |
+| 11,100 L (hedge added) | 370,170 / 372,694 | 2.738 / 3.379 |
+| 13,210 R | 248,950 / 249,726 | 7.676 / 7.585 |
+| 14,240 R | 127,040 / 127,724 | 5.607 / 5.663 |
+| 21,375 L | 119,142 / 123,230 | 3.545 / 4.631 |
+| 35,642 R | 77,750 / 78,598 | 3.845 / 4.092 |
+
+  Worst view of each section: 1.6-2.6 km 450,218 -> 449,772 triangles; 10.7-14.4 km 662,795 -> 665,818 (+0.5 %), objects
+  429 -> 430; 59.3-60.1 km equal. Overdraw rises only where a hedge now stands (21,375 L +1.1 screens, from a low bank).
+
+### Left (briefs)
+
+- 55,840 R: the big broadleaves are the survey's own tree row 55,795-55,963 R (2023 high, "hawthorn and hedge trees on
+  right bank"), drawn 7-12 m by `_survey_trees`; both films show wind-bent hawthorns of 3-5 m. Edge lane: a height and
+  shape for hawthorn rows on exposed stretches (Creg to Brandish).
+- 40,680 L: the slim conifers behind the wall are not canopy trees, hedgerow emergents or note trees (open_runs dropped
+  none there); their generator is not found yet.
+- 18,265 L: the mown look and the field tree rows 30-150 m out; the verge's ground (rough grass, gorse) is not drawn.
+- 41,617 L, 55,010: a continuous gorse belt along a bank top (the "S" growth gives scattered clumps). 55,010's banks
+  are moor cut slopes (`_cut_slope`), which take no edge fix.
+- Far lane: the patchy, ridged faces of the moor cut banks at 46,794, 47,812, 51,925 and 55,010 are the moor's colour
+  drifts carried over `moor_bank` (it uses the terrain's own material so the drifts run on over the bank).
+- 17,154-17,180 R is not verified on a build (no section can cover 16.4-17.2 km): check on the next lap build.
+- 56,300 L (from T-133): a stone-faced bank drawn as a sod-bank mound: not looked at.

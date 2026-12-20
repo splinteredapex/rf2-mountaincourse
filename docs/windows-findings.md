@@ -4164,3 +4164,19 @@ white with no line beside them; the dashes run across the Milntown side-road mou
 387 m, each with a reason (kerb-form rows `none` 116 m at 7,285-7,357 R, 23,030-23,052 R, 35,800 L, 38,951 R; flush paint
 K025 179 m; dropped and unread 54 m; kept lines 33 m). Under Chris's rule the `none` rows are worth a second look on a
 later film pass (ESTIMATED either way). Nothing seen in the game.
+
+## 20 Dec, 10:27: T-136, edges too open (section builds only; no lap build, no game run)
+
+No change to the road's paint, surface, line, heights, width or camber: only the ground beyond the shoulder. Switch
+`scenery.edges_open_t136` (all parts on; false = lap 0.40.23). Why film hedges and banks set back behind a verge read as
+lawn: the corridor ground beyond the 2 m shoulder may fall at 1 in 2 to the 30 m grid, so they stood with the foot up to
+1.2 m under the road and the top hidden (Doran's Bend 13,190-13,250 R, Laurel Bank, Quarry Bends L; lap 0.40.22: 1.7 km of
+side-cells). `level_verge` holds the verge in front of such an edge level with the road (SEEN in both films at those
+places); ESTIMATED about 6.6 km of road side lap-wide (an upper bound), 4.1 km measured over 25 km of section builds.
+Twenty fixes from both films' frames at the QA's places (14,240 R clipped hedge, 15,205 R stone wall, 16,285 R gorse
+bank, 21,375 L hedge with trees, 35,642 R untrimmed hedge, 11,100 L, 6,071 R, 33,532 R, 34,624 L, 3,210 L, 31,510 R,
+41,617 L, 58,055); the QA was wrong at 250 R, 7,121 R and 12,070 L (nothing changed). Fence gaps 51,434-51,484 L and
+48,830-48,834 R closed. Budgets unchanged at 2,000, 13,500 and 59,700. Details: docs/hedges.md "T-136".
+In the game: Doran's Bend and Laurel Bank right (a level verge, the hedge and wall standing up behind it), 21,375 L,
+14,240 R, 35,642 R; 17,160 R (built on no section); the verge in front of set-back hedges should not be a step or a
+terrace; frame rate in the lanes where hedges were added.
