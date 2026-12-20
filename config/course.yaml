@@ -3966,17 +3966,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # Materials by prefix. ESTIMATED share. enabled: false = darkened to 1.0 m whatever the wall's height, as in v16v.
       low_wall: {enabled: true, below_m: 1.2, share: 0.4, kinds: [Walls], materials: [stone_wall, wall_]}
 
-  # banks_r2 (T-013 round 2, 20 Dec 2026; pipeline/banks_r2.py, docs/scenery.md "Banks round 2"). enabled: false (or a
-  # part's enabled: false) = as lap 0.40.19, byte for byte. ESTIMATED: every number; SEEN: the films named per part.
+  # banks_r2 (T-013 round 2, 20 Dec 2026, for lap 0.40.20; pipeline/banks_r2.py, docs/scenery.md "Banks round 2").
+  # enabled: false (or a part's enabled: false) = as lap 0.40.19, byte for byte. ESTIMATED: every number; SEEN: the films
+  # named per part.
   # - end_taper: a Mountain cut-slope strip's ends ran out over 8 m to 6 % of the height but stood up as a sheer
   #   0.2-0.4 m wedge (the rows' lift to the ground round them), the Bungalow 49,690 L. Now the height runs out over
   #   length_m to `floor` and the lift fades with it: the bank rises out of the verge (2023 onboard 1,027-1,030 s, 2022
-  #   car film 2,743-2,746 s). false = the 8 m run-out and the wedge.
+  #   car film 2,743-2,746 s). No fence on the run-out (the mapped fence carries on there). false = the 8 m run-out.
   # - face_shape: the Mountain's cut-bank faces read as smooth slabs (T-114 sheets 44,800 L, 54,200 L). The crest wanders
   #   in height (crest_z of the bank's height) and plan (crest_out of the face's depth) over crest_scale_m with a jitter
-  #   per 2 m station; low solid lumps (tussocks, bilberry) on the face (face_per_m2) and the top (top_per_m2), r_m across,
-  #   h_m out, in the bank's own material in its non-solid top object: no alpha, no new object, no collision. No plant
-  #   cards (T-076, Chris 18 Dec). 2023 onboard 937.7 s, 1,116.7 s; 2022 car film 2,516 s, 2,944 s. false = the smooth face.
+  #   per 2 m station; the face's own toe and brow rows swell in and out by about swell_m over swell_scale_m (no new
+  #   vertex, no edge). Turf humps (face_per_m2, top_per_m2; radius r_m, height h_m under 2 r / flat) are off at 0: on
+  #   the face they showed facets near the eye, on the top the crest hides them. No plant cards (T-076, Chris 18 Dec).
+  #   2023 onboard 937.7 s, 1,116.7 s; 2022 car film 2,516 s, 2,944 s. false = the smooth face.
   # - outcrop_blocks: a rock cutting's outcrop band was a flat grey slab with a level top (Kate's 53,720 L, lap 0.40.4).
   #   Angular rock blocks every every_m (the band's cut ends too), w_m wide, out_m out of the band, set at `at` of its
   #   height, their tops top_rise of the band higher, in `rock` in a non-solid Spectators object (2023 onboard
@@ -3984,14 +3986,21 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # - hedge_bank_clear: a sod bank under a shaped hedge (hedges_r4 lower_face) showed bare turf triangles through the
   #   hedge's lower face (Kerrowmoar 33,300 R). Its road-face rings 1-3 set back set_back_m (x1, 0.8, 0.5) under the
   #   hedge; the hedge stands where it did. false = the rings where they were.
+  # - fence_ends: every post-and-wire fence (fence_wire board) had its end posts half a bay in from its ends, the wires
+  #   running on into the air, and a doubled post in each bay (the far face's posts on other spots). u now stretched to
+  #   whole bays of post_m and offset half a bay (less half a post, post_w_m): a whole post at each end, both faces'
+  #   posts together. No new triangle.
+  #   false = the posts as they were.
   banks_r2:
     enabled: true
     end_taper: {enabled: true, length_m: 15.0, floor: 0.0}
-    face_shape: {enabled: true, crest_z: 0.10, crest_out: 0.12, crest_scale_m: 3.5, jitter: 0.35, face_per_m2: 0.22,
-                 top_per_m2: 0.12, r_m: [0.30, 0.70], h_m: [0.06, 0.16], sides: 6, min_face_m: 0.6}
+    face_shape: {enabled: true, crest_z: 0.10, crest_out: 0.12, crest_scale_m: 3.5, jitter: 0.35, swell_m: 0.12,
+                 swell_scale_m: 6.0, face_per_m2: 0.0, top_per_m2: 0.0, r_m: [0.35, 0.60], h_m: [0.04, 0.10], flat: 7.0,
+                 sides: 8, min_face_m: 0.6}
     outcrop_blocks: {enabled: true, every_m: [0.8, 2.0], w_m: [0.60, 1.30], out_m: [0.15, 0.35], top_rise: [0.0, 0.25],
                      at: [0.45, 0.95], sides: 4}
     hedge_bank_clear: {enabled: true, set_back_m: 0.36}
+    fence_ends: {enabled: true, post_m: 2.5, post_w_m: 0.12}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand

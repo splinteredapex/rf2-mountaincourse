@@ -12,7 +12,7 @@ import banks_r2  # noqa: E402
 from styles import rng_for  # noqa: E402
 
 CFG = yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8"))["scenery"]
-PARTS = ("end_taper", "face_shape", "outcrop_blocks", "hedge_bank_clear")
+PARTS = ("end_taper", "face_shape", "outcrop_blocks", "hedge_bank_clear", "fence_ends")
 
 
 class _Mesh:
@@ -72,7 +72,11 @@ def test_crest_wanders_and_is_stable():
 
 
 def test_lumps_on_the_face_none_on_a_run_out():
-    p = banks_r2.part(CFG, "face_shape")
+    p0 = banks_r2.part(CFG, "face_shape")
+    sa_ = np.arange(0.0, 100.0, 2.0)
+    at0, _ = banks_r2.lump_sites(sa_, np.full(len(sa_), 2.5), np.full(len(sa_), 1.2), rng_for(("t", 2)), p0)
+    assert len(at0) == 0                                # as shipped: rates 0, no lumps (faceted near the eye)
+    p = {**p0, "face_per_m2": 0.10}                     # the code path, if a rate is set again
     sa = np.arange(0.0, 100.0, 2.0)
     face = np.full(len(sa), 2.5)
     face[:5] = 0.3                                      # a run-out end: too low a face for lumps
@@ -105,3 +109,34 @@ def test_outcrop_block_rises_above_its_band():
     banks_r2.lump(m, lambda *a: np.array(a), c, t, u, n, 0.3, 0.2, rng_for(("t", 4)), sides=4, angular=True, rise=0.25)
     hi = max(float(np.max((pts - c) @ u)) for pts, _ in m.faces)
     assert hi > 0.3 + 0.1                               # the block's top stands above where its base ring reaches
+
+
+def test_face_swells_without_lumps_near_the_eye():
+    p = banks_r2.part(CFG, "face_shape")
+    assert float(p["face_per_m2"]) == 0.0                                # no free-standing lump on the face (facets at 3-10 m)
+    s = np.arange(0.0, 200.0, 2.0)
+    toe, brow = banks_r2.face_swell(s, rng_for(("t", 1)), p)
+    toe2, _ = banks_r2.face_swell(s, rng_for(("t", 1)), p)
+    assert np.allclose(toe, toe2)                                        # stable per seed
+    for a in (toe, brow):
+        assert 0.02 < np.std(a) and np.abs(a).max() < 3 * float(p["swell_m"])
+        assert np.abs(np.diff(a)).max() < float(p["swell_m"])           # a swell, not a step: under 1 in 20 per 2 m
+    for r in np.linspace(*p["r_m"], 5):                                  # any hump drawn is low and wide (under 1 to 6)
+        assert 2 * r / float(p["flat"]) <= 2 * r / 6.0
+
+
+def test_fence_ends_put_a_post_at_each_end_and_both_faces_together():
+    p = banks_r2.part(CFG, "fence_ends")
+    pm, pw = float(p["post_m"]), float(p["post_w_m"])
+    for L in (0.9, 7.3, 12.0, 41.37, 448.39):
+        s = np.linspace(0.0, L, 17)
+        u = banks_r2.fence_u(s, pm, pw)
+        back = u[0] + u[-1] - u
+        posts = lambda v: np.mod(v / pm, 1.0)                          # 0.5 = the middle of a post in the texture
+        assert abs(posts(u[0]) - (0.5 - 0.5 * pw / pm)) < 1e-9          # the first post whole, its edge at the end
+        assert abs(posts(u[-1]) - (0.5 + 0.5 * pw / pm)) < 1e-9
+        k = np.mod(u + back, pm)                                         # the far face's posts on the front's
+        assert np.all((k < 1e-9) | (k > pm - 1e-9))
+        bay = (u[-1] - u[0] - pw) / max(1, round(L / pm))
+        assert abs(bay - pm) < 1e-9
+    assert banks_r2.part({"banks_r2": {**CFG["banks_r2"], "fence_ends": {"enabled": False}}}, "fence_ends") is None

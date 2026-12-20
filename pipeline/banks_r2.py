@@ -1,7 +1,7 @@
 """T-013 round 2 (20 Dec 2026): the shapes of the Mountain's cut banks and three known faults.
 
-Config: scenery.banks_r2 (config/course.yaml). Each part has its own switch; the block or a part off (or missing) draws
-that part as lap 0.40.19 did, byte for byte.
+Config: scenery.banks_r2 (config/course.yaml), first built in lap 0.40.20. Each part has its own switch; the block or a
+part off (or missing) draws that part as lap 0.40.19 did, byte for byte.
 
 Parts:
     end_taper        the ends of a merged cut-slope strip (scenery._cut_slopes_merged). The height ran out over 8 m to
@@ -17,10 +17,15 @@ Parts:
                      (sheets 44,800 L, 54,200 L). SEEN (2023 onboard 937.7 s at 44,800, 1,116.7 s at 54,200; 2022 car film
                      2,516 s, 2,944 s): a broken top edge with long grass over it, tussocks and bilberry lumps standing out
                      of the face. Now the crest row wanders in height (crest_z x the height) and in plan (crest_out x the
-                     face's depth) station by station, and low lumps stand on the face and the top: solid, opaque,
-                     in the bank's own material, in its non-solid top object (Spectators), so they add triangles but no
-                     alpha, no object, no collision. No plant cards: Chris's T-076 (18 Dec) took plant clumps off the
-                     Mountain ("they pop in too much"). ESTIMATED: every size and rate.
+                     face's depth) station by station; the face's own toe and brow rows swell in and out by up to
+                     swell_m along the face's normal (two wanders, swell_scale_m and half of it), so the face undulates
+                     with no new vertex and no edge (smooth shared normals). The first try put free-standing lumps on
+                     the face and top: within 3-10 m of the eye they showed faceted edges and planes (coordinator, sheet
+                     54,200 L), worse than the plain face. Lumps stay in the code as low wide turf humps (height under
+                     width / flat, `sides` sides, normals blended), but both rates are 0 by default: on the top they are
+                     hidden from the road by the crest, and on the face no shape that few triangles allow reads as turf
+                     near the eye. No plant cards: Chris's T-076 (18 Dec) took plant clumps off the Mountain.
+                     ESTIMATED: every size and rate.
     outcrop_blocks   a rock cutting's outcrops (cuttings.py) were one band of rock from the foot to a toe row, a flat grey
                      slab with a level top at Kate's 53,720 L (lap 0.40.4). SEEN (2023 onboard 1,105.8-1,107.4 s; 2022
                      car film 2,919.5-2,923.4 s): grey rock breaking through the heather in blocks. Now angular blocks
@@ -34,6 +39,15 @@ Parts:
                      hedge's face at 4.04 m). Now, under a hedge that gets the lower face, the bank's road-face rings 1-3
                      are drawn set_back_m further back; the hedge reads the bank's old section (it stands where it did).
                      The bank is hidden by the hedge there. ESTIMATED: set_back_m.
+    fence_ends       a post-and-wire fence (scenery._wall, material fence_wire) is a cut-out board whose posts are in the
+                     texture, one in the middle of each post_m of u. With u in metres from the run's start, the first and
+                     last posts stood half a bay in from the ends, so the wires ran on past them into the air, and the far
+                     face (u read back from the other end) put its posts elsewhere unless the run was a whole number of
+                     bays: a doubled post in every bay (coordinator, sheet 49,680 L: wires about 2 m past the first pair
+                     of posts). Now u is stretched to a whole number of bays and offset by half a bay less half a post
+                     (post_w_m): a whole post at each end of every run, the two faces' posts on the same spots.
+                     Lap-wide, every wire fence. No new triangle.
+                     ESTIMATED: post_m (the texture's own bay, pipeline/textures.py wire_fence).
 """
 from __future__ import annotations
 
@@ -45,11 +59,13 @@ DEFAULTS = {
     "enabled": True,
     "end_taper": {"enabled": True, "length_m": 15.0, "floor": 0.0},
     "face_shape": {"enabled": True, "crest_z": 0.10, "crest_out": 0.12, "crest_scale_m": 3.5, "jitter": 0.35,
-                   "face_per_m2": 0.22, "top_per_m2": 0.12, "r_m": [0.30, 0.70], "h_m": [0.06, 0.16], "sides": 6,
-                   "min_face_m": 0.6},
+                   "swell_m": 0.12, "swell_scale_m": 6.0,
+                   "face_per_m2": 0.0, "top_per_m2": 0.0, "r_m": [0.35, 0.60], "h_m": [0.04, 0.10], "flat": 7.0,
+                   "sides": 8, "min_face_m": 0.6},
     "outcrop_blocks": {"enabled": True, "every_m": [0.8, 2.0], "w_m": [0.60, 1.30], "out_m": [0.15, 0.35],
                        "top_rise": [0.0, 0.25], "at": [0.45, 0.95], "sides": 4},
     "hedge_bank_clear": {"enabled": True, "set_back_m": 0.36},
+    "fence_ends": {"enabled": True, "post_m": 2.5, "post_w_m": 0.12},
 }
 
 
@@ -107,6 +123,30 @@ def crest_wander(s, rr, p):
     return float(p["crest_z"]) * n1, float(p["crest_out"]) * n2
 
 
+def face_swell(s, rr, p):
+    """Per station: (toe, brow), how far the face's toe and brow rows move out along the face's normal (m): two wanders,
+    swell_scale_m and half of it, the brow's its own; about +-swell_m. No vertex is added."""
+    s = np.asarray(s, float)
+    if len(s) < 2:
+        return np.zeros(len(s)), np.zeros(len(s))
+    a_ = float(p["swell_m"])
+    L_ = float(p["swell_scale_m"])
+    toe = 0.65 * verdure.wander(s, rr, L_, a_) + 0.35 * verdure.wander(s, rr, 0.5 * L_, a_)
+    brow = 0.65 * verdure.wander(s, rr, L_ * 1.3, a_) + 0.35 * verdure.wander(s, rr, 0.55 * L_, a_)
+    return toe, brow
+
+
+def fence_u(s, post_m, post_w_m):
+    """fence_ends: u along a wire fence board from metres along it (s, from 0), so that a whole post (the texture has one
+    in the middle of each post_m of u, post_w_m wide) stands at each end and the far face, which reads u back from the
+    other end (u[0] + u[-1] - u), has its posts on the same spots: a whole number of bays, offset half a bay less half
+    a post."""
+    s = np.asarray(s, float)
+    e_ = 0.5 * float(post_w_m)
+    n_ = max(1, int(round(float(s[-1]) / float(post_m))))
+    return 0.5 * post_m - e_ + s * ((n_ * post_m + 2 * e_) / float(s[-1]))
+
+
 def lump(mesh, P, c, t, u, n, r, h, rr, sides=5, angular=False, uv0=(0.0, 0.0), rise=0.0):
     """One low lump standing out of a sloping surface: a base ring of `sides` points round c in the plane (t along, u up
     the slope), sunk 4 cm into it; a middle ring raised and drawn in; an apex h out along n (the surface's outward
@@ -137,7 +177,7 @@ def lump(mesh, P, c, t, u, n, r, h, rr, sides=5, angular=False, uv0=(0.0, 0.0), 
         def unit(v_):
             return v_ / max(float(np.linalg.norm(v_)), 1e-9)
         vb = [n for _ in range(sides)]
-        vm = [unit(n + 0.55 * unit(mid[k] - (c + mid_h * h * n))) for k in range(sides)]
+        vm = [unit(n + 0.25 * unit(mid[k] - (c + mid_h * h * n))) for k in range(sides)]
         va = n
     tris = 0
     for k in range(sides):
@@ -169,7 +209,7 @@ def lump_sites(sa, face_len, top_len, rr, p):
     ds = np.diff(sa)
     af = float(np.sum(ds * (fl[:-1] + fl[1:]) / 2))
     at_ = float(np.sum(ds * (tl[:-1] + tl[1:]) / 2))
-    nf = int(rr.poisson(af * float(p["face_per_m2"])))
+    nf = int(rr.poisson(af * float(p["face_per_m2"]))) if float(p["face_per_m2"]) > 0 else 0
     nt = int(rr.poisson(at_ * float(p["top_per_m2"])))
     out_a, out_q = [], []
     for k_, n_, w_ in ((0, nf, fl), (1, nt, tl)):
@@ -180,7 +220,7 @@ def lump_sites(sa, face_len, top_len, rr, p):
         x = rr.uniform(0, cw[-1], n_)
         out_a.append(np.interp(x, cw, sa))
         # clear of the crest (a lump across the convex edge stood out of it as a box, first try at 54,200 L)
-        out_q.append(k_ + (rr.uniform(0.18, 0.72, n_) if k_ == 0 else rr.uniform(0.35, 0.85, n_)))
+        out_q.append(k_ + (rr.uniform(0.18, 0.72, n_) if k_ == 0 else rr.uniform(0.40, 0.80, n_)))
     if not out_a:
         return np.zeros(0), np.zeros(0)
     return np.concatenate(out_a), np.concatenate(out_q)
