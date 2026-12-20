@@ -3623,3 +3623,15 @@ export, no game run.
 - Cost: +0 MB, +0 triangles, +0 objects, alpha unchanged; near_reach changes vertex colours only.
 - To check in the game: no speckle on the slopes at 44,800 R and Windy Corner; Kate's right-hand moor dark heather-brown
   beyond the green verge, not orange; no hard edge where it meets the verge.
+
+## 20 Dec: hedges round 5 (T-091): the band at Kerrowmoar, the hole at the foot, clipped garden hedges, Conker tone; section builds only, no game run
+
+Branch `hedges-r5`. Full record: `docs/hedges.md` "Round 5". No lap build, no export, no game run.
+- **Road surface, road paint and the driving line: unchanged.** track.obj identical on and off in five section builds.
+- On (switch `scenery.hedges_r5`, four parts; false = as lap 0.40.20, byte-identical): `spray_tone` (the band at
+  33,300 R was the leaning sprays, white and sky-lit, not the top strip), `foot_on_bank` (the foot read the bank before it
+  was set back; now it sits on it), `clipped_material` (clipped garden hedges ≥20 m in `hedge_clipped`, no macro),
+  `conker_tone` (the Conker Fields' bank stone darker and mossier).
+- Cost: triangles unchanged, objects +2-4 per view, alpha unchanged, +22.4 MB (one albedo). Collision unchanged.
+- To check in the game: no lighter scalloped layer two-thirds up at 33,300 R and 9,590 R; no gap under the hedge at
+  33,300-33,320 R; clipped garden hedges even, not blotchy; the Conker bank stone not too dark.

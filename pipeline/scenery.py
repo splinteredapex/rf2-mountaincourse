@@ -51,6 +51,7 @@ import surface_check
 import hedges_r2
 import hedges_r3
 import hedges_r4
+import hedges_r5
 import hedge_bushes
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
@@ -5754,6 +5755,7 @@ class Scenery:
         seed_ = (round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))
         clipped = False
         said_clipped = False                        # the film calls it clipped (kept when a tall one is loosened)
+        body_mat_ = mat                             # the body's material (hedges_r5.clipped_material: hedge_clipped)
         tint_k = None
         if rural:
             # hand-built boundaries are never level: height wanders over 5-15 m (stable per wall), and the
@@ -5821,7 +5823,14 @@ class Scenery:
                     tint_k = np.clip(np.c_[tv * (1 + tq), tv, tv * (1 - tq)], 0.0, 1.0)
                     if getattr(self, "_ivy_face", False):
                         # an ivy face (scenery.ivy_face): darker, bluer leaves than hawthorn. ESTIMATED tint
-                        tint_k = np.clip(tint_k * np.array((self.c.get("ivy_face") or {}).get("tint", [0.82, 0.9, 0.84]), float), 0.0, 1.0)
+                        iv_t_ = (self.c.get("ivy_face") or {}).get("tint", [0.82, 0.9, 0.84])
+                        ck5_ = hedges_r5.part(self.c, "conker_tone") if getattr(self, "_neat_bank", None) else None
+                        if ck5_ is not None:
+                            # hedges round 5 conker_tone (T-091): the Conker Fields' ivy in the clipped top's tone (SEEN
+                            # 2023 onboard 726-730 s: one leafy face from the foot to the top, no darker band below)
+                            iv_t_ = ck5_["ivy_tint"]
+                            self.stats["hedges_r5_conker_ivy_runs"] = self.stats.get("hedges_r5_conker_ivy_runs", 0) + 1
+                        tint_k = np.clip(tint_k * np.array(iv_t_, float), 0.0, 1.0)
                     if getattr(self, "_manx_wall", False):
                         # Manx banks (capture review 0.19.2 WP1 fix 4): the hedges read lime against the films' olive;
                         # darker and less yellow-green (green and blue down more than red). ESTIMATED factors.
@@ -5833,6 +5842,15 @@ class Scenery:
                     ph2 = rr_.uniform(0, 2 * np.pi, 2)
                     swell = 0.14 * np.sin(2 * np.pi * s_all / rr_.uniform(20, 40) + ph2[0]) + 0.08 * np.sin(2 * np.pi * s_all / rr_.uniform(7, 11) + ph2[1])
                     hk = np.maximum(hk * (1 + hv * swell), 0.5)
+            cm5_ = hedges_r5.part(self.c, "clipped_material") if (mat == "hedge" and veg and clipped and said_clipped) else None
+            if cm5_ is not None and s_all[-1] >= float(cm5_["min_run_m"]):
+                # hedges round 5 clipped_material (T-091): a hedge the film calls clipped (and not loosened as too tall)
+                # in its own material: the same leaves, no bush-mass macro (T-113 round 3 mottled every hedge; the films
+                # show an even clipped face, 33,300 L, 35,880 R). Runs under min_run_m stay in `hedge` (draw calls).
+                # No face is drawn yet, so the body's mesh is fetched again in the other material.
+                body_mat_ = str(cm5_["material"])
+                m = top_m = lay.mesh(kind or "Hedges", body_mat_, *d[len(d) // 2])
+                self.stats["hedges_r5_clipped_material_m"] = self.stats.get("hedges_r5_clipped_material_m", 0.0) + round(float(s_all[-1]), 1)
             if ends is not None:
                 ce_ = hedges_v2_part(self.c, "clipped_ends")
                 if mat == "hedge" and (clipped or said_clipped) and ce_ is not None:
@@ -6082,9 +6100,9 @@ class Scenery:
             elif self._near_step > step0:
                 self.stats["near_detail_coarser"] = self.stats.get("near_detail_coarser", 0) + 1
         if near_h or near_w:
-            lay.reserve(kind_, mat, *d[len(d) // 2], est)
-            m = top_m = lay.mesh(kind_, mat, *d[len(d) // 2])         # no face drawn yet: re-fetched after the reserve
-            mf = lay.mesh(kind_, mat, *d[len(d) // 2], lod=1)      # same chunk and split as m (fetched from the same point)
+            lay.reserve(kind_, body_mat_, *d[len(d) // 2], est)
+            m = top_m = lay.mesh(kind_, body_mat_, *d[len(d) // 2])         # no face drawn yet: re-fetched after the reserve
+            mf = lay.mesh(kind_, body_mat_, *d[len(d) // 2], lod=1)      # same chunk and split as m (fetched from the same point)
             tf = mf
             if cope_ == "sod":                        # a turf-topped wall: its top is grass in both levels
                 lay.reserve(kind_, "grass_verge", *d[len(d) // 2], int(s_all[-1] * 6) + 20)
@@ -6117,6 +6135,7 @@ class Scenery:
                 # the hedge's foot inside the bank). Stored only; nothing drawn differs.
                 hwb_ = np.linalg.norm(rd, axis=1)
                 offs_ = np.minimum.accumulate(np.array([ring_a[j] * hwb_ for j in range(4)]), axis=0)
+                self._bank_prof_was = None
                 self._bank_prof = (d.copy(), rd / np.maximum(hwb_, 1e-9)[:, None], offs_,
                                    np.array([z] + [z + ring_b[j] * hk for j in range(1, 4)]))
                 hbc_ = banks_r2.part(self.c, "hedge_bank_clear")
@@ -6133,6 +6152,14 @@ class Scenery:
                         new_[j] = np.minimum(new_[j], new_[j - 1] - 0.02)
                     for j in (1, 2, 3):
                         pr[j] = np.c_[d + (rd / np.maximum(hwb_, 1e-9)[:, None]) * new_[j][:, None], pr[j][:, 2]]
+                    if hedges_r5.part(self.c, "foot_on_bank") is not None:
+                        # hedges round 5 foot_on_bank (T-091): the hedge's foot (hedges_r4.foot_clear) reads the bank as
+                        # drawn here, set back, not the section before it: lifted to the old surface it hung 0.5 m over
+                        # the verge with a triangular hole under it (MEASURED 33,304 R; pipeline/hedges_r5.py)
+                        self._bank_prof_was = self._bank_prof          # (for the count of feet that change)
+                        self._bank_prof = hedges_r5.set_back_profile(self._bank_prof, new_)
+                        self.stats["hedges_r5_foot_on_bank_m"] = self.stats.get("hedges_r5_foot_on_bank_m", 0) + \
+                            int(np.linalg.norm(np.diff(d, axis=0), axis=1).sum())
                     self.stats["banks_r2_hedge_bank_clear_m"] = self.stats.get("banks_r2_hedge_bank_clear_m", 0) + \
                         int(np.linalg.norm(np.diff(d, axis=0), axis=1).sum())
             vv = [np.zeros(len(d))]                                   # metres up the section, for the UVs
@@ -6143,6 +6170,12 @@ class Scenery:
             if (self.c.get("edge_faces") or {}).get("enabled", False):
                 # edge faces v2: damp grey slate, not green (the green tint on the stone grain read as moss on rock)
                 mossy = tuple(float(v_) for v_ in (self.c.get("edge_faces") or {}).get("stone_tint", mossy))
+            ck5s_ = hedges_r5.part(self.c, "conker_tone") if (mat == "bank" and getattr(self, "_neat_bank", None)) else None
+            if ck5s_ is not None:
+                # hedges round 5 conker_tone (T-091): the Conker Fields' bank stone darker and greener, mossy, not a pale
+                # dressed wall (SEEN 2022 car film 2,025-2,035 s: a low dark bank; 2023 onboard 726-730 s: no pale stone)
+                mossy = tuple(float(v_) for v_ in ck5s_["stone_tint"])
+                self.stats["hedges_r5_conker_stone_runs"] = self.stats.get("hedges_r5_conker_stone_runs", 0) + 1
             earthy = (1.0, 0.90, 0.74)
             low_ = self._lowland_scar_segs(d, sg_f, surface) if mat == "bank" else None     # pass G: lowland earth
             low_m = lay.mesh(kind or "Walls", str(self._low_scar_cfg.get("material", "moor_earth")), *d[mid_]) \
@@ -6306,6 +6339,12 @@ class Scenery:
                 # hedges_r4.foot_clear (T-091 third part): the foot lifted out of the bank it hangs over (the grey-green
                 # panel low in the face at 18,500 R)
                 floor4_ = hedges_r4.bank_floor(L if sgp_ else R, self._bank_prof, float(fc4_.get("margin_m", 0.04)))
+                if getattr(self, "_bank_prof_was", None) is not None:
+                    # hedges_r5.foot_on_bank: how many foot points now sit lower than the old surface put them (> 5 cm)
+                    was_ = hedges_r4.bank_floor(L if sgp_ else R, self._bank_prof_was, float(fc4_.get("margin_m", 0.04)))
+                    lo_ = np.where(np.isfinite(was_), was_, -1e9) - np.where(np.isfinite(floor4_), floor4_, -1e9) > 0.05
+                    lo_ &= was_ > z - 0.2 + (foot_dz if foot_dz is not None else 0.0)
+                    self.stats["hedges_r5_foot_on_bank_pts"] = self.stats.get("hedges_r5_foot_on_bank_pts", 0) + int(lo_.sum())
                 if np.isfinite(floor4_).any():
                     self.stats["hedges_r4_foot_clear_pts"] = self.stats.get("hedges_r4_foot_clear_pts", 0) + int(
                         (floor4_ > z - 0.2 + (foot_dz if foot_dz is not None else 0.0)).sum())
@@ -6498,6 +6537,22 @@ class Scenery:
                 rr_sp = rng_for(("hedge_spray_low", *seed_))
                 spl_ = (float(low4_.get("spray_jit", 0.07)) * rr_sp.uniform(-1.0, 1.0, len(d)),
                         np.clip(float(low4_.get("spray_v", (0.92, 0.15))[0]) + rr_sp.uniform(-0.07, 0.05, len(d)), 0.6, 0.99))
+            spt_ = hedges_r5.part(self.c, "spray_tone") if (bush4_ is not None and low4_ is not None) else None
+            spc_ = None
+            if spt_ is not None:
+                # hedges round 5 spray_tone (T-091): the sprays take the face's own colour at their rows (foot: bulge,
+                # middle: shoulder, tips: top edge) and normals out of the face, not white and flat (the lighter band
+                # with a scalloped lower edge two-thirds up the tall hedge at 33,300 R; pipeline/hedges_r5.py)
+                gr_ = [float(bush4_["foot_dark"]), float(bush4_["low_dark"]), 1.0, 1.0, 1.0]
+                if light4_ is not None:
+                    tv5_, th5_ = hedge_bushes.tone_field(s_all, seed_, light4_)
+                    fr5_ = [hedge_bushes.tone(cols_[:, j_, :] * gr_[j_], tv5_, th5_, j_, light4_, bool(clipped or said_clipped))
+                            for j_ in (1, 2, 3)]
+                else:
+                    fr5_ = [cols_[:, j_, :] * gr_[j_] for j_ in (1, 2, 3)]
+                if fr_t is not None:
+                    fr5_ = [c_ * np.asarray(fr_t, float) for c_ in fr5_]
+                spc_ = hedges_r5.spray_colours(fr5_, spt_)
             for k in range(len(d) - 1):
                 # the strip is 1.0 m tall (textures.HEDGE_EDGE_M), its solid lowest 0.38 m sunk into the hedge
                 z0, z1 = z[k] + hk[k] - sink + skb_[k], z[k + 1] + hk[k + 1] - sink + skb_[k + 1]
@@ -6539,9 +6594,25 @@ class Scenery:
                             vb0_, vb1_ = float(spl_[1][k]), float(spl_[1][k + 1])
                             mid_p = [P(*(a0_ + fm_ * (t0_ - a0_)), zlo0 + fm_ * (z[k] + hk[k] - 0.05 - zlo0)),
                                      P(*(a1_ + fm_ * (t1_ - a1_)), zlo1 + fm_ * (z[k + 1] + hk[k + 1] - 0.05 - zlo1))]
-                            for sq_, uq_ in (([sp[0], sp[1], mid_p[1], mid_p[0]], [(uv[0][0], vb0_), (uv[1][0], vb1_), (uv[1][0], vm_), (uv[0][0], vm_)]),
-                                             ([mid_p[0], mid_p[1], sp[2], sp[3]], [(uv[0][0], vm_), (uv[1][0], vm_), uv[2], uv[3]])):
-                                fr.face(sq_, so, uq_, tint=fr_t)
+                            sq5_ = [None, None]
+                            if spc_ is not None:
+                                # spray_tone: per corner the face's colour and a normal out of it, by row (0 foot, 1
+                                # middle, 2 tips)
+                                ou5_ = un * sg_
+
+                                def _c5(r_, i_):
+                                    return tuple(float(x_) for x_ in spc_[r_][i_])
+                                sq5_ = [([_c5(0, k), _c5(0, k + 1), _c5(1, k + 1), _c5(1, k)],
+                                         [hedges_r5.spray_normal(ou5_, r_, spt_) for r_ in (0, 0, 1, 1)]),
+                                        ([_c5(1, k), _c5(1, k + 1), _c5(2, k + 1), _c5(2, k)],
+                                         [hedges_r5.spray_normal(ou5_, r_, spt_) for r_ in (1, 1, 2, 2)])]
+                                self.stats["hedges_r5_spray_tone"] = self.stats.get("hedges_r5_spray_tone", 0) + 1
+                            for i5_, (sq_, uq_) in enumerate((([sp[0], sp[1], mid_p[1], mid_p[0]], [(uv[0][0], vb0_), (uv[1][0], vb1_), (uv[1][0], vm_), (uv[0][0], vm_)]),
+                                                              ([mid_p[0], mid_p[1], sp[2], sp[3]], [(uv[0][0], vm_), (uv[1][0], vm_), uv[2], uv[3]]))):
+                                if sq5_[i5_] is not None:
+                                    fr.face(sq_, so, uq_, tint=sq5_[i5_][0], vn=sq5_[i5_][1] if spt_.get("normals", True) else None)
+                                else:
+                                    fr.face(sq_, so, uq_, tint=fr_t)
                                 if bool(low4_.get("spray_back", False)):
                                     # (the back faces look into the hedge: never seen from the course, which runs one
                                     # way and only past the road side of a field hedge; off pays for the second part)
@@ -11564,7 +11635,7 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
                 given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]       # the generator gave them; else as a printed board
                 board_vt = metre_uvs(mesh, board=True)
                 vt = [mesh.vt[i] if given[i] else tuple(board_vt[i]) for i in range(len(mesh.v))]
-            if base_mat in ("hedge", "bank", "bank_rock", "rock") or (base_mat == "grass_verge" and name.startswith("Walls")) or \
+            if base_mat in ("hedge", "hedge_clipped", "bank", "bank_rock", "rock") or (base_mat == "grass_verge" and name.startswith("Walls")) or \
                     base_mat == "moor_bank":   # hedge and bank faces carry their own metre UVs (continuous along the hedge);
                 given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]          # tops and ends keep the projection
                 vt = [mesh.vt[i] if given[i] else tuple(vt[i]) for i in range(len(mesh.v))]

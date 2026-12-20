@@ -1225,3 +1225,68 @@ ESTIMATED: every number.
 - **What the change touches.** VergeL's field, kerb and pavement follow the moved edge, so track.obj changes there,
   but the RaceSurface objects are identical.
 - **Sheets:** `work/hedges_barriers/sheets/bp2_25150.jpg`, `bp2_25350.jpg` (and `bpL_25320.jpg`, the base).
+
+## Round 5: the band at Kerrowmoar, the hole at the foot, clipped garden hedges, the Conker Fields' tone (T-091, 20 Dec 2026)
+
+Four follow-ups, each its own switch in `scenery.hedges_r5` (config/course.yaml, the block at the end of `scenery:`),
+all ON. `enabled: false` on the block or on a part draws it as lap 0.40.20 did. Code: `pipeline/hedges_r5.py`, hooks in
+`pipeline/scenery.py`. Section builds only (32.6-34.0, 33.1-33.5, 35.5-36.2, 13.2-14.1, 59.3-59.95, 8.8-10.0 km); no lap
+build, no export, no game run.
+
+**1. The band at 33,300 R (`spray_tone`).** MEASURED on a section build of 33.1-33.5 km, one cause hidden at a time:
+hiding the top fringe strip leaves the band, hiding the leaning sprays (`hedge_edge` cards from a quarter of the height
+to the top, 0.35 m out) removes it. Round 3 blamed the strip; that was wrong (both share the `hedge_edge` material). The
+sprays carried no vertex colour (white) and flat normals tilted to the sky, while the shaped face under them carries the
+bush tone of its row, and bush_shapes draws the face in at every join, so the sprays' upper half stood out as a lighter,
+scalloped layer. Now each spray corner takes the face's colour at its row (foot, shoulder, top edge) times `gain`
+[1.0, 1.0, 1.1] and a normal out of the face turned up by `up` [0.1, 0.2, 0.6]. Tried and rejected: gain 1.45/1.2/1.0
+(brighter band), gain 0.8 (dark edge), flat normals (band stays). Vertex colours and normals only.
+
+**2. The hole at the foot, 33,300-33,320 R (`foot_on_bank`).** MEASURED at 33,304 R: the shaped hedge's road foot hung
+0.50 m up at 3.99 m from the centre line, its neighbours on the ground. Cause: `hedges_r4.foot_clear` lifts a foot point
+over the bank to the bank's surface, read from the bank's profile before `banks_r2.hedge_bank_clear` set the bank's
+road-face rings back 0.36 m under the hedge, so the surface was no longer there. Now the foot reads the set-back profile.
+After: the three worst points 0.41→0.15, 0.46→0.22, 0.79→0.44 m. Foot points changed (lowered >5 cm), per section:
+r5_h 258 (of 263 lifted), r5_k 143, r5_c 35, r5_j 253, r5_i 134; set-back bank runs 1,079 / 784 / 177 / 1,493 / 507 m.
+Lap-wide ESTIMATED: every place where a shaped hedge stands on a set-back sod bank (some thousands of points).
+
+**3. Clipped garden hedges (`clipped_material`).** Hedges the survey or films call clipped, in runs of 20 m or more,
+draw their body in `hedge_clipped`: the same textures, shader and spec as `hedge`, without the 128 m bush-mass macro
+(config/materials.yaml block `hedge_clipped_t091`, after `photo_shrubs`). +1 albedo, `smc_hedge_clipped_Alb` 4096,
+22.4 MB; normal, AO and roughness shared. Collision: `hedge_clipped` is in `soft_hedges` and maps to surface `hedge`
+only (config/surfaces.yaml), geometry identical, so collision is not stronger. Run lengths per section: r5_h 233.5 m,
+r5_k 676.1 m, r5_c 421.0 m, r5_j 0, r5_i 387.2 m.
+
+**4. The Conker Fields' right bank (`conker_tone`).** SEEN 2023 onboard 726.0-729.7 s: one continuous leafy face, no
+clear ivy-and-top difference; SEEN car film 2,025-2,035 s: a low, dark bank. The ivy keeps its tint (`ivy_tint` 1.0)
+and the bank's stone goes darker and mossier (`stone_tint` [0.6, 0.66, 0.54]); screen luma of the stone rows at
+35,960 R about 70→50. 2 stone runs, 8 ivy runs. ESTIMATED: the tint; it may now be a shade too dark and teal.
+
+**Cost** (section builds, base 0.40.20 sources vs round 5):
+
+- Triangles: Hedges, Shrubs and Walls face counts identical in all five sections; worst view unchanged (r5_h 328,199;
+  r5_k 199,259; r5_c 311,849; r5_j 333,019; r5_i 328,403).
+- Objects: worst view +3 / +3 / +3 / 0 / +4 (the `hedge_clipped` meshes). Lap ESTIMATED +100-180 objects, +2-4 per view.
+- Alpha (`tools/alpha_cost.py`), unchanged everywhere: 33,300 5.938; 32,850 14.989; 13,500 14.863; 59,700 16.094;
+  59,580 14.015; 35,752 2.634; 35,880 2.369; 9,590 3.750; 9,050 9.857.
+
+**Proofs.** Block off vs base: `diff -rq` identical apart from build_info.yaml (r5_h, r5_k). On vs base: track.obj
+identical in all five sections (RaceSurface unchanged); lod1.obj identical apart from r5_k (the Conker stone tint).
+
+**Sheets** (private, `work/hedges_r5/sheets/`, before over after at 0.9 m eye):
+
+- `r5_33300R_band.jpg`: the lighter layer is merged into the face; the dark tents at the foot are gone. Better.
+- `r5_33305R_foot.jpg` (walls hidden): the gap under the hedge is smaller; at this distance a small change.
+- `r5_33300L_clipped.jpg`: an even clipped face without the macro's mottle, closer to the 2022 car film; a little flat.
+- `r5_35752R_conker.jpg`, `r5_35880R_conker.jpg`: little change; the ivy-top step is mostly lighting, not tone.
+- `r5_35960R_conker.jpg`: the stone darker and mossier, less a dressed wall; maybe slightly too dark.
+- `r5_9590_R.jpg`: the spray band on the tall hedge merged into the face. Better.
+- `r5_13500_L.jpg`, `r5_13500_R.jpg`: a sod bank with no shaped hedge; no visible change (no regression).
+
+**Left:** the top fringe strip is unchanged (behind the crown, not the band's cause). Corner-planting clipped domes and
+hedges_r2 domes stay in `hedge`. `hedge_clipped` falls in pbr group "other" for the IBL switch (texture lane's files).
+The Conker ivy-to-top step is mostly light; a tone change there would not cure it.
+
+**The next lap build must show:** 33,300 R and L, 33,320 R, 33,285-33,305 R at the foot, 9,590 R, 35,752 / 35,880 /
+35,960 R; worst-view triangles unchanged, objects +2-4, alpha unchanged, `smc_hedge_clipped_Alb` +22.4 MB, and the
+`hedges_r5_*` counts in build_info.yaml.
