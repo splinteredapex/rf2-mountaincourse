@@ -4,9 +4,9 @@ title: Objects from QA round 2 - pastel render toned to white and cream, race-we
 lane: objects
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: objects-qa2 (Opus agent)
+owner:
 branch: objects-qa2
 needs_chris:
 validated_by:
@@ -42,3 +42,5 @@ The objects the second QA round found wrong, and round 1's leftovers, in one pas
 
 ## Log
 - 2026-12-20: claimed by objects-qa2 (Opus agent)
+- 2026-12-20: released: Handed back at f7eb7c6; pastel fronts, six race-week places, chapel, Crosby house, Swan panel, the gate at 4,850 L
+- 2026-12-20: merged. Merged as e7169da; full suite 1,253 passed, 6 skipped
