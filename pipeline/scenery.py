@@ -45,6 +45,7 @@ import house_types
 import stone_walls
 import cuttings
 import banks_r2
+import banks_r3
 import street_furniture as sf
 import signs as road_signs
 import surface_check
@@ -7227,11 +7228,35 @@ class Scenery:
                     for A in (H, O):
                         A[gap] = np.interp(gap, [gap[0] - 1, gap[-1] + 1], [A[gap[0] - 1], A[gap[-1] + 1]])
                     FEN[gap], ROCK[gap] = FEN[gap[0] - 1], ROCK[gap[0] - 1]
+            ro_ = banks_r3.part(self.c, "runout_outside") if banks_r2.part(self.c, "end_taper") is not None else None
+            if ro_ is not None:
+                # T-124 runout_outside (pipeline/banks_r3.py): each strip's run-out begins at the surveyed end and falls
+                # away beyond it, into stations free on this side, up to length_m (half way to the next strip at most)
+                col_ = 0 if sg > 0 else 1
+                room_ = ~self.lined[:, col_] & ~self.mouth[:, col_] & ~self.junctions()[:, col_]
+                if "survey_gap" in self.__dict__:
+                    room_ &= ~self.survey_gap[:, col_]
+                if col_ == getattr(self, "pit_side", 0):
+                    room_ &= ~np.asarray(self.pit_rows, bool)
+                ext_ = {int(r_[0]): (lo_, hi_) for r_, lo_, hi_ in
+                        banks_r3.extensions(~np.isnan(H), room_, int(round(float(ro_["length_m"]) / step)))}
             for run in _runs(~np.isnan(H)):
                 if len(run) < 3:
                     continue
                 h = gaussian_filter1d(H[run], 5.0 / step, mode="nearest")
                 o = np.maximum(gaussian_filter1d(O[run], 4.0 / step, mode="nearest"), self.half[run] + 0.45)
+                fen_, rock_ = FEN[run], ROCK[run]
+                lo_ = hi_ = 0
+                if ro_ is not None:
+                    lo_, hi_ = ext_.get(int(run[0]), (0, 0))
+                    if lo_ or hi_:
+                        run = np.arange(run[0] - lo_, run[-1] + hi_ + 1)
+                        h = np.r_[np.full(lo_, h[0]), h, np.full(hi_, h[-1])]
+                        o = np.maximum(np.r_[np.full(lo_, o[0]), o, np.full(hi_, o[-1])], self.half[run] + 0.45)
+                        fen_ = np.r_[np.full(lo_, fen_[0]), fen_, np.full(hi_, fen_[-1])]
+                        rock_ = np.r_[np.zeros(lo_, bool), rock_, np.zeros(hi_, bool)]
+                        self.lined[run, col_] = True              # the run-out is this side's edge there: no rule fills it
+                    self.stats["banks_r3_runout_out_m"] = self.stats.get("banks_r3_runout_out_m", 0) + int(round((lo_ + hi_) * step))
                 a_ = np.arange(len(run))
                 et_ = banks_r2.part(self.c, "end_taper")
                 if et_ is None:
@@ -7240,15 +7265,18 @@ class Scenery:
                     # T-013 round 2 end_taper: the height runs out over length_m to `floor`, and the rows' lift to the
                     # ground round them fades with it, so the end lies on the verge (the Bungalow 49,690 L: a sheer
                     # wedge; pipeline/banks_r2.py)
-                    ef_ = banks_r2.end_factor(len(run), step, float(et_["length_m"]))
+                    if ro_ is not None:
+                        ef_ = banks_r3.end_factor(len(run), step, *banks_r3.runout_lengths(lo_, hi_, step, ro_))
+                    else:
+                        ef_ = banks_r2.end_factor(len(run), step, float(et_["length_m"]))
                     h = banks_r2.end_height(h, ef_, float(et_["floor"]))
                     self.stats["banks_r2_strip_ends"] = self.stats.get("banks_r2_strip_ends", 0) + 2
                 pick = np.unique(np.r_[a_[::every], len(run) - 1])
                 if et_ is None:
-                    self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=FEN[run[pick]], rock=ROCK[run[pick]],
+                    self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=fen_[pick], rock=rock_[pick],
                                     merged=True)
                 else:
-                    self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=FEN[run[pick]], rock=ROCK[run[pick]],
+                    self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=fen_[pick], rock=rock_[pick],
                                     merged=True, end_f=ef_[pick])
 
     def _backfill(self, lay, k, sg, o, w, h, depth, dd, taper_, surface, P, lead=True):
@@ -7582,6 +7610,9 @@ class Scenery:
         if fs_ is not None and moor:
             self._bank_lumps(lay, top, P, rows_, vv, su, s_, sg, ex, ey, fs_)
         ob_ = banks_r2.part(self.c, "outcrop_blocks") if merged else None
+        kr_ = banks_r3.part(self.c, "kate_rocks") if ob_ is not None else None
+        if kr_ is not None:                                   # T-124 kate_rocks: few small round rocks (banks_r3.py)
+            ob_ = banks_r3.rocks(ob_, kr_)
         if ob_ is not None and rk is not None:
             self._outcrop_blocks(lay, P, rows_, vv, su, s_, sg, ex, ey, rock_a, ob_)
         crest = np.c_[cx, cy]
@@ -7656,9 +7687,17 @@ class Scenery:
             # dropped the mapped fence behind for it. Only where the bank is at full height (end_f >= 0.9) is a fence
             # drawn on it; beyond, the mapped fence carries on at ground level on its own line, as in lap 0.40.19
             # (SEEN 2023 onboard 1,027-1,030 s: the posts stand far back up the slope, none at the bank's low end)
-            fence_a = fence_a & (end_f >= 0.9)
+            fr3_ = banks_r3.part(self.c, "fence_runout")
+            if fr3_ is None:
+                fence_a = fence_a & (end_f >= 0.9)
+        else:
+            fr3_ = None
         for fr_run in _runs(fence_a):                         # posts and wire: where the bank meets the hill (films:
             if len(fr_run) < 2:                               # several metres back up the slope), else on a free bank's top
+                continue
+            if fr3_ is not None and (end_f[fr_run] < 0.9).any():
+                self._fence_runout(lay, fr_run, end_f, tied, o_foot, rc, ut, um, h, base, self.pe[k], self.pn[k], ex, ey,
+                                   surface, P, fr3_, k=k, sg=sg)
                 continue
             td = tied[fr_run]
             if td.sum() >= 2:
@@ -7669,6 +7708,73 @@ class Scenery:
                 self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=b_)
                 self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + \
                     int(np.linalg.norm(np.diff(df, axis=0), axis=1).sum())
+
+    def _neighbour_fences(self, sg, surface):
+        """T-124 fence_runout: per station index, the distances from the centre line (m) of the wire fences already known
+        on side sg (the map's, held for the one-fence pass, and the film's drawn so far), as a dict."""
+        key_ = "_r3_nb_%d" % int(sg)
+        if key_ in self.__dict__:
+            return self.__dict__[key_]
+        out = {}
+        src = [d for d, _h, _w in self.__dict__.get("_fence_jobs", [])] + list(self.__dict__.get("_fence_rec") or [])
+        for d in src:
+            d = np.asarray(d, float)[:, :2]
+            if len(d) < 1:
+                continue
+            i_, o_, _ = surface.station_offset(d[:, 0], d[:, 1])
+            for a_, b_ in zip(i_, o_):
+                if b_ * sg > 0:
+                    out.setdefault(int(a_), []).append(abs(float(b_)))
+        self.__dict__[key_] = out
+        return out
+
+    def _fence_runout(self, lay, fr_run, end_f, tied, o_foot, rc, ut, um, h, base, pe, pn, ex, ey, surface, P, p3, k=None,
+                      sg=1.0):
+        """T-124 fence_runout (pipeline/banks_r3.py): a cut bank's wire fence carried over the bank's run-out, on the
+        ground behind the low bank, from the set-back it had where the bank stood full to the line of the fence that
+        carries on beyond the bank's end (when one stands within reach_m along the road and band_m sideways), so the two
+        meet. SEEN 2023 onboard 1,028 s and 1,051 s: one fence runs on across the bank's end. ESTIMATED: clear_m, reach_m."""
+        o_foot = np.broadcast_to(np.asarray(o_foot, float), np.shape(rc))
+        full = np.asarray(end_f, float)[fr_run] >= 0.9
+        td = tied[fr_run]
+        o_tail = (o_foot + rc + ut)[fr_run]
+        drawn_m = 0.0
+        nb_ = [None, None]
+        if k is not None and full.any():
+            nbs = self._neighbour_fences(sg, surface)
+            step_ = float(np.median(np.diff(self.st)))
+            m_ = max(1, int(round(float(p3.get("reach_m", 12.0)) / step_)))
+            for e_, (ki, dirn) in enumerate(((int(k[fr_run[0]]), -1), (int(k[fr_run[-1]]), 1))):
+                ref_ = float(o_tail[full][0] if e_ == 0 else o_tail[full][-1])
+                for q_ in range(1, m_ + 1):
+                    v_ = [x_ for x_ in nbs.get(ki + dirn * q_, []) if abs(x_ - ref_) <= float(p3.get("band_m", 15.0))]
+                    if v_:
+                        nb_[e_] = float(np.median(v_))
+                        break
+        if (td & full).sum() >= 2 or not full.any():
+            # the fence stands on the tie line (on the ground) where the bank is full: one line on the ground throughout
+            o_l = banks_r3.fence_offsets(full & td, o_tail, o_tail, float(p3["clear_m"]))
+            o_l = banks_r3.toward_neighbours(o_l, full & td, np.asarray(end_f, float)[fr_run], o_tail, nb_,
+                                             float(p3["clear_m"]))
+            df = np.c_[pe[fr_run] + ex[fr_run] * o_l, pn[fr_run] + ey[fr_run] * o_l]
+            self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=0.0)
+            drawn_m += float(np.linalg.norm(np.diff(df, axis=0), axis=1).sum())
+        else:
+            # a free bank: its top keeps the fence where it is full; over the run-out the fence is on the ground behind
+            o_top = (o_foot + rc + um)[fr_run]
+            for sub in _runs(full):
+                if len(sub) >= 2:
+                    df = np.c_[pe[fr_run][sub] + ex[fr_run][sub] * o_top[sub], pn[fr_run][sub] + ey[fr_run][sub] * o_top[sub]]
+                    self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=float(np.mean(h[fr_run][sub])) + float(base))
+            o_l = banks_r3.fence_offsets(full, o_top, o_tail, float(p3["clear_m"]))
+            o_l = banks_r3.toward_neighbours(o_l, full, np.asarray(end_f, float)[fr_run], o_tail, nb_, float(p3["clear_m"]))
+            for sub in _runs(~full):
+                sub = np.unique(np.clip(np.r_[sub[0] - 1, sub, sub[-1] + 1], 0, len(fr_run) - 1))
+                df = np.c_[pe[fr_run][sub] + ex[fr_run][sub] * o_l[sub], pn[fr_run][sub] + ey[fr_run][sub] * o_l[sub]]
+                if len(df) >= 2:
+                    self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=0.0)
+                    drawn_m += float(np.linalg.norm(np.diff(df, axis=0), axis=1).sum())
+        self.stats["banks_r3_runout_fence_m"] = self.stats.get("banks_r3_runout_fence_m", 0) + int(round(drawn_m))
 
     @staticmethod
     def _row_point(rows_, vv, i, w, q):
@@ -7731,7 +7837,8 @@ class Scenery:
             return
         rr = rng_for(("banks_r2_blocks", int(s_[0]), int(sg)))
         mid_ = len(s_) // 2
-        mesh = lay.mesh("Spectators", "rock", rows_[0][0][mid_], rows_[0][1][mid_])
+        mesh = lay.mesh("Spectators", str(ob_.get("material", "rock")), rows_[0][0][mid_], rows_[0][1][mid_])
+        ang_ = bool(ob_.get("angular", True))
         sa = s_ - s_[0]
         lo_, hi_ = ob_["every_m"]
         at = rr.uniform(0, hi_)
@@ -7752,7 +7859,7 @@ class Scenery:
                         nv = -nv
                     r_ = 0.5 * rr.uniform(*ob_["w_m"])
                     tris += banks_r2.lump(mesh, P, c, tv, u, nv, r_, rr.uniform(*ob_["out_m"]), rr, sides=int(ob_["sides"]),
-                                          angular=True, rise=rr.uniform(*ob_["top_rise"]) * band,
+                                          angular=ang_, rise=rr.uniform(*ob_["top_rise"]) * band,
                                           uv0=(float(su[i] * (1 - w) + su[i + 1] * w), float(q)))
                     n_ += 1
             at += rr.uniform(lo_, hi_)

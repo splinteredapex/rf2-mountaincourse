@@ -4170,6 +4170,28 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   rendered a bright orange (0.60, 0.40). Tint only; flat atlas cells keep tile_red. ESTIMATED: the albedo.
   #   enabled: false = tile_red, as 0.40.20.
   tile_red_t123: {enabled: true, look: tile_red_brown}
+  # T-124 banks round 3 (20 Dec 2026, edge lane; pipeline/banks_r3.py; docs/scenery.md "Banks round 3"): the two marked
+  # lines of lap 0.40.20 traced to banks_r2's run-outs, and Kate's rocks. Each part's false = as lap 0.40.21.
+  # - fence_runout: a cut bank's wire fence carried over the bank's run-out, on the ground behind the low bank at the
+  #   set-back it had where the bank stood full (not nearer than the run-out's tail + clear_m). 0.40.20 stopped it where the
+  #   taper began: left open gaps 66 to 126 m (47,046-47,086, 50,808-50,854, the Bungalow 49,680 L). SEEN 2023 onboard
+  #   1,028 s and 1,051 s: one fence runs on across the bank's end. Over the run-out it moves onto the line of a fence that
+  #   carries on beyond the end (within reach_m along the road, band_m sideways), so the two meet. ESTIMATED: clear_m,
+  #   reach_m, band_m. false = no fence on a run-out.
+  # - runout_outside: the run-out begins at the surveyed end and falls away beyond it, where the side is free (no other
+  #   edge, mouth, film opening or pit), up to length_m and half way to the next strip; with less room it is shorter, to
+  #   min_m. 0.40.20: 54,640 R 0.09 m against the film's 1.0 m, 51,430 L 0.01 m, 52,440 L 0.07 m. ESTIMATED: both
+  #   lengths. false = the run-out inside the surveyed bank (banks_r2.end_taper's length_m).
+  # - kate_rocks: banks_r2's outcrop blocks (Kate's 53,706 L) as the films' few small round rocks low on the band in
+  #   place of large angular slabs. SEEN 2022 car film 2,920.5-2,923 s, 2023 onboard 1,105.8-1,106.6 s. ESTIMATED: every
+  #   size and spacing; `material` stays rock until a paler rock material exists (config/materials.yaml, platform).
+  #   false = banks_r2.outcrop_blocks' angular blocks.
+  banks_r3:
+    enabled: true
+    fence_runout: {enabled: true, clear_m: 0.3, reach_m: 12.0, band_m: 15.0}
+    runout_outside: {enabled: true, length_m: 15.0, min_m: 6.0}
+    kate_rocks: {enabled: true, every_m: [3.0, 7.0], w_m: [0.30, 0.65], out_m: [0.08, 0.18], at: [0.10, 0.55], sides: 7,
+                 material: rock}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand

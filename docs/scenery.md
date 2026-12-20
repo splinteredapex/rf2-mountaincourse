@@ -2010,3 +2010,32 @@ the lap (posts no longer in pairs).
 a post at each end); the collision at 49,690 L and 49,728 L (no step where the run-out meets the verge) and along
 44,700-44,900 L; worst view against 0.40.19 (about flat expected); `banks_r2_strip_ends`, `banks_r2_outcrop_blocks`,
 `banks_r2_hedge_bank_clear_m` in `build_info.yaml`.
+
+## Banks round 3 (T-124, 20 Dec 2026): the fence over a run-out, run-outs outside the surveyed bank, Kate's rocks
+
+`scenery.banks_r3` (`pipeline/banks_r3.py`), three switches, all on; each `false` = as lap 0.40.21. Fixes the two marked
+lines of lap 0.40.20 (`docs/changes/CHANGES_v0.40.20.md`) and the Kate's sheet.
+
+- **fence_runout**: banks_r2 dropped a cut bank's wire fence where its run-out began (end factor under 0.9), leaving gaps
+  the films do not show (SEEN 2023 onboard 1,028 s and 1,051 s: one fence on across the bank's end). The fence now runs
+  over the run-out on the ground behind the low bank: it holds the set-back of the bank's tie line where the bank stood
+  full, moves onto the line of a fence that carries on beyond the bank's end (the map's or the film's, within `reach_m`
+  12 m along and `band_m` 15 m sideways) by the strip's end, and never stands nearer the road than the run-out's tail +
+  `clear_m`. It is recorded as a film fence, so the one-fence pass drops a mapped fence beside it (no double) and closes
+  the short break to the next fence. ESTIMATED: clear_m, reach_m, band_m.
+- **runout_outside**: the run-out begins at the surveyed end and falls away beyond it, into stations free on that side
+  (no other edge drawn, no junction mouth, film opening or pit), up to `length_m` (15 m) and never past half way to the
+  next strip on that side. With less room it is shorter (`min_m` 6 m; the rest inside the surveyed end): the lay-bys at
+  51,434 L and 52,437 L stop the banks there, so those two cells stay low. The extension carries the end's height,
+  set-back and fence, no rock, and marks the side lined. ESTIMATED: both lengths.
+- **kate_rocks**: banks_r2's outcrop blocks drawn as the films' few small round rocks low on the band (every 3-7 m,
+  0.30-0.65 m across, 0.08-0.18 m proud, the soft lump shape with smooth normals, 7 sides) in place of 0.6-1.3 m angular
+  slabs every 0.8-2 m. SEEN 2022 car film 2,920.5-2,923 s, 2023 onboard 1,105.8-1,106.6 s. `material` stays `rock`
+  (sRGB 108, 104, 97): the films' rocks read paler; a paler rock material belongs to config/materials.yaml (platform).
+
+Measured on section builds 46.5-55.0 km (map stations), banks_r3 off and on (`tools/fence_runs.py`, `tools/film_check.py
+--heights-only`): left open fence gaps under 100 m 148 to 74 m (47,046-47,092 46 to 16 m; 50,814-50,854 40 m closed; the
+94 m break at the 51,434 lay-by shortened to 50 m, so the default 60 m count reads 54 to 74 m), right 72 m unchanged,
+doubles 0 both sides; height misses 5 to 2 (54,640 R 0.09 to within, 52,440 L 0.07 to 0.55, 50,840 L 0.39 to within;
+51,430 L and 52,420 L remain at a lay-by), within class 96.4 to 99.0 %; worst view 338,491 to 338,342 triangles, 182 to 181
+objects. Sheets (private): `work/bank_runouts/sheets/`.
