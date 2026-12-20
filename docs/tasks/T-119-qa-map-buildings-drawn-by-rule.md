@@ -4,9 +4,9 @@ title: QA - map buildings drawn by rule, checked against the films
 lane: platform
 sections: [all]
 priority: 2
-status: in-progress
+status: merged
 depends: []
-owner: qa-buildings (Opus agent)
+owner:
 branch: qa-buildings
 needs_chris:
 validated_by:
@@ -36,3 +36,5 @@ then the rule buildings nearest the road in open country.
 
 ## Log
 - 2026-12-20: claimed by qa-buildings (Opus agent)
+- 2026-12-20: released: Report handed back (4eee351) - 107 map outlines checked against three films, 43 drawn wrong (13 high confidence), 41 right, 21 hidden. 37 numbered actions for the objects lane
+- 2026-12-20: merged. Merged (docs only; quick tests pass). Report docs/reviews/qa-buildings-v0.40.19.md. Its actions go to T-120's session as a second part

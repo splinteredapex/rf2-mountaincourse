@@ -4,10 +4,10 @@ title: The K tree's field - tall plant cards where the films show mown parkland
 lane: far
 sections: [3B]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: ktree-field (Opus agent)
+branch: ktree-field
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -34,3 +34,4 @@ far vegetation. Chris asked about this very place (the K tree, 19 Dec), so he wi
   the sea and the far coast untouched; tests.
 
 ## Log
+- 2026-12-20: claimed by ktree-field (Opus agent)
