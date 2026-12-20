@@ -1257,6 +1257,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # 2023 film 656.4-658.6 s shows hedge, then the boards on the wall, and the white railings only from 658.7 s (the
   # survey's 32,557-32,580 L, drawn from the survey). [] = as 0.21.0.
   log_skip_rows:
+    # T-084 round 2 (switch mountain_posts_film): the 2008 guide's "posts on the outside after the 26th Milestone kink"
+    # (41,930-42,010 R, drawn as 8 marker posts) are the white-topped timber posts of the field fence in both films
+    # (360 lap 2025 2773.2-2776.8 s; 2023 onboard, docs/mountain-edge.md); no marker post stands there. SEEN.
+    - {feature: posts, side: R, from_m: 41900, to_m: 42050, switch: mountain_posts_film,
+       why: "26th Milestone kink right: fence posts, not marker posts (360 lap 2773-2777 s)"}
     - {feature: railings, side: L, from_m: 32460, to_m: 32530, enabled: true,
        why: "Ginger Hall left: no railings at the kerb before the bend (2023 film 656.4-658.6 s: hedge, then Carole Nash boards on a low wall); SEEN"}
     # T-081 (switch cronk_ny_mona_layout): the road-car pass's stone bus shelter at 58,460-58,480 R took the 2023 film's
@@ -1696,6 +1701,23 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
        why: "Conker Fields left: dark iron estate railings behind the avenue's trunks (2023 725.7 s; car 2,024.4 s)"}
     - {from_m: 35797, to_m: 36061, side: L, value: fence_timber, height: mid, setback: "3.0", top: "rp", switch: conker_edges_t049,
        why: "Conker Fields left: timber post-and-rail in the great trunks' line (car 2,028.9-2,040.3 s; 2023 727.4-730.2 s)"}
+    # T-084 round 2 (switch hut_edges_t084; lap stations, as the survey): the edges at two marshals' huts (T-105 slice 5,
+    # docs/race-dressing.md). Gorse Lea left: the stone-faced bank ends at about 11,330 (2023 onboard 232.2 s: the bank
+    # with spectators on top, lower beyond); the 360 lap 2025 949.5-952.0 s shows the verge near road level at
+    # 11,330-11,430 with the hut and bins at 11,350-11,365, where the rows drew the 2022 film's mid sod bank and a stone
+    # pier wall. The 11th Milestone right: the hawthorn ends at about 18,331, then a low mortared stone wall with a whitened
+    # top and the open field behind it (2023 onboard 384.0 s: the green store, a portaloo and cars in the field over the
+    # wall; 360 lap 2025 1,333.0-1,336.5 s: the low pale wall, then pre-TT water blocks with the field above them), where
+    # the rows drew a hedge that hid the store at 18,350 R. ESTIMATED: the ends (+-5 m), heights. false = as lap 0.40.16.
+    - {from_m: 11335, to_m: 11395, side: L, value: hedge, height: low, setback: "2", switch: hut_edges_t084,
+       notes: "grass verge near road level with the marshals' hut on it; low undergrowth 2 m back, trees behind",
+       why: "Gorse Lea left: the verge near road level, not a bank; the growth stands back (360 lap 949.5-952.0 s; 2023 232.2-232.8 s)"}
+    - {from_m: 18331, to_m: 18362, side: R, value: stone_wall, height: low, setback: "1", switch: hut_edges_t084,
+       notes: "mortared stone wall about 0.8 m with whitened top, open field behind",
+       why: "11th Milestone right: a low wall and the open field, not a hedge (2023 384.0 s; 360 lap 1,334.0-1,334.6 s)"}
+    - {from_m: 18362, to_m: 18395, side: R, value: rendered_wall, height: low, setback: "1", switch: hut_edges_t084,
+       notes: "low painted wall about 0.9 m, open field behind",
+       why: "11th Milestone right: the painted wall with the field over it (2023 384.9-385.9 s; 360 lap 1,334.6-1,336.5 s)"}
     # T-049 (switch bishopscourt_edges_t049; lap stations, as the survey): Bishopscourt (T-112, docs/landmarks/bishopscourt.md).
     # SEEN left, 2022 car film 1,461.9-1,463.3 s and 2023 onboard 522.0 s: grass verge with a timber post-and-rail fence
     # to about 25,194, then (car 1,463.3-1,469.1 s; 2023 522.5-524.0 s; 360 lap 1,724-1,730 s) a low mortared slate rubble
@@ -2115,6 +2137,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # to full_m + taper_m above the top a falling share, so the top leans over. Needs keep_barriers_clear on (run with it).
   # ESTIMATED margins. What moved: build/<section>/barrier_footprint.csv. enabled: false = as lap 0.40.16.
   hedges_behind_barriers: {enabled: true, gap_m: 0.05, front_m: 0.6, max_push_m: 1.5, full_m: 0.3, taper_m: 0.6}
+  hut_edges_t084: true             # T-084 round 2: Gorse Lea's open verge and the 11th Milestone's wall as the films (survey_edge_fixes); false = as lap 0.40.16
   conker_edges_t049: true          # T-049: the Conker Fields' edges as the films (survey_edge_fixes); false = as lap 0.40.16
   bishopscourt_edges_t049: true    # T-049: Bishopscourt's edges as the films (survey_edge_fixes, survey_opening_drops); false = as lap 0.40.16
   bishopscourt_edges_r2_t049: true # T-049 round 2: Bishopscourt left, the post-and-rail's line before 25,176 and the low wall on to 25,362 (survey_edge_fixes); false = as lap 0.40.17
@@ -2537,6 +2560,39 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (the Mountain Box lay-by 46.20-46.24 R, the Black Hut lay-bys 47.06-47.15 L and 47.47-47.50 R, the Bungalow
   # 49.52-49.56 R, the lay-by at 43.23-43.26 R) stay. enabled: false = as 0.39.1.
   mountain_one_fence: {enabled: true, from_m: 40000, to_m: 56500, double_m: 15, close_gap_m: 20, gap_setback_m: 2.5}
+  # T-084 round 2 (20 Dec; docs/mountain-edge.md "Round 2"). mountain_posts_film: the Mountain's marker posts one by one
+  # from data/mountain_marker_posts.csv (pipeline/mountain_posts.py): every post timed in the 360 lap film of April 2025
+  # (equirect crops abeam both sides of every frame, 2650-3525 s, each post at the car's station plus its along-road
+  # offset; 900 candidates checked by eye on contact sheets), the row's presence and spacing checked in the 2025
+  # Mountain drive (race week). SEEN: 723 right and 74 left posts; on the open moor the right-hand row stands 5-10 m
+  # apart (median 8.4 m), not 40-60 m. ESTIMATED: 87 right posts in gaps of a SEEN run (under 60 m: a post the
+  # detector missed or a car hid), every set-back (0.8 m right where the range reads under 1.5 m; left the range less
+  # 1 m), stations +-15-50 m absolute between the film's anchors (spacing within a run +-1 m). Inside
+  # mountain_marker_posts from_m-to_m the switch's rows are not drawn, and the 2008 guide's posts row at 41,930 R
+  # (log_skip_rows) stands down. false = mountain_marker_posts' rows, as lap 0.40.16.
+  mountain_posts_film: true
+  mountain_posts_data: data/mountain_marker_posts.csv
+  # mountain_post_look_2025: the post as the 2025 films show it (360 lap 2912.1-2914.8 s abeam and 2912.6 s ahead,
+  # Brandywell left 3202-3216 s; the 2025 Mountain drive 185 s): white, a black foot to 0.2 m, a black top band 0.3 m
+  # with the reflector on the face to the traffic (white on the right-hand posts, red on the left; SEEN, zoomed 360 lap
+  # 2921.9-2922.7 s) and the other colour on the far face (ESTIMATED, the UK rule); none on the road face. ESTIMATED sizes. false = the 0.40.16 post (white,
+  # black band and red band all round, white tip).
+  mountain_post_look_2025: true
+  # mountain_fence_r2: the Mountain's last doubled wire fences (lap 0.40.16, tools/fence_runs.py: L 40,812-40,856 two
+  # mapped fences at 3.8 and 9.9 m; R 49,438-49,518 the bank-top fence at 6.0 m and a race-week tape drawn as posts and
+  # wire at 3.5 m; R 48,820-48,830 a cutting's top fence at 3.4 m in front of the mapped one). Inside
+  # mountain_one_fence's stretch: the nearer of two mapped fences is drawn and the other gives way, and any wire fence
+  # drawn later gives way where one already stands 0.8 m to mountain_fence_r2_m behind or in front of it (wider, a
+  # far mapped fence 15-30 m up the slope took the cutting's near one away at the Verandah). SEEN one fence at each:
+  # 360 lap 2025 2713-2719 s (the Gooseneck's left, behind the parapet), 3134-3139 s (the Bungalow bank, nothing at
+  # 3.5 m), 2023 onboard (docs/mountain-edge.md). mountain_fence_r2_close: breaks the films show fenced or open moor
+  # with no gate or track, closed (up to 45 m, 10 m of set-back apart): 50,960-51,000 R and 50,805-50,845 L (360 lap
+  # 3209-3220 s; the far fence is not resolved, no opening is). false = as lap 0.40.16.
+  mountain_fence_r2: true
+  mountain_fence_r2_m: 8           # how far apart two fences may stand for one to give way (the pairs: 2.5-6.1 m apart)
+  mountain_fence_r2_close:
+    - {from_m: 50960, to_m: 51000, side: R}
+    - {from_m: 50805, to_m: 50845, side: L}
   # Film edge heights by survey class (review-v16v 4, 13 Dec). The survey logs a class per row (docs/film-survey.md: low
   # under 0.8 m, mid 0.8-1.5 m, high over 1.5 m); the old table in pipeline/scenery.py SURVEY_EDGE drew hedges at or above
   # the top of their class (low hedge 1.0, hedge bank 1.2, sod bank 0.9; mid 1.6) and the leafy fringe added about 0.3 m,

@@ -1199,6 +1199,10 @@ class Dressing:
             # dressing.yaml's rows inside its stretch give way. false = dressing.yaml's rows, as 0.39.1
             a_, b_ = float(mmp.get("from_m", 0)), float(mmp.get("to_m", 0))
             rows = [r for r in rows if not (a_ <= float(r["from_m"]) and float(r["to_m"]) <= b_)] + list(mmp.get("rows") or [])
+            import mountain_posts                # T-084 round 2 (edge lane): the posts one by one from the films
+            if mountain_posts.on(sc.c, "mountain_posts_film"):
+                rows = rows[:len(rows) - len(mmp.get("rows") or [])]     # false = the rule rows above, as 0.40.16
+                mountain_posts.draw(self, sc.c.get("mountain_posts_data"), mountain_posts.on(sc.c, "mountain_post_look_2025"))
         for r in rows:
             every = max(1, int(round(float(r.get("every_m", 60)) / self.step)))
             sides = (0, 1) if r.get("side", "B") == "B" else ((0,) if r["side"] == "L" else (1,))
