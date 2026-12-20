@@ -4,10 +4,10 @@ title: Objects from QA round 2 - pastel render toned to white and cream, race-we
 lane: objects
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: objects-qa2 (Opus agent)
+branch: objects-qa2
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -41,3 +41,4 @@ The objects the second QA round found wrong, and round 1's leftovers, in one pas
 - Behind switches, on. Full tests pass. Objects in the worst view within 1,200.
 
 ## Log
+- 2026-12-20: claimed by objects-qa2 (Opus agent)

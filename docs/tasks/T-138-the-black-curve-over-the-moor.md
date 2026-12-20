@@ -30,3 +30,4 @@ and 44,810, and a yellow-orange field at 52,839. Find what draws each and put it
 - Full tests pass.
 
 ## Log
+- 2026-12-20: ready. Traced by mountain-verges-3 - the black curve is Walls_181_wall_moor (and 183, 185), a mapped hill wall 400-1,400 m away drawn black, edge lane shared wall code; the orange field is the far land's May 2025 image, wants a hue clamp in pipeline/farland.py
