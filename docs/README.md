@@ -35,7 +35,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `corner-planting.md` | T-102: the clipped-shrub primitive that replaced the six-sided gem lap-wide (2,895 pieces), Governor's hairpin nose (the lone hedge remnant cleared, the blue padded block beside the pillar), Cronk-ny-Mona's clipped conifers; switch, audit, cost, what only the lap shows |
 | `focus-areas.md` | The elements of the model, ranked from the centre line outwards, to take one per session: how to ask, where to start |
 | `textures.md` | Materials, texture sets, anti-tiling, CC0 sources |
-| `photo-textures.md` | T-113: CC0 photo textures off the road (kerbs, footways, walls, woodland floor); T-114: the Mountain's moor ground, cut banks and plant cards; audits and switches |
+| `photo-textures.md` | T-113: CC0 photo textures off the road (kerbs, footways, walls, woodland floor); T-114: the Mountain's moor ground, cut banks and plant cards; T-115: window glass, door leaves and slate size from photographs; audits and switches |
 | `pbr-materials.md` | What the game's IBL shaders expect and what we write |
 | `performance.md` | Budgets, the rigs, fps measurement, draw distances, level-of-detail, load time, collision |
 | `track-settings.md` | Real Road, sun and weather, AI, pits, sessions, cameras: what can be tuned and where |

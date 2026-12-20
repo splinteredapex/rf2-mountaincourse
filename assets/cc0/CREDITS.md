@@ -48,3 +48,17 @@ A square crop of a frame-filling photo of the plant; `pipeline/plantphoto.py` fi
 | `plants/bracken_dead` | File:FERN, BRACKEN (pteridium aquilinum) (7-4-07) coon ck, mdo (722300464).jpg | Wikimedia Commons | ALAN SCHMIERER | https://commons.wikimedia.org/wiki/File:FERN,_BRACKEN_(pteridium_aquilinum)_(7-4-07)_coon_ck,_mdo_(722300464).jpg | CC0 | 2026-12-13 | crop [288, 0, 1568, 1280] -> 512 px |
 | `plants/gorse` | File:Ulex europaeus - L M Maule - 494673226.jpeg | Wikimedia Commons | L M Maule | https://commons.wikimedia.org/wiki/File:Ulex_europaeus_-_L_M_Maule_-_494673226.jpeg | CC0 | 2026-12-13 | crop [0, 614, 1155, 1769] -> 512 px |
 | `plants/heather` | File:Calluna vulgaris 107991844.jpg | Wikimedia Commons | Tomas P. | https://commons.wikimedia.org/wiki/File:Calluna_vulgaris_107991844.jpg | CC0 | 2026-12-13 | crop [576, 576, 1440, 1440] -> 512 px |
+
+## Building photos (window glass and door leaves, T-115 `cc0.bld_photo`)
+
+Photographs of real windows and doors, observed square-on; `pipeline/bldphoto.py` fills the drawn window panes and door
+leaves of the `bld_window` / `bld_door` atlases from crops of them (the drawn frames, colours and depth are kept).
+
+| Folder | File | Library | Author | URL | Licence | Fetched | Used |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `building/cottage_sash_ie` | File:Newtown thatched cottage detail.png | Wikimedia Commons | A.-K. D. | https://commons.wikimedia.org/wiki/File:Newtown_thatched_cottage_detail.png | CC0 | 2026-12-20 | crop [0, 0, 1665, 1497] -> 1600 px |
+| `building/curtain_casement_pgh` | File:Front Door, South Side, 2019-10-07, 05.jpg | Wikimedia Commons | Cbaile19 | https://commons.wikimedia.org/wiki/File:Front_Door,_South_Side,_2019-10-07,_05.jpg | CC0 | 2026-12-20 | crop [0, 0, 2060, 2748] -> 1600 px |
+| `building/door_four_panel_edi` | File:Door of 12 Carlton Terrace, Edinburgh, Scotland, GB, IMG 3619 edit.jpg | Wikimedia Commons | Christoph Braun | https://commons.wikimedia.org/wiki/File:Door_of_12_Carlton_Terrace,_Edinburgh,_Scotland,_GB,_IMG_3619_edit.jpg | CC0 | 2026-12-20 | crop [0, 0, 2734, 4944] -> 1600 px |
+| `building/lace_bay_pgh` | File:Front window, house on Jane Street, South Side. 2021-10-02.jpg | Wikimedia Commons | Cbaile19 | https://commons.wikimedia.org/wiki/File:Front_window,_house_on_Jane_Street,_South_Side._2021-10-02.jpg | CC0 | 2026-12-20 | crop [0, 0, 2754, 3442] -> 1600 px |
+| `building/sashes_pgh` | File:Windows, 2120 East Carson Street, South Side, 2026-03-05.jpg | Wikimedia Commons | Cbaile19 | https://commons.wikimedia.org/wiki/File:Windows,_2120_East_Carson_Street,_South_Side,_2026-03-05.jpg | CC0 | 2026-12-20 | crop [0, 0, 4000, 3000] -> 1600 px |
+| `building/shop_reflections_pgh` | File:Sharpsburg reflected in the window of a building on Main Street, 2023-07-30.jpg | Wikimedia Commons | Cbaile19 | https://commons.wikimedia.org/wiki/File:Sharpsburg_reflected_in_the_window_of_a_building_on_Main_Street,_2023-07-30.jpg | CC0 | 2026-12-20 | crop [0, 0, 4320, 3240] -> 1600 px |

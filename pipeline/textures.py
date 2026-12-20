@@ -1051,6 +1051,8 @@ def windows(tex, put, cell=256, keep=None):
     curtains in some, so windows read as glass without a reflection shader. Spec map: glass 0.85, frame 0.12.
     keep receives rgb, spec, nm (normal map), ao. See DEPTH_DEFAULTS for the depth."""
     from styles import WINDOW_CELL
+    import bldphoto                                    # T-115 photo_windows: None when the switch is off
+    PW = bldphoto.windows_cfg()
     D = depth_cfg()
     on = bool(D["enabled"])
     W, H = 4 * cell, 2 * cell
@@ -1095,6 +1097,8 @@ def windows(tex, put, cell=256, keep=None):
         if shop:                                       # lit goods behind the glass, low down
             goods = np.clip(texgen.noise((cell, cell), (1.0, 1.0), rng, f_lo=3, f_hi=12, beta=2.0), 0, 1)
             g += (0.10 * goods)[..., None] * np.array([1.0, 0.9, 0.7]) * (v > 0.55)[..., None]
+        if PW:                                         # T-115: the glass from CC0 photographs (pipeline/bldphoto.py)
+            g = bldphoto.glass(PW, name, g, u, v, nc, rail, shop, fw)
         sp = np.full((cell, cell), 0.85)
         # frame, bars, meeting rail, sill (in u, v: inside the ring)
         fr = (u < fw) | (u > 1 - fw) | (v < fw) | (v > 1 - fw * (1.6 if not shop else 3.0))
@@ -1172,6 +1176,8 @@ def doors(tex, put, w=256, h=512, keep=None):
     in a white frame, with letterbox and knob, set back in a reveal ring as the windows (DEPTH_DEFAULTS).
     Gloss paint: spec 0.35, glass 0.85."""
     from styles import DOOR_CELL
+    import bldphoto                                    # T-115 photo_doors: None when the switch is off
+    PD = bldphoto.doors_cfg()
     D = depth_cfg()
     on = bool(D["enabled"])
     rgb = np.zeros((2 * h, 4 * w, 3))
@@ -1193,6 +1199,7 @@ def doors(tex, put, w=256, h=512, keep=None):
         if name == "door_oak":    # timber grain
             col *= (1 + 0.10 * texgen.noise((h, w), (1.0, 2.0), rng, f_lo=3, f_hi=80, beta=1.4, aniso=(0.05, 1)))[..., None]
             sp[:] = 0.15
+        shade_ph = bldphoto.door_leaf(PD, name, xx, yy) if PD else None   # T-115: a photographed door's light and shade
         frame = (xx < 0.06) | (xx > 0.94) | (yy < 0.03)
         fan = (yy > 0.04) & (yy < 0.17) & (xx > 0.08) & (xx < 0.92)
         h_ = np.full((h, w), -rec - 0.03)              # the leaf, 3 cm behind its frame
@@ -1201,9 +1208,12 @@ def doors(tex, put, w=256, h=512, keep=None):
             inside = (xx > x0) & (xx < x1) & (yy > y0) & (yy < y1)
             edge_d = (inside & ((xx - x0 < 0.025) | (yy - y0 < 0.012)))
             edge_l = (inside & ((x1 - xx < 0.025) | (y1 - yy < 0.012)))
-            col[edge_d] *= 0.65
-            col[edge_l] = col[edge_l] * 1.15 + 0.03
+            if shade_ph is None:                       # (with the photo, its own mouldings shade the panels)
+                col[edge_d] *= 0.65
+                col[edge_l] = col[edge_l] * 1.15 + 0.03
             h_[inside] -= 0.012
+        if shade_ph is not None:
+            col *= shade_ph[..., None]
         trans = frame | ((yy > 0.17) & (yy < 0.19))
         col[trans] = (0.92, 0.92, 0.90)
         h_[trans] = -rec

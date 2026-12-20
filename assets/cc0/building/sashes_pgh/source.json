@@ -1,0 +1,17 @@
+{
+ "title": "File:Windows, 2120 East Carson Street, South Side, 2026-03-05.jpg",
+ "author": "Cbaile19",
+ "licence": "CC0",
+ "licence_url": "",
+ "url": "https://commons.wikimedia.org/wiki/File:Windows,_2120_East_Carson_Street,_South_Side,_2026-03-05.jpg",
+ "source": "Wikimedia Commons",
+ "fetched": "2026-12-20",
+ "crop": [
+  0,
+  0,
+  4000,
+  3000
+ ],
+ "size": 1600,
+ "processed": "cropped and resized; tools/cc0_import.py --photo"
+}

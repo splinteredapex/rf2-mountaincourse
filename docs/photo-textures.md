@@ -281,3 +281,79 @@ Code: `pipeline/texgen.py` `macro_hedge` (new), `macro_ground` (`tufts`, default
 
 What to judge in the game: the hedge masses at speed (any 90 m repeat, shimmer), clipped hedges not too mottled, the fringe
 band at 33,300 R, the grass clumps at grazing angles, and that the BLEND hedge loads (the banks use the same shader).
+
+## Buildings (T-115, 20 Dec 2026): window glass, door leaves and slate size from photographs
+
+Chris, 19 Dec: "more photography, rather than building vectors"; the photographic work is "critical". Scope: the houses'
+windows (`bld_window`), doors (`bld_door`) and roofs. Three `texture_budget.items` switches in `config/materials.yaml`, in
+a block of their own directly after `moor_photo_plants`, each **on**; `on: false` = the 0.40.17 maps byte for byte
+(measured: with the three off, all 26 window, door and slate DDS of a texture build equal lap 0.40.17's). New module
+`pipeline/bldphoto.py` (the `plantphoto.py` pattern: the photo fills a drawn cell; the cell keeps its layout, outline,
+UVs, colours and depth), hooked into `textures.windows()` and `doors()` by two marked lines each.
+
+### Audit (0.40.17 lap backup, offline, eye 0.9 m, `--depth-grid 8`; share of the screen, three screens)
+
+| Material | Mean | 400 | 3,137 | 7,400 | 23,300 | 27,600 | 38,140 | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bld_render | 10.8 % | 4.8 | 0.0 | 0.1 | 26.3 | 6.9 | 26.8 | rendered walls: already a CC0 scan (T-113 `photo_render`) |
+| bld_wall | 3.6 % | 8.8 | 0.1 | 0.3 | 1.3 | 1.9 | 9.3 | flat atlas cells: poles, trims, fascias, surrounds (not house walls) |
+| bld_window | 2.1 % | 6.7 | 0.0 | 0.3 | 0.5 | 0.5 | 4.6 | **changed** (`photo_windows`); mostly school sashes and shopfront glass |
+| bld_pebbledash | 2.0 % | 2.9 | | 0.2 | 0.3 | 8.4 | 0.1 | already a CC0 scan |
+| bld_slate | 0.8 % | 2.0 | | 0.5 | 0.3 | 0.6 | 1.3 | **changed** (`photo_roofs`) |
+| bld_door | 0.3 % | 0.2 | | | 0.7 | 1.1 | | **changed** (`photo_doors`) |
+| bld_tile | 0.2 % | 0.9 | | | | | 0.3 | unchanged (Poly Haven `roof_tiles`, plausible 0.17 m courses) |
+
+So the windows are the building part with the screen share that still drawn art holds; roofs and walls were already scans.
+
+### Items (all on)
+
+| Switch | What | Source (CC0, each file's own licence line) | `on: false` restores |
+| --- | --- | --- | --- |
+| `photo_windows` | Every glazed block of each window style takes a crop of real glass: the upper sash reflects trees and sky or the houses opposite, the lower sash shows nets, curtains or a dark room, each shopfront column a street reflection above darker glass. Crops chosen per style by eye: none with a car, a clapboard house or blinds. Scaled to the drawn glass's mean brightness x 0.85, 70 % of its own colour. Frames, bars, rails, sills, reveal ring, normal map, AO, head and jamb shadow and the spec map (glass 0.85) are drawn over it unchanged; each style keeps its frame colour | Commons: "Newtown thatched cottage detail" (A.-K. D.); "Windows, 2120 East Carson Street", "Front window, house on Jane Street", "Front Door, South Side, 2019-10-07, 05", "Sharpsburg reflected in the window of a building on Main Street" (Cbaile19) | the drawn glass |
+| `photo_doors` | The leaf takes the light and shade of a photographed Georgian four-panel door, warped piecewise-linearly so its panels sit on the drawn panels; its brass filled from the rails, its light falloff evened (0.12 of the height), contrast 0.7. Luminance only, mean 1: the eight paint colours stay. Relief, normal, spec, fanlight, letterbox and knob as drawn | Commons: "Door of 12 Carlton Terrace, Edinburgh" (Christoph Braun) | the drawn leaf |
+| `photo_roofs` | Slate roofs (`bld_slate`, `roof_slate`): the scan already used (`roof_slates_03`) laid at 8 m a tile instead of 4 m. MEASURED on the scan: 29 courses a tile, so 0.138 m courses and 0.108 m slates; now 0.276 m and 0.216 m, the size of the 20 x 10 in to 24 x 12 in Welsh slates of Manx roofs (gauge 0.21-0.27 m). ESTIMATED: the slate size (standard sizes; the films show slate rows only as texture) | Poly Haven `roof_slates_03` (Rob Tuytel), already in `assets/cc0` | the 4 m tile |
+
+Photos: `assets/cc0/building/<name>/photo.jpg` (whole frame, longest side 1,600 px) with `source.json`, imported with
+`python -I tools/cc0_import.py <download> 1600 --photo 0,0,1,1 --building --name <name>`; credits in
+`assets/cc0/CREDITS.md` ("Building photos"). Searched and not usable: ambientCG `Facade*` (office glazing), `Door001/002`
+(continental doors); Commons CC0 Pittsburgh six-panel doors (keypads, notices), the Dublin door (eight panels, intercom);
+an Unsplash-origin shop reflection (rate-limited, and `Sharpsburg` covers it). Nothing from the films, the owner's
+photos, Mapillary, Google or any game.
+
+### Readings (offline renders, 1920 x 1080 a screen, eye 0.9 m; sheets `work/bld_photo/sheets/`, private)
+
+The offline renderer draws low-roughness glass mostly as a reflection at angles past about 45 degrees (Fresnel), as the
+game's IBL shader should: on facades seen edge-on the glass changes little whatever its albedo. The photo glass shows
+where a window faces the driver.
+
+- 400 Bray Hill (`sheet_400`): the shopfront at 25 m is clearly better (a building reflected over darker glass where the
+  drawn glass was greenish blotches); the church arch in one reflection is legible at 1:1. School sashes about the same.
+  Slate rows on the school roof legible at 1:1 (better).
+- 38,140 Parliament Square (`sheet_38140`): shop glass slightly better (faint reflections, reads as glass). The Swan's
+  sashes at 60 degrees: the same.
+- 23,300 Kirk Michael (`sheet_23300`): the oak door shows mouldings and grain (better at 10-15 m); the red door the same;
+  windows edge-on, the same.
+- 7,560 Crosby (`sheet_7560`): porch and house slate a little better (rows visible); windows the same at 40-80 m.
+- 27,450 Ballaugh (`sheet_27450`): slate a little better at 1:1; otherwise the same.
+- 4,100 Union Mills (`sheet_4100`): one house at 150 m, no visible change.
+- 1:1 crops of the four: `sheet_1to1.jpg`. Nothing read worse. Changed pixels: 4.3 % (400), 2.3 % (38,140), under 1 %
+  elsewhere.
+- Films (observation only): the glass is darker than the drawn glass (glass-to-wall linear ratio 0.19-0.25 at
+  Parliament Square and Kirk Michael; upper sashes reflecting sky 0.47). The photo glass is 16 % darker than the drawn
+  in the atlas (sRGB luminance 109 -> 92); the render's grade makes both olive. A darker `level` is the next lever.
+
+### Budgets and proofs
+
+- Texture memory **+0 MB**: the same 26 DDS at the same sizes on and off (18,965,752 bytes). Repo +3.7 MB (six photos).
+- Draw calls **+0**: no new material, no geometry. `photo_roofs` changes only the slate detail's UV scale in
+  `materials.json` (UV_B 1/4 -> 1/8 for `bld_slate`, `roof_slate`); the IBL material takes it from the mesh, so the game
+  shows it after the next export.
+- Tests: `tests/test_bld_photo.py` (switches on; off = base config and the generators' output identical to the code
+  without the hooks; on, only glass pixels and leaves change, spec and normal maps identical, each door keeps its paint;
+  slate tile 8 on, 4 off; every photo committed, CC0, credited and used; no road material or detail touched).
+
+### What to judge in the game
+
+Shopfront glass at Parliament Square and Bray Hill (reflection reads as glass, no obvious repeat along one shop row);
+whether the house glass is dark enough against the films (`level`); the doors at 5-15 m in Kirk Michael and Ballaugh;
+slate rows on near roofs and any moire at distance (the 8 m tile at 128 px a metre).
