@@ -4,10 +4,10 @@ title: Raised kerbs painted black and white where the survey read a broken edge 
 lane: road
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: kerb-paint (Opus agent)
+branch: kerb-paint
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -57,3 +57,4 @@ a line on the tarmac away from the kerb.
 - `python -m pytest -q tests` passes. Triangles and objects in the worst view within budget.
 
 ## Log
+- 2026-12-20: claimed by kerb-paint (Opus agent)

@@ -4,9 +4,9 @@ title: QA round 2 - lap 0.40.21 beside the films at 60 other stations, eye heigh
 lane: coordination
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: qa-lap-2 (Opus agent)
+owner:
 branch: qa-lap-2
 needs_chris:
 validated_by:
@@ -31,3 +31,5 @@ the first round's repeated faults still show, and it does not report again what 
 
 ## Log
 - 2026-12-20: claimed by qa-lap-2 (Opus agent)
+- 2026-12-20: released: Handed back at 3f595d8; review docs/reviews/qa-lap-v0.40.21.md; 60 stations, score 0 1 / 1 26 / 2 33 / 3 none
+- 2026-12-20: merged. Docs only; merged by the coordinator
