@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 06:34 (**0.40.21 building since 05:47; three sessions at work; export at 15:00 on Chris's word**).
+Last updated: 20 Dec 2026, 07:02 (**0.40.21 building since 05:47; three sessions at work; export at 15:00 on Chris's word**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -11,8 +11,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   20 Dec** (`python tools/usage_proxy.py --since 2026-12-19T17:50` for the morning note). 
   **Chris, 20 Dec, 06:00 (card): export the newest clean lap at 15:00.**
 - **Film anchors** (T-108): 55 in; `tools/film_rekey.py` pins **data rows by line: append, never insert** (also `race_day`).
-- **0.40.12 to 0.40.18** (`docs/changes/`; far land and houses **need the export**). Leaf overdraw at 59,700 is the lap's
-  highest (17.58): `scenery.verge_foot` and the Nook's `fern_banks` are the first fps switches.
+- Leaf overdraw at 59,700 is the lap's highest (17.58): `scenery.verge_foot`, the Nook's `fern_banks` are the first fps switches.
 - **0.40.19 and 0.40.20 built, read and backed up** (`docs/changes/`). 0.40.19: photo textures round 3, the Mountain's moor from
   photographs, marker posts (78 L / 766 R) and fences, buildings' glass, doors and slates. 0.40.20: **banks round 2** (T-013),
   **buildings' walls weathered** (`photo_walls_weather`, albedo on UV_A; **if walls show stretched or flat in the game, switch
@@ -32,18 +31,21 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   drawn twice** (`glazed_hut` is a hut), the green store at the 11th Milestone. Then back up, delete `build_lap_v0.40.16`.
 - **Chris, 19 Dec, 22:35: photo textures are "critical". Show him the sheets**: `work/photo_textures/sheets/` to `sheets4/`,
   `work/moor_photo/`, `work/bld_photo2/`, `work/banks_2/`, `work/hedges_r5/`, `work/roofs_rule/`, `work/fences_edges/`.
-- **The QA of the lap** (T-126, `docs/reviews/qa-lap-v0.40.20.md`; sheets `work/qa_lap/sheets/`): 60 stations against both
-  films. No road fault. Score 3 at 16,800 and 4,850 (edges far too tall); 29 stations at 2. Repeated: edges too tall or
-  solid (11), bank ground (10), faceted lumps (9), trees (7), buildings (7); the Mountain's verges lawn green.
-- **Merged for lap 0.40.22** (1,169 tests): **bank run-outs** (T-124, `scenery.banks_r3`: the fence carried across, run-outs
-  outside the surveyed bank, Kate's slabs now five small rocks; Kate's grey band and red layer still wrong, `cuttings.outcrops`);
-  **photo textures round 5** (T-125: audit, 70 % of the off-road screen photographed, tree crowns 42 % of what is drawn;
-  `photo_hedgerow`, `photo_shrubs_gorse`, texture only, barely visible from the seat: **shape, not texture, now holds views back**).
-- **At work (three):** `mountain-verges` (T-127, far: the Mountain's verges as moor, not lawn). `edge-heights` (T-128, edge:
-  edges too tall or closed, causes lap-wide, then the QA's eleven places). `objects-qa` (T-129, objects: buildings at Glen
-  Vine, Rhencullen, Sulby, Ballaugh; air fences' form; stray objects). **New config appends at the end of `scenery:`: keep
-  both sides.** Next in the edge lane: faceted lumps and bank ground (QA edge actions 2, 3). T-118 waits for the drive.
-  **Timetable: lap 0.40.22 starts about 10:00; the last lap by 13:00; read and backed up by 14:45; export 15:00.**
+- **The QA of the lap** (T-126, `docs/reviews/qa-lap-v0.40.20.md`; sheets `work/qa_lap/sheets/`): 60 stations, no road fault;
+  edges too tall or solid (11), bank ground (10), faceted lumps (9), trees (7), buildings (7); the Mountain's verges lawn green.
+- **Merged for lap 0.40.22** (1,189 tests): **bank run-outs** (T-124, `scenery.banks_r3`: the fence carried across, run-outs
+  outside the surveyed bank, Kate's slabs now five small rocks; Kate's grey band still wrong, `cuttings.outcrops`); **photo
+  textures round 5** (T-125: 70 % of the off-road screen photographed, tree crowns 42 % of what is drawn; two texture-only
+  items, barely visible: **shape, not texture, now holds views back**); **the Mountain's verges** (T-127,
+  `scenery.mountain_verges`: the lawn was vertex colour within 20 m; now straw-olive, no seam; still mown-smooth; needs the
+  export); **edge heights** (T-128, `scenery.edge_heights_t128`, `tools/edge_height_audit.py`: 33.3 of 53.6 km of film hedge
+  over 2 m; 8.75 km lowered; 4,850, 16,800, 21,740, 19,010, 34,115, 37,171, 40,390 from the films). **QA renders at 0.9 m
+  make 1 m edges look taller than the films (shot from 1.3 m or more): render at 1.2 m too.**
+- **At work (three):** `mountain-verges-2` (T-130, far: tufts and a coarser ground, with an overdraw budget). `edge-kinds`
+  (T-131, edge: 6.8 km of hedge over film rows of another kind, the map wall at 19,010 R, flat hedge-wall forms).
+  `objects-qa` (T-129, objects: buildings at Glen Vine, Rhencullen, Sulby, Ballaugh; air fences' form; stray objects).
+  **Config appends at the end of `scenery:`: keep both sides.** Next: faceted lumps, bank ground (QA edge 2, 3). **Timetable:
+  lap 0.40.22 starts about 10:00; the last lap by 13:00; read and backed up by 14:45; export 15:00.**
 - **A commit nobody here made:** `6d09caf` "Course Logger 1.1.0" reached `origin/grip-and-events` at 05:35 on 20 Dec from a
   cloud session (the patch of closed pull request 13; logger files, `pipeline/check_run.py`). Merged in; Chris, 20 Dec 06:00: keep it.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
@@ -59,8 +61,8 @@ after the drive). 3. Mountain views (T-064). 4. Photo textures (round 5, T-125).
 
 ## Waiting on Chris
 
-Only he can: judge the photo-texture
-sheets; a photo of the Bungalow forecourt's "AHEAD ONLY"; where the yellow lines looked wrong and the six photos in
+Only he can: judge the photo-texture sheets; a photo of the Bungalow forecourt's "AHEAD ONLY"; where the yellow lines
+looked wrong and the six photos in
 `docs/yellow-lines.md`; whether the board at the Glen Auldyn Road corner is a Milntown board; wake the screens for the
 HDR test (T-088); on the next drive: an fps capture, Braddan with Shadows on Low (T-092), the far sea from Kate's and
 the Creg, blue strips from the Mountain, the Nook bend's feel; the pit exit (T-048); the mapping email (T-027); the 7
@@ -93,7 +95,5 @@ Answered 20 Dec, 06:00: export at 15:00; the logger commit stays; Sulby's corner
 
 ## Housekeeping
 
-19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
-closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.16` to `v0.40.20`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `mountain-verges`, `edge-heights`, `objects-qa`. Merged, to remove when quiet: 51.
-20 Dec, 05:45: 297 GB free.
+20 Dec, 05:45: 297 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.16` to `v0.40.20`. Worktrees: `staging-0.40`,
+`staging-0.39`, `trees-r4`; at work `mountain-verges-2`, `edge-kinds`, `objects-qa`. Merged, to remove when quiet: 53.
