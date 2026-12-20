@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 01:50 (**0.40.18 building; three element sessions at work; nothing exported**).
+Last updated: 20 Dec 2026, 02:11 (**0.40.18 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -32,17 +32,18 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   objects (kerb paint adds up to 2 draw calls a Markings chunk); renders 9,590, 18,450, 33,300, 3,137, 35,752, 35,960,
   38,140, 25,150, 25,350, 11,355, 18,342, 20,315, 36,065, 39,312. Then back up, records, delete `build_lap_v0.40.13`,
   version 0.40.19. An export takes about 2 h 15 min: for the evening of 20 Dec, start by late afternoon, on his word.
-- **Chris, 19 Dec, 22:35, going to bed: "Work autonomously through the night; I think the photographic textures work is
-  going to be critical to improve the quality of our product."** He drove Pearson's course in the normal game to
-  compare (never unpacked; `docs/decisions.md`): its textures read better (photographic), our 3D elements better.
+- **Chris, 19 Dec, 22:35: "Work autonomously through the night; I think the photographic textures work is going to be
+  critical".** He compared Pearson's course in the normal game (never unpacked): its textures better, our 3D better.
 - **At work (three):** `photo-textures-3` (T-113 round 3, **the night's first priority**: light and shade across the
   tall hedges' photographic face, verge and field grass, tree crowns; it has `hedge_bushes.py` on loan; sheets
   `work/photo_textures/sheets3/`, rounds 1 and 2 in `sheets/` and `sheets2/`: **show Chris all three**).
-  `mountain-edge-2` (T-084 round 2, edge: marker posts post by post from the films, fence doubles and gaps, two edge
-  fixes at the huts). `bld-photo` (T-115, objects: windows, doors and roofs from CC0 photographs; `work/bld_photo/`).
-- **Merged for lap 0.40.19:** the Mountain's moor from CC0 photographs (T-114, `3c42a0a`, 1,057 tests; +0 MB): ground
-  grain, cut banks, plant cards. Sheets `work/moor_photo/sheets/`: camouflage and glints gone, banks rather flat,
-  heather weak at 54,200. Renders wanted: 41,000, 44,800, 49,680, 54,200, 49,300.
+  `bld-photo` (T-115, objects: windows, doors and roofs from CC0 photographs; `work/bld_photo/`). `banks-2` (T-013
+  round 2, edge: bank ends tapered, the Mountain's cut-bank faces given shape, Kate's outcrop, Kerrowmoar's foot).
+- **Merged for lap 0.40.19:** the Mountain's moor from CC0 photographs (T-114, `3c42a0a`; +0 MB): ground grain, cut
+  banks, plant cards; sheets `work/moor_photo/sheets/`: camouflage and glints gone, banks rather flat, heather weak
+  at 54,200. The Mountain's posts and fences round 2 (T-084, 1,061 tests): 884 marker posts post by post from the
+  360 lap (right row at a median 8.4 m, not 40-60 m; not solid), fence doubles cured at the Gooseneck and Bungalow,
+  edges at two huts. Renders wanted: 41,000, 44,800, 49,680, 54,200, 49,300, 45,000, 50,700, 49,470, 11,355, 18,342.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -95,4 +96,4 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.13` to `v0.40.17`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `photo-textures-3`, `mountain-edge-2`, `bld-photo`. Merged, to remove when `work/` is quiet: 35.
+`staging-0.39`, `trees-r4`; at work `photo-textures-3`, `bld-photo`, `banks-2`. Merged, to remove when `work/` is quiet: 36.
