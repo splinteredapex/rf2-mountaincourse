@@ -4087,6 +4087,28 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   hand_typed_t120: ["5f2e8826", "2b0712d8", "0f05632b", "4b14228b", "d36dbdb3", "b32a321a", "163def54", "a2900c58", "291dc066",
                     "038930f6", "94487521", "782e4026", "cbe83ade", "dbbe8fd1", "026811bf", "9f0e7c14", "fbe67e35", "1ef77f27",
                     "dcf92334", "fe7d96ce"]
+  # ---- T-123 (20 Dec 2026): buildings round 3, the QA's leftovers (docs/reviews/qa-buildings-v0.40.19.md)
+  # - film_match_t123: a film row styles the outline it describes, not a neighbour (pipeline/film_buildings.py, t123_reject).
+  #   A row of one building (a hall, a shop, a public building, "other") at the footway (set-back 0-2) styles no outline
+  #   kerb_reach_m or more back: the Old Courthouse's castellated stone sat on the two houses behind it (22,977 / 22,985 R,
+  #   QA action 31; SEEN 360 1577.6 s, car 1331.6 s: white rendered houses). A row about a portaloo, tent, marquee, stall
+  #   or bus shelter styles no outline over portable_max_m2: a blue portaloo row painted the green steel store at 42,039 R
+  #   (QA action 11) and a green bus shelter row two houses at 6,392 / 6,415 L. A row of one building styles one outline
+  #   of any length (only rows up to 30 m did), with the outlines that share a wall with it (within joined_m: the map
+  #   cuts one building into parts), unless its notes say several, chosen among the outlines no better row holds.
+  #   ESTIMATED: the limits. enabled: false = as 0.40.20.
+  film_match_t123: {enabled: true, kerb_reach_m: 14.0, portable_max_m2: 12.0, joined_m: 0.5}
+  # - qa_buildings_t123: the QA's houses read again in two films (rows in data/building_fronts.csv with this switch):
+  #   the two houses behind the Old Courthouse (22,977 / 22,985 R, QA action 31) white render under grey slate, gabled
+  #   (SEEN 360 1577.6 s, car 2022 1330.6 s). false = the rows left out (as the film rule leaves them).
+  qa_buildings_t123: true
+  #   hand_typed_t123: their map ids, which keep their house type under the row's look (as hand_typed_t120).
+  hand_typed_t123: ["651d7a4c", "e6ed0571"]
+  # - tile_red_t123: every textured tile_red roof drawn in `look` (pipeline/styles.py tile_red_brown, a dull red-brown):
+  #   the films' red concrete tile reads G/R 0.67-0.70, B/R 0.65 (360 lap 2606.0 / 2609.0 s, Ramsey edge) where tile_red
+  #   rendered a bright orange (0.60, 0.40). Tint only; flat atlas cells keep tile_red. ESTIMATED: the albedo.
+  #   enabled: false = tile_red, as 0.40.20.
+  tile_red_t123: {enabled: true, look: tile_red_brown}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand

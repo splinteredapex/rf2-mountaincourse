@@ -108,6 +108,57 @@ PLANTS = re.compile(r"\b(?:(?:pink|red|white|yellow|purple|blue|orange|mauve|lil
 SKIP_PLANTS = [True]
 
 
+# T-123 (scenery.film_match_t123): a film row styles the outline it describes, not a neighbour. The QA of lap
+# 0.40.19 (docs/reviews/qa-buildings-v0.40.19.md, actions 11 and 31) found a portaloo's blue on the green steel store at
+# 42,039 R and the Old Courthouse's castellated stone on the two houses behind it at Kirk Michael (22,977 / 22,985 R).
+# [None] = off (as lap 0.40.20); else a dict: kerb_reach_m, portable_max_m2.
+MATCH_T123 = [None]
+# the row's subject: its notes before the first comma, semicolon or "beside / with / and / behind" (a stone shelter
+# "with a blue portaloo beside" is a shelter); the car film's "car2022 stretch N;" prefix is not the subject
+STRETCH = re.compile(r"^\s*car2022 stretch \d+\s*;\s*", re.I)
+SUBJECT_END = re.compile(r"[;,(]|\b(?:beside|with|and|behind|next to|near|by)\b", re.I)
+# things the map does not draw as a building, or only as a very small one: a row about one styles no bigger outline
+PORTABLE = re.compile(r"portable|portaloo|porta-?(?:loo|cabin|kabin)|toilets?\b|\bloo\b|bus shelter|marquee|gazebo|"
+                      r"\btents?\b|\bstall\b|caravans?|motorhomes?|trailers?|horsebox", re.I)
+ONE_T123 = SINGLE | {"other"}
+
+
+def row_subject(notes):
+    """What a survey row's notes are about (T-123): the words before the first comma, semicolon or 'beside'."""
+    n = STRETCH.sub("", notes or "")
+    m = SUBJECT_END.search(n)
+    return n[:m.start()] if m else n
+
+
+def t123_kerb(r):
+    """T-123: a row of one building (t123_one) the film puts at the footway (set-back 0 to 2) and that is not a home
+    (homes have their own kerb rule, front_reach_m). A farm row, or one that names several buildings, is not."""
+    return (r.get("setback") or "").strip() in ("0", "1", "2") and r["value"] not in HOMES and t123_one(r)
+
+
+def t123_portable(r):
+    return bool(PORTABLE.search(row_subject(r.get("notes", ""))))
+
+
+def t123_one(r):
+    """T-123: a row of one building (a hall, a shop, 'other' ...) styles one outline whatever its length, unless its
+    notes speak of several."""
+    return r["value"] in ONE_T123 and not PLURAL.search(r.get("notes", ""))
+
+
+def t123_reject(r, edge_m, area_m2, n_styled=1, cfg=None):
+    """Why T-123's match would not let row r style an outline edge_m beyond the edge and area_m2 big, or "" (used by
+    apply and by the lap-wide replay in docs/windows-findings.md)."""
+    cfg = cfg or MATCH_T123[0] or {}
+    if t123_portable(r) and area_m2 > float(cfg.get("portable_max_m2", 12.0)):
+        return "portable"
+    if t123_kerb(r) and edge_m >= float(cfg.get("kerb_reach_m", 14.0)):
+        return "kerb"
+    if n_styled > 1 and t123_one(r):
+        return "one"
+    return ""
+
+
 def read_notes(value, notes):
     """(wall looks in the order named, roof look or None, roof shape or None, storeys or None) from a row."""
     n = notes or ""
@@ -141,6 +192,8 @@ def apply(sc, surface, out=None):
     sc.film_style, sc.film_note, sc.film_canopies = {}, {}, []
     sc.film_single = {}                         # (film, from, to, side, value) of a one-building row -> that building's centroid
                                                 # (NOBODY: the row types no building)
+    fm_ = sc.c.get("film_match_t123") or {}
+    MATCH_T123[0] = dict(fm_) if fm_.get("enabled", False) else None
     path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
     if not c.get("enabled", c.get("on", c.get(True, True))) or not path.exists():
         return []
@@ -287,6 +340,13 @@ def apply(sc, surface, out=None):
         if at_kerb and __import__("os").environ.get("FRONTS_DEBUG"):
             print(f"  kerb row {a:.0f}-{b:.0f} {side} {r['value']} q={q}: hits {[(round(p[0]), round(p[3], 1)) for _, p in hits]} far {len(far_hits)}", flush=True)
         hits = hits or far_hits                     # nothing added at the pavement: the far house carries the film's look
+        m123 = MATCH_T123[0]
+        if m123 is not None:
+            # T-123: the row styles what it describes. A row at the footway does not style a house 14 m or more back
+            # (Kirk Michael: the Old Courthouse row and the houses behind it), a row about a portaloo, a tent or a bus
+            # shelter no outline bigger than one (42,039 R: the green steel store). A landmark stays in: it is the row's
+            # own building, and it takes the row (the loop below leaves landmarks as they are).
+            hits = [(i, p) for i, p in hits if i in landmark or not t123_reject(r, p[3], sc.buildings[i][1].area, cfg=m123)]
         # a row that names one building (a chapel, a pub, "white house at the corner") styles one building: the nearest
         # the road of those on its span, not every footprint within the slack (villages pass 12 Dec, Kirk Michael
         # 23,392-23,410 m R: one "small dark stone chapel" row turned four buildings to stone, three of them the white
@@ -301,13 +361,40 @@ def apply(sc, surface, out=None):
             elif len(hits) == 1:
                 g0 = sc.buildings[hits[0][0]][1].centroid
                 sc.film_single[(r["film"], a, b, side, r["value"])] = (round(g0.x, 1), round(g0.y, 1))
-        if r["value"] in SINGLE and (b - a <= 30.0 or r["value"] in ONE_ALWAYS) and \
-                (not PLURAL.search(r.get("notes", "")) or (one_pub and r["value"] in PUB_VALUES)) and len(hits) > 1:
+        # (T-123: any row of one building, of any length, and the "other" rows: one outline unless the notes say several)
+        old_one = r["value"] in SINGLE and (b - a <= 30.0 or r["value"] in ONE_ALWAYS) and \
+            (not PLURAL.search(r.get("notes", "")) or (one_pub and r["value"] in PUB_VALUES))
+        new_one = m123 is not None and t123_one(r) and not old_one and len(hits) > 1
+        if new_one:
+            # T-123: the outline is chosen among those this row can still style: one a better row already holds (a
+            # longer cover, a surer film) is that row's building (Ramsey 38,272 L: the white house row, not the showroom)
+            tier_ = 2 if q >= 4 else 1 if q >= 2 else 0
+
+            def free(t):
+                i, p = t
+                ov_ = (min(p[1], b) - max(p[0], a)) / max(min(b - a, p[1] - p[0]), 1.0)
+                return i in landmark or not (i in best and best[i] >= (tier_, round(ov_, 2), q))
+            hits = [t for t in hits if free(t)] or hits
+        if (old_one or new_one) and len(hits) > 1:
             mid_ = (a + b) / 2
-            hits = [min(hits, key=lambda t: (sc.buildings[t[0]][1].area < 45.0, not (t[1][1] >= a - 4.0 and t[1][0] <= b + 4.0),
-                                             round(t[1][3] / 3.0), abs((t[1][0] + t[1][1]) / 2 - mid_)))]
-            g0 = sc.buildings[hits[0][0]][1].centroid
-            sc.film_single[(r["film"], a, b, side, r["value"])] = (round(g0.x, 1), round(g0.y, 1))
+            one_ = min(hits, key=lambda t: (sc.buildings[t[0]][1].area < 45.0, not (t[1][1] >= a - 4.0 and t[1][0] <= b + 4.0),
+                                            round(t[1][3] / 3.0), abs((t[1][0] + t[1][1]) / 2 - mid_)))
+            if old_one:
+                hits = [one_]
+                g0 = sc.buildings[hits[0][0]][1].centroid
+                sc.film_single[(r["film"], a, b, side, r["value"])] = (round(g0.x, 1), round(g0.y, 1))
+            else:
+                # T-123: the one building, with the outlines that share a wall with it (the map cuts one building into
+                # parts: the Kella distillery at 31,750-31,770 R, the flats at 38,233-38,246 L). house_types and
+                # Scenery._film_style read the row as before (no film_single).
+                keep, todo = {one_[0]}, [one_[0]]
+                while todo:
+                    g_ = sc.buildings[todo.pop()][1]
+                    for i, _ in hits:
+                        if i not in keep and sc.buildings[i][1].distance(g_) < float(m123.get("joined_m", 0.5)):
+                            keep.add(i)
+                            todo.append(i)
+                hits = [h for h in hits if h[0] in keep]
         hits.sort(key=lambda t: t[1][0])
         k = 0
         for i, p in hits:

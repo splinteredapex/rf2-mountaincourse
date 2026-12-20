@@ -1134,6 +1134,13 @@ put right single buildings by their map id (`map_id:` in `config/landmarks.yaml`
 `scenery.qa_buildings_t120`): the Mountain shelters are glazed stone huts with dark slate roofs, the estate bungalows
 at 58,712-58,755 R white and cream under brown tile. ESTIMATED: the weights, and which outline is which film building.
 
+**A film row on its own building, T-123** (20 Dec 2026). A survey row used to style every outline on its side near its
+stations. Now a row about one building at the footway styles nothing 14 m or more back. A row about a portaloo, a tent
+or a bus shelter styles no outline over 12 m2. A row about one building styles one outline, with the parts that share
+its walls (`scenery.film_match_t123`). So the Old Courthouse's stone left the two houses behind it; these are white
+under grey slate, as the films show (`scenery.qa_buildings_t123`). Red tile roofs are drawn in a dull red-brown,
+`tile_red_brown`, as the films' concrete tile reads, not orange (`scenery.tile_red_t123`). ESTIMATED: the limits, the albedo.
+
 **House types** (`pipeline/house_types.py`, `scenery.house_types`, 12 Dec 2026). A house whose front wall is within
 `reach_m` (60 m) of the road edge and whose footprint fills at least `min_fill` (60 %) of its bounding rectangle is
 drawn as a type, not as its extruded footprint: semi pair (two-storey bays, paired doors under a canopy, shared
