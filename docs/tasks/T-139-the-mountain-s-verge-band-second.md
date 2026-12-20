@@ -4,7 +4,7 @@ title: The Mountain's verge band second pass - no terraced rows, a deeper green 
 lane: far
 sections: [4A,4B]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: mountain-verges-3
@@ -34,3 +34,4 @@ ridges with level tops, like terraces, and the green is lime against the film's 
 - 2026-12-20: claimed by mountain-verges-3 (Opus agent)
 - 2026-12-20: released: Second pass handed back at f7979f1; short slanted pieces, no terraces
 - 2026-12-20: merged. Merged as 6f82de7; full suite with the kerb paint merge
+- 2026-12-20: checked. Built in lap 0.40.23; no marked line; read in compare.log and renders; not exported

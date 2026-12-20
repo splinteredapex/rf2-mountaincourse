@@ -28,6 +28,8 @@ depth, and a clipped hedge as a clipped hedge, not a slab.
   walls at 32,950 R and 58,360 L; the faceted near end and sod-bank mound at 56,300 L; spray "shelves" at 3,750 R.
 - The QA round 2 stations were not rendered by T-133: 1105, 3210, 6071, 8130, 18265, 19325, 22300, 24324, 33532, 34624,
   36661, 60234 (lumps) and 5190 L, 10145 R, 17160 R, 25475 L, 28512 L, 57025 R (flat walls, pale slashes).
+- From lap 0.40.23's renders: regular rows of tufts on the wide verge at 3,100 L; lilac blotches on the tall bank at
+  14,400 L (bank ground).
 - Budget: leaf overdraw at 59,700 is the lap's highest (T-133 added 0.36 %); nothing may make it worse.
 
 ## Acceptance

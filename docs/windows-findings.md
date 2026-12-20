@@ -4152,3 +4152,15 @@ the blue sheeting at Ballaugh Bridge.
 Briefs: edge lane, Handley's 19,000-19,040 R cream wall along the side lane (likely `side_road_boundaries` town flavour;
 car 2022 1,119.4 s shows a concrete apron and a grass bank); platform, Greeba 9,650 `air_fence_blue` texture; hoardings,
 the Creg 55,380 board art and setback.
+
+## 20 Dec, 10:18: build 0.40.23 (patch; not exported): the kerb paint on the lap
+
+Built 08:56 to 10:01 at `4b8d45c`; read and backed up (`out/backup/build_lap_v0.40.23`). Holds T-135, T-130, T-131, T-134,
+T-139. No marked line. Worst view 1,036,983 / 737; textures 2,232.8 MB (+16.1, `moor_verge_mtn`); scenery objects 14,389
+(+1,331, the Mountain's tufts and band). **Road paint, MEASURED on the lap** (`build_info.yaml`, `kerb_edge_paint.csv`):
+broken edge line 15.28 to 5.25 km; dashes removed 4,272 m L and 5,756 m R; 8,647 m of kerb newly painted; solid edge line
+60.81 km and the give-way lines (96 half, 108) unchanged. SEEN in the offline renders at 16 stations: kerbs black and
+white with no line beside them; the dashes run across the Milntown side-road mouth. Still drawn beside a pavement kerb:
+387 m, each with a reason (kerb-form rows `none` 116 m at 7,285-7,357 R, 23,030-23,052 R, 35,800 L, 38,951 R; flush paint
+K025 179 m; dropped and unread 54 m; kept lines 33 m). Under Chris's rule the `none` rows are worth a second look on a
+later film pass (ESTIMATED either way). Nothing seen in the game.

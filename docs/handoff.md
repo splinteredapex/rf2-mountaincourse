@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 09:26 (**0.40.23 building; three sessions at work; export at 15:00 on Chris's word**).
+Last updated: 20 Dec 2026, 10:18 (**0.40.24 building; two sessions at work; export at 15:00 on Chris's word**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -32,20 +32,20 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Chris, 20 Dec, 07:44: a raised kerb is likely painted black and white, not plain beside a broken white line** (T-135,
   `docs/decisions.md`, findings 07:50 and 08:36). **Do not remove black-and-white kerbs on a QA's word** (round 1's action
   10 is not acted on). He may name stretches whose kerb is plain: add them to `kerb_edge_paint_t135.plain_kerb_m`.
-- **0.40.23 is building** (from `staging-0.40`; logs `out/logs/build_v0.40.23/`; 1,229 tests; then back up, records, delete
-  `build_lap_v0.40.18`, version 0.40.24): **the kerb paint** (T-135, `scenery.kerb_edge_paint_t135`: 10.85 km of broken
-  line along a raised kerb, 8.65 km of kerb newly painted, three plain runs; table in `docs/kerb-form.md`; writes
-  `kerb_edge_paint.csv`; must show `edge_broken_km` about 5.3, give-way counts unchanged), the Mountain's tufts (T-130),
-  edge kinds (T-131), the long-grass band on `moor_verge_mtn` (T-134, T-139: short slanted pieces; still a little light).
+- **0.40.23 built, read and backed up** (08:56-10:01; `docs/changes/CHANGES_v0.40.23.md`; **no marked line**): **the kerb
+  paint** (T-135, `scenery.kerb_edge_paint_t135`: 8,647 m of kerb newly painted, broken edge line 15.28 to 5.25 km,
+  give-ways unchanged; every run in `kerb_edge_paint.csv` and `docs/kerb-form.md`), the Mountain's tufts (T-130) and
+  long-grass band on `moor_verge_mtn` (T-134, T-139; brighter than the straw, short straight strips close to the eye),
+  edge kinds (T-131). Worst view 1,036,983 / 737; textures 2,232.8 MB; scenery objects 14,389 (+1,331 on the Mountain).
 - **QA round 2** (T-132, `docs/reviews/qa-lap-v0.40.21.md`, sheets `work/qa_lap2/sheets/`): 60 more stations at eye 1.2 m;
   no road fault. Faceted lumps 12 stations, too open 10, wrong edge kind 8, pastel fronts and missing dressing 6 each.
-- **Merged after lap 0.40.23 started (1,240 tests), for 0.40.24:** hedge forms (T-133, `scenery.hedge_forms_t133`: the
-  pale pyramids off the hedge tops, crowns rounded with sprays, Quarry Bends' bank behind a verge; **hedge bodies still
-  show flat planes: T-140**, next in the edge lane).
-- **At work (three):** `objects-qa2` (T-137, objects: pastel fronts, race-week dressing, buildings, leftovers).
-  `edges-open` (T-136, edge: film rows not drawn, the too-open places, kinds both ways, two fence gaps). `far-colours`
-  (T-138, far: out-of-season far-land colours, far hill walls drawn black; the far sea untouched). **Config appends at
-  the end of `scenery:`: keep both sides.** **Targets only: last lap starts about 13:00; export about 15:00.**
+- **0.40.24 is building** (from `staging-0.40`; logs `out/logs/build_v0.40.24/`; 1,253 tests; then back up, records, delete
+  `build_lap_v0.40.19`, version 0.40.25): hedge forms (T-133, `scenery.hedge_forms_t133`: the pale pyramids off the hedge
+  tops; **bodies still show flat planes: T-140**); objects (T-137: `paint_t137` pastel fronts to white and cream,
+  `race_day.t137` at six places, the chapel, the gate at 4,850 L; leftovers T-141). Count the painted buildings on it.
+- **At work (two):** `edges-open` (T-136, edge: film rows not drawn, the too-open places, kinds both ways, two fence
+  gaps). `far-colours` (T-138, far: out-of-season far-land colours, far hill walls drawn black; the far sea untouched).
+  **Config appends at the end of `scenery:`: keep both sides.** **Targets only: last lap about 13:00; export about 15:00.**
 - `6d09caf` "Course Logger 1.1.0" came from a cloud session on 20 Dec 05:35 (pull request 13's patch); Chris: keep it.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
@@ -94,5 +94,5 @@ Answered 20 Dec: export at 15:00; logger commit stays; Sulby's corner the 2025 h
 
 ## Housekeeping
 
-20 Dec, 08:50: 268 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.18` to `v0.40.22`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `objects-qa2`, `edges-open`, `far-colours`. Merged, to remove when quiet: 60.
+20 Dec, 10:18: 258 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.19` to `v0.40.23`. Worktrees: `staging-0.40`,
+`staging-0.39`, `trees-r4`; at work `edges-open`, `far-colours`. Merged, to remove when quiet: 61.

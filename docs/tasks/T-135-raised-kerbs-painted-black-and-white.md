@@ -4,7 +4,7 @@ title: Raised kerbs painted black and white where the survey read a broken edge 
 lane: road
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: kerb-paint
@@ -60,3 +60,4 @@ a line on the tarmac away from the kerb.
 - 2026-12-20: claimed by kerb-paint (Opus agent)
 - 2026-12-20: released: Handed back at 4c5a543; 10.85 km of broken line along a raised kerb found, 8.65 km of kerb newly painted, three plain runs
 - 2026-12-20: merged. Merged as c164d51; full suite 1,229 passed
+- 2026-12-20: checked. Built in lap 0.40.23; no marked line; read in compare.log and renders; not exported
