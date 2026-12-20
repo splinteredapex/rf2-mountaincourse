@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 10:18 (**0.40.24 building; two sessions at work; export at 15:00 on Chris's word**).
+Last updated: 20 Dec 2026, 10:46 (**0.40.24 building; two sessions finishing; then merge, build, export, close**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -10,25 +10,20 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Chris, 19 Dec, 17:50-17:55: work autonomously through the night, no usage stop line; he tests on the evening of
   20 Dec** (`python tools/usage_proxy.py --since 2026-12-19T17:50` for the morning note). 
   **Chris, 20 Dec, 06:00 (card): export the newest clean lap at 15:00. 07:55: "Don't sacrifice quality to achieve today's
-  timings"; late is fine, he can test another day. So 15:00 is a target: the export waits for a clean lap with T-135 in it.**
+  timings"; late is fine. 10:45: "Don't start any new work now. Once the current agents finish, let's merge, build and
+  export. Then update all documentation so we can close this session gracefully." So: no new sessions; when T-143 and
+  T-140 are in and tested, one last lap, read it, export and install it, then the records.**
 - **Film anchors** (T-108): 55 in; `tools/film_rekey.py` pins **data rows by line: append, never insert** (also `race_day`).
 - Leaf overdraw at 59,700 is the lap's highest (17.58): `scenery.verge_foot`, the Nook's `fern_banks` are the first fps switches.
-- **0.40.19 and 0.40.20** (`docs/changes/`): photo textures round 3, the moor from photographs, marker posts, banks round 2,
+- **0.40.19 to 0.40.21** (`docs/changes/`): photo textures round 3, the moor from photographs, marker posts, banks,
   **buildings' walls weathered** (`photo_walls_weather`; **if walls show stretched or flat in the game, switch it off:
-  textures and JSON only, no export**). Tall hedge patches are strong (9,590 R; `photo_hedge_masses` `amp` 0.4 is the dial).
-- **0.40.21 built, read and backed up** (05:47-06:59; `docs/changes/CHANGES_v0.40.21.md`): objects follow-ups (T-117), hedges
-  round 5 (T-091), buildings by rule and round 3 (T-120, T-123), the K tree's field (T-121), fences (T-122). Worst view
-  1,036,303 / 737; textures 2,216.7 MB (+52: `hedge_clipped` writes two 22.4 MB maps, T-118); film check 97.18 %. Four marked
-  lines, all existing objects under new names. The Mountain Box's bales read as a black ball from the approach (46,170).
-- **0.40.22 built, read and backed up** (07:22-08:29; `docs/changes/CHANGES_v0.40.22.md`): T-124, T-125, T-127, T-128,
-  T-129. Worst view 1,036,301 / 737; textures 2,216.7 MB; hedge over 2 m 33.3 to 27.7 km. Four marked lines, traced: the
-  film check's 8 station-sides (97.13 %) are T-128's corrections from both films against stale rows (T-069); **a new
-  50 m fence gap at 51,434-51,484 L** (T-136). Renders: Ballahutchin open as the films; the cushion plain red.
+  textures and JSON only, no export**), hedges round 5, buildings by rule, fences. `photo_hedge_masses` `amp` 0.4 is the dial.
+- **0.40.22** (`docs/changes/CHANGES_v0.40.22.md`): T-124, T-125, T-127 to T-129. Hedge over 2 m 33.3 to 27.7 km; the film
+  check's 8 station-sides (97.13 %) are T-128's corrections against stale rows (T-069). Ballahutchin open; cushion plain red.
 - **Chris, 19 Dec, 22:35: photo textures are "critical". Show him the sheets**: `work/photo_textures/sheets/` to `sheets5/`,
   `work/hedges_r5/`, `work/fences_edges/`, `work/edge_heights/`, `work/mountain_verges2/`, `work/qa_lap/`, `work/qa_lap2/`.
-- **From 0.40.22's sessions:** Kate's grey band still wrong (`cuttings.outcrops`); 70 % of the off-road screen is on
-  photographs: **shape, not texture, now holds views back**. **QA renders at 0.9 m make 1 m edges look taller than the
-  films (shot from 1.3 m or more): render at 1.2 m too.**
+- **Shape, not texture, now holds views back** (70 % of the off-road screen is photographs). Kate's grey band still wrong
+  (`cuttings.outcrops`). **Render at 1.2 m: 0.9 m makes 1 m edges look taller than the films (shot from 1.3 m or more).**
 - **Chris, 20 Dec, 07:44: a raised kerb is likely painted black and white, not plain beside a broken white line** (T-135,
   `docs/decisions.md`, findings 07:50 and 08:36). **Do not remove black-and-white kerbs on a QA's word** (round 1's action
   10 is not acted on). He may name stretches whose kerb is plain: add them to `kerb_edge_paint_t135.plain_kerb_m`.
@@ -37,15 +32,21 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   give-ways unchanged; every run in `kerb_edge_paint.csv` and `docs/kerb-form.md`), the Mountain's tufts (T-130) and
   long-grass band on `moor_verge_mtn` (T-134, T-139; brighter than the straw, short straight strips close to the eye),
   edge kinds (T-131). Worst view 1,036,983 / 737; textures 2,232.8 MB; scenery objects 14,389 (+1,331 on the Mountain).
-- **QA round 2** (T-132, `docs/reviews/qa-lap-v0.40.21.md`, sheets `work/qa_lap2/sheets/`): 60 more stations at eye 1.2 m;
-  no road fault. Faceted lumps 12 stations, too open 10, wrong edge kind 8, pastel fronts and missing dressing 6 each.
-- **0.40.24 is building** (from `staging-0.40`; logs `out/logs/build_v0.40.24/`; 1,253 tests; then back up, records, delete
+- **QA round 2** (T-132, `docs/reviews/qa-lap-v0.40.21.md`, `work/qa_lap2/sheets/`): 60 stations at eye 1.2 m, no road fault.
+- **0.40.24 is building** (from `dbbd73d` in `staging-0.40`; logs `out/logs/build_v0.40.24/`; then back up, records, delete
   `build_lap_v0.40.19`, version 0.40.25): hedge forms (T-133, `scenery.hedge_forms_t133`: the pale pyramids off the hedge
-  tops; **bodies still show flat planes: T-140**); objects (T-137: `paint_t137` pastel fronts to white and cream,
-  `race_day.t137` at six places, the chapel, the gate at 4,850 L; leftovers T-141). Count the painted buildings on it.
-- **At work (two):** `edges-open` (T-136, edge: film rows not drawn, the too-open places, kinds both ways, two fence
-  gaps). `far-colours` (T-138, far: out-of-season far-land colours, far hill walls drawn black; the far sea untouched).
-  **Config appends at the end of `scenery:`: keep both sides.** **Targets only: last lap about 13:00; export about 15:00.**
+  tops) and objects (T-137: `paint_t137`, `race_day.t137` at six places, the chapel, the gate at 4,850 L).
+- **Merged for 0.40.25, tested (1,273), not yet on a lap:** T-136 (`scenery.edges_open_t136`: 14 too-open places, two fence
+  gaps, and **`level_verge`: about 6.6 km of verge held level with the road, lifts to 3.5 m**: read it on the lap, check
+  17,160 R) and T-138 (`far_land.june_fields_t138`; `scenery.far_walls_t138`, about +60-100 objects; the sea pinned by a test).
+- **Kerb QA** (T-142, `docs/reviews/qa-kerb-paint-v0.40.23.md`): 93 % of T-135's changes confirmed in three films. Wrong:
+  421 m plain kerb, 188 m real line on tarmac, three kept lines, about 800 m of solid line lost, 1,258 m of painted kerb
+  not built, Cronk-y-Voddy's pattern (white blocks, 4-5 m gaps). **For Chris: Greeba 9,884-10,063 R raised or flat;
+  May Hill 38,462-38,530 L and 10,745-10,755 R painted or plain (left painted).**
+- **At work (two, the last today):** `kerb-fixes` (T-143, road: the QA's high and medium corrections behind a switch).
+  `hedge-bodies` (T-140, edge: the black rectangle at 44,301, the wall at 53,469 L, dark near walls, then the flat hedge
+  bodies; its steps 3 and 4 dropped on Chris's word and stay in the task). T-141 (objects) was stopped at launch: ready.
+  **Config appends at the end of `scenery:`: keep both sides.**
 - `6d09caf` "Course Logger 1.1.0" came from a cloud session on 20 Dec 05:35 (pull request 13's patch); Chris: keep it.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
@@ -95,4 +96,4 @@ Answered 20 Dec: export at 15:00; logger commit stays; Sulby's corner the 2025 h
 ## Housekeeping
 
 20 Dec, 10:18: 258 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.19` to `v0.40.23`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `edges-open`, `far-colours`. Merged, to remove when quiet: 61.
+`staging-0.39`, `trees-r4`; at work `kerb-fixes`, `hedge-bodies`. Merged or empty (`objects-3`), to remove when quiet: 64.

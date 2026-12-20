@@ -4,9 +4,9 @@ title: Objects left by T-137 - the Halfway House stand, Crosby's end wall, the C
 lane: objects
 sections: [all]
 priority: 2
-status: in-progress
+status: ready
 depends: []
-owner: objects-3 (Opus agent)
+owner:
 branch: objects-3
 needs_chris:
 validated_by:
@@ -35,3 +35,5 @@ What T-137 left or only half fixed (its report and sheets `work/objects_qa2/shee
 
 ## Log
 - 2026-12-20: claimed by objects-3 (Opus agent)
+- 2026-12-20: released: Session stopped seconds after launch on Chris's word of 20 Dec (no new work today); nothing done; add the gate at 6,084 R drawn as close-board panels
+- 2026-12-20: ready.
