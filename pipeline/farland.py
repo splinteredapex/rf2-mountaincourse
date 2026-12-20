@@ -197,6 +197,9 @@ class Land:
         if len(idx):
             ids = features.rasterize([(self.fields[k], int(k) + 1) for k in idx], out_shape=(px, px), transform=tr, fill=0, dtype="int32")
         C = np.where((ids > 0)[..., None], 0.75 * self.field_mean[ids] + 0.25 * base, base) * self.gain
+        jf = c.get("june_fields_t138") or {}
+        if jf.get("enabled", False) and (ids > 0).any():      # T-138: May's bare and yellow parcels into June's range
+            C = np.where((ids > 0)[..., None], june_fields(C, jf), C)
 
         def lines(geoms, width_m):
             if not geoms:
@@ -309,6 +312,61 @@ def mountain_distance(c, dist, lap_xy, lap_st):
         pts = np.c_[np.ravel(e), np.ravel(n)]
         return np.maximum(t_all.query(pts)[0], k * t_m.query(pts)[0]).reshape(np.shape(e))
     return f
+
+
+def _rgb_hsv(x):
+    """(..., 3) RGB 0..1 -> hue in degrees (0..360), saturation, value (HSV)."""
+    x = np.clip(np.asarray(x, float), 0, 1)
+    r, g, b = x[..., 0], x[..., 1], x[..., 2]
+    v = x.max(-1)
+    d = v - x.min(-1)
+    s = np.where(v > 0, d / np.maximum(v, 1e-12), 0.0)
+    dd = np.maximum(d, 1e-12)
+    h = np.where(v == r, (g - b) / dd % 6, np.where(v == g, (b - r) / dd + 2, (r - g) / dd + 4)) * 60.0
+    return np.where(d > 0, h, 0.0), s, v
+
+
+def _hsv_rgb(h, s, v):
+    h = (np.asarray(h, float) % 360) / 60.0
+    c = v * s
+    x = c * (1 - np.abs(h % 2 - 1))
+    z = np.zeros_like(c)
+    k = np.floor(h).astype(int) % 6
+    r = np.choose(k, [c, x, z, z, x, c])
+    g = np.choose(k, [x, c, c, x, z, z])
+    b = np.choose(k, [z, z, x, c, c, x])
+    return np.stack([r, g, b], -1) + (v - c)[..., None]
+
+
+def june_fields(rgb, jf):
+    """horizon.far_land.june_fields_t138 (T-138, 20 Dec 2026): a field parcel's colour (sRGB 0..1, after the grass gain)
+    brought into the range the June race films show. The colours are measured on 16 May 2025 (Sentinel-2), when 14 %
+    of the mapped field area (37.7 of 275 km2) was bare soil, a crop in flower or a cut sward: hue under 55 degrees,
+    brown to orange-yellow (MEASURED: the parcel means; the hue-under-40 group's median 133, 113, 84). The 2023 onboard
+    (June) shows no such field from the Mountain or the lowland roads: green pasture (hue 64-100, saturation about 0.4:
+    Gooseneck 867 s 135, 140, 83) and straw (rough grazing at 41,100 m, 866.7 s: hue 50, saturation 0.27-0.31) (SEEN,
+    docs/far-view.md). Here hue under hue_knee is pressed into hue_floor..hue_knee (order kept: a browner field stays the
+    strawiest), saturation is capped from straw_sat at the floor to free_sat at the knee, and the lightness over
+    value_ref is kept to value_k of itself (bare soil is brighter than any sward). Every hue at or over the knee is
+    unchanged and darker fields keep their lightness, so the patchwork of light and dark fields stays: a bare field
+    becomes a pale sage field, as a cut silage field reads from the Mountain. HSV 60 is pure yellow: a first try with the
+    floor at 50 and the knee at 66 (saturation 0.28-0.45) drew the 52,839 field lime-yellow in the offline render
+    (work/far_colours, private), so the floor sits above yellow. ESTIMATED: the four numbers."""
+    h, s, v = _rgb_hsv(rgb)
+    h = np.where(h > 300.0, 0.0, h)                    # reds past magenta count as the warmest
+    knee, floor = float(jf.get("hue_knee", 76.0)), float(jf.get("hue_floor", 62.0))
+    warm = h < knee
+    h2 = np.where(warm, floor + (knee - floor) * np.clip(h / knee, 0, 1), h)
+    w = np.clip((knee - h2) / max(knee - floor, 1e-6), 0, 1)
+    cap = float(jf.get("straw_sat", 0.22)) * w + float(jf.get("free_sat", 0.38)) * (1 - w)
+    s2 = np.where(warm, np.minimum(s, cap), s)
+    # lightness: bare soil and flowering crops are brighter than any June sward (the 52,839 field drew 35 levels over
+    # its neighbours in green, render after the first two steps): the part over value_ref is kept to value_k, fully
+    # for hues 15 degrees or more under the knee, eased to nothing at the knee; darker fields keep their lightness
+    t = np.clip((knee - h) / 15.0, 0, 1)
+    vr, vk = float(jf.get("value_ref", 0.40)), float(jf.get("value_k", 0.4))
+    v2 = v - t * np.maximum(v - vr, 0.0) * (1 - vk)
+    return np.where(warm[..., None], _hsv_rgb(h2, s2, v2), rgb)
 
 
 def haze_share(c, d):

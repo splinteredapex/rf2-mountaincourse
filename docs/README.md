@@ -49,7 +49,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `dressing.md` | Poles, lamps, gates, marshal posts and other furniture |
 | `crowds.md` | Race-day crowds and life. **Off by default since 15 Dec 2026**; kept for when it returns |
 | `sound.md` | Trackside sound: reverb, ambient loops |
-| `far-view.md` | What lies beyond the roadside: hills, haze, far woods |
+| `far-view.md` | What lies beyond the roadside: hills, haze, far woods; T-138: June field colours and the far mapped walls |
 | `pace-notes.md` | Corner facts from published guides, and their source codes |
 | `landmarks/` | One page per landmark (34): what the films and photos show, what is built (T-086 added `ramsey-filling-station.md` and `ramsey-grammar-school.md`, and a round 2 to `the-crosby.md`; T-044 added `st-ninians-school.md`; T-047 added `milntown.md`, the estate entrance and its corner; T-103 added `sulby-crossroads.md`, the Methodist church, the corner house and the shop corner; T-111 added `k-tree.md`, the K tree at 35,778 L and the Conker Fields; T-112 added `bishopscourt.md`, the bishops' palace, its chapel, lawn and the glen gate piers at 25,200-25,370; T-117 added `bray-hill-filling-station.md`, the EVF canopy, totem, shop and forecourt at 395-425 R); `fronts-at-pavement-t100.md` (T-100): six cells where a film puts a building at the pavement, two fixed by hand rows |
 | `point-to-point.md` | Building any logged road as a point-to-point track |

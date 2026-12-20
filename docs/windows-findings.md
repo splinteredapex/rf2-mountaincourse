@@ -4180,3 +4180,17 @@ bank, 21,375 L hedge with trees, 35,642 R untrimmed hedge, 11,100 L, 6,071 R, 33
 In the game: Doran's Bend and Laurel Bank right (a level verge, the hedge and wall standing up behind it), 21,375 L,
 14,240 R, 35,642 R; 17,160 R (built on no section); the verge in front of set-back hedges should not be a step or a
 terrace; frame rate in the lanes where hedges were added.
+
+## 20 Dec 2026, 10:28: T-138, far field colours and far mapped walls (section builds and offline renders; no lap build, no game run)
+
+No change to the road's paint, surface or line, and none to any wall within 60 m of the centre line. The far sea's colour
+is unchanged. `horizon.far_land.june_fields_t138` (on; false = the May 2025 colours of lap 0.40.22): the far land's
+mapped field parcels with a hue under 76 (bare soil, straw, flowering crops of 16 May 2025: 9.9 % of the far land seen
+from the course, 10.8 % from the Mountain, MEASURED by viewshed) are mapped into a pale yellow-green, order kept, the
+barest ones darkened toward the moor's lightness; 50 of 55 far-land tiles change, +0 MB. `scenery.far_walls_t138` (on;
+false = the walls of 0.40.22): the black curve over the hill (QA 44,301 R and 44,810 R) was mapped hill walls 150-1,500 m
+off showing their shaded face in dark slate, darkened again at the foot (MEASURED, offline renders). Faces over 150 m
+from the line go to their own objects per 2 km cell, without the foot darkening, normals bent toward the sky; beyond
+2,300 m not drawn. Sections: +14 to +27 objects, LOD0 triangles equal. Details, counts and what still looks dark:
+docs/far-view.md "T-138". In the game: 52,800-53,500 R (no orange field), 44,300-44,800 R (no black line on the hill),
+and whether far wall cells pop when driving the Mountain.

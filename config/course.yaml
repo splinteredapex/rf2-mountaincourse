@@ -597,6 +597,16 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
     # it dark and green-teal (hue 96-158) where the 2023 film has olive at 3 km and blue-grey at 5 km (hue 79, 208).
     # ESTIMATED: k and the stretch. enabled: false = haze by distance from the course, as 0.37.0.
     mountain_haze: {enabled: true, k: 0.85, stretch_m: [44000, 56200]}
+    # june_fields_t138 (T-138, 20 Dec 2026; pipeline/farland.june_fields, docs/far-view.md "T-138"): the field parcels'
+    # colours are Sentinel-2's of 16 May 2025, when 14 % of the mapped field area was bare soil, a crop in flower or cut
+    # sward (hue under 55: brown to orange-yellow; MEASURED). QA rounds 1 and 2 (52,839 R, 53,469) saw a yellow-orange
+    # field from the Mountain where the June 2023 onboard shows green and pale fields (SEEN 1092.0 s). On: a parcel hue
+    # under hue_knee is pressed into hue_floor..hue_knee (order kept; HSV 60 is pure yellow, so the floor is above it),
+    # its saturation capped from straw_sat (at the floor) to free_sat (at the knee) and its lightness over value_ref kept
+    # to value_k of itself; greener hues and darker fields unchanged, so the patchwork stays. Moor, heath, woods, towns,
+    # roads and the sea are not parcels and are not touched. ESTIMATED: the six numbers. Same map sizes: +0 MB.
+    # enabled: false = the May colours, as lap 0.40.22 (byte-identical maps).
+    june_fields_t138: {enabled: true, hue_floor: 62, hue_knee: 76, straw_sat: 0.22, free_sat: 0.38, value_ref: 0.40, value_k: 0.4}
   far_buildings_m: 2500        # mapped buildings beyond the roadside ones, as plain pitched-roof houses, out to here
   building_tile_m: 1000
   # far_marks (T-052, 18 Dec; pipeline/farmarks.py, docs/far-view.md "The Mountain, round 2"): what stands in the view from
@@ -4496,6 +4506,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
            why: "Quarry Bends right: a wooded bank behind a grass verge (car 1720.2-1728.2 s; 2023 611.7-612.6 s)"}
     relief: {enabled: true, scale_m: [1.3, 0.55], weights: [1.0, 0.5], tilt: 0.55, dark: 0.22, lift: 0.06,
              kinds: {hedge: 1.0, bank: 0.6, grass_verge: 0.45, moor_bank: 0.0}, seed: 133}
+  # far_walls_t138 (T-138, far lane, 20 Dec 2026; pipeline/far_walls.py, docs/far-view.md "T-138"): the black curve over
+  # the moor (QA 44,301 R and 44,810 R) is the map's hill walls 150-1,500 m off, whose face toward the road is the
+  # shaded one, in the Mountain's dark slate (wall_moor) and darkened at the foot: near-black at 2-3 px (MEASURED,
+  # offline renders). The 2023 onboard (937.9 s) shows those walls as a faint line, no dark line. On: every Walls face
+  # in `materials` further than from_m from the centre line (never under 60 m: no roadside wall changes) goes to its own
+  # object per wall object and cell_m of ground (a cell over 16,000 triangles cut in four), in `to` (keep = its own material; stone_wall drew a near-white line),
+  # without the foot darkening (lift_vc), its shading normal bent toward the sky by up to `bend` (eased in from from_m
+  # to full_m), so it is lit about as the ground it stands on; beyond drop_m (a 1.2 m wall under a pixel) it is not
+  # drawn. Same triangles (fewer past drop_m), a few objects more where far walls stand, no texture. ESTIMATED: every
+  # number. enabled: false = the walls of lap 0.40.22.
+  far_walls_t138: {enabled: true, from_m: 150, full_m: 400, bend: 0.75, to: keep, materials: [wall_moor, stone_wall],
+                   drop_m: 2300, lift_vc: true, cell_m: 2000}
 
   # T-136 (20 Dec 2026, edge lane; pipeline/edges_open.py, docs/hedges.md "T-136"): edges too open. The QA of lap 0.40.21
   # (docs/reviews/qa-lap-v0.40.21.md, edge action 2) found lawn or park trees at 10 of 60 stations where both films show
