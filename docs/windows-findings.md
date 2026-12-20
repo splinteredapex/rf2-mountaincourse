@@ -3610,3 +3610,16 @@ offline renders at 0.9 m against the 2023 onboard and the 2022 car film. Detail:
   export. Readings and sheets: docs/photo-textures.md "Buildings, round 2".
 - Road paint, surface, line: none.
 - ESTIMATED until driven: every amount. Check at Ballaugh (27,450) that the shaded white gables do not read dirty.
+
+## 20 Dec, 03:40: the open moor's hillsides, 100 m to 3 km (T-064 moor_far); offline renders only, no game run
+
+Branch `moor-far`. Full record: `docs/far-view.md` "T-064 (20 Dec 2026): the open moor's hillsides". No lap build, no
+export, no game run.
+- **Road surface, road paint and the driving line: unchanged.** No item names a road material; the sea, the far coast
+  and `moor_value` are untouched.
+- On: `moor_far_luma` (the open moor's IBL overlay in brightness only: the fine orange-and-blue speckle on the hillsides
+  was the overlay's chroma, verified by render) and `moor_measured.near_reach` (Sentinel-2's measured moor colour eased in
+  at 20-70 m from the centre line, not 40-160 m: Kate's right-hand heather, SEEN in the 2023 onboard at 1,116.7 s).
+- Cost: +0 MB, +0 triangles, +0 objects, alpha unchanged; near_reach changes vertex colours only.
+- To check in the game: no speckle on the slopes at 44,800 R and Windy Corner; Kate's right-hand moor dark heather-brown
+  beyond the green verge, not orange; no hard edge where it meets the verge.

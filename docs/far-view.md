@@ -673,3 +673,59 @@ What it would take:
 - Single far trees (`TreesFar`, `Trees`) carry no distance tint.
 - The Laxey wheel, Douglas's sea front: not modelled as landmarks from afar (masts and the mountain railway: T-052).
 - Six of the twelve places are not rendered; no second film was measured.
+
+## T-064 (20 Dec 2026): the open moor's hillsides at 100 m to 3 km (moor_far)
+
+Scope 40.5-56.5 km, the open moor (`scrub`, `moor_grass`, `moor_verge`) seen from the road. Road surface, paint and line,
+the sea, the far coast, the far land and `moor_value` untouched. Offline renders (`render_offline.py --triple --res
+1280x720 --height 0.9`, no game haze, the renderer's grade) of the 0.40.17 lap geometry with textures built in the worktree;
+the near-reach change on two section builds of 51.7-55.7 km (`--draw reach`). Sheets, film frames and scripts:
+`work/moor_far/` (private). Films for observation only: 2023 onboard (863-1144 s), 2022 car film (fog at most stations).
+
+**1. The speckle: cause verified, then cured (`texture_budget.items.moor_far_luma`, on).** The open moor's IBL overlay
+(`smc_<m>_Ova`, the 256 m moor mosaic at 512 px) is the mosaic divided by its mean per channel, so its colour layers
+became per-channel multipliers: chroma std 0.022 (R) and 0.035 (B) against 0.005 (G), i.e. blue +-7 % against red +-4 %,
+on an orange-against-blue axis (the mosaic's heather and sward against straw, and its 7-40 m drift's hue term
+`[1.0, 0.2, -1.2]`). Proof at 44,800 R (hillside box 100-500 m): with the overlay grey (no macro) the fine orange-and-blue
+speckle goes and the hill turns smooth; with brightness only (`overlay_chroma` 0) it goes and the tussock and drift
+texture stays; at 0.35 it is fainter but still there. Fine chroma (std of chroma minus its 9 px blur, sRGB): 4.42
+(0.40.17), 3.99 (0.35), 3.88 (0), 3.82 (grey: the rest is the grain and the renderer); brightness grain 4.39 -> 4.42;
+mean colour unchanged (164,158,117 -> 163,158,117). So the hue is left to the measured colours (`moor_film`, the
+vertex colour of `moor_measured`). Code: `materials_json._overlay_chroma`, key `pbr.scenery.materials.<m>.overlay_chroma`
+(absent = the old formula). Cost: +0 MB (same three files and sizes), no geometry, no draw call, no alpha.
+`on: false` = the 0.40.17 overlays: a texture build with the item off wrote smc_scrub/moor_grass/moor_verge_Ova
+byte-identical to 0.40.17's.
+
+**2. Kate's: the measured heather started too far out (`moor_measured.near_reach`, on).** Depth grid at 54,200 (0.40.17):
+the moor right of the road is `moor_grass`, 86 % of it at 30-160 m, where the measured pattern was eased in from 40 to
+160 m (weight 0-0.5 over most of that band), so it drew the straw mosaic and the made-up drifts. SEEN: the 2023 onboard at
+54,200 m (1,116.7 s) shows dark heather from about 20-30 m off the road on that side, behind a green verge; Sentinel-2
+(16 May 2025) shows the same heather block reaching the road. `near_reach` eases the measured pattern (and the made-up
+drifts' hand-over) in at 20-70 m; the film tone keeps 40-160 m; `moor_verge` (the green 5 m strip) is not a listed
+material. Section 51.7-55.7 km, off against on: `track.obj` differs in 8,931 vertex-colour lines only (no position,
+face or object; `scenery.obj` and `lod1.obj` identical). Moor right of the road at 54,200, 30-160 m: 149,149,108 hue 60
+sat 0.27 -> 145,143,109 hue 57 sat 0.25; 160-600 m: hue 46 -> 44 (film: heather 107,101,88 hue 40 sat 0.18, grass
+118,116,88 hue 57 sat 0.25; renders sit about 0.1 lighter than the film throughout). Windy Corner (52,212) right
+160-600 m: hue 52 -> 51. Darker and browner where the films show heather: a step toward the film, not all the way.
+ESTIMATED: 20 and 70 m. `enabled: false` = 40-160 m (tests/test_moor_far.py: vertex colours identical to before).
+
+**3. A far-moor macro from a CC0 photograph: not done.** Past about 300 m the overlay is mipped to texels of 8-64 m, so
+what shows is the vertex colour; a photo could only add the 2-40 m layer, which needs a top-down picture of moorland
+at about 0.5 m a pixel over 256 m. T-114 found none under CC0, and a search on 20 Dec found none either (Geograph moor
+photos are CC-BY-SA; Unsplash after 2017 is not CC0). A ground-level heather photo quilted to 256 m would be the wrong
+scale. The 20-300 m pattern (heather sheets, bracken beds, intakes) is the measured vertex colour's job (2 above).
+
+Readings (sheets `work/moor_far/sheets/sheet_<station>.jpg`: 0.40.17 | moor_far_luma | section near_reach off | on |
+films; the section panes draw only what is in reach, and their cut banks in 0.40.17's maps, so compare them with each
+other only). 44,800 R and 52,212 hill: **better**, the orange-and-blue speckle on the slopes gone, same colour, texture kept.
+41,000, 46,200, 49,300: the same at a glance (the speckle was faint there). 54,200 R: **better**, the moor beyond the
+verge browner and darker, nearer the film's heather; still lighter and more straw than the film. 53,700: slightly
+browner. 55,400 (the Creg): the moor is not in view; nothing to judge. Still unlike the films everywhere: the
+hillsides are smooth sheets with soft drifts; the films' sharp-edged heather blocks, bracken beds and the bright green
+intakes below the mountain wall (54,200 R, 2 km) are softer here (20 m data on a 30 m terrain grid beyond 250 m).
+
+Budget: textures +0 MB; triangles +0; objects +0; alpha unchanged. Tests `tests/test_moor_far.py`.
+
+Judge in the game (the offline renderer has no haze or the game's tone mapping): the hillsides at 44,800 R and Windy
+Corner free of speckle and not flatter than before; Kate's right-hand moor (54,200) dark heather-brown beyond a green
+verge, not orange; no hard line where the heather now meets the verge 20-30 m out.
