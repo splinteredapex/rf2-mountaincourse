@@ -514,6 +514,48 @@ texture_budget:
         cc0.moor_photo.cells: {gorse_a: {photo: gorse}, bracken_a: {photo: bracken, ragged: false},
                                bracken_b: {photo: bracken_dead, ragged: false, match: lum, sat: 0.55},
                                bilberry_a: {photo: bilberry, contrast: 0.8}}}}
+    # ---- T-115 buildings from photographs (20 Dec 2026; docs/photo-textures.md "Buildings (T-115)"; pipeline/bldphoto.py).
+    # Chris, 19 Dec: "more photography, rather than building vectors". Audit (0.40.17 lap, offline, six village stations):
+    # windows 2.1 % of the screen (6.7 % at Bray Hill, 4.6 % Parliament Square), doors 0.3 %, slate roofs 0.8 %. Photos:
+    # Wikimedia Commons, CC0 on each file's own page (assets/cc0/building/<name>/source.json, assets/cc0/CREDITS.md);
+    # observed only, never the films or the owner's photos. Crops are [photo, x0, y0, x1, y1] in fractions of the photo.
+    # photo_windows: the glass of every window cell (atlas bld_window) from crops of real glass: upper sashes reflect sky,
+    #   trees and the houses opposite; lower sashes show nets, curtains, blinds and dark rooms; shopfront panes reflect the
+    #   street. The drawn frames, bars, rail, sill, reveal ring, normal map, AO, shadows and the spec map are unchanged
+    #   (s_bld_window and n_bld_window byte-identical; glass spec 0.85, so it still shines as glass), as are the frame
+    #   colours per style. Each crop is scaled to the drawn glass's mean brightness x level, with 70 % of its own colour.
+    #   Crops chosen per style by eye (crops sheet work/bld_photo/crops.jpg): none with a car, a clapboard house or blinds.
+    #   SEEN (2023 onboard, Kirk Michael 23.3-23.7 km, Union Mills, Parliament Square): white sashes and uPVC with dark
+    #   glass, nets downstairs, sky in the upper panes. ESTIMATED: level, chroma, which crop goes where. +0 MB (same atlas).
+    #   on: false = the drawn glass of 0.40.17 (byte-identical).
+    photo_windows: {on: true, set: {cc0.bld_photo.windows: {level: 0.85, chroma: 0.7, contrast: 1.0, cells: {
+        sash_white:       {upper: [[cottage_sash_ie, 0.468, 0.548, 0.618, 0.638]], lower: [[lace_bay_pgh, 0.405, 0.615, 0.58, 0.75]]},
+        casement_white:   {whole: [[shop_reflections_pgh, 0.225, 0.173, 0.388, 0.274]]},
+        sash_timber:      {upper: [[shop_reflections_pgh, 0.803, 0.173, 0.967, 0.274]], lower: [[curtain_casement_pgh, 0.758, 0.39, 0.857, 0.675]]},
+        modern_dark:      {whole: [[cottage_sash_ie, 0.468, 0.548, 0.618, 0.638]]},
+        cottage_white:    {whole: [[cottage_sash_ie, 0.465, 0.668, 0.617, 0.762]]},
+        sash_black:       {upper: [[shop_reflections_pgh, 0.03, 0.173, 0.197, 0.274]], lower: [[sashes_pgh, 0.218, 0.638, 0.307, 0.747]]},
+        shopfront:        {shop: [[shop_reflections_pgh, 0.225, 0.173, 0.388, 0.274], [shop_reflections_pgh, 0.03, 0.173, 0.197, 0.274],
+                                  [shop_reflections_pgh, 0.61, 0.173, 0.777, 0.274]],
+                           shop_low: [[shop_reflections_pgh, 0.225, 0.765, 0.388, 0.96], [shop_reflections_pgh, 0.418, 0.765, 0.58, 0.96],
+                                      [shop_reflections_pgh, 0.225, 0.765, 0.388, 0.96]]},
+        shopfront_timber: {shop: [[shop_reflections_pgh, 0.803, 0.173, 0.967, 0.274], [shop_reflections_pgh, 0.225, 0.173, 0.388, 0.274]],
+                           shop_low: [[shop_reflections_pgh, 0.418, 0.765, 0.58, 0.96], [shop_reflections_pgh, 0.225, 0.765, 0.388, 0.96]]}}}}}
+    # photo_doors: the door leaf (atlas bld_door) takes the light and shade of a photographed Georgian four-panel door
+    #   (12 Carlton Terrace, Edinburgh): mouldings, paint and wear, warped so its panels sit on the drawn panels (whose
+    #   relief, normal map and spec are unchanged), its brass filled from the rails around it (the drawn letterbox and
+    #   knob are kept). Luminance only, mean 1: the eight paint colours stay as drawn, one per house. ESTIMATED: contrast.
+    #   +0 MB. on: false = the drawn leaf of 0.40.17 (byte-identical).
+    photo_doors: {on: true, set: {cc0.bld_photo.doors: {photo: [door_four_panel_edi, 0.284, 0.302, 0.706, 0.684],
+        panels_x: [0.075, 0.418, 0.60, 0.945], panels_y: [0.045, 0.55, 0.655, 0.895],
+        mask: [[0.60, 0.56, 0.95, 0.63], [0.93, 0.40, 1.0, 0.90]], even: 0.12, contrast: 0.7, clip: [0.6, 1.35]}}}
+    # photo_roofs: the slate roofs' CC0 scan (Poly Haven roof_slates_03, already the slate grain since 13 Dec) laid at
+    #   8 m a tile instead of 4 m: measured on the scan, 29 courses a tile, so 0.138 m courses and 0.108 m wide slates on
+    #   the houses, about half the size of the Welsh slates on Manx roofs (a 20 x 10 in or 24 x 12 in slate is laid at a
+    #   0.21-0.27 m gauge and is 0.25-0.30 m wide). Now 0.276 m courses, 0.216 m wide. Same 1024 px map (128 px a metre,
+    #   35 px a course): +0 MB. ESTIMATED: slate size, from standard slate sizes (the films show slate rows only as a
+    #   texture at 10-40 m). bld_slate and roof_slate. on: false = the 4 m tile.
+    photo_roofs: {on: true, set: {cc0.details.slate.tile_m: 8}}
     # tarmac_grain_t040 (T-040, 18 Dec; Chris after driving 0.36.0, 17 Dec: "Tarmac grain needs slightly smoothing; it's a
     # little repetitive on the eyes, especially with HDR off"; reason in docs/windows-findings.md "18 Dec, tarmac grain
     # (T-040)"). CAUSE (measured, work/tarmac_t040): the 2 m grain's light chips (6 % of chips at 1.7x) stored up to 2.4x

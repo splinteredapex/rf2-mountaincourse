@@ -1,0 +1,17 @@
+{
+ "title": "File:Sharpsburg reflected in the window of a building on Main Street, 2023-07-30.jpg",
+ "author": "Cbaile19",
+ "licence": "CC0",
+ "licence_url": "",
+ "url": "https://commons.wikimedia.org/wiki/File:Sharpsburg_reflected_in_the_window_of_a_building_on_Main_Street,_2023-07-30.jpg",
+ "source": "Wikimedia Commons",
+ "fetched": "2026-12-20",
+ "crop": [
+  0,
+  0,
+  4320,
+  3240
+ ],
+ "size": 1600,
+ "processed": "cropped and resized; tools/cc0_import.py --photo"
+}

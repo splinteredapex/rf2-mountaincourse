@@ -60,6 +60,10 @@ def main():
                     help="a single CC0 photo (Wikimedia Commons, written by the survey's wm_get: photo.jpg + source.json): "
                          "crop this square (fractions of width and height), resize to <size>, store as "
                          "assets/cc0/plants/<name>/photo.jpg (pipeline/plantphoto.py fills plant cards from it)")
+    ap.add_argument("--building", action="store_true",
+                    help="with --photo: keep the crop's aspect, longest side <size>, and store it as "
+                         "assets/cc0/building/<name>/photo.jpg (T-115: pipeline/bldphoto.py fills window glass and "
+                         "door leaves from it)")
     a = ap.parse_args()
     if a.src == "credits":
         return credits()
@@ -118,13 +122,18 @@ def main():
 def credits():
     base = ROOT / "assets/cc0"
     rows, prow = [], []
-    for d in sorted(p for p in base.iterdir() if p.is_dir() and p.name != "plants"):
+    for d in sorted(p for p in base.iterdir() if p.is_dir() and p.name not in ("plants", "building")):
         m = json.loads((d / "source.json").read_text(encoding="utf-8"))
         rows.append(f"| `{d.name}` | {m['name']} | {m['source']} | {', '.join(m['authors'])} | {m['url']} | CC0 1.0 | "
                     f"{m['fetched']} | {m['real_m']} m -> {m['tile_m']} m, {m['size']} px |")
     for d in sorted((base / "plants").iterdir()) if (base / "plants").exists() else []:
         m = json.loads((d / "source.json").read_text(encoding="utf-8"))
         prow.append(f"| `plants/{d.name}` | {m['title'].replace('|', '/')} | {m['source']} | {m['author']} | {m['url']} | "
+                    f"{m['licence']} | {m['fetched']} | crop {m['crop']} -> {m['size']} px |")
+    brow = []
+    for d in sorted((base / "building").iterdir()) if (base / "building").exists() else []:
+        m = json.loads((d / "source.json").read_text(encoding="utf-8"))
+        brow.append(f"| `building/{d.name}` | {m['title'].replace('|', '/')} | {m['source']} | {m['author']} | {m['url']} | "
                     f"{m['licence']} | {m['fetched']} | crop {m['crop']} -> {m['size']} px |")
     txt = """# CC0 texture sources: credits
 
@@ -149,7 +158,16 @@ A square crop of a frame-filling photo of the plant; `pipeline/plantphoto.py` fi
 
 | Folder | File | Library | Author | URL | Licence | Fetched | Used |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-""" + "\n".join(prow) + "\n"
+""" + "\n".join(prow) + """
+
+## Building photos (window glass and door leaves, T-115 `cc0.bld_photo`)
+
+Photographs of real windows and doors, observed square-on; `pipeline/bldphoto.py` fills the drawn window panes and door
+leaves of the `bld_window` / `bld_door` atlases from crops of them (the drawn frames, colours and depth are kept).
+
+| Folder | File | Library | Author | URL | Licence | Fetched | Used |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+""" + "\n".join(brow) + "\n"
     (base / "CREDITS.md").write_text(txt, encoding="utf-8")
     print(f"CREDITS.md: {len(rows)} sets, {len(prow)} photos")
 
@@ -160,18 +178,24 @@ def photo(a):
     lic = meta["licence"]
     if not ("CC0" in lic or lic.lower().startswith("public domain")):
         sys.exit(f"{a.src}: licence {lic} is not CC0 / public domain")
-    im = Image.open(src / "photo.jpg").convert("RGB")
+    im = Image.open(next(f for f in sorted(src.glob("photo.*")) if f.suffix.lower() in (".jpg", ".jpeg", ".png"))).convert("RGB")
     w, h = im.size
     x0, y0, x1, y1 = (float(t) for t in a.photo.split(","))
     box = (int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h))
-    out = ROOT / "assets/cc0/plants" / a.name
+    out = ROOT / "assets/cc0" / ("building" if a.building else "plants") / a.name
     out.mkdir(parents=True, exist_ok=True)
-    im.crop(box).resize((a.size, a.size), Image.LANCZOS).save(out / "photo.jpg", quality=90, subsampling=0)
+    c = im.crop(box)
+    if a.building:   # keep the aspect: the window and door crops are taken from it in fractions
+        k = a.size / max(c.size)
+        c = c.resize((max(1, round(c.width * k)), max(1, round(c.height * k))), Image.LANCZOS)
+    else:
+        c = c.resize((a.size, a.size), Image.LANCZOS)
+    c.save(out / "photo.jpg", quality=90, subsampling=0)
     rec = {"title": meta["title"], "author": meta.get("author", ""), "licence": lic, "licence_url": meta.get("licence_url", ""),
-           "url": meta["page"], "source": "Wikimedia Commons", "fetched": str(datetime.date.today()), "crop": box,
+           "url": meta.get("page") or meta["url"], "source": "Wikimedia Commons", "fetched": str(datetime.date.today()), "crop": box,
            "size": a.size, "processed": "cropped and resized; tools/cc0_import.py --photo"}
     (out / "source.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
-    print(f"plants/{a.name}: crop {box} of {w}x{h} -> {a.size} px, {(out / 'photo.jpg').stat().st_size / 2**20:.2f} MB")
+    print(f"{out.parent.name}/{a.name}: crop {box} of {w}x{h} -> {a.size} px, {(out / 'photo.jpg').stat().st_size / 2**20:.2f} MB")
 
 
 if __name__ == "__main__":

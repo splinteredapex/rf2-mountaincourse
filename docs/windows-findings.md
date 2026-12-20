@@ -3526,3 +3526,20 @@ hedge's lower face (T-091), the K tree and the Conker Fields (T-111), Bishopscou
 - Road paint: the edge dashes off the tarmac at the Conker Fields' left kerb (reason in "19 Dec, 22:44: the Conker
   Fields' left kerb and edge paint"). Road surface and line: none.
 - ESTIMATED until driven: everything above. Not seen in the game.
+
+## 20 Dec: buildings from photographs (T-115), offline only, no game run
+
+Branch `bld-photo`. Three switches in `config/materials.yaml` `texture_budget.items`, all on, each `false` = 0.40.17:
+`photo_windows` (window glass from CC0 photos of real glass), `photo_doors` (door leaves shaded from a photographed
+four-panel door, each door's own colour kept), `photo_roofs` (the slate scan at 8 m a tile, Welsh-slate size). Record:
+`docs/photo-textures.md` "Buildings (T-115)".
+
+- Road paint, road surface and line: none.
+- MEASURED: windows 2.1 % of the screen (6.7 % at 400, 4.6 % at 38,140), doors 0.3 %, slate 0.8 % on the 0.40.17 lap;
+  slate scan 29 courses a tile (0.138 m courses at 4 m). Texture memory +0 MB, draw calls +0; switches off: the 26
+  window, door and slate DDS byte-identical to 0.40.17.
+- SEEN (offline renders, sheets `work/bld_photo/sheets/`): shopfront glass reads as reflecting glass at Bray Hill and
+  Parliament Square; slate rows legible on near roofs; the Kirk Michael oak door shows its mouldings; sashes seen edge-on
+  unchanged (the glass is mostly reflection there).
+- ESTIMATED until driven: glass brightness against the films (the films' glass is darker), doors at speed, the slate
+  rows' look under game light, any moire at distance. The slate scale reaches the game with the next export (UV scale).

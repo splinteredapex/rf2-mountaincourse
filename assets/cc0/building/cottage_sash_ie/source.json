@@ -1,0 +1,17 @@
+{
+ "title": "File:Newtown thatched cottage detail.png",
+ "author": "A.-K. D.",
+ "licence": "CC0",
+ "licence_url": "",
+ "url": "https://commons.wikimedia.org/wiki/File:Newtown_thatched_cottage_detail.png",
+ "source": "Wikimedia Commons",
+ "fetched": "2026-12-20",
+ "crop": [
+  0,
+  0,
+  1665,
+  1497
+ ],
+ "size": 1600,
+ "processed": "cropped and resized; tools/cc0_import.py --photo"
+}

@@ -82,6 +82,10 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
   painted reveal ring, a raised frame, the glass set back with a head and jamb shadow, net curtains in about half,
   and the terrace opposite reflected; its own normal map `n_bld_window.dds` (legacy sBump and the IBL normal) and
   AO. The door atlas `bld_door` the same (`n_bld_door.dds`).
+  Since T-115 (20 Dec, `texture_budget.items.photo_windows`, `pipeline/bldphoto.py`) the glass of each style is a crop of
+  a CC0 photograph of real glass (reflections, nets, curtains; `assets/cc0/building`), drawn over by the same frames,
+  bars, reveal and maps; `photo_doors` gives the door leaves a photographed four-panel door's light and shade in each
+  door's own colour; `photo_roofs` lays the slate scan at 8 m (Welsh-slate size). docs/photo-textures.md "Buildings (T-115)".
 - Stone walls and sod banks: the height wanders by +-10-20 % over 2-13 m. The sides lean in (a sod
   bank is half as wide on top, stone walls slightly battered), and sod banks are grassed on top
   (`grass_verge`) with a gorse, bracken or heather clump every 3-9 m.
