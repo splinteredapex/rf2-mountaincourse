@@ -60,6 +60,7 @@ import edges_open
 import hedge_bushes
 import hedge_forms
 import wall_faults
+import hedge_bodies
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -758,6 +759,7 @@ class Scenery:
     def __init__(self, cfg, root: Path, pe, pn, te, tn, half, st, pit_rows=None, rng_seed=1):
         self.c = {**DEFAULTS, **(cfg.get("scenery") or {})}
         hedge_forms.configure(self.c)       # T-133 (scenery.hedge_forms_t133): round crowns, relief
+        hedge_bodies.configure(self.c)      # T-140 (scenery.hedge_bodies_t140): hedge bodies
         FILM_SKIP_PLANTS[0] = bool(self.c.get("film_colour_skip_plants", True))
         CAR2022_ON[0] = bool((self.c.get("film") or {}).get("car2022", True))
         _FILM_CELLS.clear()                 # film_edge_cells is cached per file: the switch may differ between builds
@@ -1643,7 +1645,8 @@ class Scenery:
                              ("video_harrison", "med"): 2, ("video_2023", "low"): 1})
         rows = list(csv.DictReader(path.open(encoding="utf-8")))
         fixes = [f_ for f_ in (self.c.get("survey_edge_fixes") or []) + fences_t122.edge_fixes(self.c) +
-                 edge_heights.edge_fixes(self.c) + edge_kinds.edge_fixes(self.c) + edges_open.edge_fixes(self.c)
+                 edge_heights.edge_fixes(self.c) + edge_kinds.edge_fixes(self.c) + edges_open.edge_fixes(self.c) +
+                 hedge_bodies.edge_fixes(self.c)
                  if fix_on(self.c, f_) and f_.get("value") in SURVEY_EDGE]
         frames = []
         fh_path = getattr(self, "work", self.root) / "data/edge_heights_film.csv"
@@ -6741,7 +6744,21 @@ class Scenery:
                     for j in range(6):
                         m.face([pr[j][k], pr[j + 1][k], cc_], tt, tint=_tm(shaded, canopy_t))
                     continue
-                m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
+                en_t140 = hedge_bodies.cpart("ends") if (mat == "hedge" and veg) else None
+                if en_t140 is not None and float(en_t140.get("cap_bulge", 0.0)) > 0.0:
+                    # T-140 ends: the hedge's end closed by a low dome of four faces round a point bulged out along
+                    # the hedge, lit round, not one flat quad (the box end at 19,020 L)
+                    ring_ = [np.array([*L[k], z[k] - 0.2]), np.array([*R[k], z[k] - 0.2]),
+                             np.array([*Rt[k], z[k] + hk[k]]), np.array([*Lt[k], z[k] + hk[k]])]
+                    Q_ = hedge_bodies.end_dome(ring_[0], ring_[3], ring_[2], ring_[1], tt, en_t140)
+                    for a_ in range(4):
+                        p0_, p1_ = ring_[a_], ring_[(a_ + 1) % 4]
+                        m.face([P(*p0_), P(*p1_), P(*Q_)], tt, hedge_bodies.dome_uv([p0_, p1_, Q_], tt, z[k]),
+                               vn=[hedge_bodies.dome_normal(x_, Q_, tt) for x_ in (p0_, p1_)] +
+                               [tt / max(float(np.linalg.norm(tt)), 1e-9)])
+                    self.stats["hedge_bodies_t140_end_domes"] = self.stats.get("hedge_bodies_t140_end_domes", 0) + 1
+                else:
+                    m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
                 if crown_h is not None and crown_h[k] > 0.01:
                     top_m.face([P(*Lt[k], z[k] + hk[k]), P(*Rt[k], z[k] + hk[k]), P(*crown_xy[k], z[k] + hk[k] + crown_h[k])], tt)
                 if ridge is not None:
@@ -9213,7 +9230,8 @@ class Scenery:
         # T-122 (scenery.fences_t122 shape, bray_wall): the films' fence shapes and the Bray brick wall, as fix entries after
         # the config's own (later claims win); [] with them off
         for f_ in (self.c.get("survey_edge_fixes") or []) + fences_t122.edge_fixes(self.c) + edge_heights.edge_fixes(self.c) + \
-                edge_kinds.edge_fixes(self.c) + edges_open.edge_fixes(self.c):
+                edge_kinds.edge_fixes(self.c) + edges_open.edge_fixes(self.c) + hedge_bodies.edge_fixes(self.c):
+            # (T-140, scenery.hedge_bodies_t140.fixes: hedges the films show otherwise, after T-136's)
             # (T-136, scenery.edges_open_t136.fixes: the QA's too-open places and edge kinds, after T-131's; [] when off)
             if not fix_on(self.c, f_) or f_.get("value") not in SURVEY_EDGE:
                 continue

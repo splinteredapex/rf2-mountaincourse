@@ -4206,3 +4206,17 @@ on the bank's crest, top 2.1-3.0 m over the road (SEEN 2023 1101.4-1105.4 s, car
 darkening lifted and normals bent toward the sky, eased in with distance; walls beside the car untouched. No object
 added. Details: docs/stone-walls.md "T-140". In the game: 44,300 L (a thin dark drain, not a black slab), 53,400-53,650 L
 (the wall on the bank's crest, no kink at its ends), and the Mountain's walls 50-150 m off from a distance.
+
+## 20 Dec 2026, 12:14: T-140 step 2, hedge bodies (section builds and offline renders; no lap build, no game run)
+
+No change to the road's paint, surface, line, heights, width or camber. Switch `scenery.hedge_bodies_t140` (on; false =
+lap 0.40.23; each part has its own `enabled`). Shaped hedges: bulge, shoulder and top edge drawn in (never out) by
+2.4 and 1.2 m noise 0.08-0.22 m deep, top line rising and falling 0.06-0.18 m, pockets darker; the last 1.8 m of a run
+drawn in and lowered. Every hedge end, shaped or clipped, closed by a low four-face dome instead of a flat full-height
+quad. Clipped hedges: the face drawn in by up to 0.12 m as one sheet, the top wandering 0.08 m. 19,003-19,133 L: one
+overgrown hedge under ash trees, high, replacing the survey's "tall clipped hedge" that stood 1.1 m above the bushes in
+front as a cut-faced box (SEEN 2023 396.6-397.4 s, car 2022 1116.3-1123.9 s). Objects equal; triangles +12 to +76 a
+view; leaf overdraw equal; hedge tops mean -0.01 m. Only 19,010 L reads clearly different; the rest is small against
+the texture and sprays. Details and what still reads wrong (22,300 L and 57,025 R called clipped hedge where the films
+show wild hedge or none): docs/hedges.md "T-140". In the game: 19,010 L (no box under the trees), hedge ends anywhere
+(rounded, not cut), and frame rate in the hedged lanes.

@@ -1630,3 +1630,87 @@ nothing; four cells were lowered by T-128's lap-wide rules (7,100 R 3.7 -> 2.5 m
   drifts carried over `moor_bank` (it uses the terrain's own material so the drifts run on over the bank).
 - 17,154-17,180 R is not verified on a build (no section can cover 16.4-17.2 km): check on the next lap build.
 - 56,300 L (from T-133): a stone-faced bank drawn as a sod-bank mound: not looked at.
+
+## T-140: hedge bodies (20 Dec 2026, edge lane; section builds and offline renders, no lap build, no game run)
+
+Chris after 0.39.1: "hedges generally look too blocky and underdeveloped, especially Vs road"; the QA of 0.40.21
+repeated it at 12 of 60 stations. Switch `scenery.hedge_bodies_t140` (each part on; `enabled: false` on the block or a
+part = as lap 0.40.23). Code `pipeline/hedge_bodies.py`, hooks in `pipeline/hedge_bushes.py` (`_draw_shaped`,
+`draw_rows`) and `pipeline/scenery.py` (`_wall`'s end caps, the fix lists). Tests `tests/test_t140_hedge_bodies.py`.
+Sheets (private): `work/hedge_bodies/sheets/` (2023 onboard and 2022 car frames over before/after renders at eye 1.2 and
+0.9 m). The wall faults of the same task are in `docs/stone-walls.md` "T-140".
+
+### What drew the flat planes (MEASURED, section builds of 0.40.23's code, renders with the sprays hidden)
+
+- **A shaped hedge** (`_draw_shaped`) is four rows of points 1 m apart (bulge, shoulder, top edge, ridge) over a foot
+  every 2 m: the foot-to-bulge band is one plane 2 m wide and 0.45 of the height tall; the bush shapes move the light
+  only at their corners (10,640 L, 33,300 R). The sprays (`Shrubs`/`hedge_edge`) cover about half of the face.
+- **A clipped hedge** (`draw_rows` without the skyline: every hedge the film notes call clipped or trimmed) is four
+  straight quads a 2 m segment: ruler-flat faces and tops (5,190 L, 10,145 R, 25,475 L, 28,512 L, 57,025 R).
+- **Hedge ends** were closed by one flat quad, full height. The "box" at 19,010 L was a clipped hedge's cut end: the
+  2023 row 19,028-19,133 L ("tall clipped hedge 2-2.5 m with trees overhead") started 1.1 m above the 19,003-19,028
+  bushes. SEEN 2023 396.6-397.4 s and car 1116.3-1123.9 s: one ragged hawthorn and blackthorn hedge under ivy-clad ash
+  trees, no step.
+- **The pale slashes at 32,950 R** are sun flecks through the tree canopy's shadow (`TreeDapple`, `TreeShadow`) on the
+  sprays and the body: they vanish with `--shadows off`. Not a hedge form; left to the trees and platform lanes.
+
+### What changed
+
+| Part | What | Cost |
+| --- | --- | --- |
+| `lumps` | every bulge, shoulder and top-edge point of a shaped hedge drawn in (never out) by 3-D value noise at 2.4 and 1.2 m, 0.08-0.22 m deep (0.06 of the height); the top edge and ridge rise and fall 0.06-0.18 m; the shading normals turn with the moved surface (geo_k 0.4); the pockets darker (ao 0.25) | none |
+| `ends` | a shaped hedge's last 1.8 m drawn in (0.55 of the room) and lowered (0.3 of its height); every end, shaped or clipped, closed by a low dome of four faces round a point 0.2 of the end's height out along the hedge and 0.15 down, lit round | +2 triangles an end |
+| `clipped` | a clipped hedge's bulge, shoulder and top-edge points drawn in by up to 0.12 m (3.0 and 1.2 m noise; the lower rows follow the top so the face moves as one sheet), the top edge wandering 0.08 m, the pockets darker (ao 0.35), normals from the moved face | none |
+| `fixes` | 19,003-19,133 L: one overgrown hedge, high, with ash trees (the films above); the survey row's "clipped" no longer applies there | none |
+
+The plan outline (and the collision built from it) never grows: every point moves in toward the hedge's middle (tests).
+Tried and dropped: a low row up the foot-to-bulge band (the fan from the 2 m foot creased the lower face into slanted,
+rock-like facets at 10,640 L) and lumps at 1.4/0.6 m with geo_k 1.0 and ao 0.45 (dark angular pockets).
+
+### Measured
+
+Section builds, the same config with the block off (before) and on (after):
+
+| Station | Hedges objects | Hedges triangles | All triangles in view | Leaf overdraw (screens) |
+| --- | --- | --- | --- | --- |
+| 2,000 | 4 = 4 | 3,912 -> 3,960 | 195,818 -> 195,866 | 11.848 = 11.848 |
+| 13,500 | 3 = 3 | 1,334 -> 1,346 | 171,918 -> 171,930 | 14.636 = 14.636 |
+| 59,700 | 2 = 2 | 16,602 -> 16,678 | 174,544 -> 174,620 | 15.965 = 15.965 |
+
+`tools/view_budget.py`: 1.75-2.6 km 331 objects both, worst 180-degree view 390,846 -> 390,886 triangles; 59.25-59.95 km
+316 objects both, 354,629 -> 354,809. Hedge tops (`tools/edge_height_audit.py`, 10 m cells): mean change -0.01 m at
+9.85-10.9, 18.7-19.5 and 32.6-33.7 km, 95th percentile 0.14-0.17 m, except 19,010-19,100 L (the fix: 1.0-2.5 m ->
+1.7-2.7 m, the films' 2-2.5 m) and run ends lowered by the ends part (32,600-32,650: 0.4-0.5 m).
+
+### How it reads now (sheets, honest)
+
+- 19,010 L: the box is gone; one ragged hedge under the trees, as both films. Still too even and too bright a green
+  against the 2023 film's dark shade.
+- 10,640 L (the tall hedge before the clipped one on the right): the lower face is more mottled and less regular; the
+  crowns' flat lids (seen with the sprays hidden) are unchanged, mostly covered by the sprays. Still reads smoother and
+  more uniform than the films' dark, deep conifer-like hedge.
+- Clipped hedges (5,190 L and the others): the change is too small to see from the road at speed; they still read as
+  ruler-flat slabs. Both films call 5,190 L "tall clipped hedge on a bank", so it stays clipped; what reads wrong now is
+  its tone (one even dark green, no light and shade) more than its form.
+- 33,300 R and 32,950 R: little change; the films show a wild, grassy, overgrown hedge bank, the model a dark smooth
+  face. The pale slashes at 32,950 R are the canopy shadow's sun flecks (above).
+- 56,300 L, 58,360 L, 3,750 R, 1,105, 36,661: no visible change. At 56,300 L the hedge 11 m off (behind the sod bank
+  the films show) keeps its faceted end; the others are walls, sod banks, shrubs and trees in view.
+- 22,300: the big hedge end on the right is a little rounder; the long hedge on the left is still one ruler-flat clipped
+  slab, where both films (2023 465.6 s, car 2022) show a wild, overgrown hedge on both sides. A data question (the
+  survey calls it clipped), not changed here.
+- 25,475 L: no visible change; the pale shapes on the bank are the canopy shadow's sun flecks, as at 32,950 R.
+- 57,025 R: no visible change; the model draws a long, even hedge where both films (2023 1173.1 s, car 2022 3084.2 s)
+  show a rough grass bank with gorse and no hedge. A data question, not changed here.
+- Honest summary: the box at 19,010 L is the only change a driver will notice. The lumps and clipped wander are
+  real (measured above) but small against the texture and the sprays; the acceptance line "no flat plane wider than
+  about 1.5 m on uncut hedge" is not met where the survey calls a wild hedge clipped (22,300 L, 57,025 R).
+
+### What is left
+
+- Tone and light of clipped hedges (a light-and-shade field along the face, or a second leaf tone), and a rougher,
+  grassier look for wild hedge banks (33,300 R, 32,950 R): material work, not geometry.
+- The crowns' flat lids under the sprays (10,640 L).
+- The canopy shadow's sun flecks on hedges (32,950 R): trees or platform lane.
+- Survey rows that call a hedge clipped where a later film shows it overgrown or absent: fixed only at 19,010 L; seen
+  also at 22,300 L (wild in both films) and 57,025 R (no hedge in either film), the rest of the lap not checked.
