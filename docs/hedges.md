@@ -1421,3 +1421,85 @@ Worst views: within 450 triangles of the off builds, objects equal (highest 301,
   vertical face at the kerb where both films show a grass verge, then a wooded bank set back. Not quick: it needs the
   hedge's face set back and leaned on banks the films call wooded or ivy-clad, and broken by tree trunks; its own task.
 - 32,080: sheet made (`work/edge_kinds/sheets/32080.jpg`); not judged in detail.
+
+## T-133: faceted lumps and flat hedge walls (20 Dec 2026, edge lane)
+
+Chris after 0.39.1: "Hedges generally look too blocky and underdeveloped, especially Vs road". QA of 0.40.20 (edge action 2)
+and 0.40.21: hedge tops and banks drawn as big faceted humps at 21 stations, and a 3 m flat green face at the kerb at
+30,040 R (Quarry Bends). `pipeline/hedge_forms.py`, hooks in `scenery.py`, `hedge_bushes.py` and one in `build_track.py`
+(the relief pass, after the normals are smoothed). Switches in `scenery.hedge_forms_t133` (`enabled: false` on the block
+or a part = as lap 0.40.23).
+
+### What drew them (MEASURED: section builds with a debug colour per crown row, `HF_DEBUG`, removed; lap 0.40.21 build_info)
+
+| Form | Drawn by | Lap metres (0.40.21) | Why faceted |
+| --- | --- | ---: | --- |
+| pale pyramids on a hedge's top (33,300 R, 10,640 L, 3,750 R, 56,300 L's hedge) | the crown strip T to C of `hedges_r4.skyline` + `bush_shapes` (`hedge_bushes._draw_sky` / `_draw_shaped`) | 56,464 (548,074 triangles) | the top edge stood up to 0.9 m under the ridge (0.97 h, lowered 0.18 h toward each join, notches 0.35-0.6 m deep along a circle, vertical at the join), points 1 m apart: the crown's road-side slope rose over the face as bare, sky-lit planes; the skyline a hard max of domes, a V at every join |
+| crowns 2.5-5.5 m long, up to 0.26 h proud | `scenery.hedge_billow` on the body | 55,739 | a hard max of half-circles sampled at the hedge's 2 m points: a crown 0.9 m proud was a bare pyramid of the body |
+| a smooth green mound (56,300 L, near) | a sod bank's short piece (`Walls`, bank with grass-verge top, rounded ends over 1.4 m, rows 2 m apart) | (Manx forms: solid 37,900, gorse 9,549, default 12,892, tall gorse 2,036) | each 2 x 1 m plane lit evenly by one smooth normal per corner |
+| the round dome right of the road at 56,300 | `MoorTall` (`moorart.mound`), far lane | | brief below |
+| the flat 3 m face at the kerb, 30,040 R | `data/edge_heights_film.csv` row 29,923-30,118 R (2023, hedge_bank 3.0 m, set-back 0) won the cells over car2022 ("steep wooded bank ... rising from a 2 m grass verge", set-back 2) and Harrison (set-back 1) | 195 | data: the set-back of the winning row |
+
+### The switches (all on)
+
+| Part | What it does | Cost |
+| --- | --- | --- |
+| `round_crowns` | skyline domes meet in a smooth max (`soft_k` 0.35); notches 0.3 as deep and a parabola (`notch_pow` 2), not a circle; the crown lowered toward the joins (`dome_arc` 0.25) and the top edge kept within `flat_crown_m` 0.12 under it; the crown's road-side slope takes the face's normal and colour (`crown_as_face` 0.8) | none (no vertex) |
+| `billow` | `hedge_billow`'s crowns meet in a smooth max; the body carries 0.45 of the rise, the leafy fringe card up to 0.25 m more | none |
+| `crown_sprays` | one `hedge_edge` card per 2 m point at the top edge of a shaggy, uncut hedge (where the face sprays are), foot 0.35 m under the edge, tips 0.15 m out and 0.35 m (+-0.15) up: the outline is leaves | 2 triangles per 2 m; lap ESTIMATED 56,000 triangles (26,644 face-spray points x 2.1) |
+| `fringe_trim` | the top fringe card's foot, sunk 0.4-0.72 m into the hedge under its crown, is cut 0.1 m under the crown (hidden, but drawn and alpha-tested) | pays for `crown_sprays`' overdraw |
+| `wooded_banks` | config entries: Quarry Bends 29,975-30,115 R set back 1.5 m behind a grass verge, with traits "-\|-\|grass\|0\|\|1" (grass at the foot, trees over it). Not the notes' "ragged" style: its peaks stood 0.6-0.7 m over the frame's 3.0 m (2 new height misses) | the verge's long grass: +0.5 screens at 30,043 (NearTufts) |
+| `relief` | post-pass: every corner of an uncut hedge's faces (1.0) and a sod bank's face and top (0.6; grass-verge tops 0.45; moor banks 0) gets its normal tilted by a 3-D noise of its position (1.3 and 0.55 m), its colour darkened in the hollows and lifted on the lumps; same point, same tilt in every object and LOD | none |
+
+SEEN: the films at the stations below. ESTIMATED: every size and amplitude.
+
+### Measured (section builds hf_* off / on_* on, `tools/alpha_cost.py`, `tools/view_budget.py`)
+
+| Station | Triangles off / on | Leaf overdraw (screens) off / on |
+| --- | --- | --- |
+| 2,000 (the lap's worst view) | 166,042 / 166,384 | 11.798 / 11.799 |
+| 13,500 | 166,802 / 166,820 | 14.649 / 14.648 |
+| 59,700 | 175,138 / 176,726 | 16.094 / 16.152 (+0.36 %) |
+| 33,304 | 113,436 / 113,666 | 5.797 / 5.768 |
+| 56,305 | 32,058 / 32,480 | 2.166 / 2.173 |
+| 10,644 | 116,846 / 117,588 | 3.641 / 3.611 |
+| 30,043 | 145,290 / 147,608 | 4.628 / 5.123 (the wooded bank's verge grass) |
+| 3,752 | 144,904 / 145,738 | 3.124 / 3.132 |
+| 19,013 | 103,732 / 104,192 | 4.913 / 4.938 |
+| 32,954 | 251,610 / 253,206 | 10.448 / 10.442 |
+| 58,365 | 77,966 / 78,514 | 1.589 / 1.534 |
+
+Objects: equal at every station. Worst view of the 1.8-2.6 km section: 362,902 to 363,244 triangles (+342); against the
+lap's 1,036,303 at 2,000 m that is about +0.1 % (ESTIMATED from the Shrubs reach). `film_check --heights-only`: no new miss
+on any of the eleven sections (the same 0-3 misses off and on). `hedge_barrier_check`: 0 inside on all eleven.
+
+### The stations (sheets `work/hedge_forms/sheets/<lap m>.jpg`, private: the 2023 and car2022 frames, then before and after at eye 1.2 and 0.9 m)
+
+| Station | Reading |
+| --- | --- |
+| 33,300 R | Better: the pale pyramids on the crown are gone; the top is a leafy, ragged outline. Still one dark mass with a soft blurred band half way up (the face sprays' mip), less leaf detail than the films |
+| 3,750 R | Better: pale domes gone, leafy layered top. A few spray "shelves" read as ledges |
+| 10,640 L | Top better (pyramids gone). The body still shows big dark flat flanks: still blocky at 0.9 m |
+| 56,300 L | The hedge's run better; its nearest end still a faceted block. The near sod-bank mound is unchanged in form (relief mottles it): the films show a stone-faced bank (T-136). The dome on the right is MoorTall (far lane) |
+| 30,040 R | Better: a grass verge with long grass, then the bank set back with a leafy top. Still a hedge wall, not the films' slope with trunks; the left side's clipped hedge blocks are unchanged |
+| 19,010 L | Still blocky: a map/rule hedge (the survey reads the edge "unclear"), not shaggy, so no crown sprays; its bush bulges show as big lit planes |
+| 32,950 | Left a little leafier on top; right a tall clipped wall, about as before (films: tall dense hedge, leafier face) |
+| 58,360 L | Unchanged: a flat clipped slab. The car2022 row calls it "tall clipped conifer hedge"; the 2023 frame shows it untrimmed over a grass bank (a data question, not the form) |
+
+### Tried and not kept
+
+- Normals bent alone (no geometry change): pyramids stayed, only darker.
+- A finer skyline step (0.5 m): +80 % skyline triangles, the facets smaller but still there.
+- Capping the crown under the fringe (`under_fringe_m` >= 0): flattened the crowns into boxes.
+- The skyline's body share (`round_crowns.body_share` < 1): no visible effect.
+- Crown sprays laid over the crown (foot 0.15 in, up 0.9): pale flat slabs. Edge mode kept.
+
+### Left (briefs)
+
+- Non-shaggy uncut hedges (19,010 L, 10,640 L body): the bush bulges of `bush_shapes` still read as large planes. Next:
+  crown sprays (or face sprays) on these too, if the overdraw allows, or shallower bulges where the hedge is not said shaggy.
+- Clipped flat slabs where a film shows the hedge untrimmed (58,360 L): the winning row's word "clipped"; check both films
+  and append a fix row (data rows are append-only).
+- Far lane: `MoorTall` mounds (`moorart.mound`, 56,300 R) are faceted domes.
+- T-136: 56,300 L is a stone-faced bank drawn as a sod-bank mound.
+- The soft blurred band half way up shaggy hedges (33,300 R): the face sprays' texture at a distance (mip), not the form.

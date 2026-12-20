@@ -4030,3 +4030,15 @@ film reads the edge bare, a low growth on top instead of a 1.6-2.5 m hedge (abou
 19,004-19,045 R: a timber rail on the bank (fix). Sections 58.4-59.1, 36.95-37.55, 31.85-32.45, 16.0-17.3, 40.25-40.85,
 34.85-35.45 km off and on, 39.6-40.2, 12.45-13.05, 6.6-7.2, 18.7-19.4, 29.7-30.3 km on; docs/hedges.md "T-131".
 In the game: 37,275 R and 32,150 R should show lawns and houses over the slate walls, not a green mass.
+
+## 20 Dec 2026: T-133, faceted lumps and flat hedge walls (section builds only; no lap build, no game run)
+
+No change to the road's paint, surface or line, and no edge lowered: heights as the rows give them (film_check
+`--heights-only`: no new miss on eleven sections). The pale pyramids on hedge tops were the crown strip of
+`hedges_r4` (top edge up to 0.9 m under the ridge, V notches, 1 m points) and `hedge_billow`'s hard-max crowns; the flat face
+at 30,040 R was the 2023 row's set-back 0 winning over car2022's "wooded bank behind a 2 m grass verge".
+`scenery.hedge_forms_t133` (all on; false = lap 0.40.23): round_crowns, billow, crown_sprays, fringe_trim, wooded_banks,
+relief. Lap ESTIMATED +56,000 triangles (crown sprays), objects equal, worst view about +0.1 %; leaf overdraw at 2,000 and
+13,500 unchanged, 59,700 +0.36 %. Details, sheets and what is still blocky: docs/hedges.md "T-133".
+In the game: hedge tops at 33,300 R, 3,750 R and 10,640 L from the rider's eye (leafy outline, no pale planes); Quarry Bends
+right (a grass verge before the bank); frame rate in the hedged lanes (crown sprays are cut-out cards).

@@ -57,6 +57,7 @@ import fences_t122
 import edge_heights
 import edge_kinds
 import hedge_bushes
+import hedge_forms
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -749,6 +750,7 @@ def _poisson_from_u(lam, u):
 class Scenery:
     def __init__(self, cfg, root: Path, pe, pn, te, tn, half, st, pit_rows=None, rng_seed=1):
         self.c = {**DEFAULTS, **(cfg.get("scenery") or {})}
+        hedge_forms.configure(self.c)       # T-133 (scenery.hedge_forms_t133): round crowns, relief
         FILM_SKIP_PLANTS[0] = bool(self.c.get("film_colour_skip_plants", True))
         CAR2022_ON[0] = bool((self.c.get("film") or {}).get("car2022", True))
         _FILM_CELLS.clear()                 # film_edge_cells is cached per file: the switch may differ between builds
@@ -5831,6 +5833,7 @@ class Scenery:
         if mat.startswith(("air_fence", "af_ad_")) and self.c.get("air_fence_pillow", True) and len(d) > 1 and w > 0.3:
             return self._air_fence(lay, d, h, w, mat, surface, P, kind, base)
         ends = None
+        t133_fr_ = None                             # T-133 billow: the fringe's extra rise per point (set with the crowns)
         if mat in ("hedge", "bank", "rock") and self.c.get("leaf_cards", True) and len(d) > 1 and self.c.get("hedge_round_ends", True):
             # rounded ends (v16q c018_018: hedge blocks ended in a cut face): points 0.5 and 1.4 m in from each
             # end, where the hedge is drawn lower and narrower. ESTIMATED shape.
@@ -5931,6 +5934,12 @@ class Scenery:
                         hk += h * verdure.events(s_all, rr_, (14, 45) if ragged_ else (35, 110), (4, 7), 0.30 * short_)
                     if not said_clipped:                # the film's word: a tall clipped hedge gets no crowns either
                         bw_ = h * short_ * hedge_billow(s_all, seed_, tr["style"], self.c)
+                        bl133_ = hedge_forms.part("billow")
+                        if bl133_ is not None:
+                            # T-133 billow: the body carries body_share of the crowns (sampled at the hedge's 2 m points, a
+                            # 2.5-5.5 m crown 0.9 m proud was a bare pyramid); the leafy fringe takes up to fringe_m more
+                            bw_, fr133_ = hedge_forms.split_billow(bw_, bl133_)
+                            t133_fr_ = (len(d), fr133_)
                         hk = hk + bw_
                         if bw_.any():
                             self.stats["hedge_billow_m"] = self.stats.get("hedge_billow_m", 0) + int(s_all[-1])
@@ -6650,6 +6659,13 @@ class Scenery:
             if sky4_ is not None and str(sky4_.get("fringe", "points")) == "points":
                 # hedges_r4.skyline: the fringe rises and falls with the bushes at its own points (no new faces)
                 skb_ = hedge_bushes.skyline_bump(s_all, s_all[-1], hk, seed_, sky4_)[0]
+            fr133_ = t133_fr_
+            if fr133_ is not None and fr133_[0] == len(d):
+                skb_ = skb_ + fr133_[1]                   # T-133 billow: the crowns' share the body no longer carries
+            # T-133 fringe_trim: the strip's foot sunk in the hedge is hidden by its crown but still drawn and alpha-tested;
+            # cut it at keep_m under the crown (pays for crown_sprays). cut_v: metres and texture v cut off the foot
+            ft133_ = hedge_forms.part("fringe_trim")
+            cut_v = max(0.0, sink - float(ft133_["keep_m"])) if ft133_ is not None else 0.0
             frl_ = None
             if light4_ is not None:
                 # hedges_r4.bush_light: the fringe toned and lifted as the top under it, so it does not stand darker
@@ -6684,11 +6700,16 @@ class Scenery:
                 z0, z1 = z[k] + hk[k] - sink + skb_[k], z[k + 1] + hk[k + 1] - sink + skb_[k + 1]
                 uv = [(s_all[k], 0.0), (s_all[k + 1], 0.0), (s_all[k + 1], 1.0), (s_all[k], 1.0)]
                 pts = [P(*d[k], z0), P(*d[k + 1], z1), P(*d[k + 1], z1 + 1.0), P(*d[k], z0 + 1.0)]
+                if cut_v > 0:
+                    uvc_ = [(s_all[k], cut_v), (s_all[k + 1], cut_v), (s_all[k + 1], 1.0), (s_all[k], 1.0)]
+                    ptc_ = [P(*d[k], z0 + cut_v), P(*d[k + 1], z1 + cut_v), pts[2], pts[3]]
+                else:
+                    uvc_, ptc_ = uv, pts
                 nn = np.array([*nrm[k], 0.0])
                 un_ = nn / max(np.linalg.norm(nn), 1e-9)         # each face's own normal, turned part of the way up
                 for sg_n in (1.0, -1.0):
                     q_ = np.array([0.0, 0.0, normals.CARD_ROUND[0]]) + un_ * sg_n
-                    fr.face(pts, nn * sg_n, uv, vn=[q_ / np.linalg.norm(q_)] * 4,
+                    fr.face(ptc_, nn * sg_n, uvc_, vn=[q_ / np.linalg.norm(q_)] * 4,
                             tint=fr_t if frl_ is None else [tuple(float(x_) for x_ in frl_[i_]) for i_ in (k, k + 1, k + 1, k)])
                 if bush_v is not None and max(bush_v[k], bush_v[k + 1]) < 0 and \
                         bool((hedges_r3.part(self.c, "breakers") or {}).get("sprays_on_masses", False)):
@@ -6703,6 +6724,14 @@ class Scenery:
                     for M_, Et, sg_ in ((Lm, Lt, 1.0), (Rm, Rt, -1.0)):
                         if veg and sg_ != sg_f:
                             continue                  # none on the face away from the road
+                        cs133_ = hedge_forms.part("crown_sprays") if (sg_ == sg_f or not veg) else None
+                        if cs133_ is not None:
+                            # T-133 crown_sprays: one leaf card at the top edge, its foot just under it and its ragged tips
+                            # leaning out and up past it, so the hedge's outline from the road is leaves, not the crown's
+                            # bare planes (33,300 R: pale pyramids over the face's sprays)
+                            self.stats["hedge_forms_t133_crown_sprays"] = self.stats.get("hedge_forms_t133_crown_sprays", 0) + \
+                                hedge_forms.crown_spray(fr, P, d, z, hk, Et, un, sg_, k, uv, seed_, cs133_,
+                                                        tint=fr_t if spc_ is None else [spc_[2][k], spc_[2][k + 1]])
                         zlo0, zlo1 = z[k] + 0.25 * hk[k], z[k + 1] + 0.25 * hk[k + 1]
                         if spl_ is not None:
                             zlo0, zlo1 = zlo0 + spl_[0][k] * hk[k], zlo1 + spl_[0][k + 1] * hk[k + 1]
@@ -8984,6 +9013,10 @@ class Scenery:
                         cell_behind.pop((side, c10), None)
                         n_fh += 1
         self.stats["film_edge_height_cells"] = n_fh
+        # T-133 wooded_banks (pipeline/hedge_forms.py): a tall edge the films show set back behind a grass verge (and its
+        # look read from their notes), its height and kind as the rows above gave it
+        self.stats["hedge_forms_t133_wooded_cells"] = hedge_forms.apply_wooded(best, claims_, n10, verdure.traits,
+                                                                                bool(self.c.get("film_verdure", True)))
         step = float(np.median(np.diff(self.st)))
         every = max(1, int(round(2.0 / step)))
         cell = (st0 // 10).astype(int)
@@ -11294,11 +11327,14 @@ def hedge_billow(s_all, seed, style, c):
     rr = rng_for(("hedge_billow", *seed))
     b = np.zeros(len(s_all))
     at = rr.uniform(0.0, hi)
+    bl133_ = hedge_forms.part("billow")
     while at < s_all[-1] + hi:
         sp = rr.uniform(lo, hi)
         a_ = rr.uniform(0.4, 1.0)
         x = np.clip(np.abs(s_all - at) / (0.6 * sp), 0.0, 1.0)
-        b = np.maximum(b, a_ * np.sqrt(1.0 - x * x))
+        # T-133 billow: the crowns meet in rounded dips (smooth max), not a V at a 2 m point
+        b = hedge_forms.smax(b, a_ * np.sqrt(1.0 - x * x), float(bl133_["soft_k"])) if bl133_ is not None else \
+            np.maximum(b, a_ * np.sqrt(1.0 - x * x))
         at += sp
     return amp * (b - float(b.mean()))
 

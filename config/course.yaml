@@ -4348,6 +4348,43 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
            notes: "grass bank with ferns, daffodils and scrub, ash trees, timber rail on top",
            why: "Handley's right: grass bank with a timber rail on top by the drive, SEEN 2023 397.0 s, car2022 1120.0 s"}
 
+  # T-133 (20 Dec 2026, edge lane; pipeline/hedge_forms.py, docs/hedges.md "T-133"): faceted lumps and flat hedge walls.
+  # Chris after 0.39.1: "Hedges generally look too blocky and underdeveloped, especially Vs road"; QA of 0.40.20/0.40.21:
+  # hedge tops and banks drawn as big faceted humps. round_crowns: the skyline's bushes meet in rounded dips, the top
+  # edge notches shallower as a parabola and stays close under the crown, whose road-side slope takes the face's normal
+  # and colour (no new vertex). billow: the hedge's rise and fall along the road meets in rounded dips, half of it in the
+  # body and the rest in the leafy fringe. crown_sprays: one leaf card per 2 m point of a shaggy hedge's top edge, leaning
+  # out and up, so the outline is leaves, not a polygon (about 2 triangles per 2 m). fringe_trim: pays for them.
+  # wooded_banks: a set-back fix below.
+  # relief: hedge and sod-bank faces lit as 0.5-2 m lumps by a position noise on their normals and vertex colour (no
+  # triangle, no alpha, nothing moves). SEEN: the films at 33,300 R, 56,300 L, 30,040 R. ESTIMATED: every size.
+  # enabled: false (block or part) = as lap 0.40.23.
+  hedge_forms_t133:
+    enabled: true
+    round_crowns: {enabled: true, soft_k: 0.35, notch_pow: 2.0, under_fringe_m: -1, body_share: 1.0, flat_crown_m: 0.12, dome_arc: 0.25,
+                   crown_as_face: 0.8, notch_depth_k: 0.3}
+    billow: {enabled: true, body_share: 0.45, soft_k: 0.3, fringe_m: 0.25}
+    crown_sprays: {enabled: true, foot_in: 1.0, foot_down_m: 0.35, tip_out_m: 0.15, tip_up_m: 0.35, tip_jit_m: 0.15, up: 0.5}
+    # fringe_trim: the top fringe's foot, sunk 0.4-0.72 m in the hedge under its crown, is cut keep_m under the crown
+    # (hidden, but drawn and alpha-tested: pays for crown_sprays' cards). false = the whole 1.0 m strip.
+    fringe_trim: {enabled: true, keep_m: 0.1}
+    # wooded_banks: a tall edge both films show set back behind a grass verge; its kind and height as before.
+    # Quarry Bends, right (30,040 R): T-131's sheet showed a 3 m flat green face at the kerb. SEEN 2022 car film
+    # 1,720.2-1,728.2 s (a grass verge of about 1.5-2 m rising to a steep wooded bank, ivy on the trunks), 2023 onboard
+    # 611.7-612.6 s (a grassy slope from the kerb up to the trees), Harrison row 29,985-30,138 (set-back 1). The 2023 row
+    # (set-back 0) and data/edge_heights_film.csv (3.0 m) keep the height. ESTIMATED: 1.5 m, the ends (+-10 m).
+    # traits (verdure.traits code, over the notes): grass at the foot, trees over it, not "ragged": the notes' ragged
+    # style raised the peaks 0.6-0.7 m over the frame's 3.0 m (film_check --heights-only, 2 new misses).
+    wooded_banks:
+      enabled: true
+      entries:
+        - {from_m: 29975, to_m: 30115, side: R, setback: "1.5",
+           notes: "steep wooded bank, dense ivy on the trunks, trees over it, rising from a grass verge",
+           traits: "-|-|grass|0||1",
+           why: "Quarry Bends right: a wooded bank behind a grass verge (car 1720.2-1728.2 s; 2023 611.7-612.6 s)"}
+    relief: {enabled: true, scale_m: [1.3, 0.55], weights: [1.0, 0.5], tilt: 0.55, dark: 0.22, lift: 0.06,
+             kinds: {hedge: 1.0, bank: 0.6, grass_verge: 0.45, moor_bank: 0.0}, seed: 133}
+
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
     closed: true
