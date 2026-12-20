@@ -87,8 +87,13 @@ def test_air_row_keys_the_2023_row():
 
 def test_print_material_defined_aged_and_soft():
     m = texbudget.load()
-    assert PRINT in m["materials"]
-    assert PRINT in m["ageing"]["barriers"]["materials"]
+    raw = yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8"))
+    item = raw["texture_budget"]["items"]["air_fence_print_t129"]
+    on = texbudget.item_on(item)
+    # the print is off until real lettering is drawn (coordinator, 20 Dec): off = no such material, plain air_fence
+    assert (PRINT in m["materials"]) == on
+    assert (PRINT in m["ageing"]["barriers"]["materials"]) == on
+    assert PRINT in item["set"]["ageing.barriers.materials"] and "materials." + PRINT in item["set"]
     # the six plain barriers keep their own UVs
     for k in ("air_fence", "air_fence_blue", "air_fence_white", "board_red", "board_blue", "board_black"):
         assert k in m["ageing"]["barriers"]["materials"]
