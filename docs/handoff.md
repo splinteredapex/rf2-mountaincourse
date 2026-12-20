@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 05:54 (**0.40.21 building since 05:47; three sessions at work; export at 15:00 on Chris's word**).
+Last updated: 20 Dec 2026, 06:34 (**0.40.21 building since 05:47; three sessions at work; export at 15:00 on Chris's word**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -23,26 +23,27 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   `scenery.banks_r2.outcrop_blocks.enabled: false`. Tall hedges no longer wallpaper but the patches are strong (9,590 R;
   `photo_hedge_masses` `amp` 0.4 is the dial). **0.40.18 (no marked line) is the safe export candidate.**
 - **0.40.21 is building** (started 05:47 from `staging-0.40` at `20cb768`; logs `out/logs/build_v0.40.21/`; renders
-  `work/review_builds/v0.40.21/`; 1,154 tests). All switchable: **objects follow-ups** (T-117: Bray Hill's filling
-  station, Crosby's slate roofs, Glen Tramman's store, Milntown's sheeting, the Bedstead's false scaffold gone, the 11th
-  Milestone's outline left out, the Victory Cafe's annex); **hedges round 5** (T-091, `scenery.hedges_r5`:
-  the band at 33,300 R cured, the foot on the set-back bank, **clipped hedges on `hedge_clipped`**, +22.4 MB, the Conker bank's
-  stone darker, perhaps too dark); **buildings by rule** (T-120, after the QA `docs/reviews/qa-buildings-v0.40.19.md`: 43 of
-  107 map outlines drawn wrong; rule-tiled roofs 410 to 196; 31 of the QA's 37 actions; 25 barns become houses) and **round 3**
-  (T-123: 9 outlines lose a wrongly copied look, the houses behind the Old Courthouse, `tile_red_brown`); **the K tree's field**
-  (T-121: no far-wood cards on film parkland, 125 cells); **fences** (T-122, `scenery.fences_t122`: grey and stained
-  close-board, Ballaugh's and 33,260 R's shapes, grey post-and-rail, Bishopscourt's post box; +8.0 MB; Bray's brick wall built,
-  left off). Must show: `t122_*` and `hedges_r5_*` stats, `far_wood_cells_parkland_open` about 125, textures about +30 MB,
-  **no Mountain shelter drawn twice** (`glazed_hut` registers as a hut), the green store still at the 11th Milestone. Then back
-  up, records, delete `build_lap_v0.40.16`, version 0.40.22. **An export takes about 2 h 15 min: for the evening of 20 Dec,
-  the last lap must be built, read and backed up by 14:45.**
+  `work/review_builds/v0.40.21/`). All switchable: objects follow-ups (T-117: Bray Hill's filling station, Crosby's roofs,
+  Glen Tramman's store, the 11th Milestone's outline out, the Victory Cafe's annex); hedges round 5 (T-091: the band at
+  33,300 R cured, **clipped hedges on `hedge_clipped`**, +22.4 MB, the Conker bank's stone perhaps too dark); buildings by
+  rule (T-120, after `docs/reviews/qa-buildings-v0.40.19.md`: 43 of 107 outlines wrong; rule-tiled roofs 410 to 196) and
+  round 3 (T-123); the K tree's field (T-121: 125 cells); fences (T-122, `scenery.fences_t122`, +8.0 MB). Must show:
+  `t122_*` and `hedges_r5_*` stats, `far_wood_cells_parkland_open` about 125, textures about +30 MB, **no Mountain shelter
+  drawn twice** (`glazed_hut` is a hut), the green store at the 11th Milestone. Then back up, delete `build_lap_v0.40.16`.
 - **Chris, 19 Dec, 22:35: photo textures are "critical". Show him the sheets**: `work/photo_textures/sheets/` to `sheets4/`,
   `work/moor_photo/`, `work/bld_photo2/`, `work/banks_2/`, `work/hedges_r5/`, `work/roofs_rule/`, `work/fences_edges/`.
-- **At work (three, launched 05:55):** `bank-runouts` (T-124, edge: the fence across a bank's run-out, run-outs kept outside
-  the surveyed bank, Kate's rocks). `photo-textures-5` (T-125, platform: an audit of lap 0.40.20 by screen share, then the
-  largest drawn materials left). `qa-lap` (T-126, read-only: the lap beside the films at 60 stations, worst places ranked;
-  report `docs/reviews/qa-lap-v0.40.20.md`; its actions become tasks). **New config appends at the end of `scenery:`: keep
-  both sides.** T-118 waits for the drive.
+- **The QA of the lap** (T-126, `docs/reviews/qa-lap-v0.40.20.md`; sheets `work/qa_lap/sheets/`): 60 stations against both
+  films. No road fault. Score 3 at 16,800 and 4,850 (edges far too tall); 29 stations at 2. Repeated: edges too tall or
+  solid (11), bank ground (10), faceted lumps (9), trees (7), buildings (7); the Mountain's verges lawn green.
+- **Merged for lap 0.40.22** (1,169 tests): **bank run-outs** (T-124, `scenery.banks_r3`: the fence carried across, run-outs
+  outside the surveyed bank, Kate's slabs now five small rocks; Kate's grey band and red layer still wrong, `cuttings.outcrops`);
+  **photo textures round 5** (T-125: audit, 70 % of the off-road screen photographed, tree crowns 42 % of what is drawn;
+  `photo_hedgerow`, `photo_shrubs_gorse`, texture only, barely visible from the seat: **shape, not texture, now holds views back**).
+- **At work (three):** `mountain-verges` (T-127, far: the Mountain's verges as moor, not lawn). `edge-heights` (T-128, edge:
+  edges too tall or closed, causes lap-wide, then the QA's eleven places). `objects-qa` (T-129, objects: buildings at Glen
+  Vine, Rhencullen, Sulby, Ballaugh; air fences' form; stray objects). **New config appends at the end of `scenery:`: keep
+  both sides.** Next in the edge lane: faceted lumps and bank ground (QA edge actions 2, 3). T-118 waits for the drive.
+  **Timetable: lap 0.40.22 starts about 10:00; the last lap by 13:00; read and backed up by 14:45; export 15:00.**
 - **A commit nobody here made:** `6d09caf` "Course Logger 1.1.0" reached `origin/grip-and-events` at 05:35 on 20 Dec from a
   cloud session (the patch of closed pull request 13; logger files, `pipeline/check_run.py`). Merged in; Chris, 20 Dec 06:00: keep it.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
@@ -94,5 +95,5 @@ Answered 20 Dec, 06:00: export at 15:00; the logger commit stays; Sulby's corner
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.16` to `v0.40.20`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `bank-runouts`, `photo-textures-5`, `qa-lap`. Merged, to remove when quiet: 48.
+`staging-0.39`, `trees-r4`; at work `mountain-verges`, `edge-heights`, `objects-qa`. Merged, to remove when quiet: 51.
 20 Dec, 05:45: 297 GB free.
