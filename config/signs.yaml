@@ -1,0 +1,313 @@
+# Road signs and the course's own boards (pipeline/signs.py, faces drawn by pipeline/sign_faces.py).
+# Every sign the build places is listed in build/lap/signs.csv with its station, side, face, size,
+# mounting height and basis (seen in the films / mapped in OpenStreetMap / estimated by rule).
+# Hand additions and removals: data/signs_manual.csv.
+#
+# Isle of Man notes: Manx roads use the UK sign designs (TSRGD), with two differences that show here:
+# - the "national speed limit" sign (white disc, black diagonal band) means NO speed limit: much of
+#   the island, the Mountain Road included, is derestricted;
+# - place-name and many street-name signs are bilingual, English with the Manx Gaelic name beneath.
+
+enabled: true
+px_per_m: 180                  # atlas resolution: sign texels per metre of sign face (text stays sharp to ~40 m)
+
+# Faces sizes by the speed of the road where the sign stands (TSRGD / Traffic Signs Manual ch. 4 and 3)
+# Speeds: the mapped limit (OSM via Overture); derestricted counts as 60.
+warning_mm: {20: 600, 30: 600, 40: 750, 50: 750, 60: 900}       # triangle height
+roundel_mm: {20: 600, 30: 600, 40: 750, 50: 750, 60: 750}       # speed limit terminal signs (diameter)
+repeater_mm: 300
+give_way_mm: 750
+stop_mm: 750
+chevron_mm: {30: [1200, 400], 40: [1200, 400], 50: [1800, 600], 60: [2400, 800]}   # width, height
+# x-heights (height of a lower-case x) for text signs, metres
+x_height_m: {place: 0.10, street: 0.065, direction_urban: 0.06, direction_rural: 0.10, plate: 0.06,
+             corner_board: 0.075, mile_board: 0.09}
+
+# Distance of a warning sign before its hazard (TSM ch. 4 table 4-1), metres, by speed
+warning_distance_m: {20: 30, 30: 45, 40: 80, 50: 130, 60: 180}
+
+# Mounting
+edge_offset_m: 0.6             # post to the carriageway edge on a verge
+road_clearance_m: 0.45         # no part of a sign nearer the carriageway edge than this (TSM minimum 0.45 m): a sign
+                               # whose plate or post would be, is moved out until it is clear (signs.off_road)
+# Set each post out so its plate's near edge is road_clearance_m clear from the start (review-v0.28.0 1.9: the 1.30 m
+# backed warnings and 0.94 m terminals reached past edge_offset_m into the lane: 19 placed in the road, 136 moved).
+# false = as 0.28.0 (post at edge_offset_m, off_road moves it). off_road stays the fallback either way.
+plate_clearance: {enabled: true}
+# Back-to-back faces (two-faced terminals) must be one sign: the rear face the same size as the front one at the same
+# place in the stack (review-v0.28.0 1.1). fail = the build stops on any pair that differs; warn = count it only.
+back_to_back_check: fail
+# Signs inside banks and hedges (15 Dec, review-v0.30.0 finding 3 and plan 8): setting posts out for their plates put
+# about 19 behind the road-side foot of a bank, hedge or wall 0.8 m or taller (the review's estimate; 14,096 L chevron,
+# 28,833 L, 45,930 L, 51,404-51,929 L). A post past the foot of such an edge (min_edge_h_m, within along_m along the road,
+# on its side) is set back toward the road to clear_m in front of the foot, onto the verge, as the films show the signs;
+# never nearer the road than its plate's clearance. no_room_to_clearance: where the verge is too narrow, set it at the
+# plate's clearance (the post at the bank's toe) rather than leave it deep in the face. check: warn = list what is still
+# inside; fail = stop the build on any. ESTIMATED: clear_m. enabled: false = as 0.30.0.
+# One board size for the speed terminals on yellow boards (15 Dec, review-v0.30.0 finding 3): the board was sized from
+# its disc (a single 30: 0.75 m square; a back-to-back pair, which takes the larger 750 mm disc: 0.94 m square), so the
+# lap had two sizes of 30, both square. Measured in the 2023 frame at 246.4 s (both Ballacraine 30s): height / width 1.03
+# and 1.10, disc / width 0.63 and 0.69 (SEEN). Scale from the standard 600 mm disc (ESTIMATED). Every terminal board,
+# single or back to back, is w_m x h_m with a disc_m disc. enabled: false = as 0.30.0.
+terminal_board: {enabled: true, w_m: 0.9, h_m: 0.96, disc_m: 0.6}
+# on_bank_raise: where even then the post is in the edge's face (a bank at the kerb), it stands on the face and its
+# plate's foot is raised plate_over_m clear of the edge's height there (ESTIMATED profile: the height rises over the
+# edge's half-width). tolerance_m: a post this little past the foot is at the toe, not in the face.
+sign_in_edge: {enabled: true, min_edge_h_m: 0.8, along_m: 1.5, clear_m: 0.25, no_room_to_clearance: true, check: warn,
+               on_bank_raise: true, plate_over_m: 0.1, tolerance_m: 0.1,
+               materials: [bank, bank_rock, hedge, stone_wall, rock, wall, moor_bank]}
+footway_offset_m: 0.5          # from the kerb where there is a pavement
+mount_height_m: 1.15           # lower edge of the lowest plate above the ground, on a verge
+footway_height_m: 2.1          # over a pavement (headroom)
+# Lower edge of the lowest plate on a verge, by the kind of that plate (Chris, 13 Dec 0.19.2 lap: "road sign posts need
+# conforming to a standard height; they look low"). UK practice (TSRGD; Traffic Signs Manual ch. 4): 2.1 m where people
+# walk beneath (footway_height_m above), 0.9-1.5 m on open rural verges; warning triangles 1.5-2.1 m, chevrons 0.9-1.5 m.
+# ESTIMATED from that practice (the films show sign plates at about hedge-top height, above a 1.2-1.5 m verge hedge,
+# e.g. the 2016 Hickman onboard 369 s at Kirk Michael); a height given in the code wins (street names on legs 0.55 m,
+# bus stop flags 2.0 m). enabled: false = every sign at mount_height_m (as 0.19.2; chevrons and mile boards 0.9 m).
+mount_by_kind:
+  enabled: true
+  verge_m: {warn: 1.6, chevron: 1.2, speed: 1.5, national: 1.5, give_way: 1.5, stop: 1.5, direction: 1.5,
+            place: 1.3, plate: 1.5, corner_board: 1.5, mile_board: 1.2, default: 1.5}
+# T-075 (Chris's drive of 0.39.1, 18 Dec 2026: "40mph signs are different heights at union mills", "unlevel 50 mph signs
+# at start of cronk y voddy"). A pair of speed-limit signs across the road (same limit, same traffic, opposite sides,
+# within max_gap_m) gets ONE lower-edge height, the higher of the two (a pavement's 2.1 m headroom wins over the verge's
+# 1.5 m), taken above the carriageway edge on each side, and both plates are set LEVEL at the higher result, never lower
+# than each sign's own height over its own ground. Where that would lift a plate more than max_raise_m (a steep
+# cross-slope) each keeps the common height above its own edge instead. Measured on 0.39.1 (tools/sign_level_check.py):
+# Union Mills 0.69 m apart, Cronk-y-Voddy 0.71 m, Ballacraine 0.86 m. SEEN: the films show each pair at one height
+# (video_2023 117.8 s, 353.9 s). ESTIMATED: the carriageway edge as the reference. enabled: false = as 0.39.1 (each
+# sign on its own ground and verge/pavement height).
+# max_raise_m 1.0 (coordinator, 19 Dec, after lap 0.40.9; 0.8 = as 0.40.9): the 50 pair leaving Crosby (8,796 L / 8,799 R)
+# went 0.20 m out of level when T-011 part 3 gave the right side a footway: levelling lifts the left plate 0.83 m over
+# its verge height, just past 0.8. At 1.0 it levels, and so does Ballacraine's pair (12,199 / 12,209, 0.85 m).
+pair_level: {enabled: true, kinds: [speed_terminal, speed], max_gap_m: 15, max_raise_m: 1.0}
+# T-075: the bend symbols as the UK designs draw them (TSRGD diagrams 512 and 513; the Highway Code): no arrowhead, one
+# band of constant width cut square, 513 a stepped double bend (Chris: "Windy road sign before Greeba doesn't accurately
+# match the highway code variant"; SEEN video_car2022 569.9-570.2 s at 8,930 L). uk = sign_faces.UK_GLYPHS;
+# "" = as 0.39.1 (a wavy line with an arrowhead, the continental style).
+warning_glyphs: uk
+plate_gap_m: 0.05
+post_size_m: 0.076             # galvanised post, 76 mm
+two_posts_over_m: 1.3          # plates wider than this get two posts
+min_gap_m: 25                  # two signs for the same traffic on the same side are kept this far apart
+
+# Which rules run
+speed_limits: true             # terminal signs where the mapped limit changes, both sides of the road
+repeaters_every_m: 450         # small repeaters in 40/50/60 zones (none in 20/30, none where derestricted)
+place_names: true              # at village and town limits (where a 20/30/40 zone starts), with the Manx name
+bends: true
+bend_radius_m: 150             # a bend is a run tighter than this ...
+bend_min_turn_deg: 35          # ... that turns at least this much
+double_bend_gap_m: 90          # two opposite bends this close share a double-bend sign
+chevron_radius_m: 45           # chevron boards on bends tighter than this ...
+chevron_min_turn_deg: 60       # ... that turn at least this much
+junction_warnings: true        # side road / crossroads / staggered on roads faster than 30
+junction_warn_classes: [trunk, primary, secondary, tertiary, unclassified]
+give_way: true                 # mapped give-way and stop points on side roads (OSM highway=give_way/stop)
+give_way_rule_classes: [trunk, primary, secondary, tertiary]   # unmapped mouths of these roads get one too (estimated)
+direction_signs: true          # flag signs at A and B road junctions, to the town the road leads to
+direction_classes: [trunk, primary, secondary]
+direction_need_route: true     # only roads with a route number (A/B roads)
+direction_min_km: 2.5          # the destination is a town or village at least this far away
+street_names: true             # name plates at named side roads in 20/30 zones
+signals_ahead: true            # warning before mapped traffic signals on roads faster than 30
+schools: true                  # school warning near mapped schools (Overture places)
+school_reach_m: 150
+belisha_beacons: true          # at mapped zebra crossings on the course
+belisha_globe: true            # T-042: the beacon's amber lamp is a globe (Chris, 17 Dec drive); false = the 0.36.0 cube top
+bus_stop_flags: true           # replaces the old blue-square placeholder at mapped bus stops
+warnings_in_30: false          # bend and junction warnings inside 20/30 zones (rare in UK towns)
+
+# The course's own boards (ESTIMATED: no film frame shows them clearly yet; check on the Windows run)
+# TT corner and milestone boards in their 2024 uniform layout (seen: iomtoday 686517, manxradio "tt-road-signs-get-a-refresh",
+# via review-v15 4.1 item 8): one design, orange band at the top, black lettering on white, no rider emblems.
+# Our own drawing, no logo. Colour and band depth estimated from photographs; remove the key for plain plates.
+# 11 Dec: the 2025 onboard (docs/film-2025-harrison.md, five clear sightings) shows an orange-red body with a dark navy band
+# at the top and a dark band at the foot, white lettering. Colours estimated from a processed film; shape kept as ours.
+course_boards: {bg: [214, 72, 32], fg: [255, 255, 255], band: [22, 32, 64], band_frac: 0.18, foot: [22, 32, 64], foot_frac: 0.12}
+corner_boards: true            # name board 15 m before each named corner (data/pace_notes.csv, confidence high)
+corner_board_before_m: 15
+mile_boards: true              # mile number board at each whole mile from the timing line (sections.lap.finish_m)
+# The TT mile plates where the 2022 road-car film shows them (15 Dec; docs/film-2022-car-findings-1.md to -3.md; switch
+# scenery.car2022_mile_plates in config/course.yaml, false = the rule above for every mile). An orange plate with the mile
+# number in white on its own short post, or under a speed roundel (the 3rd). SEEN in video_car2022 (April 2022, slow,
+# open roads) at the film time given, the station its alignment gives (+-10-20 m; up to +-50 m mid-gap) and the side.
+# The 2023 onboard confirms the 3rd (122.1 s: the orange plate under the left 40 roundel); at race speed the others are
+# too small in its frames to confirm or deny, none is contradicted. The rule's whole miles from the timing line put
+# them 25-480 m off (the 13th 480 m: the plate stands near the 13th Milestone corner, not at 13 miles from the line).
+# The 7th: three orange "7" boards in the 2022 film (11,010, 11,265, 11,370 L); the one at 11,265 stands at the
+# published 7th Milestone (11,271), the other two are taken as 2022 pre-TT boards (ESTIMATED; low).
+mile_boards_film:
+  - {mile: 3, station_m: 4795, side: L, t_s: 322.1}     # under the 40 roundel; 2023 onboard 122.1 s confirms
+  - {mile: 4, station_m: 6305, side: L, t_s: 409.5}     # short post at the Glen Vine bus shelter
+  - {mile: 5, station_m: 8025, side: L, t_s: 524.4}     # probable (med)
+  - {mile: 7, station_m: 11265, side: L, t_s: 699.0}    # low: one of three "7" boards, see above
+  - {mile: 9, station_m: 14405, side: L, t_s: 875.7}    # beside the orange S-bend board
+  - {mile: 11, station_m: 17675, side: L, t_s: 1051.5}
+  - {mile: 13, station_m: 21410, side: R, t_s: 1244.2}  # med
+  - {mile: 14, station_m: 22650, side: R, t_s: 1311.3}  # low
+  - {mile: 17, station_m: 27405, side: R, t_s: 1582.0}  # the film's own caption agrees (1,579-1,582 s)
+  - {mile: 18, station_m: 29080, side: R, t_s: 1676.4}
+  - {mile: 19, station_m: 30563, side: L, t_s: 1751.0}  # med
+  - {mile: 21, station_m: 33930, side: L, t_s: 1937.0}
+  - {mile: 25, station_m: 40380, side: L, t_s: 2317.5}
+osm_milestones: true           # Manx milestones mapped in OSM, where the film log has none within 80 m
+
+# The TT corner name boards as they stand (13 Dec 2026; docs/corner-boards.md). Placed from data/corner_boards.csv
+# (stations from the 2023 and 2025 onboard films where SEEN, else a rule: 150 m before the corner, outside of its first
+# bend; ESTIMATED), drawn by pipeline/corner_boards.py into their own atlas (material corner_boards). The road sketch
+# is the official board's (IoMTT official shop, traced into data/corner_board_sketches.csv by
+# tools/corner_board_trace.py) where the shop has it, else our centre line (ESTIMATED). Design from Chris's photo of
+# the MD'S board and the shop's boards; TT logo assets/branding/tt.png (branding exception, CLAUDE.md).
+# enabled: false = the old white name plates of `corner_boards` above (pace notes). estimated: false = SEEN rows only.
+# mode film (Chris 14 Dec 2026: the films-only rule extended to every sign; docs/sign-audit.md "TT corner boards"): only
+# the boards an onboard film shows, each at the station and side the film gives (data/corner_board_audit.csv, verdict
+# keep or add). mode rule: every row of data/corner_boards.csv (the build before the audit; `estimated` applies).
+tt_corner_boards:
+  enabled: true
+  mode: film
+  audit_csv: data/corner_board_audit.csv
+  estimated: true
+  # style 2023 (Chris 14 Dec 2026, card): the design every board in the 2023 onboard shows (docs/sign-audit.md "TT corner
+  # boards"): black top band with our own plain white "TT" lettering (not the official logo artwork), white name band
+  # with black capitals, the orange panel with the road sketch, a white foot with a row of chequers. A row of the audit
+  # csv with top: red_emblem (Molyneux's, 17,434 R) gets a red top band with a white emblem (our own ring). style 2024:
+  # the refreshed navy design with the TT logo and the MOUNTAIN COURSE foot (as 0.27).
+  style: "2023"
+  style_2023:
+    bands: [0.17, 0.10, 0.65, 0.08]   # top, name, panel, foot: estimated from the 2023 film (Quarterbridge 47.4 s, Ballacraine 245.7 s)
+    black: [24, 24, 26]
+    red: [190, 34, 38]                # Molyneux's top band (2023 film 368.1 s), estimated
+  width_m: 0.68                # shop boards 1 : 2.94; Chris's photo about 2.0 m tall (a man beside it)
+  height_m: 2.0
+  foot_m: 0.8                  # 2025 onboard at Brandish: one post, the foot about 0.8-1 m up (rows may set their own)
+  offset_m: 1.5                # from the road edge to the board (films: 1-2 m on the verge)
+  toe_in_deg: 8                # turned this much towards the road from square to it (estimated)
+  px_per_m: 160                # atlas resolution; lowered by itself if the boards would not fit in atlas_px square
+  atlas_px: 2048
+  post_m: 0.076                # one galvanised post behind the board, collidable (Poles)
+  bands: [0.193, 0.109, 0.591, 0.104]          # navy top (TT logo), white (name), orange (road), navy foot: shop boards
+  navy: [36, 48, 118]          # shop boards print about (52, 63, 136); Chris's photo (27, 74, 100) in shade
+  orange: [226, 86, 40]        # Chris 13 Dec: the redder orange of his photo (199, 81, 67 in shade), lifted for shade;
+                               # the shop print is about (254, 107, 11)
+  line: [250, 162, 30]         # the thin yellow-orange line either side of the road
+  white: [236, 238, 236]
+  divider: [226, 84, 12]       # the thin line between the two white lanes
+  ribbon: {lane: 0.087, divider: 0.014, gap: 0.012, line: 0.0165}   # of the panel's width, measured on the shop HAIRPIN
+  age: {fade: [0.03, 0.09], dirt: [0.06, 0.18], dirt_h: 0.16}       # fading towards grey; road dirt up from the foot
+  # The road sketch where no official shop sketch exists (0.29, review-v0.27.0 finding 9: 36 of 41 sketches were our raw
+  # centre line, and Quarterbridge hooked back like a hairpin with the top of the panel empty). schematic: a simplified bend
+  # shape as the real boards draw one (corner_boards.schematic_sketch): a straight lead up from the foot, each bend one
+  # arc turning its own way and angle, tighter for a tighter corner, the whole centred in the panel. The bends come from
+  # our centre line smoothed over 30 m (corner_turns), or from the audit row's `sketch_turns` where the film shows the
+  # board's face ("R90/25" = right 90 degrees at about 25 m radius; "L35 R60" = an S). enabled: false = 0.27.0's raw
+  # centre line. ESTIMATED: every drawn shape not from the shop; the film-read sketch_turns rows are SEEN in outline.
+  schematic:
+    enabled: true
+    min_turn_deg: 12           # a bend turning less than this draws as straight road
+    max_radius_m: 250          # a run of road tighter than this is a bend
+    radius_m_per_unit: 70      # a bend's real radius / this = its arc radius in panel widths (0.12-1.1)
+    max_turn_deg: 150          # no corner draws as more than this (only the shop's Hairpin and Gooseneck turn back)
+    min_drawn_turn_deg: 30     # a bend from the centre line draws as at least this: the boards always show the bend (2023 film)
+
+# Direction signs, street-name plates and place-name signs against the onboard films (Chris 14 Dec 2026: "only keep
+# signage that is confirmed in any real life onboard footage"; docs/direction-sign-audit.md). Every one the rules
+# placed in 0.22.0, with its film check, is a row of data/direction_sign_audit.csv (SEEN / NOT_SEEN / UNCLEAR /
+# SEEN_TEXT_UNREADABLE, film and time, verdict). mode film: only rows with verdict keep (or add, with their text) are
+# drawn, placed from the row (street plates on the mapped mouth, OSM name; direction signs with the row's text, route
+# and style green/white); the rule-made direction signs (destination by rule), street names and place names are off.
+# mode rule: as 0.22.0 (every mapped A/B mouth gets a flag to a town chosen by rule; every named mouth in 20/30 a plate).
+direction_audit:
+  mode: film
+  csv: data/direction_sign_audit.csv
+
+# Panels under a stack-type direction sign (0.29, review-v0.27.0 finding 7). Ballacraine 12,140 L: the 2023 film at
+# 244.7 s (full frame, the clearest; 244.4 s far ahead) shows beneath the green stack, on the same two posts, a brown
+# tourist panel (white border, the heritage V at the left, a white arrow right, two lines of text not readable) and a
+# blue panel (white border, "POLICE" in white capitals at the top, a pale bar and two more lines not readable).
+# SEEN: both panels, their order, colours, the V, the arrow and the POLICE header. ESTIMATED: sizes (scaled against the
+# 1.76 m stack in the frame), the lower edge, and the unread lines (left plain, not invented). Both are centred under
+# the stack; the film has them a little to the right (ESTIMATED). enabled: false = as 0.27.0 (stack alone, lower edge 1.2 m).
+stack_under:
+  enabled: true
+  signs:
+    - station_m: 12140
+      side: L
+      lower_edge_m: 1.0
+      panels:                    # top to bottom
+        - {colour: brown, w_m: 1.15, h_m: 0.40, arrow: right, sym: heritage}
+        - {colour: blue, w_m: 1.10, h_m: 0.95, header: POLICE}
+
+# Parish welcome signs (Chris 14 Dec 2026: "We should model the 'welcome to Braddan' sign too. These are used around the
+# island when crossing parish boundaries"). White panel, thin blue-grey border, small blue emblem, "Welcome to", the
+# parish name in blue serif capitals, the Manx line "Failt Erriu dys <parish>" beneath (sign_faces.draw_parish_welcome;
+# our own drawing: the emblem is a plain stylised shield, not the parish crest; ESTIMATED). Only where a film shows one:
+# data/direction_sign_audit.csv rows of kind parish_welcome, verdict add (docs/direction-sign-audit.md). Braddan's
+# hangs beneath the green map-type sign at 2,456 m L (mount under_direction); the others stand on two posts of their own.
+parish_welcome:
+  enabled: true
+  size_m: [1.45, 1.05]         # a stand-alone panel (ESTIMATED from the Braddan sign: about 1.45 m wide)
+  lower_edge_m: 1.3            # stand-alone panels, unless the row gives one (ESTIMATED)
+  under_height_frac: 0.8       # beneath a direction sign: its width, 0.8 of its height (Street View 2017)
+  under_lower_edge_m: 1.6      # lower edge of the welcome panel there (Street View 2017 and the 2023 film; ESTIMATED)
+
+# The other rule-made signs against the onboard films (Chris 14 Dec 2026, card: extend the film-only rule to speed-limit
+# terminals and repeaters, bus stop flags, warning signs, give-way and stop signs and the rest; docs/sign-audit.md).
+# Every one 0.24.0 drew is a row of data/sign_audit.csv (its 2023 film check at full resolution: SEEN / NOT_SEEN /
+# UNCLEAR, film time, verdict keep / remove), with the signs the films clearly show that the rules missed (verdict add).
+# Per type: film = only rows with verdict keep (matched by sign, side, facing and map station within match_m) and add
+# are drawn; rule = as 0.24.0. Not here: the TT corner and mile boards (race data), the give-way road paint, the
+# direction signs and street plates (direction_audit above), the hand rows of data/signs_manual.csv. Bus shelters already
+# come only from the films (data/roadside_survey.csv, data/roadside_reference.csv): no switch.
+sign_audit:
+  csv: data/sign_audit.csv
+  # T-075 (18 Dec): rows checked against the films for Chris's drive of 0.39.1 ("some isolated speed limit signs
+  # (typically they'd exist on both sides of the road)"): the missing halves of four pairs the films show (12,312 R,
+  # 22,470 R, 24,090 L, 39,510 L), yellow boards the films show at Union Mills and Ramsey, and the 41,045 R face (a
+  # turn-left disc, not a one-way rectangle). A row's `replaces` names the audit row it corrects. Table:
+  # docs/road-signs-t075.md. enabled: false = data/sign_audit.csv alone (as 0.39.1).
+  overlay: {enabled: true, csv: data/sign_audit_t075.csv}
+  # T-095 (19 Dec): the eight speed signs still single after T-075, each checked on both sides in video_car2022 and
+  # video_2023. Ballaugh 30: one pair split 50 m, the right moved to the left one's place (27,190); 15,190 L read
+  # as 50 (was 40); the other six are single in the films, the frame named in the row's column `single`
+  # (tools/sign_level_check.py lists them as "single (film)", not as faults). docs/road-signs-t075.md, "T-095".
+  # enabled: false = 0.40.2's signs.
+  overlay_t095: {enabled: true, csv: data/sign_audit_t095.csv}
+  match_m: 12
+  modes:
+    speed_terminals: film      # roundels where the mapped limit changes, both sides (Ballacraine "60": NOT_SEEN)
+    speed_repeaters: film      # small roundels every 450 m in 40/50/60 zones (Braddan "40": NOT_SEEN)
+    bend_warnings: film        # bend and double-bend triangles by radius and speed
+    chevron_boards: film       # chevron boards on bends tighter than chevron_radius_m
+    junction_warnings: film    # side road / crossroads / staggered triangles at mapped mouths, signals ahead
+    give_way: film             # give-way and stop signs at the mouths of side roads (the give-way paint is not touched)
+    school_signs: film         # School plate and children triangle near mapped schools
+    belisha: film              # beacons at mapped zebra crossings
+    bus_stop_flags: film       # flags at mapped OSM bus stops
+    mandatory_signs: film      # blue mandatory discs, one-way and no-entry signs no rule makes, film adds only (Kate's turn-right / One way, 14 Dec; reverse check); rule = none (0.25.0)
+    other_warnings: film       # warning triangles no rule makes (children, slippery, hump, traffic control): film adds only (reverse check, 14 Dec)
+    other_boards: film         # non-road boards on posts the films show (club, venue, car park; 0.29, the film pads round sign posts): film adds only; rule = none (0.28)
+
+# The Mountain's one-way-system signs (T-075, Chris's drive of 0.39.1: "Review road signage over mountain: one way signs
+# etc seemingly placed at random"). Every one is SEEN uncovered in the 2023 race onboard at the station and side drawn
+# (data/sign_audit.csv; spot-checked 18 Dec, docs/road-signs-t075.md), but they are race-period signs: the 2022
+# open-roads film (video_car2022, April 2022) shows the same posts with the faces bagged in white or sheeted in black.
+# mode: covered = each listed sign keeps its post, its faces under a cover (cover: white bag / black sheet, as the 2022
+# frame given); off = not drawn; shown = faces uncovered, as raced in 2023 (0.39.1).
+race_period_signs:
+  mode: covered
+  match_m: 12
+  signs:
+    - {sign: one_way, side: R, station_m: 39445, cover: white}          # 2022 2263.8 s: white bag on the right
+    - {sign: speed_terminal, side: R, station_m: 40211, cover: black}   # 50 + one-way ahead; 2022 2306.3 s: black sheets, white labels
+    - {sign: speed_terminal, side: L, station_m: 40216, cover: black}   # the left half, same frame
+    - {sign: keep_left, side: L, station_m: 41025, cover: black}        # STOP over keep-left; 2022 2351.7-2353.1 s: dark sheeted boards
+    - {sign: turn_left, side: R, station_m: 41045, cover: black}        # 2022 2354.7 s: black sheet on the right
+    - {sign: speed_terminal, side: L, station_m: 41090, cover: black}   # 50 + one-way ahead pair (ESTIMATED: as 40,211)
+    - {sign: speed_terminal, side: R, station_m: 41095, cover: black}
+    - {sign: turn_right, side: L, station_m: 42975, cover: white}       # Guthrie's; 2022 2437.6 s: white bags left and right
+    - {sign: one_way, side: L, station_m: 43010, cover: white}
+    - {sign: keep_left, side: R, station_m: 43065, cover: white}
+    - {sign: turn_right, side: L, station_m: 50812, cover: white}       # the Bungalow; 2022 2793.0 s: white bag
+    - {sign: turn_right, side: L, station_m: 54618, cover: white}       # Kate's Cottage; 2022 2964.8 s: a white bag on the left bank

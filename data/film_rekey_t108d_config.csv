@@ -1,0 +1,2 @@
+file,line,path,film,mode,side,anchor_text,stations,why
+config/dressing.yaml,435,race_day.mouth_fixes key (T-105),video_2023,rows,R,"from_m: 27524, to_m: 27550",27524;27550,key = the race-day row's stations (pass 4: the row end moved 1 m with the Ballaugh anchor of pass 3)

@@ -1,0 +1,89 @@
+station_from_m,station_to_m,side,survey_value,audit_value,verdict,films,confidence,notes
+0,416,L,drawn none; 2023 none 98%/no row 1%; car2022 no row,none,agree,car2022 15-40s sheet c_0; 2023 11-22s,high,Glencrutchery Road and St Ninian's approach: no yellows (SEEN both films)
+416,939,L,drawn double 99%/none 0%; 2023 double; car2022 double 97%/no row 2%,double,agree,car2022 42-90s (frames 450-900); 2023 22-31s,high,"Bray Hill upper: double yellow tight to the kerb, black-and-white race kerb paint 730-865 between yellows and kerb (SEEN)"
+939,996,L,drawn none; 2023 none 98%/double 1%; car2022 no row 61%/double 38%,none,agree,car2022 88-94s; 2023 31s,high,Bray Hill foot crossroads mouths
+996,1681,L,drawn double; 2023 double; car2022 double 98%/none 1%,double,agree,car2022 94-133s sheet c_1000 (t_bray); 2023 32-45s,high,"SEEN both films, pale cream in April 2022"
+1681,1718,L,drawn none; 2023 none 97%/double 2%; car2022 none,none,agree,car2022 133-137s; 2023 45s,high,Alexander Drive mouths
+1718,1771,L,drawn double; 2023 double; car2022 double 58%/none 41%,double,agree,car2022 137-141s; 2023 46-47s,high,
+1771,1789,L,drawn none; 2023 none 94%/double 5%; car2022 double,none,agree,car2022 141s; 2023 47s,high,Devonshire Road mouth
+1789,1945,L,drawn double; 2023 double 99%/none 0%; car2022 double 58%/no row 41%,double,agree,"car2022 141-154s (1850, 1900 double); 2023 48-55s",high,runs to the Quarterbridge give-way
+1945,2600,L,drawn none; 2023 none; car2022 none 85%/no row 14%,none,agree,car2022 155-197s sheet c_1850; 2023 55-75s,high,Quarterbridge to Braddan: none (orange verge bracken is not paint)
+2600,3300,L,drawn none; 2023 none; car2022 none 97%/no row 2%,none,agree,car2022 197-238s; 2023 75-90s,high,
+3750,4176,L,drawn none; 2023 none; car2022 none,none,agree,car2022 262-286s sheet c_3750; 2023 104-111s,high,Union Mills: white edge lines only
+4176,4224,L,drawn single; 2023 single 97%/none 2%; car2022 none,none,remove,2023 111.4-112.6s (yellow broken bay border by the shelter); car2022 285-289s,med,"not a kerb yellow line: a bus stop bay (broken yellow border, BUS STOP). Drawn now as a 48 m solid single at 0.25 m: replace by a bay row (kind bay, value bus_stop) as at Crosby"
+4224,5200,L,drawn none; 2023 none; car2022 none,none,agree,"car2022 289-343s sheets c_3750, c_4500; 2023 113-128s",high,
+6000,7551,L,drawn none; 2023 none; car2022 none 69%/no row 29%/double 1%,none,agree,"car2022 385-495s sheets c_6000, c_6750; 2023 153-164s",high,Glen Vine and Crosby village: none
+7551,7601,L,drawn single; 2023 single 98%/none 2%; car2022 no row 62%/double 38%,single,agree,"car2022 495-499s (yellow BUS STOP box and kerb line, pelican zig-zags before it); 2023 164.2s",high,Crosby bus stop by the shelter: bay drawn from [car2022 paint] row 7555-7590
+7601,8200,L,drawn none; 2023 none; car2022 no row,none,agree,car2022 499-533s; 2023 165-173s,high,
+10350,11050,L,drawn none; 2023 none; car2022 no row,none,agree,car2022 652-689s sheet c_10350; 2023,high,"Greeba Bridge, the Hawthorn"
+11800,12500,L,drawn none; 2023 none; car2022 no row,none,agree,car2022 728-772s sheet c_11800; 2023,high,Ballacraine
+21950,22893,L,drawn none; 2023 none; car2022 unclear,none,agree,"car2022 1273-1325s sheets c_21950, c_22700; 2023 455-479s",high,"Kirk Michael approach and Douglas Road Corner: none (car survey ""unclear"" here resolved)"
+22893,23636,L,drawn double; 2023 double; car2022 double 96%/unclear 3%,double,agree,"car2022 1326-1376s (23000-23400 double, pale); 2023 479-493s (23050, 23330 fresh double); harrison2025 394-399s (partly)",high,first 50 m (22893-22950) lies beside the crossing zig-zags: check that end against a photo
+23636,23653,L,drawn none; 2023 none 94%/double 5%; car2022 double,none,agree,2023 493s,med,Cooper's Close mouth
+23653,24001,L,drawn double; 2023 double 99%/none 0%; car2022 double 99%/unclear 0%,double,agree,car2022 1377-1392s (23780 faint double); 2023 493-499s (23780 double),high,
+24001,24150,L,drawn none; 2023 none; car2022 unclear,none,agree,car2022 1392-1400s; 2023 499-501s,med,
+26950,28100,L,drawn none; 2023 none; car2022 unclear,none,agree,"car2022 1562-1640s sheets c_26950, c_27700; 2023 557-575s; harrison2025 456-468s",high,"Ballaugh: cars parked at both kerbs, no yellows in three films"
+30450,30863,L,drawn none; 2023 none; car2022 none,none,agree,car2022 1744-1766s sheet c_30450; 2023,high,
+30863,30935,L,drawn double; 2023 double 98%/none 1%; car2022 double 76%/none 23%,double,agree,car2022 1767-1771s (30900 double outside the Sulby Glen Hotel); 2023 625-626s,high,
+30935,31698,L,drawn none; 2023 none; car2022 none,none,agree,car2022 1771-1812s; 2023 626-637s,high,
+31698,31910,L,drawn double; 2023 double 99%/none 0%; car2022 double 90%/none 9%,double,agree,car2022 1812-1824s (31800: the double yellow follows the kerb round into Kella Road); 2023 637-640s,high,yellow turns into the side road: not drawn (see faults)
+31910,32000,L,drawn none; 2023 none; car2022 none,none,agree,car2022 1824-1830s,high,
+36350,37825,L,drawn none; 2023 none; car2022 none,none,agree,"car2022 2054-2146s sheets c_36350, c_37100; 2023 744-766s",high,"Milntown, Schoolhouse Corner: none (green cycle lane, white edge)"
+37825,38123,L,drawn double; 2023 double 99%/unclear 0%; car2022 double 91%/none 8%,double,agree,"car2022 2147-2168s (37860, 37930 double inside black-and-white kerb); 2023 766-775s",high,"the white ""dashes"" logged beside these yellows are the kerb's white blocks (see faults)"
+38123,38231,L,drawn none; 2023 unclear; car2022 none 84%/double 15%,none,agree,car2022 2168-2176s; 2023 775-779s,high,Parliament Square mouths
+38231,38384,L,drawn none 58%/double 41%; 2023 none 58%/double 41%; car2022 none 50%/double 49%,double,move_ends,"car2022 2176-2194s (double 38270-38345, 38350 frame double at left); 2023 779-784s (double 38231-38294)",low,films disagree by about 40-50 m on this run (Albert Square mouth 38295 between them). 2023 has 38231-38294; car2022 38270-38345. ESTIMATED: run 38250-38345. Photo needed
+38384,38531,L,drawn double; 2023 double 99%/none 0%; car2022 double 74%/none 25%,double,agree,car2022 2194-2202s (38400-38500 double); 2023 784-789s,high,May Hill
+38531,39600,L,drawn none; 2023 none; car2022 none,none,agree,car2022 2202-2260s sheet c_38600; 2023 789-805s,high,"Cruickshank's, Whitegates, Stella Maris, Hairpin: none"
+58250,59850,L,drawn none; 2023 none; car2022 none 79%/no row 19%/unclear 1%,none,agree,"car2022 3149-3242s sheets c_58250, c_59000; 2023",high,"Cronk-ny-Mona, Signpost, Bedstead, the Nook, Governor's: none"
+59850,60798,L,drawn none; 2023 none; car2022 no row,none,agree,"2023 1249-1265s (59950, 60300, 60600); harrison2025 1033-1047s",high,"Governor's dip and Glencrutchery Road: none. The car film leaves the course at 59,847"
+0,447,R,drawn none; 2023 none 98%/no row 1%; car2022 no row 96%/unclear 3%,none,agree,car2022 15-42s; 2023 11-22s,high,SEEN none in both films
+447,600,R,drawn double 99%/none 0%; 2023 double; car2022 unclear,double,agree,"car2022 46-56s (470, 520: none seen); 2023 22.9-24s (470, 520: double seen at the right kerb)",med,"films differ: April 2022 car film shows no right yellow, 2023 shows double. Later film preferred (CLAUDE.md modern look); a 2024-2026 photo would settle"
+600,963,R,drawn double; 2023 double; car2022 none 97%/no row 2%,double,agree,car2022 56-90s; 2023 24-31s,med,"car survey none, 2023 double; later film kept. Right-hand kerb face often out of the car frame"
+963,1001,R,drawn none; 2023 none 97%/double 2%; car2022 no row 71%/unclear 28%,none,agree,car2022 88-94s; 2023 31s,high,Tromode Road mouth
+1001,1969,R,drawn double; 2023 double; car2022 double 73%/none 9%/no row 9%/unclear 7%,double,agree,"car2022 99-150s (1050-1790 double); 2023 32-57s (1840, 1930 double)",high,"into Quarterbridge; the car survey stops the run at 1790 (camera does not see the right kerb at 1840), 2023 shows it to the roundabout"
+1969,2457,R,drawn none; 2023 none; car2022 none 85%/no row 14%,none,agree,car2022 155-187s; 2023 57-71s,high,
+2457,2512,R,drawn single; 2023 single 98%/none 1%; car2022 none,single,agree,car2022 188-191s (right kerb out of frame); 2023 71.1-72.2s (single yellow seen ahead on the right),low,"one film only; a Street View screenshot at the ""Welcome to Braddan"" sign would settle"
+2512,3300,R,drawn none; 2023 none; car2022 none 98%/no row 1%,none,agree,car2022 191-238s sheet c_2600; 2023 72-90s,high,Braddan Bridge and the Kirk Braddan straight
+3750,5200,R,drawn none; 2023 none; car2022 none,none,agree,car2022 262-343s; 2023 104-128s,high,"Union Mills shop, hall and Ballahutchin: no yellows"
+6000,8200,R,drawn none; 2023 none; car2022 no row 50%/none 49%,none,agree,car2022 385-533s; 2023 153-173s,high,Crosby: none on the right
+10350,11050,R,drawn none; 2023 none; car2022 no row,none,agree,car2022 652-689s; 2023,high,
+11800,12500,R,drawn none; 2023 none; car2022 no row,none,agree,car2022 728-772s; 2023,high,
+21950,22907,R,drawn none; 2023 none; car2022 unclear,none,agree,car2022 1273-1326s; 2023 455-479s,high,
+22907,22956,R,drawn none; 2023 zigzag; car2022 none 73%/unclear 26%,zigzag,agree,car2022 1328-1330s; 2023 479-480s,high,"crossing zig-zags (white): no yellow drawn, correct"
+22956,23021,R,drawn single; 2023 single; car2022 unclear 61%/none 38%,single,still_unclear,2023 480-482s only; car2022 unclear,low,"one film, short; may be the end of the zig-zags or a single line"
+23021,23053,R,drawn none; 2023 none 96%/double 3%; car2022 double 71%/none 28%,none,agree,2023 482s; car2022 1333s,med,
+23053,23218,R,drawn double; 2023 double; car2022 double 64%/unclear 35%,double,agree,car2022 1334-1341s (23030-23160 double); 2023 482-486s (23120 double),high,
+23218,23295,R,drawn none; 2023 none 98%/double 1%; car2022 unclear,none,still_unclear,2023 486-487s (none); car2022 1342-1349s (unclear),low,"gap between two double runs, two minor mouths (23206, 23300 R); no film shows the kerb clearly"
+23295,23864,R,drawn double 69%/none 30%; 2023 double 69%/none 30%; car2022 unclear 66%/none 21%/double 12%,double,agree,"2023 487-497s (23330, 23780 fresh double); car2022 1350-1390s (none at 23330: van parked at the kerb)",med,"films differ: April 2022 no right yellow at 23330, 2023 double (fresh, race-week). Later film kept. Gaps at 23404-23440, 23522-23577 (crossing zig-zags at 23560), 23648-23731 kept as surveyed"
+23864,24150,R,drawn none; 2023 none; car2022 unclear 58%/none 41%,none,agree,car2022 1390-1400s; 2023 497-501s,high,
+26950,28100,R,drawn none; 2023 none; car2022 unclear,none,agree,car2022 1562-1640s; 2023 557-575s; harrison2025 456-468s,high,
+30450,31674,R,drawn none; 2023 none; car2022 none 98%/double 1%,none,agree,car2022 1744-1810s; 2023 618-637s,high,
+31674,31853,R,drawn double; 2023 double 99%/none 0%; car2022 double 70%/none 29%,double,agree,"car2022 1809-1822s (31650-31750 double, cars parked opposite); 2023 636-639s",high,"car run starts 31657, within 20 m"
+31853,32000,R,drawn none; 2023 none; car2022 none,none,agree,car2022 1822-1830s,high,
+36350,37751,R,drawn none; 2023 none; car2022 none,none,agree,car2022 2054-2140s; 2023 744-765s,high,
+37751,37792,R,drawn double; 2023 double; car2022 none,double,agree,2023 764.7-765.8s (37770 double beside black-and-white kerb); car2022 2140-2143s (none),med,films differ; later film kept
+37792,37826,R,drawn none; 2023 none 97%/double 2%; car2022 none,none,agree,car2022 2143-2147s (zig-zags at 37800); 2023 766s,high,crossing zig-zags
+37826,38204,R,drawn double; 2023 double 99%/none 0%; car2022 double 74%/none 25%,double,agree,car2022 2147-2175s; 2023 766-778s,high,
+38204,38258,R,drawn none; 2023 none; car2022 none,none,agree,car2022 2175-2180s; 2023 778-780s,high,
+38258,38348,R,drawn double; 2023 double 98%/none 1%; car2022 double 83%/none 16%,double,agree,car2022 2182-2189s (38270-38345); 2023 780-783s,high,
+38348,39600,R,drawn none; 2023 none; car2022 none,none,agree,car2022 2189-2260s (cars parked 38650-38800); 2023 783-805s,high,
+58250,59850,R,drawn none; 2023 none; car2022 none 79%/no row 19%/unclear 1%,none,agree,car2022 3149-3242s; 2023,high,
+59850,60798,R,drawn none; 2023 none; car2022 no row,none,agree,2023 1249-1265s; harrison2025 1033-1047s,high,
+3300,3750,L,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+3300,3750,R,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+5200,6000,L,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+5200,6000,R,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+8200,10350,L,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+8200,10350,R,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+11050,11800,L,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+11050,11800,R,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+12500,21950,L,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+12500,21950,R,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+24150,26950,L,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+24150,26950,R,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+28100,30450,L,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+28100,30450,R,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+32000,36350,L,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+32000,36350,R,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+39600,58250,L,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"
+39600,58250,R,drawn none,,not_reached,,,"not read in this audit (open road, Mountain or between villages); the drawn value is the 2023 survey"

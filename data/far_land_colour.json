@@ -1,0 +1,16 @@
+{
+ "bounds_epsg27700": [
+  213000.0,
+  463000.0,
+  252000.0,
+  506000.0
+ ],
+ "res_m": 20.0,
+ "scenes": [
+  "30/U/VF/2025/5/S2C_30UVF_20250516_0_L2A",
+  "30/U/UF/2025/5/S2C_30UUF_20250516_0_L2A"
+ ],
+ "exposure": "sRGB(reflectance x 2.2)",
+ "no_data": "0,0,0 (cloud, shadow or outside the scenes)",
+ "attribution": "Contains modified Copernicus Sentinel data 2025"
+}

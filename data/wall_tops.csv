@@ -1,0 +1,148 @@
+station_from_m,station_to_m,side,top,paint,confidence,film,t_s,seen
+0,125,R,flat,,high,video_car2022,17.7,level pale coping
+6,376,L,rounded,,high,video_2023,14.6,"start straight: rounded uprights and lumps mortared on the wall top, nearly touching, crowd behind"
+130,200,R,flat,,high,video_car2022,25.8,"rendered wall stepping with the hill, level coping"
+269,396,R,flat,,high,video_car2022,35.9,tall slate wall under a projecting concrete slab
+336,400,L,spaced,,med,video_2023,20.1,smaller even uprights towards St Ninian's
+427,484,L,flat,,high,video_2023,22.2,dressed blocks under railings
+553,589,R,flat,,high,video_2023,24.2,"level coping, planting over it"
+690,732,L,flat,,high,video_2023,26.6,stepped level top
+838,902,L,flat,,high,video_2023,29.2,"pale concrete slab coping, stepped"
+1079,1199,L,flat,,high,video_car2022,102.6,"dressed sandstone blocks, stepped level tops"
+1201,1236,L,slabs,,med,video_2023,35.4,"rubble with no separate coping, ivy"
+1235,1300,R,flat,,high,video_car2022,110.3,level top
+1311,1359,R,flat,,high,video_car2022,114.2,"dressed low wall, level slab"
+1450,1483,L,flat,,high,video_car2022,121.5,"modern split-face wall, thin pale slab"
+1505,1559,R,slabs,,high,video_2023,41.3,"thin flat slates laid to the top, no separate coping"
+1666,1720,L,flat,,high,video_car2022,133.6,level coping
+1790,1877,R,slabs,,med,video_car2022,144.8,"rough, irregular flat stones and gaps, a broken line"
+1877,1918,R,spaced,,high,video_2023,51.9,small squared uprights a block apart on coursed rubble
+1918,1965,R,rounded,,high,video_2023,54.4,rounded stones side by side round the inside of Quarterbridge
+2043,2403,R,spaced,,med,video_car2022,167.3,"ragged upright tops in shade, growth over them"
+2114,2565,L,spaced,,high,video_2023,63.0,rounded uprights standing a stone apart on a mortared ledge; teeth of shadow on the road (2023 71.3 s)
+2565,2627,L,rounded,,med,video_2023,73.1,uneven stones under ivy
+2660,2710,R,flat,,high,video_car2022,203.9,"curved wall, level top"
+2663,2720,L,flat,,high,video_car2022,204.4,"churchyard wall, level slab coping"
+2810,2860,L,slabs,,med,video_car2022,214.5,flat stones with planting over
+3775,3814,R,flat,,high,video_car2022,263.7,"modern walling, thin slab"
+4008,4034,R,cap,,high,video_car2022,277.5,"tall wall, mortar cap"
+4273,4338,L,cap,,high,video_car2022,294.3,half-round mortar cap the whole run
+4427,4499,L,cap,,high,video_car2022,303.3,half-round mortar cap
+4472,4511,R,flat,,high,video_car2022,305.9,"smooth wall, level top"
+4547,4585,L,slabs,,med,video_car2022,310.2,"rubble to the top, ivy over"
+4649,4711,L,cap,,med,video_car2022,315.5,"mortared, level"
+4744,4812,L,cap,,high,video_2023,121.4,mortared rubble with a rounded mortar top
+4812,4977,L,slabs,,high,video_2023,122.7,"big flat slabs laid across the top, a little proud, fence behind"
+5231,5255,R,flat,,high,video_car2022,343.0,projecting concrete slab on coursed slate
+5575,5681,R,rounded,,high,video_2023,134.8,"loose rounded stones in a row, gaps and slumps (2022 362.7 s)"
+5681,5728,R,rounded,,med,video_car2022,367.5,"broken down in places, growth over"
+5874,5995,R,flat,,high,video_car2022,379.5,level coping
+6120,6181,R,flat,,high,video_car2022,397.0,"thin slab, stepped"
+6200,6230,L,slabs,,med,video_car2022,402.2,"rubble, no separate coping"
+6230,6270,R,slabs,,med,video_car2022,404.6,coursed stone to a ragged top
+6309,6347,R,spaced,,high,video_2023,146.0,small uprights a block apart on dressed courses
+6736,6783,L,spaced,,high,video_2023,152.6,small uprights on the churchyard wall
+6797,6876,L,flat,,high,video_car2022,453.3,wide level slab
+6885,7067,R,slabs,,high,video_car2022,459.2,"thin coursed slate to the top, a ragged line of flat stones, hedge over part of it"
+7067,7106,R,flat,,high,video_car2022,468.1,"piers and steps, level slabs"
+7185,7310,R,flat,,high,video_2023,160.0,"dressed courses, level slab"
+7405,7503,L,cap,,med,video_car2022,491.1,"rendered, rounded top"
+7520,7608,R,spaced,,high,video_car2022,495.6,short uprights a block apart under the hedge
+8272,8420,L,rounded,,high,video_2023,175.1,"big uneven stones in one row along a dry slate wall, posts behind (2022 539-541 s)"
+8518,8675,R,cap,,high,video_2023,179.8,"mortared rubble, a narrow rounded mortar top"
+8520,8555,L,slabs,,med,video_car2022,550.8,level rubble top
+9209,9270,L,slabs,,high,video_2023,190.3,"overlapping flat stones, ragged, proud of a coursed face"
+9240,9329,R,flat,,high,video_car2022,590.2,level garden walls
+9394,9480,R,sod,,high,video_car2022,599.2,turf and moss over the top
+9535,9661,L,slabs,,high,video_car2022,608.8,"thick blocks laid end to end, moss"
+9852,9934,L,slabs,,high,video_2023,204.7,"big flat slabs laid across, ivy on part"
+10243,10274,L,flat,,med,video_car2022,647.0,new block wall
+10463,10588,L,rounded,,high,video_2023,216.8,"rough stones stood and laid in one row, gaps, proud of the face; saw-tooth shadow on the road"
+10588,10621,L,rounded,,high,video_2023,218.5,"as before, weathered stones stood side by side"
+10753,10887,L,cap,,high,video_2023,222.7,"mortared, narrow rounded top"
+10935,11025,R,rounded,,high,video_2023,226.6,"low, uneven stones, grass through them"
+11076,11134,L,spaced,,med,video_2023,228.5,"crenellated top (survey note), in shade"
+12162,12211,L,sod,,high,video_car2022,753.1,turf over a coursed slate face
+12329,12361,L,cap,,high,video_car2022,762.9,mortar cap
+12950,13045,R,sod,,high,video_car2022,799.9,bank rises off the wall
+13126,13188,R,sod,,high,video_2023,269.8,flat top under dry turf and moss
+13397,13450,R,flat,,high,video_2023,275.6,"level, pale"
+13450,13563,R,slabs,,high,video_2023,277.4,"flat stones, mossy"
+13563,13801,R,sod,,high,video_car2022,832.9,moss and turf cap the whole run along the river
+13935,14067,R,slabs,,high,video_2023,291.7,thin courses to a flat mossy top
+14079,14163,R,flat,,high,video_car2022,860.0,"mortared rubble, concrete cap"
+14880,15014,R,slabs,,high,video_car2022,904.8,"flat stones, broken line, moss"
+15014,15262,R,sod,,high,video_car2022,911.8,"mossy slate, turf over the stones"
+15340,15425,R,sod,,high,video_2023,324.5,turf and growth over a slate face
+15600,15790,L,cap,,high,video_car2022,946.2,"broad rounded mortar cap, proud of the face, the whole run to Sarah's Cottage"
+16410,16495,L,double,,high,video_2023,352.5,"two rows of upright slates, one along each edge, earth and turf between (2022 989.6-991.0 s)"
+16621,16667,L,slabs,,high,video_car2022,1000.4,"coursed dry slate to a level top, thin flat stones"
+17753,17803,L,flat,,high,video_car2022,1056.5,wide level slab
+19102,19155,R,slabs,,med,video_car2022,1125.7,tall slate retaining wall to a level top
+19589,19638,R,slabs,,high,video_car2022,1151.6,"thin coursed slate, long flat slabs, level"
+19974,20058,L,slabs,,high,video_2023,415.5,"flat stones under the trees, slightly proud"
+20299,20330,L,cap,,med,video_car2022,1186.2,mortar cap
+22520,22584,L,cap,,high,video_car2022,1304.7,"mortar cap, piers"
+22819,22894,R,cap,,high,video_2023,477.5,broad rounded mortar cap under the school fence
+22894,22962,R,cap,,high,video_2023,479.4,broad rounded mortar cap
+22920,23017,L,sod,,high,video_car2022,1328.4,a turf dome over round field stones
+23299,23367,L,flat,,high,video_car2022,1355.7,dressed coping carrying railings
+23407,23436,L,spaced,,med,video_car2022,1360.6,small even stones along the top
+23649,23780,R,flat,,high,video_2023,493.9,wide level slab
+24286,24316,L,rounded,,high,video_car2022,1417.8,even rounded stones in rows
+24400,24474,R,slabs,,med,video_2023,507.6,"dry slate to a level top, high above the verge"
+24595,24658,L,flat,,high,video_car2022,1435.0,thin projecting slab on new walling
+24690,24720,L,spaced,,high,video_car2022,1439.2,red sandstone uprights a stone apart
+25037,25076,L,spaced,,high,video_car2022,1456.5,"uprights side by side, dark"
+25194,25313,L,slabs,,high,video_car2022,1465.9,"big flat slabs, some tilted"
+25313,25397,L,flat,,high,video_car2022,1470.9,"level, stepped"
+27631,27692,L,slabs,,high,video_2023,568.9,"long flat slates, rounded with wear, the crowd sitting on them"
+28135,28183,L,sod,,high,video_2023,578.6,turf to the edge of low slate courses
+29519,29589,R,slabs,,med,video_2023,601.8,"coursed slate, thin turf"
+30202,30239,L,rounded,white,high,video_car2022,1733.4,whitewashed uneven stones by the gate
+30506,30596,R,rounded,,high,video_2023,619.7,pale rounded stones side by side on a dark wall
+30644,30739,L,slabs,,high,video_car2022,1758.1,"big flat stones, uneven"
+30941,31010,R,cap,,high,video_car2022,1771.9,"low church wall, rounded top"
+31592,31649,L,spaced,,high,video_car2022,1807.4,even rounded uprights on coursed slate
+32043,32061,R,slate,,high,video_car2022,1832.0,"tall thin slates on end, jagged"
+32137,32181,R,slate,,high,video_car2022,1838.1,"thin pale slates on end, leaning, small gaps"
+32260,32300,R,slabs,,med,video_car2022,1846.4,rubble to the top
+32276,32365,L,flat,,high,video_car2022,1849.5,pale concrete cap following the bend
+32799,32899,L,slabs,,high,video_2023,665.0,"coursed stone, moss"
+33480,33634,L,flat,,high,video_2023,681.3,level ledge under the panel fence
+34810,34906,L,cap,,high,video_car2022,1981.5,"tall mortared wall, pale mortar top"
+34845,34914,L,slabs,,med,video_2023,706.1,"coursed slate, ivy"
+35146,35307,L,flat,,high,video_2023,714.2,level coping
+35146,35199,R,flat,,high,video_car2022,1996.8,level brown coping
+35159,35204,R,flat,,med,video_2023,714.6,level
+36061,36091,L,cap,,high,video_car2022,2041.0,rounded top and end
+36654,36807,R,sod,,high,video_2023,744.9,lawn to the back of a low slate wall
+36791,36889,L,rounded,,high,video_2023,746.6,pale rounded stones side by side on a dry wall (2022 2078 s)
+36904,37197,R,rounded,,high,video_2023,750.6,"Milntown estate wall: pale squared and rounded stones stood in a row, small gaps, ferns further on (2022 2085 s)"
+37173,37312,R,flat,,high,video_car2022,2104.0,pale slab coping
+37293,37402,R,flat,,high,video_2023,756.0,level slab
+37476,37512,R,flat,,low,video_2023,758.0,level
+37535,37613,R,flat,,high,video_2023,759.8,broad level slab
+38520,38580,R,flat,,high,video_car2022,2204.5,level under the fence
+39115,39282,R,slabs,,med,video_2023,806.7,"dark rubble to the top, ivy"
+40260,40480,R,slate,,high,video_2023,842.6,"thick slates on end along a dry slate wall, tops uneven, the wall line following the field"
+40469,40599,L,rounded,,high,video_car2022,2326.6,big mossy stones side by side
+40480,40599,R,slate,,high,video_2023,847.9,"slates on end, leaning, wedge-topped, growth behind"
+40599,40739,L,rounded,,high,video_car2022,2332.4,"ruined, stones tipped and missing"
+40599,40760,R,slabs,,high,video_car2022,2333.5,"tall coursed slate, flat stones, a few uprights"
+40819,40972,L,cap,,high,video_2023,859.1,"broad pale rounded concrete cap on the outside of the Gooseneck, people sit on it"
+41010,41200,L,rounded,,high,video_2023,864.6,"weathered slabs and boulders stood on edge across the wall, 25-35 cm, tipped one against the next"
+41200,41344,L,slate,,high,video_2023,869.9,"rougher uprights and slabs, ragged"
+41591,41640,L,rounded,white,high,video_car2022,2381.1,"stones stood on edge, painted white"
+47495,48205,R,slabs,,high,video_2023,988.9,"mortared slate retaining wall, thin flat top, turf behind"
+54446,54639,R,slate,,high,video_2023,1125.5,"thin grey slates stood on end and tipped, pointed tops, saw-tooth against the sky"
+55454,55509,L,slabs,,high,video_car2022,3008.1,"random rubble rebuilt, flat stones, a low uneven line"
+56200,56299,R,rounded,,high,video_car2022,3051.3,"dry wall on the bank, loose uneven stones"
+57629,57794,L,saddle,,high,video_car2022,3116.0,"a thick concrete cap sloped towards the road, cracked"
+57629,57761,R,saddle,,high,video_car2022,3117.2,"a thick concrete cap, cracked"
+58270,58330,L,sod,,high,video_car2022,3151.3,turf over thin coursed slate
+58295,58339,L,rounded,,high,video_2023,1196.0,"rounded uprights on thin courses, fence behind"
+58545,58872,R,cap,,high,video_2023,1202.6,"mortared slate, narrow rounded mortar top"
+60052,60209,R,spaced,,high,video_2023,1257.3,short uprights a block apart
+60108,60154,L,cap,,high,video_2023,1256.8,"tall wall, rounded pale cap"
+60223,60477,R,spaced,,high,video_2023,1259.9,"short uprights a block apart, level"

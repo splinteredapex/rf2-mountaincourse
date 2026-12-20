@@ -1,0 +1,74 @@
+station_from_m,station_to_m,side,film,t_from_s,design,design_basis,mount,mount_basis,why,survey_notes
+6,6,R,video_2023,11.3,flag_chequered,SEEN,spectator,ESTIMATED,notes,chequered flag on post beside wooden box at start
+8,15,L,video_harrison,14.8,,,spectator,ESTIMATED,,row of about 15 national flags on poles above grandstand
+17,17,L,video_harrison,17.7,flag_union,SEEN,garden,ESTIMATED,notes name the Union flag,union flag
+158,158,R,video_harrison,22.6,flag_manx,SEEN,none,SEEN,"notes name the Manx flag; frame 22.6 s checked 14 Dec: a large Manx flag hung over the hedge face, not on a pole (not built)",red Manx flag behind hedge
+205,205,R,video_2023,18.1,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see","orange-red flag above hedge, unclear"
+577,600,R,video_2023,24.7,,,bracket,SEEN,,about 5 flags on poles on house front
+636,636,L,video_2023,25.7,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red and white flag at small stand
+1175,1175,R,video_harrison,35.6,flag_manx,ESTIMATED,garden,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag in garden
+1484,1484,R,video_harrison,39.5,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red-white flag behind hedge
+1514,1514,R,video_harrison,39.8,,,garden,SEEN,,yellow-red flag in garden
+1531,1531,R,video_harrison,40.0,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag or banner on bank
+2080,2080,R,video_2023,61.0,,,spectator,ESTIMATED,,white and black flag on pole
+2833,2833,L,video_harrison,72.1,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",small red flag above house
+2865,2865,L,video_2023,84.2,flag_manx,SEEN,garden,ESTIMATED,notes name the Manx flag,red Manx flag at building
+4279,4279,R,video_2023,113.5,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red and white flag on pole
+4294,4294,R,video_harrison,95.8,flag_manx,ESTIMATED,garden,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see","red flag on pole, far"
+5942,5942,R,video_2023,140.0,,,spectator,ESTIMATED,,dark and white flag on pole on scaffold platform
+6296,6296,R,video_2023,145.9,,,bracket,SEEN,,yellow flag or banner hanging on house front
+7380,7380,R,video_harrison,136.2,flag_manx,ESTIMATED,bracket,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",2 red flags on house fronts
+7674,7674,L,video_harrison,139.3,,,spectator,SEEN,,dark flag on pole among spectators
+7931,7931,R,video_harrison,142.8,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag or object above hedge
+8119,8119,L,video_2023,172.7,flag_manx,ESTIMATED,spectator,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on pole among crowd
+14388,14388,R,video_harrison,254.7,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",flag on pole near the crowd; red/white; not identified
+17161,17161,L,video_2023,364.1,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red and white flag at frame edge
+18011,18011,L,video_2023,378.0,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red and white flag or cloth among seated group
+22633,22633,L,video_2023,472.2,flag_manx,ESTIMATED,garden,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on pole in garden
+22634,22634,R,video_harrison,387.5,,,spectator,ESTIMATED,,"flags at junction, blurred"
+22987,22987,R,video_harrison,393.7,flag_manx,ESTIMATED,bracket,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on building front
+23299,23299,L,video_2023,487.3,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag
+23459,23459,R,video_2023,490.0,,,garden,SEEN,,"white pole in garden, flag not seen"
+23464,23464,R,video_harrison,400.8,,,spectator,ESTIMATED,,"2 thin white poles behind marshals, flags not clear"
+23465,23465,R,video_2023,490.1,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see","2 flags on poles, one red-white"
+23827,23827,L,video_harrison,406.2,flag_manx,SEEN,garden,SEEN,notes name the Manx flag,red flag (Manx) on pole in garden
+23931,23931,R,video_2023,498.1,flag_manx,ESTIMATED,bracket,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on house front
+23978,23978,R,video_2023,498.9,flag_manx,ESTIMATED,garden,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag at house
+24158,24158,L,video_2023,502.3,flag_manx,SEEN,garden,SEEN,"red flag on the tall pole at the stand; the 2025 film names it Manx (24,171 L, 410.6 s), checked in the frame",orange-red flag on tall pole at stand
+24171,24171,L,video_harrison,410.6,flag_manx,SEEN,garden,SEEN,notes name the Manx flag,red flag (Manx) on tall pole above stand
+24189,24189,L,video_2023,502.9,flag_manx,ESTIMATED,garden,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on pole
+24192,24192,L,video_harrison,410.9,,,spectator,ESTIMATED,,green flag at stand
+24241,24241,L,video_2023,503.9,,,garden,SEEN,,orange flag on tall pole at second stand
+24305,24305,L,video_harrison,412.7,,,spectator,ESTIMATED,,red/blue flag on pole above crowd
+27536,27536,L,video_2023,565.9,flag_manx;flag_england,SEEN,bracket,SEEN,"notes: red, and white with a red cross (St George)","2 flags on hotel front: red, and white with red cross"
+27688,27688,R,video_2023,570.0,flag_manx,ESTIMATED,bracket,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on white pole at house front
+27696,27696,R,video_2023,570.2,,SEEN,none,SEEN,Welsh flag (no cell),"Welsh flag hung on house wall, not on pole"
+27750,27750,L,video_harrison,466.5,,,garden,ESTIMATED,,small flag at house
+28012,28012,R,video_2023,576.5,,,garden,ESTIMATED,,3 flags at house gate
+28052,28052,R,video_harrison,471.3,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",small red and white flag on pole near pink house
+28570,28570,L,video_2023,585.9,flag_manx,SEEN,none,SEEN,notes name the Manx flag,"Manx flag hung in barn window, not on pole"
+31692,31692,R,video_harrison,521.2,flag_scotland,ESTIMATED,spectator,ESTIMATED,blue and white: a saltire likely,blue and white flag on pole above scaffolded house
+31866,31866,R,video_harrison,523.2,,,garden,SEEN,,dark flag with white emblem on garden pole
+31991,31991,R,video_2023,641.7,flag_manx,SEEN,garden,SEEN,notes name the Manx flag,"Manx flag (red, three legs) on garden pole"
+37551,37551,R,video_2023,759.2,,,bracket,SEEN,,orange flags on building front
+37784,37784,R,video_2023,765.6,,,garden,SEEN,,tall pole with flag at building
+38231,38248,R,video_2023,779.4,,,none,SEEN,,"flags draped on crowd barriers, one Australian"
+38271,38271,L,video_2023,781.0,flag_manx,ESTIMATED,bracket,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on lamp post bracket
+38321,38321,R,video_2023,782.7,flag_manx,ESTIMATED,bracket,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on lamp post bracket
+38336,38336,L,video_harrison,639.6,,,spectator,ESTIMATED,,red flag on green pole
+38383,38383,L,video_2023,784.5,flag_manx,ESTIMATED,bracket,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on lamp post bracket
+38410,38410,L,video_2023,785.2,flag_manx,ESTIMATED,bracket,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag on lamp post bracket
+38767,38767,L,video_2023,794.3,flag_manx,ESTIMATED,garden,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag in garden
+38991,38991,R,video_2023,801.8,flag_germany,ESTIMATED,garden,SEEN,black and red: a German flag likely,two flags (black and red) on pole at garden deck
+39200,39200,R,video_harrison,659.5,,,spectator,ESTIMATED,,yellow and blue at top right corner
+39230,39230,R,video_2023,807.0,,,garden,ESTIMATED,,red and yellow flags at house
+47077,47077,L,video_2023,976.9,,,spectator,ESTIMATED,,"small flag on a pole beside the hut, reddish, not readable"
+49022,49022,R,video_harrison,837.0,,,spectator,SEEN,,thin mast beside 2 people on bank top; no flag seen
+54344,54389,R,video_2023,1121.3,flag_manx,ESTIMATED,spectator,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see","row of about 5 flags on poles among parked vehicles; mixed colours, some red and white"
+54396,54396,R,video_2023,1122.8,flag_manx,ESTIMATED,garden,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",single red flag on tall pole
+55003,55003,L,video_harrison,937.2,flag_manx,ESTIMATED,spectator,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",two red flags on poles on small frame with board on bank top; possible marshal post
+55332,55388,L,video_2023,1141.8,flag_manx,ESTIMATED,garden,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",about 4 flags on tall poles behind fence: red or orange and white
+55377,55377,L,video_harrison,942.9,flag_manx,ESTIMATED,spectator,SEEN,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",2-3 small red flags on poles along rail on bank top
+55452,55452,L,video_2023,1146.0,flag_manx,ESTIMATED,spectator,ESTIMATED,"a red flag (or red and white) at TT time: the Manx flag, legs too small to see",red flag or banner on scaffold platform
+57749,57749,L,video_2023,1185.5,,,garden,SEEN,,tall pole at Hillberry stand; flag unclear
+60678,60781,L,video_2023,1265.9,,,spectator,ESTIMATED,,row of about 10 flags on poles along grandstand top

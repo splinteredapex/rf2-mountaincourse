@@ -1,0 +1,75 @@
+corner,station_m,films_read,result,note
+Start line (Glencrutchery Road),0,2023;360,none,grandstand tower and pit structures (landmarks); 2023 starts on the grid
+Bray Hill,968,2023;360;car2022,not_a_hut,"block building with hipped slate roof at about 945-950 L by the phone box, notices on its door: a utility building, no marshals at it (2023 31.0 s, 360 289.0-289.8 s, car2022 88.3 s); low as a hut"
+Selborne Drive,1640,2023;360,none,white building at about 1650 R is a bungalow
+Quarterbridge,1948,2023;360,none,marshals stand by the roundabout with no hut; lodge house at about 1990 L
+Braddan Bridge,2626,2023;360,none,marshals at the churchyard wall about 2675 L with no hut
+Snugborough,3862,2023;360,none,green shelter about 3848 R is a bus shelter
+Union Mills,4184,2023;360,none,green shelters about 4195 L and 4200 R are bus shelters (BUS STOP on the road)
+Ballahutchin,4850,2023;360,none,
+Ballagarey,5940,2023;360,none,"a free-standing scaffold tower without a cabin in a front garden about 5900-5935 R, in 2023 and 2025 (not a hut; not drawn)"
+Glen Vine,6256,2023;360,none,dark timber building about 6320 L is a house; timber A-frame about 6290 L in 2023
+Wagon and Horses,8630,2023;360,none,green shed and greenhouses about 8590 L are in a garden
+Highlander,9214,2023;360,none,"green shipping container about 9240-9250 R and blue containers about 9250 L are 2025 building-site kit (not in 2023)"
+Greeba Castle,9314,2023;360;car2022,none,"survey row 9321 R 'small white box or hut with yellow front' is white gate piers and walls with a yellow-signed chevron board in front; black bales at about 9295 R in 2023"
+Appledene,9980,2023;360;car2022,none,marshal post already drawn at 9948 L
+Greeba Bridge,10640,2023;360,none,scaffold at about 10520 L already drawn (10533 L)
+Gorse Lea,11404,2023;360;car2022,drawn,timber hut 11365 L (data/marshal_huts.csv)
+Ballagarraghyn,11900,2023;360,none,
+Ballacraine,12264,2023;360,none,marshals; bales and crowd barriers at the junction; timber spectator stand by the stone building L
+Ballaspur,12580,2023;360,none,scaffold platform about 12560-12590 R already drawn (12555 R)
+Ballig Bridge,12730,2023;360,none,
+Doran's Bend,13662,2023;360,none,"survey row 13672 R is a scaffold platform with rails and a red board, 3 marshals on it, about 13645-13655 R, race week only (2023 280.6-281.1 s); not a hut; not drawn"
+Laurel Bank,13868,2023;360,none,greenhouse in a garden about 13918 L
+Black Dub,14224,2023;360,none,chalet and garage R are property; platform about 14134 L already drawn (14123 L)
+Sarah's Cottage,15812,2023;360,none,marshals with a flag box and a grey box about 15745 L; no hut
+Creg Willey's Hill,16074,2023;360,none,marshals about 16050-16070 L already drawn (16071 L)
+Cronk-y-Voddy Straight,17243,2023;360,none,farm shed far off about 17096 L
+Sartfell,17500,2023;360,none,green steel shelter about 17430 R is a bus shelter with a bench
+11th Milestone,18312,2023;360;car2022,drawn,green steel store 18350 R (data/marshal_huts.csv); scaffold 18235 L is race week only
+survey 18409 R,18409,2023;360;car2022,drawn,"the survey row is the 18350 R store, about 60 m early; replaced (replaces_survey_m)"
+Handley's,19114,2023;360;car2022,none,"lime-green box with a blue door about 19050 L on a private lane, 2025 only (a private shed or playhouse); low"
+Barregarrow,20310,2023;360;car2022,drawn,green steel store 20340 R (data/marshal_huts.csv)
+Barregarrow Bottom,20925,2023;360,none,"dark low box about 20915 R 20 m back in trees, 2025 only, 1-1.5 m high (tank or trailer); low"
+13th Milestone,21652,2023;360,none,platform about 21625-21650 L already drawn (21650 L); race week only
+Westwood,22032,2023;360,none,ivy-covered gate pier at 21986 L
+Douglas Road Corner,22852,2023;360,none,tyre stacks and barriers only
+Kirk Michael,22937,2023;360,none,green-roofed shelter about 22935-22945 R is a bus shelter (BUS STOP on the road)
+Rhencullen,24500,2023;360,none,
+Bishopscourt,26145,2023;360;car2022,none,
+Alpine,26380,2023;360;car2022,none,"survey 26424 L 'glazed shelter on plinth' is a bus shelter with a bus-stop sign (car2022 1525.8 s, 360 1783.0 s, 2023 542.9 s); marshal post already drawn 26436 L"
+Ballaugh Bridge,27474,2023;car2022,none,blue gazebo in a field about 27454 R; platform about 27491 R already drawn (27497 R)
+Ballacrye,28544,2023;360;car2022,none,
+Quarry Bends,29788,2023;360;car2022,none,"corrugated farm shed about 29668 R; portaloo, trailer and tyre bales about 29760-29790 R; the landmark hut 29594 L is outside the window"
+Sulby Straight,30733,2023;360;car2022,none,
+Sulby Bridge,32244,2023;360;car2022,none,
+Ginger Hall,32542,2023;360;car2022,none,pub; spectator scaffolds; hoardings; bales
+Kerrowmoar,33024,2023;360;car2022,none,
+Glen Duff,34640,2023;360;car2022,none,building site with scaffold about 34550 L; caravan in a garden
+Glen Tramman,34862,2023;360;car2022,not_confirmed,"dark green box about 35070-35085 R, 15-25 m back in a field, portaloo height, flat top, a blue portaloo beside it in 2025 (360 2272.5-2273.7 s, 2023 712.0 s): could be a store or a welfare unit; survey 35264 R 'green shed' is a house's garage"
+Churchtown,35510,2023;360;car2022,none,white padded box or cabinet about 35515-35530 R
+Sky Hill,36188,2023;360;car2022,drawn,"two green steel stores 36090 L (data/marshal_huts.csv); the map outline there was drawn as a cottage, omitted (config/landmarks.yaml)"
+Milntown,36572,2023;360;car2022,none,survey 36611 L 'blue cabin beside tent' is a portaloo by a cottage skirted in blue barrier wrap
+Schoolhouse,37656,2023;360;car2022,none,
+Parliament Square,38162,2023;car2022,none,"the hutch is a cafe; 38162 R is the Swan's porch and a telecom cabinet; 360 off course"
+Cruickshank's,38450,2023;car2022,none,360 off course
+May Hill,38556,2023;360;car2022,none,
+Whitegates,38856,2023;360;car2022,none,matrix sign about 38840 L; scaffold 38873 R already drawn
+Stella Maris,39102,2023;360,none,race-week marshal post in a house gateway about 39095-39100 L (chairs and an orange board; empty in 2025)
+Ramsey Hairpin,39342,2023;360;car2022,drawn,timber hut 39336 R (data/marshal_huts.csv); a reader called it left: abeam right in the 360 lap
+Waterworks,40000,2023;360;car2022,already_drawn,the brown timber box at 40020-40030 L is the landmark Kiosk 40020 L
+Gooseneck,40950,2023;360;car2022,already_drawn,Gooseneck marshals' shelter landmark 40978 L
+Mountain Box,46165,2023;360;car2022,already_drawn,Mountain Box 46170 R; a light panel on a post beside it in 2023
+George's Folly,47102,2023;360;car2022,already_drawn,George's Folly hut 47070 L
+Black Hut,47470,2023;360;car2022,already_drawn,Black Hut 47468 R
+Verandah,47970,2023;360;car2022,already_drawn,scaffold 47928 L and green site hut 47935 L (films about 20-30 m earlier)
+Bungalow Bridge,48834,2023;360;car2022,already_drawn,dark pyramid shelter 48872 R
+Bungalow,49594,2023;360;car2022,already_drawn,stone hut 49620 R
+Hailwood's Height,50686,2023;360;car2022,already_drawn,"the sentry box drawn at 50532 L stands at about 50570 L in car2022 2783.5-2784.3 s and 360 3198.0-3199.0 s (about 40 m late); absent in 2023 (1046.6 s)"
+32nd Milestone / Brandywell,50824,2023;360;car2022,already_drawn,roadside shelter 50770 R
+Creg to Brandish run,56140,2023;360;car2022,none,
+Gob-ny-Geay,56300,2023;360;car2022,none,marshal post already drawn 56292 L
+Hillberry,57838,2023;360;car2022,none,"marshals at about 57805 L with no hut; a timber yard shed about 57765 L 15-20 m back (not a hut)"
+Cronk-ny-Mona,58506,2023;360;car2022,none,stone bus shelter at about 58360 R
+Bedstead,59160,2023;360;car2022,none,"the drawn film_scaffold 59135 L is probably the footbridge's stairs"
+The Nook,59582,2023;360;car2022,none,

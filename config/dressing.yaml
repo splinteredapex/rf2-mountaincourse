@@ -1,0 +1,1186 @@
+# Trackside dressing (pipeline/dressing.py): the everyday furniture of a Manx main road, placed at real
+# density by rule where the map has no point for it. Stations are lap stations as in
+# data/roadside_reference.csv. Every rule here is ESTIMATED unless it says "map" (OpenStreetMap /
+# Overture point or line) or "film". build/lap/dressing_items.csv lists every item placed, with its
+# station, side and source, so the Windows run can look at any of them.
+#
+# Settlement type per station and side comes from the mapped buildings: houses within 50 m of a point
+# 15 m off the road. town >= town_min, village >= village_min, else rural. The Mountain stretch is its own.
+settlement: {town_min: 9, village_min: 3, mountain: [41000, 55400]}
+
+poles:
+  # Telegraph poles carrying overhead wires along the rural road (Manx Telecom / MUA lines follow the
+  # main roads). Not in towns (cables underground), not on the open Mountain. Side switches where set.
+  enabled: true
+  spacing_m: 58
+  jitter_m: 6
+  beyond_boundary_m: 1.2         # behind the wall or hedge line
+  min_beyond_edge_m: 2.0
+  height_m: 8.5
+  wires: 2
+  sag_m: 0.55
+  in_villages: true
+  skip: [[41300, 55300], [60300, 60800], [0, 300]]
+  side: [{from: 0, to: 60800, side: L}, {from: 16300, to: 22800, side: R}, {from: 28000, to: 37000, side: R}]
+  race_wrap_within_m: 4.0        # race day: poles this close to the road edge get bales round the foot
+  pad_reach_cells: 1             # a film pad within this many 10 m cells wraps a rule pole (furniture audit; 2 = 0.20.0)
+  map_lines: true                # map: OSM power poles within 60 m are drawn too, joined by wires where in a line
+  # Pole audit (14 Dec 2026, docs/pole-audit.md; tools/pole_audit.py; data/pole_audit.csv). mode film places the poles
+  # the films show (pipeline/dressing.py poles_from_films): the pole lines below, every survey telegraph_pole row
+  # (med/high) no line covers, the wires across the road below, and the map's poles (OSM) where they stand at least
+  # map_far_m off the road or a film pole is within 30 m. No rule poles: the 2023 film read every 100 m of the lap
+  # (every 150 m on the Mountain) and the 2025 film every 200 m. mode rule = 0.21.0 (489 rule poles, 420 where the
+  # films show no pole line on that side, 41 on the wrong side).
+  mode: film
+  confidence: [med, high]
+  dedupe_m: 25                   # a survey pole within this of a placed one on the same side is that pole
+  max_beyond_m: 8.0              # a line pole stands behind the edge line, never further back than this
+  max_span_m: 80                 # no wire longer than this (no long spans across gaps where a pole found no room)
+  map_far_m: 20                  # map poles this far off the road stay (background lines); nearer ones need a film pole
+  single_type: lv
+  types:                         # sizes ESTIMATED from the frames (2023 film 144.3 s, 230.3 s, 573.0 s, 653.6 s)
+    lv: {height_m: 8.0, wires: 2}          # timber, short bracket: the low-voltage and telephone poles in the villages
+    hv: {height_m: 9.0, wires: 3}          # timber with a cross-arm: the 11 kV lines (Ballaugh)
+    concrete: {height_m: 8.5, wires: 2}    # grey concrete, cross-arm (Greeba; survey 11,244 L and 11,542 L)
+  # Pole lines the strips show (out/pole_audit/strips*, not committed). Side SEEN in the 2023 film (time = the line's
+  # first and last frame) and, where noted, the 2025 film; spacing from the survey's pole rows; type ESTIMATED.
+  film_lines:
+    # Line ends re-read 14 Dec (review-v0.23.0 4, plan item 4): 2023 frames every 20 m for 160 m either side of each end
+    # (tools/film_survey.py frame); was the 100 m strip. Moved ends say what the frames show; the others agree within
+    # about half a spacing or are hidden by trees. SEEN: the first and last pole; ESTIMATED: stations +-10 m.
+    # Glen Vine (was one line 5,560-7,060 R): the line crosses to the left through the crossroads and back. Frames
+    # 5,860 (pole with lantern R, about 5,880), 5,960 (lamp-carrying pole L beyond the red and white blocks, about
+    # 5,990; wires across to the right), 6,060 (the blue-padded lamp pole L beside the camera; survey 6,059 L 'pole with
+    # lamp', raceday pad 6,093 L), 6,100-6,120 (wires back across), 6,160 and 6,200 (lamp poles R; survey 6,151, 6,213 R).
+    - {from_m: 5631, to_m: 5940, side: R, spacing_m: 55, type: lv, film: "2023 film 135-140 s; 2025 film 114-118 s wires", why: "Ballagarey to Glen Vine: poles and wires on the right (survey 5,593-5,781 R; 2023 frames 5,580 and 5,660 first poles, 5,860 lamp pole)"}
+    - {from_m: 5985, to_m: 6090, side: L, spacing_m: 50, type: lv, film: "2023 film 140.5-142.4 s", why: "Glen Vine crossroads: the line on the left (2023 frames 5,960 and 6,060; survey 6,059 L; pads 6,032 L and 6,093 L)"}
+    - {from_m: 6100, to_m: 7020, side: R, spacing_m: 55, type: lv, film: "2023 film 143-157 s; 2025 film 120-132 s wires", why: "Glen Vine to Crosby: poles and wires on the right (survey 6,092 R (2025), 6,151-7,014 R); 2023 frames 6,960-7,000 last pole about 7,015, none at 7,040-7,080"}
+    - {from_m: 8070, to_m: 8215, side: R, spacing_m: 48, type: lv, film: "2023 film 172-173 s; 2025 film 144 s", why: "Crosby to the Highlander: poles 8,070-8,161 R; 2023 frames 8,070, 8,110, 8,150 (blue pad) and 8,200 poles beside the camera, none at 8,230-8,330"}
+    - {from_m: 10160, to_m: 10665, side: L, spacing_m: 50, type: lv, film: "2023 film 209-221 s", why: "Ballacraine approach: wires on the left (10,200, 10,500), timber pole 10,600 L; 2023 frames 9,950-10,110 no pole, 10,130 the first ahead on the left"}
+    - {from_m: 10965, to_m: 11803, side: L, spacing_m: 45, type: concrete, film: "2023 film 226-240 s; 2025 film 191-202 s", why: "Greeba: concrete and timber poles on the left every 40-50 m (survey 10,992-11,811 L)"}
+    - {from_m: 17240, to_m: 17720, side: R, spacing_m: 48, type: lv, film: "2023 film 364-373 s; 2025 film 305-310 s", why: "Cronk-y-Voddy to Handley's: poles in the right hedge (survey 17,246-17,714 R)"}
+    - {from_m: 20065, to_m: 20330, side: L, spacing_m: 45, type: lv, film: "2023 film 416-421 s", why: "pole and wires on the left (survey 20,117-20,241 L); 2023 frames: first pole about 20,065 (20,050 frame), poles on to the chapel junction (20,310 and 20,330 frames), none from 20,350"}
+    - {from_m: 20985, to_m: 21350, side: L, spacing_m: 55, type: lv, film: "2023 film 437-445 s", why: "poles on the left (survey 20,971-21,344 L)"}
+    - {from_m: 22520, to_m: 22820, side: L, spacing_m: 50, type: lv, film: "2023 film 470-476 s", why: "Kirk Michael approach: poles on the left (22,500, 22,600, 22,800 L; survey 22,529-22,628 L)"}
+    - {from_m: 24700, to_m: 25050, side: R, spacing_m: 50, type: lv, film: "2023 film 513-519 s; 2025 film 415-423 s", why: "Kirk Michael to Rhencullen: poles and wire on the right (survey 24,657-25,041 R). Was from 24,400 (review-v0.23.0 4): 2023 frames 24,420-24,580 clear sky on the right, first poles in the 24,600-24,700 frames, one beside the camera at 24,700"}
+    - {from_m: 25430, to_m: 25560, side: R, spacing_m: 50, type: lv, film: "2023 film 525-528 s", why: "Rhencullen: pole and wire on the right (25,400 R; survey 25,437-25,550 R)"}
+    - {from_m: 27380, to_m: 28762, side: R, spacing_m: 50, type: hv, film: "2023 film 559-589 s; 2025 film 457-480 s", why: "Ballaugh: poles and wires on the right through the village and out to the Ginger Hall road (survey 27,348-28,705 R)"}
+    - {from_m: 30239, to_m: 30722, side: L, spacing_m: 50, type: lv, film: "2023 film 615-623 s", why: "Quarry Bends approach: timber poles on the left (survey 30,290-30,646 L); 2023 frames: a pole beside the camera at 30,230 and 30,600, the last about 30,715 (30,700 frame)"}
+    - {from_m: 32400, to_m: 33595, side: L, spacing_m: 50, type: lv, film: "2023 film 654-682 s; 2025 film 536-551 s", why: "Sulby crossroads and straight: poles on the left (survey 32,404-33,598 L)"}
+    - {from_m: 34189, to_m: 35499, side: L, spacing_m: 55, type: lv, film: "2023 film 693-721 s", why: "Ginger Hall to Kerrowmoar: poles and wires on the left (survey 34,256-35,541 L; wires 34,500-34,700 and 35,100)"}
+  # Wires across the road (a pole each side, or the line's pole within 30 m). SEEN in the films; OSM minor lines agree
+  # at 13,021, 16,667, 19,498, 21,452, 25,020 and 56,119.
+  crossings:
+    - {at_m: 5958, film: "2023 film 140.5 s: wires from the lamp pole on the left across to the right (Glen Vine)"}
+    - {at_m: 6100, film: "2023 film 142.8-143.1 s: wires back across to the right (Glen Vine)"}
+    - {at_m: 6400, film: "2023 film 147.5 s"}
+    - {at_m: 10700, film: "2023 film 220.9 s"}
+    - {at_m: 16667, film: "2023 film 356.8 s (pole far left); OSM minor line"}
+    - {at_m: 17463, film: "2025 film 307.6 s: wire crosses road"}
+    - {at_m: 21452, film: "2023 film 446.5 s; OSM minor line"}
+    - {at_m: 25020, film: "2023 film 519 s; OSM minor line"}
+    - {at_m: 27400, film: "2023 film 560.8 s"}
+    - {at_m: 56118, film: "2023 film 1158.2 s; OSM minor line"}
+  # Stretches the strip pass read, for tools/pole_audit.py (a rule pole off every line and survey row there is false)
+  film_read_m: [[0, 60800]]
+
+lamps:
+  # Street lamps in towns and villages, on the pavement side (staggered both sides in towns).
+  enabled: true
+  # Furniture audit (13 Dec 2026, docs/furniture-audit.md; tools/furniture_audit.py): mode film places the lamps the
+  # films show (pipeline/dressing.py lamps_from_films): every street_lamp row of data/roadside_survey.csv (med/high, both
+  # films, one per `dedupe_m`), every race-day pad round a lamp, and the film_runs below. mode rule = 0.20.0 (one every
+  # 32-40 m where the map has houses, on the left: 241 of 281 stood where both films show no column, 28 on the wrong side).
+  mode: film
+  dedupe_m: 15
+  confidence: [med, high]
+  pad_match_m: 10                # a film pad within this on the same side wraps the lamp (colour and height from the row)
+  pad_height_m: {high: 2.0, mid: 1.2, low: 0.6, "": 1.6}    # by the race-day row's height class; the Motul pads on
+                                 # Quarterbridge Road stand about 2 m (2023 film 61-67 s, against the 1 m wall). ESTIMATED
+  # Runs: stretches where the 2023 film (strips every 60 m, out/furniture_audit/strips) shows a steady line of columns on
+  # one side that the survey logged only in part. Filled every every_m, at least 0.6 x every_m from a seen column.
+  # style / look: the column the film shows; pad: the colour every kerb column of the run wears on race day (SEEN in
+  # the frames named), pad_h_m its height. SEEN: the run, side, style, colour, padding; ESTIMATED: each filled station.
+  film_runs:
+    - {from_m: 0, to_m: 360, side: R, every_m: 60, style: column,
+       why: "Glencrutchery Road: tall galvanised columns behind the right-hand wall and pavement, bare (2023 film 11.3-21.3 s)", film: "2023 film 15.4 s"}
+    - {from_m: 400, to_m: 760, side: R, every_m: 50, style: column,
+       why: "top of Bray Hill: galvanised columns at the back of the right-hand pavement, bare (2023 film 22.3-27.4 s)", film: "2023 film 24.4 s"}
+    - {from_m: 780, to_m: 960, side: R, every_m: 50, style: column, look: sign_blue,
+       why: "Bray Hill: blue-painted columns on the right at the wall, bare (2023 film 28.4-30.5 s; survey 1,521 and 1,609 R)", film: "2023 film 29.5 s"}
+    - {from_m: 980, to_m: 1400, side: R, every_m: 40, style: column, pad: sign_red, pad_h_m: 2.0,
+       why: "Bray Hill bottom to Ballaquayle: galvanised columns at the right-hand kerb, each in an orange-red MOTUL pad about 2 m tall (2023 film 32.0-38.6 s)", film: "2023 film 35.8 s"}
+    - {from_m: 1660, to_m: 1930, side: R, every_m: 45, style: column, pad: sign_red, pad_h_m: 2.0,
+       why: "Quarterbridge Road: columns at the right-hand kerb in red MOTUL pads (2023 film 44.2-51.6 s; raceday 1,681-1,955 R)", film: "2023 film 44.6 s"}
+    - {from_m: 2068, to_m: 2440, side: R, every_m: 40, style: column, pad: sign_red, pad_h_m: 2.0,
+       why: "Quarterbridge to Braddan: columns at the right-hand kerb by the wall, red MOTUL pads with a blue foot (2023 film 62.0-68.2 s; 2025 film 53.5 s 'about every 30-50 m')", film: "2023 film 63.8 s"}
+    - {from_m: 2491, to_m: 2858, side: R, every_m: 60, style: column,
+       why: "Braddan: columns at the back of the right-hand verge and the bridge parapet end, bare (2023 film 70.7-82.6 s)", film: "2023 film 79.4 s"}
+    - {from_m: 3428, to_m: 3780, side: R, every_m: 50, style: column, look: metal_green, pad: trim_black, pad_h_m: 2.0,
+       why: "Union Mills approach: green columns at the right-hand kerb in black pads with a green logo (2023 film 95.0-100.3 s; raceday 3,409-3,728 R)", film: "2023 film 95.8 s"}
+    - {from_m: 3797, to_m: 4490, side: R, every_m: 55, style: column, look: metal_green,
+       why: "Union Mills: green columns on the right behind the pavement or verge (2023 film 100.8-116.6 s); pads only where the films show one", film: "2023 film 113.0 s"}
+    - {from_m: 5797, to_m: 5940, side: R, every_m: 70, style: pole,
+       why: "Ballagarey and Glen Vine: lanterns on short brackets high on the timber poles on the right (2023 film 137.7-150.0 s)", film: "2023 film 139.5 s"}
+    # 14 Dec (review-v0.23.0 4): at Glen Vine crossroads the lamp poles are on the left (2023 frames 5,960 and 6,060:
+    # the lantern on the pole beyond the blocks and on the blue-padded pole), on the right again from 6,150 (6,160 frame)
+    - {from_m: 5985, to_m: 6090, side: L, every_m: 105, style: pole,
+       why: "Glen Vine crossroads: lanterns on the poles on the left (2023 film 140.5 and 142.1 s)", film: "2023 film 142.1 s"}
+    - {from_m: 6150, to_m: 6600, side: R, every_m: 70, style: pole,
+       why: "Glen Vine: lanterns on the timber poles on the right (2023 film 143.7-150.0 s)", film: "2023 film 143.7 s"}
+    - {from_m: 7200, to_m: 7560, side: R, every_m: 45, style: column,
+       why: "Crosby: galvanised columns at the back of the right-hand pavement (2023 film 159.7-164.0 s); a red pad at 7,220 R where the film shows it", film: "2023 film 161.4 s"}
+    - {from_m: 38220, to_m: 38960, side: B, every_m: 50, style: heritage, look: render_teal,
+       why: "Ramsey, Parliament Street to May Hill: teal heritage columns on both pavements (2023 film 779-801 s; 16 survey rows)", film: "2023 film 787.1 s"}
+  # default style of a seen lamp outside the runs (its notes win: teal, green, blue, "pole with lamp"): Glen Vine to
+  # Ballacraine lanterns on timber poles, columns elsewhere (2023 film strips)
+  film_styles: [{from: 0, to: 4500, style: column}, {from: 4500, to: 12300, style: pole},
+                {from: 12300, to: 60800, style: column}]
+  town_spacing_m: 32
+  village_spacing_m: 40
+  kerb_back_m: 0.45              # from the road edge where there is a pavement
+  verge_m: 1.0                   # where there is none
+  race_wrap_within_m: 3.0
+  # style per stretch: column (8 m, arm, flat lantern), column6 (6 m post-top), swan (concrete swan
+  # neck, older villages), heritage (black cast column, Ramsey and Parliament Square)
+  styles: [{from: 0, to: 4500, style: column}, {from: 4500, to: 12300, style: swan},
+           {from: 12300, to: 37000, style: swan}, {from: 37000, to: 39300, style: heritage},
+           {from: 39300, to: 55400, style: column6}, {from: 55400, to: 60800, style: column}]
+
+front_boundaries:
+  # Front garden walls, hedges and railings where houses face the road and the map has no boundary.
+  # Gaps for driveways (pillars either side) and garden gates, one per house frontage.
+  enabled: true
+  house_within_m: 28             # a house this far beyond the edge makes the frontage
+  min_run_m: 6
+  film_check: true               # furniture audit: no gate or drive gap where the films show an unbroken front (false = 0.20.0)
+  driveway_share: 0.55
+  gate_share: 0.3
+  driveway_m: 3.2
+  types: {wall_house: {weight: 4, h: 0.9, w: 0.25}, stone_wall: {weight: 3, h: 1.1, w: 0.4},
+          hedge: {weight: 3, h: 1.3, w: 0.7}}
+  # stretch overrides of the weights (stone in the north and west, render in Douglas)
+  by_stretch: [{from: 12300, to: 37000, types: {stone_wall: 5, wall_house: 3, hedge: 3}},
+               {from: 0, to: 1500, types: {wall_house: 6, stone_wall: 1, hedge: 3}}]
+
+field_gates:
+  # map: a gate where a farm track or private service road leaves the course (gated by rule, as most
+  # Manx farm tracks are), and at every mapped gate point on such a track.
+  enabled: true
+  classes: [track, service]
+  setback_m: 5.0
+  share_without_map_gate: 0.7
+  galvanised_share: 0.6
+  # furniture audit (13 Dec 2026): where a film reads the side, a gate only where it shows a field gate, lane or drive
+  # within film_match_m (107 of 144 stood in an unbroken wall or hedge), and not where the film's own field gate is
+  # drawn already (skip_if_film_gate). The look follows the film's notes. false = as 0.20.0.
+  film_check: true
+  film_match_m: 35
+  skip_if_film_gate: true
+
+small:
+  # map points within reach_m of the road edge are drawn: benches, waste baskets, bollards.
+  reach_m: 25
+  # film_check (furniture audit): where a film reads the side, a grit bin only where the survey logs one (the 21 yellow
+  # bins by rule all stood where both films show none). false = as 0.20.0
+  grit_bins: {at_public_junctions_share: 0.45, min_grade_pct: 4.0, mountain_share: 0.8, film_check: true}
+  bollards_at_town_junctions_share: 0.35
+  bus_stop_bench_share: 0.3
+  bus_stop_bin_share: 0.4
+
+signs_on_buildings:
+  # Pub and shop fascias get painted lettering; petrol stations (map: Overture gas_station places) get a
+  # forecourt canopy with pump islands. No brand names or logos are drawn.
+  petrol_within_m: 45
+
+# One filling station per site (14 Dec 2026, Chris: Union Mills drew its forecourt twice, 0.27.0). The forecourt by rule
+# (map place or film sighting, pipeline/dressing.py petrol) stands back within petrol_site_m, either side of the road,
+# of a film canopy (film_buildings, on the mapped canopy footprint) or a landmark forecourt; a map place is dropped where
+# the films cover both sides and log no filling station within petrol_film_absent_m. In 0.27.0 this removed Union Mills
+# 4,227 L (the film canopy at 4,270-4,290 L is the real one), Kirk Michael 24,002 R and Ramsey 38,186 R (map points on
+# the wrong side of forecourts the films show on the left) and Ellan Vannin Fuels 23,510 L (no forecourt in either film).
+# false = as 0.27.0.
+petrol_one_per_site: true
+petrol_site_m: 150
+petrol_film_absent_m: 200
+
+# Verge marker posts (seen: 2025 onboard, Mountain Mile, about 1 m, every 60-120 m, 1.5 m off the edge; review-v15
+# 4.1 item 5 says both sides). Spacing and the stretch's ends estimated.
+# 0.25.x (review-v0.24.0 finding 4, plan item 5): the posts ran out at 46.2 km; the 2023 film shows them on to Keppel
+# Gate. Per row, SEEN in the films (frames cut 14 Dec, not committed); spacing, set-back and ends ESTIMATED to +-40 m.
+# source: what the build's dressing_items.csv records. Delete a row = no posts there; the list as it stood before 0.25.x:
+# 43066-46165 B every 80 and 53990-54230 R every 45.
+marker_posts:
+  # Mountain Mile to the Mountain Box: 2023 film 961.9 s shows a right-hand post at 46,300, the 2025 survey one at
+  # 46,564 R (was to 46,165)
+  - {from_m: 43066, to_m: 46600, side: B, every_m: 80, beyond_m: 1.5, height_m: 1.0}
+  # 46.6-49.7 km: none drawn. The 2023 film at 46,800-49,300 (972-1021 s, frames every 500 m) shows fences, the cutting
+  # wall and banks but no marker posts; the 2025 survey's single post at 47,263 R (low, "approximate") is left out.
+  # The Verandah to Keppel Gate, right: the 2023 survey's "white-black marker posts every 40 m at the edge" (high,
+  # 49,734-54,265 R, 1031-1118 s); SEEN in the 2023 frames at 49,800, 50,300, 51,300-52,300 (both sides at 52,150,
+  # 1077.1 s), 52,800, 53,800 and the 2025 frames at 50,500, 52,150, 53,000 and 54,000. Replaces the 53,990-54,230 R row
+  # (furniture audit, 13 Dec: not the 2008 guide's yellow posts, config/course.yaml scenery.log_skip_features).
+  - {from_m: 49734, to_m: 54265, side: R, every_m: 40, beyond_m: 1.0, height_m: 1.0, source: "film 2023 1031-1118 s (survey: every 40 m)"}
+  # Windy Corner approach, left: white posts with a red top band, SEEN in the 2023 frames at 51,500, 51,650 (1065-1068 s),
+  # 52,150 and 52,200 (1077-1078 s) and the 2025 frame at 52,150; none at 51,750-52,100 (1070-1076 s)
+  - {from_m: 51450, to_m: 51700, side: L, every_m: 40, beyond_m: 1.2, height_m: 1.0, band: red, source: "film 2023 1065-1068 s"}
+  - {from_m: 52110, to_m: 52260, side: L, every_m: 40, beyond_m: 1.2, height_m: 1.0, band: red, source: "film 2023 1077-1078 s"}
+  # after the 32nd, left: the 2023 survey's "marker posts at verge" and "red-white marker posts" (54,122-54,368 L)
+  - {from_m: 54122, to_m: 54368, side: L, every_m: 40, beyond_m: 1.2, height_m: 1.0, band: red, source: "film 2023 1115-1122 s (survey)"}
+
+race_day:
+  # Race-week items, in the RaceDay / Spectators layers.
+  # life: false from 0.36.0 (Chris, 15 Dec 2026, with crowds.yaml enabled: false): no marshal posts at corners, TV
+  # towers, enclosures, or film furniture (marshal posts and huts, tents, gazebos, toilets, vans). The barriers, boards,
+  # padding, big screens and flag panels stay. true = as 0.35.1.
+  # 19 Dec 2026 (T-105; Chris: "add race-week dressing everywhere films confirm it exists. The only thing I don't want at
+  # the moment are crowds, campsites and cars etc. but we should add barriers, marshall huts, tyre walls, and bales"):
+  # life stays false and now means only people, marshal figures, tents, gazebos, portable toilets, vans, car parks,
+  # campsites and the rule-placed kinds (marshal_posts_at_corners, tv_towers, enclosures below: ESTIMATED, no film row).
+  life: false
+  # fixed (T-105): the fixed, unpeopled race-week pieces a race film shows (data/raceday_survey.csv rows at med or high
+  # confidence, 2023 onboard and Harrison 2025; SEEN film and time on each row), each drawn where its row puts it with
+  # life off, solid (RaceDay, with collision). Nobody stands at them. Under life: true all are drawn as 0.35.1.
+  #   marshal_posts: marshal-post rows: the board on two posts, the red flag box and a bench (no figure); a post within
+  #     15 m of a scaffold row is that platform's board. false = none, as 0.40.5
+  #   marshal_huts: marshal-hut rows: timber huts, sentry boxes, steel cabins, caravans and stone shelters, not one a
+  #     landmark already draws (the Mountain's shelters, the green steel huts) nor a gazebo (with life). false = as 0.40.5
+  #   scaffold_platforms: furniture rows `scaffold` (marshal and viewing platforms; builders' scaffold skipped). false = as 0.40.5
+  #   tv_towers: furniture rows `tv_tower` and `camera_platform` (one row: 24,307 L, 2023 505.3 s). false = as 0.40.5
+  fixed: {marshal_posts: true, marshal_huts: true, scaffold_platforms: true, tv_towers: true}
+  # audit (T-105): pieces the race-dressing film audit (data/race_dressing_audit.csv, docs/race-dressing-audit.md, 19 Dec:
+  # every sheet of both race films, 471 rows, SEEN film and time on each) found and nothing else draws: rows of med or
+  # high confidence with covered = no that no landmark draws. Each at its row's station (about 20 m error), side,
+  # set-back and count; nothing within reach of the same kind already drawn. Nobody stands at them.
+  #   bale_groups: wrapped round bales, lying or on end as the row says (the Mountain's huts, Union Mills, Kirk Michael)
+  #   scaffold: scaffold marshal platforms and towers and the Braddan camera platform, with the board the row gives
+  #   huts: sentry boxes and site cabins (59,805 L before Governor's, Cronk-ny-Mona, the Bungalow's far side)
+  #   post_boards: marshal post boards on legs or posts (not crates, kit boxes, campaign or chevron boards)
+  #   flag_panels: electronic flag panels on a post
+  # false (each) = not drawn, as 0.40.5
+  # skip: rows another entry already draws. The Mountain Box (46,220-46,280 R): the film's timing puts the hut about 70 m
+  # past the landmark (survey 46,246 R against the map's 46,170), so its bales and panel are the round_bales row at
+  # 46,140 R "placed by our Mountain Box post"; drawing them again would put a second set 90 m on.
+  # pieces (T-105): single pieces drawn exactly where a frame shows them (the four mouths). false (enabled) or the
+  # block removed = not drawn, as 0.40.5
+  pieces:
+    - {kind: air_fence, from_m: 27540, to_m: 27540, side: R, beyond_m: 1.2, across_m: 4.6, mat: air_fence_blue, h_m: 1.3, w_m: 0.7,
+       why: "Ballaugh Bridge, the Raven's corner: blue padded barrier with white METZELER lettering two high, where the yellow run ends, facing the riders (2023 onboard 565.2 s, beside the camera 565.9 s; Harrison 461.8 s). SEEN; ends +-4 m and the offset ESTIMATED",
+       # the lettering (models.lettering): white METZELER in two tiers on the face toward the riders, our own block
+       # letters (real branding along the course, Chris 13 Dec 2026), as the 2023 onboard 565.2 s frame shows it; the
+       # tyre logo beside it is not drawn. SEEN: the word, the two tiers, white on blue; ESTIMATED: letter height
+       lettering: {rows: [METZELER, METZELER], h_m: 0.3, z_m: [0.62, 0.22], ink: score_white}}
+    - {kind: bales, from_m: 12272, to_m: 12278, side: L, beyond_m: 9.0, count: 4, upright: true,
+       why: "Ballacraine, the St John's arm: black wrapped round bales stood on end at the far end of the yellow line (2023 onboard 249.3 s). SEEN; count and offset ESTIMATED (the yellow line's 9 m)"}
+    # the Bungalow: two black wrapped bales lying at the near end of the blue block wall (2023 onboard 1027.6-1028.2 s;
+    # survey row 49,596 R "2 black wrapped bales in the run"). SEEN; the spot ESTIMATED +-3 m
+    - {kind: bales, from_m: 49592, to_m: 49595, side: R, beyond_m: 2.0, count: 2, model: water_blocks,
+       why: "the Bungalow: two black wrapped bales at the near end of the blue water-filled blocks (2023 onboard 1027.6-1028.2 s). SEEN; the spot ESTIMATED"}
+  # mountain2025 (slice 2): the TT-fortnight 2025 Mountain drive's race-week rows (data/race_dressing_mountain2025.csv,
+  # Ramsey Hairpin to the Creg; docs/film-mountain2025-hickman2023.md) read as a second witness: rows of high
+  # confidence, or medium ones confirming a 2023 audit row, drawn as the audit's are (sentry boxes, containers, bale
+  # groups, scaffold, flag panels), never twice. Station error +-5-15 m at Guthrie's, the Mountain Box to Black Hut and
+  # the Bungalow, +-20-50 m elsewhere. enabled: false = the 2023 audit alone, as 0.40.7
+  audit: {file: data/race_dressing_audit.csv, bale_groups: true, scaffold: true, huts: true, post_boards: true, flag_panels: true,
+          mountain2025: {enabled: true, file: data/race_dressing_mountain2025.csv},
+          skip: [{from_m: 46167, to_m: 46241, side: R, why: "Mountain Box bales and panel: the round_bales row at 46,140 R (alignment about 70 m here). SEEN 2023 959.5-960.6 s"},
+                 {from_m: 46150, to_m: 46166, side: R, kinds: [bale_group], why: "Mountain Box bales in the 2025 drive (212.0 s): the round_bales row's film block at 46,160 R draws them"}]}
+  # models (T-105, the quality bar: Chris switched life off on 15 Dec for "low quality"): the better model of a piece.
+  #   tyre_stack: stacked 12-sided tyres with rolled shoulders, the dark bead hole and a strap, side by side as a wall
+  #     (pipeline/street_furniture.py tyre_stack_real). false = one eight-sided drum per stack, 1.3 m apart, as 0.40.5
+  #   scaffold_platform: tubes, deck, guard rails, toe boards, a ladder and the board or banner the notes give, nobody on
+  #     it and no camera (street_furniture.scaffold_platform). false = the 3.2 m camera tower, as 0.35.1
+  #   post_colour: the marshal post's board in the colour the notes give (red with yellow lettering, orange, yellow and
+  #     black, green). false = white with black lettering
+  #   hut_from_notes: a hut row the notes call a container or cabin is the steel site cabin in its colour. false = the
+  #     2.4 m timber hut
+  #   bale: each wrapped round bale a little different in size and angle, a flattened foot and domed ends (not a
+  #     regular glossy drum). false = as 0.40.5
+  #   air_fence: a rounder, fuller section lit smooth (not the faceted pillow). false = as 0.40.5
+  #   pole_pad: twelve smooth sides (not six flat). false = as 0.40.5
+  #   island_bales: the ring of black-wrapped bales round Governor's island (config/landmarks.yaml, SEEN 2023 onboard
+  #     1241.4-1241.8 s) survives the island's clearing (cleared since 0.33: its glossy material was not kept). false = as 0.40.5
+  #   island_sacks (slice 2): that ring as soft black bales slumped against each other like full sacks, as the film shows
+  #     it (2023 onboard 1241.4 s), not drums (street_furniture.bale_sack). false = the round bales, as 0.40.7
+  #   bale_rows (slice 2): a round_bales row's `film` block (count, place, standing on end as a frame shows) speaks over
+  #     the row, and `film_only` rows are drawn (the Mountain Box, 2023 959.5-960.6 s). false = the rows as 0.40.7
+  #   water_blocks (slice 2): segmented plastic water-filled blocks (street_furniture.water_block_run), flat-topped,
+  #     about 0.8 m, in the colours the notes give: the Bungalow's blue mouth wall (1027.4-1028.9 s) and every
+  #     red_white_blocks row the notes call plastic or water-filled (Kirk Michael's orange forecourt sections, the
+  #     Mountain Mile, Verandah, drives). false = the padded air-fence run and the 2.7 m foam modules, as 0.40.7
+  #   lettering (slice 2): a piece's `lettering` (the Raven's METZELER) drawn as our own block letters. false = plain blue
+  #   ring_boards_ground (slice 2): the blue boards round Governor's roundabout (config/landmarks.yaml boards) only where
+  #     the ground under both ends is within 0.3 m of the island's level (a board stood up to 1.9 m above the falling
+  #     ground at the ring's edge, 59,848-59,852). false = every segment at the island's height, as 0.40.7
+  #   The black bale material itself (config/materials.yaml bale_wrap_gloss) went matte in slice 2: not switchable here;
+  #     its comment there gives the 0.40.7 values.
+  models: {tyre_stack: true, scaffold_platform: true, post_colour: true, hut_from_notes: true, bale: true, air_fence: true,
+           pole_pad: true, island_bales: true, island_sacks: true, bale_rows: true, water_blocks: true, lettering: true,
+           ring_boards_ground: true}
+  # Race barriers where the films show them (v16r; Chris v16q: "I didn't see many red and white barriers"). The rows
+  # are data/roadside_survey.csv edge rows of value barrier_temp (SEEN: film and time on each row); the kind is read
+  # from the notes: red-and-white padded modules, air fence, sheeting, sponsor hoardings (our own boards), yellow crowd
+  # barriers. The older log's race rows (data/roadside_reference.csv) are no longer drawn (scenery
+  # race_barriers_from_survey: false in config/course.yaml brings them back).
+  # The films first (Chris, 12 Dec): data/raceday_survey.csv gives typed barriers, marshal posts and huts, TV towers,
+  # scaffold, tents and toilets per side (SEEN). They are placed from it; the rules below (corner marshal posts, TV
+  # towers, enclosures, pole wraps) stand only where no film covers. enabled: false = the rules as before.
+  # sentry_box (0.19.0, review-v0.18.0 finding 7): survey rows that say "sentry-box" are drawn as the narrow open
+  # shelter on a slab (street_furniture.sentry_box, about 1.0 x 0.85 x 2.25 m; SEEN 2023 s_52120, sizes ESTIMATED),
+  # not the 2.4 m timber hut. false = as 0.18.0.
+  film: {enabled: true, sentry_box: true}
+  # mouth_fixes (T-056, 18 Dec; review-v0.37.0 2.5 and plan item 8; docs/junctions/race-barriers-t056.md): the race-day
+  # rows within about 80 m of the six opened junctions checked against the 2023 onboard, frame by frame every 10 m
+  # (work/boards_t056, not committed). Chris's 15 Dec decision stands: the barriers, boards and padding stay; the film
+  # decides where. `rows` re-place one row of data/raceday_survey.csv (matched by film, side, value and its surveyed
+  # stations; the CSV is not edited, so a merge keeps the hand-set rows): new stations to_from_m / to_to_m, a set-back
+  # (a class or metres), or drop: true where the row is another sighting of a run drawn elsewhere. `add`: runs the film
+  # shows that no row has. Extra runs in survey_barriers.extra marked `mouth_fix: new` / `old` follow this switch, and so
+  # does survey_barriers.wrapped_blocks.by_row. SEEN: the film times on each entry; ESTIMATED: ends +-3 m, metre set-backs.
+  # enabled: false = the 0.37.0 rows.
+  mouth_fixes:
+    enabled: true
+    # t105 (19 Dec): the entries marked t105 (Ballaugh, the Bungalow, Ballacraine; Chris's card "Race week, done
+    # properly"). false = as 0.40.5
+    t105: true
+    # t105_2 (slice 2): the entries marked t105_2 (the Gooseneck's tyre row dropped: they are bales; Crosby's barrier
+    # moved onto the Old Church Road mouth; Keppel's blocks are water-filled). false = as 0.40.7
+    t105_2: true
+    rows:
+      # Quarterbridge, 1,900-2,050 m
+      - {film: video_2023, side: L, value: air_fence, from_m: 1904, to_m: 2003, to_to_m: 1973,
+         why: "the Motul fence ends at the pub's corner beside the marshals (57.10 s); 57.76-58.31 s the left open to the New Castletown Road mouth (grass, footway, no barrier). SEEN"}
+      - {film: video_harrison, side: L, value: air_fence, from_m: 1933, to_m: 1982, to_to_m: 1973,
+         why: "the same Motul run; ends as the 2023 film shows it (57.10 s). End SEEN in 2023"}
+      - {film: video_2023, side: L, value: none, from_m: 2003, to_m: 2039, to_from_m: 1973,
+         why: "the left open from the fence's end (57.76 s, 58.31 s). SEEN"}
+      - {film: video_2023, side: R, value: air_fence, from_m: 1978, to_m: 1998, to_from_m: 1948, to_to_m: 1960,
+         why: "the short Motul fence against the wall end on the inside stands beside the first disc (55.43 s); 56.41-57.76 s the right is bare stone wall and hedge, where the row stood. SEEN"}
+      - {film: video_harrison, side: R, value: air_fence, from_m: 1959, to_m: 1970, to_from_m: 1948, to_to_m: 1960,
+         why: "the same fence, at the 2023 film's place (55.43 s). SEEN in 2023"}
+      - {film: video_2023, side: R, value: none, from_m: 1998, to_m: 2397, to_from_m: 1960,
+         why: "right bare from the fence's end (56.41 s on). SEEN"}
+      # the same Quarterbridge runs in the older roadside rows (data/roadside_survey.csv barrier_temp)
+      - {kind: edge, film: video_2023, side: L, value: barrier_temp, from_m: 1924, to_m: 1996, to_to_m: 1973,
+         why: "the Motul hoarding's end at the pub corner (2023 57.10 s). SEEN"}
+      - {kind: edge, film: video_2023, side: R, value: barrier_temp, from_m: 1965, to_m: 1998, to_from_m: 1948, to_to_m: 1960,
+         why: "the Motul fence on the inside at the wall end (2023 55.43 s); bare wall from 56.41 s. SEEN"}
+      - {kind: edge, film: video_harrison, side: R, value: barrier_temp, from_m: 1955, to_m: 1975, to_from_m: 1948, to_to_m: 1960,
+         why: "the same fence, at the 2023 film's place (55.43 s). SEEN in 2023"}
+      # Braddan Bridge, 2,600-2,700 m
+      - {film: video_harrison, side: L, value: sheeted_fence, from_m: 2627, to_m: 2668, to_to_m: 2648,
+         why: "the Metzeler banner on the railings ends at 2,648 (2023 77.08 s); 77.83-79.69 s bare white railings and parapet. SEEN in 2023"}
+      - {film: video_harrison, side: L, value: boards, from_m: 2689, to_m: 2786, to_from_m: 2698,
+         why: "the left Metzeler run starts at the churchyard (2023 79.69-79.95 s); before it the bridge railings bare. SEEN in 2023"}
+      # Ballacraine, 12,150-12,350 m
+      - {film: video_2023, side: L, value: crowd_barrier_grey, from_m: 12228, to_m: 12238, to_from_m: 12213, to_to_m: 12222,
+         why: "the grey steel field gate with the blue toilet (246.99 s, ahead left); 247.77-248.20 s the low stone wall with people on chairs behind, no barrier. SEEN"}
+      - {film: video_2023, side: L, value: crowd_barrier_yellow, from_m: 12266, to_m: 12306, drop: true,
+         why: "the yellow barriers across the St John's arm, seen again: drawn by the extra run 12,246-12,279 L, well back (248.75-249.82 s). At 12,280-12,312 the HONDA fence stands at the hotel's foot (250.34-251.66 s). SEEN"}
+      - {film: video_2023, side: L, value: tyre_stack, from_m: 12306, to_m: 12315, to_from_m: 12272, to_to_m: 12277, setback: "9",
+         why: "the black stack at the far end of the yellow line, by the stone house across the arm (249.29 s); set-back ESTIMATED"}
+      - {film: video_2023, side: L, value: boards, from_m: 12315, to_m: 12326, drop: true,
+         why: "no boards across a mouth here in the frames (250.34-252.07 s): the HONDA fence along the hotel, then hedge. SEEN"}
+      - {film: video_2023, side: L, value: air_fence, from_m: 12326, to_m: 12357, to_from_m: 12279, to_to_m: 12312,
+         why: "the white HONDA fence over blue padding along the hotel's foot and the stone wall from the hotel's corner (250.34 s) to beside the camera (251.66 s); 252.07 s hedge, no barrier. SEEN"}
+      # T-062 (18 Dec 2026, switch ballacraine_honda_fence): the 2025 onboard's row along the hotel is another sighting of
+      # the fence the air_fence row above draws (Harrison 209.9-210.9 s: dark padding with white lettering at the hotel's
+      # foot, the year's sponsor). With against_buildings it stood in the same place and merged with it, so the fence drew
+      # in the partner-board print; the 2023 onboard (250.4-251.4 s) shows white HONDA over blue padding. SEEN both films.
+      - {film: video_harrison, side: L, value: boards, from_m: 12285, to_m: 12311, drop: true, switch: ballacraine_honda_fence,
+         why: "the same fence as the 2023 air_fence row (12,279-12,312 L), 2025's dark padding (Harrison 209.9-210.9 s); drawn once, as the 2023 HONDA fence. SEEN"}
+      # ---- T-007: Parliament Square, the Swan (18 Dec, from T-054 / T-056) ----
+      - {film: video_harrison, side: R, value: crowd_barrier_yellow, from_m: 38119, to_m: 38263, to_from_m: 38217,
+         why: "low-confidence Harrison row (632.6-637.4 s, camera rolled). The 2023 onboard shows the Swan's low white wall and its footway with people behind the wall and no barrier from 38,130 to 38,217 R (775.3-778.8 s); the yellow barriers stand along the pavement edge from 38,217 (778.8 s, the 2023 row 38,217-38,263 R). SEEN"}
+      # ---- end T-007 ----
+      # ---- T-037: the Nook, the closure across the A18's mouth (switch nook_lane; false = the 0.37 rows) ----
+      # With the course on the lane (config/course.yaml road.reroutes) the closed road at the Nook is the A18, which
+      # leaves the course's left edge at 59,563-59,577 (the edges part at 59,577, the A18 junction layout). The 2023
+      # frames put the mouth about 27 m early here: the frame timed 59,530 (1229.6 s) has the split just ahead and the
+      # closure across the A18 beyond it, the frame timed 59,550 (1230.2 s) is past the nose with the kerbed grass strip
+      # on the left; the 2022 car passes the lane's nose at its 59,535 (3228.5 s) against our 59,564. So the 2023 rows of
+      # the closure move on 27 m: the yellow run along the left kerb up to the mouth's near corner, the people behind
+      # it, then the wrapped blocks and the chevron block across the mouth at the line of the road edge, the marshals in
+      # the mouth behind them. SEEN: what stands where (2023 1228.4-1230.8 s); ESTIMATED: the 27 m, ends +-5 m.
+      - {film: video_2023, side: L, value: crowd_barrier_yellow, from_m: 59503, to_m: 59531, to_from_m: 59530, to_to_m: 59561, switch: nook_lane,
+         why: "the yellow run along the left kerb, ending at the A18 mouth's near corner (2023 1228.4-1229.7 s). SEEN; stations ESTIMATED +27 m"}
+      - {kind: people, film: video_2023, side: L, value: "group@behind_barrier", from_m: 59509, to_m: 59531, to_from_m: 59536, to_to_m: 59561, switch: nook_lane,
+         why: "the people behind the yellow run (2023 1228.7-1229.7 s; the surveyor's note has them at 59,560-59,580). SEEN; stations ESTIMATED"}
+      - {film: video_2023, side: L, value: straw_bales, from_m: 59515, to_m: 59523, to_from_m: 59564, to_to_m: 59577, setback: "1", switch: nook_lane,
+         why: "the white wrapped block, two black bales and the chevron block across the A18's mouth at the line of the road edge (2023 1229.0-1229.4 s). SEEN; stations ESTIMATED"}
+      - {kind: marshal, film: video_2023, side: L, value: marshals, from_m: 59523, to_m: 59523, to_from_m: 59572, to_to_m: 59572, switch: nook_lane,
+         why: "two marshals in orange in the mouth behind the blocks (2023 1229.4 s). SEEN; station ESTIMATED"}
+      - {film: video_2023, side: L, value: none, from_m: 59531, to_m: 59862, to_from_m: 59577, switch: nook_lane,
+         why: "no barrier on the left past the mouth: the kerbed grass strip, then the woodland (2023 1230.05-1241.6 s). SEEN"}
+      - {kind: people, film: video_2023, side: L, value: "none@", from_m: 59531, to_m: 59551, to_from_m: 59561, to_to_m: 59578, switch: nook_lane,
+         why: "the 2023 row's empty stretch, moved with the mouth. ESTIMATED"}
+      - {film: video_harrison, side: L, value: crowd_barrier_yellow, from_m: 59505, to_m: 59536, drop: true, switch: nook_lane,
+         why: "the 2025 film's yellow barriers 'on outside of the Nook' are the mouth's run, drawn from the 2023 row (59,530-59,561). SEEN"}
+      # ---- end T-037 ----
+      # ---- T-066: the Arai boards on the right of the hairpin's approach (switch nook_boards; false = from 59,829) ----
+      # review-v0.39.0 2.4: the row drew 17 m in 0.38.0 and nothing in the 0.39.0 lap; 0.39.1 drew it again (the
+      # hairpin's line back within 0.45 m of 0.38.0's: the board's points stood on the line moved 2 m towards the ring in
+      # 0.39.0). SEEN 2023 onboard 1,237.6-1,238.9 s (frames every 0.15 s): the run begins about 5-10 m ahead of the rider
+      # at 1,238.45-1,238.6 s, after a low rubble wall with ivy and a hedge bank; the 2023 timing is right here (the
+      # anchor 1,240.8 s = 59,847 and the island's nose at 1,238.9 s against the map's 59,829). So it starts at about
+      # 59,824, not 59,800 as the review read it: in the frames before 1,238.3 s the boards seen far ahead are this same
+      # run round the bend. ESTIMATED: the start +-5 m. The clip 59,846-59,872 R (below) still ends it at the pad.
+      - {film: video_2023, side: R, value: boards, from_m: 59829, to_m: 59867, to_from_m: 59824, switch: nook_boards,
+         why: "the Arai run on the approach starts at about 59,824 (2023 1,238.3-1,238.6 s). SEEN; start ESTIMATED +-5 m"}
+      # ---- T-105: the four mouths drawn as the race film shows them (Chris's card, 19 Dec: "Race week, done properly") ----
+      # Ballaugh Bridge, the Raven's corner: the yellow crowd barriers close the mouth from the bridge end and stop at the
+      # pub's front corner, where the blue padded METZELER barrier (two tiers of lettering) stands facing the riders
+      # (2023 onboard 565.2 s, the corner beside the camera at 565.9 s; Harrison 461.8 s "blue boards, white METZELER
+      # lettering, two high on corner of The Raven"). SEEN; the split at 27,538 ESTIMATED +-4 m
+      - {t105: true, film: video_2023, side: R, value: crowd_barrier_yellow, from_m: 27524, to_m: 27549, to_to_m: 27536,
+         why: "the yellow run across the mouth ends at the Raven's corner, where the blue METZELER padding stands (2023 565.2 s). SEEN"}
+      # The Bungalow: the blue barrier closes the car park's mouth in front of the first building only; past it the
+      # right is the kerbed grass wedge and the open junction (2023 onboard 1027.4-1028.9 s; review-v0.40.4: the run went
+      # on to 49,661 where both films show the open verge). SEEN; the end ESTIMATED +-5 m. The film's blocks are segmented
+      # blue water-filled barriers, flat-topped, about 0.8 m: drawn as such with models.water_blocks (to_value), else
+      # as the blue padded run
+      - {t105: true, film: video_2023, side: R, value: air_fence, from_m: 49596, to_m: 49661, to_to_m: 49625, to_value: water_blocks, to_value_model: water_blocks,
+         why: "the blue barrier stops at the first Bungalow building; the grass wedge beyond is open (2023 1028.4-1028.9 s). SEEN"}
+      # Ballacraine, the St John's arm: the black stack at the far end of the yellow line is three or four black wrapped
+      # round bales stood on end (2023 onboard 249.3 s), not a tyre stack: drawn by race_day.pieces (the bales entry)
+      - {t105: true, film: video_2023, side: L, value: tyre_stack, from_m: 12306, to_m: 12315, drop: true,
+         why: "the black things at the end of the yellow line are wrapped round bales on end (2023 249.3 s): race_day.pieces draws them. SEEN"}
+      - {t105: true, film: video_harrison, side: R, value: boards, from_m: 27532, to_m: 27550, drop: true,
+         why: "the same METZELER padding at the Raven's corner: drawn as race_day.pieces (Harrison 461.8 s, 2023 565.2 s). SEEN"}
+      # the Gooseneck's "black tyres stacked at wall end" are the black wrapped bales on end (2023 onboard 860.1 s at full
+      # size; 2025 Mountain drive): drawn by round_bales (models.bale_rows)
+      - {t105: true, t105_2: true, film: video_2023, side: L, value: tyre_stack, from_m: 40986, to_m: 40991, drop: true,
+         why: "the Gooseneck's black row is wrapped round bales on end, not tyres (2023 860.1 s, 2025 Mountain drive). SEEN"}
+      # Crosby crossroads (7,529-7,545 L, "across side road mouth"): the 2023 onboard at 163.9 s shows the yellow barrier
+      # across the Old Church Road mouth only (map: 7,519 L, bellmouth 9 m) and open kerbed verge after it (164.3 s): the
+      # row is moved onto the mouth, not drawn along the verge. SEEN; the ends ESTIMATED +-3 m
+      - {t105_2: true, film: video_2023, side: L, value: crowd_barrier_yellow, from_m: 7529, to_m: 7545, to_from_m: 7514,
+         to_to_m: 7524, why: "Crosby: the barrier stands across the Old Church Road mouth, the verge after it is open (2023 163.9-164.3 s). SEEN"}
+      # and on the right "3-4 panels at junction and pavement" (163.9-164.2 s) were drawn 26 m long along the verge past
+      # the bus shelter, where the film shows marshals and the shelter open to the road: cut to 3-4 panels at the
+      # service road mouth (map 7,519 R, 7 m). SEEN count; the ends ESTIMATED +-3 m
+      - {t105_2: true, film: video_2023, side: R, value: crowd_barrier_yellow, from_m: 7512, to_m: 7538, to_from_m: 7516,
+         to_to_m: 7526, why: "Crosby: 3-4 panels at the service road mouth, not 26 m along the bus-shelter verge (2023 163.9-164.2 s). SEEN"}
+      # Keppel Gate (54,315-54,400 R): the large red and white blocks are plastic water-filled barrier blocks, alternating
+      # (audit 2023 onboard 1120.2-1122.5 s; the 2025 Mountain drive confirms): with models.water_blocks drawn as such
+      - {t105: true, t105_2: true, film: video_2023, side: R, value: red_white_blocks, from_m: 54315, to_m: 54400,
+         notes: "row of large red and white plastic water-filled blocks, alternating, along edge of gravel area inside the bend, road side of parked cars",
+         why: "the blocks are plastic water-filled barriers (2023 1120.2-1122.5 s; 2025 Mountain drive). SEEN"}
+      # ---- end T-105 ----
+    add:
+      # ---- T-007: the short yellow barrier across the lane mouth beside the Swan ----
+      - {film: video_2023, side: R, value: crowd_barrier_yellow, from_m: 38120, to_m: 38126, height: mid, setback: "2", t_s: 774.8,
+         notes: "short run of yellow crowd barrier across the lane between the Swan and the house before it, at the back of the footway",
+         why: "2023 onboard 774.8 s (38,119 m) ahead right: one or two yellow panels closing the lane mouth at the Swan's west corner, a man standing in them; gone from view by 775.3 s. SEEN; ends and set-back ESTIMATED"}
+      # ---- end T-007 ----
+      - {film: video_2023, side: R, value: boards, from_m: 12240, to_m: 12272, height: high, setback: "1", t_s: 247.8,
+         notes: "dark navy boards with white lettering on the grass bank inside the corner, behind the kerb",
+         why: "247.77 s ahead on the right, 249.82 s beside the camera; the survey had none. SEEN"}
+  # 0.29 (review-v0.27.0 finding 4): a film pad "round a sign post" is drawn round the post of a sign the build draws
+  # (pipeline/signs.py sign_pads, after the signs are placed), within match_m on that side; no sign drawn there = no pad
+  # and no bare post. 0.27.0 drew 20 such pads, each on a 2.6 m grey post of its own; 13 stood alone once the sign audit
+  # removed their signs (the Bungalow 49,561 L read as a black monolith). The 2023 frames (scratchpad, 14 Dec) show a
+  # sign on every one of those 13 posts that a frame shows clearly (rugby club board 1,999 R, chevron 14,102 L, roundel
+  # 34,938 L, ...), which the audit could not draw: so no pad there either. own_pole: the pads the films show on a pole
+  # of their own (not a sign post), drawn as before on a slim steel pole of height_m. tie_to_signs: false = as 0.27.0.
+  # signal_pad_heads (T-042, Chris's 17 Dec drive, Glen Vine 5,990 m L): a film pad round a traffic-light pole with no
+  # mapped (OSM) or logged signal head within match_m on that side gets a full signal (pole and heads), not a bare grey
+  # post. SEEN 2023 film 140.0 s and 2022 car film 381.0 s (two signal poles on the left at Glen Vine). false = as 0.36.0.
+  signal_pad_heads: {enabled: true, match_m: 8}
+  sign_pads:
+    tie_to_signs: true
+    match_m: 15
+    # road_side_post (0.30.0): one pad on a two-post sign wraps the post nearer the road (1,773 L, SEEN 2023 47.0-47.5 s,
+    # the road-side post of the Quarterbridge Road map sign); false = the first post, as 0.29.0
+    road_side_post: true
+    own_pole:
+      - {station_m: 13476, side: R, height_m: 5.0, why: "Ballacraine-Ballaspur bridge: a tall slim galvanised pole by the bridge wall, red-and-white pad round its foot (2023 film 276.3-276.5 s, full frame). SEEN; height ESTIMATED from the wall. 0.35.1: 13,509 -> 13,476 with the 2023 pad row (277.2 s) after the Laurel Bank cottage anchor; the 2022 film has the parapet with a red-and-white post at 13,443-13,484 R (823.5-825.7 s)"}
+  # boards_by_film (0.31, review-v0.29.0 finding 1, plan 3): the printed sponsor boards a rule ties to every bridge
+  # parapet (pipeline/landmarks.py _parapet_ads) are left off in 10 m cells where both films confidently show no barrier:
+  # each film has a barrier row there and every row of either film is `none` at med or high confidence
+  # (pipeline/raceday.py clear_cells). A low or `unclear` row anywhere in the cell keeps the boards (weak evidence), and
+  # so does a frame that contradicts the rows (keep). Stands, the pit wall and footbridges keep theirs (films show them).
+  # Checked in the frames (scratchpad, not committed), 2023 / 2025 onboard:
+  #   Union Mills bridge 4,140-4,169 L: 110.15 s the parapet rail bare / 92.6-93.6 s bare (the yellow hand banner at
+  #     4,122-4,132 L stays: Harrison 92.4 s).
+  #   Peel Road bridge 10,550-10,569 R: 216.8 s hedge, no boards / 182.9 s.
+  #   Sarah's Cottage 15,790-15,809 L: 337.0 s cottage wall, no boards / 279.9 s.
+  #   Douglas Road bridge 21,930 R: 457.9 s hedge and trees / 376.3 s.
+  #   Governor's Bridge 59,900 R: 1244.2 s stone wall and bank, the Arai boards on the left only / 1029.2 s.
+  # extra_clear: checked stretches where the race-day film is out of frame. Union Mills bridge, right: the 2023 frame
+  #   (110.15 s, row 3,662-4,167 R none high) shows the bare stone parapet; Harrison's row (92.0-94.3 s) is "right side
+  #   out of frame" and the frames show only sky and screen. SEEN (2023 only).
+  # keep: Sulby Bridge 32,240-32,290 R: the 2023 row (642.9-654.2 s) logs none, but the frame at 648.7 s shows orange
+  #   RL360 boards on the right bank: the boards stay.
+  # The Glen Helen stand (14,480-14,509 R) keeps its fascia boards (2023 302.9-304.2 s) and the TT Shop footbridge
+  # (38,400) its banner: neither is a parapet. enabled: false = as 0.30.0.
+  boards_by_film:
+    enabled: true
+    extra_clear:
+      - {from_m: 4100, to_m: 4166, side: R, why: "Union Mills bridge, right parapet bare (2023 110.15 s, high); Harrison out of frame (92.0-94.3 s). SEEN (2023)"}
+      - {from_m: 2649, to_m: 2697, side: L, mouth_fix: new, why: "Braddan Bridge, left past the Metzeler banner: bare white railings and parapet to the churchyard (2023 77.83-79.69 s); the 2025 row there is low (T-056). SEEN (2023)"}
+    keep:
+      - {from_m: 32240, to_m: 32290, side: R, why: "Sulby Bridge: orange RL360 boards on the right bank in the 2023 frame at 648.7 s, against the row's none. SEEN"}
+  survey_barriers:
+    enabled: true
+    # far_setback (review-v0.32.0 finding 5): a run whose film setback is min_back_m or more (3-5, 5+) is not pulled to
+    # the kerb in front of a nearer wall or hedge; points where it would stand closer than min_share x its setback are
+    # dropped. Sulby Bridge 32,205-32,245 R: the 2023 onboard (647.6-649.4 s) shows the RL360 boards 4-5 m back behind
+    # the kerbed grass wedge from about 32,215 (SEEN); the row's start at 32,205 is ESTIMATED +-10 m and put 10 m of
+    # boards on the verge in front of the stone wall. enabled: false = as 0.32.0.
+    # own_setback (0.35.0, review-v0.34.0 section 2): the rule reads the film row's own set-back, not one a setback_fixes
+    # entry with match: overlap gave it (37,692-37,712 R, "at junction corner", set-back 0: the blue tarpaulin barrier
+    # along the garden hedge at the kerb, SEEN 2023 onboard 762.95 s, was dropped in 0.34.0). false = as 0.34.0.
+    far_setback: {enabled: true, min_back_m: 3.0, min_share: 0.5, own_setback: true}
+    # film_row_first (T-105 slice 2): a film barrier follows its film row, not the pavement. 0.40.6 (pavements from the
+    # films) moved or lost three barriers where a footway now runs under them (31,650 L, 55,370 L, 57,780 L) and drew one
+    # at 7,530 L where it went: every film row more than 0.6 m back was pushed behind the pavement, so a barrier's place
+    # followed the pavement. A film row's set-back is measured from the kerb, footway and all: now it stands there,
+    # whatever the pavement does (config extra rows keep the push). false = pushed behind the pavement, as 0.40.7
+    film_row_first: true
+    # ---- T-007 against_buildings (18 Dec; T-056 left it open) ----
+    # Stretches where the film shows a run standing at a building's foot, though the mapped footprint reaches the course
+    # edge (so the run's points fell inside it and were all dropped as "not clear of buildings"). Within each stretch and
+    # side a run's points stand regardless of the footprint, in front of the building at its set-back. Ballacraine
+    # 12,279-12,312 L: the white HONDA air fence over blue padding along the Ballacraine Hotel's foot (2023 onboard
+    # 250.34-251.66 s; race_day.mouth_fixes moved the row there). SEEN: the run; ESTIMATED: ends +-3 m.
+    # enabled: false = no run inside a mapped footprint, as 0.38.
+    against_buildings:
+      enabled: true
+      stretches:
+        - {from_m: 12276, to_m: 12315, side: L, why: "HONDA fence along the Ballacraine Hotel (2023 250.34-251.66 s). SEEN"}
+    # ---- end T-007 ----
+    # cell_share (review-v0.32.0 finding 4): two typed film rows of one layer that meet inside a 10 m cell share it;
+    # the lower-ranked row draws the stations the first does not cover (+-1 m). Ginger Hall 32,490 R: the 2023 onboard
+    # (656.6-657.2 s) shows the yellow panels ending and the blue Carole Nash banner starting at the kerb at 32,491,
+    # pavement then the wing's front behind (SEEN); the panels' row took the cell 32,490-32,500 and the banner began at
+    # 32,500. The wing's footprint (map) is not moved: it stands 2 m back, behind the pavement, as the frame shows.
+    # enabled: false = as 0.32.0.
+    cell_share: {enabled: true}
+    # banner_boards (review-v0.27.0 finding 10): a sheeted fence, air fence or sheet the film row calls a banner or
+    # lettered/printed (Ginger Hall 32,491-32,587 R and 32,507-32,580 L, 2023 onboard 656.6-659.8 s: "blue banner, white
+    # lettering ... along kerb"; Greeba) is drawn as a board h_m high and depth_m deep, continuous along its run, not a
+    # 1.6-1.8 m plain sheeted slab or a 0.7 m deep pillow. SEEN: the boards and their print; ESTIMATED: 1.2 m (the
+    # rider's helmet for scale at 658.7 s). enabled: false = as 0.27.0.
+    # print (0.31, Chris's card 14 Dec, review-v0.29.0 finding 9): the white lettering under a winged roundel that the 2023
+    # onboard shows on the blue race-day banners (the survey rows name the sponsor). The art is a PRIVATE asset: `art`
+    # names a file under private/ (git-ignored), drawn by hand there (white serif capitals on the board's blue; no logo
+    # file copied); nothing with the brand is committed. A machine without the file draws these runs plain blue, as
+    # 0.30.0 (pipeline/adverts.py banner_print). The print goes on banner and board runs mostly inside `runs`:
+    #   914-961 L, St Ninian's crossroads: 2023 30.3-30.9 s, blue boards in front of the crowd. SEEN
+    #   32,486-32,590 L and R, Ginger Hall: 656.4-659.8 s, both sides. SEEN
+    #   37,716-37,755 R, Ramsey (Lezayre Road): 763.4 s, blue boards on the grass verge. SEEN
+    # print_m: one print every 3 m (the film's repeat, ESTIMATED from the frames); board_h_m: the board's height.
+    # enabled: false = as 0.30.0 (plain blue boards).
+    banner_boards:
+      enabled: true
+      h_m: 1.2
+      depth_m: 0.2
+      match: "banner|lettering|print"
+      not_match: "mesh|heras|bare"
+      print:
+        enabled: true
+        art: private/brand_art/banner_print.png
+        print_m: 3.0
+        board_h_m: 1.2
+        fallback: [26, 64, 156]
+        runs:
+          - {from_m: 914, to_m: 961, side: L}
+          - {from_m: 32486, to_m: 32590, side: B}
+          - {from_m: 37716, to_m: 37755, side: R}
+    # sheet_heights (0.31, review-v0.29.0 finding 1, plan 3): a sheeted fence is drawn at the height its film row gives,
+    # not 1.45-1.9 m whatever the row says ("a sheeted mesh fence is never under 1.4 m"). A height the note states first;
+    # sheeting "over barriers" at the crowd barrier's over_barriers_m; else the row's class (docs/film-survey.md: low
+    # under 0.8 m, mid 0.8-1.5, high over 1.5). SEEN 2023 onboard 111.5 s (Union Mills Spar, 4,167-4,212 R "plain blue
+    # sheeting over barriers in front of shop"): the sheet stands at crowd-barrier height, the shop door and the bottom
+    # of the ground-floor windows show over it; 603.0 s (29,566-29,608 L, mid): blue sheeting the height of the Monster
+    # boards beside it. ESTIMATED: the values (1.1 m from the door's height). Bare Heras mesh keeps its 1.9 m.
+    # enabled: false = as 0.30.0.
+    sheet_heights: {enabled: true, low: 0.7, mid: 1.1, high: 1.8, over_barriers_m: 1.1}
+    # 0.19.0 (review-v0.18.0 finding 8, Creg-ny-Baa 55,342 L): bare mesh fence panels drawn see-through (cut-out frame and
+    # welded mesh, textures.heras_fence; SEEN 2023 film: the field shows through them), not the opaque fence_mesh sheet.
+    # Same triangles; one 512 x 256 map. false = as 0.18.0.
+    heras_cutout: true
+    # 0.20.0 (Governor's Bridge part 3): where one film types a padded air fence and the other printed boards on the same
+    # side and cells, draw one printed padded barrier (the boards' print and height, merge_depth_m deep) at the air
+    # fence's set-back, not a plain blue pillow in front of boards it hides (2023 film 1243.3-1246.7 s: blue boards with
+    # white Arai lettering, about 1 m, against the hedge; 2025 film: "blue with white oval Arai logos"). false = as 0.19.
+    merge_air_boards: true
+    merge_depth_m: 0.45
+    # white_bags (15 Dec, review-v0.33.0 finding 11): a bales row whose note names white bags, sandbags or painted rocks
+    # (only Laurel Bank in the survey; 57,753 "bales or sandbags unclear" stays a wrapped run) is drawn as that many small white lumps (raceday.head_count of the note, at most `max`) spread along the run, each
+    # turned a little and sized x0.75-1.25, not one continuous wrapped-bale wall: Laurel Bank 13,800-13,816 L ("about 6
+    # white bags (sandbags or wrapped bales) at foot of rock cutting") drew a 16 m black-wrap slab 0.9 m high. SEEN 2023
+    # onboard 283.4 s: white bags or white-painted rocks, about 0.4-0.8 m, lying apart at the foot of the cutting.
+    # ESTIMATED: sizes. enabled: false = as 0.33.0.
+    white_bags: {enabled: true, match: "white (?:painted )?(?:bags|rocks)", d: 0.5, length: 0.7, max: 10, look: bale_white}
+    # 14 Dec (review-v0.25.0 plan 4): a race-day bales row whose note matches is drawn as its things one by one along the
+    # run, not as one low bale_white wall (which read as a white stone wall at the Nook). SEEN 2023 onboard 1229.0 s (the
+    # Nook, 59,497-59,513 L): a white-wrapped block with grey diagonal wrap, black-wrapped bales, and a pale block with a
+    # black chevron pointing right. ESTIMATED: sizes (block 2.4 x 1.0 x 1.0 m), gaps. enabled: false = 0.25.0.
+    wrapped_blocks:
+      enabled: true
+      match: "white-wrapped blocks"
+      sequence: [white_block, black_bale, black_bale, chevron_block]
+      block_length_m: 2.4
+      chevron_length_m: 2.0
+      block_h_m: 1.0
+      block_depth_m: 1.0
+      max_gap_m: 2.5
+      # 0.29 (review-v0.27.0 finding 8: the black bales read as rocks and the yellow barrier passed through one). The
+      # round bales: 16 sides, lit as a smooth cylinder, in the glossy silage-wrap look (config/materials.yaml
+      # bale_wrap_gloss). SEEN 2023 onboard 1229.0 s: round, smooth black plastic with a sheen. The things are placed
+      # after every crowd barrier panel is drawn, clear_of_panels_m off the panels and 0.3 m off the carriageway: moved
+      # toward the road in 0.1 m steps up to clear_reach_m if there is room (the film has the blocks in front of the
+      # yellow barriers, 1228.6-1229.0 s), else back behind the panel line.
+      # As 0.27.0: sides 8, smooth false, look bale_black_wrap, after_panels false (clear_of_panels_m is then not used).
+      round_bale: {sides: 16, smooth: true, look: bale_wrap_gloss, diameter_m: 1.2}
+      after_panels: true
+      clear_of_panels_m: 0.15
+      clear_reach_m: 1.5
+      # by_row (T-056, with race_day.mouth_fixes): Signpost Corner 58,885-58,899 L, "black wrapped bale and white block in
+      # side road mouth": one black round bale and one white block (2023 film 1209.84 s), not a 14 m dark wall
+      by_row:
+        - {from_m: 58885, to_m: 58899, side: L, sequence: [black_bale, white_block]}
+    # stretches of one side where the film shows a run stopping short of what its 10 m cells cover. Survey stations.
+    clip:
+      # Pit exit (0.29, review-v0.28.0 finding 3): with the pit strip narrowed to the one 4 m grey exit lane past the
+      # line (config/course.yaml pit.exit_lane), the race-day row "continuous advertising boards along pit wall"
+      # (-2 to 30 L, Harrison film) stood at the road edge across the lane's mouth, in the AI's exit line. The 2023 film
+      # (12.5 and 14.06 s) shows the lane bare to the stone wall, the crowd behind the wall, no boards. SEEN (2023).
+      # enabled: false = the boards on to 30 m.
+      - {from_m: 0, to_m: 30, side: L, kinds: [boards], enabled: true,
+         why: "Pit exit lane: no boards beside the exit lane, stone wall and crowd only (2023 film 12.5-14.06 s); review-v0.28.0 3. SEEN"}
+      # Braddan Bridge, right (0.29, review-v0.28.0 finding 6): the Harrison film's row "blue with white METZELER
+      # lettering, continuous along right kerb" (2,673-2,714 R) ran the boards on along the bridge past the Metzeler air
+      # fence's end. The 2023 film shows the air fence ending at 2,690 (79.7 s) and from there the bare grey parapet with
+      # its galvanised rails and mesh (79.95 s, true 2,700; 80.6 s, 2,725). SEEN (2023). enabled: false = boards to 2,714.
+      - {from_m: 2690, to_m: 2714, side: R, kinds: [boards], enabled: true,
+         why: "Braddan Bridge: no boards on the parapet past the air fence's end (2023 film 79.7-80.6 s); review-v0.28.0 6. SEEN"}
+      # The Nook (0.29, review-v0.27.0 finding 8): the 2023 film (1228.6-1229.4 s, full frames) has the yellow crowd
+      # barriers along the left edge only up to the near corner of the closed old road's mouth, where they turn back
+      # into the mouth (marshals and the blue box behind them); across the mouth, at the line of the road edge, stand
+      # the white wrapped block, the two black bales and the chevron block. The row "yellow barriers across junction
+      # mouth" (59,464-59,518 L) drew the panels across the mouth too, which left about 1 m to the road edge and put the
+      # blocks behind the panels. Clipped over the mouth, so the blocks stand in it as the film shows. SEEN: where the run
+      # ends and what stands in the mouth; ESTIMATED: the stations of the mouth's corners (survey 59,497-59,513 for the
+      # blocks). enabled: false = as 0.28 (panels across the mouth, blocks behind them).
+      # 0.34 Nook re-fit (data/film_anchors.csv 1227.6 and 1229.6 s): the rows moved 13-39 m on (barriers 59,503-59,531, the
+      # blocks 59,515-59,523, the map's mouth 59,527), so the clip follows the mouth: was 59,495-59,518.
+      - {from_m: 59513, to_m: 59532, side: L, kinds: [panels], enabled: true, unless: nook_lane,
+         why: "The Nook: yellow barriers end at the mouth of the closed old road; the wrapped blocks and bales stand in the mouth (2023 film 1229.0-1229.4 s). SEEN"}
+      # 0.35.0 (scenery.nook_refit_fixes; review-v0.34.0 section 2, 59,560-59,570 L): the 2025 race-day row 59,553-59,585 L
+      # (yellow barriers "on outside of the Nook", 1017.2-1017.9 s) was not moved by the re-fit, which moved only the 2023
+      # rows. Its frames are the mouth's barriers under the 2025 film's own alignment, about 20 m late here (the 2025 frame
+      # at 59,530, 1016.7 s, shows the scene of the 2023 frame at 59,510, 1228.7 s: the yellow run starting at the left
+      # kerb). Past the mouth the 2023 frames at true 59,545, 59,565 and 59,575 (1230.05-1230.85 s) show no barrier on the
+      # left: the orange arrow board at the kerb, then the grass and fern verge and the blue pad on a tree (2023 race-day
+      # row "none" from 59,531). The mouth's own run (2023 row 59,503-59,531) stays. SEEN. switch off = as 0.34.0.
+      - {from_m: 59485, to_m: 59541, side: L, kinds: [panels], enabled: true, switch: nook_refit_fixes, unless: nook_lane,
+         why: "The Nook: no barrier on the left past the closed road's mouth (2023 film 1230.05-1230.85 s); the 2025 row's barriers are the mouth's, seen 20 m late. SEEN"}
+      # T-037 (switch nook_lane; the two clips above act only with it off): with the course on the lane the mouth is the
+      # A18's, 59,561-59,577 (race_day.mouth_fixes moves the 2023 rows there); past it the left is bare (2023 1230.05-
+      # 1230.85 s), so the 2025 film's panels there (raceday 59,553-59,585, roadside 59,544-59,608) are clipped. SEEN
+      - {from_m: 59561, to_m: 59610, side: L, kinds: [panels], enabled: true, switch: nook_lane,
+         why: "The Nook on the lane: no barrier on the left past the A18's mouth, the kerbed grass strip (2023 film 1230.05-1230.85 s); the 2025 film's panels there are the mouth's run. SEEN"}
+      # Ballaugh Bridge, right (15 Dec, landmark pass G; switch ballaugh_right_parapet_clear). The race-day row 27,494-27,520
+      # R "blue with white METZELER lettering on barrier at road edge before bridge" drew a board along the whole right
+      # parapet and hid it. SEEN 2023 onboard 564.4-564.7 s (pass F crop z_bridgeR): the parapet's white bars and the red
+      # triangle stand bare at the kerb; the blue METZELER boards are beyond, at the Raven's corner (565.9 s). Clipped
+      # over the parapet's run (27,495-27,509, + 1 m). ESTIMATED: the ends +-3 m.
+      - {from_m: 27492, to_m: 27510, side: R, kinds: [boards], enabled: true, switch: ballaugh_right_parapet_clear,
+         why: "Ballaugh Bridge: the right parapet bare at the kerb, the Metzeler boards beyond at the Raven (2023 film 564.4-565.9 s). SEEN"}
+      # Signpost Corner, right (0.34, switch signpost_shields): the race-day rows' "boards" (58,892-58,915 R 2023, 58,894-58,931
+      # R 2025) are the yellow and dark shield blocks, drawn by config/landmarks.yaml "Signpost Corner, shield blocks";
+      # no sponsor print here. SEEN 2023 onboard 1210.0-1210.2 s. switch off = the sponsor boards, as staging-0.34.
+      - {from_m: 58885, to_m: 58935, side: R, kinds: [boards], enabled: true, switch: signpost_shields,
+         why: "Signpost Corner: the boards inside the corner are the shield blocks (landmarks.yaml), not sponsor boards (2023 film 1210.0-1210.2 s). SEEN"}
+      - {from_m: 59846, to_m: 59872, side: R, kinds: [boards], enabled: true,
+         why: "Governor's Bridge: the Arai boards on the right of the approach end at the blue pad beside the white pillar (2023 film 1241.8-1242.1 s); they do not wrap round the island's nose (they did in 0.20.0's first pass and hid the pillar). SEEN"}
+      - {from_m: 59914, to_m: 59995, side: L, kinds: [air, boards], enabled: true,
+         why: "Governor's Dip: past the left-hand bend at the bridge the left edge is ivy hedge with no barrier (2023 film 1247.4-1252.0 s; the 2023 race-day row 'none' from 59,912). The 2025 row 'blue with white oval Arai logos' runs on to 59,977, but its frames (1031.6-1034.2 s) show the Arai boards on the bend's outside (right) and the left dark wall and ivy. SEEN"}
+      # The Mountain's white culvert walls (13 Dec; data/mountain_white_walls.csv) are bare on race days: no air fence,
+      # bales or tyres along them in the 2023 onboard (902-955 s), the 2025 race (742.0, 743.9, 755.5-756.3, 785.9 s) or
+      # the 2017 race (part 3, 110 and 122 s). The rows below read the walls themselves as barriers: the 2025 film's
+      # "white with yellow-and-black band" air fences (its timing runs up to 300 m late here, 43.6-46 km) and the 2023
+      # film's "white wrapped bales on armco" (the coping stones). At the 2025 rows' stations the 2023 frames show bank,
+      # verge and fence, no barrier (43,120-43,260 and 43,930-44,020 m). The black wrapped bales at wall ends, the padded
+      # marshal scaffold (43,550-43,572 L) and the blue block between the walls (43,625 L) stay. SEEN.
+      - {from_m: 43120, to_m: 43170, side: L, kinds: [air], enabled: true, why: "2025 film row 43,127-43,161 L: the Guthrie's wall misread as air fence; 2023 film 907.0-907.6 s bank, no barrier"}
+      - {from_m: 43210, to_m: 43240, side: R, kinds: [air], enabled: true, why: "2025 film row 43,216-43,233 R: wall misread; 2023 film 909.2-910.1 s verge and fence"}
+      - {from_m: 43925, to_m: 44025, side: R, kinds: [air], enabled: true, why: "2025 film rows 43,931-44,020 R: the 43.6 km culvert walls misread (2025 frames 755.4-756.3 s); 2023 film 925-926 s grass and fence"}
+      # 14 Dec (Mountain Mile re-check, review-v0.21.0 2): after the 2025 film's re-anchor on the Mountain (14 Dec) its
+      # misread rows stand on the walls themselves, so the three clips above no longer meet a row; these do. The 2023
+      # frames 918.0-919.9 s (true 43,559-43,651) show nothing on the right but the walls, the verge and the wire fence
+      - {from_m: 43545, to_m: 43630, side: R, kinds: [air], enabled: true, why: "2025 film rows 43,551-43,573 and 43,595-43,626 R 'white with yellow-and-black band': the culvert walls W06 and W08 (2025 frames 755.6 and 756.2-756.5 s); 2023 film 918.0-919.9 s walls, verge and wire fence, no barrier. SEEN"}
+      - {from_m: 42940, to_m: 42980, side: L, kinds: [air], enabled: true, why: "2025 film row 42,948-42,977 L 'white with yellow-and-black band': the Guthrie's wall W02 misread (review-v0.23.0 3); the 2023 film 902.6 s (true 42,955) shows W01 and W02 bare. The black bale at 42,966 L (2023 903.0 s) stays (kind bales). SEEN"}
+      - {from_m: 43010, to_m: 43035, side: R, kinds: [air], enabled: true, why: "2025 film row 43,018-43,030 R air fence: the Guthrie's wall W03 (2025 frames 743.9-744.15 s, data/mountain_white_walls.csv); the 2023 film 904.4 s shows the wall bare. SEEN"}
+      - {from_m: 45575, to_m: 45615, side: B, kinds: [bales], enabled: true, why: "2023 film rows 45,584-45,611 'white wrapped bales on armco': the culvert walls W09-W10 (948.65 s)"}
+      - {from_m: 45920, to_m: 45965, side: B, kinds: [bales], enabled: true, why: "2023 film rows 45,926-45,962 'white wrapped bales continuous along armco': the culvert walls W11-W12 (954.05 s)"}
+      # The Bungalow (review-v0.22.0 finding 2, plan item 3): the 2025 row 49,439-49,518 R `tape` ("rope on stakes along
+      # the front of the crowd") drew red-and-white tape on stakes, carried since 0.21.0. The 2023 film (1023.6-1026.7 s,
+      # frames at 49,440 and 49,500) shows only the permanent timber posts and wire along the field, no tape; the 2025
+      # frames (843.6-845.1 s) show the crowd on the bank but no red-and-white either (a rope, if any, too thin to read).
+      # `draw: fence_wire`: the run is drawn as timber posts and wire on the same line (the crowd stands behind it, as
+      # behind the tape; without it the edge goes and the front groups are dropped). SEEN. enabled: false = the tape.
+      - {from_m: 49430, to_m: 49530, side: R, kinds: [tape], draw: fence_wire, enabled: true, why: "Bungalow: posts and wire, no tape (2023 film 1023.6-1026.7 s); review-v0.22.0 2. SEEN"}
+    # what the survey rows miss. kind: blocks | air | sheet | boards | panels; mat for air and sheet
+    # set-back of a typed race-day barrier row (data/raceday_survey.csv) where a frame shows it off the road; the row
+    # stays as surveyed, this wins where it covers over half the row
+    setback_fixes:
+      - {from_m: 14660, to_m: 14725, side: R, setback: "3-5",
+         why: "Glen Helen: the blue barrier stands on the grass verge 3-5 m off the edge line (2023 film 307.2 and 308.2 s; roadside_survey 14,630-14,692 R barrier_temp at 3-5); the race-day row said 0. SEEN"}
+      - {from_m: 36653, to_m: 36736, side: R, setback: "3-5",
+         why: "36,721 R: the plain blue barrier with a white block at its start stands beyond a strip of tarmac outside the edge line, in front of the bungalow gardens (2023 film 744.1 s; roadside_survey 36,692-36,756 R barrier_temp at 3-5); the race-day row said 0. SEEN. From 36,690 (review-v16u 6, 12 Dec): the 2023 frames 743.3 and 743.6 s show the roadside hedge ending and a paved apron before the gardens with the barrier and its white block well back; the older row's barrier at 36,690-36,700 stood at 1.6 m because the hedge cell there held it in. SEEN; the hedge's end at 36,690 ESTIMATED (row 36,678-36,692). The edge behind it (the 2025 film's hedge at 1 m) now stands at the fix's set-back (scenery._survey_edges, edge_behind_barrier_fix): barrier 3.2-3.4 m in a section build (was 1.4)"}
+      - {from_m: 37706, to_m: 37760, side: R, setback: "5+", match: overlap,
+         why: "37,716 R: the blue sponsor barrier stands on the grass strip behind the kerb of a widened road, well off the edge line (2023 film 763.5 s; roadside_survey 37,709-37,744 R at 5+); the race-day row said 1. SEEN. The wall inferred behind it at 2 m now stands at the fix's set-back (edge_behind_barrier_fix): barrier 5.2 m at 37,720 in a section build (was 1.4); from 37,735 the real brick wall at 2 m (film 764.5 s) holds it in again. From 37,706 with match overlap (review-v16u 6, 12 Dec): the race-day row 37,692-37,712 R 'at junction corner' kept 37,706-37,712 at the kerb (0.2 m at 37,710); the 2023 frames 762.7-763.3 s show the kerb barrier along the hedge ending where the road widens to a paved apron with gate piers, and a short blue piece set well back at its far corner. The row's part along the hedge stays at the hedge. SEEN"}
+      # 2,698 L (Braddan) checked, no fix: the Metzeler barrier stands at the tarmac edge (2023 film 79.9 and 81.0 s), and
+      # the built road is 11.5 m wide there (course.yaml width_sections), so 0.2 m off the built edge is right. The
+      # roadside row's 5+ is measured from the rider's lane line, not the kerb.
+      # Parliament Square (review-v0.21.0 item 7, 38,240 R): SEEN 2023 onboard 779.9-781.8 s (frames 0.2 s apart): black
+      # BREMONT boards stand on the kerb, the road side of the pavement, from the orange-brick building's corner past the
+      # car showroom; the race-day row (38,263-38,294 R, setback 1) stood them behind the pavement at 1.9 m (a row 0.6 m
+      # or more off is pushed behind a pavement). Remove the entry = as 0.21.0.
+      - {from_m: 38245, to_m: 38300, side: R, setback: "0",
+         why: "Parliament Square: the BREMONT boards on the kerb in front of the orange-brick building (2023 film 780.0-781.8 s; roadside_survey 38,245-38,294 R 'on kerb'); the race-day row said 1. SEEN"}
+    extra:
+      - {from_m: 12520, to_m: 12560, side: L, kind: air, mat: air_fence_white, setback: "0",
+         why: "Ballaspur: white padding on the wall on the left, film 2023 f_0258 (12,549 m); length ESTIMATED"}
+      - {from_m: 2715, to_m: 2780, side: L, kind: boards, setback: "3-5",
+         why: "Braddan: the blue Metzeler boards run on across the Saddle Road arm in front of the church, film 2023 80.0, 81.5 and 82.6 s (the survey row is cut at the mouth); SEEN"}
+      # Braddan, past the church (review-v0.26.0 finding 1 and plan item 5; review-v0.25.0 delta 5). SEEN 2023 onboard
+      # 82.2-83.5 s (full-resolution frames): the navy padded barrier with its red-and-white top runs on along the kerb from
+      # the Saddle Road arm past the copper beech, about 40 people seated on white plastic chairs right behind it in two
+      # rows, marshals in orange at its near end; past it a low coped stone wall at the road edge with the chairs behind
+      # (83.5 s). The build drew the plain blue air fence of the race-day row in front of a 1.8 m wall (the 2025 film's
+      # "retaining walls" row) and stood the people on supports behind the wall. Now printed padded boards, house brands
+      # only (Chris, 14 Dec: the films' sponsors are not reproduced; docs/landmarks-top20-decisions.md), `layer: safety`
+      # so they take the air fence's cells (and its set-back, merge_air_boards); the low wall is
+      # scenery.survey_edge_fixes (config/course.yaml), the seated people crowds.yaml film.busy.seated. ESTIMATED: the
+      # ends (+-5 m), the height (low, 0.8 m: the film's barrier reaches the seated people's chests). enabled: false = as
+      # staging-0.28 (the plain air fence).
+      - {from_m: 2786, to_m: 2826, side: L, kind: boards, height: low, setback: "0", layer: safety, brands: house, enabled: true,
+         why: "Braddan past the church: printed padded barrier along the kerb, people seated on white chairs behind it (2023 film 82.2-82.9 s); SEEN"}
+      # Ballacraine (0.21.0, capture review 0.19.2 worst 17). The boards row below stood across the junction mouth; the
+      # 2023 onboard (248.8-249.35 s, frames by true station 12,251-12,261) shows yellow crowd barriers across the mouth of
+      # the straight-on road with a crowd behind them (config/crowds.yaml side_road_crowds), the white HONDA pad on the
+      # signal pole, and the boards only from the hotel corner on (250.6 s). The 2023 race-day row (yellow 12,266-12,299 L,
+      # "along road edge") drew nothing: its part in the mapped mouth is masked as a mouth and the rest stands in the
+      # hotel, 0.5 m off the edge. SEEN: the yellow across the mouth; ESTIMATED: its ends (the mapped mouth).
+      - {from_m: 12246, to_m: 12279, side: L, kind: panels, mat: barrier_yellow, setback: "1", layer: crowd, enabled: true, mouth_fix: old,
+         why: "Ballacraine: yellow crowd barriers across the junction mouth, crowd behind (2023 film 248.8-249.35 s); SEEN"}
+      # T-056 (race_day.mouth_fixes): the same barriers where the film has them, about 9 m into the St John's arm with its
+      # floor open in front (2023 248.75-249.82 s: tarmac between the course's edge and the barrier line). SEEN; the set-back ESTIMATED
+      - {from_m: 12246, to_m: 12279, side: L, kind: panels, mat: barrier_yellow, setback: "9", layer: crowd, enabled: true, mouth_fix: new,
+         why: "Ballacraine: yellow crowd barriers across the St John's arm, well back, the arm's floor open in front (2023 film 248.75-249.82 s); SEEN"}
+      - {from_m: 12279, to_m: 12300, side: L, kind: boards, setback: "1", mouth_fix: old,
+         why: "Ballacraine: the white boards run on round the hotel's foot from the corner, film 2023 249.6, 250.0 and 250.6 s (the survey row starts at 12,279); SEEN, stations ESTIMATED from the mapped mouth (12,243-12,279). 0.21.0: from 12,279 (it started at 12,243, across the mouth where the film shows yellow barriers)"}
+      # Quarterbridge cafe forecourt (0.21.0, capture review 0.19.2 worst 1). SEEN 2023 onboard 52.5-53.3 s (full-resolution
+      # frames by true station, 1,898-1,915 m): behind the Motul air fence at the kerb, a run of white plastic crowd-barrier
+      # blocks stands across the paved forecourt in front of the cafe's ground floor, past the parked white van and short
+      # of the shutter and the outside stair; spectators lean on the air fence in front of it. `layer: crowd` stands it beside
+      # the air fence (safety layer) in the same 10 m cells. ESTIMATED: the ends (+-5 m)
+      # and the set-back (in front of the cafe front: the map footprint, upper floor included, stands 3.5 m off the built edge,
+      # so the blocks stand about 2 m off it). enabled: false = no blocks.
+      - {from_m: 1909, to_m: 1921, side: L, kind: blocks, mat: air_fence_white, setback: "2", layer: crowd, enabled: true,
+         why: "Quarterbridge cafe forecourt: white crowd-barrier blocks in front of the cafe, behind the Motul air fence (2023 film 52.75-53.05 s); SEEN"}
+      # Parliament Square (review-v0.21.0 item 7): the BREMONT boards start at the orange-brick building's corner, where
+      # the 2023 roadside row (38,245-38,294 R, 'Bremont banner barrier on kerb') starts them; the race-day row starts at
+      # 38,263 and the yellow crowd-barrier row (38,217-38,263 R) held the cells before it. `layer: safety` stands the boards
+      # at the kerb beside the yellow barriers of the square. SEEN 2023 film 780.0-780.7 s; the start +-5 m ESTIMATED.
+      - {from_m: 38247, to_m: 38263, side: R, kind: boards, setback: "0", height: low, layer: safety, enabled: true,
+         why: "Parliament Square: BREMONT boards on the kerb from the orange-brick building's corner (2023 film 780.0-780.7 s); SEEN"}
+      - {from_m: 22800, to_m: 22866, side: L, kind: blocks, mat: barrier_red_white, setback: "1",
+         why: "Kirk Michael: red and white padded modules on the left, film 2023 f_0477 to f_0480 (the survey row there reads them as a painted wall)"}
+      # ---- T-105 slice 3 (race_day.slice3.runs; false = none of these, as 0.40.12). Each checked against its frame
+      # (work/race_dressing_3/frames, private). SEEN: the run, side and colour; ESTIMATED: the ends (+-5 m) and set-back.
+      # Sulby, the yard mouth before Ginger Hall: yellow barriers across the wide tarmac mouth from the wall's end (2023
+      # onboard 636.0-636.3 s); the survey row's cells went to the next row (slice 2's "Sulby gap").
+      - {from_m: 31647, to_m: 31660, side: L, kind: panels, mat: barrier_yellow, setback: "2", t105_3: true, over_none: true,
+         why: "Sulby: yellow barriers across the yard mouth from the wall's end (2023 onboard 636.0-636.3 s). SEEN; set-back ESTIMATED"}
+      # St Ninian's crossroads: the Monster air fence (blue base, black top) along the right kerb in front of the petrol
+      # station, in front of the yellow panels (2023 onboard 22.0 s, audit row 395-430 R, high). Drawn plain blue: the
+      # Monster print is partner art in private/, not committed.
+      - {from_m: 395, to_m: 430, side: R, kind: air, mat: air_fence_blue, setback: "0", layer: safety, t105_3: true,
+         why: "St Ninian's crossroads: air fence along the right kerb at the petrol station (2023 onboard 22.0 s). SEEN; print not drawn"}
+      # Barregarrow, the bottom: white padded blocks end to end along the right kerb in front of the spectators' timber
+      # fence, from the white parapet (2023 onboard 434.8 s, audit 20,880-20,900 R high), as white water-filled blocks.
+      - {from_m: 20880, to_m: 20900, side: R, kind: water, mat: bale_white, setback: "0", layer: safety, t105_3: true,
+         why: "Barregarrow: white blocks along the right kerb in front of the timber fence (2023 onboard 434.8 s). SEEN"}
+      # (Black Dub, audit 14,687-14,706 L "blue run on the outside": the 2023 onboard 307.0-308.0 s shows it on the RIGHT,
+      # where survey row 14,665-14,716 R already draws it; the audit's side is wrong, so no row here.)
+  marshal_posts_at_corners: true   # a marshal post at every named corner (data/pace_notes.csv), outside of the bend
+  marshal_skip_near_logged_m: 250
+  # digital red-flag panels (41 round the course from 2020s; positions not published). Only the panels a film shows
+  # are drawn (review-v16s 3.2: 39 spread over named corners stood where the films show none, e.g. a blank board at
+  # Rhencullen 24,490 R). estimated: true spreads the rest of `count` over named corners again (ESTIMATED).
+  flag_panels:
+    count: 41
+    estimated: false
+    before_m: 10
+    setback_m: 1.0
+    search_m: 60                   # slide up to this far along the road, outside then inside of the bend (towns: review-v16d; 60 for Bray Hill and Crosby, review-v16g)
+    mouth_clear_m: 6               # and keep this far from any road or drive mouth (review-v16f: Governor's, Whitegates)
+    seen_spacing_m: 400            # no corner panel within this of a seen one (review-v16f: two at the Creg)
+    seen:                          # panels seen in the films, placed first and counted in `count`
+      - {station_m: 55160, side: R, why: "290 m before the Creg, post on the verge (film 2025, review-v16d)"}
+      - {station_m: 46170, side: L, why: "Mountain Box, on top of the bank (film, low confidence; review-v16f)"}
+      - {station_m: 25727, side: L, why: "Rhencullen exit junction: dark square panel on a post, blue pad round its foot, marshals beside (2023 film 530.9-531.4 s; raceday_survey 25,724-25,730 L)"}
+      - {station_m: 29595, side: L, why: "beside a small building used as a marshal post, just beyond it (2023 film 603.4 s; raceday_survey 29,587 L, med)"}
+  # black-wrapped round bales (seen, docs/film-2026-explained.md 2.7: the commonest bale on the Mountain); stations and sides ESTIMATED
+  # round_bale_form (15 Dec, review-v0.33.0 finding 10 / plan 6): every wrapped round bale (round_bales rows, the
+  # survey's bales at wall ends and poles, the Nook's run, a landmark's ring) read as an eight-sided grey prism, "a
+  # giant nut" at 5 m (Guthrie's 42,974 L, Ballaspur 12,556 R). SEEN 2023 onboard 904.6 s (Guthrie's, the bale at the
+  # white wall's start): round, black, glossy plastic wrap; the survey's bale rows say black (white only at 13,800 L,
+  # "white bags (sandbags or wrapped bales)"; no green one in either film's rows). Now: sides 16, lit as a cylinder
+  # (smooth), the ends rolling in over edge_m (the wrap round the shoulder), look_map black -> bale_wrap_gloss (the
+  # Nook's glossy wrap: black, smooth, a broad sheen), a bale whose note says white in bale_white (colour_from_note).
+  # 124 triangles a bale (0.33.0: 28; about 30 bales in the lap). ESTIMATED: edge_m. enabled: false = as 0.33.0.
+  # upright: survey bale rows a frame shows standing on end (axis vertical) rather than lying along the road. SEEN only
+  # Guthrie's 43,035 R (2023 904.6 s); the 42,966 L bale (903.0 s) is not in view standing, so it stays lying (ESTIMATED).
+  round_bale_form: {enabled: true, sides: 16, smooth: true, edge_m: 0.12, look_map: {bale_black_wrap: bale_wrap_gloss},
+                    colour_from_note: true,
+                    upright: [{from_m: 43030, to_m: 43045, side: R, why: "Guthrie's, at the white wall's start (2023 904.6 s)"}]}
+  round_bales:
+    # film (T-105 slice 2, models.bale_rows): the Gooseneck's row at the wall end is six black wrapped round bales stood on
+    # end side by side, about 1.2 m tall, five in front and one behind (2023 onboard 860.1 s at full size; the Mountain
+    # drive of 2025 at full resolution: 6-7 black wrapped round bales). Slice 1 read them as tyre stacks: wrong. The
+    # survey's tyre row 40,986-40,991 L is the same bales (mouth_fixes, dropped). The `tyres` keys are slice 1's reading, kept only for bale_rows false. SEEN; the set-back ESTIMATED
+    - {at_m: 40950, side: L, count: 4, gap_m: 1.3, beyond_m: 1.2, why: "Gooseneck outside, four (f_0355)",
+       tyres: 5, tyres_beyond_m: 0.6, tyres_why: "Gooseneck wall end: upright tyre stacks (2023 film 860.1-862.4 s)",
+       film: {count: 6, gap_m: 1.25, beyond_m: 0.9, upright: true, why: "Gooseneck wall end: six bales on end (2023 860.1 s; 2025 Mountain drive)"}}
+    - {at_m: 32244, side: L, count: 2, gap_m: 1.3, beyond_m: 1.0, why: "Sulby Bridge, a pair (f_0464)"}
+    # film (T-105, models.bale_rows): black wrapped bales stood on end just before the Mountain Box (map 46,177 R; the
+    # 2023 onboard 959.5 s shows them nearer the camera than the hut, matte; the TT-fortnight 2025 Mountain drive 212.0-
+    # 212.4 s: at least four at 46,151-46,165 R, two loose and two behind a cream sheet, not drawn), and one lying on the
+    # verge about 30 m past it (2023 960.6 s). SEEN; the spots ESTIMATED +-5 m
+    - {at_m: 46140, side: R, count: 5, gap_m: 1.3, beyond_m: 2.0, why: "Mountain, a row by a marshal hut (f_0140, f_0360); placed by our Mountain Box post",
+       film: {at_m: 46160, count: 4, gap_m: 1.25, beyond_m: 1.6, upright: true, why: "Mountain Box, bales on end before the hut (2023 959.5 s; 2025 212.0 s)"}}
+    - {at_m: 46208, side: R, count: 1, gap_m: 1.3, beyond_m: 1.4, film_only: true,
+       why: "Mountain Box, one bale lying on the verge past the hut (2023 960.6 s)"}
+  tv_towers: [Bray Hill, Quarterbridge, Braddan Bridge, Union Mills, Ballacraine, Glen Helen, Ballaugh Bridge,
+              Sulby Bridge, Parliament Square, Ramsey Hairpin, Bungalow, Creg-ny-Baa, Signpost Corner, Governor's Bridge]
+  tv_tower_setback_m: 9
+  # spectator enclosures: grass bank behind the barrier line, gazebos, crowd barriers
+  enclosures: [Bray Hill, Quarterbridge, Braddan Bridge, Union Mills, Ballacraine, Ballaugh Bridge, Sulby Bridge,
+               Ramsey Hairpin, Bungalow, Creg-ny-Baa, Hillberry, Signpost Corner, Governor's Bridge]
+  enclosure_length_m: 70
+  enclosure_setback_m: 3.5
+  slow_corner_bales:
+    max_radius_m: 45             # bends tighter than this get a barrier along the outside wall
+    length_m: 40
+    # 11 Dec (Chris approved; docs/film-2025-harrison.md 2b): rigid barrier boards about 1 m high, one colour per corner,
+    # plain (no sponsor art); boards: false draws straw bales as before
+    boards: true
+    height_m: 1.0
+    default_colour: board_red
+    colours: {Quarterbridge: board_red, Ramsey Hairpin: board_red, Braddan Bridge: board_blue, "Governor's Bridge": board_blue, Creg-ny-Baa: board_black}
+    # where the films put them (review-v16d 6, v16e 7): exactly these corners, on side L, R or B (both; default the outside);
+    # across_mouths: the run carries on across side roads, closed on race days (review-v16f: Signpost, Quarterbridge, Governor's)
+    corners:
+      Quarterbridge:       {look: board_red, side: R, across_mouths: true}             # film 2025 0:46-0:49 R
+      Ramsey Hairpin:      {look: board_red}
+      Braddan Bridge:      {look: board_blue, side: L, shift_m: 40}   # film 2025 1:05-1:06 L; ours ran 30-50 m early (review-v16g)
+      "Governor's Bridge": {look: board_blue, side: B, across_mouths: true}            # film 2025 17:05-17:13 both sides
+      Creg-ny-Baa:         {look: board_black, side: R, setback_m: 3.0}   # film 2025 15:44-15:46 R, on a fence up the bank (was at the kerb)
+      # Signpost Corner removed 13 Dec (Signpost check): the 2025 film's "low black-and-white blocks" at 58,890 R are the
+      # raised black-and-white kerb (paint survey 58,884-58,928 R). SEEN 2023 onboard 1209.3-1210.8 s and 2025 onboard
+      # 999.8-1001.2 s: kerb, a tarmac footway, a grass verge, then the yellow shield boards on the timber fence, which
+      # the race-day survey already places (58,892-58,931 R, boards). No board row at the kerb.
+      # Gooseneck removed 13 Dec (Gooseneck check): the "low black blocks with white tops" of the 2025 film at 40,930 R are the
+      # raised black-and-white kerb itself (paint survey 40,949-40,986 R); no board row stands behind it in the 2023 film
+      # (860-862.5 s), the 2026 film (f_0353, f_0355 aerial) or Street View Apr 2010
+  # slice3_pieces (T-105 slice 3, race_day.slice3.pieces): single pieces as `pieces` above, drawn with that switch
+  # on. Kept in their own list at the end of race_day so the lines the film-anchor ledgers pin do not move.
+  slice3_pieces:
+    # the sentry box before Governor's: dark timber, open front, on the planted island on the left behind the
+    # black-and-white kerb (2023 onboard 1,237.0-1,237.5 s; audit 59,805-59,808 L high). Slice 2 found no room for it
+    # through the audit's spot search (the island's pads); here it stands where the frame puts it. SEEN; offset ESTIMATED
+    - {kind: sentry_box, from_m: 59806, to_m: 59806, side: L, beyond_m: 1.6, wall: timber_dark, t105_3: true,
+       why: "Governor's approach: dark timber sentry box with an open front on the island on the left (2023 onboard 1237.0-1237.5 s). SEEN"}
+    # the Bungalow: black wrapped bales at the far end of the blue water-filled blocks, in front of the first building
+    # (2023 onboard 1,027.6 s; audit 49,605-49,612 R med, +-20 m: the blocks end at 49,625). SEEN; spot ESTIMATED +-5 m
+    - {kind: bales, from_m: 49627, to_m: 49629, side: R, beyond_m: 2.0, count: 2, t105_3: true,
+       why: "the Bungalow: two black wrapped bales at the far end of the blue blocks (2023 onboard 1027.6 s). SEEN; spot ESTIMATED"}
+  # slice3 (T-105 slice 3, 19 Dec): each false = as lap 0.40.12.
+  #   pieces: `slice3_pieces` (Governor's sentry box, the Bungalow's far bales)
+  #   runs: the survey_barriers.extra rows marked t105_3 (Sulby's yard mouth, St Ninian's air fence, Barregarrow's
+  #     white blocks; Black Dub's audit row was the wrong side, already drawn on the right)
+  #   mouth_closures: crowd barriers across the side-road mouths in `mouth_closures` (audit rows, each checked)
+  #   object_pads: the pads in `object_pads` round lamps, signal posts, a sign leg and a telegraph pole
+  #   stands: the scaffold spectator stands in `stands`, unpeopled
+  slice3: {pieces: true, runs: true, mouth_closures: true, object_pads: true, stands: true}
+  # object_pads (slice 3): padding_at_object rows of data/race_dressing_audit.csv no survey row has, each checked in its
+  # 2023 frame, drawn by film_padding as a surveyed pad (the notes pick what it wraps: a lamp column, a signal post, a
+  # sign's post via pipeline/signs.py, a telegraph pole). Plain colour: the Monster and BREMONT prints are not drawn.
+  # Left: 808 R and 862 L (may be paint), 4,708 L (a white pier), 8,175 R (pad or drum, beside the film pole),
+  # 60,098-60,188 L (blue pads not seen in the 1,256.3 s frame), 9,985-10,060 L, 27,500 L and 27,558 R (runs, not pads,
+  # beside boards already drawn). SEEN: film and time; ESTIMATED: the exact spot (+-10 m), the pad's height.
+  object_pads:
+    - {at_m: 346, side: L, notes: "black pad on lamp post at the wall", setback: "1", film: "2023 20.6 s, Monster"}
+    - {at_m: 646, side: L, notes: "black pad on lamp post at the field fence", setback: "1", film: "2023 25.8 s"}
+    - {at_m: 15790, side: L, notes: "white pad on telegraph pole where the boards start", setback: "1", height: mid, film: "2023 337.4 s"}
+    - {at_m: 22970, side: R, notes: "black pad on lamp post at the kerb", setback: "0", film: "2023 480.5 s (audit: 22,940-22,960 frames), Monster"}
+    - {at_m: 38125, side: L, notes: "black pad on traffic signal post", setback: "0", film: "2023 774.9 s, BREMONT"}
+    - {at_m: 38145, side: R, notes: "black pad on traffic signal post at the Swan", setback: "0", film: "2023 775.7 s, BREMONT"}
+    - {at_m: 50447, side: L, notes: "black pad on sign post, the road-side leg", setback: "1", height: mid, film: "2023 1044.6 s, Monster"}
+  # mouth_closures (slice 3): the audit's mouth_closure rows not drawn, keyed by the row's station_from_m and side, each
+  # checked in its 2023 frame. Yellow unless the row says grey or mesh. setback_m: into the mouth from the course's edge.
+  # Left out: 136 (the Ballacraine boards, drawn), the low-confidence rows.
+  mouth_closures:
+    reach_m: 25
+    setback_m: 2.0
+    rows:
+      - {from_m: 185, side: R, setback_m: 1.5, why: "Glencrutchery Road: two yellow barriers across a drive opening beside a pier (2023 17.6 s)"}
+      - {from_m: 225, side: R, setback_m: 3.0, why: "Park Avenue: yellow barriers across the mouth behind the give-way (2023 18.4 s; Harrison too)"}
+      - {from_m: 3750, side: L, why: "Union Mills approach: yellow barriers across the side road, marshals (2023 99.9 s)"}
+      - {from_m: 3867, side: R, why: "Union Mills approach: yellow barriers across the side road (2023 102.3 s)"}
+      - {from_m: 6445, side: L, why: "Crosby: yellow barriers across the side road (2023 148.1 s)"}
+      - {from_m: 8562, side: L, setback_m: 1.5, why: "before the Highlander: grey steel mesh barrier across the lane, a sign stand (2023 179.0 s)"}
+      - {from_m: 37151, side: L, setback_m: 2.5, why: "Schoolhouse approach: yellow barriers across the side road behind the STOP line (2023 752.7 s)"}
+  # stands (slice 3): race-week scaffold spectator stands, nobody on them (street_furniture.scaffold_stand: open tube
+  # frame, footboards and grey seat planks, guard rails; a red banner where the film has one). Ends +-10 m, the
+  # set-back and sizes ESTIMATED. The start straight's two stands (16-36 L, 66-101 L, 2023 13.1 s) stand in the pit
+  # strip's rows and are not drawn by this rule.
+  stands:
+    - {from_m: 16, to_m: 36, side: L, beyond_m: 4.0, rows: 6, why: "opposite the pits: scaffold grandstand behind the wall (2023 13.1 s, high)"}
+    - {from_m: 66, to_m: 101, side: L, beyond_m: 4.0, rows: 6, why: "opposite the pits: second scaffold grandstand (2023 13.1 s, high)"}
+    - {from_m: 236, to_m: 264, side: L, beyond_m: 4.0, rows: 6, why: "Glencrutchery Road: tiered stand behind the wall (2023 18.4-18.9 s, high)"}
+    - {from_m: 624, to_m: 652, side: L, beyond_m: 6.0, rows: 5, why: "Bray Hill, Hillary Park: scaffold stand frame behind the railings (2023 25.4 s; Harrison 621-650 L)"}
+    - {from_m: 2730, to_m: 2786, side: L, beyond_m: 3.0, rows: 4, rise_m: 0.35, why: "Old Braddan churchyard: tiered seating behind the boards (2023 81.0 s; Harrison 2,735-2,786 L)"}
+    - {from_m: 24148, to_m: 24174, side: L, beyond_m: 4.0, rows: 5, banner: sign_red, why: "Kirk Michael to Rhencullen: scaffold stand, red banner (2023 501.9 s, high)"}
+    - {from_m: 24226, to_m: 24256, side: L, beyond_m: 15.0, rows: 5, banner: sign_red, why: "Kirk Michael to Rhencullen: second scaffold stand, red banner, well back across the field behind the parked cars (2023 503.0 s, high); set-back ESTIMATED"}
+  # T-103 (19 Dec, the Bungalow's forecourt with T-110's layout): `switch` (config/course.yaml scenery key; false = as
+  # 0.40.13) gates run_setback and piece_moves; `on_pads` names its own scenery switch (false = as 0.40.13: race runs
+  # and pieces stand on the ground under a pad, 0.07-0.14 m into it at the Bungalow). SEEN 2023 onboard 1,027.4-1,028.4 s:
+  # the blue water-filled blocks stand across the station's front at the back of the forecourt, open tarmac between
+  # them and the course, the black wrapped bales in front of them; the layout's forecourt runs 17-18 m out from the
+  # centre line here (docs/junctions/bungalow.md). ESTIMATED: the set-backs (blocks 13 m past the edge, bales 11.8 m).
+  bungalow_t103:
+    switch: bungalow_pads_t103
+    on_pads: race_runs_on_pads_t103
+    run_setback:
+      - {from_m: 49596, to_m: 49625, side: R, beyond_m: 13.0, why: "the blue blocks across the station's front, open tarmac before them (2023 1,027.4-1,028.4 s)"}
+    piece_moves:
+      - {from_m: 49592, side: R, beyond_m: 11.8, why: "the near bales in front of the blocks (2023 1,027.4 s)"}
+      - {from_m: 49627, side: R, beyond_m: 11.8, why: "the far bales in front of the blocks (2023 1,027.9 s)"}
+  # slice4 (T-105 slice 4, 19 Dec): each false = as lap 0.40.15. Kept at the end of race_day so the lines the
+  # film-anchor ledgers pin do not move.
+  #   sentry_box: every sentry box drawn as the films show it (street_furniture.sentry_box_v2: vertical boards, an open
+  #     front above a low boarded front and ledge, a window in each side, a felt roof with a fascia; SEEN 2023 onboard
+  #     1,237.0-1,237.5 s at Governor's); false = the plain dark box of 0.19.0
+  #   clips: the stretches in `slice4_clip` (a surveyed run the 2023 frames do not show)
+  #   bales: every wrapped round bale with its two wrap bands and flat ends (street_furniture.round_bale; SEEN 2023
+  #     onboard 1,027.4-1,027.9 s, the Bungalow: black wrap with a sheen band, flat-ended), and the poses in
+  #     `slice4_bale_poses`; false = the plain drum of 0.40.5 with the soft ends domed
+  #   bungalow: the Bungalow's blocks and bales placed again against the mapped buildings (`slice4_row_moves`,
+  #     `slice4_run_setback`, `slice4_piece_moves`); false = as 0.40.15
+  #   air_rows: the air fence rows in `slice4_air_rows` at the height the film shows, as cushions; false = as 0.40.15
+  #   mouth_closures: the closures in `slice4_mouth_closures` (no audit row has them); false = none, as 0.40.15
+  #   barrier_keepout: shrubs drawn after the race barriers stand clear of them (`slice4_keepout`); false = as 0.40.15
+  slice4: {sentry_box: true, clips: true, bales: true, bungalow: true, air_rows: true, mouth_closures: true, barrier_keepout: true}
+  # slice4_clip (slice 4): as survey_barriers.clip, read with slice4.clips on. SEEN: film and time in each why.
+  slice4_clip:
+    # Governor's approach, the Nook island and the hairpin's outside: the 2025 row "blue with white oval Arai logos,
+    # continuous along outside kerb of Governor's hairpin and into the dip" (data/raceday_survey.csv 59,797-59,895 L,
+    # Harrison 1,028.4-1,034.1 s) drew an air fence along the island's kerb and round the hairpin's outside (lap 0.40.13:
+    # race_barrier_air at 59,815, 59,839, 59,875 L), standing in front of the sentry box. The 2023 onboard shows the
+    # island bare behind its black-and-white kerb: grass, rhododendrons, the sentry box, the TT corner board (1,237.0-
+    # 1,238.5 s), and past the nose the A18's mouth with the closure board and cones, then the ring with its sacks
+    # and the marshals, no air fence on the left (1,240.0-1,242.8 s). Harrison's Arai run is the boards on the in-leg
+    # (right), drawn from the 2023 row. The 2023 row there is `none` (59,531-59,862 L). SEEN; ends ESTIMATED +-5 m
+    - {from_m: 59790, to_m: 59900, side: L, kinds: [air], enabled: true,
+       why: "Governor's: no air fence on the left, the island bare behind its kerb and the A18's mouth open to the ring (2023 onboard 1,237.0-1,242.8 s). SEEN"}
+  # slice4_bale_poses (slice 4, with slice4.bales): each bale of a `pieces` entry (keyed by its from_m and side) stood
+  # `up` on its end or lying `along` or `across` the road, a hand's gap between them so two never read as one drum.
+  # SEEN 2023 onboard 1,027.4-1,028.0 s, the Bungalow: the near group lies in a row, the pair by the hut one on end.
+  slice4_bale_poses:
+    - {from_m: 49592, side: R, poses: [along, across, along, across, along]}
+    - {from_m: 49627, side: R, poses: [up, along]}
+  # The Bungalow, placed again (slice 4, with slice4.bungalow; T-108 slice 3's anchor 1,028.60 s = 49,644, the near
+  # tram rail). Read against the mapped things in the same frames, not against the film's time: the stone hut
+  # (lap 49,624-49,630, 23-28 m right of the centre line), the station (49,642-49,653, 28-44 m right), the tram rails
+  # across the forecourt (49,644-49,652 at 16 m right) and the yellow box (49,634-49,650, 4.6-11.4 m right).
+  # SEEN 2023 onboard 1,027.4 s (full size): left to right, the blue run in front of the station near the course,
+  # two bales, the low blue blocks running in front of the hut and on past its near end, five black bales in a row,
+  # then the yellow field barriers; 1,028.0 s: the pair of bales abeam in front of the hut, the blocks before them out
+  # of frame; 1,028.4 s: blocks behind the yellow box up to the station's corner, the rails clear. The 360 lap
+  # (2025) 3,144-3,145.5 s, looking right: the same line in front of the hut, bales at both ends of it, the rails and
+  # the yellow box clear. So the blocks stood 8-12 m early at their near end and stopped 12 m short of the station's
+  # corner; the bales were right against the hut. The anchor's +35 m would put the blocks over the rails and on the
+  # island: no frame shows that. SEEN: the order and the buildings; ESTIMATED: each end +-4 m, the set-backs.
+  slice4_row_moves:       # race_day.mouth_fixes rows moved (keyed by the entry's from_m, to_m and side)
+    - {from_m: 49596, to_m: 49661, side: R, to_from_m: 49604, to_to_m: 49639}
+  slice4_run_setback:     # bungalow_t103.run_setback entries replaced (keyed by was_from_m and side)
+    - {was_from_m: 49596, from_m: 49604, to_m: 49639, side: R, beyond_m: 13.0,
+       why: "the blue blocks in front of the hut and on to the station's corner, the rails clear (2023 1,027.4-1,028.4 s; 360 3,144-3,145.5 s)"}
+  slice4_piece_moves:     # `pieces` / `slice3_pieces` entries moved (keyed by their from_m and side)
+    - {from_m: 49592, side: R, to_from_m: 49597, to_to_m: 49603, count: 5,
+       why: "five black bales in a row before the blocks' near end, the yellow field barriers beyond them (2023 1,027.4 s). SEEN; spot ESTIMATED"}
+  # slice4_air_rows (slice 4, with slice4.air_rows): an air fence row (keyed by from_m, to_m, side) at the height and
+  # depth the film shows. St Ninian's: the row's why ("print not drawn") made the banner-board rule draw it as a 0.2 m
+  # board, in two short lengths either side of the mouth (lap 0.40.14); the 2023 onboard 21.2-21.6 s shows a cushion
+  # about 1.1-1.2 m high in modules of about 2.5-3 m (black top, blue foot, the Monster print: partner art, drawn plain
+  # blue). SEEN; height ESTIMATED +-0.1 m
+  slice4_air_rows:
+    - {from_m: 395, to_m: 430, side: R, h_m: 1.15, depth_m: 0.7, no_banner: true}
+  # slice4_mouth_closures (slice 4, with slice4.mouth_closures): as mouth_closures, where no audit row has the closure.
+  slice4_mouth_closures:
+    - {at_m: 36890, side: R, setback_m: 3.0, mat: barrier_yellow,
+       why: "Milntown, Glen Auldyn Road: yellow pedestrian barriers across the mouth, people behind (2023 onboard 747.6-747.9 s; survey 36,920-36,948 R 'few behind yellow barriers at junction'). SEEN; set-back ESTIMATED"}
+  # slice4_keepout (slice 4, with slice4.barrier_keepout): gap_m, the room a shrub keeps from a barrier's footprint;
+  # min_share, under this share of its size the shrub is left out; hedge_bulge_m, how far a hedge's bushes lean out past
+  # its logged face (pipeline/collision.py: up to 0.35 m at shoulder height), kept clear by padding runs (air, bales,
+  # water, blocks, sheet) before a hedge.
+  # ESTIMATED
+  slice4_keepout: {gap_m: 0.1, min_share: 0.35, hedge_bulge_m: 0.35}
+  # slice5 (T-105 slice 5, 19 Dec 2026): marshals' huts at the named corners, from a survey of 74 named corners and the
+  # survey's 18,409 R row in the 2023 onboard, the 2022 car film and the 2025 360 lap (docs/race-dressing.md "Slice 5").
+  # Appended at the end of race_day so no pinned line moves.
+  #   marshal_huts: the huts and stores in data/marshal_huts.csv that two films show (or one very clearly): Gorse Lea's
+  #     timber hut 11,365 L, the green steel stores at 18,350 R, Barregarrow 20,340 R and Sky Hill 36,090 L (two), and
+  #     the Ramsey Hairpin hut 39,336 R; RaceDay (solid), our own geometry, existing materials. false = as lap 0.40.15
+  slice5: {marshal_huts: true}
+  slice5_huts: {file: data/marshal_huts.csv}
+  # t117 (T-117, 20 Dec 2026, objects follow-ups; docs/race-dressing.md "T-117"). Appended at the end of race_day so no
+  # pinned line moves. enabled: false = as lap 0.40.20.
+  #   rows: corrections to film rows, as mouth_fixes rows. Milntown 36,611-36,636 L: the blue sheeting is the skirt round
+  #     the white cottage at the road edge (2023 onboard 742.1 s: portaloo, marshal, then the sheeting along the cottage's
+  #     front to its far end; 742.4-743.1 s shrubs and hedge to the kerb, no barrier), so it stands in front of the
+  #     cottage (map 36,595 L). SEEN 2023; ends ESTIMATED +-5 m (one film shows it: the car film and the 360 lap are not
+  #     race week).
+  #   scaffold_not: [station, side, +-metres] of film scaffold rows that are something already drawn. Bedstead 59,129 L
+  #     (Harrison 1,008.4 s "dark metal steps and railed platform on the bank"): the green footbridge's ramp and stairs
+  #     down the left bank (2023 onboard 1,218.6 s, Harrison 1,007.9 s), drawn by the footbridge landmark.
+  #   extra_huts: data/marshal_huts_t117.csv, rows as data/marshal_huts.csv: Glen Tramman's green store, 35,078 R.
+  t117:
+    enabled: true
+    rows:
+      - {film: video_2023, side: L, value: sheeted_fence, from_m: 36611, to_m: 36636, to_from_m: 36586, to_to_m: 36604,
+         why: "blue sheeting round the white cottage at the road edge, portaloo at its near end (2023 742.1 s); shrubs and hedge to the kerb after it (742.4-743.1 s). SEEN; ends ESTIMATED"}
+    scaffold_not: [[59129, L, 8]]
+    extra_huts: data/marshal_huts_t117.csv
+  # T-129 (20 Dec, objects lane; QA of lap 0.40.20 objects action 2, worst place 12): race-week barriers in the form the
+  # films show. Appended at the end of race_day so no pinned line moves. enabled: false = as lap 0.40.21.
+  # - rows: Gorse Lea's air fence ends where the 2023 onboard shows it. The 2025 row 11,540-11,594 L is a one-second
+  #   sighting (196.8-197.8 s) right after that film's `none` row 10,616-11,540, which misses the fence's start at
+  #   11,458: the same fence placed about 50 m late. SEEN 2023 onboard 235.3-235.5 s, the fence's white end panel
+  #   passes the rider at about 11,520-11,540 and the left is hedge and verge after it (236.0 s); the 2022 car film
+  #   (713.0-713.8 s) shows the kerb barrier there ending at the same place with a red-and-white end block.
+  # - air_rows: the 2023 row (11,458-11,539 L, "red with white MOTUL lettering") as a cushion about 1.1 m high (2023
+  #   234.2-234.9 s: the top about level with the rider's knee-slider at the kerb), in modules, in the printed red
+  #   cover (config/materials.yaml air_fence_print_t129, our own lettering stand-in). Was a 1.2 m x 0.2 m rust board:
+  #   the banner-board rule took "lettering" for a banner. SEEN; height ESTIMATED +-0.1 m.
+  t129:
+    enabled: true
+    rows:
+      - {film: video_harrison, side: L, value: air_fence, from_m: 11540, to_m: 11594, drop: true,
+         why: "the 2023 fence placed 50 m late by a one-second 2025 sighting; it ends at 11,539 (2023 235.4 s). SEEN"}
+      - {film: video_2023, kind: marshal, side: R, value: hut, from_m: 54680, to_m: 54680, drop: true,
+         why: "Kate's Cottage (QA worst 15): the med row 'dark green cabin or container behind the marshals' (1,128.7 s) drew a green steel cabin; neither 2023 1,127.3-1,129.1 s nor car 2022 2,964.2-2,970.1 s shows one: the marshals stand by a round dark green bush, a white sign and a red-white post. SEEN"}
+    air_rows:
+      - {from_m: 11458, to_m: 11539, side: L, h_m: 1.1, depth_m: 0.7, mat: air_fence_print_red}
+  # T-137 (20 Dec, objects lane; QA round 2 of lap 0.40.22): race-week pieces put where both films show them. Appended at
+  # the end of race_day so no pinned line moves. enabled: false = as lap 0.40.22 (each entry below can also carry
+  # `enabled: false` on its own).
+  # - rows: Ginger Hall. The 2023 onboard at 0.5 s steps: on the right the blue Carole Nash boards run along the
+  #   cottages from the bend (657.9-658.4 s, about 32,518-32,536) to about 32,566, and the red-and-white blocks start
+  #   there (659.4 s: red-white from beside the camera on); the 2022 car film shows red-white blocks along the right
+  #   (about 32,530-32,611). On the left the blue boards end at the bend and white tubular rails begin (658.9 s, about
+  #   32,554). So the blue right row ends at 32,566 and the red-white row starts there; the blue left row ends at 32,552.
+  #   SEEN; the meeting points ESTIMATED +-5 m (the film's station error).
+  #   Mountain Box: the 45,826-45,845 L air fence is the same barrier as the roadside survey's 45,807-45,826 L
+  #   barrier_temp (both read in the 2023 onboard 952.3-952.8 s; the roadside row is not drawn, this one is). The
+  #   2023 onboard at 45,760 and the car film (2022) both show one blue piece at the stone wall's far end, so the row
+  #   moves onto the roadside row's 19 m at the wall's end (it drew from beside 45,829 on, past the wall). SEEN; ends
+  #   ESTIMATED +-5 m.
+  #   Ballaspur (12,580 R; QA round 1): both films show one unbroken red-and-white run through the bend (2023 onboard
+  #   258.4-259.6 s, car film 2022 777.0-778.2 s); the render had a gap with a black bale in it where a drive's mouth
+  #   cut the run. The air-fence row starts where the near run ends and its note says it runs across the mouth; the
+  #   2023 "black bale at near end of barrier" row (low detail, 258.8 s) is dropped: neither film shows a bale. SEEN.
+  # - add: Ballaugh Bridge, right: the blue sheeting along the approach to the parapet (2023 onboard 563.4-564.7 s:
+  #   blue boards with white METZELER lettering at the road edge before the bridge; car film 2022 1585.1-1586.4 s: plain
+  #   blue sheeting over the right-hand parapet and the wall before it). The survey's banner row 27,494-27,520 R
+  #   starts at the parapet, so the approach had none. The roadside survey's car-film row (27,459-27,500 R) starts it
+  #   too early: at 27,460 both films show hedge and a field gate on the right and the blue some 20-25 m ahead (car
+  #   1585.2 s, 2023 562.8 s), so the sheeting runs 27,482-27,494 to meet the banner row. Drawn plain blue (partner
+  #   lettering stays off). SEEN in both; ends ESTIMATED +-5 m.
+  #   The banner row itself (27,494-27,520 R, "blue with white METZELER lettering on barrier at road edge") drew as an
+  #   advert board in the red slot art up on the bank (section render at 27,460); in `rows` it becomes the same blue
+  #   sheeting (to_value sheeted_fence), as both films show it over the parapet. SEEN.
+  #   Ballacrye: the scaffold tower behind the right-hand hedge after the jump (car film 2022 1647.0 s: a scaffold
+  #   tower about 3.5 m high with a white board and a red band on top, just behind the hedge; 2023 onboard 584.6 s at
+  #   28,512: the same tower with a red board and a marshal on it). The row is logged under the 2023 film (the survey
+  #   file has no car-film rows). SEEN in both; height ESTIMATED.
+  # - mouth_closures: as slice4_mouth_closures. Barregarrow: yellow pedestrian barriers across the right-hand side
+  #   road's mouth at the top of the hill, marshals beside them (2023 onboard 421.0-421.6 s). SEEN; set-back ESTIMATED.
+  # - bale_spots: a round_bales row's bales at the offsets (m from the row's at_m) the films show. The Mountain Box
+  #   row (its film block at 46,160, the at_m matched here) drew four upright bales 1.25 m apart, which touch and read as one
+  #   black lump; the 2025 Mountain drive (212.0-212.4 s) shows at least four over 46,151-46,165 R, two loose and two
+  #   behind a cream sheet (the sheet is not drawn). Two pairs, 1.6 m apart within a pair. SEEN; spots ESTIMATED +-3 m.
+  # - audit_scaffold: an audit scaffold row drawn at the size the film shows (at_m, side, within_m pick the row; h_m the
+  #   deck height, w_m the width, setback_m, board the sheeting look). Halfway House 8,135-8,165 L: the audit's "height
+  #   5 m, length 25 m" drew an 8 m tower with a 4 m deck by the road; the 2023 onboard (172.6-173.7 s) shows a low
+  #   two-tier platform about 2 m high behind a dark hoarding fence about 10 m back, beside a black Monster arch. SEEN;
+  #   sizes ESTIMATED.
+  t137:
+    enabled: true
+    rows:
+      - {film: video_2023, side: R, value: sheeted_fence, from_m: 32557, to_m: 32587, to_to_m: 32566,
+         why: "Ginger Hall: blue boards end where the red-white blocks start (2023 659.4 s). SEEN; end ESTIMATED +-5 m"}
+      - {film: video_2023, side: R, value: air_fence, from_m: 32587, to_m: 32629, to_from_m: 32566,
+         why: "Ginger Hall: red-white blocks from about 32,566 (2023 659.4 s; car 2022 red-white along the right). SEEN"}
+      - {film: video_2023, side: L, value: air_fence, from_m: 32507, to_m: 32580, to_to_m: 32552,
+         why: "Ginger Hall: the left blue boards end at the bend; white tubular rails after (2023 658.9 s). SEEN"}
+      - {film: video_2023, side: L, value: air_fence, from_m: 45826, to_m: 45845, to_from_m: 45807, to_to_m: 45826,
+         why: "Mountain Box: one blue piece at the stone wall's end, the roadside survey's 45,807-45,826 L (2023 952.3-952.8 s; car 2022 at 45,760 blue at the wall's end). SEEN"}
+      - {film: video_2023, side: R, value: air_fence, from_m: 12595, to_m: 12656, to_from_m: 12588,
+         notes: "alternating plain red and white sections about 1 m high, continuous across the drive mouth, outside of left bend, road side of bank",
+         why: "Ballaspur: one unbroken red-white run through the bend (2023 258.4-259.6 s; car 2022 777.0-778.2 s); the drive's mouth cut it. SEEN"}
+      - {film: video_2023, side: R, value: straw_bales, from_m: 12591, to_m: 12595, drop: true,
+         why: "Ballaspur: no black bale at the run (2023 258.4-259.6 s, car 2022 777.0-778.2 s: red-white blocks only). SEEN"}
+      - {film: video_2023, side: R, value: banner, from_m: 27494, to_m: 27520, to_value: sheeted_fence,
+         why: "Ballaugh Bridge: blue sheeting over the right parapet, not an advert board on the bank (2023 564.2-565.4 s; car 2022 1586.4 s). SEEN"}
+    add:
+      - {film: video_2023, side: R, value: sheeted_fence, from_m: 27482, to_m: 27494, height: mid, setback: "0", t_s: 563.8,
+         notes: "plain blue sheeting along the kerb on the approach to Ballaugh Bridge",
+         why: "2023 563.4-564.7 s blue boards before the bridge; car 2022 1585.1-1586.4 s blue sheeting over the right parapet. SEEN; ends ESTIMATED"}
+      - {film: video_2023, kind: furniture, side: R, value: scaffold, from_m: 28518, to_m: 28530, setback: "3-5", t_s: 584.8,
+         notes: "scaffold tower about 3.5 m high with a white board and a red band behind the hedge",
+         why: "car 2022 1647.0 s and 2023 584.6 s: scaffold tower behind the right hedge after Ballacrye. SEEN; height ESTIMATED"}
+    mouth_closures:
+      - {at_m: 20345, side: R, setback_m: 2.5, mat: barrier_yellow,
+         why: "Barregarrow top: yellow pedestrian barriers across the right-hand side road, marshals beside (2023 onboard 421.0-421.6 s). SEEN; set-back ESTIMATED"}
+    bale_spots:
+      - {at_m: 46160, side: R, offsets_m: [-9.0, -7.4, 3.4, 5.0],
+         why: "Mountain Box: two pairs of black bales on end, 46,151-46,165 R (2025 Mountain drive 212.0-212.4 s: two loose and two behind a cream sheet; 2023 959.5 s: on end, nearer than the hut). Were four side by side 1.25 m apart, one black lump from the approach. SEEN; spots ESTIMATED +-3 m"}
+    audit_scaffold:
+      - {at_m: 8150, side: L, within_m: 20, h_m: 2.0, w_m: 8.0, setback_m: 10.0, board: trim_black,
+         why: "Halfway House: low two-tier platform behind a dark fence (2023 172.6-173.7 s). SEEN; sizes ESTIMATED"}
+
+woodland:
+  # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards
+  # (TreesFar), understorey (bracken, saplings) inside woods near the road, and a scrubby woodland edge.
+  enabled: true
+  far_reach_m: 150              # beyond this the build thread draws far woodland blocks
+  far_spacing_m: 13
+  max_far_trees: 45000
+  understorey_reach_m: 60
+  understorey_share: 0.55
+  edge_shrub_share: 0.6
+
+buildings:
+  # Buildings that stand this far beyond the road edge are visual only (no collision): the car cannot
+  # reach them past the boundary. Saves collision-cache size.
+  collide_within_m: 12.0
+
+# pieces_t129 (T-129, QA of lap 0.40.20 at 37,171 L, Milntown; a top-level key at the end of the file so no
+# ledger-pinned line moves): furniture the films show where no map point or rule puts any (data/roadside_survey.csv rows 37,140 L grit_bin "blue bin at the verge" and 37,165 L bench "timber bench
+# on the verge with a sign post"). SEEN 2023 onboard 752.9 s a bright blue bin on the grass verge before the Milntown
+# road mouth; car 2022 2,098.4 s the same blue bin, 2,099.7 s a timber bench on the verge facing the road. ESTIMATED:
+# stations +-5 m, distance from the edge, the bin drawn as the round litter bin in sign blue. false = none, as lap 0.40.21
+pieces_t129:
+  enabled: true
+  pieces:
+    - {at_m: 37148, side: L, kind: litter_bin, beyond_m: 3.0, look: sign_blue}
+    - {at_m: 37166, side: L, kind: bench, beyond_m: 3.5}

@@ -1,0 +1,6 @@
+name,kind,east,north,height_m,base_w_m,source,seen
+Snaefell summit tower (NATS),lattice,239813,488152,25,3.0,"position OpenStreetMap (ODbL); height and width ESTIMATED","SEEN 2023 onboard 977.4 s (47,100 m: on the hill ahead, right of the road) and 1001.8 s (48,347 m: two masts on the skyline, right)"
+Snaefell summit tower,lattice,239677,488018,43,4.0,"position and height OpenStreetMap (ODbL); width ESTIMATED","SEEN 2023 onboard 1001.8 s (48,347 m: the taller of the two on the skyline, right)"
+Creg-ny-Baa mast,lattice,239264,482248,25,2.5,"position OpenStreetMap (ODbL); height and width ESTIMATED","SEEN 2023 onboard 1133.4 s (54,900 m: a lattice mast on the hill left of the road)"
+Carnane transmitter,lattice,237241,474512,78,5.0,"position and height OpenStreetMap (ODbL); width ESTIMATED","ESTIMATED in view from Hailwood's Height, Keppel Gate and Creg-ny-Baa (sight line over the 30 m height model); not picked out in the films"
+Beary Park mast,lattice,229514,483200,45,4.0,"position and height OpenStreetMap (ODbL); width ESTIMATED","ESTIMATED in view from Windy Corner to Kate's Cottage (sight line); not picked out in the films"

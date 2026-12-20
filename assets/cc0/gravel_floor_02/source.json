@@ -1,0 +1,21 @@
+{
+ "asset": "gravel_floor_02",
+ "name": "Gravel Floor 02",
+ "source": "Poly Haven",
+ "authors": [
+  "Jenelle van Heerden",
+  "Dimitrios Savva"
+ ],
+ "url": "https://polyhaven.com/a/gravel_floor_02",
+ "licence": "CC0 1.0 (public domain dedication)",
+ "fetched": "2026-12-13",
+ "real_m": 2.0,
+ "tile_m": 2,
+ "size": 1024,
+ "maps": {
+  "albedo": "albedo.jpg",
+  "normal_dx": "normal.jpg",
+  "rough_ao_height": "rah.jpg"
+ },
+ "processed": "resized (Lanczos), non-square scans cropped to the top square, normals renormalised; tools/cc0_import.py"
+}

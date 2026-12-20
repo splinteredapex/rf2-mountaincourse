@@ -1,0 +1,673 @@
+# Branding drawn as images on landmarks (pipeline/branding.py): the Grandstand tower's sponsor bands, the Quarterbridge
+# pub's painted lettering, Creg-ny-Baa's gable names, the Bungalow footbridge banner. Chris, 13 Dec 2026: "improve the
+# branding on the grandstand and the Quarterbridge such that we use images, rather than text" (he has the brand owners'
+# permission; CLAUDE.md, branding exception of 13 Dec). Logo files and their sources: assets/branding/SOURCES.md.
+#
+#   enabled: false  -> every landmark draws its block letters again (config/landmarks.yaml keeps the text as before)
+#
+# Each panel is drawn into one small atlas (material bld_brand, alpha-tested) and put on the building as one quad per
+# face, sized in config/landmarks.yaml where it is used (`image:` on a wall text, gable sign, tower band or banner).
+#   size_m: [w, h] the panel's real size, which sets its shape and pixels (px_per_m); a landmark may stretch it a little
+#   bg:     panel colour ("#rrggbb"); leave it out for lettering painted on a wall (cut out: the wall shows through)
+#   items:  drawn in order. box: [x0, y0, x1, y1] as shares of the panel from its top left; an item fills its box
+#           keeping its shape, centred unless align: left | right.
+#           image: a file in assets/branding (trimmed to the logo); tint: "#rrggbb" draws it in one colour
+#           rect:  "#rrggbb" fills the box (a sign's ground, border or strip)
+#           text:  set in `font` (fonts below) in `ink`; group: texts of one group share a letter size;
+#                  arch: the middle stands this share of the panel higher
+#                  than the ends (CREG-NY-BAA); spacing: extra letter spacing as a share of the letter height
+# The panels are rendered once into assets/branding/panels/ (committed, so a build needs no fonts):
+#   python pipeline/branding.py        re-render every panel after changing this file (Windows fonts; Linux falls
+#                                      back to DejaVu / Liberation)
+enabled: true
+px_per_m: 128
+atlas_w: 2048
+pad_px: 8
+
+fonts:
+  serif_bold: [palab.ttf, DejaVuSerif-Bold.ttf, LiberationSerif-Bold.ttf]     # painted Roman capitals (Palatino)
+  serif: [pala.ttf, DejaVuSerif.ttf, LiberationSerif-Regular.ttf]
+  sans_bold: [arialbd.ttf, LiberationSans-Bold.ttf, DejaVuSans-Bold.ttf]
+  sans: [arial.ttf, LiberationSans-Regular.ttf, DejaVuSans.ttf]
+  serif_heavy: [georgiab.ttf, DejaVuSerif-Bold.ttf, LiberationSerif-Bold.ttf]   # wide bold sign serif (Georgia Bold)
+  # Ginger Hall's blackletter (14 Dec): UnifrakturMaguntia (SIL OFL, Google Fonts), found through BRANDING_FONTS=<dir>
+  # (pipeline/branding.py); Palatino Bold if it is missing
+  blackletter: [UnifrakturMaguntia-Book.ttf, palab.ttf, DejaVuSerif-Bold.ttf]
+
+panels:
+  # ---- Grandstand control tower, three bands round the box (photographs Geograph 8170923 of 6 Oct 2025 and 8155090 of
+  # 6 Oct 2023; 2023 onboard 1266.0-1266.6 s). SEEN: dark grey vinyl bands; top RST with OFFICIAL SAFETY PARTNER under
+  # it, middle the Monster Energy claw and wordmark, bottom Official Telecommunications Partner beside the yellow Sure
+  # disc; canted corners and sides carry the short forms (MONSTER ENERGY, the Sure disc with sure.com). ESTIMATED: the
+  # layout on the hidden faces. The top band's canted corners carry the TT sign (Chris, 13 Dec: "Use the TT logo on the
+# tower corner"; photograph 8170923: a white-framed portrait sign on the dark band, navy top with the TT logo, white
+# lower part with RST in dark, a red strip at the foot). SEEN: the sign and its parts. ESTIMATED: its size (0.6 x
+# 1.05 m), the colours (navy #1c2a5a, red #c8102e), the small ISLE OF MAN line under the logo not drawn.
+  # Face sizes from the tower model (13 Dec, second pass): the box front is a flat 3.15 m each side of a central bay,
+  # its centre facet 2.6 m between two cants 1.14 m wide (photograph 7993065, frontal); the sides 5.7 m; bands 1.25 m.
+  # Photograph 7993065: top band RST / TT / RST / TT / RST across the five front facets; middle MONSTER ENERGY / claw /
+  # MONSTER ENERGY; bottom Official Telecommunications Partner and disc / the big disc / the same. The middle and bottom
+  # bands' cants are plain band (SEEN in 7993065 at its size; ESTIMATED where it is unclear).
+  # crop: [x0, y0, x1, y1] shares of the trimmed logo (the Monster claw alone is its left 0.317).
+  gs_rst_flat:
+    size_m: [3.15, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: rst.png, box: [0.20, 0.10, 0.80, 0.56]}
+      - {text: "OFFICIAL SAFETY PARTNER", font: sans_bold, ink: "#f2f2f2", box: [0.10, 0.66, 0.90, 0.84], spacing: 0.12}
+  gs_rst_centre:
+    size_m: [2.6, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: rst.png, box: [0.16, 0.10, 0.84, 0.56]}
+      - {text: "OFFICIAL SAFETY PARTNER", font: sans_bold, ink: "#f2f2f2", box: [0.06, 0.66, 0.94, 0.84], spacing: 0.12}
+  gs_tt_cant:
+    size_m: [1.14, 1.25]
+    bg: "#1f2022"
+    items:
+      - {rect: "#f4f4f2", box: [0.235, 0.08, 0.765, 0.92]}             # the sign, white frame
+      - {rect: "#1c2a5a", box: [0.257, 0.10, 0.743, 0.52]}             # navy top
+      - {image: tt.png, box: [0.270, 0.16, 0.730, 0.46]}
+      - {image: rst.png, tint: "#1c2a5a", box: [0.280, 0.60, 0.720, 0.74]}
+      - {rect: "#c8102e", box: [0.257, 0.82, 0.743, 0.89]}             # red strip at the foot
+  gs_rst_side:
+    size_m: [5.7, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: rst.png, box: [0.25, 0.10, 0.75, 0.56]}
+      - {text: "OFFICIAL SAFETY PARTNER", font: sans_bold, ink: "#f2f2f2", box: [0.22, 0.66, 0.78, 0.84], spacing: 0.12}
+  gs_monster_flat:
+    size_m: [3.15, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: monster_energy.png, box: [0.06, 0.10, 0.94, 0.90]}
+  gs_monster_centre:
+    size_m: [2.6, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: monster_energy.png, crop: [0.0, 0.0, 0.317, 1.0], box: [0.2, 0.06, 0.8, 0.94]}
+  gs_monster_side:
+    size_m: [5.7, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: monster_energy.png, box: [0.15, 0.10, 0.85, 0.90]}
+  gs_sure_flat:
+    size_m: [3.15, 1.25]
+    bg: "#1f2022"
+    items:
+      - {text: "Official", font: sans, ink: "#f2f2f2", box: [0.06, 0.18, 0.62, 0.38], align: left, group: 1}
+      - {text: "Telecommunications", font: sans, ink: "#f2f2f2", box: [0.06, 0.40, 0.62, 0.60], align: left, group: 1}
+      - {text: "Partner", font: sans, ink: "#f2f2f2", box: [0.06, 0.62, 0.62, 0.82], align: left, group: 1}
+      - {image: sure.png, box: [0.66, 0.08, 0.94, 0.92]}
+  gs_sure_centre:
+    size_m: [2.6, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: sure.png, box: [0.2, 0.03, 0.8, 0.97]}
+  gs_sure_side:
+    size_m: [5.7, 1.25]
+    bg: "#1f2022"
+    items:
+      - {text: "sure.com", font: sans, ink: "#f2f2f2", box: [0.20, 0.34, 0.60, 0.66], align: left}
+      - {image: sure.png, box: [0.64, 0.10, 0.82, 0.90]}
+  # The core's side facing the approach: a tall dark banner with three Monster Energy claws one above the other
+  # (Street View, October 2010, from the road opposite; Chris's screenshot, reference only). SEEN: three claws, stacked,
+  # dark ground, no windows on that face. ESTIMATED: its size (1.8 x 7.5 m), and whether it still hangs in 2025.
+  gs_monster_banner_v:
+    size_m: [1.8, 7.5]
+    px_per_m: 96
+    bg: "#141416"
+    items:
+      - {image: monster_energy.png, crop: [0.0, 0.0, 0.317, 1.0], box: [0.10, 0.03, 0.90, 0.31]}
+      - {image: monster_energy.png, crop: [0.0, 0.0, 0.317, 1.0], box: [0.10, 0.36, 0.90, 0.64]}
+      - {image: monster_energy.png, crop: [0.0, 0.0, 0.317, 1.0], box: [0.10, 0.69, 0.90, 0.97]}
+
+  # ---- The Quarterbridge, east end facing the approach (2023 onboard 55.6-56.3 s: OKELL'S in dark Roman capitals
+  # with serifs, FINE ALES smaller under it, painted on the buff render; photograph Geograph 5734331 of 31 Mar 2018:
+  # THE QUARTERBRIDGE in black Roman capitals on the north front). SEEN: words, serif capitals, dark ink, two lines.
+  # ESTIMATED: the face (Palatino Bold stands in for the sign-writer's Roman), the ink (near-black brown).
+  qb_okells:
+    size_m: [4.4, 0.7]
+    items:
+      - {text: "OKELL’S", font: serif_bold, ink: "#2a2420", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+  qb_fine_ales:
+    size_m: [2.5, 0.35]
+    items:
+      - {text: "FINE ALES", font: serif_bold, ink: "#2a2420", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.05}
+  qb_name:
+    size_m: [4.2, 0.3]
+    items:
+      - {text: "THE QUARTERBRIDGE", font: serif_bold, ink: "#141414", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+
+  # ---- Ginger Hall, the front over the ground-floor arches (14 Dec, docs/reviews/landmarks-top20.md item 8). SEEN 2023
+  # onboard 657.2 s: "...Hotel" in black blackletter on the white render over the arched ground floor, between the
+  # floors; photographs in config/landmarks.yaml (Chris's set, CAMRA, gef.im 29 Nov 2023): GINGER HALL HOTEL on both
+  # street faces, blackletter, black. ESTIMATED: the face (UnifrakturMaguntia, OFL, stands in for the sign-writer's
+  # blackletter), the size, upper and lower case as the film shows "Hotel".
+  gh_name:
+    size_m: [5.2, 0.62]
+    items:
+      - {text: "Ginger Hall Hotel", font: blackletter, ink: "#101010", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.04}
+
+  # ---- Creg-ny-Baa, both front gables (2023 onboard 1144.0-1146.5 s: CREG·NY·BAA bowed over a straight second line,
+  # dark brown Roman capitals with serifs on the cream render, dots between the words). SEEN: words, arch, serif
+  # capitals, dots. ESTIMATED: the face (Palatino Bold), the ink (dark taupe from the film, 1145.3 s), the size.
+  creg_dining:
+    size_m: [5.6, 1.75]
+    items:
+      - {text: "CREG·NY·BAA", font: serif_bold, ink: "#4f4134", box: [0.12, 0.0, 0.88, 0.42], arch: 0.22, spacing: 0.08}
+      - {text: "THE DINING ROOM", font: serif_bold, ink: "#4f4134", box: [0.0, 0.66, 1.0, 1.0], spacing: 0.08}
+  creg_restaurant:
+    size_m: [5.6, 1.75]
+    items:
+      - {text: "CREG·NY·BAA", font: serif_bold, ink: "#4f4134", box: [0.12, 0.0, 0.88, 0.42], arch: 0.22, spacing: 0.08}
+      - {text: "THE RESTAURANT", font: serif_bold, ink: "#4f4134", box: [0.0, 0.66, 1.0, 1.0], spacing: 0.08}
+
+  # ---- Remodels of 14 Dec 2026 (docs/landmarks/): lettering drawn by our own code in open or system fonts, from the
+  # 2023 onboard. The Raven, Ballaugh: THE over RAVEN in black serif capitals on the west wall facing the bridge
+  # (565.2 s), and THE RAVEN in one line on the front (566.1 s). SEEN: words, two lines, serif capitals, black.
+  # ESTIMATED: the face (Palatino Bold), the size.
+  raven_west:
+    size_m: [2.3, 1.25]
+    items:
+      - {text: "THE", font: serif_bold, ink: "#141414", box: [0.25, 0.0, 0.75, 0.42], spacing: 0.1}
+      - {text: "RAVEN", font: serif_bold, ink: "#141414", box: [0.0, 0.55, 1.0, 1.0], spacing: 0.1}
+  raven_front:
+    size_m: [2.9, 0.42]
+    items:
+      - {text: "THE RAVEN", font: serif_bold, ink: "#141414", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.1}
+  # Ginger Hall: "Ginger Hall" on the front and "Hotel" on the canted corner in black blackletter (657.05 s), "Ginger
+  # Hall" over RESTAURANT on the white wing before it (656.75 s), TAKE-AWAY in dark capitals (656.75 s). SEEN: words,
+  # blackletter, black. ESTIMATED: the face (UnifrakturMaguntia, OFL), sizes.
+  gh_front:
+    size_m: [3.4, 0.6]
+    items:
+      - {text: "Ginger Hall", font: blackletter, ink: "#101010", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.04}
+  gh_hotel:
+    size_m: [1.6, 0.6]
+    items:
+      - {text: "Hotel", font: blackletter, ink: "#101010", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.04}
+  gh_restaurant:
+    size_m: [3.6, 1.15]
+    items:
+      - {text: "Ginger Hall", font: blackletter, ink: "#202020", box: [0.0, 0.0, 1.0, 0.62], spacing: 0.04}
+      - {text: "RESTAURANT", font: serif, ink: "#303030", box: [0.08, 0.74, 0.92, 1.0], spacing: 0.12}
+  gh_takeaway:
+    size_m: [1.5, 0.28]
+    items:
+      - {text: "TAKE-AWAY", font: sans_bold, ink: "#202a3a", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+  # Sulby Glen Hotel: SULBY GLEN HOTEL on the fascia (photographs 2016-2026 named in config/landmarks.yaml; not legible
+  # in the 2023 onboard). ESTIMATED: face, ink (dark brown), size and place.
+  sulby_name:
+    size_m: [5.4, 0.42]
+    items:
+      - {text: "SULBY GLEN HOTEL", font: serif_bold, ink: "#3a3128", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.1}
+
+  # ---- The Bungalow footbridge, both faces of the span (2023 onboard 1029.8-1031.2 s; photograph Geograph 8403065 of
+  # 8 Oct 2025): a black banner the length of the span with the Monster Energy logo twice, each about the fascia's height
+  # and 0.3 of the span (film 1030.0 s). SEEN: black, two logos, their place.
+  # ESTIMATED: the logos' size and spacing.
+  bungalow_banner:
+    size_m: [13.0, 1.65]
+    px_per_m: 100
+    bg: "#141416"
+    items:
+      - {image: monster_energy.png, box: [0.13, 0.04, 0.45, 0.96]}
+      - {image: monster_energy.png, box: [0.55, 0.04, 0.87, 0.96]}
+
+  # ---- The Joey Dunlop Foundation, Braddan Bridge (14 Dec 2026, Chris: "remodel this to more closely match the real
+  # life building"): the fascia board along the front of the first-floor balcony. SEEN in Google Street View (Sept 2010,
+  # Chris's screenshot, reference only, not copied) "The Joey Dunlop Foundation" in yellow bold serif upper and lower
+  # case on a black board, centred on the balcony front, the letters about 0.7 of the board's height and 0.7 of its
+  # length; the 2023 onboard (75.9-76.2 s) still shows yellow lettering on a black band there. ESTIMATED: the face
+  # (Georgia Bold stands in for the sign's bold serif), the yellow (#e9c227, from the 2010 frame), the size (7.6 x 0.42 m on a 0.5 m board).
+  jdf_fascia:
+    size_m: [7.6, 0.42]
+    px_per_m: 128
+    bg: "#121212"
+    items:
+      - {text: "The Joey Dunlop Foundation", font: serif_heavy, ink: "#e9c227", box: [0.02, 0.14, 0.98, 0.86], spacing: 0.05}
+
+  # ---- Co-op Food, Crosby (14 Dec 2026, Chris: the new store with a Costa just before The Crosby, 7.53-7.57 km L).
+  # Branding may be reproduced (CLAUDE.md, 13 Dec). Every panel here is drawn by us from shapes and system fonts: no logo
+  # file is downloaded or copied. SEEN in the 2023 onboard (163.9-164.5 s) and the 2025 Harrison onboard (137.7-138.1 s):
+  # the Co-op's blue four-lobed clover (the letters c o / o p) high on the charcoal walls and on top of a tall dark totem
+  # with blue panels; a tall dark-red Costa totem with COSTA in white and a white arrow pointing left (to the car park
+  # entrance on Old Church Road). ESTIMATED: every size, the lobes' exact shape (rings with round counters, the c's
+  # opening; the p's stem is not drawn), the blue (#00a1e0, the film's sunlit 59-63, 108-115, 148-152), the Costa red
+  # (#7b1e30: dark red-brown in the 2023 frame, crimson in the graded 2025 one), the totems' lower panels and lettering.
+  # coop_clover: the clover in blue, cut out (the wall shows through the counters).
+  coop_clover:
+    size_m: [1.6, 1.6]
+    px_per_m: 80
+    items:
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.0000, 0.0000, 0.5300, 0.5300]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.4700, 0.0000, 1.0000, 0.5300]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.0000, 0.4700, 0.5300, 1.0000]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.4700, 0.4700, 1.0000, 1.0000]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.1600, 0.1600, 0.3700, 0.3700]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.6300, 0.1600, 0.8400, 0.3700]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.1600, 0.6300, 0.3700, 0.8400]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.6300, 0.6300, 0.8400, 0.8400]}
+      - {rect: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.2850, 0.2150, 0.5350, 0.3150]}
+  # coop_totem: the totem's face, dark grey, a blue square with the white clover at the top, two pale blue panels lower
+  coop_totem:
+    size_m: [1.1, 4.2]
+    px_per_m: 48
+    bg: "#2b2d31"
+    items:
+      - {rect: "#00a1e0", box: [0.08, 0.03, 0.92, 0.25]}
+      - {ellipse: "#ffffff", ink: "#ffffff", box: [0.2182, 0.0662, 0.5169, 0.1444]}
+      - {ellipse: "#ffffff", ink: "#ffffff", box: [0.4831, 0.0662, 0.7818, 0.1444]}
+      - {ellipse: "#ffffff", ink: "#ffffff", box: [0.2182, 0.1356, 0.5169, 0.2138]}
+      - {ellipse: "#ffffff", ink: "#ffffff", box: [0.4831, 0.1356, 0.7818, 0.2138]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.3084, 0.0898, 0.4267, 0.1208]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.5733, 0.0898, 0.6916, 0.1208]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.3084, 0.1592, 0.4267, 0.1902]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.5733, 0.1592, 0.6916, 0.1902]}
+      - {rect: "#00a1e0", ink: "#00a1e0", box: [0.3788, 0.0979, 0.5197, 0.1127]}
+      - {rect: "#6cc5ea", box: [0.14, 0.38, 0.86, 0.46]}
+      - {rect: "#6cc5ea", box: [0.14, 0.52, 0.86, 0.60]}
+  costa_totem:
+    size_m: [1.0, 3.8]
+    px_per_m: 48
+    bg: "#7b1e30"
+    items:
+      - {text: "COSTA", font: sans_bold, ink: "#f4f0ea", box: [0.12, 0.05, 0.88, 0.12], spacing: 0.06}
+      - {polygon: "#f4f0ea", ink: "#f4f0ea", points: [[0.0, 0.5], [0.42, 0.0], [0.42, 0.33], [1.0, 0.33], [1.0, 0.67], [0.42, 0.67], [0.42, 1.0]], box: [0.24, 0.20, 0.76, 0.27]}
+
+  # ---- Filling stations and the Spar at Union Mills (14 Dec 2026; Chris has the brand owners' permission for Spar, EVF
+  # and Manx Petroleum; CLAUDE.md branding exception). Drawn by us from shapes and system fonts in the brands' colours,
+  # no logo files. Frames cut from the onboards to the scratchpad, not committed.
+  # spar_fascia: Union Mills shop (4,200-4,212 R). SEEN 2023 onboard 111.3-111.8 s: a red board with SPAR in white
+  # capitals, then a white board with the green Spar tree in a green ring, over the shop door. ESTIMATED: the sizes
+  # (3.6 x 0.6 m), the reds and greens' values, the tree drawn as three stacked triangles.
+  spar_fascia:
+    size_m: [3.6, 0.6]
+    px_per_m: 128
+    bg: "#ffffff"
+    items:
+      - {rect: "#e2231a", box: [0.0, 0.0, 0.74, 1.0]}
+      - {text: "SPAR", font: sans_bold, ink: "#ffffff", box: [0.06, 0.16, 0.68, 0.84], spacing: 0.12}
+      - {ellipse: "#00843d", ink: "#00843d", box: [0.79, 0.08, 0.95, 0.92]}
+      - {ellipse: "#ffffff", ink: "#ffffff", box: [0.805, 0.16, 0.935, 0.84]}
+      - {polygon: "#00843d", ink: "#00843d", points: [[0.5, 0.0], [0.82, 0.42], [0.18, 0.42]], box: [0.83, 0.22, 0.91, 0.50]}
+      - {polygon: "#00843d", ink: "#00843d", points: [[0.5, 0.0], [0.9, 0.55], [0.1, 0.55]], box: [0.82, 0.34, 0.92, 0.66]}
+      - {polygon: "#00843d", ink: "#00843d", points: [[0.5, 0.0], [1.0, 0.6], [0.0, 0.6]], box: [0.81, 0.48, 0.93, 0.80]}
+  # kaneens_totem: Union Mills filling station (Kaneens, 4,250-4,290 L), price totem at the far end of the forecourt.
+  # SEEN 2023 onboard 112.9-113.2 s (and the same red emblem in the 2025 Harrison onboard 95.0 s): a tall white slab, the
+  # red rounded three-lobed emblem with a white swirl at the top, KANEENS in red under it, three dark price windows, a
+  # red panel at the foot with "Thank you for keeping it local!" in white. The emblem is Manx Petroleum's (read from
+  # the emblem; the films do not print the company name). ESTIMATED: size 1.1 x 3.6 m, the emblem's exact curves.
+  kaneens_totem:
+    size_m: [1.1, 3.6]
+    px_per_m: 110
+    bg: "#f6f6f4"
+    items:
+      - {polygon: "#d2232a", ink: "#d2232a", box: [0.10, 0.03, 0.90, 0.27], points: [[0.900, 0.500], [0.935, 0.557], [0.955, 0.622], [0.955, 0.688], [0.933, 0.750], [0.891, 0.800], [0.833, 0.833], [0.767, 0.848], [0.700, 0.846], [0.638, 0.834], [0.585, 0.818], [0.540, 0.805], [0.500, 0.800], [0.460, 0.805], [0.415, 0.818], [0.362, 0.834], [0.300, 0.846], [0.233, 0.848], [0.167, 0.833], [0.109, 0.800], [0.067, 0.750], [0.045, 0.688], [0.045, 0.622], [0.065, 0.557], [0.100, 0.500], [0.141, 0.453], [0.182, 0.415], [0.216, 0.382], [0.240, 0.350], [0.256, 0.313], [0.267, 0.267], [0.280, 0.213], [0.300, 0.154], [0.332, 0.095], [0.378, 0.045], [0.436, 0.012], [0.500, 0.000], [0.564, 0.012], [0.622, 0.045], [0.668, 0.095], [0.700, 0.154], [0.720, 0.213], [0.733, 0.267], [0.744, 0.313], [0.760, 0.350], [0.784, 0.382], [0.818, 0.415], [0.859, 0.453]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.10, 0.03, 0.90, 0.27], points: [[0.626, 0.427], [0.659, 0.431], [0.694, 0.440], [0.727, 0.457], [0.759, 0.481], [0.789, 0.511], [0.814, 0.548], [0.834, 0.590], [0.849, 0.638], [0.821, 0.627], [0.788, 0.578], [0.750, 0.538], [0.706, 0.508], [0.660, 0.488], [0.612, 0.479], [0.565, 0.480], [0.519, 0.492], [0.478, 0.512]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.10, 0.03, 0.90, 0.27], points: [[0.500, 0.645], [0.480, 0.673], [0.455, 0.697], [0.423, 0.718], [0.387, 0.734], [0.346, 0.744], [0.302, 0.748], [0.255, 0.744], [0.206, 0.733], [0.230, 0.714], [0.288, 0.711], [0.342, 0.697], [0.390, 0.674], [0.430, 0.644], [0.462, 0.607], [0.485, 0.566], [0.498, 0.521], [0.500, 0.475]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.10, 0.03, 0.90, 0.27], points: [[0.374, 0.428], [0.360, 0.397], [0.352, 0.362], [0.349, 0.325], [0.354, 0.285], [0.365, 0.245], [0.385, 0.204], [0.411, 0.165], [0.445, 0.129], [0.449, 0.159], [0.423, 0.211], [0.408, 0.265], [0.404, 0.318], [0.410, 0.368], [0.426, 0.414], [0.451, 0.454], [0.483, 0.487], [0.522, 0.512]]}
+      - {text: "Kaneens", font: sans_bold, ink: "#d2232a", box: [0.12, 0.28, 0.88, 0.34]}
+      - {rect: "#3a3434", box: [0.42, 0.40, 0.88, 0.46]}
+      - {rect: "#3a3434", box: [0.42, 0.50, 0.88, 0.56]}
+      - {rect: "#3a3434", box: [0.42, 0.60, 0.88, 0.66]}
+      - {rect: "#d2232a", box: [0.06, 0.76, 0.94, 0.95]}
+      - {text: "Thank you", font: sans_bold, ink: "#ffffff", box: [0.12, 0.78, 0.88, 0.83], group: kt}
+      - {text: "for keeping", font: sans_bold, ink: "#ffffff", box: [0.12, 0.835, 0.88, 0.885], group: kt}
+      - {text: "it local!", font: sans_bold, ink: "#ffffff", box: [0.12, 0.89, 0.88, 0.94], group: kt}
+  # kaneens_emblem: the same emblem on the white canopy fascia and the kiosk (2023 onboard 112.8-113.0 s: the emblem on
+  # each pump island's end panel and at the fascia's end; KANEENS in red on the kiosk front).
+  kaneens_emblem:
+    size_m: [2.2, 0.7]
+    px_per_m: 128
+    bg: "#f6f6f4"
+    items:
+      - {polygon: "#d2232a", ink: "#d2232a", box: [0.02, 0.06, 0.30, 0.94], points: [[0.900, 0.500], [0.935, 0.557], [0.955, 0.622], [0.955, 0.688], [0.933, 0.750], [0.891, 0.800], [0.833, 0.833], [0.767, 0.848], [0.700, 0.846], [0.638, 0.834], [0.585, 0.818], [0.540, 0.805], [0.500, 0.800], [0.460, 0.805], [0.415, 0.818], [0.362, 0.834], [0.300, 0.846], [0.233, 0.848], [0.167, 0.833], [0.109, 0.800], [0.067, 0.750], [0.045, 0.688], [0.045, 0.622], [0.065, 0.557], [0.100, 0.500], [0.141, 0.453], [0.182, 0.415], [0.216, 0.382], [0.240, 0.350], [0.256, 0.313], [0.267, 0.267], [0.280, 0.213], [0.300, 0.154], [0.332, 0.095], [0.378, 0.045], [0.436, 0.012], [0.500, 0.000], [0.564, 0.012], [0.622, 0.045], [0.668, 0.095], [0.700, 0.154], [0.720, 0.213], [0.733, 0.267], [0.744, 0.313], [0.760, 0.350], [0.784, 0.382], [0.818, 0.415], [0.859, 0.453]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.02, 0.06, 0.30, 0.94], points: [[0.626, 0.427], [0.659, 0.431], [0.694, 0.440], [0.727, 0.457], [0.759, 0.481], [0.789, 0.511], [0.814, 0.548], [0.834, 0.590], [0.849, 0.638], [0.821, 0.627], [0.788, 0.578], [0.750, 0.538], [0.706, 0.508], [0.660, 0.488], [0.612, 0.479], [0.565, 0.480], [0.519, 0.492], [0.478, 0.512]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.02, 0.06, 0.30, 0.94], points: [[0.500, 0.645], [0.480, 0.673], [0.455, 0.697], [0.423, 0.718], [0.387, 0.734], [0.346, 0.744], [0.302, 0.748], [0.255, 0.744], [0.206, 0.733], [0.230, 0.714], [0.288, 0.711], [0.342, 0.697], [0.390, 0.674], [0.430, 0.644], [0.462, 0.607], [0.485, 0.566], [0.498, 0.521], [0.500, 0.475]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.02, 0.06, 0.30, 0.94], points: [[0.374, 0.428], [0.360, 0.397], [0.352, 0.362], [0.349, 0.325], [0.354, 0.285], [0.365, 0.245], [0.385, 0.204], [0.411, 0.165], [0.445, 0.129], [0.449, 0.159], [0.423, 0.211], [0.408, 0.265], [0.404, 0.318], [0.410, 0.368], [0.426, 0.414], [0.451, 0.454], [0.483, 0.487], [0.522, 0.512]]}
+      - {text: "Kaneens", font: sans_bold, ink: "#d2232a", box: [0.34, 0.22, 0.98, 0.78]}
+  # kaneens_kiosk (0.30.0): the forecourt shop's fascia at Union Mills. SEEN 2023 onboard 112.9-113.1 s: "Kaneens" in red,
+  # mixed case, a plain (not bold) sans, widely spaced, on white horizontal cladding, towards the approach end, no emblem
+  # beside it (0.29.0 had only the canopy's emblem panel with a bold KANEENS). ESTIMATED: size 3.6 x 0.6 m, the red's
+  # value (as the totem), the cladding's joint lines.
+  kaneens_kiosk:
+    size_m: [3.6, 0.6]
+    px_per_m: 128
+    bg: "#f3f3f0"
+    items:
+      - {rect: "#dcdcd8", box: [0.0, 0.32, 1.0, 0.34]}
+      - {rect: "#dcdcd8", box: [0.0, 0.65, 1.0, 0.67]}
+      - {text: "Kaneens", font: sans, ink: "#d2232a", box: [0.03, 0.18, 0.66, 0.82], align: left, spacing: 0.10}
+  # T-086 (19 Dec 2026, Chris after 0.39.1: "Petrol station after parliament square needs improving"). The filling
+  # station on the right after Parliament Square, Ramsey (the old Raymotors site), scenery.petrol_brands brand ramsey_mp.
+  # SEEN 2023 onboard 778.3-779.3 s (2560 x 1440 frames): a white canopy with a broad red band along its fascia and the
+  # red rounded three-lobed emblem with the white swirl (Manx Petroleum's, as on the Kaneens canopy at Union Mills) at the
+  # fascia's ends; under it the shop's white fascia with a red SPAR panel in white capitals; a tall white pole sign at the
+  # forecourt's corner by the junction, the emblem at its top over red price digits; the 2022 car film (2179.3 s) the
+  # canopy's white edge and red band at the frame's edge. ESTIMATED: every size, the SPAR panel's lettering (our plain
+  # capitals, not the logo's type), the price windows' content (no prices drawn).
+  ramsey_mp_emblem:
+    size_m: [0.8, 0.8]
+    px_per_m: 128
+    bg: "#f6f6f4"
+    items:
+      - {polygon: "#d2232a", ink: "#d2232a", box: [0.06, 0.06, 0.94, 0.94], points: [[0.900, 0.500], [0.935, 0.557], [0.955, 0.622], [0.955, 0.688], [0.933, 0.750], [0.891, 0.800], [0.833, 0.833], [0.767, 0.848], [0.700, 0.846], [0.638, 0.834], [0.585, 0.818], [0.540, 0.805], [0.500, 0.800], [0.460, 0.805], [0.415, 0.818], [0.362, 0.834], [0.300, 0.846], [0.233, 0.848], [0.167, 0.833], [0.109, 0.800], [0.067, 0.750], [0.045, 0.688], [0.045, 0.622], [0.065, 0.557], [0.100, 0.500], [0.141, 0.453], [0.182, 0.415], [0.216, 0.382], [0.240, 0.350], [0.256, 0.313], [0.267, 0.267], [0.280, 0.213], [0.300, 0.154], [0.332, 0.095], [0.378, 0.045], [0.436, 0.012], [0.500, 0.000], [0.564, 0.012], [0.622, 0.045], [0.668, 0.095], [0.700, 0.154], [0.720, 0.213], [0.733, 0.267], [0.744, 0.313], [0.760, 0.350], [0.784, 0.382], [0.818, 0.415], [0.859, 0.453]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.06, 0.06, 0.94, 0.94], points: [[0.626, 0.427], [0.659, 0.431], [0.694, 0.440], [0.727, 0.457], [0.759, 0.481], [0.789, 0.511], [0.814, 0.548], [0.834, 0.590], [0.849, 0.638], [0.821, 0.627], [0.788, 0.578], [0.750, 0.538], [0.706, 0.508], [0.660, 0.488], [0.612, 0.479], [0.565, 0.480], [0.519, 0.492], [0.478, 0.512]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.06, 0.06, 0.94, 0.94], points: [[0.500, 0.645], [0.480, 0.673], [0.455, 0.697], [0.423, 0.718], [0.387, 0.734], [0.346, 0.744], [0.302, 0.748], [0.255, 0.744], [0.206, 0.733], [0.230, 0.714], [0.288, 0.711], [0.342, 0.697], [0.390, 0.674], [0.430, 0.644], [0.462, 0.607], [0.485, 0.566], [0.498, 0.521], [0.500, 0.475]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.06, 0.06, 0.94, 0.94], points: [[0.374, 0.428], [0.360, 0.397], [0.352, 0.362], [0.349, 0.325], [0.354, 0.285], [0.365, 0.245], [0.385, 0.204], [0.411, 0.165], [0.445, 0.129], [0.449, 0.159], [0.423, 0.211], [0.408, 0.265], [0.404, 0.318], [0.410, 0.368], [0.426, 0.414], [0.451, 0.454], [0.483, 0.487], [0.522, 0.512]]}
+  ramsey_mp_totem:
+    size_m: [1.2, 4.4]
+    px_per_m: 100
+    bg: "#f6f6f4"
+    items:
+      - {polygon: "#d2232a", ink: "#d2232a", box: [0.12, 0.02, 0.88, 0.22], points: [[0.900, 0.500], [0.935, 0.557], [0.955, 0.622], [0.955, 0.688], [0.933, 0.750], [0.891, 0.800], [0.833, 0.833], [0.767, 0.848], [0.700, 0.846], [0.638, 0.834], [0.585, 0.818], [0.540, 0.805], [0.500, 0.800], [0.460, 0.805], [0.415, 0.818], [0.362, 0.834], [0.300, 0.846], [0.233, 0.848], [0.167, 0.833], [0.109, 0.800], [0.067, 0.750], [0.045, 0.688], [0.045, 0.622], [0.065, 0.557], [0.100, 0.500], [0.141, 0.453], [0.182, 0.415], [0.216, 0.382], [0.240, 0.350], [0.256, 0.313], [0.267, 0.267], [0.280, 0.213], [0.300, 0.154], [0.332, 0.095], [0.378, 0.045], [0.436, 0.012], [0.500, 0.000], [0.564, 0.012], [0.622, 0.045], [0.668, 0.095], [0.700, 0.154], [0.720, 0.213], [0.733, 0.267], [0.744, 0.313], [0.760, 0.350], [0.784, 0.382], [0.818, 0.415], [0.859, 0.453]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.12, 0.02, 0.88, 0.22], points: [[0.626, 0.427], [0.659, 0.431], [0.694, 0.440], [0.727, 0.457], [0.759, 0.481], [0.789, 0.511], [0.814, 0.548], [0.834, 0.590], [0.849, 0.638], [0.821, 0.627], [0.788, 0.578], [0.750, 0.538], [0.706, 0.508], [0.660, 0.488], [0.612, 0.479], [0.565, 0.480], [0.519, 0.492], [0.478, 0.512]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.12, 0.02, 0.88, 0.22], points: [[0.500, 0.645], [0.480, 0.673], [0.455, 0.697], [0.423, 0.718], [0.387, 0.734], [0.346, 0.744], [0.302, 0.748], [0.255, 0.744], [0.206, 0.733], [0.230, 0.714], [0.288, 0.711], [0.342, 0.697], [0.390, 0.674], [0.430, 0.644], [0.462, 0.607], [0.485, 0.566], [0.498, 0.521], [0.500, 0.475]]}
+      - {polygon: "#f6f6f4", ink: "#f6f6f4", box: [0.12, 0.02, 0.88, 0.22], points: [[0.374, 0.428], [0.360, 0.397], [0.352, 0.362], [0.349, 0.325], [0.354, 0.285], [0.365, 0.245], [0.385, 0.204], [0.411, 0.165], [0.445, 0.129], [0.449, 0.159], [0.423, 0.211], [0.408, 0.265], [0.404, 0.318], [0.410, 0.368], [0.426, 0.414], [0.451, 0.454], [0.483, 0.487], [0.522, 0.512]]}
+      - {rect: "#1e1c1c", box: [0.10, 0.30, 0.90, 0.40]}
+      - {rect: "#1e1c1c", box: [0.10, 0.43, 0.90, 0.53]}
+      - {rect: "#1e1c1c", box: [0.10, 0.56, 0.90, 0.66]}
+      - {rect: "#e0281e", box: [0.52, 0.325, 0.86, 0.375]}
+      - {rect: "#e0281e", box: [0.52, 0.455, 0.86, 0.505]}
+      - {rect: "#e0281e", box: [0.52, 0.585, 0.86, 0.635]}
+      - {rect: "#d2232a", box: [0.0, 0.74, 1.0, 0.78]}
+  ramsey_spar_kiosk:
+    size_m: [2.4, 0.56]
+    px_per_m: 128
+    bg: "#d8232a"
+    items:
+      - {text: "SPAR", font: sans_bold, ink: "#ffffff", box: [0.14, 0.14, 0.86, 0.86], spacing: 0.08}
+  # evf_totem: EVF (Ellan Vannin Fuels) price totem. SEEN 2023 onboard: Ramsey 772.9 s (the clearest), Kirk Michael
+  # 499.6 s, St Ninian's 21.2 s: a white head with the EVF chevron (red, orange, yellow and blue bands folding into a V)
+  # over EVF in blue capitals, an orange body with dark price windows. ESTIMATED: size 1.3 x 4.6 m, the chevron's
+  # exact geometry, the colours' values.
+  evf_totem:
+    size_m: [1.3, 4.6]
+    px_per_m: 100
+    bg: "#f28a1e"
+    items:
+      - {rect: "#ffffff", box: [0.0, 0.0, 1.0, 0.30]}
+      - {polygon: "#d7192a", ink: "#d7192a", box: [0.22, 0.025, 0.78, 0.17], points: [[0.000, 0.000], [0.120, 0.000], [0.500, 0.808], [0.880, 0.000], [1.000, 0.000], [0.500, 1.000]]}
+      - {polygon: "#f7941d", ink: "#f7941d", box: [0.22, 0.025, 0.78, 0.17], points: [[0.160, 0.000], [0.280, 0.000], [0.500, 0.588], [0.720, 0.000], [0.840, 0.000], [0.500, 0.780]]}
+      - {polygon: "#ffd200", ink: "#ffd200", box: [0.22, 0.025, 0.78, 0.17], points: [[0.300, 0.000], [0.420, 0.000], [0.500, 0.388], [0.580, 0.000], [0.700, 0.000], [0.500, 0.580]]}
+      - {polygon: "#1d4f9c", ink: "#1d4f9c", box: [0.22, 0.025, 0.78, 0.17], points: [[0.400, 0.000], [0.600, 0.000], [0.500, 0.360]]}
+      - {text: "EVF", font: sans_bold, ink: "#1d4f9c", box: [0.14, 0.185, 0.86, 0.285], spacing: 0.04}
+      - {rect: "#ffffff", box: [0.12, 0.34, 0.88, 0.39]}
+      - {rect: "#3a2c28", box: [0.12, 0.43, 0.88, 0.49]}
+      - {rect: "#3a2c28", box: [0.12, 0.52, 0.88, 0.58]}
+      - {rect: "#3a2c28", box: [0.12, 0.61, 0.88, 0.67]}
+      - {rect: "#ffffff", box: [0.12, 0.72, 0.88, 0.77]}
+  # evf_fascia: the EVF badge at the end of the canopy's red fascia (SEEN at St Ninian's 21.2 s and Kirk Michael
+  # 499.6 s: a white board with the chevron and EVF on the red fascia; Ramsey's approach face is plain red, 772.9 s).
+  evf_fascia:
+    size_m: [1.4, 0.8]
+    px_per_m: 128
+    bg: "#ffffff"
+    items:
+      - {polygon: "#d7192a", ink: "#d7192a", box: [0.05, 0.10, 0.45, 0.90], points: [[0.000, 0.000], [0.120, 0.000], [0.500, 0.808], [0.880, 0.000], [1.000, 0.000], [0.500, 1.000]]}
+      - {polygon: "#f7941d", ink: "#f7941d", box: [0.05, 0.10, 0.45, 0.90], points: [[0.160, 0.000], [0.280, 0.000], [0.500, 0.588], [0.720, 0.000], [0.840, 0.000], [0.500, 0.780]]}
+      - {polygon: "#ffd200", ink: "#ffd200", box: [0.05, 0.10, 0.45, 0.90], points: [[0.300, 0.000], [0.420, 0.000], [0.500, 0.388], [0.580, 0.000], [0.700, 0.000], [0.500, 0.580]]}
+      - {polygon: "#1d4f9c", ink: "#1d4f9c", box: [0.05, 0.10, 0.45, 0.90], points: [[0.400, 0.000], [0.600, 0.000], [0.500, 0.360]]}
+      - {text: "EVF", font: sans_bold, ink: "#1d4f9c", box: [0.50, 0.22, 0.96, 0.78], spacing: 0.04}
+
+  # ---- The Mitre, Kirk Michael (15 Dec 2026, landmark remodel, docs/landmarks/mitre.md). SEEN in the 2023 onboard
+  # (481.7 s) and a photograph on the Okell's pub page (okells.co.uk/pub/the-mitre, uploaded April 2026; reference only,
+  # not copied): OKELL'S in black Roman capitals with serifs between the floors of the lower south range, THE MITRE in
+  # the same letters on the taller north range, both painted on the white render; a hanging sign on one black post at
+  # the kerb, a pale yellow board in a black frame with a black mitre over THE MITRE. ESTIMATED: the face (Palatino Bold
+  # stands in for the sign-writer's Roman), sizes, the board's cream, the mitre's shape (drawn by us, not traced); the
+  # small date line under the name on the board is not drawn (not legible in the photograph).
+  mitre_okells:
+    size_m: [2.5, 0.42]
+    items:
+      - {text: "OKELL’S", font: serif_bold, ink: "#161616", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+  mitre_name:
+    size_m: [3.9, 0.46]
+    items:
+      - {text: "THE MITRE", font: serif_bold, ink: "#161616", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+  mitre_sign:
+    size_m: [0.95, 1.25]
+    bg: "#e9dfa6"
+    items:
+      - {polygon: "#121212", ink: "#121212", box: [0.22, 0.07, 0.78, 0.64], points: [[0.0, 1.0], [0.0, 0.42], [0.5, 0.0], [1.0, 0.42], [1.0, 1.0]]}
+      - {rect: "#e9dfa6", box: [0.475, 0.13, 0.525, 0.64]}
+      - {rect: "#e9dfa6", box: [0.22, 0.52, 0.78, 0.555]}
+      - {text: "THE MITRE", font: serif_bold, ink: "#121212", box: [0.07, 0.72, 0.93, 0.86], spacing: 0.04}
+
+  # ---- Bungalow Station (15 Dec 2026, landmark remodel, docs/landmarks/bungalow.md). SEEN in photographs (Geograph
+  # 8016122 and 6290937: a small white board with BUNGALOW STATION in black capitals on the palisade; 7634778 of 25 Oct
+  # 2023: a cream board on two posts by the line with SNAEFELL MOUNTAIN RAILWAY over BUNGALOW STATION in dark brown
+  # serif capitals and an arrow). ESTIMATED: sizes, faces (Palatino Bold, Arial Bold), the cream and brown.
+  bungalow_station_name:
+    size_m: [1.6, 0.36]
+    bg: "#f4f4f0"
+    items:
+      - {text: "BUNGALOW STATION", font: sans_bold, ink: "#141414", box: [0.05, 0.18, 0.95, 0.82], spacing: 0.04}
+  bungalow_smr_board:
+    size_m: [2.2, 1.3]
+    bg: "#efe6cc"
+    items:
+      - {text: "SNAEFELL MOUNTAIN", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.08, 0.94, 0.26], group: smr}
+      - {text: "RAILWAY", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.28, 0.94, 0.44], group: smr}
+      - {text: "BUNGALOW", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.48, 0.94, 0.64], group: smr}
+      - {text: "STATION", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.66, 0.94, 0.82], group: smr}
+      - {rect: "#3b2a1e", box: [0.30, 0.88, 0.66, 0.90]}
+      - {polygon: "#3b2a1e", ink: "#3b2a1e", box: [0.24, 0.85, 0.31, 0.93], points: [[1.0, 0.0], [0.0, 0.5], [1.0, 1.0]]}
+
+  # ---- Parliament Square, Ramsey (15 Dec 2026, landmark pass D, docs/landmarks/parliament-square.md). Shop names may
+  # be reproduced (CLAUDE.md, branding exception). SEEN 2023 onboard 777.2 s: a red fascia over the shop front with
+  # Kestrel Insurance in white (a bold rounded face), a smaller telephone line under it at the right (not legible, not
+  # drawn). ESTIMATED: the size (4.4 x 0.6 m), the red, Arial Bold standing in for the sign's face.
+  ps_kestrel:
+    size_m: [4.4, 0.6]
+    bg: "#c41e2d"
+    items:
+      - {text: "Kestrel Insurance", font: sans_bold, ink: "#ffffff", box: [0.05, 0.14, 0.95, 0.78]}
+
+  # ---- Parliament Square shopfronts (T-054, 18 Dec 2026, scenery.ps_shopfronts; docs/junctions/parliament-square.md,
+  # "Buildings"). Real names reproduced under the branding exception (Chris, 13 Dec); every panel drawn by us in our own
+  # fonts, nothing copied from a film or photograph. Sources: the 2022 road-car film (car2022 2168-2178 s) and the 2023
+  # onboard (775.0-778.4 s); Geograph photographs of the square (work/refpack/photos/parliament-square, reference only).
+  # Kestrel Insurance's full fascia: SEEN car2022 2172 s and 2023 776.6 s a red board the width of the shop with the name
+  # in white and a smaller line under it at the right (the telephone number, read from the Geograph photograph "Insurance
+  # brokers in Parliament Street" in work/refpack). ESTIMATED: the
+  # size 5.8 x 0.8 m, Arial Bold for the sign's rounded face.
+  ps_kestrel_fascia:
+    size_m: [5.8, 0.8]
+    bg: "#c41e2d"
+    items:
+      - {text: "Kestrel Insurance", font: sans_bold, ink: "#ffffff", box: [0.06, 0.06, 0.94, 0.6]}
+      - {text: "Tel: 818072", font: sans_bold, ink: "#ffffff", box: [0.76, 0.68, 0.94, 0.9], align: right}
+  # the hutch. (cafe): SEEN car2022 2176 s, 2023 777.8 s, Geograph 7643195: weathered grey timber boards across the
+  # front, "the hutch." in black lower-case slab letters, a small black burger mark and a telephone number at the right
+  # end (not legible in the films, not drawn). ESTIMATED: the size 4.9 x 0.85 m, the board colour, Georgia Bold.
+  ps_hutch:
+    size_m: [4.9, 0.85]
+    bg: "#77706a"
+    items:
+      - {rect: "#6a635e", box: [0.0, 0.24, 1.0, 0.26]}
+      - {rect: "#6a635e", box: [0.0, 0.49, 1.0, 0.51]}
+      - {rect: "#6a635e", box: [0.0, 0.74, 1.0, 0.76]}
+      - {rect: "#857d75", box: [0.0, 0.0, 0.33, 0.24]}
+      - {rect: "#857d75", box: [0.45, 0.51, 1.0, 0.74]}
+      - {text: "the", font: serif_heavy, ink: "#141414", box: [0.04, 0.2, 0.18, 0.55]}
+      - {text: "hutch.", font: serif_heavy, ink: "#141414", box: [0.19, 0.08, 0.78, 0.9]}
+      - {ellipse: "#141414", box: [0.82, 0.3, 0.9, 0.5]}
+      - {rect: "#141414", box: [0.82, 0.52, 0.9, 0.56]}
+      - {ellipse: "#141414", box: [0.82, 0.58, 0.9, 0.68]}
+  # LUXE (salon): SEEN car2022 2172-2176 s a long dark navy fascia (drawn as the shopfront look) with LUXE in serif
+  # capitals on a pale box over the door. ESTIMATED: the box 1.7 x 0.5 m, its colours, Palatino Bold.
+  ps_luxe:
+    size_m: [1.7, 0.5]
+    bg: "#c9bfc0"
+    items:
+      - {rect: "#f1eeec", box: [0.04, 0.1, 0.96, 0.9]}
+      - {text: "LUXE", font: serif_bold, ink: "#9a8487", box: [0.1, 0.18, 0.9, 0.82], spacing: 0.15}
+  # The Ramsey Trawlerman (fish and chips): SEEN car2022 2171-2172 s white fascia boards, "Fish & Chips" on the return
+  # facing the Town Hall, "The Ramsey Trawlerman" on the front and "Fish & Chips" over the door, dark serif letters;
+  # Geograph 3148463 (2012) shows the same boards with dark red letters. ESTIMATED: sizes, the red, Palatino Bold.
+  ps_trawlerman:
+    size_m: [4.6, 0.55]
+    bg: "#f4f2ee"
+    items:
+      - {text: "The Ramsey Trawlerman", font: serif_bold, ink: "#8a1f1f", box: [0.04, 0.14, 0.96, 0.86]}
+  ps_fishchips:
+    size_m: [2.3, 0.55]
+    bg: "#f4f2ee"
+    items:
+      - {text: "Fish & Chips", font: serif_bold, ink: "#8a1f1f", box: [0.06, 0.14, 0.94, 0.86]}
+  # Ramsey Town Hall's entrance: SEEN car2022 2170-2172 s, 2023 775.3 s a dark navy board over the glazed doors under
+  # the tall arched window, RAMSEY TOWN HALL & LIBRARY in white capitals and a smaller line under it (not legible, not
+  # drawn). ESTIMATED: the size 4.2 x 0.55 m, the navy, Arial Bold.
+  ps_townhall:
+    size_m: [4.2, 0.55]
+    bg: "#1f2b4f"
+    items:
+      - {text: "RAMSEY TOWN HALL & LIBRARY", font: sans_bold, ink: "#ffffff", box: [0.05, 0.16, 0.95, 0.66], spacing: 0.04}
+      - {rect: "#c9cdd8", box: [0.3, 0.76, 0.7, 0.8]}
+
+  # The Central's gable towards Lezayre Road: SEEN car2022 2168 s, 2023 774.6 s THE over CENTRAL set on an arch, pale
+  # letters edged in red with a small red emblem under them, painted on the grey render. The cut-out takes one ink, so
+  # the letters are drawn in the red that reads at a distance. ESTIMATED: the size 2.6 x 1.7 m, the red, Palatino Bold,
+  # the emblem (a plain tower, drawn by us).
+  ps_central_gable:
+    size_m: [2.6, 1.7]
+    items:
+      - {text: "THE", font: serif_bold, ink: "#a3262b", box: [0.36, 0.0, 0.64, 0.2]}
+      - {text: "CENTRAL", font: serif_bold, ink: "#a3262b", box: [0.02, 0.2, 0.98, 0.62], arch: 0.12, spacing: 0.05}
+      - {polygon: "#a3262b", ink: "#a3262b", box: [0.43, 0.66, 0.57, 0.98], points: [[0.1, 1.0], [0.9, 1.0], [0.8, 0.3], [1.0, 0.3], [1.0, 0.0], [0.78, 0.0], [0.78, 0.12], [0.6, 0.12], [0.6, 0.0], [0.4, 0.0], [0.4, 0.12], [0.22, 0.12], [0.22, 0.0], [0.0, 0.0], [0.0, 0.3], [0.2, 0.3]]}
+
+  # The Swan, Parliament Square (T-068, scenery.ps_swan_front). SEEN 2023 onboard 775.0-775.8 s (and 2025 onboard
+  # 633.0 s): THE SWAN in black serif capitals on a cream band over the front door, about two thirds of the band's
+  # width; a black swan painted high in the road gable (2023 775.0 s), swimming, its neck curved up. Our own drawings:
+  # the letters set in Palatino Bold, the swan a polygon drawn by us, nothing traced from a frame. ESTIMATED: the sizes
+  # (3.6 x 0.5 m and 1.1 x 0.72 m), the face (the film's is a plainer Roman), the swan's outline.
+  swan_name:
+    size_m: [3.6, 0.5]
+    items:
+      - {text: "THE SWAN", font: serif_bold, ink: "#161616", box: [0.0, 0.04, 1.0, 0.96], spacing: 0.08}
+  swan_emblem:
+    size_m: [1.1, 0.72]
+    items:
+      - {polygon: "#161616", ink: "#161616", box: [0.0, 0.0, 1.0, 1.0], points: [[0.02, 0.2], [0.1, 0.22], [0.14, 0.25], [0.15, 0.33], [0.13, 0.43], [0.12, 0.53], [0.15, 0.63], [0.22, 0.71], [0.3, 0.86], [0.45, 0.95], [0.7, 0.95], [0.88, 0.85], [0.99, 0.62], [0.9, 0.58], [0.8, 0.45], [0.66, 0.4], [0.5, 0.46], [0.36, 0.56], [0.26, 0.58], [0.22, 0.5], [0.22, 0.4], [0.24, 0.3], [0.24, 0.2], [0.2, 0.12], [0.14, 0.11], [0.08, 0.15]]}
+
+  # ---- The Railway Inn, Union Mills (15 Dec 2026, landmark remodel, docs/landmarks/railway-inn.md): the black fascia
+  # between the floors. SEEN in the photograph of 21 Apr 2009 (Wikimedia Commons, "Railway Inn - Union Mills - Isle of
+  # Man - kingsley - 21-APR-09", reference only) and the 2023 onboard (107.25 s, still black with pale letters): RAILWAY
+  # INN in cream serif capitals in the middle, a fleur-de-lys and "The Prince of Wales" at the left end, a bunch of
+  # grapes and "The Grapes" at the right. ESTIMATED: the size, the face (Palatino Bold), the emblems drawn by us.
+  # The Black Dub (T-045): the black board on the house's front. SEEN 2022 car film 882.6 s (frame at 14,530): a black
+  # board, a small white square with a dark "f" at its left, then "theblackdub" in white lower-case sans. ESTIMATED:
+  # its size and the letter face (Arial Bold), drawn by us.
+  black_dub_name:
+    size_m: [2.8, 0.45]
+    bg: "#101010"
+    items:
+      - {rect: "#f2f2f2", box: [0.035, 0.2, 0.125, 0.8]}
+      - {text: "f", font: sans_bold, ink: "#101010", box: [0.045, 0.22, 0.115, 0.8]}
+      - {text: "theblackdub", font: sans_bold, ink: "#f2f2f2", box: [0.16, 0.2, 0.97, 0.8]}
+  railway_fascia:
+    size_m: [6.6, 0.55]
+    bg: "#141414"
+    items:
+      - {rect: "#cdbf93", box: [0.004, 0.06, 0.996, 0.09]}
+      - {rect: "#cdbf93", box: [0.004, 0.91, 0.996, 0.94]}
+      - {text: "RAILWAY INN", font: serif_bold, ink: "#e6d9aa", box: [0.30, 0.16, 0.70, 0.86], spacing: 0.06}
+      - {text: "The Prince of Wales", font: serif, ink: "#e6d9aa", box: [0.02, 0.36, 0.17, 0.64]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.5, 0.0], [0.64, 0.22], [0.6, 0.52], [0.4, 0.52], [0.36, 0.22]]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.38, 0.5], [0.12, 0.22], [0.0, 0.42], [0.18, 0.66], [0.44, 0.6]]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.62, 0.5], [0.88, 0.22], [1.0, 0.42], [0.82, 0.66], [0.56, 0.6]]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.3, 0.62], [0.7, 0.62], [0.7, 0.7], [0.3, 0.7]]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.42, 0.7], [0.58, 0.7], [0.66, 1.0], [0.34, 1.0]]}
+      - {polygon: "#86a556", box: [0.77, 0.12, 0.82, 0.38], points: [[0.0, 0.6], [0.45, 0.0], [1.0, 0.3], [0.6, 1.0]]}
+      - {ellipse: "#d5dcb8", box: [0.765, 0.34, 0.785, 0.52]}
+      - {ellipse: "#d5dcb8", box: [0.787, 0.34, 0.807, 0.52]}
+      - {ellipse: "#d5dcb8", box: [0.809, 0.34, 0.829, 0.52]}
+      - {ellipse: "#d5dcb8", box: [0.776, 0.50, 0.796, 0.68]}
+      - {ellipse: "#d5dcb8", box: [0.798, 0.50, 0.818, 0.68]}
+      - {ellipse: "#d5dcb8", box: [0.787, 0.66, 0.807, 0.84]}
+      - {text: "The Grapes", font: serif, ink: "#e6d9aa", box: [0.85, 0.36, 0.97, 0.64]}
+
+  # ---- The Crosby (15 Dec 2026, landmark remodel, docs/landmarks/the-crosby.md). SEEN in the 2023 onboard (166.1 s) and
+  # the photograph of 15 Aug 2023 (Geograph 7602970, reference only): the post sign a cream board in a dark frame, THE
+  # CROSBY in dark serif capitals over a drawing of a vintage motorcycle; THE CROSBY in black capitals on the porch gable.
+  # ESTIMATED: sizes, the faces (Palatino Bold), the motorcycle drawn by us from ellipses and polygons, not copied.
+  crosby_name:
+    size_m: [1.0, 0.5]
+    items:
+      - {text: "THE", font: serif_bold, ink: "#151515", box: [0.32, 0.02, 0.68, 0.38]}
+      - {text: "CROSBY", font: serif_bold, ink: "#151515", box: [0.04, 0.42, 0.96, 0.98], spacing: 0.04}
+  crosby_sign:
+    size_m: [1.15, 1.55]
+    bg: "#e2d6b0"
+    items:
+      - {rect: "#2a2622", box: [0.03, 0.025, 0.97, 0.04]}
+      - {rect: "#2a2622", box: [0.03, 0.96, 0.97, 0.975]}
+      - {rect: "#2a2622", box: [0.03, 0.025, 0.045, 0.975]}
+      - {rect: "#2a2622", box: [0.955, 0.025, 0.97, 0.975]}
+      - {text: "THE", font: serif_bold, ink: "#3a2e24", box: [0.3, 0.08, 0.7, 0.2], spacing: 0.06}
+      - {text: "CROSBY", font: serif_bold, ink: "#3a2e24", box: [0.08, 0.22, 0.92, 0.36], spacing: 0.04}
+      - {ellipse: "#2a2622", box: [0.08, 0.58, 0.4, 0.82]}
+      - {ellipse: "#e2d6b0", box: [0.135, 0.625, 0.345, 0.775]}
+      - {ellipse: "#2a2622", box: [0.6, 0.58, 0.92, 0.82]}
+      - {ellipse: "#e2d6b0", box: [0.655, 0.625, 0.865, 0.775]}
+      - {ellipse: "#2a2622", box: [0.22, 0.68, 0.26, 0.72]}
+      - {ellipse: "#2a2622", box: [0.74, 0.68, 0.78, 0.72]}
+      - {polygon: "#2a2622", box: [0.2, 0.5, 0.8, 0.72], points: [[0.05, 0.9], [0.35, 0.3], [0.7, 0.3], [0.95, 0.9], [0.88, 0.95], [0.66, 0.45], [0.42, 0.45], [0.12, 0.98]]}
+      - {polygon: "#2a2622", box: [0.36, 0.47, 0.66, 0.58], points: [[0.0, 0.6], [0.2, 0.0], [0.8, 0.0], [1.0, 0.5], [0.8, 1.0], [0.1, 1.0]]}
+      - {polygon: "#2a2622", box: [0.66, 0.43, 0.82, 0.6], points: [[0.0, 0.9], [0.55, 0.0], [1.0, 0.1], [0.65, 0.25], [0.25, 1.0]]}
+      - {polygon: "#2a2622", box: [0.2, 0.47, 0.38, 0.55], points: [[0.0, 0.3], [1.0, 0.0], [1.0, 0.7], [0.0, 1.0]]}
+      - {polygon: "#2a2622", box: [0.38, 0.55, 0.62, 0.71], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 0.45], [0.85, 1.0], [0.15, 1.0], [0.0, 0.5]]}
+      - {polygon: "#2a2622", box: [0.18, 0.7, 0.66, 0.74], points: [[0.0, 0.0], [1.0, 0.2], [1.0, 1.0], [0.0, 0.8]]}
+
+  # ---- Greeba Castle (15 Dec 2026, landmark remodel, docs/landmarks/greeba-castle.md): the name board on the tall
+  # stone wall at the roadside, right. SEEN in the 2023 onboard (194.45-194.6 s): a black board with GREEBA / CASTLE in
+  # cream serif capitals and a third small line with an arrow pointing left (its words not legible). ESTIMATED: size,
+  # face (Palatino Bold); the third line drawn as the arrow and a rule only.
+  greeba_board:
+    size_m: [0.95, 0.62]
+    bg: "#151515"
+    items:
+      - {text: "GREEBA", font: serif_bold, ink: "#e2d6ae", box: [0.12, 0.08, 0.88, 0.38], spacing: 0.06, group: gb}
+      - {text: "CASTLE", font: serif_bold, ink: "#e2d6ae", box: [0.12, 0.38, 0.88, 0.68], spacing: 0.06, group: gb}
+      - {polygon: "#e2d6ae", box: [0.08, 0.74, 0.2, 0.9], points: [[0.0, 0.5], [0.6, 0.0], [0.6, 0.35], [1.0, 0.35], [1.0, 0.65], [0.6, 0.65], [0.6, 1.0]]}
+      - {rect: "#e2d6ae", box: [0.26, 0.8, 0.82, 0.84]}
+
+  # ---- Signpost Corner, right (0.34, switch signpost_shields; docs/landmarks/signpost-to-governors.md): the row of printed
+  # blocks on the grass inside the corner. SEEN 2023 onboard 1210.0-1210.2 s (58,892-58,915 R) and 2025 1001.2 s
+  # (58,894-58,931 R): blocks about 1.25 m wide and 1 m high side by side, alternately pale yellow and dark brown, each
+  # with a shield holding a raised hand (three fingers up, the thumb over the little finger) over a ribbon, dark on the
+  # yellow blocks and yellow on the dark. Our own drawing of that emblem (no logo file); the ribbon's small lettering is
+  # not legible in the films and is left plain. ESTIMATED: sizes, proportions, the exact colours.
+  sp_shield_yellow:
+    size_m: [1.25, 1.0]
+    px_per_m: 320
+    bg: "#d6d28a"
+    items:
+      - {polygon: "#3b2f2a", box: [0.3, 0.1, 0.7, 0.92], points: [[0.0, 0.0], [1.0, 0.0], [1.0, 0.62], [0.5, 1.0], [0.0, 0.62]]}
+      - {polygon: "#d6d28a", box: [0.322, 0.13, 0.678, 0.885], points: [[0.0, 0.0], [1.0, 0.0], [1.0, 0.62], [0.5, 1.0], [0.0, 0.62]]}
+      - {polygon: "#3b2f2a", box: [0.398, 0.2, 0.452, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {polygon: "#3b2f2a", box: [0.458, 0.17, 0.512, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {polygon: "#3b2f2a", box: [0.518, 0.2, 0.572, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {ellipse: "#3b2f2a", box: [0.395, 0.42, 0.6, 0.66]}
+      - {polygon: "#3b2f2a", box: [0.36, 0.44, 0.43, 0.6], points: [[0.0, 0.2], [0.4, 0.0], [1.0, 0.6], [0.8, 1.0], [0.3, 0.8]]}
+      - {polygon: "#d6d28a", box: [0.43, 0.5, 0.58, 0.53], points: [[0.0, 0.0], [1.0, 0.3], [1.0, 1.0], [0.0, 0.7]]}
+      - {polygon: "#3b2f2a", box: [0.22, 0.68, 0.78, 0.79], points: [[0.0, 0.25], [0.12, 0.0], [0.88, 0.0], [1.0, 0.25], [0.94, 1.0], [0.06, 1.0]]}
+      - {rect: "#d6d28a", box: [0.3, 0.72, 0.7, 0.75]}
+  sp_shield_dark:
+    size_m: [1.25, 1.0]
+    px_per_m: 320
+    bg: "#3b2f2a"
+    items:
+      - {polygon: "#d6d28a", box: [0.3, 0.1, 0.7, 0.92], points: [[0.0, 0.0], [1.0, 0.0], [1.0, 0.62], [0.5, 1.0], [0.0, 0.62]]}
+      - {polygon: "#3b2f2a", box: [0.322, 0.13, 0.678, 0.885], points: [[0.0, 0.0], [1.0, 0.0], [1.0, 0.62], [0.5, 1.0], [0.0, 0.62]]}
+      - {polygon: "#d6d28a", box: [0.398, 0.2, 0.452, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {polygon: "#d6d28a", box: [0.458, 0.17, 0.512, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {polygon: "#d6d28a", box: [0.518, 0.2, 0.572, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {ellipse: "#d6d28a", box: [0.395, 0.42, 0.6, 0.66]}
+      - {polygon: "#d6d28a", box: [0.36, 0.44, 0.43, 0.6], points: [[0.0, 0.2], [0.4, 0.0], [1.0, 0.6], [0.8, 1.0], [0.3, 0.8]]}
+      - {polygon: "#3b2f2a", box: [0.43, 0.5, 0.58, 0.53], points: [[0.0, 0.0], [1.0, 0.3], [1.0, 1.0], [0.0, 0.7]]}
+      - {polygon: "#d6d28a", box: [0.22, 0.68, 0.78, 0.79], points: [[0.0, 0.25], [0.12, 0.0], [0.88, 0.0], [1.0, 0.25], [0.94, 1.0], [0.06, 1.0]]}
+      - {rect: "#3b2f2a", box: [0.3, 0.72, 0.7, 0.75]}

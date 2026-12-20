@@ -1,0 +1,36 @@
+# Race-day advertising boards: one artwork per slot (ad_NN on banners, af_ad_NN on air fences).
+#
+#   python pipeline/hoardings.py   -> house boards in assets/hoardings/ (public), partner boards in
+#                                     private/hoardings/ (git-ignored), hoardings.csv for the slot picker
+#
+# Partner brands (Chris, 2026-12-08: approved logos supplied, permission given; the set he uploaded). Their logo files
+# are NOT in this public repository: put the official artwork in private/brand_logos/ or the project's
+# shared folder (see LOGO_DIRS in pipeline/hoardings.py) as <logo>.svg or <logo>.png. Until a logo
+# is there, the board is a plain placeholder with the brand name, so the slot still works.
+#
+# slot: 01-18 (config/surfaces.yaml lists ad_01..18 and af_ad_01..18; add both to add a slot)
+# weight: how often the slot is picked; house brands x3 near the hotspots (pipeline/scenery.py)
+# bg: board colour; fg: text colour for the placeholder and taglines; logo_h: logo height share
+# variant: a second board for the same brand, so long runs of one brand don't repeat one print
+
+boards:
+  - {slot: "01", brand: SplinteredApex, house: true, weight: 4, artwork: house}
+  - {slot: "02", brand: The Sim Centre, house: true, weight: 4, artwork: house}
+  - {slot: "03", brand: The People's Bike, house: true, weight: 3, artwork: house}
+  - {slot: "04", brand: 3LEGS4WHEELS Formula 1 Podcast, house: true, weight: 3, artwork: house}
+  - {slot: "05", brand: Monster Energy, logo: monster_energy, weight: 3, bg: "#000000", fg: "#95D600"}
+  - {slot: "06", brand: RST, logo: rst, weight: 2}
+  - {slot: "07", brand: Arai, logo: arai, weight: 2}
+  - {slot: "08", brand: Sure, logo: sure, weight: 2}
+  - {slot: "09", brand: Honda, logo: honda, weight: 2, bg: "#FFFFFF", fg: "#CC0000"}
+  - {slot: "10", brand: Milwaukee, logo: milwaukee, weight: 2}
+  - {slot: "11", brand: Motul, logo: motul, weight: 2}
+  - {slot: "12", brand: Sena, logo: sena, weight: 2, bg: "#101010", fg: "#C8102E"}
+  - {slot: "13", brand: RL360, logo: rl360, weight: 2, logo_bg: "#FFFFFF"}
+  - {slot: "14", brand: Opul, logo: opul, weight: 1, bg: "#FFFFFF", fg: "#0B1E4A"}
+  - {slot: "15", brand: Metzeler, logo: metzeler, weight: 2}
+  - {slot: "16", brand: Monster Energy, logo: monster_tile, weight: 2}
+  - {slot: "17", brand: PE, logo: pe, weight: 1, bg: "#FFFFFF", fg: "#5B2BD6"}
+  - {slot: "18", brand: SplinteredApex, house: true, weight: 1, artwork: house, variant: true}
+# Named earlier but no logo supplied yet (add a slot when the logo arrives): Alpinestars, BMW Motorrad,
+# Continental, Dunlop.
