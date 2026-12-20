@@ -561,3 +561,122 @@ the brown and the grey fences: one material cannot be both), the tones, the post
 
 The Ballaugh fence at 3-15 m and at speed (board shimmer, the 2 m rhythm), its colour against the film's silver-grey;
 the posts along the Mountain in sun (44,800, 41,000), grey not brown; nothing else changes.
+
+## Round 5 (T-125, 20 Dec 2026): the whole lap audited; the hedgerow plants and the gorse from photographs
+
+Chris, 19 Dec: "the photographic textures work is going to be critical". This round measures, on the whole lap, what is
+still drawn rather than photographed, and does the largest of it that an earlier round did not try and reject.
+Sheets and audit renders (private): `work/photo_textures/audit5/`, `work/photo_textures/sheets5/`.
+
+### Audit (lap 0.40.20 backup, offline, `--triple --res 1280x720 --height 0.9 --depth-grid 8`; share of the screen)
+
+20 stations over the 12 sections: 395, 2,250, 5,400, 7,560, 9,590, 13,500, 17,000, 20,500, 23,300, 27,450, 30,700,
+33,300, 35,880, 38,140, 42,040, 46,170, 50,800, 54,250, 57,500, 59,700. "Photo" = the grain is a CC0 scan or photo (the
+round named); "drawn" = our own drawing (some stamp CC0 single-leaf scans inside drawn shapes); "part" = some cells or
+layers of the map photographed.
+
+| Material | Mean | Within 15 m | Highest at | Made from (0.40.20) |
+| --- | --- | --- | --- | --- |
+| sky | 15.3 % | | | out of scope |
+| road tarmacs, paint, mouths (all) | ~22.9 % | | | out of scope (road surface and paint, untouched) |
+| veg_crowns (tree crowns) | **8.35 %** | 1.82 % | 36.1 (2,250), 23.4 (13,500) | **drawn**: leaf-scan composition; photo fill tried in rounds 2 and 3 and left off |
+| hedge | 7.78 % | 7.29 % | 31.7 (33,300) | photo (round 2 face, round 3 masses) |
+| hedge_edge | 4.49 % | 4.20 % | 23.3 (5,400) | photo (round 2 fill) |
+| stone_wall | 4.15 % | 3.72 % | 18.7 (23,300) | photo (rock_wall_05; round 1 colour) |
+| bld_render | 3.85 % | 1.54 % | 26.8 (38,140) | photo (round 1; T-115 round 2 weathering) |
+| field | 2.81 % | 0.95 % | 16.1 (35,880) | photo grain (Grass001); drawn macro (round 3 tufts) |
+| veg_clusters | 2.71 % | 0.33 % | 10.5 (13,500) | photo (round 2 fill) |
+| veg_hedge (hedgerow plant cards) | **2.61 %** | **2.36 %** | 12.1 (57,500), 9.3 (20,500) | **drawn** (blob-leaf sprigs, flat gorse): **this round** |
+| moor_grass, moor_verge, scrub, moor_bank | 2.27, 1.96, 0.52, 0.41 % | | 13.9 (54,250) | photo (T-114); verges now T-127 (far lane) |
+| pavement | 1.98 % | 1.85 % | 6.4 (7,560) | photo (round 1) |
+| bank (sod banks) | 1.79 % | 1.72 % | 18.5 (59,700) | photo grain (Grass004 + rock_wall_05 blend); see "Left off" |
+| veg_shrubs | **1.74 %** | 1.54 % | 12.5 (59,700) | **part**: cells 10-15 round 3; gorse 0-3 **this round**; heather, bracken, grass drawn |
+| woodland | 1.66 % | 1.03 % | 8.9 (27,450) | photo (round 1) |
+| air_fence_blue | 1.39 % | 1.32 % | 15.1 (42,040), 11.3 (395) | **drawn** (generated `vinyl_soft`) |
+| bld_wall | 1.25 % | 0.48 % | 8.4 (395) | part (drawn atlas cells, T-115 round 2 scan grain) |
+| kerb, kerb_paint_* | 0.90, 0.61 % | | | photo (rounds 1, 2) |
+| veg_moor | 0.73 % | 0.65 % | 8.3 (17,000) | part (T-114) |
+| tree bark (smooth, rough) | 0.67, 0.48 % | | | photo |
+| fence, fence_wire | 0.65, 0.15 % | | 12.9 (27,450) | photo (round 4) |
+| bld_window | 0.59 % | | | photo (T-115) |
+| far_treeline | 0.34 % | 0 | | drawn (far lane) |
+| barrier_yellow, carpark, race_pad, bld_brick_buff | 0.27-0.32 % each | | | drawn (generated metal, tarmac, pads, brick) |
+| everything else | under 0.25 % each | | | |
+
+**Headline.** The non-road, non-sky screen is 61.8 % of the view. Of it, **70.0 % is photographed**, 6.3 % part and
+23.8 % drawn (within 15 m: 76.5 % photographed, 7.2 % part, 16.4 % drawn). After this round's two items: 70.0 %
+photographed, 10.5 % part, **19.6 % drawn** (within 15 m: 13.3 % part, **10.2 % drawn**). The five largest drawn or part
+materials: veg_crowns 8.35 %, veg_hedge 2.61 %, veg_shrubs 1.74 %, air_fence_blue 1.39 %, bld_wall 1.25 %.
+The crowns alone are 42 % of what is still drawn; they are the next lever, and not a texture one (below).
+
+### Items (both on)
+
+Neither needs a download: both reuse CC0 photos already committed and credited (round 2's `hedge_photo`, Wikimedia
+Commons CC0, author Abraham; T-114's `assets/cc0/plants/gorse`, Wikimedia Commons CC0). Code: `pipeline/textures.py`
+`plant_fill` (new; `plantphoto.fill_cell` with the ragged edge off and the drawn alpha written back), one marked hook in
+`tree_atlases` and one in the `veg_hedge` branch (composed into its grade callback; `pipeline/hedgeart.py` untouched).
+
+| Switch | What | `on: false` restores |
+| --- | --- | --- |
+| `photo_hedgerow` | veg_hedge cells 0-3, 8, 9 (hawthorn, hawthorn in blossom, shoot, bramble, the foxglove and campion rosettes) take the hedge photo's leaves under the drawing's masses (`photo_fill`, scale 0.45, keep 16 px; blossom, flowers and stems as drawn); cells 4, 5 (gorse) the gorse photo at the drawn mean colour, contrast 0.8, highlights held to 1.6 x the median (`clip`: the photo's sunlit flower turned into a lime glow at 15 m, 20,500 first render), drawn flowers kept | the drawn atlas (lap 0.40.21) |
+| `photo_shrubs_gorse` | veg_shrubs cells 0-3 (gorse, gorse in flower) take the gorse photo the same way | the drawn cells (lap 0.40.21) |
+
+Tried and left drawn (atlas previews `work/photo_textures/r5/atl/`): veg_hedge ivy (13, 14) and nettle (15), whose
+stamped CC0 single-leaf scans already read as ivy and nettle and which the beech photo blurred into a generic hedge; the
+shrubs' heather (4, 5) from the 13 Dec ling photo, which is mostly bilberry leaves (greener, broad leaves; T-114 rejected
+it for the same reason); the shrubs' bracken (6, 7), lime blotches on the fine fronds, no gain.
+
+### Readings (sheets `work/photo_textures/sheets5/sheet_<station>.jpg`: before, after, a 1:1 crop, both films)
+
+- **Atlas at 1:1**: clearly better. Hawthorn, shoot and bramble sprigs show real leaves with light and dark gaps where
+  they were flat blobs; the flame-shaped gorse cards show spines and stems where they were an even green fill.
+- **In the views the gain is small.** Changed pixels 1.2 % (20,500), 0.9 % (57,500), 0.6 % (59,700), 0.3 % (5,400),
+  0.2 % (13,500). At 20,500 R the gorse card at 15 m reads spiny rather than flat; at 59,700 (the Nook) the sprigs on the
+  hedge face read a little more leafy; at 57,500 no difference a driver would see. The look of these plants is set by
+  their card shapes (the flame-shaped gorse, the crossed cards; QA "palm-like plants" at 15,770 and 56,300), which is the
+  edge lane's geometry, not the texture.
+- Nothing read worse after the highlight clip. Not judged offline: shimmer at speed (same texel density as before).
+
+### Budgets and proofs
+
+- Texture memory **+0 MB**: veg_hedge 2048 and veg_shrubs 4096, the same sizes and formats (5,592,560 and 22,369,776
+  bytes on and off). Repo +0 (no new assets). Draw calls +0, objects +0, triangles +0: no material, mesh or UV change.
+- Alpha byte-identical by construction and by test (`tests/test_photo_textures_r5.py`), so `tools/alpha_cost.py` is
+  unchanged (the cards' geometry and alpha are the same).
+- Switch-off proof on a real texture build (`textures.py lapview5_off --only veg_hedge,veg_crowns,veg_clusters,veg_shrubs`
+  on a hard-linked view of lap 0.40.20, both items off): veg_hedge, veg_shrubs, veg_crowns, veg_clusters and their four
+  `smc_*_Alba` maps, and every `materials/*.json`, byte-identical to lap 0.40.20. On: only the veg_hedge and veg_shrubs
+  maps change.
+- Game risk: **texture only** (four DDS; no materials.json or material JSON change, no export of meshes needed beyond
+  carrying the new maps). `--only veg_shrubs` alone does not rebuild the tree atlases: include `veg_crowns` (they are
+  written together).
+- Tests: `tests/test_photo_textures_r5.py` (on after `fences_t122`; off = the config without them; only the plant
+  settings change; photos committed, CC0, credited; plant_fill never changes alpha, keeps flowers and the cell mean;
+  veg_hedge alpha identical and only the named cells changed; no road material).
+
+### Left off, and why
+
+- **Tree crowns** (veg_crowns, 8.35 %, the largest drawn material): the photo fill was tried in rounds 2 and 3 and read
+  no better against the sky; there is no CC0 crown scan on Poly Haven or ambientCG. Not repeated: the crowns' look is
+  their card shapes and mass form (edge lane).
+- **Sod banks** (bank, 1.79 %, 18.5 % at the Nook): already a CC0 scan blend. The QA review of lap 0.40.20
+  (`docs/reviews/qa-lap-v0.40.20.md`, finding 2) calls banks lichen-grey (14,640, 15,770: that is `bank_rock`, Rock030 with
+  generated moss, 0.16 % of this audit) or zigzag-striped (59,870, 48,375, 54,640). At 59,700 the render shows the bank as
+  a smooth sheet with long diagonal light bands; the stripes look like the bank mesh's UVs or facets, not the grain.
+  Not done in the time; brief below. The Mountain banks belong to T-127.
+- **Air fences** (air_fence_blue, 1.39 %, in two places): printed vinyl; a CC0 fabric or plastic scan would add only a
+  faint weave under the print. No clear gain expected; not tried.
+- **bld_wall** atlas cells: one whole cell a face (round 4, "Left off").
+
+### Briefs for other lanes
+
+- **Edge lane** (`pipeline/hedgeart.py`, `pipeline/hedgerow.py`, `pipeline/trees.py` shrub cards): the gorse cards are
+  drawn as a flat flame-shaped silhouette (veg_hedge cells 4, 5) and the QA's "palm-like" plants at 15,770 and 56,300 are
+  these and the fern cards; a rounded, ragged mound outline (as `plantphoto.fill_cell`'s ragged edge does for veg_moor)
+  would read as gorse. That changes alpha and coverage (overdraw), so it is a geometry and alpha matter.
+- **Edge lane** (`pipeline/scenery.py` bank faces): the striped bank at 59,700-59,870 R and the flat pale terraces; check
+  the bank faces' UV scale and facet normals before any texture change.
+
+### What to judge in the game
+
+The hedgerow sprigs and gorse at 5-20 m (leafy, spiny, not lime), shimmer on the cards at speed.

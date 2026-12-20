@@ -613,6 +613,42 @@ def photo_fill(rgba, e, seed=0):
     return out
 
 
+def plant_fill(rgba, e, grid):
+    """T-125 round 5 (config/materials.yaml settings.plant_fill.<atlas>): cells of a drawn plant atlas take their texture
+    from a committed CC0 plant photo (assets/cc0/plants/<photo>/photo.jpg, as moor_photo_plants does for veg_moor),
+    through plantphoto.fill_cell: the photo scaled to the drawn cell's mean colour (match colour) or luminance (lum),
+    the drawn cell's broad shading multiplied in. ALPHA IS NEVER CHANGED (ragged edge off, the drawn alpha written
+    back), so the outlines, the coverage and the overdraw stay exactly as drawn. keep_flowers: the drawn flower texels
+    (yellow, white or pink: not green) keep their drawing. Keys: cells {row-major index: {photo, contrast, match, sat,
+    keep_flowers, clip}}. Returns a new RGBA array."""
+    import plantphoto
+    out = rgba.copy()
+    H = rgba.shape[0]
+    n = H // int(grid)
+    for idx, spec in (e.get("cells") or {}).items():
+        spec = spec if isinstance(spec, dict) else {"photo": spec}
+        f = plantphoto.PLANTS / spec["photo"] / "photo.jpg"
+        if not f.exists():
+            print(f"  plant fill: {spec['photo']} missing; cell {idx} stays drawn")
+            continue
+        i = int(idx)
+        r, c = i // int(grid), i % int(grid)
+        sl = (slice(r * n, (r + 1) * n), slice(c * n, (c + 1) * n))
+        a = rgba[sl]
+        ph = np.asarray(Image.open(f).convert("RGB").resize((n, n), Image.LANCZOS), float) / 255.0
+        if spec.get("clip"):   # the photo's own highlights (a sunlit flower) held to clip x its median brightness: matched
+            Lp = ph @ np.array([0.2126, 0.7152, 0.0722])          # to a green cell they turn into a lime glow
+            ph = ph * np.minimum(1.0, float(spec["clip"]) * float(np.median(Lp)) / np.clip(Lp, 1e-4, None))[..., None]
+        rgb, _ = plantphoto.fill_cell(a[..., :3], a[..., 3], ph, ragged=False, match=spec.get("match", "colour"),
+                                      sat=float(spec.get("sat", 1.0)), contrast=float(spec.get("contrast", 1.0)))
+        cov = a[..., 3] > 0.5
+        if spec.get("keep_flowers"):
+            d = a[..., :3]
+            cov = cov & ((d[..., 1] - np.maximum(d[..., 0], d[..., 2])) > -0.02)
+        out[sl][..., :3] = np.where(cov[..., None], rgb, a[..., :3])
+    return out
+
+
 # ----------------------------------------------------------------------------- build
 def read_materials(build: Path):
     names = []
@@ -973,6 +1009,9 @@ def tree_atlases(tex, put, keep=None, grade=None):
             f_ = float(S_.get("leaf_atlas_scale", 1)) / 2.0              # the numbers are for leaf_atlas_scale 2
             pf = {**pf, **{k_: float(pf[k_]) * f_ for k_ in ("scale", "keep_px", "block_px") if k_ in pf}}
             a = photo_fill(a, pf, seed=sum(map(ord, mat)))
+        pp = (S_.get("plant_fill") or {}).get(mat)                       # T-125 round 5 (config/materials.yaml)
+        if pp:
+            a = plant_fill(a, pp, trees.GRID)
         if grade and grade.get(mat):
             a = materials_json.calibrate(a, grade[mat], a[..., 3] >= ALPHA_REF / 255)
         if keep is not None:
@@ -1980,6 +2019,19 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True, co
             import hedgeart
             gr = (S.get("leaf_grade") or {}).get(name)
             cal = (lambda a: materials_json.calibrate(a, gr, a[..., 3] >= ALPHA_REF / 255)) if gr else None
+            # T-125 round 5 (config/materials.yaml photo_hedgerow): the photo's leaves and the plant photos under the
+            # drawn hedgerow plants, before the grade; alpha untouched. None = as 0.40.21.
+            pfh = (S.get("photo_fill") or {}).get(name)
+            pph = (S.get("plant_fill") or {}).get(name)
+            if pfh or pph:
+                cal0 = cal
+
+                def cal(a, cal0=cal0, pfh=pfh, pph=pph):
+                    if pfh:
+                        a = photo_fill(a, pfh, seed=sum(map(ord, name)))
+                    if pph:
+                        a = plant_fill(a, pph, hedgeart.GRID)
+                    return cal0(a) if cal0 else a
             keep = {}
             entries[name] = hedgeart.texture_entry(name, put, ALPHA_REF, SHADERS, cal, keep=keep)
             if name in pbr_scen and "rgba" in keep:
