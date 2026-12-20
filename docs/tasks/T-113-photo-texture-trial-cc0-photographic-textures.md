@@ -6,11 +6,11 @@ sections: [all]
 priority: 1
 status: in-progress
 depends: []
-owner: photo-textures-2 (Opus agent)
-branch: photo-textures-2
+owner: photo-textures-3 (Opus agent)
+branch: photo-textures-3
 needs_chris:
 validated_by: Chris, on before/after renders and then a drive
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Objective
@@ -40,3 +40,5 @@ materials (`assets/cc0`: stone walls, bark, grass, roofs); kerbs, fences, foliag
 - 2026-12-19: claimed by photo-textures (Opus agent)
 - 2026-12-19: released: round 1 merged (photo-textures 5ba6730, 1,028 tests) - texture_budget.items.photo_* switches - kerbstone, footway and woodland floor from Poly Haven CC0 scans, render walls without the black speckle, softer whitewash, stone walls keeping 30 per cent of the scan's colour, painted-kerb materials (no mesh uses them yet); +28.7 MB textures; road surface and paint untouched; photo_grass_colour off. Audit - hedge 12 per cent of the screen (43 on hedged lanes), crowns 10.7, clusters 5.1 - still generated art. Coordinator's reading - a modest gain; the kerb at 35,880 still pale. Round 2 - hedge faces, crowns, bark and painted kerbs from CC0 photographs
 - 2026-12-19: claimed by photo-textures-2 (Opus agent)
+- 2026-12-20: released: round 2 merged (photo-textures-2 0f5945b, 1,051 tests) - texture_budget.items photo_hedge_face, photo_hedge_edge, photo_clusters (a CC0 beech hedge photograph quilted to a seamless 4 m tile under the hedge's own light and colour; alpha byte-identical; the lime blotches gone, 9,590 R too), photo_bark (ambientCG Bark005 on bark_smooth), photo_kerb_tone, and raised_kerbs_t109.kerb_paint_t113 (painted kerbs on kerb_paint_white and kerb_paint_black, up to +2 draw calls a Markings chunk with painted kerbs); photo_crowns shipped off (flattens the crowns' sub-clumps). +0 MB textures, +15.9 MB repo. Coordinator's reading - clipped hedges read as real leaves (33,300 L, 33,150); tall hedges at 9,590 R and 18,450 R read as even wallpaper, they need light and shade across the face. Round 3 - that macro light and shade, verge and field grass, crowns
+- 2026-12-20: claimed by photo-textures-3 (Opus agent)
