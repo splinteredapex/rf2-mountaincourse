@@ -3797,3 +3797,59 @@ Switch `scenery.fences_t122` (all parts on except `bray_wall`). Details, costs a
 - Road paint, surface, line: none. `track.obj` RaceSurface groups identical on and off in all six sections; verge groups
   change only where the Bray fix was on (it ships off).
 
+
+## 20 Dec 2026: T-123, buildings round 3: a film row on its own building, the QA's leftovers, the red tile (section builds only; no lap build, no game run)
+
+Branch `buildings-r3`. Each change ships on, behind its own switch; `false` = as lap 0.40.20.
+Road paint, surface, line: none. `track.obj` is the same with the switches on and off.
+
+**A film row styles what it describes** (`scenery.film_match_t123`, `pipeline/film_buildings.py` `t123_reject`). Why: QA
+actions 11 and 31 (`docs/reviews/qa-buildings-v0.40.19.md`). A survey row styled every map outline on its side within
+12 m of its stations and 45 m of the edge. Three limits now. (1) A row about one building (a hall, a shop, a public
+building, "other") logged at the footway (set-back 0-2) styles no outline 14 m or more back. Homes keep their own kerb
+rule. (2) A row whose subject is a portaloo, a tent, a marquee, a stall or a bus shelter styles no outline over 12 m2.
+(3) Such a row styles one outline of any length, plus the outlines sharing a wall with it, unless its notes say several.
+Before, that held only for rows up to 30 m. It picks among outlines no better row already holds. A landmark in reach
+takes the row and nothing else is styled.
+Lap-wide (replayed on lap 0.40.19's `buildings.csv`; ESTIMATED): 5 outlines lose a row by (1), 4 by (2). Up to 20 more
+are in rows that (3) narrows, most of them kept as parts of one building. By (1): the two houses behind the Old
+Courthouse (22,977 / 22,985 R), the Greeba Castle gate row on a barn 40 m back (9,366 R), a stone outbuilding row on an
+outline 20 m back (21,788 L), a shed row on a house 15 m back (1,876 L). By (2): the steel store at 42,039 R, two houses
+at 6,392 / 6,415 L painted green and timber by a "green timber bus shelter" row, a house at 33 L painted by the
+Grandstand marquee row. Checked in the films: 22,977 / 22,985 R (360 1577.6 s, car 1330.6 s: white render, grey slate),
+42,039 R (the QA's three films). Section 38.15-38.4 km: the flats (38,233-38,246 L) and the showroom keep their look; one
+outbuilding 40 m back changes cream from grey.
+Cost: Kirk Michael section (22.7-23.2 km) 122,782 scenery faces against 122,830, 153 objects both.
+
+**The QA's leftovers** (`scenery.qa_buildings_t123`, rows appended to `data/building_fronts.csv`, `hand_typed_t123`).
+- Action 31, done: 651d7a4c and e6ed0571 white render, grey slate, gabled (SEEN 360 1577.6 s, car 2022 1330.6 s).
+- The Mitre drawn twice: not seen. Render of section 22.7-23.2 km from 23,000 m: the Mitre once, its south wing apart.
+- 39,239 R `2aea51fa` (55 m back, cream, slate, hipped): 360 2606.0 / 2609.0 s show red tile bungalows and a dark
+  grey-brown tiled house there; car and 2023 see hedge and trees. Which outline is which: cannot tell. Left.
+- 58,665 R `2a3fe608` (white, tile_brown): 360 3614.5 s a red-brown tile roof behind the wall; car and 2023 hedge. Keep.
+- Behind the Courthouse, `dbbe8fd1` (T-120 action 30, slate_grey): 360 1578.9 s shows its roof red-brown tile. One film; left.
+- Actions 20, 21, 22, 29, 35, 36, 37: not read again in this round (time). Still low confidence.
+
+**Buildings the map lacks**: none added. Each was seen in one film only.
+- 19,040 L, the green-and-blue hut: 360 1370.3 / 1370.7 s, about 25 m back beyond a slate roof below the road. Car 2022
+  1119.5-1120.5 s and 2023 397.1 s: hedge and trees on the left.
+- 20,010-20,030 L, the whitewashed cottage: 360 1423.9-1424.6 s, close beside the camera, slate roof, glass-block window.
+  Car 2022 1168.6-1172.2 s and 2023 415.0-415.8 s: a hedge, then a low stone wall under trees on the left. If it is
+  there, the hedge screens it from a driver's seat. The 360 times are ESTIMATED to a few seconds.
+- 26,830-26,850 R, the dark timber shed: car 2022 1555.6 / 1556.7 s, plain, a small gabled shed on the right verge. The
+  2023 film (550.4-551.0 s) shows a tunnel of leaves; the 360 (1800.6-1802.6 s) trees. The car's place is ESTIMATED.
+
+**The red tile** (`scenery.tile_red_t123`, `pipeline/styles.py` `tile_red_brown`). tile_red rendered a bright orange (Ramsey
+edge, offline: 200, 120, 80; G/R 0.60, B/R 0.40). In the 360 lap at 39,205-39,239 R (2606.0, 2609.0 s) the red tiles
+read 143, 96, 93 and 166, 117, 109 (G/R 0.67-0.70, B/R 0.65). Every textured tile_red roof is now drawn in tile_red_brown
+(0.46, 0.31, 0.28), under the family's brightest look, so no other tint moves. ESTIMATED: the albedo. Cost: none
+(section 38.8-39.3 km: 115,681 faces, 164 objects, on and off). Bray Hill's semis were not read (time).
+The Ramsey edge's left side (car 2022 2229.5 / 2231.0 s, 360 2588.0 s): dark grey-brown concrete tile, one red tile
+roof, white walls, some slate. T-120's zone stands. tile_brown renders a light tan there; the films' brown tile is
+darker (tile_dark_brown). That is a next step.
+
+**Off-state proof.** Section 22.7-23.2 km built with the three switches off, compared with the same section from the base
+code (grip-and-events 363963b): all 46 files byte for byte the same (`build_info.yaml`, `preview.png` left out).
+
+- ESTIMATED until driven: the limits (14 m, 12 m2), the albedo. In the game: Kirk Michael behind the Courthouse, Ramsey's
+  red roofs, 6,392 / 6,415 L (no longer green).

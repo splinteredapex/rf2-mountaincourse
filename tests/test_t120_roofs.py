@@ -115,7 +115,8 @@ def test_qa_house_rows_appended_and_typed():
     rows = list(csv.DictReader((ROOT / "data/building_fronts.csv").open(encoding="utf-8")))
     qa = [r for r in rows if r.get("enabled") == "qa_buildings_t120"]
     assert len(qa) == 20
-    assert rows[-len(qa):] == qa                                      # appended at the end, never inserted
+    i0 = rows.index(qa[0])                                            # appended in one block, never inserted (later
+    assert rows[i0:i0 + len(qa)] == qa and all(r.get("enabled") for r in rows[i0 + len(qa):])   # tasks append after it, T-123)
     sc = _y("course.yaml")["scenery"]
     assert {r["map_id"] for r in qa} == set(sc["hand_typed_t120"])
     by = {r["map_id"]: r for r in qa}

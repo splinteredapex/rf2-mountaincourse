@@ -184,6 +184,13 @@ FAMILY_ONLY = {
     "brick_school_dark": (0.34, 0.29, 0.28),
     # ... and its roofs: a mauve-grey-brown concrete tile, below tile_red / tile_grey in every channel (FAMILY_RGB kept).
     "tile_mauve": (0.40, 0.35, 0.35),
+    # The red concrete-tile roofs the films show (T-123, scenery.tile_red_t123): a dull red-brown, where tile_red renders a
+    # bright orange (offline, lap 0.40.19's Ramsey edge: 200, 120, 80, G/R 0.60, B/R 0.40). SEEN 360 lap 2606.0 and 2609.0 s
+    # (Ramsey edge, 39,205-39,239 R, daylight): 143, 96, 93 and 166, 117, 109 (G/R 0.67-0.70, B/R 0.65); 360 lap 2587.5 s
+    # (38,950 L, low evening sun, so warmer): 180, 130, 92 (G/R 0.72); 360 lap 1578.9 s (Kirk Michael, the outbuilding
+    # behind the Old Courthouse) the same dull red. Below tile_red / tile_grey in every channel (FAMILY_RGB kept).
+    # ESTIMATED: the albedo, by those ratios, a little darker than tile_red as the films' roofs read beside white walls.
+    "tile_red_brown": (0.46, 0.31, 0.28),
     # Sulby Bridge's parapet (15 Dec, landmark pass G, scenery.sulby_bridge_v2): coursed red-brown sandstone rubble with
     # a flat coping of the same stone, paler. SEEN 2023 onboard 650.2 s (crop z_sb_wall): the road face in shade about
     # 74-80, 71-74, 74-75 (warm purple-brown against the grey road's 153, 150, 149 in sun), the coping's top 108, 101,
@@ -212,7 +219,7 @@ FAMILY = {
     "bld_timber": ["timber_dark"],
     "bld_concrete": ["concrete"],
     "bld_slate": ["slate_grey", "slate_dark", "slate_blue", "lead_grey"],
-    "bld_tile": ["tile_red", "tile_brown", "tile_grey", "tile_dark_brown", "tile_mauve"],
+    "bld_tile": ["tile_red", "tile_brown", "tile_grey", "tile_dark_brown", "tile_mauve", "tile_red_brown"],
     "bld_metalroof": ["metal_grey", "metal_green", "metal_red"],
     "bld_flatroof": ["felt_dark", "flat_grey"],
     # tree trunks (bark textures, config/materials.yaml)
@@ -227,8 +234,14 @@ FAMILY_RGB = {fam: tuple(max(_LOOK_RGB[l][k] for l in looks) for k in range(3)) 
 LOOK_FAMILY = {l: fam for fam, looks in FAMILY.items() for l in looks}
 
 
+# T-123 (scenery.tile_red_t123): every textured tile_red roof drawn in this look instead (set by Scenery). [None] = as 0.40.20.
+TILE_RED_AS = [None]
+
+
 def family_of(look):
     """(material, tint 0..1) for a look drawn with a textured family, else None."""
+    if look == "tile_red" and TILE_RED_AS[0]:
+        look = TILE_RED_AS[0]
     fam = LOOK_FAMILY.get(look)
     if fam is None:
         return None

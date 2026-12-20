@@ -751,6 +751,9 @@ class Scenery:
         _FILM_CELLS.clear()                 # film_edge_cells is cached per file: the switch may differ between builds
         import film_buildings as _fb
         _fb.SKIP_PLANTS[0] = FILM_SKIP_PLANTS[0]
+        import styles as _styles
+        _trt = self.c.get("tile_red_t123") or {}
+        _styles.TILE_RED_AS[0] = str(_trt.get("look", "tile_red_brown")) if _trt.get("enabled", False) else None
         self.root = root
         self.pe, self.pn, self.te, self.tn, self.half, self.st = pe, pn, te, tn, half, st
         self.le, self.ln = -tn, te
