@@ -926,6 +926,9 @@ landmarks:
                  parts: [[0.0, 1.0, 9.0, 2, 1.5]]}
     style: {kind: detached, wall: pebbledash_grey, roof: slate_dark, roof_shape: flat, storeys: 3, windows: false, door: false, chimneys: 0}
     measured: footprint 92 m2, 4 m from the right road edge (map); seen in the 2022 road-car film (7,160-7,200 R) and the 2023 onboard (158.5 s) a tall grey rendered house with a battlemented parapet and white sash windows on three floors
+    # T-137 (QA round 2 of lap 0.40.22, "a plain grey three-storey box"): the dark grey-brown render both films show
+    # (styles.FAMILY_ONLY render_dark_taupe); scenery.qa_buildings_t137 false = the pale pebbledash_grey of 0.40.22
+    looks_when: {switch: qa_buildings_t137, swap: {pebbledash_grey: render_dark_taupe}}
     estimated: heights, window layout and size; the door is not drawn
 
   # ---- Co-op Food, Crosby (14 Dec 2026, Chris: "a new Co-op Food store with a Costa, on the left just before The
@@ -1925,8 +1928,26 @@ landmarks:
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), small white-painted cottage (not bare stone), slate roof, white end chimneys, low stone wall at the road; front garden used as a spectator area in race weeks
     estimated: windows
 
+  # T-137 (20 Dec, QA round 2 of lap 0.40.22): drawn as a chapel, not the plain two-storey block of sash windows the
+  # house rules gave it. SEEN 2023 onboard 421.6 s (20,352 L): a white rendered chapel, its gable to the approaching
+  # rider with a pointed arch drawn in the render and a lower white annex before it, the long side to the road with
+  # tall arched windows, a slate roof; car 2022 1184.5-1186.0 s the same gable and arched windows. ESTIMATED: heights,
+  # pitch, window counts and sizes. switch scenery.qa_buildings_t137 (false = the entry below, as 0.40.22).
+  - name: Barregarrow Chapel (T-137)
+    building: Barregarrow Chapel
+    switch: qa_buildings_t137
+    model: chapel
+    model_only: true
+    model_opts: {wall: render_white, side_wall: render_white, roof: slate_grey, pitch_deg: 45, wall_m: 4.4, keep_axis: true,
+                 front_windows: 1, window_w: 1.2, sill_m: 1.4, head: 0.9, side_windows: 3, side_sill_m: 1.2, side_window_w: 1.0,
+                 surround: sill_stone, road_openings: [window, window, window]}
+    style: {kind: church, wall: render_white, roof: slate_grey, chimneys: 0}
+    measured: footprint (map, 134 m2, 3.8 m from the left edge); seen in the 2023 onboard (421.6 s) and the car film 2022 (1184.5-1186.0 s) a white rendered chapel, gable to the approach, tall arched windows
+    estimated: heights, pitch, window counts and sizes; the annex is not drawn
+
   - name: Barregarrow Chapel
     building: Barregarrow Chapel
+    switch: "!qa_buildings_t137"
     style: {kind: church, wall: render_white, roof: slate_grey, chimneys: 0}
     measured: footprint (map)
     estimated: colours
@@ -3481,6 +3502,14 @@ landmarks:
     height_m: 1.0
     width_m: 0.45
     look: render_white
+    # T-137 (QA round 1 of lap 0.40.20, "one plain grey panel by the Swan, in neither film"): this wall drew in smooth
+    # render_white, grey in the shade, beside the whitewashed rubble of the corner wall it runs into; the films show one
+    # wall, whitewashed rubble with a flat top (2023 onboard 775.0-775.8 s; car 2022 2,170.1 s its west end at the gable,
+    # rubble under the whitewash). Drawn in the corner wall's wall_white while scenery.qa_buildings_t137 is on (false =
+    # smooth render_white, as lap 0.40.22). SEEN; ESTIMATED: that the two lengths are the same build.
+    material: wall_white
+    material_switch: qa_buildings_t137
+    note: whitewashed rubble wall with a flat top
     measured: seen in the 2023 onboard (775.0-776.4 s), a waist-high white-painted wall from the gable block's corner round the inside of the right-hander in front of the Swan, people standing behind it; car2022 2170 s the wall's west end at the gable
     estimated: stations (+-5 m; the start at the gable block's east corner, frame u 9.3), 2.6 m behind the kerb
 

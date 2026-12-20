@@ -4122,3 +4122,21 @@ and surface are unchanged. Correction to the entry above: Cronk-y-Voddy 16,317-1
 In the game: Lezayre Road (Milntown 36,860 L), Rhencullen 24,300 L, Sulby, Braddan to Union Mills R, Glen Helen R and
 Crosby R kerbs should be black and white with no dashes beside them, dashes only across side-road mouths and drives.
 Runs, frames and confidence: `docs/kerb-form.md` "T-135".
+
+## 20 Dec, 09:52: T-137 built (section builds only; no lap build, no game run)
+
+QA round 2 of lap 0.40.22, objects lane. No change to the road line, heights, width, camber, surface or paint.
+Switches, all on: `scenery.paint_t137`, `scenery.qa_buildings_t137`, `scenery.gates_t137` (`config/course.yaml`) and
+`race_day.t137` (`config/dressing.yaml`); `false` = as lap 0.40.22. Details, film times and counts:
+`docs/race-dressing.md` "T-137".
+- Pastel fronts: lap 0.40.22 had 49 of 2,213 buildings in paint colours (36 from 19 film rows reaching every building
+  near them, 13 by rule) plus about 30 terrace units, in tones stronger than the films. Now one building per colour row,
+  the rest white/cream or the row's plain look, tones toned down, rule paint at weight 0.2; grey tile roofs no longer olive.
+- Race week: Ballaugh blue sheeting (R), the Ballacrye scaffold tower, Barregarrow yellow mouth barriers, Ginger Hall
+  order (R) and end (L), the Mountain Box blue barrier at the wall's end and the bales in two pairs, Ballaspur continuous.
+- Buildings: Barregarrow chapel modelled, Crosby house dark taupe, the Swan's wall whitewashed, Ballahutchin field gate.
+In the game: Union Mills, Kirk Michael and May Hill fronts mostly white and cream; check the chapel at Barregarrow and
+the blue sheeting at Ballaugh Bridge.
+Briefs: edge lane, Handley's 19,000-19,040 R cream wall along the side lane (likely `side_road_boundaries` town flavour;
+car 2022 1,119.4 s shows a concrete apron and a grass bank); platform, Greeba 9,650 `air_fence_blue` texture; hoardings,
+the Creg 55,380 board art and setback.

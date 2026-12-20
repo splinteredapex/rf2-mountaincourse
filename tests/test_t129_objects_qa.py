@@ -48,16 +48,20 @@ def test_building_rows_name_their_outline_and_film():
 
 
 def test_rows_appended_not_inserted():
-    """Data rows are pinned by line (tools/film_rekey.py): the T-129 rows are the file's last."""
+    """Data rows are pinned by line (tools/film_rekey.py): the T-129 rows come after every earlier row (later rounds,
+    T-137 on, append after them)."""
     rows = list(csv.DictReader((ROOT / "data/building_fronts.csv").open(encoding="utf-8")))
     tags = [r["enabled"] for r in rows]
     first = tags.index("qa_buildings_t129")
-    assert all(t == "qa_buildings_t129" for t in tags[first:])
+    later = ("qa_buildings_t129", "qa_buildings_t137")
+    assert all(t in later for t in tags[first:])
 
 
 def test_race_day_t129_is_last_in_race_day():
     rd = yaml.safe_load((ROOT / "config/dressing.yaml").read_text(encoding="utf-8"))["race_day"]
-    assert list(rd)[-1] == "t129" and rd["t129"]["enabled"] is True
+    keys = list(rd)
+    assert keys.index("t129") > keys.index("t117") and all(k in ("t137",) for k in keys[keys.index("t129") + 1:])
+    assert rd["t129"]["enabled"] is True
 
 
 def _row(film, side, value, a, b, kind="barrier"):

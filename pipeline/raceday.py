@@ -169,6 +169,13 @@ def mouth_fixes():
         t129_ = rd_.get("t129") or {}
         if c and t129_.get("enabled", False) and t129_.get("rows"):
             c = {**c, "rows": list(t129_["rows"]) + list(c.get("rows") or [])}
+        # T-137 (20 Dec): race_day.t137.rows and .add, the QA of lap 0.40.22 (Ginger Hall's boards and blocks where the
+        # 2023 onboard has them, the Mountain Box's second copy dropped, Ballaugh's approach sheeting, the Ballacrye
+        # scaffold); false = as lap 0.40.22
+        t137_ = rd_.get("t137") or {}
+        if c and t137_.get("enabled", False):
+            c = {**c, "rows": list(t137_.get("rows") or []) + list(c.get("rows") or []),
+                 "add": list(c.get("add") or []) + list(t137_.get("add") or [])}
         if c and not c.get("t105", False):
             pass
         elif c:                                         # on: a t105 entry speaks first for a row an older one also matches

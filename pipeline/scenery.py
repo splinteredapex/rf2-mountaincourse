@@ -221,6 +221,11 @@ FILM_RANK.update(CAR2022_RANK)
 CAR2022_ON = [True]
 
 
+def _styles_paint_on():
+    import styles as _st
+    return _st.paint_on()
+
+
 def with_car2022(rank):
     """A pass's film ranks with the 2022 road-car film's added (CAR2022_RANK) while scenery.film.car2022 is on."""
     return {**rank, **CAR2022_RANK} if CAR2022_ON[0] else {k: v for k, v in rank.items() if k[0] != "video_car2022"}
@@ -757,6 +762,8 @@ class Scenery:
         import styles as _styles
         _trt = self.c.get("tile_red_t123") or {}
         _styles.TILE_RED_AS[0] = str(_trt.get("look", "tile_red_brown")) if _trt.get("enabled", False) else None
+        _pt = self.c.get("paint_t137") or {}       # T-137: house paint as the films show it (styles.PAINT_T137)
+        _styles.PAINT_T137[0] = dict(_pt) if _pt.get("enabled", False) else None
         self.root = root
         self.pe, self.pn, self.te, self.tn, self.half, self.st = pe, pn, te, tn, half, st
         self.le, self.ln = -tn, te
@@ -4590,7 +4597,58 @@ class Scenery:
             w = fs["film_walls"][int(rng_for(("filmwall", round(float(poly.centroid.x)), round(float(poly.centroid.y)))).integers(len(fs["film_walls"])))]
             fs["wall"] = w
             fs["chimney"] = "chimney_stone" if w.startswith("stone") else ("chimney_brick" if w.startswith("brick") else "chimney_render")
+        if _styles_paint_on():
+            fs = self._paint_t137(fs, best[2], poly)       # T-137: the row's colour on one building (styles.paint_units)
         fs["film_source"] = f"film:{best[2]['film'].replace('video_', '')}@{best[2]['t']}s"
+        return fs
+
+    def _paint_t137(self, fs, fr_, poly):
+        """T-137 (scenery.paint_t137): a film row read here (not by film_buildings.apply) that names a paint colour gives
+        it to one building, the one nearest the road of those the row covers that no other route styles; the others take
+        the row's white, cream, stone or brick, or the rule's look if it names none (film_buildings.paint_one_per_row)."""
+        import film_buildings as _fb
+        import styles as _st
+        fs["film_plural"] = bool(_fb.PLURAL.search(fr_.get("notes", "")))
+        walls = list(fs.get("film_walls") or ([fs["wall"]] if fs.get("wall") else []))
+        cols = [w for w in walls if _st.is_paint_colour(w)]
+        if not cols or not self.c["paint_t137"].get("one_per_row", True):
+            return fs
+        key = (fr_["film"], fr_["a"], fr_["b"], fr_["side"], fr_["value"])
+        keepers = self.__dict__.setdefault("_paint_keepers", {})
+        if key not in keepers:
+            near = None
+            for j, (_, g) in enumerate(self.buildings):
+                if j in self.film_style or (self.landmarks.for_building(j) if getattr(self, "landmarks", None) else None):
+                    continue
+                for pg in ([g] if g.geom_type == "Polygon" else list(getattr(g, "geoms", []))):
+                    ext = np.asarray(pg.exterior.coords)[:, :2]
+                    _, i = self._fb_tree.query(ext)
+                    o = (ext[:, 0] - self.pe[i]) * self.le[i] + (ext[:, 1] - self.pn[i]) * self.ln[i]
+                    k = int(np.argmin(np.abs(o) - self.half[i]))
+                    d = float(abs(o[k]) - self.half[i[k]])
+                    if ("L" if o[k] > 0 else "R") != fr_["side"] or d > 45 or \
+                            float(self.st[i].max()) < fr_["a"] - 8 or float(self.st[i].min()) > fr_["b"] + 8:
+                        continue
+                    if near is None or (pg.area < 45.0, d) < near[0]:     # the house before its shed, then the nearest
+                        near = ((pg.area < 45.0, d), (round(float(pg.centroid.x), 1), round(float(pg.centroid.y), 1)))
+            keepers[key] = near[1] if near else None
+        if keepers[key] == (round(float(poly.centroid.x), 1), round(float(poly.centroid.y), 1)):
+            self.stats["paint_t137_rowb_kept"] = self.stats.get("paint_t137_rowb_kept", 0) + 1
+            return fs
+        plain = [w for w in walls if not _st.is_paint_colour(w)]
+        if plain and fs["film_plural"]:
+            fs["wall"] = fs["wall"] if fs.get("wall") in plain else plain[0]
+            fs["film_walls"] = plain
+            fs["chimney"] = "chimney_stone" if fs["wall"].startswith("stone") else (
+                "chimney_brick" if fs["wall"].startswith("brick") else "chimney_render")
+        elif _st.paint_other(("rowb", round(float(poly.centroid.x), 1), round(float(poly.centroid.y), 1))):
+            fs["wall"] = _st.paint_other(("rowb", round(float(poly.centroid.x), 1), round(float(poly.centroid.y), 1)))
+            fs["film_walls"] = [fs["wall"]]                         # T-137: white or cream, as the films show the rest
+            fs["chimney"] = "chimney_render"
+        else:
+            for k_ in ("wall", "film_walls", "chimney"):
+                fs.pop(k_, None)
+        self.stats["paint_t137_rowb_plain"] = self.stats.get("paint_t137_rowb_plain", 0) + 1
         return fs
 
     def _building_facts(self, r, poly, idx):
@@ -4791,7 +4849,7 @@ class Scenery:
         film = None if override and not override.get("_hand") else self._film_style(poly, st_["kind"])
         if film:
             # the film row's colour, storeys, roof and kind (SEEN) replace the rule's random pick
-            st_.update({k: v for k, v in film.items() if k in st_ or k in ("film_walls", "film_order", "wall_ground", "glazed")})
+            st_.update({k: v for k, v in film.items() if k in st_ or k in ("film_walls", "film_order", "film_plural", "wall_ground", "glazed")})
             if film.get("kind") and film["kind"] != "shop":
                 st_["shopfront"] = False            # the film calls it a house or a terrace: no shopfront by the rule's dice
             st_["source"] = (st_["source"] + ";" if st_["source"] != "rule" else "") + film["film_source"]
@@ -4801,7 +4859,7 @@ class Scenery:
                 st_["ridge"] = "road"
             self.stats["buildings_styled_from_film"] = self.stats.get("buildings_styled_from_film", 0) + 1
         if override:
-            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order", "fascia_image", "fascia_sign_look", "fascia_at", "wall_ground", "glazed")})
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order", "film_plural", "fascia_image", "fascia_sign_look", "fascia_at", "wall_ground", "glazed")})
             st_["source"] = override.get("_source", st_["source"] + ";hand" if override.get("_hand") else "landmark")
             if "storeys" in override or "storey_h" in override:
                 # a landmark's storey count sets its wall height (it only changed the label before, so the
@@ -5051,6 +5109,7 @@ class Scenery:
             fwd_ = float(np.dot(t_dir, road_dir)) >= 0
             np_ = max(1, int(round(ln / 5.5)))
             ip_ = 0
+            painted_ = set()
             while at_ < ln - 3.0:
                 w_ = ln / np_ if order_ else float(hr.uniform(4.5, 6.5))
                 w_ = min(w_, ln - at_)
@@ -5059,6 +5118,17 @@ class Scenery:
                     zt_ = min(eave + float(fr(((p0_ + p1_) / 2)[None])[0]), eave + 50) - 0.05
                     lk_ = looks_[min(ip_ if fwd_ else np_ - 1 - ip_, len(looks_) - 1)] if order_ else str(hr.choice(looks_))
                     ip_ += 1
+                    if _styles_paint_on() and not order_:
+                        # T-137: a rule's panel colour kept at rule_colour_weight; a film row's colour on one panel only
+                        # (several if the row speaks of houses and names only colours)
+                        import styles as _st
+                        if not st_.get("film_walls"):
+                            lk_ = _st.paint_keep(lk_, looks_, ("panel", round(float(cx)), round(float(cy)), ip_))
+                        elif _st.is_paint_colour(lk_) and lk_ in painted_ and \
+                                not (st_.get("film_plural") and all(_st.is_paint_colour(l_) for l_ in looks_)):
+                            plain_ = [l_ for l_ in looks_ if not _st.is_paint_colour(l_)] or ["render_white"]
+                            lk_ = plain_[ip_ % len(plain_)]
+                        painted_.add(lk_)
                     lay.textured("Buildings", lk_, cx, cy,
                                  [P(*p0_, top_ground), P(*p1_, top_ground), P(*p1_, zt_), P(*p0_, zt_)],
                                  normal=np.array([*outward, 0.0]))
@@ -8659,8 +8729,19 @@ class Scenery:
                 a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
                 for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                     tree_cells.update((side, c) for c in range(int(a // 10), int(b // 10) + 1))
+        # gates_t137 (T-137): a field gate the survey logged from the 2022 car film only (rank under 2, so no gap was cut and
+        # no gate hung) is taken where scenery.gates_t137 lists it and the 2023 film shows it too. false = as lap 0.40.22
+        g137_ = self.c.get("gates_t137") or {}
+        g137_at_ = list(g137_.get("at") or []) if g137_.get("enabled", False) else []
+
+        def _g137(r_):
+            if r_["value"] != "field_gate" or not g137_at_:
+                return False
+            m_ = (float(r_["station_from_m"]) + float(r_["station_to_m"])) / 2
+            return any(sd_ == r_["side"] and abs(m_ - float(at_)) <= float(w_) for at_, sd_, w_ in g137_at_)
         for r in rows_:
-            if r["kind"] == "opening" and rank.get((r["film"], r["confidence"]), 0) >= 2 and r["value"] in OPENING_M:
+            if r["kind"] == "opening" and (rank.get((r["film"], r["confidence"]), 0) >= 2 or _g137(r)) \
+                    and r["value"] in OPENING_M:
                 a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
                 if any(fix_on(self.c, d_) and d_.get("side") == r["side"] and d_.get("film", r["film"]) == r["film"]
                        and abs(float(d_["at_m"]) - (a + b) / 2) <= float(d_.get("tol_m", 3.0))
@@ -10446,8 +10527,19 @@ class Scenery:
                 ia, ib = int(np.searchsorted(st0, a_)), int(np.searchsorted(st0, b_))
                 if ia < 3 or ib > len(st0) - 4 or ib <= ia:
                     continue
-                if not (self.lined[ia - 3:ia, col].any() and self.lined[ib:ib + 3, col].any()):
+                # gates_t137 (T-137, scenery.gates_t137): film field gates hung where the edge is drawn on one side only,
+                # at the stations listed (Ballahutchin 4,853 L: the metal field gate at the start of the left wall, open
+                # verge before it; SEEN 2023 123.1 s, car 2022 324.6 s). false = as lap 0.40.22 (both sides needed)
+                g137_ = self.c.get("gates_t137") or {}
+                one_side_ = kind == "field_gate" and g137_.get("enabled", False) and any(
+                    sd_ == side and abs((a_ + b_) / 2 - float(m_)) <= float(w_) for m_, sd_, w_ in g137_.get("at") or [])
+                if not (self.lined[ia - 3:ia, col].any() and self.lined[ib:ib + 3, col].any()) and not (
+                        one_side_ and (self.lined[ia - 3:ia, col].any() or self.lined[ib:ib + 3, col].any())):
+                    if one_side_:
+                        self.stats["gates_t137_no_edge"] = self.stats.get("gates_t137_no_edge", 0) + 1
                     continue                                    # no wall or hedge either side: nothing to hang a gate on
+                if one_side_:
+                    self.stats["gates_t137"] = self.stats.get("gates_t137", 0) + 1
                 k = (ia + ib) // 2
                 o = self.half[k] + 1.0
                 c = np.array([self.pe[k] + sg * self.le[k] * o, self.pn[k] + sg * self.ln[k] * o])

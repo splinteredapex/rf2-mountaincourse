@@ -52,6 +52,7 @@ import numpy as np
 
 import house_detail
 from styles import CELLS, DOOR_STYLES, LOOK_FAMILY, cell_uv, door_uv, window_uv
+import styles as _styles
 
 TRIM = "HouseTrim"
 UP = np.array([0.0, 0.0, 1.0])
@@ -1111,6 +1112,9 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         order = bool(st_.get("film_order")) and len(film_walls) > 1
         ja, jb = (int(tree.query(q_)[1]) for q_ in (a, b))
         fwd = sc.st[jb] >= sc.st[ja]
+        # T-137 (scenery.paint_t137): a colour the film row names goes to one house of the terrace, not every other one
+        paint_ = None if order or "film_plural" not in st_ else _styles.paint_units(
+            _styles.rng_for(("paint_units", facts["id"])), film_walls, n, bool(st_.get("film_plural")))
         for i in range(n):
             lk = dict(looks)
             lk["door"] = door_style()
@@ -1118,8 +1122,12 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                 lk["wall"] = film_walls[min(i if fwd else n - 1 - i, len(film_walls) - 1)]
             elif len(film_walls) > 1:
                 lk["wall"] = str(hr.choice(film_walls))
+                if paint_:
+                    lk["wall"] = paint_[i]
             elif row is None and not stone and not brick and n > 1 and hr.random() < 0.45:
-                lk["wall"] = str(hr.choice(PASTELS))
+                lk["wall"] = _styles.paint_keep(str(hr.choice(PASTELS)), PASTELS, ("terrace_unit", facts["id"], i))
+            elif paint_:
+                lk["wall"] = paint_[i]
             g_ = float(hr.uniform(0.9, 1.0))
             lk["tint"] = tuple(g_ * v for v in (1.0, 1.0, 1.0))
             lk["chimney"] = "chimney_stone" if lk["wall"].startswith("stone") else (
@@ -1165,11 +1173,16 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
             gap = 2.6 if pairs > 1 else 0.0
             wp = (fl - gap * (pairs - 1)) / pairs
             film_walls = [w_ for w_ in (st_.get("film_walls") or []) if w_ in CELLS]
+            # T-137 (scenery.paint_t137): a colour the film row names goes to one pair, not every other one
+            paint_ = None if "film_plural" not in st_ else _styles.paint_units(
+                _styles.rng_for(("paint_units", facts["id"])), film_walls, pairs, bool(st_.get("film_plural")))
             for p_ in range(pairs):
                 xa = p_ * (wp + gap)
                 lk = dict(looks, win="casement_white")
                 if len(film_walls) > 1:
                     lk["wall"] = str(hr.choice(film_walls))
+                    if paint_:
+                        lk["wall"] = paint_[p_]
                 g_ = float(hr.uniform(0.9, 1.0))
                 lk["tint"] = (g_, g_, g_)
                 zf = (ground(xa + wp / 2) + 0.25) if pairs > 1 else zf1
