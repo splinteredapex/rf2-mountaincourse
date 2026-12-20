@@ -1290,3 +1290,66 @@ The Conker ivy-to-top step is mostly light; a tone change there would not cure i
 **The next lap build must show:** 33,300 R and L, 33,320 R, 33,285-33,305 R at the foot, 9,590 R, 35,752 / 35,880 /
 35,960 R; worst-view triangles unchanged, objects +2-4, alpha unchanged, `smc_hedge_clipped_Alb` +22.4 MB, and the
 `hedges_r5_*` counts in build_info.yaml.
+
+## T-128: edges drawn too tall or closed (20 Dec 2026, edge lane)
+
+The QA of lap 0.40.20 (`docs/reviews/qa-lap-v0.40.20.md`, edge action 1) found the edge too tall or too solid at 11 of 60
+stations. `pipeline/edge_heights.py`, switches in `scenery.edge_heights_t128` (each part `enabled: false` = as 0.40.21).
+
+### What the build drew, measured
+
+`tools/edge_height_audit.py` reads the scenery meshes of a build and writes, per 10 m cell and side, the top of every
+edge object (Hedges, Walls, the hedge cards) above the road, within 7 m of its edge. On `out/backup/build_lap_v0.40.20`:
+53.6 km of side-cells carry a film hedge; **33.3 km of them stand over 2 m**. Matched with the survey row that won each
+cell (MEASURED: the mesh; SEEN: the row):
+
+| Cause (lap-wide side-metres of hedge over 2 m) | m | Kind of fault |
+| --- | ---: | --- |
+| `hedges_r2.tall_hedges` 3.0 m from the 2023 note's words tall/dense/overgrown/tunnel/thick | 14,760 | (d) rule; mostly right (below) |
+| the same rule fired by the word "trees" alone ("hedge and trees") | 3,330 | (d) generator |
+| class high, no word: the survey's open-ended "over 1.5 m" drawn 2.3-2.4 m | 5,970 | (b) default |
+| a height the note states | 2,370 | kept |
+| a hedge over a film row of another kind (stone wall, sod bank, barrier...) | 6,830 | (c) rule/map fill, Manx forms |
+| **of all the above: every other film reads the edge lower in the cell** | **8,720** (2,530 both others) | (a) contested row |
+
+Walls are not the general fault: wall cells over 1.5 m are a few hundred metres, mostly stated heights. Three of the
+QA's "too tall" walls measured lower than it judged (4,850 L 1.14 m, 21,740 L 1.51 m, 16,800 L hedge 1.08 m body): the
+renders' eye is 0.9 m (a car driver's), the 2023 onboard's camera rides above the rider and the 2022 car's dash camera
+about 1.3 m, so a 1 m edge hides the fields in the render and not in the films. Sampled frames (both films, private
+`work/edge_heights/`): the 2023 "tall/dense hedge and trees" rows are tall in both films (11,045, 14,320, 18,650:
+tunnels of 3 m and more), so the words stay; the contested cells mostly are not (18,125 L, 27,765 L, 33,125 L: clipped
+hedges about 1.5 m in both films; 4,850 R: a verge, a wire fence and a field).
+
+### The switches
+
+- `contested` (on, 1.8 m): a class-high film hedge or hedge bank with no stated height, where every other film's row
+  reads lower in at least half the run's cells, at 1.8 m +-8 % (inside the survey's high class, over 1.5 m). ESTIMATED.
+- `clipped` (on, 1.9 m): class high, the note says clipped, trimmed, neat or privet and not tall, overgrown or tunnel.
+- `trees_word` (on): "trees" alone no longer makes a 3.0 m hedge; the class height (2.3 m) stands; the trees are planted
+  by the note's T flag as before.
+- `ivy_in_places` (on, 0.2): the wall ivy curtains (hedgerow near tufts) at a fifth of their rate where the note says
+  "ivy in places" (one row on the lap: Ballahutchin).
+- `fixes` (on): survey_edge_fixes-form entries at the QA's stations, read off both films (below).
+None of these lowers a row or frame that states a height (`@h@`, a note's metres, `data/edge_heights_film.csv`).
+Lap-wide (ESTIMATED from the 0.40.20 meshes, not a lap build): 8.75 km of side-cells lowered (contested 5.66 km,
+trees_word 2.52 km, clipped 0.57 km), from a mean top of 3.1 m to about 1.8-2.3 m; hedge over 2 m 33.3 km to 27.2 km.
+
+### The stations (section builds, before/after sheets `work/edge_heights/sheets/`, private)
+
+| Station | Cause | Fix | Reading |
+| --- | --- | --- | --- |
+| 16,800 Cronk-y-Voddy | R: 2023 "tall dense clipped hedge, trees overhang" drew a 3 m hedge wall over a grass bank under hawthorn and sycamore; L: the clipped hedge 1.1 m + fringe | R sod bank, scrub, the survey's trees; L clipped hedge 1.0 m | Better: R now a bank with trees, as car2022; 2023 shows the growth taller and leafier than the trees we plant |
+| 4,850 Ballahutchin | R: "hedge and trees" (trees word) 3 m over a verge and wire fence; L: ivy curtains, wall 1.15 m | R wire fence behind the verge; L wall 0.9 m with the gate gap; ivy_in_places | Better; the field gate itself is not drawn (objects lane) |
+| 21,740 Cronk Urleigh | R: two 2023 rows' white wall ("~2-3 m", the hoarding counted) where both films show slate rubble from 21,724; L white wall 1.5 m | R white section 21,700-21,724 at 1.3 m, slate rubble 1.0 m; L 1.4 m | Better. The white wall was not stretched by the generator: the 2023 rows put it there |
+| 19,010 Handley's | 2023 "dense hedge with ferns and trees" (class high) over the drive and the bank | drive opening; grass bank with scrub and trees | Better, but a map wall about 6 m back (2.5-2.9 m above the road) now shows where the films show a timber rail |
+| 34,115 | 2023 "tall green bank hedge" over the culvert parapet | hedge bank under trees; the low parapet | Better; the parapet is drawn in rubble with a cap, the films' is white-capped concrete |
+| 37,171 Milntown | set-back "2" put the 1.2 m hedge at the footway | hedge 1.0 m, 4.5 m back behind the verge | Matches both films |
+| 40,390 Tower Bends | class high drew a 1.9 m wall | wall 1.2 m, hedge on top to 1.8 m | Height better; the orange-brown stone and the tall slate coping remain (texture; data/wall_tops.csv SEEN) |
+| 30,040 Quarry Bends | `data/edge_heights_film.csv` reads a 3.0 m ivy hedge (2023 and 2025) | none: two films agree it is tall; the flat-wall form is edge action 2 (faceted lumps) | No change |
+| 13,840 | R hedge 0.4 m set at the kerb; the conifer backdrop | none here: not a height fault; backdrop is T-092 (far) | No change |
+| 32,080 | 2023 "dense hedge and conifers" class high, Harrison low at 32,060-32,090 | the contested rule | Not checked on a sheet |
+| 53,469 | the Mountain wall on the bank top where 2023 puts it 4-8 m back | none: the far lane's Mountain verges session | No change |
+
+Film check (`--heights-only`) on the sections: the misses it adds are where a fix overrides the survey row on purpose
+(21,710 R "~2-3 m" against 1.3 m; 16,768-16,823 R hedge high now a bank). Worst views within +-3,000 triangles and one
+object of the off builds (all under 300,000). `tools/hedge_barrier_check.py`: 0 inside on every section.

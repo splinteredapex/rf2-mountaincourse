@@ -38,6 +38,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import hedgeart
+import edge_heights
 
 KIND = "NearTufts"
 TINT = (0.95, 0.95, 0.88)           # as the film hedges' leaf_tint (scenery.manx_banks): the drawn greens a little dulled
@@ -375,6 +376,8 @@ def place(sc, lay, surface, P):
             R = rate_cache.get(key)
             if R is None:
                 R = rate_cache[key] = _Rates(cfg, cells.get(key), sc.flavour(int(i_[k])))
+                # T-128 (scenery.edge_heights_t128.ivy_in_places): ivy the note puts "in places" on a wall, at a share
+                R.ivy_k = edge_heights.ivy_share(sc.c, (cells.get(key) or ("", "", ""))[2])
             tw = toward[k]
             f_n = fn[k]
             h, hw = hk_[k], hwk[k]
@@ -391,7 +394,7 @@ def place(sc, lay, surface, P):
                 if ivy_rows and any(sd_ == side[k] and a_ <= float(stn[k]) <= b_ for sd_, a_, b_ in ivy_rows):
                     st["wall_under_ivy_skipped"] = st.get("wall_under_ivy_skipped", 0) + 1
                     continue
-                if R.w["ivy"] and rng.random() < float(lv["ivy_per_m"]) * step:
+                if R.w["ivy"] and rng.random() < float(lv["ivy_per_m"]) * getattr(R, "ivy_k", 1.0) * step:
                     L = float(rng.uniform(0.6, 1.2))
                     along = tg[k] * L / 2
                     hang = float(min(rng.uniform(0.5, 1.0), float(h) * 0.9))

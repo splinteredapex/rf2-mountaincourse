@@ -54,6 +54,7 @@ import hedges_r3
 import hedges_r4
 import hedges_r5
 import fences_t122
+import edge_heights
 import hedge_bushes
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
@@ -8910,7 +8911,7 @@ class Scenery:
         claims_ = {}                        # (side, 10 m cell) -> [(from, to, tuple)], in the order drawn (last wins)
         # T-122 (scenery.fences_t122 shape, bray_wall): the films' fence shapes and the Bray brick wall, as fix entries after
         # the config's own (later claims win); [] with them off
-        for f_ in (self.c.get("survey_edge_fixes") or []) + fences_t122.edge_fixes(self.c):
+        for f_ in (self.c.get("survey_edge_fixes") or []) + fences_t122.edge_fixes(self.c) + edge_heights.edge_fixes(self.c):
             if not fix_on(self.c, f_) or f_.get("value") not in SURVEY_EDGE:
                 continue
             for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
@@ -9153,7 +9154,20 @@ class Scenery:
                             h = h2_ * (1.0 + (rng_for(("survey_h", side, int(cell[sub[0]]))).uniform(-vary_, vary_) if vary_ > 0 else 0.0))
                             self._tall_r2 = True
                             self.stats["hedges_r2_tall_m"] = self.stats.get("hedges_r2_tall_m", 0) + int(len(sub) * step)
-                    self._ivy_face = self._ivy_face_of(val[sub[0]], note_, h)     # read by _wall: an ivy face, no bank
+                    if sh_on and edge_heights.settings(self.c) is not None:
+                        # T-128 (scenery.edge_heights_t128): a class-high film hedge the other films read lower, a clipped
+                        # one, or one made tall by the word "trees" alone, at a lower height (pipeline/edge_heights.py)
+                        cs_ = sorted(set(int(cell[i_]) for i_ in sub))
+                        eh_ = edge_heights.run_height(
+                            self.c, Path(getattr(self, "work", self.root)) / "data/roadside_survey.csv", side, cs_,
+                            [None if (got[c_] or (0,))[0] >= 6 else best_film.get((side, c_)) for c_ in cs_],
+                            val[sub[0]], hcl[sub[0]], nt_r2 if self._tall_r2 else note_, tfc[sub[0]], h, bool(mh_),
+                            self._tall_r2, float(((sh_cfg.get("classes") or {}).get(val[sub[0]]) or SURVEY_EDGE[val[sub[0]]][1])[ci_]),
+                            strip=hedges_r2.strip_placed)
+                        if eh_ is not None:
+                            h, self._tall_r2 = eh_[0], False
+                            self.stats["t128_" + eh_[1] + "_m"] = self.stats.get("t128_" + eh_[1] + "_m", 0) + int(len(sub) * step)
+                    self._ivy_face =self._ivy_face_of(val[sub[0]], note_, h)     # read by _wall: an ivy face, no bank
                     mib_ = re.search(r"#([\d.]+)#", tfc[sub[0]])
                     self._ivy_base = float(mib_.group(1)) if (self._ivy_face and mib_) else 0.0   # read by _wall
                     if self._ivy_face:
