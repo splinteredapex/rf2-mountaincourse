@@ -53,7 +53,7 @@ def test_totem_default_unchanged():
 def test_dressing_t117_block_at_end_of_race_day():
     d = _y("dressing.yaml")
     rd = d["race_day"]
-    assert list(rd)[-1] == "t117"
+    assert [k for k in rd if k != "t129"][-1] == "t117"          # T-129 appended its block after it
     t = rd["t117"]
     assert t["enabled"] is True
     assert [59129, "L", 8] in t["scaffold_not"]

@@ -1060,6 +1060,26 @@ race_day:
          why: "blue sheeting round the white cottage at the road edge, portaloo at its near end (2023 742.1 s); shrubs and hedge to the kerb after it (742.4-743.1 s). SEEN; ends ESTIMATED"}
     scaffold_not: [[59129, L, 8]]
     extra_huts: data/marshal_huts_t117.csv
+  # T-129 (20 Dec, objects lane; QA of lap 0.40.20 objects action 2, worst place 12): race-week barriers in the form the
+  # films show. Appended at the end of race_day so no pinned line moves. enabled: false = as lap 0.40.21.
+  # - rows: Gorse Lea's air fence ends where the 2023 onboard shows it. The 2025 row 11,540-11,594 L is a one-second
+  #   sighting (196.8-197.8 s) right after that film's `none` row 10,616-11,540, which misses the fence's start at
+  #   11,458: the same fence placed about 50 m late. SEEN 2023 onboard 235.3-235.5 s, the fence's white end panel
+  #   passes the rider at about 11,520-11,540 and the left is hedge and verge after it (236.0 s); the 2022 car film
+  #   (713.0-713.8 s) shows the kerb barrier there ending at the same place with a red-and-white end block.
+  # - air_rows: the 2023 row (11,458-11,539 L, "red with white MOTUL lettering") as a cushion about 1.1 m high (2023
+  #   234.2-234.9 s: the top about level with the rider's knee-slider at the kerb), in modules, in the printed red
+  #   cover (config/materials.yaml air_fence_print_t129, our own lettering stand-in). Was a 1.2 m x 0.2 m rust board:
+  #   the banner-board rule took "lettering" for a banner. SEEN; height ESTIMATED +-0.1 m.
+  t129:
+    enabled: true
+    rows:
+      - {film: video_harrison, side: L, value: air_fence, from_m: 11540, to_m: 11594, drop: true,
+         why: "the 2023 fence placed 50 m late by a one-second 2025 sighting; it ends at 11,539 (2023 235.4 s). SEEN"}
+      - {film: video_2023, kind: marshal, side: R, value: hut, from_m: 54680, to_m: 54680, drop: true,
+         why: "Kate's Cottage (QA worst 15): the med row 'dark green cabin or container behind the marshals' (1,128.7 s) drew a green steel cabin; neither 2023 1,127.3-1,129.1 s nor car 2022 2,964.2-2,970.1 s shows one: the marshals stand by a round dark green bush, a white sign and a red-white post. SEEN"}
+    air_rows:
+      - {from_m: 11458, to_m: 11539, side: L, h_m: 1.1, depth_m: 0.7, mat: air_fence_print_red}
 
 woodland:
   # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards
@@ -1076,3 +1096,14 @@ buildings:
   # Buildings that stand this far beyond the road edge are visual only (no collision): the car cannot
   # reach them past the boundary. Saves collision-cache size.
   collide_within_m: 12.0
+
+# pieces_t129 (T-129, QA of lap 0.40.20 at 37,171 L, Milntown; a top-level key at the end of the file so no
+# ledger-pinned line moves): furniture the films show where no map point or rule puts any (data/roadside_survey.csv rows 37,140 L grit_bin "blue bin at the verge" and 37,165 L bench "timber bench
+# on the verge with a sign post"). SEEN 2023 onboard 752.9 s a bright blue bin on the grass verge before the Milntown
+# road mouth; car 2022 2,098.4 s the same blue bin, 2,099.7 s a timber bench on the verge facing the road. ESTIMATED:
+# stations +-5 m, distance from the edge, the bin drawn as the round litter bin in sign blue. false = none, as lap 0.40.21
+pieces_t129:
+  enabled: true
+  pieces:
+    - {at_m: 37148, side: L, kind: litter_bin, beyond_m: 3.0, look: sign_blue}
+    - {at_m: 37166, side: L, kind: bench, beyond_m: 3.5}

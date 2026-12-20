@@ -4304,6 +4304,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
         # wall. The slates-on-end coping stays (data/wall_tops.csv, SEEN 2023 842.6 s). ESTIMATED: both heights.
         - {from_m: 40386, to_m: 40476, side: R, value: stone_wall, height: mid, setback: "0", top: "h~1.8~@1.2@",
            why: "Tower Bends right: grey mossy dry slate wall about 1.2 m, hedge on and behind it, SEEN car2022 2317.6-2320.1 s, 2023 844.6-845.6 s"}
+  # ---- T-129 (20 Dec 2026, objects lane): buildings at the QA's stations (docs/reviews/qa-lap-v0.40.20.md objects
+  # action 1), each read again in the 2023 onboard and the 2022 car film (docs/windows-findings.md, 20 Dec, T-129).
+  # - qa_buildings_t129: rows in data/building_fronts.csv with this switch: Glen Vine's cottages (6,620-6,676 R) low
+  #   (1.5 storeys), gabled, the nearest set back 6 m behind its garden; the green steel store in the field at 7,636 L
+  #   (fd2a6568, drawn a white box); Sulby's bungalow (32,098 R) warm off-white render under a brown tile hipped roof.
+  #   false = the rows left out, as lap 0.40.21.
+  qa_buildings_t129: true
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand

@@ -914,6 +914,75 @@ def aged_barrier(name, spec, colour, grain, grain_tile, put, reflect):
             "specular": [float(lvl)] * 3, "specular_power": int(pw)}
 
 
+AIR_PRINT_T129 = "air_fence_print_red"
+
+
+def air_print_art(colour, size_px, size_m, every_m=16.0 / 3, letter_h=0.55, word_m=2.6, seed=129):
+    """T-129 (QA of lap 0.40.20, Gorse Lea 11,458-11,539 L): the clean print of a red air-fence cover, our own drawing
+    from observation (2023 onboard 234.2-234.9 s: a red cover with a row of large white capitals at mid height, a word
+    about every 5 m). The sponsor's mark is not reproduced (no such art in the repo; partner logos stay in private/):
+    each word is a stand-in of plain white block capitals of mixed widths and counters, which reads as lettering at
+    the rider's distance and spells nothing. Returns (H, W, 3) in 0..1, u along, row 0 at the top. ESTIMATED: the
+    letter height, the word length and spacing (from the frames, +-20 %)."""
+    w, h = size_px
+    W, H = size_m
+    rng = np.random.default_rng(seed)
+    u = (np.arange(w) + 0.5) / w * W
+    z = (h - 0.5 - np.arange(h)) / h * H
+    U, Z = np.meshgrid(u, z)
+    img = np.broadcast_to(np.asarray(colour, float), (h, w, 3)).copy()
+    ink = np.zeros((h, w), bool)
+    z0 = 0.5 * H - letter_h / 2 + 0.05                   # a little above the middle, clear of the dirty foot
+    n_words = int(round(W / every_m))
+    for k in range(n_words):
+        x = k * every_m + (every_m - word_m) / 2
+        widths = rng.uniform(0.30, 0.52, 5)
+        widths *= word_m / (widths.sum() + 0.09 * 4)
+        stroke = 0.11
+        for wd in widths:
+            box = (U >= x) & (U < x + wd) & (Z >= z0) & (Z < z0 + letter_h)
+            inner = (U >= x + stroke) & (U < x + wd - stroke) & (Z >= z0 + stroke) & (Z < z0 + letter_h - stroke)
+            kind = int(rng.integers(0, 4))
+            if kind == 0:                                 # an O: a ring
+                glyph = box & ~inner
+            elif kind == 1:                               # a U: open at the top
+                glyph = box & ~(inner | ((U >= x + stroke) & (U < x + wd - stroke) & (Z >= z0 + stroke)))
+            elif kind == 2:                               # a T: bar and stem
+                glyph = box & ((Z >= z0 + letter_h - stroke) | (np.abs(U - (x + wd / 2)) < stroke / 2))
+            else:                                         # an L
+                glyph = box & ((U < x + stroke) | (Z < z0 + stroke))
+            ink |= glyph
+            x += wd + 0.09
+    white = np.array([0.93, 0.93, 0.91])
+    img[ink] = white
+    return img
+
+
+def air_fence_print(name, spec, colour, put, reflect):
+    """T-129: the printed red air fence (config/materials.yaml texture_budget.items.air_fence_print_t129): the print
+    of air_print_art aged as the plain barriers are (wear.kit: fade, grime, a road-film foot), one map period_m along
+    and the cover's height, u metres along and v foot to top (street_furniture.air_fence), as aged_barrier."""
+    B = wear.part("barriers")
+    P_ = float(B.get("period_m", 16.0))
+    w, h = (int(v) for v in spec.get("size_px", B.get("size", [4096, 512])))   # its own size: one short run
+    H = float((B.get("height_m") or {}).get(name, 1.3))
+    art = air_print_art(colour, (w, h), (P_, H))
+    rgb, rough, hgt = wear.kit(art, (P_, H), sum(map(ord, name)) * 7, strength=float(B.get("strength", 1.0)))
+    put(f"c_{name}.dds", rgb, reflect=reflect)
+    L = wear.look()
+    div = max(1, int(L.get("map_div", 4)))
+    ns = float(L.get("normal_strength", 0.35))
+    sm = np.asarray(Image.fromarray((np.clip(1.15 - rough, 0, 1) * 255).astype(np.uint8)).resize((w // div, h // div)), float) / 255
+    put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=reflect)
+    hs = np.asarray(Image.fromarray(hgt.astype(np.float32)).resize((w // div, h // div), Image.BILINEAR), float)
+    put(f"n_{name}.dds", normal_from_height(hs, (P_, H), ns), normal=True)
+    lvl, pw = spec.get("spec", [0.3, 20])
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "printed (T-129)", "source": "procedural (pipeline/textures.py air_print_art)",
+            "slots": {"sBase": f"c_{name}.dds", "sSpec": f"s_{name}.dds", "sBump": f"n_{name}.dds"},
+            "uv": {k: [1 / P_, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}, "reflect": reflect,
+            "specular": [float(lvl)] * 3, "specular_power": int(pw)}
+
+
 def race_pad(put):
     """Worn pole pads and foam blocks (pipeline/wear.py pad_atlas; config/materials.yaml ageing.pads), one atlas."""
     rgb, rough, hgt = wear.pad_atlas(strength=float(wear.part("pads").get("strength", 1.0)))
@@ -2131,6 +2200,11 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True, co
             continue
         if name == "camp_kit":
             entries[name] = camp_kit_atlas(put)
+            continue
+        if spec is not None and name == AIR_PRINT_T129 and name in wear.aged_barrier_materials():
+            entries[name] = air_fence_print(name, spec, np.clip(target_colour(spec, tints, G) * gain, 0, 1), put,
+                                            float(spec.get("reflect", reflect_default)))
+            print(f"  {name:18s} printed   T-129      textures.air_print_art", flush=True)
             continue
         if spec is not None and name in wear.aged_barrier_materials():
             rgb_d, _r, _nm, dtile, _src, _h = detail(spec["detail"])

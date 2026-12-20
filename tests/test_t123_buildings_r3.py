@@ -71,7 +71,8 @@ def test_qa_rows_appended_with_their_switch():
     mine = [r for r in rows if r["enabled"] == "qa_buildings_t123"]
     assert {r["map_id"] for r in mine} == {"651d7a4c", "e6ed0571"}
     assert all(r["wall"] == "render_white" and r["roof"] == "slate_grey" for r in mine)
-    assert rows[-len(mine):] == mine                                  # appended, not inserted
+    i = rows.index(mine[0])                                           # appended, not inserted (T-129's rows follow)
+    assert rows[i:i + len(mine)] == mine and all(r["enabled"] == "qa_buildings_t129" for r in rows[i + len(mine):])
     assert set(_sc()["hand_typed_t123"]) == {"651d7a4c", "e6ed0571"}
 
 

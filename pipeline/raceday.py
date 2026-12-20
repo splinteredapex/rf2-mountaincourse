@@ -164,6 +164,11 @@ def mouth_fixes():
         t117_ = rd_.get("t117") or {}
         if c and t117_.get("enabled", False) and t117_.get("rows"):
             c = {**c, "rows": list(t117_["rows"]) + list(c.get("rows") or [])}
+        # T-129 (20 Dec): race_day.t129.rows, the same for the QA of lap 0.40.20 (Gorse Lea's air fence ends where the
+        # 2023 onboard shows it); false = as lap 0.40.21
+        t129_ = rd_.get("t129") or {}
+        if c and t129_.get("enabled", False) and t129_.get("rows"):
+            c = {**c, "rows": list(t129_["rows"]) + list(c.get("rows") or [])}
         if c and not c.get("t105", False):
             pass
         elif c:                                         # on: a t105 entry speaks first for a row an older one also matches

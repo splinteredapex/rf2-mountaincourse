@@ -1039,6 +1039,23 @@ class Dressing:
             f = -np.sign(o) * np.array([sc.le[i], sc.ln[i]])
             {"bench": sf.bench, "waste_basket": sf.litter_bin, "bollard": sf.bollard}[r["class"]](self.lay, g.x, g.y, z, t, f, self.P)
             self.log(r["class"], i, col, "map")
+        # T-129 (QA of lap 0.40.20, 37,171 L): street furniture the films show where no map point or rule puts any,
+        # one piece per entry (config/dressing.yaml pieces_t129, top level: at_m lap station, side, kind bench | litter_bin, beyond_m past the
+        # road edge, look). false = none, as lap 0.40.21
+        p129 = self.c.get("pieces_t129") or {}
+        if p129.get("enabled", False):
+            lo_, hi_ = float(sc.st[0]), float(sc.st[-1])
+            for p_ in p129.get("pieces") or []:
+                if not (lo_ <= float(p_["at_m"]) <= hi_):
+                    continue
+                i = int(np.argmin(np.abs(np.asarray(sc.st, float) - float(p_["at_m"]))))
+                col = 0 if p_["side"] == "L" else 1
+                x, y, z, t, f = self.at(i, col, float(p_.get("beyond_m", 2.5)))
+                if p_["kind"] == "bench":
+                    sf.bench(self.lay, x, y, z, t, f, self.P)
+                else:
+                    sf.litter_bin(self.lay, x, y, z, t, f, self.P, look=str(p_.get("look", "metal_green")))
+                self.log(str(p_["kind"]), i, col, "seen (film, small.pieces_t129)")
         # grit bins and bollards at public junction mouths
         gb = c.get("grit_bins", {})
         for col in (0, 1):
@@ -2843,6 +2860,20 @@ class Dressing:
                             if ar_.get("no_banner", False):
                                 bb_ = {}            # its why's "print not drawn" is not a banner board
                             stats["slice4_air_rows"] = stats.get("slice4_air_rows", 0) + 1
+                t129_ = (self.c.get("race_day") or {}).get("t129") or {}
+                if t129_.get("enabled", False) and kind == "air":
+                    # T-129 (QA of lap 0.40.20, Gorse Lea): an air fence row (keyed by from_m, to_m, side) drawn as the
+                    # cushion the film shows, not the banner-board rule's 0.2 m board (its notes say "lettering"), in
+                    # the row's `mat` (the printed red cover, config/materials.yaml air_fence_print_t129); false = as
+                    # lap 0.40.21
+                    for ar_ in t129_.get("air_rows") or []:
+                        if ar_.get("side") == sd and abs(float(ar_["from_m"]) - a) <= 0.5 and abs(float(ar_["to_m"]) - b) <= 0.5:
+                            h = float(ar_.get("h_m", h))
+                            depth = float(ar_.get("depth_m", depth))
+                            bb_ = {}
+                            if ar_.get("mat") and ar_["mat"] in _materials_known():
+                                mat = str(ar_["mat"])
+                            stats["t129_air_rows"] = stats.get("t129_air_rows", 0) + 1
                 if bb_.get("enabled", False) and kind in ("fence", "air", "sheet") and \
                         re.search(bb_.get("match", "banner|lettering|print"), notes, re.I) and \
                         not re.search(bb_.get("not_match", "mesh|heras|bare"), notes, re.I):
@@ -3287,6 +3318,22 @@ class Dressing:
                     n_e += 1
         sc.stats["woodland_understorey"] = n_u
         sc.stats["woodland_edge_scrub"] = n_e
+
+
+_MATS_KNOWN = []
+
+
+def _materials_known():
+    """The material names config/materials.yaml defines with its texture_budget items applied (T-129: a row's `mat`
+    is used only when its material exists, so turning texture_budget.items.air_fence_print_t129 off leaves the plain
+    air_fence cushion, never a material with no texture)."""
+    if not _MATS_KNOWN:
+        try:
+            import texbudget
+            _MATS_KNOWN.append(set((texbudget.load().get("materials") or {}).keys()))
+        except Exception:
+            _MATS_KNOWN.append(set())
+    return _MATS_KNOWN[0]
 
 
 def sc_mod_Mesh():
