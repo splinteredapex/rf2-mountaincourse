@@ -4,10 +4,10 @@ title: Bank run-outs on the Mountain - the fence carried across, run-outs kept i
 lane: edge
 sections: [4B]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: bank-runouts (Opus agent)
+branch: bank-runouts
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -48,3 +48,4 @@ Chris's drive of 0.39.1 named "two layers of wire fencing and gaps" on the Mount
   within 1 %. Full tests pass. A before/after sheet of each place in `work/` (private).
 
 ## Log
+- 2026-12-20: claimed by bank-runouts (Opus agent)

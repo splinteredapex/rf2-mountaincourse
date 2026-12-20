@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 04:59 (**0.40.20 building; three sessions at work; nothing exported**).
+Last updated: 20 Dec 2026, 05:54 (**0.40.21 building since 05:47; three sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -10,53 +10,50 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Chris, 19 Dec, 17:50-17:55: work autonomously through the night, no usage stop line; he tests on the evening of
   20 Dec** (`python tools/usage_proxy.py --since 2026-12-19T17:50` for the morning note). **No export without his word.**
 - **Film anchors** (T-108): 55 in; `tools/film_rekey.py` pins **data rows by line: append, never insert** (also `race_day`).
-- **0.40.12 to 0.40.18** (`docs/changes/`): hedge faces and bush shapes (T-091), far land and houses (**needs the export**),
-  the Bungalow junction, Sulby crossroads, verges, **the K tree**, **Bishopscourt**, photo textures rounds 1-2, five
-  marshals' huts. Leaf overdraw at 59,700 is the lap's highest (17.58): `scenery.verge_foot` and the Nook's
-  `fern_banks` are the first fps switches. **0.40.18 (no marked line) is the safe export candidate.**
-- **0.40.19 built, read and backed up** (`docs/changes/CHANGES_v0.40.19.md`; four marked lines, all traced): photo
-  textures round 3 (T-113), the Mountain's moor from photographs (T-114), the Mountain's marker posts and fences
-  (T-084: posts 78 L / 766 R at a median 8 m; fence doubles 134 / 34 m), buildings' glass, doors, slates (T-115).
-  Worst view unchanged (1,035,883 / 736); textures 2,160.2 MB (+34.5: the hedge's legacy detail map, the moor bank's
-  grain, 8.8 MB of stale files). Film check 97.18 % (11,370 L: a stale film row). **Readings: tall hedges no longer
-  wallpaper but the patches are strong (9,590 R; `photo_hedge_masses` `amp` 0.4 is the dial); the posts read as the
-  films. Two faults, both fixed for the lap after 0.40.20: a grey outbuilding at 18,340 R, a cream house at 49,470 R.**
-- **0.40.20 is building** (started 04:11 from `staging-0.40`; logs `out/logs/build_v0.40.20/`; renders
-  `work/review_builds/v0.40.20/`; 1,108 tests). All switchable: **banks round 2** (T-013, `scenery.banks_r2`:
-  cut-bank ends tapered, crest wander, a face swell, rock blocks at Kate's, **`fence_ends` lap-wide: a post at every
-  wire end**); **buildings round 2** (T-115: `photo_walls_weather`, rendered walls' albedo on UV_A with tone drift
-  and rain runs, `photo_trims`; **if walls show stretched or flat in the game, switch it off: textures and JSON only,
-  no export**); **the far hillsides** (T-064: `moor_far_luma`, `moor_measured.near_reach`); **timber from
-  photographs** (T-116: `photo_fence_boards`, close-board fences as weathered boards, Ballaugh 27,450 L;
-  `photo_fence_posts`, wire-fence posts grey; +4.5 MB). Must show: `banks_r2_*` stats, single wire-fence posts,
-  collision at 49,690 and 49,728 L, `c_fence` at 1024 px. Then back up, records, delete `build_lap_v0.40.15`,
-  version 0.40.21. **An export takes about 2 h 15 min: for the evening of 20 Dec, start by late afternoon, on his word.**
+- **0.40.12 to 0.40.18** (`docs/changes/`; far land and houses **need the export**). Leaf overdraw at 59,700 is the lap's
+  highest (17.58): `scenery.verge_foot` and the Nook's `fern_banks` are the first fps switches.
+- **0.40.19 and 0.40.20 built, read and backed up** (`docs/changes/`). 0.40.19: photo textures round 3, the Mountain's moor from
+  photographs, marker posts (78 L / 766 R) and fences, buildings' glass, doors and slates. 0.40.20: **banks round 2** (T-013),
+  **buildings' walls weathered** (`photo_walls_weather`, albedo on UV_A; **if walls show stretched or flat in the game, switch
+  it off: textures and JSON only, no export**), the far hillsides (T-064), timber from photographs (T-116). Worst view
+  1,035,891 / 736; textures 2,164.7 MB; film check 97.18 %. **0.40.20's two marked lines are both the banks' run-outs**:
+  left-side fence gaps 66 to 126 m (49,640-49,700 L, 50,808-50,854 L, 47,046-47,086 L) and film height misses 21 to 22
+  (54,640 R, 51,430 L, 52,440 L): T-124. **Kate's rock blocks (53,706 L) read as large grey-blue slabs**: T-124, or
+  `scenery.banks_r2.outcrop_blocks.enabled: false`. Tall hedges no longer wallpaper but the patches are strong (9,590 R;
+  `photo_hedge_masses` `amp` 0.4 is the dial). **0.40.18 (no marked line) is the safe export candidate.**
+- **0.40.21 is building** (started 05:47 from `staging-0.40` at `20cb768`; logs `out/logs/build_v0.40.21/`; renders
+  `work/review_builds/v0.40.21/`; 1,154 tests). All switchable: **objects follow-ups** (T-117: Bray Hill's filling
+  station, Crosby's slate roofs, Glen Tramman's store, Milntown's sheeting, the Bedstead's false scaffold gone, the 11th
+  Milestone's outline left out, the Victory Cafe's annex); **hedges round 5** (T-091, `scenery.hedges_r5`:
+  the band at 33,300 R cured, the foot on the set-back bank, **clipped hedges on `hedge_clipped`**, +22.4 MB, the Conker bank's
+  stone darker, perhaps too dark); **buildings by rule** (T-120, after the QA `docs/reviews/qa-buildings-v0.40.19.md`: 43 of
+  107 map outlines drawn wrong; rule-tiled roofs 410 to 196; 31 of the QA's 37 actions; 25 barns become houses) and **round 3**
+  (T-123: 9 outlines lose a wrongly copied look, the houses behind the Old Courthouse, `tile_red_brown`); **the K tree's field**
+  (T-121: no far-wood cards on film parkland, 125 cells); **fences** (T-122, `scenery.fences_t122`: grey and stained
+  close-board, Ballaugh's and 33,260 R's shapes, grey post-and-rail, Bishopscourt's post box; +8.0 MB; Bray's brick wall built,
+  left off). Must show: `t122_*` and `hedges_r5_*` stats, `far_wood_cells_parkland_open` about 125, textures about +30 MB,
+  **no Mountain shelter drawn twice** (`glazed_hut` registers as a hut), the green store still at the 11th Milestone. Then back
+  up, records, delete `build_lap_v0.40.16`, version 0.40.22. **An export takes about 2 h 15 min: for the evening of 20 Dec,
+  start by late afternoon, on his word.**
 - **Chris, 19 Dec, 22:35: photo textures are "critical". Show him the sheets**: `work/photo_textures/sheets/` to `sheets4/`,
-  `work/moor_photo/`, `work/bld_photo2/`, `work/banks_2/`, `work/hedges_r5/`. Round 1 modest; 2 real on clipped hedges; 3 strong.
-- **Merged for lap 0.40.21** (1,136 tests): **objects follow-ups** (T-117: Bray Hill's filling station, Crosby's slate roofs,
-  Glen Tramman's store, Milntown's sheeting, the Bedstead's false scaffold gone, the 11th Milestone's outline left out, the
-  Victory Cafe's neighbour a low clad block); **hedges round 5** (T-091, `scenery.hedges_r5`: the band at 33,300 R cured, it was
-  the leaning sprays; the foot on the set-back bank; **clipped hedges on `hedge_clipped`**, even again, +22.4 MB; the Conker
-  bank's stone darker, perhaps too dark); **buildings by rule** (T-120, after the QA `docs/reviews/qa-buildings-v0.40.19.md`:
-  43 of 107 map outlines drawn wrong; `roof_rule_t120`: rule-tiled roofs 410 to 196, as 44 read in the films; `qa_buildings_t120`:
-  31 of the QA's 37 actions, the Signpost bungalows, six Mountain shelters, Kate's outbuilding; `barn_fix_t120`: 25 barns
-  become houses). Render 375, 395, 7,530, 18,330, 49,470, 33,300, 9,590, 35,880, 35,960, 58,700, 58,377, 38,950, 46,170,
-  47,468, 50,792, 30,719, 42,039, 35,371. **Check no Mountain shelter is drawn twice** (`glazed_hut` registers as a hut).
-- **At work (three):** `ktree-field` (T-121, far: tall plant cards in the K tree's field, where the films show mown parkland).
-  `fences-edges` (T-122, edge: grey fences, Ballaugh's fence shape, grey post-and-rail, Bray's brick wall, Bishopscourt's
-  post box). `buildings-r3` (T-123, objects: a film row copying a neighbour's look, the QA's leftovers, three buildings the
-  map lacks, the red tile's tone). **All append at the end of `scenery:`: keep both sides.** T-118 waits for the drive.
+  `work/moor_photo/`, `work/bld_photo2/`, `work/banks_2/`, `work/hedges_r5/`, `work/roofs_rule/`, `work/fences_edges/`.
+- **At work (three, launched 05:55):** `bank-runouts` (T-124, edge: the fence across a bank's run-out, run-outs kept outside
+  the surveyed bank, Kate's rocks). `photo-textures-5` (T-125, platform: an audit of lap 0.40.20 by screen share, then the
+  largest drawn materials left). `qa-lap` (T-126, read-only: the lap beside the films at 60 stations, worst places ranked;
+  report `docs/reviews/qa-lap-v0.40.20.md`; its actions become tasks). **New config appends at the end of `scenery:`: keep
+  both sides.** T-118 waits for the drive.
+- **A commit nobody here made:** `6d09caf` "Course Logger 1.1.0" reached `origin/grip-and-events` at 05:35 on 20 Dec from a
+  cloud session (the patch of closed pull request 13; logger files, `pipeline/check_run.py`). Merged in, not removed: card 3.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
 - **ESTIMATED until driven: everything since 0.39.1. A section build is not the lap** (map stations; lone piers and
-  wall cells only show there). **An anchor moves a row's ends to where the note was taken**: read the ends again.
-  Tree "slats" (T-092, blocked on a drive): a fix tried, not merged (`trees-r4`).
+  wall cells only show there). **An anchor moves a row's ends**: read them again. Tree "slats" (T-092): `trees-r4`, unmerged.
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
 1. Junctions: validated on 18 Dec; mouths (T-010), T-090's walls. 2. Foliage: hedges (T-091 round 5 merged), crowns (T-092, T-074:
-after the drive). 3. Mountain views (T-064). 4. Photo textures (T-116 merged; fences next). 5. Film rows (T-069).
+after the drive). 3. Mountain views (T-064). 4. Photo textures (round 5, T-125). 5. Film rows (T-069).
 
 ## Waiting on Chris
 
@@ -74,6 +71,8 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
    bank at 9,590 R, the far coast's white strip and hedge blossom not drawn (`python tools/switches.py --since 3e68b63`).
 2. Sulby's near right corner: the cream shop with the pink awning (2022 and 2023 films) or the new house going up in
    April 2025? Built as the 2025 house, plain grey (`sulby_corner_house_t103`); the shop would be SEEN in two films.
+3. Logger 1.1.0 reached `grip-and-events` from a cloud session at 05:35 on 20 Dec (T-023). Was that his word? Keep it
+   (default, taken), or revert the one commit.
 
 ## Hazards (read before touching these)
 
@@ -95,5 +94,6 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 ## Housekeeping
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
-closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.15` to `v0.40.19`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `ktree-field`, `fences-edges`, `buildings-r3`. Merged, to remove when quiet: 46.
+closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.16` to `v0.40.20`. Worktrees: `staging-0.40`,
+`staging-0.39`, `trees-r4`; at work `bank-runouts`, `photo-textures-5`, `qa-lap`. Merged, to remove when quiet: 48.
+20 Dec, 05:45: 297 GB free.

@@ -4,10 +4,10 @@ title: Photo textures round 5 - audit lap 0.40.20 by screen share and photograph
 lane: platform
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: photo-textures-5 (Opus agent)
+branch: photo-textures-5
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -44,3 +44,4 @@ is still drawn rather than photographed, on the whole lap, and does the largest 
 - Full tests pass.
 
 ## Log
+- 2026-12-20: claimed by photo-textures-5 (Opus agent)

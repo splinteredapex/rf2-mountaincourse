@@ -1,13 +1,13 @@
 ---
 id: T-126
 title: QA - lap 0.40.20 beside the films at 60 stations, the worst places ranked
-lane: platform
+lane: coordination
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: qa-lap (Opus agent)
+branch: qa-lap
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -35,3 +35,4 @@ immersion. Rank the worst places and the most repeated faults, so the day's sess
 - The reviewer writes only that file; sheets stay in `work/qa_lap/` (private).
 
 ## Log
+- 2026-12-20: claimed by qa-lap (Opus agent)
