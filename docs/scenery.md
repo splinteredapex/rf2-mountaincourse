@@ -1937,3 +1937,60 @@ patches and the denser ferns of the 2023 film, and the face beyond 13,760 L is t
 shows the steep face to about 13,790). **To check on a lap:** both places from the driver's eye, the Laurel face at speed
 (no hard step at its tapered ends, 13,700 and 13,760), and that nothing at Kate's moved toward the road.
 Evidence (private): `work/cuttings_t013/sheet_kates_cottage.jpg`, `work/cuttings_t013/sheet_laurel_bank.jpg`.
+
+## Banks round 2 (T-013, 20 Dec 2026): run-out ends, face shape, outcrop blocks, the bank under a shaped hedge
+
+Code `pipeline/banks_r2.py` (the rules, tested in `tests/test_t013_banks_r2.py`) and `pipeline/scenery.py`
+(`_cut_slopes_merged`, `_cut_slope`, `_bank_lumps`, `_outcrop_blocks`, the bank section in `_wall`). Config
+`scenery.banks_r2` in `config/course.yaml`: one switch per part; the block or a part off draws it as lap 0.40.19, byte
+for byte (proven on two sections, below).
+
+| Part | Fault (where, how found) | Now | SEEN / ESTIMATED |
+| --- | --- | --- | --- |
+| `end_taper` | The Bungalow's left bank (lap 49,690-49,728 L) began with a dark sheer wedge. MEASURED on a section build: at the strip's first station the face ran from the buried foot (-0.42 m) to a toe and crest at +0.01 m against a verge at -0.14 m, 0.08 m deep: every row is lifted to the ground 1 m round it + 0.12 m (`over()`, so the verge cannot cut through the face) while the face's depth (height x 1.33) shrank to nothing with the 8 m run-out; the moor falling behind left the level top 0.1-0.3 m over it. The open end of the strip showed as a sliver. | The height runs out over `length_m` (15) to `floor` (0); the lift and the rows' ground-hugging excess fade with the same factor; over the last third of the run-out every row comes down onto its own ground; both ends are closed; on a free bank the fence on its top is drawn in 8 m pieces on the top there (one mean height buried it mid-run and floated it at the ends). | SEEN 2023 onboard 1,027-1,030 s, 2022 car film 2,743-2,746 s: a low bank rising gently out of the verge. ESTIMATED: 15 m. |
+| `face_shape` | The Mountain's cut-bank faces read as smooth even slabs once T-114 gave them a grass photograph (sheets 44,800 L, 54,200 L). | The crest row wanders in height (+-`crest_z` 10 % of the bank's height) and plan (+-`crest_out` 12 % of the face's depth), over 3.5 m with a jitter per 2 m station. Low solid lumps (tussock and bilberry humps, 0.3-0.7 m across, 0.06-0.16 m out, six sides, shading normals that blend into the face at their foot) on the face (0.22 a m2) and the top (0.12 a m2), kept clear of the crest, none on a run-out face under 0.6 m. In the bank's own material, in its non-solid top object (Spectators). | SEEN 2023 onboard 937.7 s (44,800), 1,116.7 s (54,200); 2022 car film 2,516 s, 2,944 s: a broken top edge with long grass over it, tussocks and bilberry standing out of the face, bare earth in patches. ESTIMATED: every number. No plant cards: Chris took plant clumps off the Mountain on 18 Dec (T-076, "they pop in too much"). |
+| `outcrop_blocks` | Kate's 53,640-53,790 L: the rock outcrop read as one flat grey slab with a level top (lap 0.40.4); round 1's `cutting_outcrops` broke the band along the run, not its face. | Angular rock blocks (four sides, faceted) every 0.8-2.0 m along a rock cutting's outcrop band and over its cut ends, 0.6-1.3 m wide, 0.15-0.35 m out, set at 45-95 % of the band's height with their tops up to a quarter of the band higher, in `rock`, in a non-solid Spectators object (the face behind is solid already). | SEEN 2023 onboard 1,105.8-1,107.4 s; 2022 car film 2,919.5-2,923.4 s: grey rock breaking through the heather in blocks. ESTIMATED: sizes, spacing. |
+| `hedge_bank_clear` | Kerrowmoar 33,280-33,350 R: flat olive triangles of the sod bank showed through the shaped hedge's lower face. MEASURED on a section build at 33,300 R: the bank's ring 2 at 4.03 m out and 0.70 m up, the hedge's face at 4.04 m there. Cause: `hedges_r4.lower_face` (pipeline/hedge_bushes.py) draws the face in by up to relief_m + hole_in_m (0.30 m) from a line that `foot_clear` keeps only just in front of the bank's face. | Under a hedge that gets the lower face, the bank's road-face rings 1-3 are set back 0.36 m (x 1, 0.8, 0.5; never behind the ridge); the hedge reads the bank's old section, so it stands exactly where it did. | MEASURED as left. ESTIMATED: 0.36 m. |
+
+**Cost (section builds; offline worst 180-degree view from `draw_budget.csv`).**
+
+| Section (map km) | Worst view triangles off -> on | Objects (view) | Lumps / blocks | Alpha (`tools/alpha_cost.py`) |
+| --- | --- | --- | --- | --- |
+| 49.35-49.95 (Bungalow) | 93,311 -> 93,525 (+0.2 %) | 113 -> 113 | 13 lumps, 234 tris | none added |
+| 44.55-45.05 (44,800 L) | 58,408 -> 63,684 (+9.0 %) | 52 -> 53 | 288 lumps 5,184 tris; 7 blocks 84 tris (the rock at 45.0 km) | 44,806: 0.093 -> 0.093 |
+| 53.50-54.35 (Kate's, Keppel) | 143,955 -> 154,573 (+7.4 %) | 91 -> 92 | 577 lumps 10,386 tris; 19 blocks 228 tris | 53,726: 0.086 -> 0.086; 54,205: 0.067 -> 0.067 |
+| 33.15-33.65 (Kerrowmoar) | 206,415 -> 206,415 | 124 -> 124 | 69 m of bank set back | none added |
+
+Lap estimate: the lumps add about 13 triangles a metre of Mountain cut slope (10,596 m on the last lap with stats),
+about 140,000 triangles in all, at most about 10,000 in one view; one object more per chunk that holds a rock cutting
+(the blocks). No alpha: the lumps are `moor_bank`, the blocks `rock`, both opaque. Collision: the lumps and blocks are in
+non-solid objects; the bank faces themselves change where the parts move them (run-out ends, crest, the set-back rings
+under a hedge), so the lap's collision must be looked at (below). `track.obj` (RaceSurface and all) is byte-identical
+on and off in all four sections. Off: `banks_r2.enabled: false` rebuilt the Bungalow and Kerrowmoar sections byte for
+byte against the unchanged code (`build_info.yaml` aside).
+
+**Readings** (offline renders at 0.9 m, the T-114 grain; film frames beside them; private sheets
+`work/banks_2/sheets/`):
+
+- 49,680 L: **better**. The bank rises out of the verge over about 15 m; no wedge, no sliver at its end. The lumps on
+  its top break the skyline a little. Same: the face's grain (the 0.40.17 maps in the render).
+- 44,800 L: **better, not there**. The face has soft humps and a less ruled top line; it still lacks the film's long
+  grass hanging over the crest and the bushy, bright bilberry. The humps read as turf swellings, not tussocks.
+- 54,200 L: **better at 10-40 m, worse close**. Within about 5 m the nearest humps show their six-sided outline. The film
+  shows a low straw-and-heather bank; the heather top is still missing (texture work, T-114's note).
+- 53,720 L (Kate's, from 53,706): **better**. The outcrop reads as rock blocks breaking through, its outline broken;
+  the blocks are large and dark and may read heavy: tune `w_m` down if so.
+- 33,285 R (Kerrowmoar): **better**. The olive triangles at the hedge's foot are gone; a dark triangular patch remains
+  further along where the hedge's lower face itself does not reach the ground (the bank behind it fills the hole): a
+  hedge fault, see the brief in the findings.
+
+**Lap-wide.** `end_taper` and `face_shape` act on every merged Mountain cut-slope strip (`cut_slope_banks` in
+`config/scenery_style.yaml`, 41-55.4 km): both ends of each strip change (the lap's `banks_r2_strip_ends` stat counts
+them; 0.35.1's build had 27 cut-slope runs). Lowland sod banks end through `_wall`'s own end ramp and `film_edge_taper`,
+a different shape: not changed here. `outcrop_blocks` acts on every film rock cutting on the Mountain;
+`hedge_bank_clear` on every sod bank under a shaped hedge (the lap's `banks_r2_hedge_bank_clear_m`).
+
+**To check on the lap:** renders at 49,680 L, 44,800 L, 54,200 L, 53,706 L, 33,285 R, 41,000 R; the collision at
+49,690 L and 49,728 L (no step where the run-out meets the verge) and along 44,700-44,900 L (the crest); worst view and
+the Spectators triangles against 0.40.19 (+140,000 lap, about +10,000 a view expected); `banks_r2_strip_ends`,
+`banks_r2_lumps`, `banks_r2_outcrop_blocks`, `banks_r2_hedge_bank_clear_m` in `build_info.yaml`.
