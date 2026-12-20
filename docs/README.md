@@ -125,6 +125,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `evaluation-20261213.md` | Record: evaluation of the build against the objective |
 | `plan-review-look-pass.md` | Record: check of the look-pass plan (11 Dec) |
 | `run-v16q-captures.md` | Record: Chris's v16q lap captures |
+| `qa-buildings-v0.40.19.md` | QA (T-119): map buildings drawn by rule, checked against the films; actions for the objects lane |
 
 ## Per-build changes (`changes/`)
 
