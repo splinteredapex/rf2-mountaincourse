@@ -10,6 +10,7 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 20 Dec | **A raised kerb is likely painted black and white, not plain with a broken white line beside it** (message, 07:44): "I think we're confusing black and white painted kerbs for a broken white painted line at the edge of the road in a lot of places. It's very hard for you to see from the onboard footage. As a general rule, if we're modelling a raised kerb, it's likely that it has black and white paint, rather than a broken painted line next to it." Where the build stands a raised kerb and the survey read a broken edge line along it, the kerb is painted and the line is not drawn; dashes across mouths, gateways and laybys stay (T-135) | Current |
 | 19 Dec | **The "famous house on the way to Ramsey" is Bishopscourt** (message, 22:30, with a map screenshot of Bishopscourt Glen). Built as its own landmark task (T-112) | Current. Ends the deferral of 19 Dec morning |
 | 19 Dec | **Photo-texture trial** (card, 22:28, after driving another author's course: "the texture usage is much better ... more photography"): CC0 photographic textures tried off the road on one stretch, judged on before/after renders. The road surface and road paint stay as they are. His own photos stay observation-only | Current (T-113) |
 | 19 Dec | Jim Pearson's TT course (installed in the normal rFactor 2) is compared by driving it in the normal game; it is not unpacked into ModDev. For looking only: nothing from it is copied | Current |

@@ -4030,3 +4030,22 @@ film reads the edge bare, a low growth on top instead of a 1.6-2.5 m hedge (abou
 19,004-19,045 R: a timber rail on the bank (fix). Sections 58.4-59.1, 36.95-37.55, 31.85-32.45, 16.0-17.3, 40.25-40.85,
 34.85-35.45 km off and on, 39.6-40.2, 12.45-13.05, 6.6-7.2, 18.7-19.4, 29.7-30.3 km on; docs/hedges.md "T-131".
 In the game: 37,275 R and 32,150 R should show lawns and houses over the slate walls, not a green mass.
+
+## 20 Dec, 07:50: Chris's rule for kerbs and broken edge lines (a reason to change road paint)
+
+Chris, 07:44: "I think we're confusing black and white painted kerbs for a broken white painted line at the edge of the road
+in a lot of places. It's very hard for you to see from the onboard footage. As a general rule, if we're modelling a raised
+kerb, it's likely that it has black and white paint, rather than a broken painted line next to it. Check where we might be
+guilty of this and fix it."
+
+This is the written reason for the paint change of T-135: where the build stands a raised kerb and the paint survey read a
+broken white edge line along it, the kerb is painted black and white and the line is not drawn. It widens T-101's finding
+(the survey's "white dashes beside double yellow" were kerb paint; SEEN in the frames listed there) from the yellow-line
+stretches to every raised kerb, on Chris's knowledge of the road (ESTIMATED where no frame settles it). Dashes across
+mouths, gateways and laybys, and the listed real lines (K005, K025, K062, K068 in `docs/kerb-form.md`), stay.
+
+Measured from the data (10 m cells, ESTIMATED until the build's rows are read): the survey reads a broken edge line on
+13.0 km left and 14.1 km right; 8.1 km left and 10.4 km right of that have no kerb paint row, no yellow line and no kerb
+form row: the suspects, among them Lezayre Road 36,040-37,620 L and Braddan to Union Mills 2,860-3,800 R. Cronk-y-Voddy
+16,100-17,410 R has no kerb and is probably a real edge line. The lap QA's call to remove black-and-white kerbs at
+23,928 L, 26,984 L, 29,022 L and 59,870 L is not acted on.
