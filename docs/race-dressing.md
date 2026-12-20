@@ -274,6 +274,97 @@ Kirk Michael) are byte-identical to the base in scenery, track and rf2 files.
 - `feet_on_pad`: Governor's closure median -0.13 m before, -0.02 m after; the Bungalow's bales +0.15 to +0.05; Milntown's
   closure +-0.02 m. `pad_on_road`, `walls_on_pad`, `lone_piers`: as the base in every section.
 
+## Slice 5 (19-20 Dec): marshals' huts at the named corners
+
+Branch `marshal-huts`. Switch `race_day.slice5.marshal_huts` in `config/dressing.yaml` (appended after `slice4_keepout`,
+so no pinned line moved), data `data/marshal_huts.csv`, survey record `data/marshal_huts_survey.csv`; false = lap 0.40.15.
+The Sky Hill outline is omitted by its own entry in `config/landmarks.yaml` (`enabled: false` = the cottage as 0.40.15).
+
+**Survey.** The 74 named corners with no hut within 150 m (`work/race_dressing_4/hut_candidates.csv`) and the survey's
+18,409 R row, each read as a sequence: nine frames from 150 m before to 50 m after in the 2023 onboard, the 2025
+Harrison onboard and the April 2022 car film, and six stations of the April 2025 360 lap looking forward-left and
+forward-right (`work/marshal_huts/sheets/`, private), then zoomed (`work/marshal_huts/zoom/`) on anything hut-like. Six
+readers read them; one read in five was checked again by eye (16 of 75), and every hut drawn was checked in its frames.
+One reader's error was corrected: the Ramsey Hairpin hut is on the right (abeam right in the 360 lap at 2,617.6 s), not
+the left. The Harrison camera sits behind the screen and was little use. Result per corner: `data/marshal_huts_survey.csv`
+(6 drawn, 10 already drawn, 56 none, 1 not a hut, 1 not confirmed).
+
+The lowland course has few huts: most corners have marshals standing at a wall, hedge or gateway with chairs, a flag box
+and a board, and no hut. Many hut-like things are bus shelters (Snugborough, Union Mills, Sartfell, Kirk Michael, Alpine,
+Cronk-ny-Mona), garden sheds, garages or 2025 building-site containers (the Highlander).
+
+| Hut | Kind (model) | SEEN | Permanent | Confidence |
+| --- | --- | --- | --- | --- |
+| Gorse Lea, 11,365 L, 3.5 m past the edge, on the verge behind the bales | brown timber hut, flat roof over-sailing its front (`timber_hut`, mono) | 360 lap 950.6-950.9 s (clear); 2023 onboard 232.8 s (about eight marshals at the bales, a dark timber shape behind them) | yes (April 2025) | med: one film clear |
+| 11th Milestone, 18,350 R, 15 m back in the field behind the gate | green ribbed steel store, no window (`steel_store`) | 360 lap 1,334.0-1,334.6 s; 2023 onboard 384.2 s (a portaloo beside it); car 2022 1,084.7 s | yes | high |
+| Barregarrow crossroads, 20,340 R, 12 m back in the field behind the gate | green ribbed steel store, white vent dome (`steel_store`, vent) | 360 lap 1,434.3-1,435.3 s; 2023 onboard 421.3 s | yes | high |
+| Sky Hill, 36,090 L, 4 m back on the hard-standing behind the wall's end | two green steel stores side by side, a door open to the road in race week (`steel_store`, 2 units) | car 2022 2,040.8 s; 360 lap 2,324.5-2,325.0 s; 2023 onboard 731.5 s | yes | high |
+| Ramsey Hairpin, 39,336 R, 3 m back on the outside, behind the bales | dark timber hut, pitched slate roof along the road, a hatch with a sill to the road (`timber_hut`, gable, hatch) | car 2022 2,256.5 s; 360 lap 2,616.8-2,617.6 s; hidden by hoardings in the 2023 onboard (810.6-811.2 s) | yes | high |
+
+ESTIMATED on every hut: the sizes (2.2-2.4 m square, 2.2-2.4 m high; Sky Hill 4.6 m), the set-back and the station
+(+-10 m). No light panel or flag board on a post was seen beside any of them.
+
+**Corrections.**
+
+- The survey's 18,409 R "green container" is the 18,350 R store, about 60 m early. With the switch on, `film_furniture`
+  no longer draws the row (`replaces_survey_m`). Lap 0.40.15 did not draw it; the section build did, as a cabin.
+- Sky Hill: the map's 49 m2 outline at 36,096 L was drawn as a pastel-green 1.5-storey cottage. Its own film look reads
+  "dark green corrugated shed/barn behind the wall" (car 2022 2,041.0 s), and no film shows a house. It is omitted and
+  the stores stand there.
+- The survey's 9,321 R "white box" (Greeba) is white gate piers and walls with a chevron board. Its 36,611 L "blue cabin"
+  (Milntown) is a portaloo, and its 26,424 L "glazed shelter" (Alpine) is a bus shelter. Its 13,672 R "orange-red
+  structure" (Doran's Bend) is a race-week scaffold platform with a red board (2023 280.6-281.1 s), not drawn.
+
+**Not confirmed or not drawn** (listed in `data/marshal_huts_survey.csv`):
+
+- Glen Tramman, about 35,075 R, 15-25 m back: a dark green box, portaloo height, beside a portaloo in 2025. Store or
+  welfare unit: low.
+- Bray Hill, about 948 L: a block utility building, not a hut.
+- Handley's, about 19,050 L: a lime-green box with a blue door on a private lane, 2025 only.
+- Barregarrow Bottom, about 20,915 R: a low dark box among trees, 2025 only.
+- Race-week platforms without a cabin: Ballagarey 5,900-5,935 R (scaffold tower, in 2023 and 2025) and Doran's Bend
+  13,650 R. Not huts; for the scaffold switch.
+
+**Already drawn, but wrong** (for the next slice):
+
+- Hailwood's Height sentry box: drawn at 50,532 L, but car 2022 2,783.5 s and 360 3,198-3,199 s put it at about 50,570 L.
+- Bedstead: the `film_scaffold` at 59,135 L is probably the footbridge's stairs.
+
+### Section-build evidence (slice 5)
+
+Five sections were built three ways: base (the branch's code before slice 5), switches off, and switches on. They are
+Gorse Lea 11.10-11.55, the 11th Milestone 18.15-18.55, Barregarrow 20.10-20.55, Sky Hill 35.85-36.30 and Ramsey Hairpin
+39.10-39.55 km.
+
+- **Switch off:** byte-identical to the base in every game and data file of all five (`preview.png` and `build_info.yaml`
+  aside).
+- **Road:** RaceSurface identical on and off. `track.obj` is identical in four sections. At Sky Hill only the verge's
+  vertex shade differs, where the cottage's contact shade was (0 geometry lines changed).
+- **Pads:** `feet_on_pad` (RaceDay), `walls_on_pad` and `pad_on_road` give the same output on and off. No hut stands on
+  a junction pad or on tarmac. Each hut's walls go 0.3 m into the ground below its lowest corner.
+- **Cost, on against off (scenery):**
+
+  | Section | Objects | Triangles | Note |
+  | --- | --- | --- | --- |
+  | Gorse Lea | +1 | +36 | |
+  | 11th Milestone | 0 | -42 | the section's survey cabin (92) out, the store in |
+  | Barregarrow | +1 | +62 | |
+  | Sky Hill | -3 | -214 | stores +100, cottage out |
+  | Ramsey | +2 | +44 | |
+
+  Each hut is 36-100 triangles, in existing materials, RaceDay (solid). No new texture.
+- Life materials: none added.
+
+Sheets (render beside two films, `work/marshal_huts/sheets/cmp_*.jpg`, private), read by eye:
+
+- **Good:** Sky Hill (wall end, gate pier, the green stores, open field beyond, as the car 2022 frame), Ramsey Hairpin
+  (behind the barrier on the outside, pitched dark roof), Barregarrow and the 11th Milestone (green boxes in the field
+  above the wall, as the 360 lap).
+- **Fair:** Gorse Lea. The hut stands behind the modelled bank and bale. The film has the verge nearly level with the
+  road, and the bank is the edge lane's. From the rider's approach its narrow end shows first, so it reads tall.
+- **The 11th Milestone:** seen only from about 10 m before it. The right-hand hedge hides it from farther back, where the
+  2023 frame shows a wall and an open field.
+
 ## Left (not drawn), listed
 
 - **Leak (edge lane):** `data/roadside_reference.csv` draws 14 posts and 10 huts gated by `scenery.race_day`, not by
@@ -285,6 +376,6 @@ Kirk Michael) are byte-identical to the base in scenery, track and rf2 files.
 - The audit's 494.5 s run (white piers) and 743.7 s run (the film has it on the other side): not drawn.
 - The 2025 Bungalow's yellow barriers with blue sheeting (the 2023 blocks are drawn). Guthrie's coping band (edge lane).
 - Hedges and their fringes inside air fences and bales: done in T-049 (`scenery.hedges_behind_barriers`, `docs/hedges.md`).
-- Marshals' huts at named corners: listed above, none confirmed in two films this slice.
+- Marshals' huts: slice 5 drew the five the films confirm; the rest of the 74 corners have none, or one already drawn (`data/marshal_huts_survey.csv`). Not confirmed: Glen Tramman 35,075 R.
 - Rule kinds stay off with `life` (ESTIMATED, no film row): `marshal_posts_at_corners`, the `tv_towers` list,
   `enclosures`.

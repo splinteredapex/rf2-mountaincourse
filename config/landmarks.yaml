@@ -5472,3 +5472,19 @@ landmarks:
     plaque: {look: trim_black, w: 0.34, h: 0.42, z: 1.15}
     measured: seen in the 2022 car film (1,470.8-1,471.8 s) two square cream piers with pyramid caps and dark plaques at the right of the road at the glen, in the line of the low wall, close together; the 2023 survey row 25,368 R (car2022 stretch 2) "stone gate piers with pyramid caps and plaques"
     estimated: gap, set-back, sizes, plaque; no gate leaf
+
+  # ---- Sky Hill, 36,096 L: no cottage (T-105 slice 5, 19 Dec 2026). The map footprint here (49 m2, 4.2 m from the edge)
+  # was drawn as a pastel-green 1.5-storey cottage; the films show none: behind the gate pier and the wall's end only the
+  # two green steel marshals' stores on the hard-standing, the open field beyond (car 2022 2,040.8 s; 360 lap
+  # 2,324.5-2,325.0 s; 2023 onboard 731.5 s). The stores are drawn by race_day.slice5.marshal_huts (data/marshal_huts.csv).
+  # enabled: false = the cottage drawn as lap 0.40.15
+  - name: Sky Hill, map outline by the marshals' stores (left; not drawn)
+    enabled: true
+    station_ref: [36086, 36106]
+    side: L
+    within_m: 15
+    area_m2: [40, 60]
+    omit: true
+    measured: footprint 49 m2, 4.2 m from the road edge (map), drawn as a cottage on lap 0.40.15
+    seen: car 2022 2,040.8 s and 360 lap 2,324.5-2,325.0 s - the gate pier, the wall's end, two green steel stores on hard-standing and a portaloo, the open field behind; no house
+    estimated: that the outline is the stores' hard-standing or an old mapping; the stores themselves are drawn by race_day.slice5
