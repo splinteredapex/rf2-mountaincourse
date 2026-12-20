@@ -20,6 +20,7 @@ or with part of the scan's own colour kept around that mean where a detail sets 
 | `chinese_hackberry_bark` | Chinese Hackberry Bark | Poly Haven | Charlotte Baglioni | https://polyhaven.com/a/chinese_hackberry_bark | CC0 1.0 | 2026-12-13 | 1.8 m -> 2.0 m, 2048 px |
 | `concrete_floor_02` | Concrete Floor 02 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/concrete_floor_02 | CC0 1.0 | 2026-12-19 | 2.0 m -> 2 m, 2048 px |
 | `CorrugatedSteel006A` | Corrugated Steel 006 A | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=CorrugatedSteel006A | CC0 1.0 | 2026-12-13 | 3.6 m -> 4.0 m, 1024 px |
+| `fence_boards` | Close-board fence (feather-edge boards laid from Brown Planks 03 and Wood Planks Grey) | Poly Haven | Rob Tuytel | https://polyhaven.com/a/brown_planks_03, https://polyhaven.com/a/wood_planks_grey | CC0 1.0 | 2026-12-20 | 2.0 m -> 2.0 m, 2048 px |
 | `forest_leaves_02` | Forest Leaves 02 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/forest_leaves_02 | CC0 1.0 | 2026-12-19 | 3.001 m -> 4 m, 2048 px |
 | `granular_concrete` | Granular Concrete | Poly Haven | Dario Barresi, Michael Jenkins | https://polyhaven.com/a/granular_concrete | CC0 1.0 | 2026-12-13 | 2.4 m -> 2 m, 1024 px |
 | `Grass001` | Grass 001 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass001 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 2048 px |

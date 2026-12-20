@@ -456,3 +456,108 @@ The offline renderer draws the IBL albedo as the game's JSON says (albedo on UV_
   darkens it by vertex colour.
 - Rain runs starting exactly under sills and copings: the same reason (no anchor in the UVs); they fall where the 32 m
   map puts them.
+
+## Round 4 (T-116, 20 Dec 2026): timber beside the road
+
+The coordinator's reading of the 0.40.18 sheets: the close-board fence at Ballaugh (27,450 L) was "a tall flat
+orange-brown slab with a faint grain" where the 2023 onboard shows weathered grey boards; post-and-rail, gates, wire-fence
+posts and the marshals' huts were flat browns. Two `texture_budget.items` switches in `config/materials.yaml`, directly
+after `photo_trims`, both **on**; `on: false` = lap 0.40.18 byte for byte. Code: `tools/board_tile.py` (new: lays the
+board tile), `pipeline/textures.py` `wire_fence(post=...)` and `wire_post` (one marked call). Sheets (private):
+`work/photo_textures/sheets4/`; offline renders at 1280 x 720 a screen, eye 0.9 m, the lap 0.40.18 backup with only the
+named textures rebuilt (`build/lapview4`, switches on; `build/lapview4_off`, off).
+
+### Audit (lap 0.40.18, offline, `--depth-grid 8`; share of the screen, three screens)
+
+| Material (what draws it) | 27,450 | 25,150 | 35,752 | 35,960 | 11,355 | 39,312 | 44,800 | 7,560 | 23,300 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `fence` (close-board: survey `fence_timber`, fences on wall tops, staging) | **12.9** (all within 15 m) | | | | | | | | 0.04 |
+| `fence_wire` (post-and-wire strip, posts in the texture) | | | 0.5 | 0.5 | | | 1.3 | | |
+| `bld_wall` atlas (`pole_wood` rails and posts, poles, trims) | 1.0 | 2.2 | 1.6 | 1.5 | 0.7 | 0.3 | | 0.7 | 1.3 |
+| `bld_timber` (huts and other `timber_dark` looks; WoodSiding008 scan) | | | | | 5.4 (the Gorse Lea hut) | 0.5 | | | |
+
+Lap-wide (face area in the 0.40.18 OBJs): `fence` 2,356 m2, `fence_wire` 124,858 m2, `bld_timber` 31,549 m2. The
+close-board is rare but where it stands it fills the near screen; the wire fence is everywhere on the Mountain at 5-50 m.
+
+### Items (both on)
+
+| Switch | What | Source (CC0) | `on: false` restores |
+| --- | --- | --- | --- |
+| `photo_fence_boards` | `fence` takes a new grain `closeboard`: a 2 m tile of 18 vertical feather-edge boards, 96-123 mm showing, laid by `tools/board_tile.py` (boards cut between the scans' seams, a 300 mm board split down its grain; each board its own cut, roll, mirror, tone x0.88-1.12 and warmth; a 3 mm lap shadow at each thick edge and the feather-edge taper in the normal map). 60 % of the scans' own colour around [104, 94, 82] (was the generated 1 m `timber` streaks at [112, 94, 72]) | Poly Haven `brown_planks_03` (13 boards) and `wood_planks_grey` (5), Rob Tuytel, CC0; `assets/cc0/fence_boards` | the `timber` grain and colour |
+| `photo_fence_posts` | each wire-fence post is one board of the same tile, squeezed to the 11 cm post, 30 % of its own colour, in [0.39, 0.37, 0.34] (sRGB 99, 94, 87; was a drawn orange-brown 107, 89, 69), lit as a round post; strands and barbs as drawn; alpha byte-identical | `assets/cc0/fence_boards` | the drawn post |
+
+SEEN (films, observation only): 2023 onboard 561.7 s, Ballaugh 27,428-27,451 L: silver-grey weathered boards about
+100-150 mm, x1.25 the road in linear light; 674 s, 33,241-33,280 R: red-brown stained boards under a white capping
+rail; 695 s, 34,314-34,359 L: dark stained; 2022 car film 2,238 s, 39,000-39,060 L: pale grey; 2023 937 s, 44,800 L:
+the Mountain's posts silver-grey, 1.1-1.3 x the road, greyer than it; car film 2,034 s, 35,960: grey field-fence posts.
+Survey notes on close-board rows: 764 m brown or stained, 255 m grey or weathered, 1,511 m no colour.
+ESTIMATED: board widths (a standard 125 mm feather-edge board lapped about 20 mm), the colours (the fence's sits between
+the brown and the grey fences: one material cannot be both), the tones, the post shading.
+
+### Readings (sheets `work/photo_textures/sheets4/sheet_<station>.jpg`: before, after, a one-screen crop, both films)
+
+- **27,450 Ballaugh** (`sheet_27450`, `sheet_1to1`): the orange slab becomes a fence of weathered boards at the right
+  scale at 3-15 m, varied board to board, splits and knots legible. **Clearly better.** Weaknesses: it reads olive
+  grey-brown where the film is silver-grey (the colour compromise above); a pale board comes back every 2 m, a faint
+  rhythm along 40 m at a grazing angle; the shape is still a flat-topped 1.8 m slab with no capping rail or wall under
+  it (geometry, brief below).
+- **33,260 R** (`sheet_33260`, in shade): boards in place of a brown slab. **Better as timber, further in hue**: the film's
+  fence is red-brown stained and lower (about 1.2 m, the white house showing over it); ours is greyer and taller.
+- **39,060 L** (`sheet_39060`, 30-60 m): reads as a boarded fence, closer to the car film's pale grey. **Better.**
+- **32,440 R** (`sheet_32440`, shade, 10-40 m): boards where there was a brown block; the car film calls it "tall pale
+  close-boarded". **Better.**
+- **35,960 L** (`sheet_35960`, `sheet_1to1`): the field-fence posts at 15-60 m turn from brown to grey, as both films.
+  **Better, small** (0.5 % of the screen).
+- **44,800 L** (`sheet_44800`): the posts at 5-40 m stand against the sun in this render, so both are dark; after is a
+  little greyer. **The same to slightly better**; the film's posts are sunlit, judge in the game.
+- Nothing read worse. Not judged offline: shimmer at speed (the 2 m tile is 512 px a metre, the same density as before).
+
+### Budgets and proofs
+
+- Texture memory: **+4.5 MB** (lapview 2,125.7 -> 2,130.2 MB): c_fence and smc_fence_Alb 512 -> 1024 px (+1.0 MB each with
+  mips), new n_closeboard, smc_closeboard_Aos (0.67 MB each) and _Mr; `timber`'s maps stay for marshal_hut and scoreboard.
+  fence_wire: same 512 x 256 map, +0 MB. Repo: +2.9 MB (`assets/cc0/fence_boards`).
+- Draw calls +0, objects +0, triangles +0: no new material on any mesh, no geometry, no UV change. Alpha: none added;
+  fence_wire's alpha channel byte-identical on and off (`tests/test_photo_textures_r4.py`), the close-board stays opaque.
+- Switch-off proof on a real texture build (`textures.py lapview4_off --only fence,closeboard,timber,smc_bld_render` with
+  both off): c_fence, s_fence, n_timber, smc_fence_Alb, smc_timber_Aos/_Mr, fence_wire, s_fence_wire, b_/smc_bld_timber
+  and materials/fence.json, marshal_hut.json and every materials.json entry byte-identical to lap 0.40.18 (the only
+  differences, smc_bld_render_Alb and bld_render.json, are T-115 round 2, merged after 0.40.18).
+- To ship: `textures.py lap` (or `--only fence,closeboard`) and the export; the materials' UV scale (1/2 m) is in
+  materials.json, the mesh UVs are already metres.
+
+### Left off, and why
+
+- **The marshals' huts** (`bld_timber`, 5.4 % at the Gorse Lea hut): already a CC0 scan (WoodSiding008), drawn dark
+  brown as the hut survey says ("brown stained", "dark timber"); the render shows boards. No clear gain in reach.
+- **Post-and-rail fences and field gates**: drawn with flat atlas looks (`pole_wood`, dark orange-brown; gates' posts
+  `sill_stone` since T-083) in `bld_wall` cells that map one whole cell per face, so a grain cannot be oriented along a
+  rail; the gap is the colour (the films show grey weathered rails at Bishopscourt 25,150), which is the look the edge
+  lane chooses (brief). `pole_wood` also draws telegraph poles, which are brown: not recoloured.
+- **Part B (roofs, brick, pebble-dash weathering)**: checked: the BLEND overlays (`smc_bld_slate_Ova`, `_tile_`,
+  `_brick_buff_`; 512 px over 32 m) hold a slow drift of +-8 % (std 0.042), pebble-dash +-4 %. Roofs are 0.3-1.7 % of
+  the screen and all beyond 15 m at the nine places; the films at 7,560 and 27,450 show even grey slate at 20-80 m; a
+  lichen or streak layer at 6 cm a texel would be a few pixels. Not tried: no sheet would show a clear gain.
+- A grey fence material: one `fence` cannot be the brown and the grey fences at once (brief below).
+
+### Briefs for other lanes
+
+- **Edge lane** (`pipeline/scenery.py`, not edited here):
+  1. Grey and stained close-board: route `fence_timber` rows whose notes say grey, weathered, silver or pale (Ballaugh
+     27,428-27,451 L, 39,000-39,115 L, 32,415-32,440 R, 33,248 R Harrison) to a `fence_grey` material, as the "D" flag
+     routes dark ones to `bld_timber`: a materials.yaml entry `fence_grey: {shader: bump, detail: closeboard, colour:
+     [110, 107, 100], spec: [0.05, 8]}` plus `pbr.scenery.materials.fence_grey: {}` and the `kit` group member (texture
+     lane can add it with the routing). Red-brown stained ones (33,241-33,280 R) would want [100, 70, 56].
+  2. Shape at Ballaugh 27,450 L: the fence stands as one flat-topped 1.8 m slab on the ground; the film shows it on a
+     low stone wall behind the car park with an uneven top. At 33,260 R the film's fence is about 1.2 m with a white
+     capping rail (ours about 1.8 m, hiding the house). A capping rail (a thin `pole_wood`/white box along the top) and
+     a gravel board would read as a fence at 3-15 m; v is world height, so the texture cannot draw them.
+  3. Post-and-rail ("rp" in `_survey_edges`, `sf.railings(..., look="pole_wood")`): the films show grey weathered timber
+     (25,150 Bishopscourt, 35,960): `sill_stone`, the look T-083 gave the gate posts, or a new grey timber look.
+- **Objects lane**: field gates (`dressing.field_gates`, `five_bar_gate(look=...)`): timber ones in `pole_wood`; the
+  films' gates are mostly galvanised or grey timber.
+
+### What to judge in the game
+
+The Ballaugh fence at 3-15 m and at speed (board shimmer, the 2 m rhythm), its colour against the film's silver-grey;
+the posts along the Mountain in sun (44,800, 41,000), grey not brown; nothing else changes.

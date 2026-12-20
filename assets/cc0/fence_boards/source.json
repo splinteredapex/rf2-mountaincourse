@@ -1,0 +1,71 @@
+{
+ "asset": "fence_boards",
+ "name": "Close-board fence (feather-edge boards laid from Brown Planks 03 and Wood Planks Grey)",
+ "source": "Poly Haven",
+ "authors": [
+  "Rob Tuytel"
+ ],
+ "url": "https://polyhaven.com/a/brown_planks_03, https://polyhaven.com/a/wood_planks_grey",
+ "licence": "CC0 1.0 (public domain dedication)",
+ "fetched": "2026-12-20",
+ "real_m": 2.0,
+ "tile_m": 2.0,
+ "size": 2048,
+ "sources": [
+  {
+   "asset": "brown_planks_03",
+   "name": "Brown Planks 03",
+   "url": "https://polyhaven.com/a/brown_planks_03",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "licence": "CC0 1.0",
+   "real_m": 1.0,
+   "boards_used": 13
+  },
+  {
+   "asset": "wood_planks_grey",
+   "name": "Wood Planks Grey",
+   "url": "https://polyhaven.com/a/wood_planks_grey",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "licence": "CC0 1.0",
+   "real_m": 1.5,
+   "boards_used": 5
+  }
+ ],
+ "boards": 18,
+ "board_mm": [
+  96,
+  123
+ ],
+ "edges_m": [
+  0.0,
+  0.1002,
+  0.2205,
+  0.343,
+  0.4655,
+  0.5752,
+  0.6875,
+  0.7914,
+  0.9022,
+  1.0064,
+  1.116,
+  1.2203,
+  1.3206,
+  1.4431,
+  1.5652,
+  1.6611,
+  1.7642,
+  1.8865,
+  2.0
+ ],
+ "maps": {
+  "albedo": "albedo.jpg",
+  "normal_dx": "normal.jpg",
+  "rough_ao_height": "rah.jpg"
+ },
+ "stored": "albedo and normal full size; rah half size",
+ "processed": "boards cut between the scans' seams, laid vertically at 100-130 mm (seed 116), each rolled, mirrored, toned and warmed on its own; lap line and feather-edge taper added; tools/board_tile.py"
+}
