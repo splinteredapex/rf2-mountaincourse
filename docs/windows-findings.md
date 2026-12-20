@@ -3995,3 +3995,27 @@ Built 05:47 to 06:59 from `20cb768`; checks and renders to 07:19; backed up to `
   band cured at 33,300 R, no Mountain shelter drawn twice. **The Mountain Box's bales read as a black ball from the
   approach (46,170)**: a brief for the objects lane.
 - Fence gaps (126 m left) and height misses (22) are 0.40.20's: T-124's fix is merged for 0.40.22.
+
+## 20 Dec 2026: the Mountain's verges round 2, rough not mown (T-130, far lane, offline)
+
+**Why** (no road paint, surface or line touched): the coordinator's reading of T-127's sheet at 47,250, still a smooth
+mown surface where the 2023 onboard (980.3 s; also 904.3, 945.0, 1,002.3, 1,047.6 s) shows rough tussock grass in straw
+and green clumps, rush and peat from the white line to the fence.
+
+**Found:** (1) the verge's ground pattern never reached the game: `moor_verge` shared scrub's 256 m moor mosaic, whose
+tussocks are drawn at 6 cm a texel but sent through a 512 px IBL overlay (50 cm a texel), so only the 4 m grass grain
+showed. (2) Between the fringe's broken ribbons and its tussocks (within 2.4 m) there was bare turf, and nothing from
+2.4 m to the fence. (3) `scenery.mouth` marks any mapped track within 9 m (57 of 99 stations at 47,230-47,330 R), so the
+fringe skips long stretches of open verge; the new tufts use the junction mask and `on_side_road` instead.
+
+**Change:** `scenery.mountain_tufts` (low tussock and rush cards, dense at the tarmac and thinning past the fence) and
+`texture_budget.items.moor_verge_rough` (the verge's own mosaic at 3 cm a texel through a full-size overlay); both on,
+false = lap 0.40.22. Details, budget and readings: `docs/photo-textures.md` "Mountain verges", round 2.
+
+**Measured** (section builds, `tools/alpha_cost.py`): 47,250 +22 objects, +17,490 triangles, +0.89 screens of leaf
+overdraw; 45,320 +17, +12,468, +0.42. Texture +10.9 MB.
+
+**What to judge in the game:** the verge from 43 to 56 km in sun: rough, tufted, no lawn; whether the tufts pop in at
+60-90 m (LOD0 to 60 m plus the cell, then a quarter of them as one card); frame rate on the Mountain (the tufts are the
+Mountain's largest alpha cost in view, about 0.9 of a screen); dark overlay patches on near slopes (45,320 L); the Brandish and
+Cronk-y-Voddy rough-verge strips, whose turf takes the new grain.

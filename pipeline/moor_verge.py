@@ -35,6 +35,7 @@ def configure(cfg):
     """Read config/course.yaml scenery.mountain_verges from the build's config (None or off = nothing changes)."""
     st = ((cfg or {}).get("scenery") or {}).get("mountain_verges")
     SETTINGS[0] = dict(st) if isinstance(st, dict) and st.get("enabled", False) else None
+    configure_tufts(cfg)                               # T-130: scenery.mountain_tufts (below)
     return SETTINGS[0]
 
 
@@ -96,3 +97,137 @@ def apply(material, xy, out):
         new = new * (1 + we[:, None] * (er - 1))
     res = out + w[:, None] * (new - out)
     return np.clip(res, 0.30, 1.0)
+
+
+# ----------------------------------------------------------------------------- T-130: rough, not mown (tufts)
+# The coordinator's reading of T-127's sheet at 47,250: less green, no seam, but still a smooth mown surface, where the
+# 2023 onboard (980.3 s; also 889.6, 945.0, 1,047.6 s) shows rough tussock grass in straw and green clumps, rush, a
+# brighter green strip in the first metre at the tarmac and peat between, from the white line to the fence. The
+# fringe (scenery._moor_fringe: two broken ribbon rows and a tussock every 1.5 m within 2.4 m) leaves bare turf
+# between its runs and nothing beyond 2.4 m. Here (config/course.yaml scenery.mountain_tufts): low tussock and rush
+# tufts in bands from the edge, dense at the tarmac and thinning to the fence and a little beyond, mixed in height,
+# tone and spacing (gathered by moorart.patch_keep, so they clump), tinted to the ground under them. Kind MoorCover
+# (the moor plants' own: draw 400 m with a +-20 % scatter, LOD0 crossed cards to switch_m 60 m + the 40 m cell's
+# radius, Full/High detail, no shadow, no collision): every tuft is LOD0, only `lod1_share` of them (the taller) has a
+# single card at LOD1, so far off the ground pattern carries the rough look (the cost thins with distance).
+# SEEN: the kinds, tones and where they stand (films above). ESTIMATED: every density, size, tone and share.
+TUFTS = [None]           # scenery.mountain_tufts, set by configure_tufts() (build_track via configure) or by a test
+
+
+def configure_tufts(cfg):
+    st = ((cfg or {}).get("scenery") or {}).get("mountain_tufts")
+    TUFTS[0] = dict(st) if isinstance(st, dict) and st.get("enabled", False) else None
+    return TUFTS[0]
+
+
+def _dense(d, step):
+    """A polyline (N, 2) resampled every `step` m or finer (its own vertices kept)."""
+    if len(d) < 2:
+        return d
+    seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
+    out = [d[:1]]
+    for i, L in enumerate(seg):
+        k = max(1, int(np.ceil(L / step)))
+        t = (np.arange(1, k + 1) / k)[:, None]
+        out.append(d[i] + (d[i + 1] - d[i]) * t)
+    return np.concatenate(out)
+
+
+def tufts(sc, lay, surface, P, col, sg, ok_st, above):
+    """Place the tufts on one side (col 0 left / 1 right, sg +1 / -1) of a scenery build; ok_st: the stations whose side
+    is open moor (scenery._moor_fringe's test: the film survey's open values, no pavement, mouth or junction).
+    scenery.mouth is left out of ok_st here (it marks any mapped road or track within 9 m, 57 of 99 stations at 47,230-
+    47,330 R, where the film shows a fence and rough verge): on_side_road keeps the tufts off the track itself.
+    Returns the number placed. Nothing on the tarmac, not within fence_clear_m of a wire fence, wall, hedge or barrier,
+    not under a cut slope's face; cards do not collide (veg_moor is a cut-out plant material)."""
+    st = TUFTS[0]
+    if st is None or not np.asarray(ok_st).any():
+        return 0
+    import moorart
+    from scipy.spatial import cKDTree
+    from styles import rng_for
+    rng = rng_for(("mountain_tufts", int(col)))
+    stn = sc.st
+    step = float(np.median(np.diff(stn)))
+    ks = np.flatnonzero(ok_st)
+    logs = sc.__dict__.get("edge_log", [])
+    clear = [np.asarray(e_[0], float).reshape(-1, 2) for e_ in logs
+             if str(e_[3]) in ("fence_wire", "stone_wall", "wall", "hedge", "bank", "tape", "fence", "metal")
+             or str(e_[3]).startswith(("wall_", "air_fence", "barrier", "board_", "fence_"))]
+    clear = [_dense(c_, 0.15) for c_ in clear if len(c_)]           # the lines, not only their vertices
+    ctree = cKDTree(np.concatenate(clear)) if clear else None
+    feet = sc.__dict__.get("_slope_feet", [])
+    ftree = cKDTree(np.concatenate(feet)) if feet else None
+    foot_off = None
+    if ftree is not None:                                                 # as scenery._moor_fringe: the slope feet's
+        j_f, o_f, _ = surface.station_offset(ftree.data[:, 0], ftree.data[:, 1])   # distance past the road edge
+        foot_off = np.abs(o_f) - sc.half[j_f]
+    max_drop, max_rise = float(st.get("max_drop_m", 0.30)), float(st.get("max_rise_m", 0.6))
+    pa = st.get("patches") or {}
+    pa_args = (float(pa.get("share", 0.55)), float(pa.get("soft", 0.7)), tuple(pa.get("waves_m", [1.5, 9.0])))
+    g_ = np.mgrid[0:300:0.5, 0:300:0.5].reshape(2, -1).T
+    pa_mean = max(float(moorart.patch_keep(g_, *pa_args, seed=7).mean()), 0.05)
+    h0, h1 = (float(v) for v in st.get("height_m", [0.10, 0.40]))
+    r0, r1 = (float(v) for v in st.get("radius_m", [0.12, 0.32]))
+    mix = st.get("mix") or {"tussock": 0.8, "rush": 0.2}
+    looks = list(mix)
+    lp = np.array([float(mix[k]) for k in looks])
+    lp = lp / lp.sum()
+    tones = np.asarray(st.get("tones", [[1.0, 1.0, 1.0]]), float)
+    tp_far = np.asarray(st.get("tone_p", [1.0] * len(tones)), float)
+    tp_near = np.asarray(st.get("tone_p_near", tp_far), float)
+    near_m = float(st.get("near_m", 1.2))
+    tshare = float(st.get("tint_share", 0.75))
+    foot = float(st.get("foot", 0.75))
+    l1 = float(st.get("lod1_share", 0.25))
+    fclear = float(st.get("fence_clear_m", 0.4))
+    kind = str(st.get("kind", "MoorCover"))
+    origin = np.array(sc._origin_en)
+    n_done = 0
+    for a_, b_, m2 in st.get("bands", [[0.15, 1.2, 0.45], [1.2, 3.0, 0.75], [3.0, 5.5, 1.5], [5.5, 9.0, 5.0]]):
+        n = int(rng.poisson(len(ks) * step * (b_ - a_) / float(m2) / pa_mean))
+        if n <= 0:
+            continue
+        kq = rng.choice(ks, n)
+        uo = rng.uniform(a_, b_, n)
+        o = sc.half[kq] + uo
+        fr = rng.uniform(0, step, n)
+        x = sc.pe[kq] + sg * sc.le[kq] * o + sc.te[kq] * fr
+        y = sc.pn[kq] + sg * sc.ln[kq] * o + sc.tn[kq] * fr
+        w, _, _ = weights(x, y, {"stations": st.get("stations", [42700, 55950]), "fade_m": st.get("fade_m", 150.0),
+                                 "reach_m": 1e6, "reach_fade_m": 1.0})
+        good = rng.random(n) < w
+        good &= rng.random(n) < moorart.patch_keep(np.c_[x, y] - origin, *pa_args, seed=7)
+        j_, oo_, _ = surface.station_offset(x, y)
+        good &= np.abs(oo_) - sc.half[j_] > 0.12                       # never on the carriageway
+        z = surface(x, y)
+        good &= (z > above) & ~sc.on_tarmac(surface, x, y, 0.1) & ~sc.on_side_road(x, y, 1.0)
+        good &= sc.verge_strip_w()[kq, col] < uo + 0.1                   # not on a gravel verge strip
+        if ctree is not None:
+            good &= ctree.query(np.c_[x, y])[0] > fclear
+        if ftree is not None:                                             # not on or above a cut slope's face
+            d_f, jf = ftree.query(np.c_[x, y])
+            good &= ~((d_f < 4.0) & (uo > foot_off[jf] - 0.2)) & (d_f > 0.6)
+        ze = surface(sc.pe[kq] + sg * sc.le[kq] * sc.half[kq], sc.pn[kq] + sg * sc.ln[kq] * sc.half[kq])
+        good &= (z - ze > -max_drop * uo - 0.1) & (z - ze < max_rise * uo + 0.1)   # not up a bank or down a drop
+        q_ = np.flatnonzero(good)
+        if not len(q_):
+            continue
+        tint = sc._moor_tint(np.c_[x[q_], y[q_]], verge=True, share=tshare)
+        face = -np.c_[sc.te[kq[q_]], sc.tn[kq[q_]]]
+        for t_, q in enumerate(q_):
+            look = str(rng.choice(looks, p=lp))
+            u = (uo[q] - a_) / max(b_ - a_, 1e-6)
+            # lower near the tarmac and at the fence, the tallest in the 1-4 m band
+            h = rng.uniform(h0, h1) * (0.75 if uo[q] < 0.6 else 1.0) * (1.15 if look == "rush" else 1.0)
+            r = rng.uniform(r0, r1)
+            p_ = tp_near if uo[q] < near_m else tp_far
+            tone = tones[int(rng.choice(len(tones), p=p_ / p_.sum()))] * rng.uniform(0.94, 1.06)
+            tn = np.clip(tint[t_] * tone, 0.0, 1.0)
+            m0 = lay.mesh(kind, "veg_moor", x[q], y[q])
+            m0.mark_near = True
+            far = rng.random() < l1 * (0.6 + 0.8 * u) and h > 0.5 * (h0 + h1)
+            m1 = lay.mesh(kind, "veg_moor", x[q], y[q], lod=1) if far else None
+            moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), h, r, tn, foot=foot, facing=face[t_])
+            n_done += 1
+    return n_done
