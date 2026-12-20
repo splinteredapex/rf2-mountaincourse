@@ -841,7 +841,7 @@ texture_budget:
     #   (wear.kit), own u-metre UVs (ageing.barriers.materials, the six plain barriers plus this one). One 16 m x 1.3 m
     #   map of 4096 x 512 (256 px a metre along; spec and normal at half): 3.7 MB of DDS with mips (section texture run). Collides as
     #   air_fence (config/surfaces.yaml). false = no such material: the cushion is drawn in plain red air_fence
-    #   (dressing._materials_known). **Off (coordinator, 20 Dec 07:25): the stand-in words read as nonsense ("DLOLT",
+    #   (dressing._materials_known). **Off (coordinator, 20 Dec 07:13): the stand-in words read as nonsense ("DLOLT",
     #   "ULTLL") in the render at 11,500, and a regular knows the real lettering. The cushion's form stays on. On again
     #   when real lettering is drawn (a card for Chris: which words, from which source).**
     air_fence_print_t129: {on: false, set: {materials.air_fence_print_red: {shader: bump, detail: vinyl, colour: [176, 62, 46], reflect: 0.02, spec: [0.10, 10],
