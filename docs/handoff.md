@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 08:55 (**0.40.23 building; two sessions at work; export at 15:00 on Chris's word**).
+Last updated: 20 Dec 2026, 09:26 (**0.40.23 building; three sessions at work; export at 15:00 on Chris's word**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -26,11 +26,9 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   50 m fence gap at 51,434-51,484 L** (T-136). Renders: Ballahutchin open as the films; the cushion plain red.
 - **Chris, 19 Dec, 22:35: photo textures are "critical". Show him the sheets**: `work/photo_textures/sheets/` to `sheets5/`,
   `work/hedges_r5/`, `work/fences_edges/`, `work/edge_heights/`, `work/mountain_verges2/`, `work/qa_lap/`, `work/qa_lap2/`.
-- **In lap 0.40.22 too:** bank run-outs (T-124, `scenery.banks_r3`; Kate's grey band still wrong, `cuttings.outcrops`); photo
-  textures round 5 (T-125: 70 % of the off-road screen photographed; **shape, not texture, now holds views back**); the
-  Mountain's verges (T-127, `scenery.mountain_verges`: vertex colour, needs the export; still mown-smooth); edge heights
-  (T-128, `scenery.edge_heights_t128`: 8.75 km of hedge lowered; seven QA places from the films). **QA renders at 0.9 m
-  make 1 m edges look taller than the films (shot from 1.3 m or more): render at 1.2 m too.**
+- **From 0.40.22's sessions:** Kate's grey band still wrong (`cuttings.outcrops`); 70 % of the off-road screen is on
+  photographs: **shape, not texture, now holds views back**. **QA renders at 0.9 m make 1 m edges look taller than the
+  films (shot from 1.3 m or more): render at 1.2 m too.**
 - **Chris, 20 Dec, 07:44: a raised kerb is likely painted black and white, not plain beside a broken white line** (T-135,
   `docs/decisions.md`, findings 07:50 and 08:36). **Do not remove black-and-white kerbs on a QA's word** (round 1's action
   10 is not acted on). He may name stretches whose kerb is plain: add them to `kerb_edge_paint_t135.plain_kerb_m`.
@@ -40,13 +38,14 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   `kerb_edge_paint.csv`; must show `edge_broken_km` about 5.3, give-way counts unchanged), the Mountain's tufts (T-130),
   edge kinds (T-131), the long-grass band on `moor_verge_mtn` (T-134, T-139: short slanted pieces; still a little light).
 - **QA round 2** (T-132, `docs/reviews/qa-lap-v0.40.21.md`, sheets `work/qa_lap2/sheets/`): 60 more stations at eye 1.2 m;
-  score 0 at 1, 1 at 26, 2 at 33; no road fault. Faceted lumps 12 stations (T-133), **too open 10** (lawn and parkland
-  trees where the films show hedge, bank or scrub: T-136), wrong edge kind 8, pastel house fronts and missing race-week
-  dressing 6 each (T-137), the black curve over the moor (T-138).
-- **At work (two):** `hedge-forms` (T-133, edge: faceted lumps, flat hedge walls). `objects-qa2` (T-137, objects: pastel
-  fronts, race-week dressing, three buildings, round 1's leftovers). **Config appends at the end of `scenery:`: keep
-  both sides.** Next: T-136 (edge, after T-133), T-138 (traced: a far hill wall drawn black, edge lane; the orange field
-  is the far land's May image). **Targets only: last lap starts about 13:00; export about 15:00.**
+  no road fault. Faceted lumps 12 stations, too open 10, wrong edge kind 8, pastel fronts and missing dressing 6 each.
+- **Merged after lap 0.40.23 started (1,240 tests), for 0.40.24:** hedge forms (T-133, `scenery.hedge_forms_t133`: the
+  pale pyramids off the hedge tops, crowns rounded with sprays, Quarry Bends' bank behind a verge; **hedge bodies still
+  show flat planes: T-140**, next in the edge lane).
+- **At work (three):** `objects-qa2` (T-137, objects: pastel fronts, race-week dressing, buildings, leftovers).
+  `edges-open` (T-136, edge: film rows not drawn, the too-open places, kinds both ways, two fence gaps). `far-colours`
+  (T-138, far: out-of-season far-land colours, far hill walls drawn black; the far sea untouched). **Config appends at
+  the end of `scenery:`: keep both sides.** **Targets only: last lap starts about 13:00; export about 15:00.**
 - `6d09caf` "Course Logger 1.1.0" came from a cloud session on 20 Dec 05:35 (pull request 13's patch); Chris: keep it.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
@@ -96,4 +95,4 @@ Answered 20 Dec: export at 15:00; logger commit stays; Sulby's corner the 2025 h
 ## Housekeeping
 
 20 Dec, 08:50: 268 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.18` to `v0.40.22`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `hedge-forms`, `objects-qa2`. Merged, to remove when quiet: 59.
+`staging-0.39`, `trees-r4`; at work `objects-qa2`, `edges-open`, `far-colours`. Merged, to remove when quiet: 60.
