@@ -44,6 +44,7 @@ import piers_gates as pg_mod
 import house_types
 import stone_walls
 import cuttings
+import banks_r2
 import street_furniture as sf
 import signs as road_signs
 import surface_check
@@ -6095,6 +6096,15 @@ class Scenery:
         if board:   # printed boards: u = metres along the board from its start, v = 0 at ground, 1 at the top
             s_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             vb = -0.2 / h
+            fe_ = banks_r2.part(self.c, "fence_ends") if mat == "fence_wire" else None
+            if fe_ is not None and s_[-1] > 0.05:
+                # T-013 round 2 fence_ends: the wire fence's posts are in its texture, one in the middle of each post_m of u.
+                # With u = metres from the start, a run's first and last posts stood half a bay in from its ends (wires
+                # running on past them into the air), and the far face, which reads u back from the other end, put its
+                # posts elsewhere unless the run was a whole number of bays long: a doubled post every bay (render 49,680 L).
+                # Now u is stretched to a whole number of bays and offset half a bay, so a post stands at each end of every
+                # run and both faces' posts coincide. The bays differ from post_m by at most a few per cent. ESTIMATED.
+                s_ = banks_r2.fence_u(s_, float(fe_["post_m"]), float(fe_["post_w_m"]))
         if bank_round:
             stone_m = lay.mesh(kind or "Walls", "stone_wall", *d[mid_]) if stone_k.any() else None
             # the section's points: road side 0 (foot) .. 3 (shoulder), 4 the ridge, then the far side's shoulder and foot
@@ -6109,6 +6119,22 @@ class Scenery:
                 offs_ = np.minimum.accumulate(np.array([ring_a[j] * hwb_ for j in range(4)]), axis=0)
                 self._bank_prof = (d.copy(), rd / np.maximum(hwb_, 1e-9)[:, None], offs_,
                                    np.array([z] + [z + ring_b[j] * hk for j in range(1, 4)]))
+                hbc_ = banks_r2.part(self.c, "hedge_bank_clear")
+                if hbc_ is not None and veg and hedge_bushes.part(self.c) is not None and \
+                        hedge_bushes.shapes_part(self.c) is not None and hedge_bushes.lower_part(self.c) is not None:
+                    # T-013 round 2 hedge_bank_clear (pipeline/banks_r2.py): the hedge's lower face is drawn in up to
+                    # relief_m + hole_in_m behind the line it reads from _bank_prof (kept as it was, above), so the
+                    # bank's road-face rings set back under it; Kerrowmoar 33,300 R showed them through the leaves
+                    sb_ = float(hbc_["set_back_m"])
+                    off_ = np.array([ring_a[j] * hwb_ for j in range(5)])
+                    new_ = off_.copy()
+                    for j, k_sb in ((1, 1.0), (2, 0.8), (3, 0.5)):
+                        new_[j] = np.maximum(off_[j] - sb_ * k_sb, off_[4] + 0.03 * (4 - j))
+                        new_[j] = np.minimum(new_[j], new_[j - 1] - 0.02)
+                    for j in (1, 2, 3):
+                        pr[j] = np.c_[d + (rd / np.maximum(hwb_, 1e-9)[:, None]) * new_[j][:, None], pr[j][:, 2]]
+                    self.stats["banks_r2_hedge_bank_clear_m"] = self.stats.get("banks_r2_hedge_bank_clear_m", 0) + \
+                        int(np.linalg.norm(np.diff(d, axis=0), axis=1).sum())
             vv = [np.zeros(len(d))]                                   # metres up the section, for the UVs
             for j in range(1, 7):
                 vv.append(vv[-1] + np.linalg.norm(pr[j] - pr[j - 1], axis=1))
@@ -6312,7 +6338,7 @@ class Scenery:
             uvl = uvr = None
             if board:   # each face reads left to right from its own side
                 a_, b_ = s_[k], s_[k + 1]
-                A_, B_ = s_[-1] - a_, s_[-1] - b_
+                A_, B_ = s_[0] + s_[-1] - a_, s_[0] + s_[-1] - b_   # (s_[0] is 0 but with banks_r2.fence_ends)
                 uvl = [(A_, vb), (B_, vb), (B_, 1.0), (A_, 1.0)]
                 uvr = [(a_, vb), (b_, vb), (b_, 1.0), (a_, 1.0)]
             if shaggy:              # hedge sides bulge at mid-height and wander (Chris 11 Dec: flat slabs)
@@ -7016,10 +7042,23 @@ class Scenery:
                 h = gaussian_filter1d(H[run], 5.0 / step, mode="nearest")
                 o = np.maximum(gaussian_filter1d(O[run], 4.0 / step, mode="nearest"), self.half[run] + 0.45)
                 a_ = np.arange(len(run))
-                h = h * (0.06 + 0.94 * smoothstep(np.minimum(a_, len(run) - 1 - a_) * step / 8.0))
+                et_ = banks_r2.part(self.c, "end_taper")
+                if et_ is None:
+                    h = h * (0.06 + 0.94 * smoothstep(np.minimum(a_, len(run) - 1 - a_) * step / 8.0))
+                else:
+                    # T-013 round 2 end_taper: the height runs out over length_m to `floor`, and the rows' lift to the
+                    # ground round them fades with it, so the end lies on the verge (the Bungalow 49,690 L: a sheer
+                    # wedge; pipeline/banks_r2.py)
+                    ef_ = banks_r2.end_factor(len(run), step, float(et_["length_m"]))
+                    h = banks_r2.end_height(h, ef_, float(et_["floor"]))
+                    self.stats["banks_r2_strip_ends"] = self.stats.get("banks_r2_strip_ends", 0) + 2
                 pick = np.unique(np.r_[a_[::every], len(run) - 1])
-                self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=FEN[run[pick]], rock=ROCK[run[pick]],
-                                merged=True)
+                if et_ is None:
+                    self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=FEN[run[pick]], rock=ROCK[run[pick]],
+                                    merged=True)
+                else:
+                    self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=FEN[run[pick]], rock=ROCK[run[pick]],
+                                    merged=True, end_f=ef_[pick])
 
     def _backfill(self, lay, k, sg, o, w, h, depth, dd, taper_, surface, P, lead=True):
         """scenery.retaining_backfill (review-v0.31.0 finding 5; fix pass 0.33): a tall retaining wall holds a garden or
@@ -7125,7 +7164,7 @@ class Scenery:
                                                              round(float(drop[len(kl):].mean()), 2)])
         return zt
 
-    def _cut_slope(self, lay, k, sg, o_foot, h, surface, P, fence=False, rock=False, merged=False, base=0.0):
+    def _cut_slope(self, lay, k, sg, o_foot, h, surface, P, fence=False, rock=False, merged=False, base=0.0, end_f=None):
         """A roadside bank on open moor, drawn as the films show it (2023 onboard 43.0-45.4 km, 46.2-47.0 km, left):
         not a free-standing sod hedge but the foot of the hillside cut back for the road, a grass face at about 37
         degrees rising 1 to 2 m and then running back, nearly level, into the hill. Before 12 Dec these were the
@@ -7186,11 +7225,30 @@ class Scenery:
             return g + lift
 
         lift_ = 0.12 if merged else 0.05
+        if end_f is not None:
+            # T-013 round 2 end_taper (pipeline/banks_r2.py): the lift and the ground-hugging excess fade at a strip's
+            # ends with the height, so the end lies on the verge instead of standing up as a sheer 0.2-0.4 m wedge
+            end_f = np.asarray(end_f, float)
+            lift_ = lift_ * end_f
+
+            def zmax(a_, b_):
+                return banks_r2.hug(a_, b_, end_f)
+        else:
+            zmax = np.maximum
+        fs_ = banks_r2.part(self.c, "face_shape") if merged else None
         cx, cy = fx + ex * rc, fy + ey * rc
         mx, my = cx + ex * um, cy + ey * um
         tx, ty = cx + ex * ut, cy + ey * ut
-        zc = np.maximum(zf + hk, over(cx, cy, lift_) if merged else surface(cx, cy) + 0.05)
-        zm = np.maximum(np.where(tied, zf + hk + 0.10 * um, zf + hk), over(mx, my, lift_) if merged else surface(mx, my) + 0.05)
+        if fs_ is not None:
+            # T-013 round 2 face_shape: a broken top edge, the crest row wandering in height and in plan
+            rr_fs = rng_for(("banks_r2_crest", int(s_[0]), int(sg)))
+            dz_c, do_c = banks_r2.crest_wander(s_, rr_fs, fs_)
+            cx, cy = cx + ex * rc * do_c, cy + ey * rc * do_c
+            hk_c = hk * (1.0 + dz_c)
+        else:
+            hk_c = hk
+        zc = zmax(zf + hk_c, over(cx, cy, lift_) if merged else surface(cx, cy) + 0.05)
+        zm = zmax(np.where(tied, zf + hk + 0.10 * um, zf + hk), over(mx, my, lift_) if merged else surface(mx, my) + 0.05)
         zt = surface(tx, ty) - np.where(tied, 0.05, 0.25)
         # rows across the face: foot, toe (hollow), brow (rounded), crest. Rock at the foot: the toe row stands
         # higher and nearer, so the lowest band is a steeper rock face (SEEN: grey rock under heather at 53.64 km,
@@ -7204,9 +7262,9 @@ class Scenery:
             self.stats["cutting_outcrop_stations"] = self.stats.get("cutting_outcrop_stations", 0) + int(rock_a.sum())
         ur_ = np.where(rock_a, fr_ * 0.55, 0.24)
         ax, ay = fx + ex * rc * ur_, fy + ey * rc * ur_
-        za = np.maximum(zf + (zc - zf) * fr_, over(ax, ay, lift_))
+        za = zmax(zf + (zc - zf) * fr_, over(ax, ay, lift_))
         bx, by = fx + ex * rc * 0.80, fy + ey * rc * 0.80
-        zb = np.maximum(zf + (zc - zf) * 0.88, over(bx, by, lift_))
+        zb = zmax(zf + (zc - zf) * 0.88, over(bx, by, lift_))
         zc = np.maximum(zc, zb + 0.02)
         tl_ = self._toe_light()
         k_line = float((tl_ or {}).get("toe_line", 0.0))
@@ -7222,7 +7280,25 @@ class Scenery:
             x_t = np.where(rock_a, rc * ur_, x_t)
             ur_ = x_t / np.maximum(rc, 1e-6)
             ax, ay = fx + ex * x_t, fy + ey * x_t
-            za = np.where(rock_a, za, np.maximum(za, over(ax, ay, lift_)))
+            za = np.where(rock_a, za, zmax(za, over(ax, ay, lift_)))
+        if fs_ is not None and float(np.median(zf)) > float(self.c.get("moor_bank_above_m", 230.0)) and self.c.get("moor_look", True):
+            # T-013 round 2 face_shape: the face's toe and brow rows swell in and out along the face's normal (no new
+            # vertex: a face that undulates, smooth shared normals, no edge near the eye; pipeline/banks_r2.py)
+            sw_t, sw_b = banks_r2.face_swell(s_, rng_for(("banks_r2_swell", int(s_[0]), int(sg))), fs_)
+            if end_f is not None:
+                sw_t, sw_b = sw_t * end_f, sw_b * end_f
+            for_ = np.hypot(zc - zf, rc)                                   # the face's normal: out of the face, up
+            nh_, nz_ = (zc - zf) / np.maximum(for_, 1e-6), rc / np.maximum(for_, 1e-6)
+            ax, ay, za = ax - ex * nh_ * sw_t, ay - ey * nh_ * sw_t, za + nz_ * sw_t
+            bx, by, zb = bx - ex * nh_ * sw_b, by - ey * nh_ * sw_b, zb + nz_ * sw_b
+        if end_f is not None:
+            # T-013 round 2 end_taper: over the last third of the run-out every row comes down onto its own ground (the
+            # moor falls away behind the Bungalow's bank: a top level with the foot stood 0.1-0.3 m over it, a sliver)
+            g_ = np.clip(end_f * 3.0, 0.0, 1.0)
+            za = surface(ax, ay) + (za - surface(ax, ay)) * g_
+            zb = surface(bx, by) + (zb - surface(bx, by)) * g_
+            zc = surface(cx, cy) + (zc - surface(cx, cy)) * g_
+            zm = surface(mx, my) + (zm - surface(mx, my)) * g_
         mid_k = len(k) // 2
         moor = float(np.median(zf)) > float(self.c.get("moor_bank_above_m", 230.0)) and self.c.get("moor_look", True)
         self.stats["cut_slope_moor_m"] = self.stats.get("cut_slope_moor_m", 0) + (int(s_[-1] - s_[0]) if moor else 0)
@@ -7308,9 +7384,15 @@ class Scenery:
                 m_.face([P(x0[i], y0[i], z0_[i]), P(x0[j], y0[j], z0_[j]), P(x1[j], y1[j], z1_[j]), P(x1[i], y1[i], z1_[i])],
                         nn if b_ < 3 else up_vec(),
                         uv=[(su[i], vv[b_][i]), (su[j], vv[b_][j]), (su[j], vv[b_ + 1][j]), (su[i], vv[b_ + 1][i])] if moor else None)
-        for i, sgn in ((0, -1.0), (len(k) - 1, 1.0)) if not merged else ():         # closed ends
+        for i, sgn in ((0, -1.0), (len(k) - 1, 1.0)) if (not merged or end_f is not None) else ():   # closed ends
+            # (T-013 round 2 end_taper: a merged strip's run-out end closed too, the thin sliver left at the verge)
             tt = np.array([self.te[k[i]], self.tn[k[i]], 0.0]) * sgn
             top.face([P(fx[i], fy[i], zf[i] - 0.2), P(cx[i], cy[i], zc[i]), P(mx[i], my[i], zm[i]), P(tx[i], ty[i], zt[i])], tt)
+        if fs_ is not None and moor:
+            self._bank_lumps(lay, top, P, rows_, vv, su, s_, sg, ex, ey, fs_)
+        ob_ = banks_r2.part(self.c, "outcrop_blocks") if merged else None
+        if ob_ is not None and rk is not None:
+            self._outcrop_blocks(lay, P, rows_, vv, su, s_, sg, ex, ey, rock_a, ob_)
         crest = np.c_[cx, cy]
         self.__dict__.setdefault("edge_log", []).append((crest, float(np.mean(h)), 1.0, "bank", "Walls", 0.0))
         self.__dict__.setdefault("_slope_feet", []).append(np.c_[fx, fy])        # item 4: the toe, not the crest
@@ -7376,6 +7458,14 @@ class Scenery:
                             tint=(1.0, 0.92, 0.70) if moor else None)       # moor grass is straw-pale in June, not lawn green
                 self.stats["cut_slope_tussocks"] = self.stats.get("cut_slope_tussocks", 0) + 1
                 at += rr.uniform(2, 5)
+        if end_f is not None:
+            # T-013 round 2 end_taper: no fence on a bank end's run-out. There the low bank ties into the hill a few metres
+            # from the road, and the fence drawn on that tie line stood on the verge in front of the bank, its first pair
+            # of posts tall and its wires running on past them (render 49,680 L, first try); the one-fence pass then
+            # dropped the mapped fence behind for it. Only where the bank is at full height (end_f >= 0.9) is a fence
+            # drawn on it; beyond, the mapped fence carries on at ground level on its own line, as in lap 0.40.19
+            # (SEEN 2023 onboard 1,027-1,030 s: the posts stand far back up the slope, none at the bank's low end)
+            fence_a = fence_a & (end_f >= 0.9)
         for fr_run in _runs(fence_a):                         # posts and wire: where the bank meets the hill (films:
             if len(fr_run) < 2:                               # several metres back up the slope), else on a free bank's top
                 continue
@@ -7388,6 +7478,95 @@ class Scenery:
                 self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=b_)
                 self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + \
                     int(np.linalg.norm(np.diff(df, axis=0), axis=1).sum())
+
+    @staticmethod
+    def _row_point(rows_, vv, i, w, q):
+        """A point on a strip drawn as rows across (rows_: (x, y, z) arrays per row; vv: metres across per row), at
+        station i + w (0-1 to the next) and q metres across from the foot. Returns the point, the unit vector up the
+        surface there (across) and the row band's index."""
+        j = min(i + 1, len(vv[0]) - 1)
+        V = np.array([vv[b][i] * (1 - w) + vv[b][j] * w for b in range(len(vv))])
+        b = int(np.clip(np.searchsorted(V, q) - 1, 0, len(V) - 2))
+        f = float(np.clip((q - V[b]) / max(V[b + 1] - V[b], 1e-6), 0.0, 1.0))
+
+        def at(r_):
+            x_, y_, z_ = r_
+            return np.array([x_[i] * (1 - w) + x_[j] * w, y_[i] * (1 - w) + y_[j] * w, z_[i] * (1 - w) + z_[j] * w])
+        p0, p1 = at(rows_[b]), at(rows_[b + 1])
+        u = p1 - p0
+        return p0 + (p1 - p0) * f, u / max(np.linalg.norm(u), 1e-9), b
+
+    def _bank_lumps(self, lay, top, P, rows_, vv, su, s_, sg, ex, ey, fs_):
+        """T-013 round 2 face_shape (pipeline/banks_r2.py): low lumps (tussocks, bilberry) standing out of a Mountain
+        cut slope's face and top, in the bank's own material and its non-solid top object. ESTIMATED: sizes, rates."""
+        if len(s_) < 2:
+            return
+        rr = rng_for(("banks_r2_lumps", int(s_[0]), int(sg)))
+        sa = s_ - s_[0]
+        face_len = vv[3] - vv[0]                   # foot to crest
+        top_len = vv[4] - vv[3]                    # crest to shoulder
+        at, q = banks_r2.lump_sites(sa, face_len, top_len, rr, fs_)
+        n_ = 0
+        tris = 0
+        for a_, q_ in zip(at, q):
+            i = int(np.clip(np.searchsorted(sa, a_) - 1, 0, len(sa) - 2))
+            w = float(np.clip((a_ - sa[i]) / max(sa[i + 1] - sa[i], 1e-6), 0.0, 1.0))
+            fl = face_len[i] * (1 - w) + face_len[i + 1] * w
+            tl = top_len[i] * (1 - w) + top_len[i + 1] * w
+            qm = (vv[0][i] * (1 - w) + vv[0][i + 1] * w) + (q_ * fl if q_ < 1.0 else fl + (q_ - 1.0) * tl)
+            c, u, _b = self._row_point(rows_, vv, i, w, qm)
+            ii = int(np.clip(i, 0, len(ex) - 1))
+            tv = np.array([-ey[ii], ex[ii], 0.0]) * float(sg)       # along the road (any sense: the lump is round)
+            tv = tv - u * float(tv @ u)
+            tv = tv / max(np.linalg.norm(tv), 1e-9)
+            nv = np.cross(tv, u)
+            if nv @ np.array([-ex[ii], -ey[ii], 0.6]) < 0:
+                nv = -nv
+            r_ = rr.uniform(*fs_["r_m"])                            # r_m: the radius (across = 2 r)
+            r_ = min(r_, 0.35 * fl if q_ < 1.0 else 0.4 * tl)      # inside its face or top, never over the crest
+            h_ = min(rr.uniform(*fs_["h_m"]), 2.0 * r_ / float(fs_["flat"]))   # low and wide: height under width / flat
+            tris += banks_r2.lump(top, P, c, tv, u, nv, r_, h_, rr, sides=int(fs_["sides"]),
+                                  uv0=(float(su[i] * (1 - w) + su[i + 1] * w), float(qm)))
+            n_ += 1
+        self.stats["banks_r2_lumps"] = self.stats.get("banks_r2_lumps", 0) + n_
+        self.stats["banks_r2_lump_tris"] = self.stats.get("banks_r2_lump_tris", 0) + tris
+
+    def _outcrop_blocks(self, lay, P, rows_, vv, su, s_, sg, ex, ey, rock_a, ob_):
+        """T-013 round 2 outcrop_blocks (pipeline/banks_r2.py): angular rock blocks standing out of a rock cutting's
+        outcrop band (foot to toe row), their tops above and below its line, in `rock`, in a non-solid Spectators object
+        (a rock face is solid already; the blocks are its relief). SEEN: Kate's 2023 onboard 1,105.8-1,107.4 s.
+        ESTIMATED: sizes and spacing."""
+        if len(s_) < 2 or not np.asarray(rock_a).any():
+            return
+        rr = rng_for(("banks_r2_blocks", int(s_[0]), int(sg)))
+        mid_ = len(s_) // 2
+        mesh = lay.mesh("Spectators", "rock", rows_[0][0][mid_], rows_[0][1][mid_])
+        sa = s_ - s_[0]
+        lo_, hi_ = ob_["every_m"]
+        at = rr.uniform(0, hi_)
+        n_ = tris = 0
+        while at < sa[-1]:
+            i = int(np.clip(np.searchsorted(sa, at) - 1, 0, len(sa) - 2))
+            if rock_a[i] or rock_a[i + 1]:          # the run's ends too: a block over the cut end of the band
+                w = float(np.clip((at - sa[i]) / max(sa[i + 1] - sa[i], 1e-6), 0.0, 1.0))
+                band = max(vv[1][i] - vv[0][i] if rock_a[i] else 0.0, vv[1][i + 1] - vv[0][i + 1] if rock_a[i + 1] else 0.0)
+                if band > 0.25:
+                    q = (vv[0][i] * (1 - w) + vv[0][i + 1] * w) + band * rr.uniform(*ob_["at"])
+                    c, u, _b = self._row_point(rows_, vv, i, w, q)
+                    tv = np.array([-ey[i], ex[i], 0.0]) * float(sg)
+                    tv = tv - u * float(tv @ u)
+                    tv = tv / max(np.linalg.norm(tv), 1e-9)
+                    nv = np.cross(tv, u)
+                    if nv @ np.array([-ex[i], -ey[i], 0.6]) < 0:
+                        nv = -nv
+                    r_ = 0.5 * rr.uniform(*ob_["w_m"])
+                    tris += banks_r2.lump(mesh, P, c, tv, u, nv, r_, rr.uniform(*ob_["out_m"]), rr, sides=int(ob_["sides"]),
+                                          angular=True, rise=rr.uniform(*ob_["top_rise"]) * band,
+                                          uv0=(float(su[i] * (1 - w) + su[i + 1] * w), float(q)))
+                    n_ += 1
+            at += rr.uniform(lo_, hi_)
+        self.stats["banks_r2_outcrop_blocks"] = self.stats.get("banks_r2_outcrop_blocks", 0) + n_
+        self.stats["banks_r2_outcrop_tris"] = self.stats.get("banks_r2_outcrop_tris", 0) + tris
 
     def _junction_ends(self, lay, surface, P):
         """How the roadside boundary ends at each opening (Run 11: "missing junctions"; Run 12 stills: walls

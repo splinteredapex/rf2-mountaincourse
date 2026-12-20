@@ -3573,4 +3573,25 @@ textures round 2 (T-113), marshals' huts (T-105 slice 5), the Conker Fields' nea
   trunks. Huts at 11,355 L, 20,315 R, 36,065 L and 39,312 R read as the films' huts; the 11th Milestone's store
   (18,350 R, 15 m back) does not show from the driver's eye at 18,342 behind the wall (its edge is opened in 0.40.19).
 - Road paint, surface, line: none.
+
+## 20 Dec: banks round 2 (T-013), section builds and offline renders, no game run
+
+Section builds at 33.15-33.65, 44.55-45.05, 49.35-49.95 and 53.50-54.35 km, switches `scenery.banks_r2` off and on;
+offline renders at 0.9 m against the 2023 onboard and the 2022 car film. Detail: `docs/scenery.md` "Banks round 2".
+
+- MEASURED: the Bungalow bank's sheer end (49,690 L) is the rows' 0.12 m lift to the ground round them while the face's
+  depth ran out with its height; Kerrowmoar's olive triangles (33,300 R) are the sod bank's rings showing through the
+  shaped hedge's lower face, drawn in up to 0.30 m. Both fixed behind their own switches (`end_taper`,
+  `hedge_bank_clear`); Mountain cut-bank faces get a wandering crest and a swelling face (`face_shape`), rock cuttings
+  rock blocks (`outcrop_blocks`), every wire fence a whole post at each end and no doubled posts (`fence_ends`).
+- Second pass (coordinator's review of the first sheets): the first pass's solid lumps on the bank faces read as faceted
+  boulders within 3-10 m (54,200 L): taken out (rates 0), the face's own rows swell instead. At the Bungalow the first
+  pass drew a fence on the run-out's tie line, on the verge in front of the bank, with wires past its first posts: no
+  fence on a run-out now, the mapped fence carries on at ground level.
+- MEASURED: `track.obj` byte-identical on and off in all four sections; off = 0.40.19 byte for byte (two sections);
+  no alpha added; worst view +8 and +232 triangles at the two Mountain sections, one object more where rock blocks are.
+- Road paint, road surface, driving line: none changed.
+- Brief for the hedge lane: at about 33,300-33,320 R the shaped hedge's lower face leaves a triangular hole at its foot
+  (render with `--hide Walls` shows the ground through it); the bank behind fills it as a dark patch. In
+  `pipeline/hedge_bushes.py` (not edited here).
 - ESTIMATED until driven: everything above. Not seen in the game.
