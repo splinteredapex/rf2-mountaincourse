@@ -5420,6 +5420,7 @@ class Scenery:
         c = self._one_fence_cfg()
         rec = self.__dict__.pop("_fence_rec", None)
         jobs = self.__dict__.pop("_fence_jobs", [])
+        self._fence_early_done = True             # T-084 round 2: from here on no wire fence is held back as early
         if not c:
             return
         st = np.asarray(self.st)
@@ -5432,23 +5433,49 @@ class Scenery:
                 film.setdefault((int(c_), int(st[i_] // 2.0)), []).append(float(b_))
         drawn = [d for d in (rec or [])]
         dropped = 0
+        r2 = bool(self.c.get("mountain_fence_r2", False))
+        if r2:
+            # T-084 round 2 (scenery.mountain_fence_r2): two mapped fences one behind the other (the Gooseneck's left,
+            # 40,814-40,889: 3.8 and 9.9 m; the 360 lap 2025 2713-2719 s shows one, behind the parapet): the nearer
+            # is drawn first and the other gives way to it as to a film fence. false = in the map's order, as 0.40.16
+            jobs = sorted(jobs, key=lambda j_: float(np.median(self._one_fence_place(j_[0], surface)[2])))
+        mapd = {}
+        r2m = float(self.c.get("mountain_fence_r2_m", dbl))
         for d, h, w in jobs:
             i, col, sb = self._one_fence_place(d, surface)
             s = st[i]
             near = np.array([lo <= s_ <= hi and any(abs(b_ - f_) <= dbl for k in (-1, 0, 1)
                                                      for f_ in film.get((int(c_), int(s_ // 2.0) + k), ()))
                              for c_, s_, b_ in zip(col, s, sb)], bool)
+            if r2:                              # a mapped fence already drawn 0.8 m to double_m off this one
+                near |= np.array([lo <= s_ <= hi and any(0.8 <= abs(b_ - f_) <= r2m for k in (-1, 0, 1)
+                                                          for f_ in mapd.get((int(c_), int(s_ // 2.0) + k), ()))
+                                  for c_, s_, b_ in zip(col, s, sb)], bool)
             dropped += int(near.sum())
             for run in _runs(~near):
                 if len(run) >= 2:
                     self._wall(lay, d[run], h, w, "fence_wire", surface, P)
                     drawn.append(d[run])
+                    if r2:
+                        for i_, c_, b_ in zip(i[run], col[run], sb[run]):
+                            mapd.setdefault((int(c_), int(st[i_] // 2.0)), []).append(float(b_))
         self.stats["one_fence_map_dropped_pts"] = dropped
         gmax = float(c.get("close_gap_m", 0.0))
         if gmax > 0:
-            self._one_fence_gaps(lay, surface, P, drawn, lo, hi, gmax, float(c.get("gap_setback_m", 1.5)))
+            self._one_fence_gaps(lay, surface, P, drawn, lo, hi, gmax, float(c.get("gap_setback_m", 1.5)),
+                                 extra=(self.c.get("mountain_fence_r2_close") or []) if r2 else [])
+        if r2:
+            # every wire fence drawn after this (a cutting's top fence, a race-week tape drawn as posts and wire)
+            # gives way where one already stands 0.8 m to double_m behind or in front of it (_fence_guard_keep)
+            self._fence_guard = {"lo": lo, "hi": hi, "dbl": float(self.c.get("mountain_fence_r2_m", dbl)), "cells": film}
+            for d in drawn:
+                i, col, sb = self._one_fence_place(d, surface)
+                for i_, c_, b_ in zip(i, col, sb):
+                    film.setdefault((int(c_), int(st[i_] // 2.0)), []).append(float(b_))
+            for d, h, w, b_, cl_ in self.__dict__.pop("_fence_early", []):
+                self._wall(lay, d, h, w, "fence_wire", surface, P, base=b_, clumps=cl_)
 
-    def _one_fence_gaps(self, lay, surface, P, drawn, lo, hi, gmax, dsb):
+    def _one_fence_gaps(self, lay, surface, P, drawn, lo, hi, gmax, dsb, extra=()):
         """Closes breaks of under gmax m between the end of one wire fence and the start of the next on the same side,
         their set-backs within dsb m, where no fence stands in the break and it holds no junction mouth, pit or film
         opening (self.survey_gap). The closing piece is straight, end to end."""
@@ -5479,18 +5506,23 @@ class Scenery:
             for a in mine:
                 if not lo <= st[a[2]] <= hi:
                     continue
-                best = None
+                best, wide = None, False
                 for b in mine:
                     g = st[b[1]] - st[a[2]]
-                    if 2.0 < g < gmax and abs(b[3] - a[4]) <= dsb and (best is None or g < st[best[1]] - st[a[2]]):
-                        best = b
+                    # T-084 round 2 (scenery.mountain_fence_r2_close): a break a film shows fenced, named by its
+                    # stations and side, is closed up to 45 m and 10 m of set-back apart (no film shows a gate there)
+                    ex = any(e.get("side") == "LR"[cs] and float(e["from_m"]) - 6 <= st[a[2]] and
+                             st[b[1]] <= float(e["to_m"]) + 6 for e in extra)
+                    if (2.0 < g < gmax and abs(b[3] - a[4]) <= dsb or ex and 2.0 < g < 45.0 and abs(b[3] - a[4]) <= 10.0) \
+                            and (best is None or g < st[best[1]] - st[a[2]]):
+                        best, wide = b, ex
                 if best is None:
                     continue
                 k0, k1 = a[2] + 1, best[1]
-                if k1 <= k0 or cover[k0:k1, cs].any() or not free[k0:k1, cs].all():
+                if k1 <= k0 or cover[k0:k1, cs].any() or not (wide or free[k0:k1, cs].all()):
                     continue
                 L = float(np.linalg.norm(best[5] - a[6]))
-                if L > gmax * 1.5:
+                if L > (50.0 if wide else gmax * 1.5):
                     continue
                 m = max(2, int(np.ceil(L / 2.0)) + 1)
                 seg = a[6][None, :] + np.linspace(0.0, 1.0, m)[:, None] * (best[5] - a[6])[None, :]
@@ -5501,7 +5533,47 @@ class Scenery:
         self.stats["one_fence_gaps_closed"] = closed
         self.stats["one_fence_gaps_closed_m"] = round(metres, 1)
 
+    def _fence_guard_keep(self, d, surface):
+        """scenery.mountain_fence_r2 (T-084 round 2): per point of a wire fence drawn after the Mountain's one-fence
+        pass, False where another wire fence already stands 0.8 m to double_m behind or in front of it on the same side
+        (inside the switch's stretch): Chris, drive of 0.39.1, "two layers of wired fencing in some places"."""
+        g = self._fence_guard
+        st = np.asarray(self.st)
+        i, col, sb = self._one_fence_place(np.asarray(d, float)[:, :2], surface)
+        return np.array([not (g["lo"] <= st[i_] <= g["hi"] and any(0.8 <= abs(b_ - f_) <= g["dbl"] for k in (-1, 0, 1)
+                                                                    for f_ in g["cells"].get((int(c_), int(st[i_] // 2.0) + k), ())))
+                         for i_, c_, b_ in zip(i, col, sb)], bool)
+
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
+        if mat == "fence_wire" and kind is None and len(d) > 1 and self.c.get("mountain_fence_r2", False) \
+                and "_fence_rec" not in self.__dict__ and "_fence_guard" not in self.__dict__ \
+                and not self.__dict__.get("_fence_early_done") and self._one_fence_cfg():
+            # (the one-fence pass sets _fence_early_done as it starts: its own fences are not early)
+            # T-084 round 2: a wire fence drawn before the one-fence pass (a cutting's top fence: the Verandah 48,820 R,
+            # 3.4 m in front of the mapped one at 8.6 m) waits and is drawn after it, through the guard
+            c_ = self._one_fence_cfg()
+            st_ = np.asarray(self.st)[surface.station_offset(np.asarray(d)[:, 0], np.asarray(d)[:, 1])[0]]
+            if ((st_ >= float(c_.get("from_m", 0))) & (st_ <= float(c_.get("to_m", 1e9)))).any():
+                self.__dict__.setdefault("_fence_early", []).append((np.asarray(d, float), h, w, base, clumps))
+                return
+        if mat == "fence_wire" and self.__dict__.get("_fence_guard") and len(d) > 1 \
+                and not self.__dict__.get("_fence_guard_in"):
+            keep_ = self._fence_guard_keep(d, surface)
+            if not keep_.all():
+                self.stats["fence_r2_guard_dropped_pts"] = self.stats.get("fence_r2_guard_dropped_pts", 0) + int((~keep_).sum())
+                self._fence_guard_in = True
+                try:
+                    for run_ in _runs(keep_):
+                        if len(run_) >= 2:
+                            self._wall(lay, np.asarray(d)[run_], h, w, mat, surface, P, kind=kind, base=base, clumps=clumps)
+                finally:
+                    self._fence_guard_in = False
+                return
+        if mat == "fence_wire" and self.__dict__.get("_fence_guard") and len(d) > 1:
+            st_ = np.asarray(self.st)
+            i_, c_, b_ = self._one_fence_place(np.asarray(d, float)[:, :2], surface)
+            for a1, a2, a3 in zip(i_, c_, b_):
+                self._fence_guard["cells"].setdefault((int(a2), int(st_[a1] // 2.0)), []).append(float(a3))
         if mat == "fence_wire" and kind is None and self.__dict__.get("_fence_rec") is not None:
             self._fence_rec.append(np.array(d, float)[:, :2])   # a film wire fence (T-084, _one_fence_draw)
         if kind == "RaceDay":

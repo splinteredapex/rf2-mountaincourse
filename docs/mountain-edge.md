@@ -181,3 +181,76 @@ the 1.25 km on the right of the Mountain Mile filled; 49,424-49,438 R closed if 
 - The fence's set-back where the film and the map disagree (the 2023 rows at 50.8-52.2 km R say "3-5 m down", the
   map 15 m): the map's line is drawn; a measured frame would settle it.
 - Single posts the films log on the left (2022 car film 44,659 and 44,961 L; 2023 at 45,680 and 45,780 L) are not drawn.
+
+## Round 2 (20 Dec 2026): the posts one by one, the last doubles, two huts
+
+### Marker posts from the films (`scenery.mountain_posts_film`, `data/mountain_marker_posts.csv`)
+
+How they were timed (SEEN): the 360 lap 2025 (`work/video_lap360_2025`, 24 fps) was cut to its right and left abeam
+views (yaw 129 and -51, pitch -2 to -38/-54) from 2,650 s on; every white upright with a dark or red band above it
+was a candidate (`work/mountain_edge_2/detect360.py`), clustered by station, and every candidate was read by eye on
+contact sheets (two frames each); cars, culvert walls, bales, signs, rocks and barriers were struck off by id. The
+second film is the 2025 Mountain drive (race week, 59.94 fps): per 250 m it agrees with the 360 lap on where the rows
+are and are not (present 43.0-43.75, 44.5-46.75, 47.25, 49.75-54.25 km; absent 43.75-44.5 km and after 54.5 km); its
+slit scans miss too many posts to count them one by one. The 2023 rows in this doc agree on presence.
+
+The data: 884 posts. Right 810 (723 SEEN, 87 ESTIMATED: single misses inside a run filled at the run's spacing), in
+runs 43,096-43,458, 43,652-43,820, 44,626-46,650, 47,350-47,494, 49,755-50,757, 50,825-51,730, 51,853-51,936,
+51,978-53,425, 53,529-53,617, 53,704-54,214, 54,322-54,340, 54,643. Spacing 5.8 / 8.4 / 10.5 m (10th, 50th and 90th
+centile): the moor rows are dense, as the 2022 film had them (round 1 took that as pre-2023; the 2025 films show the
+same). Left 74, all SEEN, red-banded, in 13 short runs between 43,603 and 54,331 m (the
+longest 45,677-45,799 and 51,493-51,652). Set-back: right 0.8 m beyond the edge line (1.5 m and more where the film puts it so, at Windy), left 0.5-2 m.
+Where no film reads a post the rule is not used: the stretch is left bare (ESTIMATED nothing, not a rule post).
+Also off with this switch: the 2008 guide row 41,930-42,010 R (`log_skip_rows`): the 360 lap shows the field fence's
+white-topped posts there, not marker posts.
+
+The look (`scenery.mountain_post_look_2025`, SEEN on the 360 lap 2,921.9-2,922.7 s zoomed and 2,912.6 s; 2025 drive
+185 s; left posts at Brandywell 3,202-3,216 s): a white body about 1 m high, a black foot to 0.2 m, a black top band of
+0.3 m with a small reflector on the face to the traffic, white on the right-hand posts and red on the left-hand ones.
+ESTIMATED: the sizes (0.12 m square), the far face's reflector (the other colour, the UK rule). Nothing on the road
+face (0.40.16 drew a red band all round).
+
+### Wire fences (`scenery.mountain_fence_r2`)
+
+Each double and open gap of the lap 0.40.16 list, with its verdict:
+
+| Place | What | Verdict |
+| --- | --- | --- |
+| L 40,812-40,856 Gooseneck | two mapped fences, 3.8 and 9.9 m | one fence on the 360 lap 2,713-2,719 s, behind the parapet: cured (the nearer drawn first, the other gives way) |
+| R 49,438-49,518 Bungalow | the survey's bank-top fence at 6.0 m and the race-week tape drawn as posts and wire at 3.5 m | cured: a wire fence drawn after the one-fence pass gives way where one stands 0.8-8 m off it |
+| R 48,820-48,830 Verandah | a cutting's top fence at 3.4 m, a field fence going up the hill at 13-29.6 m | not a double: 20-26 m apart point by point (the tool pairs the runs' median set-backs); left as it is |
+| R 43,230-43,236, 46,160-46,190, 47,472-47,500; L 47,060-47,154 | lay-by, Mountain Box, Black Hut car park and lay-by | real (round 1; 2023 frames) |
+| R 49,558-49,580, 50,786-50,812, 49,728-49,736 | Bungalow forecourt, two junction mouths | real (2023 frames 49,500 and 50,750) |
+| R 50,966-50,996, L 50,808-50,840 | breaks with no opening in either film | closed (`mountain_fence_r2_close`) |
+| R 48,832-48,840 | the field fence's corner 29.6 m back | not on the edge; left |
+| L 58,290-58,330, L 59,348-59,452, R 31,548-31,600 | outside the switch's stretch, 23-29 m back behind houses | not judged in a frame; out of this round |
+
+### The huts (`scenery.hut_edges_t084`, `survey_edge_fixes`)
+
+- Gorse Lea 11,335-11,395 L: the verge near road level with low undergrowth 2 m back (360 lap 949.5-952.0 s; 2023
+  232.2-232.8 s), not the high bank. ESTIMATED: the ends, the undergrowth's height.
+- 11th Milestone 18,331-18,395 R: a low stone wall with a whitened top, then a low painted wall, the open field behind,
+  so the green store shows (2023 384.0-385.9 s; 360 lap 1,334.0-1,336.5 s).
+
+### Sections (this branch, switches on; `tools/marker_posts.py`, `tools/fence_runs.py`)
+
+| Section | Posts R (base, on) | Posts L | Doubles | Open gaps |
+| --- | --- | --- | --- | --- |
+| 44.4-46.8 km | 35 at 50 m, 191 at 9 m | 0, 13 | 0, 0 | R 30 m (Mountain Box), as base |
+| 47.0-49.0 km | 0, 17 at 7 m | 0, 0 | R 10 m (Verandah, above), as base | as base |
+| 49.3-51.1 km | 34 at 40 m, 166 at 7 m | 0, 19 | R 80 m, 0 | L 24 m closed; R 34 m real |
+| 51.9-53.4 km | 33 at 40 m, 162 at 8 m | 4, 9 | 0, 0 | none |
+| 40.55-41.2 km | 1, 0 | 0, 0 | L 72 m, 0 | none |
+
+Switches off: every file of the section builds is byte-identical to the base but `build_info.yaml` (the dirty flag).
+RaceSurface and `track.obj` are identical on and off on the Mountain; at the 11th Milestone only the right verge's
+vertex colours change beside the new wall. Cost: the posts batch into the Furniture objects (0 or 1 object more a
+section); about 2,500-5,000 triangles a 2 km section.
+
+### What Chris should look for (round 2)
+
+- From the Mountain Box to Keppel Gate a close row of white posts on the right, 6-10 m apart on the open moor, each with
+  a black top band and a small white reflector facing him; a few red-faced posts on the left in short runs.
+- Bare verge where the films have no posts (43.8-44.5 km, the Verandah to the Bungalow, after 54.5 km).
+- No second wire fence in front of another at the Gooseneck and the Bungalow.
+- Gorse Lea's marshals' hut on a low verge; the 11th Milestone's store over a low wall.
