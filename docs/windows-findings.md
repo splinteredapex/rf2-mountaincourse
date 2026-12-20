@@ -3623,3 +3623,26 @@ export, no game run.
 - Cost: +0 MB, +0 triangles, +0 objects, alpha unchanged; near_reach changes vertex colours only.
 - To check in the game: no speckle on the slopes at 44,800 R and Windy Corner; Kate's right-hand moor dark heather-brown
   beyond the green verge, not orange; no hard edge where it meets the verge.
+
+## 20 Dec 2026: T-117, objects follow-ups (section builds only; no lap build, no game run)
+
+Branch `objects-fixes`. Each change ships on, behind its own switch; `false` = as lap 0.40.20. Not changed: the road
+line, heights, width, camber, surface and paint. In every on/off pair the `track.obj` RaceSurface groups are identical.
+
+| Item | Films (SEEN) | Done | Switch | Section cost (on against off) |
+| --- | --- | --- | --- | --- |
+| Bray Hill EVF, 395-425 R | car2022 39.5-42.5 s; 2023 21.4-21.8 s | canopy with the totem at the approach corner, two-storey red-brick shop, paved forecourt (`docs/landmarks/bray-hill-filling-station.md`) | `scenery.bray_evf_t117` | +218 tris, +3 objects |
+| Crosby roofs, 7,575-7,634 L | 2023 164.2-165.2 s; car2022 494.8-496.7 s | five houses white render and grey slate (`data/building_fronts.csv`) | `scenery.crosby_roofs_t117`, `hand_typed_t117` | 0 tris, 0 objects |
+| Bishopscourt post box, 25,200 L | 360 lap 1,722.5-1,724 s; car2022 1,462.5 s; 2023 522.35 s | left: drawn by `scenery.py` (brief in `docs/landmarks/bishopscourt.md`) | none | none |
+| Pier beside the glen piers, 25,350 R | car2022 1,470.5 s; 2023 524.9 s | already gone in the base | none | none |
+| Hailwood's sentry box, 50,532 L | 2023 1,045.6-1,046.5 s (race week, before the sign); car2022 2,782.5 s (April, after it) | left: race week is right | none | none |
+| Glen Tramman store, 35,078 R | 2023 712.0 s; 360 lap 2,272.5 s | drawn (`data/marshal_huts_t117.csv`) | `race_day.t117` | +50 tris, +1 object |
+| Milntown sheeting, 36,586-36,604 L | 2023 742.1-743.1 s | the row moved to the cottage front, hedge after it | `race_day.t117` | +48 tris, 0 objects |
+| Bedstead scaffold, 59,129 L | 2023 1,218.6 s; Harrison 1,007.9 s | dropped (it is the footbridge's ramp) | `race_day.t117` | -440 tris, -1 object |
+| K tree scrub, 35,752 L | 2023 724.9-729.7 s; car2022 2,021.5-2,038 s | left: not the objects lane's; far cards (brief for the far lane) | none | none |
+| 11th Milestone outline, 18,340 R | 2023 384.0-384.3 s; car2022 1,084.5 s | the grey outbuilding left out (`omit` landmark); the green store still stands | `scenery.milestone11_omit_t117` | -60 tris, 0 objects |
+| Victory Cafe neighbour, 49,518 R | 2023 1,022.3 s, 1,023.5 s (car2022 in fog) | the map's "Rotor Radar Stand-by Set House" drawn as the cafe (low, flat, clad, no windows), not as a cream house | `scenery.victory_annex_t117` | -285 tris, -3 objects |
+
+**Off-state proof.** Section 0.25-0.75 km was built with every switch off and compared with the same section built from
+the base code before any edit. All 55 files are byte for byte the same, `rf2/` included. Two files are left out of
+the comparison: `build_info.yaml`, and `preview.png`, whose title carries the section's name.

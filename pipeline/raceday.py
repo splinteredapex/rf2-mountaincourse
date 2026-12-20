@@ -159,6 +159,11 @@ def mouth_fixes():
                         return {**e, **{k: m[k] for k in ("to_from_m", "to_to_m") if k in m}}
                 return e
             c = {**c, "rows": [_moved(e) for e in c.get("rows") or []]}
+        # T-117 (20 Dec): race_day.t117.rows, corrections to film rows the films read again (appended at the end of
+        # race_day, so no pinned line moves), join the fixes while race_day.t117.enabled is on; false = as lap 0.40.20
+        t117_ = rd_.get("t117") or {}
+        if c and t117_.get("enabled", False) and t117_.get("rows"):
+            c = {**c, "rows": list(t117_["rows"]) + list(c.get("rows") or [])}
         if c and not c.get("t105", False):
             pass
         elif c:                                         # on: a t105 entry speaks first for a row an older one also matches
