@@ -3862,3 +3862,19 @@ code (grip-and-events 363963b): all 46 files byte for byte the same (`build_info
   session; merged in as `d61cd35`): "Keep it". T-023 is merged; the app build and a test recording are still owed.
 - **Sulby crossroads, near right corner:** "The 2025 house". It stays as built (`sulby_corner_house_t103`, a plain grey
   new house, SEEN April 2025 film); the cream shop with the pink awning of the 2022 and 2023 films is not drawn.
+
+## 20 Dec 2026: banks round 3 (T-124), section builds 46.5-55.0 km, offline renders
+
+No change to the road's paint, surface or line. Lap 0.40.20's run-outs (banks_r2.end_taper) dropped the wire fence where
+a cut bank tapered and lowered the bank inside the stretch a film row still gives it. `scenery.banks_r3` (docs/scenery.md
+"Banks round 3"): the fence carried over the run-out on the ground and onto the next fence's line (fence_runout); the
+run-out moved outside the surveyed end where the side is free (runout_outside); Kate's outcrop blocks as a few small
+round rocks (kate_rocks). Section 46.5-55.0 km, off against on: left open fence gaps (under 100 m) 148 to 74 m, right 72 m
+both, no doubles; film height misses 5 to 2, within class 96.4 to 99.0 %; worst view -149 triangles, -1 object.
+Renders against the 2023 onboard and the 2022 car film (work/bank_runouts/sheets/): 47,030 L the fence now runs on to the
+Black Hut as the films show; 50,800 L the fence carries on past the wall's end over open moor (2023 film: fence and stile
+there); Kate's 53,680 L the slabs are gone, a few small rocks remain, but the grey rock band itself (cuttings.outcrops)
+still reads as one hard slab, unlike the films' heather with rock showing through. Not seen in the game.
+At the Bungalow (49,660 L) it is no clear gain: the bank now starts nearer and the fence reaches it, but over the short
+run-out it bends in to the 5 m film fence beside it and back up to the bank's tie line at 10 m. The 2023 film (1,028 s)
+shows one fence about 10 m up the slope and no near fence there. Room for a next step: the Bungalow's own fence rows.
