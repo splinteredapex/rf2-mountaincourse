@@ -3759,3 +3759,25 @@ Branch `ktree-field`. Road paint, surface, line: none.
   names parkland or pasture on that side and no woods within 60 m. Six places lap-wide, 125 cells, -728 triangles, no
   object added or removed. `false` = as 0.40.20. Details: `docs/far-view.md`, T-121 section.
 - ESTIMATED until driven: within_m (300 m, the cut-out cards' reach).
+
+## 20 Dec, 05:36: build 0.40.20 (patch on 0.40.19), read offline, no game run
+
+- Built 04:11 to 05:19 from `staging-0.40` at `7ce1706`; backed up; **not exported**. Records: `docs/changes/CHANGES_v0.40.20.md`.
+- Holds: banks round 2 (T-013), buildings round 2 (T-115: the rendered walls' weathering, painted trims), the far
+  hillsides (T-064), timber from photographs (T-116).
+- Road paint, surface, line: none.
+- Against 0.40.19, two marked lines, both from `scenery.banks_r2.end_taper` (52 strip ends):
+  fence open gaps on the left 66 to 126 m (a fence is not drawn on a run-out: 50,808-50,854 L new, 47,046-47,086 L
+  longer; at the Bungalow about 15 m of bare tapered bank between the ground fence and the bank-top fence; SEEN 2023
+  onboard 1,028 s and 1,051 s, read by the edge session: one continuous fence), and film height misses 21 to 22
+  (54,640 R: film sod bank about 1.0 m, built 0.09 m; 51,430 L and 52,440 L fell further). Both passed to the edge
+  lane (T-122 parts 6 and 7, not yet done).
+- Worst view 1,035,891 / 736 at 2,000 m; textures 2,164.7 MB (+4.5, the close-board set); leaf overdraw unchanged;
+  collision 220,536 / 622 / 0; `hedge_barrier_check` 6 vertices in 2 clusters; `banks_r2_strip_ends` 52,
+  `banks_r2_outcrop_blocks` 34 (408 triangles), `banks_r2_hedge_bank_clear_m` 32,664.
+- Seen in renders (`work/review_builds/v0.40.20/`): the Bungalow's bank runs out smoothly (49,680); wire-fence posts
+  single (49,470); far hillsides smooth (52,212); Ballaugh's fence as weathered boards (27,450).
+  **Kate's outcrop blocks (53,706 L) read as large angular grey-blue slabs**; SEEN 2022 car film 2,922 s: a dark
+  heathery bank with a few small pale rounded rocks at its foot. Kept on for the drive, with its switch named.
+- The lap's offline render does not show the rendered walls' weathering (it is in the game's albedo): judge in the game.
+- ESTIMATED until driven: everything above.

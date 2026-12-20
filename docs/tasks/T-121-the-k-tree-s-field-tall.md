@@ -4,9 +4,9 @@ title: The K tree's field - tall plant cards where the films show mown parkland
 lane: far
 sections: [3B]
 priority: 2
-status: in-progress
+status: merged
 depends: []
-owner: ktree-field (Opus agent)
+owner:
 branch: ktree-field
 needs_chris:
 validated_by:
@@ -35,3 +35,5 @@ far vegetation. Chris asked about this very place (the K tree, 19 Dec), so he wi
 
 ## Log
 - 2026-12-20: claimed by ktree-field (Opus agent)
+- 2026-12-20: released: Handed back (be293e5, e794fa8) - the cards were far-wood cut-outs (FarWoods, pipeline/horizon.py); parkland_far_woods_t121 leaves far woods off film parkland and pasture within 300 m, six places, 125 cells, -728 triangles
+- 2026-12-20: merged. Merged a12fac3 (1,141 tests pass, 6 skipped). Built as lap 0.40.21. Render 35752 35800; horizon_info far_wood_cells_parkland_open about 125

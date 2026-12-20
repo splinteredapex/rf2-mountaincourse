@@ -4,7 +4,7 @@ title: 'Mountain views round 3: sea, far coast and open moor colour'
 lane: far
 sections: [all]
 priority: 2
-status: ready
+status: checked
 depends: []
 owner:
 branch: moor-far
@@ -49,3 +49,4 @@ open moor right of the road at Kate's is still orange and the hill at Windy Corn
 - 2026-12-20: claimed by moor-far (Opus agent)
 - 2026-12-20: released: moor-far merged (6726b3d, 1,102 tests) - moor_far_luma (the moor overlays as brightness only - the orange-and-blue speckle at 100-500 m came from the overlay's per-channel colour; fine-chroma 4.42 to 3.88, floor 3.82) and moor_measured.near_reach (the measured Sentinel-2 pattern eased in at 20-70 m, was 40-160 m - heather-brown nearer the road at Keppel Gate, 54,200 R). +0 MB, no objects. Sea and far coast untouched. Lap 0.40.20 renders 44,800 52,212 54,200 53,700 41,000 46,200 49,300. Left - Windy Corner's hill hue and Kate's saturation wait for a game look; heather blocks are soft beyond 250 m (20 m data on a 30 m grid); heather cards placed by made-up drifts not the measured heather (edge, scenery._moor_cover); no CC0 top-down moor image exists for a far macro
 - 2026-12-20: ready. moor-far merged - waits for lap 0.40.20; sea and far coast still wait for Chris's word
+- 2026-12-20: checked. Lap 0.40.20 - far hillsides smooth, no speckle (52,212, 44,800). Sea and far coast wait for Chris. Waits for the drive
