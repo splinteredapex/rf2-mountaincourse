@@ -4328,6 +4328,25 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                    patches: {share: 0.55, soft: 0.7, waves_m: [1.5, 9.0]},
                    tint_share: 0.85, foot: 0.8, lod1_share: 0.25, fence_clear_m: 0.4,
                    max_drop_m: 0.30, max_rise_m: 0.30}
+  # T-131 (20 Dec 2026, edge lane; pipeline/edge_kinds.py, docs/hedges.md "T-131"): the hedges over film rows of another
+  # kind. Of T-128's 6.8 km, 5.4 km are hedges the winning row's own note puts on or behind the wall, bank or fence
+  # (frames of both films bear most out: kept). contested_top: where only that note puts the hedge there and every other
+  # film reading the cell reads the edge bare, a low growth on the top (wall top + wall_growth_m; bank_hedge_m on a bank;
+  # fence_hedge_m behind a fence), not the 1.6-2.5 m class total. SEEN 58,730 R 2023 1,204.9 s / car2022 3,178.7 s,
+  # 37,275 R 754.6 s / 2,106.7 s, 32,150 R 645.7 s / 1,837.7 s, 16,350 L 350.7 s / 986.6 s. ESTIMATED: the heights.
+  # enabled: false (block or part) = as lap 0.40.22.
+  edge_kinds_t131:
+    enabled: true
+    contested_top: {enabled: true, share: 0.5, wall_growth_m: 0.4, bank_hedge_m: 0.55, fence_hedge_m: 1.2}
+    fixes:
+      enabled: true
+      entries:
+        # Handley's (19,010), right: the grass bank under ash trees (T-128's fix) with a timber post-and-rail along its top
+        # by the drive. SEEN 2023 397.0 s (the rail on the skyline above the bank), car2022 1,120.0 s (posts along the bank
+        # top, daffodils on its face). ESTIMATED: the rail's ends (19,004-19,045), its height (0.45 m rails, flag t).
+        - {from_m: 19004, to_m: 19045, side: R, value: sod_bank, height: mid, setback: "1", top: "STt",
+           notes: "grass bank with ferns, daffodils and scrub, ash trees, timber rail on top",
+           why: "Handley's right: grass bank with a timber rail on top by the drive, SEEN 2023 397.0 s, car2022 1120.0 s"}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand

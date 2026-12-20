@@ -4019,3 +4019,14 @@ overdraw; 45,320 +17, +12,468, +0.42. Texture +10.9 MB.
 60-90 m (LOD0 to 60 m plus the cell, then a quarter of them as one card); frame rate on the Mountain (the tufts are the
 Mountain's largest alpha cost in view, about 0.9 of a screen); dark overlay patches on near slopes (45,320 L); the Brandish and
 Cronk-y-Voddy rough-verge strips, whose turf takes the new grain.
+
+## 20 Dec 2026: T-131, hedges over film rows of another kind (section builds only; no lap build, no game run)
+
+No change to the road's paint, surface or line. T-128's 6.8 km of hedge over 2 m on film rows of another kind, split by
+what drew it (0.40.20 meshes): 5.4 km the winning row's own note puts the hedge on or behind the wall, bank or fence (most
+right on both films), 0.9 km hedges behind race barriers (T-049, kept), the rest alignment slivers, T-128's fixes and 0.17 km
+of map and unexplained. `scenery.edge_kinds_t131.contested_top`: where only that note puts the hedge there and every other
+film reads the edge bare, a low growth on top instead of a 1.6-2.5 m hedge (about 0.9 km lap-wide, ESTIMATED). Handley's
+19,004-19,045 R: a timber rail on the bank (fix). Sections 58.4-59.1, 36.95-37.55, 31.85-32.45, 16.0-17.3, 40.25-40.85,
+34.85-35.45 km off and on, 39.6-40.2, 12.45-13.05, 6.6-7.2, 18.7-19.4, 29.7-30.3 km on; docs/hedges.md "T-131".
+In the game: 37,275 R and 32,150 R should show lawns and houses over the slate walls, not a green mass.
