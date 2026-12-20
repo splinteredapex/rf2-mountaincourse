@@ -117,6 +117,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | --- | --- |
 | `review-vX.Y.Z.md`, `review-v14.md` to `review-v16w.md` | One review per build, each ending with the delta to the north star. The newest is the one to read; older ones are records |
 | `qa-lap-v0.40.20.md`, `qa-lap-v0.40.21.md` | QA of the lap beside both films at 60 stations each (round 2 at eye 1.2 m): scores, repeated faults, the worst places, actions by lane |
+| `qa-kerb-paint-v0.40.23.md` | Independent second reading of the kerb paint of T-135: every changed run of 40 m or more against three films, a list for Chris, proposed rows |
 | `framework-review-2026-12-15.md` | Review of the project framework: what changed, decisions for Chris |
 | `road-shape-v16s.md` | Record, still the best summary of the road's geometry: heights, camber, width, corners |
 | `road-surface-v16s.md` | Record: the road surface against the films |

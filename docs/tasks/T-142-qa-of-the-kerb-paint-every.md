@@ -4,9 +4,9 @@ title: QA of the kerb paint - every changed run of 40 m or more checked again in
 lane: coordination
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: qa-kerbs (Opus agent)
+owner:
 branch: qa-kerbs
 needs_chris:
 validated_by:
@@ -32,3 +32,5 @@ the runs where the films disagree with the rule instead of having to find them o
 
 ## Log
 - 2026-12-20: claimed by qa-kerbs (Opus agent)
+- 2026-12-20: released: Handed back at 6b3b9e8; review docs/reviews/qa-kerb-paint-v0.40.23.md; 93 percent of the long changed runs confirmed painted
+- 2026-12-20: merged. Docs only; merged by the coordinator

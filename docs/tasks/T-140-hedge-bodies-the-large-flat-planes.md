@@ -4,10 +4,10 @@ title: Hedge bodies - the large flat planes left on uncut hedges below the crown
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: hedge-bodies (Opus agent)
+branch: hedge-bodies
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -30,6 +30,14 @@ depth, and a clipped hedge as a clipped hedge, not a slab.
   36661, 60234 (lumps) and 5190 L, 10145 R, 17160 R, 25475 L, 28512 L, 57025 R (flat walls, pale slashes).
 - From lap 0.40.23's renders: regular rows of tufts on the wide verge at 3,100 L; lilac blotches on the tall bank at
   14,400 L (bank ground).
+- **First, two plain faults** (from T-138's sheets, 20 Dec): a large black rectangle in the left bank at about 44,301 (a
+  dark quad on the bank face beside the road; trace and remove it); the wall at 53,469 L (`Walls_213`, `Walls_215`) drawn
+  11-15 m back with its top 3-4 m above the road where the 2023 film shows it nearer and lower. Also dark wall faces under
+  150 m seen from far ahead (`Walls_007` on the skyline at 44,810 L, two lines at 41,500, a segment at 55,000): T-138's
+  `pipeline/far_walls.py` softens only walls beyond 150 m.
+- Left by T-136: the survey's tree row 55,795-55,963 R drawn 7-12 m tall where the films show 3-5 m wind-bent hawthorns;
+  the slim conifers at 40,680 L (source not found); continuous gorse belts on bank tops (41,617 L, 55,010); the rough
+  verge at 18,265 L; the verge crest hiding the valley at 44,301 R from a 1.2 m eye.
 - Budget: leaf overdraw at 59,700 is the lap's highest (T-133 added 0.36 %); nothing may make it worse.
 
 ## Acceptance
@@ -40,3 +48,4 @@ depth, and a clipped hedge as a clipped hedge, not a slab.
 - Behind switches, on. Full tests pass.
 
 ## Log
+- 2026-12-20: claimed by hedge-bodies (Opus agent)

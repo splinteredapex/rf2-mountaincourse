@@ -4,9 +4,9 @@ title: Edges too open - hedges and banks the films show that the build leaves as
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: edges-open (Opus agent)
+owner:
 branch: edges-open
 needs_chris:
 validated_by:
@@ -48,3 +48,5 @@ and mown lawn off the open moor-edge rows, and settle the edge kinds the QA foun
 
 ## Log
 - 2026-12-20: claimed by edges-open (Opus agent)
+- 2026-12-20: released: Handed back at 74253af; sunk set-back edges found and the verge levelled (level_verge), 14 places from both films, two fence gaps closed
+- 2026-12-20: merged. Merged as 74f8504; full suite 1,261 passed
