@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 04:27 (**0.40.20 building; three sessions at work; nothing exported**).
+Last updated: 20 Dec 2026, 04:29 (**0.40.20 building; three sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -33,19 +33,19 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   `photo_fence_posts`, wire-fence posts grey; +4.5 MB). Must show: `banks_r2_*` stats, single wire-fence posts,
   collision at 49,690 and 49,728 L, `c_fence` at 1024 px. Then back up, records, delete `build_lap_v0.40.15`,
   version 0.40.21. **An export takes about 2 h 15 min: for the evening of 20 Dec, start by late afternoon, on his word.**
-- **Chris, 19 Dec, 22:35: "Work autonomously through the night; I think the photographic textures work is going to be
-  critical".** **Show him the sheets**: `work/photo_textures/sheets/` to `sheets4/`, `work/moor_photo/`, `work/bld_photo/`,
-  `work/bld_photo2/`, `work/banks_2/`. Honest reading: round 1 modest; round 2 real on clipped hedges; round 3 breaks the
-  wallpaper, strongly; glass and doors barely show; walls' weathering and Ballaugh's timber fence are the other gains.
+- **Chris, 19 Dec, 22:35: photo textures are "critical".** **Show him the sheets**: `work/photo_textures/sheets/` to `sheets4/`,
+  `work/moor_photo/`, `work/bld_photo/`, `work/bld_photo2/`, `work/banks_2/`. Honest reading: round 1 modest; round 2 real on clipped
+  hedges; round 3 breaks the wallpaper, strongly; glass and doors barely show; walls' weathering and Ballaugh's fence are gains.
 - **Merged for the lap after 0.40.20** (1,119 tests): **objects follow-ups** (T-117: Bray Hill's filling station, Crosby's slate
   roofs, Glen Tramman's store, Milntown's sheeting, the Bedstead's false scaffold gone, **the 11th Milestone's outline left out,
   the Victory Cafe's neighbour a low clad block**). Render 375, 395, 7,530, 25,185, 35,050, 36,570, 59,105, 18,330, 49,470.
+- **QA of buildings drawn by rule** (T-119, merged; `docs/reviews/qa-buildings-v0.40.19.md`): 107 map outlines read in three films,
+  **43 drawn wrong**: estate bungalows as barns at Signpost, the Mountain shelters' shapes, a guest house as a barn. 37 actions.
 - **At work (three):** `hedges-r5` (T-091, edge: the fringe band and the hole at the hedge's foot at 33,300 R, a
-  material for clipped hedges, the Conker bank's tone). `roofs-rule` (T-120, objects: 321 roofs are tiled by a rule,
-  140 within 25 m; shares to be set from the films). `qa-buildings` (T-119, read-only: map buildings drawn by rule
-  against the films; `docs/reviews/qa-buildings-v0.40.19.md`). **Next when a slot frees:** T-121 (far: tall plant
-  cards in the K tree's field, worktree `ktree-field` made); the edge lane's briefs (grey fences and Ballaugh's
-  fence shape, `docs/photo-textures.md` "Round 4"; Bray's brick wall; Bishopscourt's post box). T-118 after the drive.
+  material for clipped hedges, the Conker bank's tone). `roofs-rule` (T-120, objects: 321 roofs tiled by a rule, shares
+  from the films; **then the QA's high and medium actions and its two rule faults**). `ktree-field` (T-121, far: tall
+  plant cards in the K tree's field, where the films show mown parkland). **Next for the edge lane:** grey fences and
+  Ballaugh's fence shape (`docs/photo-textures.md` "Round 4"), Bray's brick wall, Bishopscourt's post box. T-118 after the drive.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -96,4 +96,4 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.15` to `v0.40.19`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `hedges-r5`, `roofs-rule`, `qa-buildings`; `ktree-field` waiting. Merged, to remove when quiet: 43.
+`staging-0.39`, `trees-r4`; at work `hedges-r5`, `roofs-rule`, `ktree-field`. Merged, to remove when quiet: 44.
