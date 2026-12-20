@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 11:42 (**0.40.24 built and backed up; two sessions finishing; then one last lap, export, close**).
+Last updated: 20 Dec 2026, 12:32 (**final lap 0.40.25 building; then read it, export and install on Chris's word, close**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -27,26 +27,26 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Chris, 20 Dec, 07:44: a raised kerb is likely painted black and white, not plain beside a broken white line** (T-135,
   `docs/decisions.md`, findings 07:50 and 08:36). **Do not remove black-and-white kerbs on a QA's word** (round 1's action
   10 is not acted on). He may name stretches whose kerb is plain: add them to `kerb_edge_paint_t135.plain_kerb_m`.
-- **0.40.23 built, read and backed up** (08:56-10:01; `docs/changes/CHANGES_v0.40.23.md`; **no marked line**): **the kerb
-  paint** (T-135, `scenery.kerb_edge_paint_t135`: 8,647 m of kerb newly painted, broken edge line 15.28 to 5.25 km,
-  give-ways unchanged; every run in `kerb_edge_paint.csv` and `docs/kerb-form.md`), the Mountain's tufts (T-130) and
-  long-grass band on `moor_verge_mtn` (T-134, T-139; brighter than the straw, short straight strips close to the eye),
-  edge kinds (T-131). Worst view 1,036,983 / 737; textures 2,232.8 MB; scenery objects 14,389 (+1,331 on the Mountain).
+- **0.40.23** (`docs/changes/CHANGES_v0.40.23.md`; no marked line): **the kerb paint** (T-135, `scenery.kerb_edge_paint_t135`:
+  8,647 m of kerb newly painted, broken edge line 15.28 to 5.25 km; `kerb_edge_paint.csv`, `docs/kerb-form.md`), the
+  Mountain's tufts and long-grass band (T-130, T-134, T-139; +1,331 objects there), edge kinds (T-131).
 - **QA round 2** (T-132, `docs/reviews/qa-lap-v0.40.21.md`, `work/qa_lap2/sheets/`): 60 stations at eye 1.2 m, no road fault.
 - **0.40.24 built, read and backed up** (10:18-11:25; `docs/changes/CHANGES_v0.40.24.md`; **no marked line**): hedge forms
   (T-133: tops rounded, no pale pyramids; faces still flat planes) and objects (T-137: 30 painted buildings kept, dressing at
   six places). Height misses 21 to 14; overdraw at 59,700 17.66. Wrong: Halfway House stand, black bales at 46,130 R (T-141).
-- **Merged for 0.40.25, tested (1,273), not yet on a lap:** T-136 (`scenery.edges_open_t136`: 14 too-open places, two fence
-  gaps, and **`level_verge`: about 6.6 km of verge held level with the road, lifts to 3.5 m**: read it on the lap, check
-  17,160 R) and T-138 (`far_land.june_fields_t138`; `scenery.far_walls_t138`, about +60-100 objects; the sea pinned by a test).
-- **Kerb QA** (T-142, `docs/reviews/qa-kerb-paint-v0.40.23.md`): 93 % of T-135's changes confirmed in three films. Wrong:
-  421 m plain kerb, 188 m real line on tarmac, three kept lines, about 800 m of solid line lost, 1,258 m of painted kerb
-  not built, Cronk-y-Voddy's pattern (white blocks, 4-5 m gaps). **Chris, 11:20: Greeba 9,884-10,063 R is a raised kerb,
-  painted; May Hill 38,462-38,530 L and 10,745-10,755 R are painted. And: no check lap, one final version (0.40.25).**
-- **At work (two, the last today):** `kerb-fixes` (T-143, road: the QA's high and medium corrections behind a switch).
-  `hedge-bodies` (T-140, edge: the black rectangle at 44,301, the wall at 53,469 L, dark near walls, then the flat hedge
-  bodies; its steps 3 and 4 dropped on Chris's word and stay in the task). T-141 (objects) was stopped at launch: ready.
-  **Config appends at the end of `scenery:`: keep both sides.**
+- **0.40.25 is building** (12:29, from `ba9f279` in `staging-0.40`; 1,297 tests; logs `out/logs/build_v0.40.25/`), the one
+  final lap Chris asked for. On top of 0.40.24: T-136 (`scenery.edges_open_t136`: 14 too-open places, two fence gaps,
+  **`level_verge`: about 6.6 km of verge held level with the road, lifts to 3.5 m**; check 17,160 R), T-138
+  (`far_land.june_fields_t138`, `scenery.far_walls_t138`), **T-143** (`scenery.kerb_fixes_t143`: the kerb QA's corrections:
+  plain kerbs 679 m, real lines 246 m, solid lines back 678 m, +593 m of low painted kerb, Cronk-y-Voddy's white blocks;
+  Chris: Greeba 9,884-10,063 R raised and painted, May Hill and 10,745 R painted) and **T-140** (`wall_faults_t140`: the
+  black rectangle at 44,301 L, the wall at 53,469 L, mid walls; `hedge_bodies_t140`: only 19,010 L changes visibly).
+- **Hedges still read blocky** (T-144, edge, P1: tone of clipped hedges, survey rows calling wild hedges clipped).
+  Objects left (T-141, ready): Halfway House stand, black bales 46,130 R, shelter box 44,285 L, roofs 37,170 L.
+- **Kerbs the films did not settle** (T-143's log; ask Chris after the drive): 16,480-16,540 R, 20,334-20,458 R,
+  24,839-24,980 L, a solid line near 22,750 R. Pavements where the films show verge: T-011's log.
+- **Then:** read 0.40.25, back up, records; **export and install it** (`python windows/build_mod.py --moddev`, about
+  2 h 15 min; rF2 closed; nothing else in `staging-0.40`); then all docs, `tools/section_report.py`, push, close.
 - `6d09caf` "Course Logger 1.1.0" came from a cloud session on 20 Dec 05:35 (pull request 13's patch); Chris: keep it.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
@@ -95,5 +95,5 @@ Answered 20 Dec: export at 15:00; logger commit stays; Sulby's corner the 2025 h
 
 ## Housekeeping
 
-20 Dec, 11:42: 251 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.20` to `v0.40.24`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `kerb-fixes`, `hedge-bodies`. Merged or empty (`objects-3`), to remove when quiet: 64.
+20 Dec, 12:32: **322 GB free** (68 merged worktrees removed, 74 GB). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.20`
+to `v0.40.24`. Worktrees left: `staging-0.40`, `staging-0.39`, `trees-r4` (unmerged, T-092). No session at work.
