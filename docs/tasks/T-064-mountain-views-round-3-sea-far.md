@@ -4,13 +4,13 @@ title: 'Mountain views round 3: sea, far coast and open moor colour'
 lane: far
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: far-land
+owner: moor-far (Opus agent)
+branch: moor-far
 needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
 validated_by: Chris's word on Creg-ny-Baa and Windy Corner
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Objective
@@ -46,3 +46,4 @@ open moor right of the road at Kate's is still orange and the hill at Windy Corn
 - 2026-12-19: claimed by far-land (Opus agent)
 - 2026-12-19: released: far-land a375eaf merged (follow-up) - 18 named ground pieces drawn to 3.2-4.45 km (far_view.ground_reach.pieces; +43.9k triangles / +11 objects at 58,300, nothing at 2.0-2.5 km; NEEDS THE GMT EXPORT) and far house walls reach the drawn ground (horizon.building_foot). Audit - 1,435 floating wall sightings to 0. To judge in the game - the near ground at 3-4.4 km shows as a darker unhazed band against the hazed far land (58,250). Haze by distance not done - needs the game's fog (lighting) with the baked haze lowered to match. Governor's blue band is missing near trees (edge lane)
 - 2026-12-19: ready. Lap 0.40.13 - follow-up shown - no named-pieces warning, far houses on drawn ground at 58,250; the far ground pieces need the export; darker band to judge in the game
+- 2026-12-20: claimed by moor-far (Opus agent)
