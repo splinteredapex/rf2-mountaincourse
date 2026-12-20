@@ -25,7 +25,9 @@ def test_texture_items_on_and_values():
     for k in ("moor_face_v2", "bank_face_v3", "wall_moor_v2"):
         assert texbudget.item_on(items[k]), k
     on = texbudget.load()["materials"]
-    assert on["moor_bank"]["detail"] == "moor_tussock" and on["moor_bank"]["macro"]["clump_heather"] > 0
+    # T-114 moor_photo_bank (20 Dec) swaps the drawn tussock grain for a CC0 grass scan (moor_bankgrass); the macro keeps
+    # its heather clumps, softer
+    assert on["moor_bank"]["detail"] in ("moor_tussock", "moor_bankgrass") and on["moor_bank"]["macro"]["clump_heather"] > 0
     assert on["moor_bank"]["colour"] == on["scrub"]["colour"]          # the moor's mean albedo unchanged
     assert "moor_value" not in on["moor_bank"]
     assert on["bank"]["colour"] == [78, 94, 54]

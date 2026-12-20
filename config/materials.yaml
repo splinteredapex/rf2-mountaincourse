@@ -464,6 +464,56 @@ texture_budget:
                                                                heath_tone: [1.02, 0.92, 0.86], peat: 0.05, peat_m: 0.4,
                                                                peat_c: [0.30, 0.24, 0.19], stones: 0.02, stone_m: [0.06, 0.30]},
                                    details.moor_tussock.args: {heather: 0.30, gap: 0.40}}}
+    # ---- The Mountain from CC0 photographs (T-114, 20 Dec 2026; docs/photo-textures.md "The Mountain (T-114)").
+    # One switch each; on: false restores the textures before T-114 byte for byte. The road surface and paint are not
+    # touched (no item names a road material or the tarmac / paint grains: tests/test_moor_photo.py).
+    # moor_photo_ground: the open moor's grain under the wheels' eye line (detail `moor`: scrub, moor_grass,
+    # moor_verge; d_moor, n_moor, smc_scrub/moor_grass/moor_verge_Alb, smc_moor_Aos/_Mr). Was the private photo grain
+    # (private/photo_textures/moor: Poly Haven sparse_grass, pale straw stalks over dark soil, as fetched, at 4 m), whose
+    # bright stalks drew yellow glints like water caustics on the sunlit verge at 5-30 m (0.40.16 renders 44,800 R,
+    # 49,680 L). Now the same CC0 scan from the committed set (assets/cc0/sparse_grass, so the cloud and the PC build
+    # the same grain), retiled 2 x 2 to the same 4 m tile, its shading blotches coarser than 0.5 m taken out (they would
+    # repeat every 4 m on a hillside) and its contrast at 0.8: the stalks stay at 2-5 m, the glints go. Tried and
+    # rejected (sheets work/moor_photo): Poly Haven grass_ground alone (matt at 5-30 m but soft and mushy at 2-5 m) and
+    # ambientCG Grass004 blended with grass_ground or sparse_grass (large dark blotches at the driver's eye).
+    # Brightness only (details.moor.luma_only): the moor's measured colours (moor_film, moor_measured) stay in charge.
+    # Same files, sizes and UVs: +0 MB, no draw call, no alpha. ESTIMATED: contrast. on: false = the private grain.
+    moor_photo_ground: {on: true, set: {cc0.details.moor: {set: sparse_grass, size: 2048, retile: 2, contrast: 0.8, even_m: 0.5, normal: 1.0}}}
+    # moor_photo_bank: the Mountain's cut-bank faces (moor_bank). Was the drawn tussock grain (texgen.moor_tussock:
+    # blue-grey and straw clumps on dark gaps) under the drawn face macro (moor_face_v3: heather clumps 1.1 m with dark
+    # rims, lilac peat, bilberry dots), which together read as camouflage blotches (0.40.16 renders 41,000 R, 44,800 L,
+    # 49,680 L, 54,200 R). SEEN (2023 onboard 937.7 s, 44,800 L; 863.2 s, 41,000 L; 1116.7 s, 54,200): the faces are long
+    # green grass and straw falling down the face, bilberry and heather in soft patches, earth where it is cut.
+    # Now: grain moor_bankgrass = ambientCG Grass004 (CC0: long grass with dead blades, as the lowland banks) with
+    # Poly Haven grass_ground (CC0: straw and tufts) in 0.7 m patches over a third of the face, 30 % of the scans' own
+    # green and straw kept around the material colour (moor_film's [94, 91, 78] stays the mean); the face macro keeps
+    # its plants but at half the contrast, fewer and softer heather clumps (clump 0.45 -> 0.25, rims 0.24 -> 0.10).
+    # Same map sizes (d_/n_ 2048, overlay 1024): +0 MB net (d_moor_tussock / smc_moor_tussock_* are no longer drawn
+    # by any material: -9.5 MB), no geometry, no alpha. ESTIMATED: shares, chroma, contrast. on: false = moor_face_v3.
+    moor_photo_bank: {on: true, set: {
+        materials.moor_bank.detail: moor_bankgrass,
+        details.moor_bankgrass: {gen: moor_tussock, tile_m: 4, size: 2048, normal: 0.8, args: {heather: 0.30, gap: 0.40}},
+        cc0.details.moor_bankgrass: {set: Grass004, size: 2048, retile: 2, chroma: 0.3, even_m: 0.6, normal: 1.0,
+                                     mix: {set: grass_ground, share: 0.33, scale_m: 0.7, soft: 0.5, brightness: 1.0}},
+        materials.moor_bank.macro: {gen: moor_face, tile_m: 32, size: 2048, contrast: 0.5, clump_heather: 0.25, clump_m: 1.1,
+                                    clump_gap: 0.10, clump_tone: 0.08, heather: 0.20, bilberry: 0.08,
+                                    heath_tone: [1.02, 0.92, 0.86], peat: 0.03, peat_m: 0.4,
+                                    peat_c: [0.30, 0.24, 0.19], stones: 0.02, stone_m: [0.06, 0.30]}}}
+    # moor_photo_plants: the moor plant cards (atlas veg_moor, pipeline/moorart.py) filled from CC0 plant photos
+    # (pipeline/plantphoto.py, re-texture phase 2, built 13 Dec but left off). Each card keeps its drawn silhouette, UVs
+    # and the drawn cell's mean colour (set against the 2023 onboard); the photo brings leaves, spines and fronds. Cells:
+    # gorse and bracken (green, and last year's dead fronds) from the 13 Dec photos, and bilberry, new here (Wikimedia
+    # Commons CC0: a Vaccinium herb layer close up). Left drawn, by the T-114 sheets: heather (the 13 Dec ling photo is
+    # mostly bilberry leaves, 3 cm leaves on a 0.4 m mound; the only other CC0 ling photos are flower close-ups), rush
+    # (a rush photo changes nothing visible on 2-6 px stems) and tussock (no frame-filling CC0 photo of purple
+    # moor-grass or hair-grass). Alpha: the photo's dark gaps cut the mounds' outer band (alpha 1 or 0, alpha_ref as
+    # before), so coverage is equal or lower (gorse 0.551 -> 0.504, bilberry 0.302 -> 0.260 of the cell); colour is bled
+    # under the cut-out edge (trees._dilate_colour): no pale fringe. Same atlas, size, layout and UVs: +0 MB, no draw
+    # call, no geometry. ESTIMATED: contrast. on: false = the drawn atlas.
+    moor_photo_plants: {on: true, set: {cc0.moor_photo.enabled: true,
+        cc0.moor_photo.cells: {gorse_a: {photo: gorse}, bracken_a: {photo: bracken, ragged: false},
+                               bracken_b: {photo: bracken_dead, ragged: false, match: lum, sat: 0.55},
+                               bilberry_a: {photo: bilberry, contrast: 0.8}}}}
     # tarmac_grain_t040 (T-040, 18 Dec; Chris after driving 0.36.0, 17 Dec: "Tarmac grain needs slightly smoothing; it's a
     # little repetitive on the eyes, especially with HDR off"; reason in docs/windows-findings.md "18 Dec, tarmac grain
     # (T-040)"). CAUSE (measured, work/tarmac_t040): the 2 m grain's light chips (6 % of chips at 1.7x) stored up to 2.4x
