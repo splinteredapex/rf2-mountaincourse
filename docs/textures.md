@@ -59,7 +59,12 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
   At about 1/3 of a stock track's foliage overdraw, cut-outs cost far less than alpha blending.
 - Every leaf and needle is drawn by our own code: no library texture.
 - `fence_wire`: Mountain post-and-wire fences are one cut-out strip with 5 strands and a barbed
-  top wire. Posts are every 2.5 m.
+  top wire. Posts are every 2.5 m. Since T-116 (20 Dec, `texture_budget.items.photo_fence_posts`) each post is one
+  photographed board of `assets/cc0/fence_boards` in the films' weathered grey (was a drawn orange-brown); alpha unchanged.
+- `fence` (close-board timber: survey `fence_timber` rows, fences on wall tops, timber staging): since T-116
+  (`photo_fence_boards`) the grain `closeboard`, a 2 m tile of 18 vertical feather-edge boards (96-123 mm) laid by
+  `tools/board_tile.py` from two CC0 Poly Haven plank scans, colour [104, 94, 82] (was the generated `timber` grain at
+  [112, 94, 72]). docs/photo-textures.md "Round 4".
 - Cut-out materials: DXT5, ColorKey on, Alpha_Reference 191, and no LinearFilter on the cut-out map.
   Mips keep their alpha coverage so trees don't thin out with distance.
 - `scenery.leaf_cards: false` brings back the old solid crowns.
@@ -299,6 +304,7 @@ sheds and farm units, timber sheds, gravel yards):
 | `rooftile` (bld_tile) | roof_tiles (Poly Haven): rows of small tiles | 2 m, 1024 |
 | `cladding` (bld_cladding, bld_metalroof) | CorrugatedSteel006A (ambientCG): box profile, vertical ribs | 4 m (ESTIMATED: 16 ribs), 1024 |
 | `boards` (bld_timber) | WoodSiding008 (ambientCG): horizontal weatherboard | 4 m (ESTIMATED), 1024 |
+| `closeboard` (fence; T-116, 20 Dec) | fence_boards: boards cut from brown_planks_03 and wood_planks_grey (Poly Haven), laid at 100-130 mm by `tools/board_tile.py` | 2 m, 1024 |
 | `gravel` (roof_flat, bld_flatroof, far_town) | gravel_floor_02 (Poly Haven) | 2 m, 1024 |
 | `yard` (hardstanding; new detail, was `concrete`, which the protected kerb shares) | granular_concrete (Poly Haven) | 2 m, 1024 |
 

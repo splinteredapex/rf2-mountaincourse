@@ -1444,9 +1444,10 @@ def marshal_wave(put):
             **({"anim": {"frames": n, "fps": fps, "start": 0}} if n > 1 else {})}
 
 
-def wire_fence(tex, put, post_m=2.5, height_m=1.1):
+def wire_fence(tex, put, post_m=2.5, height_m=1.1, post=None):
     """Post-and-wire stock fence as one cut-out strip: u in metres along (one post per post_m),
-    v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed."""
+    v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed. `post`: settings.wire_fence_post
+    (T-116 photo_fence_posts; None = the drawn brown post, as 0.40.18): the post's colour from a CC0 timber photo."""
     W, H = 512, 256
     rng = np.random.default_rng(31)
     a = np.zeros((H, W))
@@ -1457,6 +1458,8 @@ def wire_fence(tex, put, post_m=2.5, height_m=1.1):
     grain = 0.85 + 0.15 * rng.standard_normal((H, pw)).cumsum(0) / np.sqrt(H)
     a[:, x0:x0 + pw] = 1
     rgb[:, x0:x0 + pw] = np.array([0.42, 0.35, 0.27])[None, None] * grain[..., None]
+    if post:                                                                   # T-116: weathered timber from a photo
+        rgb[:, x0:x0 + pw] = wire_post(post, pw, H, height_m + 0.2)
     rgb[:, x0:x0 + 2] *= 0.7                                                   # shaded edge
     for i, z in enumerate((0.25, 0.48, 0.70, 0.90, 1.05)):
         r = vz(z) + (np.sin(np.linspace(0, 2 * np.pi, W)) * 1.5).astype(int)   # slight sag
@@ -1474,6 +1477,42 @@ def wire_fence(tex, put, post_m=2.5, height_m=1.1):
             "slots": {"sBase": "fence_wire.dds", "sSpec": "s_fence_wire.dds", "sBump": "flat_nm.dds"},
             "uv": {k: [1 / post_m, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
             "alpha_ref": ALPHA_REF, "specular": [0.1] * 3, "specular_power": 10}
+
+
+def wire_post(P, pw, H, height_m):
+    """T-116 photo_fence_posts: the post column (pw x H texels, height_m tall) of the wire-fence strip from a CC0 timber
+    scan (P: settings.wire_fence_post {set, board or x0, colour, chroma, contrast, round}): one board of the tile between
+    its lap lines (`board`, its index in source.json edges_m) or an 11 cm strip from x0 metres, squeezed to the post, its
+    grain vertical, brightness normalised to mean 1 with `chroma` of
+    its own colour, times `colour` (stored 0..1, sRGB, as the drawn post's: the films' weathered grey), and a round post's light across its width
+    (`round`: the lit face to the shaded side, mean 1)."""
+    folder = CC0 / P["set"]
+    meta = json.loads((folder / "source.json").read_text(encoding="utf-8"))
+    tile = float(meta["tile_m"])
+    img = Image.open(folder / "albedo.jpg").convert("RGB")
+    n = img.size[0]
+    px = n / tile
+    e = meta.get("edges_m")
+    if e and "board" in P:                       # one whole board's face between its lap lines (tools/board_tile.py)
+        k = int(P["board"])
+        a_, b_ = float(e[k]), float(e[k + 1])
+        a_, b_ = a_ + 0.006, b_ - 0.004
+    else:
+        a_ = float(P.get("x0", 0.3))
+        b_ = a_ + 0.11
+    crop = img.crop((int(a_ * px), 0, int(b_ * px), int(min(height_m, tile) * px)))
+    g = np.asarray(crop.resize((pw, H), Image.LANCZOS), float) / 255
+    W3 = np.array([0.2126, 0.7152, 0.0722])
+    L = g @ W3
+    g = g / max(float(L.mean()), 1e-6)
+    Lm = (g @ W3)[..., None]
+    g = Lm + float(P.get("chroma", 0.3)) * (g - Lm)
+    g = 1 + float(P.get("contrast", 1.0)) * (g - 1)
+    t = (np.arange(pw) + 0.5) / pw
+    r = float(P.get("round", 0.25))
+    shade = 1 + r * np.cos(np.pi * (t - 0.35))                                 # lit a little left of centre
+    shade = shade / shade.mean()
+    return np.clip(g * shade[None, :, None] * np.array(P.get("colour", [0.40, 0.38, 0.35]), float)[None, None], 0, 1)
 
 
 def heras_fence(put, panel_m=3.5):
@@ -2019,7 +2058,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True, co
             entries[name] = marshal_wave(put)
             continue
         if name == "fence_wire":
-            entries[name] = wire_fence(tex, put)
+            entries[name] = wire_fence(tex, put, post=S.get("wire_fence_post"))   # T-116 photo_fence_posts (None: as drawn)
             continue
         if name == "fence_heras":
             entries[name] = heras_fence(put)

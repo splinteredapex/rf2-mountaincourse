@@ -3623,3 +3623,16 @@ export, no game run.
 - Cost: +0 MB, +0 triangles, +0 objects, alpha unchanged; near_reach changes vertex colours only.
 - To check in the game: no speckle on the slopes at 44,800 R and Windy Corner; Kate's right-hand moor dark heather-brown
   beyond the green verge, not orange; no hard edge where it meets the verge.
+
+## 20 Dec: photo textures round 4 (T-116): close-board fences and wire-fence posts from CC0 photographs; offline only, no game run
+
+- Why: the coordinator's reading of the 0.40.18 sheets: the close-board at Ballaugh (27,450 L) a flat orange-brown
+  slab (12.9 % of the screen there), the Mountain's fence posts brown where the films show silver-grey.
+- Changed (two switches on, `config/materials.yaml` `photo_fence_boards`, `photo_fence_posts`): the `fence` material's
+  grain is a 2 m tile of 18 vertical feather-edge boards (96-123 mm) laid from two CC0 Poly Haven plank scans
+  (`tools/board_tile.py`, `assets/cc0/fence_boards`), colour [112, 94, 72] -> [104, 94, 82]; the wire-fence posts are a
+  photographed board in weathered grey. +4.5 MB, +0 draw calls, +0 objects, no alpha, no geometry.
+- Road paint, surface, line: none.
+- To see it: `textures.py lap` (or `--only fence,closeboard`) and the export. Readings: docs/photo-textures.md "Round 4".
+- ESTIMATED until driven: the colours (the fence sits between the films' brown and grey ones) and board widths. Check
+  Ballaugh 27,450 L at speed for shimmer or a 2 m rhythm, and the posts at 44,800 in sun.
