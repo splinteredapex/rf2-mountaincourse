@@ -4,9 +4,9 @@ title: Hedges round 4 - bushes with their own form on the narrow roads, the foot
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: hedges-r5 (Opus agent)
+owner:
 branch: hedges-r5
 needs_chris:
 validated_by: Chris's drive
@@ -68,3 +68,5 @@ has driven by then; (2) to (4) do not depend on it.
 - 2026-12-20: checked. lap 0.40.17 - lower face on 56,818 m of hedge, no upright panels in render 33,300 R; hedge faces +7.4 per cent, worst view +1,668 triangles, alpha unchanged. Waits for the drive at Kerrowmoar and Handley's
 - 2026-12-20: ready. From photo round 3 (T-113) - (1) the band at 33,300 R is the hedge_edge fringe strip hanging up to 0.72 m over a tall hedge's face, toned and lit as the crown - tone it as the top edge row, or sink it less or darken its foot where it hangs over a tall face (scenery.py); (2) a separate material for clipped garden hedges so they stay even while field hedges carry the bush masses; (3) the Conker bank's ivy reads darker than the hedge top above it and its stone as a dressed wall; (4) tree crowns - the limit is the card shapes and mass form, not the leaf texture (trees.py, with T-092)
 - 2026-12-20: claimed by hedges-r5 (Opus agent)
+- 2026-12-20: released: Round 5 handed back (77bf7eb) - spray_tone (the band at 33,300 R was the leaning sprays, white and sky-lit), foot_on_bank, clipped_material (hedge_clipped, +22.4 MB), conker_tone. Triangles unchanged, +3-4 objects a view where clipped hedges stand, alpha unchanged
+- 2026-12-20: merged. Merged 1b8279c (1,126 tests pass after two end-of-scenery tests were loosened). Built as the lap after 0.40.20. Render 33300 33320 9590 35752 35880 35960. hedge_clipped is in stage group other (T-118)
