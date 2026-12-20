@@ -859,6 +859,45 @@ class Paint:
         return mph
 
     # ------------------------------------------------------------------ the lot
+    def side_arrays(self, rows, r_ahead=None):
+        """Per mesh row and side (column 0 left, 1 right) from the paint rows: the edge line ("solid", "broken" or ""),
+        the yellow line (0 none, 1 single, 2 double), the kerb paint ("bw", "rw", "w" or "") and where the edge line came
+        from (0 rule / none, 1 film log, 2 paint survey). Later rows win (rows() sorts them). Pure: draws nothing (T-135
+        reads it before the kerbs are drawn, scenery._kerb_edge_t135)."""
+        n = self.n
+        if r_ahead is None:
+            ahead = max(1, int(self.c["bend_ahead_m"] / self.step))
+            r_ahead = minimum_filter1d(self.radius, 2 * ahead + 1, mode="nearest")
+        edge = np.full((n, 2), "", dtype=object)
+        yellow = np.zeros((n, 2), int)
+        kerb = np.full((n, 2), "", dtype=object)
+        bend = r_ahead < 250
+        esrc = np.zeros((n, 2), int)                      # 0 rule / none, 1 film log, 2 paint survey
+        for length, r, on in rows:
+            mk, cols = r["marking"], [k for k, s_ in enumerate("LR") if r["side"] in ("B", s_)]
+            for col in cols:
+                if mk.startswith("edge_line_") and length <= 20000:
+                    esrc[on, col] = 2 if r["_src"] else 1
+                if mk == "edge_line_solid":
+                    edge[on, col] = "solid"
+                elif mk == "edge_line_broken":
+                    edge[on, col] = "broken"
+                elif mk == "edge_line_none":
+                    edge[on, col] = ""
+                elif mk == "yellow_none":
+                    yellow[on, col] = 0
+                elif mk == "edge_line_intermittent" and length < 20000:   # runs at bends only
+                    edge[on & bend, col] = "solid"
+                elif mk == "double_yellow":
+                    yellow[on, col] = 2
+                elif mk == "yellow_line":
+                    yellow[on, col] = np.maximum(yellow[on, col], 1)
+                elif mk == "painted_kerb_black_white":
+                    kerb[on, col] = "rw" if "red" in (r.get("colour") or "") else "bw"
+                elif mk == "kerb_white_painted":
+                    kerb[on, col] = "w"
+        return edge, yellow, kerb, esrc
+
     def build(self):
         from scenery import _runs
         c, sc, n, step = self.c, self.sc, self.n, self.step
@@ -980,40 +1019,16 @@ class Paint:
         mouth = getattr(sc, "mouth", np.zeros((n, 2), bool))
         mouth_gw = getattr(sc, "mouth_gw", np.zeros((n, 2), bool))
         pit_side = getattr(sc, "pit_side", 0)
-        edge = np.full((n, 2), "", dtype=object)
-        yellow = np.zeros((n, 2), int)
-        kerb = np.full((n, 2), "", dtype=object)
-        bend = r_ahead < 250
-        esrc = np.zeros((n, 2), int)                      # 0 rule / none, 1 film log, 2 paint survey
+        edge, yellow, kerb, esrc = self.side_arrays(rows, r_ahead)
         for length, r, on in rows:
             mk, cols = r["marking"], [k for k, s_ in enumerate("LR") if r["side"] in ("B", s_)]
             for col in cols:
-                if mk.startswith("edge_line_") and length <= 20000:
-                    esrc[on, col] = 2 if r["_src"] else 1
-                if mk == "edge_line_solid":
-                    edge[on, col] = "solid"
-                elif mk == "edge_line_broken":
-                    edge[on, col] = "broken"
-                elif mk == "edge_line_none":
-                    edge[on, col] = ""
-                elif mk == "yellow_none":
-                    yellow[on, col] = 0
-                elif mk in ("surface_red", "surface_buff"):    # coloured surfacing over one lane (B: both)
+                if mk in ("surface_red", "surface_buff"):    # coloured surfacing over one lane (B: both)
                     sgn = 1.0 if col == 0 else -1.0
                     for run in _runs(on):
                         self.band("line_" + mk[8:], run[0], run[-1] + 1,
                                   *sorted_pair(lambda f, s=sgn: s * 0.1, lambda f, s=sgn: s * (self.half(f) - 0.1), sgn))
                     self.stats["coloured_surface_m"] = self.stats.get("coloured_surface_m", 0) + float(on.sum() * step)
-                elif mk == "edge_line_intermittent" and length < 20000:   # runs at bends only
-                    edge[on & bend, col] = "solid"
-                elif mk == "double_yellow":
-                    yellow[on, col] = 2
-                elif mk == "yellow_line":
-                    yellow[on, col] = np.maximum(yellow[on, col], 1)
-                elif mk == "painted_kerb_black_white":
-                    kerb[on, col] = "rw" if "red" in (r.get("colour") or "") else "bw"
-                elif mk == "kerb_white_painted":
-                    kerb[on, col] = "w"
                 elif mk == "cycle_lane_green":
                     sgn = 1.0 if col == 0 else -1.0
                     for run in _runs(on):
@@ -1038,6 +1053,8 @@ class Paint:
             free_s = np.where(seen_e, ~pub, free)
             free_b = np.where(seen_e, True, free)
             broken = edge[:, col] == "broken"
+            broken0 = broken & free_b                     # T-135's report: every row the survey's broken line reaches
+            dk = np.zeros(n, bool)
             ysd = c.get("yellow_side_dashes_are_kerb") or {}
             ysd = ysd if isinstance(ysd, dict) else {"enabled": bool(ysd)}
             if ysd.get("enabled", False):
@@ -1067,6 +1084,20 @@ class Paint:
                     (dk & ~plain & (kerb[:, col] == "") & free_b).sum() * step)
                 kerb[dk & ~plain & (kerb[:, col] == ""), col] = "bw"
                 broken = broken & ~dk
+            t135 = getattr(sc, "kerb_t135", None)
+            prev_line = broken & free_b                     # T-135's report: what the switch off draws
+            band0 = kerb[:, col] != ""
+            if t135 is not None:
+                # T-135 (scenery.kerb_edge_paint_t135; Chris, 20 Dec 2026, 07:44): a broken edge line read beside a raised
+                # kerb the build stands is that kerb's black-and-white paint. pipeline/kerbstones.py paints the kerb's face
+                # and top; here neither the dashes nor a flat band. false = the paint of lap 0.40.22
+                gone_ = t135[:, col] & broken0
+                self.stats["t135_dashes_removed_m_" + "LR"[col]] = round(float((gone_ & broken).sum() * step), 1)
+                kf0 = getattr(sc, "kerb_forms", None)          # a band T-109 would not take away (no raised, none or dropped row)
+                drawn_band = (kerb[:, col] != "") & (~np.isin(kf0.form[:, col], (1, 2, 3)) if kf0 is not None else True)
+                self.stats["t135_band_removed_m_" + "LR"[col]] = round(float((t135[:, col] & drawn_band & free_b).sum() * step), 1)
+                broken = broken & ~t135[:, col]
+                kerb[t135[:, col], col] = ""
             kf_ = getattr(sc, "kerb_forms", None)
             if kf_ is not None:
                 # T-109 (scenery.raised_kerbs_t109; docs/kerb-form.md, docs/windows-findings.md 19 Dec): the films show the
@@ -1087,6 +1118,7 @@ class Paint:
                 self.dashes("line_white", run[0], run[-1] + 1, *at(ins, ins + W), 1.0, 1.0)
             self.stats["edge_solid_km"] = self.stats.get("edge_solid_km", 0) + km((edge[:, col] == "solid") & free_s)
             self.stats["edge_broken_km"] = self.stats.get("edge_broken_km", 0) + km(broken & free_b)
+            self._kerb_edge_rows(col, broken0, broken & free_b, dk, prev_line, band0)
             yi = c["yellow_inset_m"]
             free_y = ~pub if self.survey else free                          # yellows run across drives (films)
             yt = c.get("yellow_tight") or {}
@@ -1695,6 +1727,61 @@ class Paint:
         sc = self.sc
         kk = int(np.argmin((np.asarray(sc.pe) - x) ** 2 + (np.asarray(sc.pn) - y) ** 2))
         self.log.append((key, float(kk), spec.get("basis", "config")))
+
+    def _kerb_edge_rows(self, col, read, drawn, t101, prev_line, band0):
+        """T-135: the runs of one side where the survey's broken edge line reaches (read), with what stands at the edge
+        (scenery._kerb_edge_t135), what is drawn now and why; written to build/<section>/kerb_edge_paint.csv."""
+        from scenery import _runs
+        ke = getattr(self.sc, "kerb_edge_t135", None)
+        if ke is None or not read.any():
+            return
+        t135 = getattr(self.sc, "kerb_t135", None)
+        rows_ = getattr(self, "kerb_edge", None)
+        if rows_ is None:
+            rows_ = self.kerb_edge = []
+        st = np.asarray(self.sc.st, float)
+        lab = np.full(self.n, "", dtype=object)
+        for k in np.flatnonzero(read):
+            plain_ = getattr(self.sc, "kerb_t135_plain", None)
+            if t135 is not None and t135[k, col] and plain_ is not None and plain_[k, col]:
+                now = "plain kerb (T-135), no line"
+            elif t135 is not None and t135[k, col]:
+                now = "kerb painted (T-135), no line"
+            elif drawn[k]:
+                now = "broken line"
+            elif t101[k]:
+                now = "no line (T-101: kerb paint or plain kerb)"
+            else:
+                now = "nothing"
+            survey = "broken edge" + (" under yellow" if ke["yellow"][k, col] >= 1 else "") + \
+                (" (paint survey)" if ke["esrc"][k, col] == 2 else " (film log)")
+            why = ke["why"][k, col] or "-"
+            if why == "ok" and now.startswith("plain kerb"):
+                why = "T-135 plain_kerb_m (SEEN plain kerb, no line)"
+            elif why == "ok":
+                why = "T-135 rule (Chris 20 Dec): raised kerb, so kerb paint" if now.startswith("kerb painted") \
+                    else "T-135 candidate (switch off)"
+            kf_ = getattr(self.sc, "kerb_forms", None)
+            skinned = kf_ is not None and kf_.form[k, col] == 1 and kf_.paint[k, col] != 0
+            before = ("broken line" if prev_line[k] else "flat kerb band (T-101)" if band0[k] and not skinned
+                      else "kerb skin (T-109)" if skinned else "nothing") + \
+                (" + kerb skin (T-109)" if prev_line[k] and skinned else "")
+            lab[k] = "|".join((ke["stands"][k, col], survey, before, now, why))
+        idx = np.flatnonzero(lab != "")
+        cuts = np.flatnonzero((np.diff(idx) > 1) | (lab[idx][1:] != lab[idx][:-1])) + 1
+        for run in np.split(idx, cuts):
+            a = float(st[run[0]])
+            b = float(st[min(run[-1] + 1, self.n - 1)]) if run[-1] + 1 < self.n else float(st[run[-1]] + self.step)
+            rows_.append(["%.0f" % a, "%.0f" % b, "LR"[col], "%.0f" % (b - a), *lab[run[0]].split("|")])
+
+    def write_kerb_edge(self, path: Path):
+        """T-135: build/<section>/kerb_edge_paint.csv, one row per run (lap stations, metres)."""
+        with path.open("w", newline="") as f:
+            wr = csv.writer(f)
+            wr.writerow(["station_from_m", "station_to_m", "side", "length_m", "stands", "survey_read", "drawn_with_switch_off",
+                         "drawn", "basis"])
+            for r in sorted(getattr(self, "kerb_edge", None) or [], key=lambda x: (x[2], float(x[0]))):
+                wr.writerow(r)
 
     def write_log(self, path: Path):
         with path.open("w", newline="") as f:

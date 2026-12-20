@@ -4049,3 +4049,19 @@ Measured from the data (10 m cells, ESTIMATED until the build's rows are read): 
 form row: the suspects, among them Lezayre Road 36,040-37,620 L and Braddan to Union Mills 2,860-3,800 R. Cronk-y-Voddy
 16,100-17,410 R has no kerb and is probably a real edge line. The lap QA's call to remove black-and-white kerbs at
 23,928 L, 26,984 L, 29,022 L and 59,870 L is not acted on.
+
+## 20 Dec, 08:36: T-135 built (section builds only; no lap build, no game run)
+
+Road paint change, reason above (Chris's 07:44 rule). Switch `scenery.kerb_edge_paint_t135`, on; `enabled: false` = the
+paint of lap 0.40.22. Where the build stands a raised kerb (pavement kerb or lone kerbstone) and the survey's broken white
+edge line runs along it, the line is not drawn and the kerb is painted (block colours from the nearest surveyed painted
+kerb on that side within 300 m, else black and white). Lap scan: broken edge line 15.72 -> 5.26 km; 10.85 km of guilty runs
+(4.30 L, 6.55 R, of which 0.44 L / 1.05 R were dashes drawn beside an already painted kerb); 8.65 km of kerb newly painted;
+353 m stays a plain kerb with no line (SEEN in 2023 frames: 19,499-19,678 R, 23,880-23,970 R, 60,130-60,214 L).
+Kept: dashes across every mapped road, lane, track and drive mouth, the pit strip, kerb-form none/dropped/flush rows, T-101's
+listed lines, and 23,020-23,030 R (SEEN line). Solid edge lines, centre lines, yellow lines, give-ways, the line, heights
+and surface are unchanged. Correction to the entry above: Cronk-y-Voddy 16,317-17,403 R is not a real edge line; 2023
+355.0 s and the 2025 360 film at full resolution show white blocks on a low kerb, so it is painted.
+In the game: Lezayre Road (Milntown 36,860 L), Rhencullen 24,300 L, Sulby, Braddan to Union Mills R, Glen Helen R and
+Crosby R kerbs should be black and white with no dashes beside them, dashes only across side-road mouths and drives.
+Runs, frames and confidence: `docs/kerb-form.md` "T-135".

@@ -207,7 +207,14 @@ def draw(sc, lay, surface, P, c: dict) -> dict:
         stats["raised_in_mouth_m"] += float(((form == RAISED) & ~free).sum() * step)
         # a row is skinned where it is raised and stands as a pavement kerb or a lone stone; plain paint on a pavement
         # kerb needs no skin (the corridor's own kerb shows)
-        skin = (form == RAISED) & free & (pav | lone) & ~(pav & (fm.paint[:, col] == PLAIN))
+        # T-135 (scenery.kerb_edge_paint_t135): a pavement kerb beside the survey's broken edge line is painted too
+        t135 = getattr(sc, "kerb_t135", None)
+        raised = (form == RAISED) | (t135[:, col] if t135 is not None else False)
+        skin = raised & free & (pav | lone) & ~(pav & (fm.paint[:, col] == PLAIN))
+        if t135 is not None:
+            stats["t135_painted_m"] = stats.get("t135_painted_m", 0.0) + float((skin & t135[:, col]).sum() * step)
+            stats["t135_new_skin_m"] = stats.get("t135_new_skin_m", 0.0) + float(
+                (skin & t135[:, col] & (form != RAISED)).sum() * step)
         stats["pavement_painted_m"] += float((skin & pav).sum() * step)
         stats["lone_m"] += float(lone.sum() * step)
         stats["lone_painted_m"] += float((lone & (fm.paint[:, col] != PLAIN)).sum() * step)
