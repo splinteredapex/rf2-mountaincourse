@@ -3878,3 +3878,36 @@ still reads as one hard slab, unlike the films' heather with rock showing throug
 At the Bungalow (49,660 L) it is no clear gain: the bank now starts nearer and the fence reaches it, but over the short
 run-out it bends in to the 5 m film fence beside it and back up to the bank's tie line at 10 m. The 2023 film (1,028 s)
 shows one fence about 10 m up the slope and no near fence there. Room for a next step: the Bungalow's own fence rows.
+
+## 20 Dec: the Mountain's verges as moor, not lawn (T-127, far lane)
+
+**Why** (no road paint, surface or line touched): the QA of lap 0.40.20 (`docs/reviews/qa-lap-v0.40.20.md`, far action 1)
+found the verge from the road's edge to the fence, and a little beyond, drawn as a bright even lawn on the Mountain.
+
+**What drew it** (verified on the 0.40.20 lap OBJ: recomputing `vcol.colours` for its ground vertices reproduces the
+OBJ's colours exactly). The ground is `moor_verge` (0-4.9 m past the edge) and `moor_grass` (beyond), both on
+L2IBLSTANDARD with AlbedoMultiply over a near-neutral albedo (`moor_film` [94, 91, 78], the grain brightness only), so
+their colour is their vertex colour. Near the road neither gets the measured Sentinel-2 pattern (`moor_measured`
+eases in from 20 m) and only half the film tone, so the made-up drifts show: moor_verge's greener grass and a green
+flush on 25 % of it, moor_grass's flushes (flush_rgb G/R 1.22), and the km drift's hue. At 47,250 the lap's verge vertex
+colour averaged G/R 1.07 and rendered G/R 1.09-1.18 (road 1.09 in the same render); the 2023 film (980.3 s) reads the
+verge 1.01-1.11 and the straw inside and behind the fence 0.95-1.04 (road 0.98). The hill beyond, with the measured
+pattern and full tone, renders olive. The drifts run on the build's local coordinates, so a section build draws the
+same place in another phase (straw at 47,250 where the lap is lawn): the fault is the share of green, not one place.
+Before and after sheets therefore re-render the 0.40.20 lap itself with its moor ground recoloured by the new code
+(exact, as above), not a section build.
+
+**Change** (`scenery.mountain_verges`, `pipeline/moor_verge.py`, on; false = as lap 0.40.21): on stations 42,700-55,950
+(eased over 300 m) and within 20 m of the centre line (eased out by 50 m, where the measured pattern takes over),
+moor_verge, moor_grass and scrub keep their vertex colour's brightness but go 0.9 of the way to the film's straw-olive
+hue; moor_verge starts from moor_grass's colour at the same point (no line at 4.9 m); a faint green band along the first
+metre at the tarmac. Vertex colour only: no texture, no geometry, no new material.
+
+**Readings** (offline, ESTIMATED against the game; sheets `work/mountain_verges/sheets/<station>.jpg`, private):
+47,250 clearly better (olive verge running into the olive hill, no seam; was lawn); 50,620 and 48,375 better (the green
+patches inside the fence gone); 45,320 small change (it was already straw); 43,010 slight; 42,264 unchanged (outside
+the window: the 2023 film there shows green grass and gorse at the verge, the 2022 film brown heather, so it was left).
+The verge still reads smooth: the grain is fine and even, and the tussock clumps are sparse. That is the next step.
+
+- In the game: the verge on the Mountain, 43-56 km, in sun: olive-straw like the hill, no lawn strip; no line where the
+  verge meets the moor. Lowland verges (Brandish's rough verges, 56,426 m on, use moor_verge) unchanged by design.

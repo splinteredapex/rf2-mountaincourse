@@ -4192,6 +4192,22 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     runout_outside: {enabled: true, length_m: 15.0, min_m: 6.0}
     kate_rocks: {enabled: true, every_m: [3.0, 7.0], w_m: [0.30, 0.65], out_m: [0.08, 0.18], at: [0.10, 0.55], sides: 7,
                  material: rock}
+  # ---- T-127 (20 Dec 2026, far lane): the Mountain's verges as moor, not lawn (pipeline/moor_verge.py; docs/photo-textures.md
+  #   "Mountain verges (T-127)"). QA of lap 0.40.20 (far action 1): from the road's edge to the fence and a little beyond,
+  #   a bright even lawn at 42,264-50,620 where the 2023 onboard shows straw-olive tussock and rush to the tarmac (889.6,
+  #   945.0, 980.3, 1,047.6 s). Cause: moor_verge and the near moor_grass draw the made-up drifts' green flushes and
+  #   moor_verge's greener grass, with no measured pattern within 20 m. On stations [a, b] (eased over fade_m) and within
+  #   reach_m of the centre line (eased out over reach_fade_m, where moor_measured takes over), the vertex colour of
+  #   `materials` keeps its brightness and goes chroma_k of the way to `chroma` (the film's straw-olive), x value;
+  #   moor_verge starts from moor_grass's colour (seam: no line at 4.9 m); a soft band of edge_m past the nominal road
+  #   edge (half_width_m) x edge_rgb, the film's narrow lush strip along the edge line. Vertex colour only: no texture,
+  #   no geometry. The lowland rough verges (moor_verge at Brandish 56,426+) are outside the stations.
+  #   SEEN: the colours, sampled against the road in the same frames. ESTIMATED: every share and distance.
+  #   enabled: false = as lap 0.40.21.
+  mountain_verges: {enabled: true, stations: [42700, 55950], fade_m: 300, reach_m: 20, reach_fade_m: 30,
+                    materials: [moor_verge, moor_grass, scrub], seam: moor_grass, chroma: [1.0, 1.03, 0.92],
+                    chroma_k: 0.9, value: 1.0, edge_materials: [moor_verge], half_width_m: 3.5, edge_m: 1.0,
+                    edge_soft_m: 0.8, edge_rgb: [0.97, 1.0, 0.93]}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
