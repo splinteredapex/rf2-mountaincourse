@@ -23,6 +23,7 @@ or with part of the scan's own colour kept around that mean where a detail sets 
 | `granular_concrete` | Granular Concrete | Poly Haven | Dario Barresi, Michael Jenkins | https://polyhaven.com/a/granular_concrete | CC0 1.0 | 2026-12-13 | 2.4 m -> 2 m, 1024 px |
 | `Grass001` | Grass 001 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass001 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 2048 px |
 | `Grass004` | Grass 004 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass004 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 2048 px |
+| `grass_ground` | Grass Ground | Poly Haven | Charlotte Baglioni | https://polyhaven.com/a/grass_ground | CC0 1.0 | 2026-12-20 | 2.51 m -> 2 m, 2048 px |
 | `gravel_floor_02` | Gravel Floor 02 | Poly Haven | Jenelle van Heerden, Dimitrios Savva | https://polyhaven.com/a/gravel_floor_02 | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
 | `pebble_cemented_floor` | Pebble Cemented Floor | Poly Haven | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/pebble_cemented_floor | CC0 1.0 | 2026-12-13 | 1.56 m -> 2.0 m, 2048 px |
 | `Rock030` | Rock 030 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Rock030 | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
@@ -40,6 +41,7 @@ A square crop of a frame-filling photo of the plant; `pipeline/plantphoto.py` fi
 
 | Folder | File | Library | Author | URL | Licence | Fetched | Used |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| `plants/bilberry` | File:Close-up van de kruidlaag van een bosbessen-dennenbos (Vaccinio-Pinetum).jpg | Wikimedia Commons | Cultureel Gelderland | https://commons.wikimedia.org/wiki/File:Close-up_van_de_kruidlaag_van_een_bosbessen-dennenbos_(Vaccinio-Pinetum).jpg | CC0 | 2026-12-20 | crop [624, 0, 3407, 2780] -> 512 px |
 | `plants/bracken` | File:Bracken ferns by north Myrstigen track.jpg | Wikimedia Commons | W.carter | https://commons.wikimedia.org/wiki/File:Bracken_ferns_by_north_Myrstigen_track.jpg | CC0 | 2026-12-13 | crop [384, 0, 1464, 1080] -> 512 px |
 | `plants/bracken_dead` | File:FERN, BRACKEN (pteridium aquilinum) (7-4-07) coon ck, mdo (722300464).jpg | Wikimedia Commons | ALAN SCHMIERER | https://commons.wikimedia.org/wiki/File:FERN,_BRACKEN_(pteridium_aquilinum)_(7-4-07)_coon_ck,_mdo_(722300464).jpg | CC0 | 2026-12-13 | crop [288, 0, 1568, 1280] -> 512 px |
 | `plants/gorse` | File:Ulex europaeus - L M Maule - 494673226.jpeg | Wikimedia Commons | L M Maule | https://commons.wikimedia.org/wiki/File:Ulex_europaeus_-_L_M_Maule_-_494673226.jpeg | CC0 | 2026-12-13 | crop [0, 614, 1155, 1769] -> 512 px |

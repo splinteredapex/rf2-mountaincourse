@@ -20,8 +20,9 @@ def test_switch_on_and_off():
     assert texbudget.item_on(item)
     assert cfg["materials"]["moor_bank"]["maps_of"] == "scrub"        # off: the ground's maps, as 0.32.0
     on = texbudget.load()["materials"]["moor_bank"]
-    # moor_face_v2 (15 Dec) swaps the grain for moor_tussock; the macro generator stays moor_face
-    assert on.get("maps_of") is None and on["detail"] in ("moor_face", "moor_tussock") and on["macro"]["gen"] == "moor_face"
+    # moor_face_v2 (15 Dec) swaps the grain for moor_tussock, T-114 moor_photo_bank (20 Dec) for moor_bankgrass (a CC0
+    # grass scan); the macro generator stays moor_face
+    assert on.get("maps_of") is None and on["detail"] in ("moor_face", "moor_tussock", "moor_bankgrass") and on["macro"]["gen"] == "moor_face"
     assert on["colour"] == texbudget.load()["materials"]["scrub"]["colour"]   # same colour: same mean albedo
     assert "moor_value" not in on                                          # moor_value untouched (Chris)
     assert "moor_face" in cfg["details"] and cfg["details"]["moor_face"]["luma_only"]

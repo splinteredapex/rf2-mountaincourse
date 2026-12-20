@@ -96,3 +96,87 @@ New code: `cc0_detail` key `ao_keep` (`pipeline/textures.py`), the material pass
 
 Kerb brightness in sun beside the tarmac; the relief of render walls with normal maps on; stone hue under game light;
 footway stains and the 4 m repeat; the woodland floor; how the new maps hold at speed (mips, shimmer).
+
+## The Mountain (T-114, 20 Dec 2026)
+
+Chris, 19 Dec: "photographic textures work is going to be critical"; distant views from the Mountain are critical for
+immersion. Scope 40-57 km: the moor ground, the cut-bank faces and the moor plant cards. Three
+`texture_budget.items.moor_photo_*` switches in `config/materials.yaml` (a block of their own after `moor_face_v3`, away
+from the T-113 `photo_*` block), each on; `on: false` = the 0.40.16 textures byte for byte (measured: with the three off,
+all 29 moor DDS files of a texture rebuild are identical to the 0.40.16 backup). Road surface and paint untouched
+(`tests/test_moor_photo.py`). Colours unchanged: every moor material keeps `moor_film`'s [94, 91, 78], the vertex colour
+(`moor_measured`, Sentinel-2) and the drifts; the photos bring structure, and every grain is normalised to mean 1.
+
+### Audit (0.40.16 lap backup, offline, eye 0.9 m, `--depth-grid 8`; share of the screen, three screens)
+
+| Material | Mean | Within 15 m | 41,000 | 44,800 | 49,680 | 52,212 | 54,200 | Made from (0.40.16) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| moor_grass (open moor) | 15.1 % | 1.0 % | 8.2 | 17.2 | 19.9 | 22.0 | 8.1 | grain `moor` = private photo grain (Poly Haven sparse_grass) at 4 m; 256 m drawn mosaic as a 512 px overlay; Sentinel-2 vertex colour |
+| road (all tarmac) | ~24 % | ~23 % | | | | | | out of scope |
+| moor_bank (cut faces) | 7.4 % | 6.6 % | 7.2 | 15.8 | 2.5 | 0.1 | 11.3 | drawn tussock grain (`moor_tussock`) under the drawn face macro (`moor_face_v3`, 1024 px overlay) |
+| moor_verge | 5.3 % | 4.5 % | 0.0 | 8.4 | 3.2 | 8.3 | 6.7 | as moor_grass, greener vertex colour |
+| scrub | 1.6 % | 0.0 % | | 5.6 | 2.0 | | | as moor_grass |
+| wall_moor | 1.2 % | 0.4 % | | | | 1.6 | 4.3 | T-113 (stone scan) |
+| veg_moor (plant cards) | 0.9 % | 0.7 % | 0.6 | 2.0 | 0.1 | 0.5 | 1.2 | drawn atlas (`moorart.py`) |
+| far_land tiles | ~1.5 % | 0 | | | | 3.0 | 4.2 | far lane (farland.py) |
+
+So the Mountain's screen is the open moor (one grain, one macro, vertex colour), the cut faces and the verge; the plant
+cards are under 1 %. SEEN in the films (2023 onboard 863-1117 s; 2022 car film in fog at 49,680; observation only): at
+3 m long green grass with straw blades and seed heads at the verge; at 30 m rough grass, bilberry and earth scars on the
+cut faces (44,800 L); at 300 m an even olive-straw sward with faint streaks; at 3 km olive and brown, heather darker
+on the tops (54,200 L).
+
+### Items (all on)
+
+| Switch | What | CC0 source | Reading (sheets `work/moor_photo/final`, private) | `on: false` restores |
+| --- | --- | --- | --- | --- |
+| `moor_photo_ground` | Open moor, verge and scrub grain (`moor`): the same CC0 scan from the committed set, retiled 2 x 2 (4 m tile, as before), shading blotches over 0.5 m evened, contrast 0.8 | Poly Haven `sparse_grass` (Amal Kumar), already in `assets/cc0` | **Better**: the yellow glints like water caustics on the sunlit verge at 5-30 m (44,800 R, 49,680 L) are gone; the stalks stay at 2-5 m (grazing view 49,300). The PC and the cloud now build the same grain | the private photo grain (`private/photo_textures/moor`) |
+| `moor_photo_bank` | Cut-bank faces (`moor_bank`): new grain `moor_bankgrass` = Grass004 long grass with grass_ground straw patches (0.7 m, a third of the face), 30 % of the scans' own colour; the face macro kept at half contrast with fewer, softer heather clumps | ambientCG `Grass004`; Poly Haven `grass_ground` (Charlotte Baglioni), new | **Clearly better** at 41,000 R, 44,800 L, 49,680 L: the camouflage blotches are gone, the faces read as grassed banks with soft drifts, as the films. At 54,200 L the heather character of the top bank is weaker than before (the film shows heather there): judge in the game | `moor_face_v3` (drawn tussock grain and face) |
+| `moor_photo_plants` | Plant cards: gorse, bracken (green and dead) and bilberry filled from CC0 photos (`cc0.moor_photo`, built 13 Dec, off until now), drawn silhouettes and mean colours kept | Wikimedia Commons CC0: the 13 Dec gorse / bracken photos; bilberry new (Cultureel Gelderland) | **Better** on the atlas (leaves, spines and fronds where the cards were flat-shaded domes); under 1 % of the screen, so small in the views. Alpha coverage lower (gorse 0.551 -> 0.504, bilberry 0.302 -> 0.260 of the cell) | the drawn atlas |
+
+Tried and **rejected** (not committed): Poly Haven `grass_ground` alone as the moor grain (matt and natural at 5-30 m
+but soft and mushy at 2-5 m, retiled or not); ambientCG `Grass004` blended with `grass_ground` or `sparse_grass` as the
+moor grain (large dark blotches at the driver's eye); a stronger heather macro on the banks (contrast 0.7, clumps 0.35:
+no visible difference: the brown drifts are the vertex colour's); the 13 Dec ling photo for the heather cards (mostly
+bilberry leaves, 3 cm leaves on a 0.4 m mound) and four other CC0 ling photos (flower close-ups); a rush photo on the
+rush cards (no visible change on 2-6 px stems). Not found as CC0: a frame-filling photo of purple moor-grass, hair-grass
+or ling out of flower; a CC0 aerial of moorland that would not tile at 256 m.
+
+**The far hillside (0.5-5 km)** is the same material: at that range the grain is mipped to its mean, so what shows is
+the Sentinel-2 vertex colour and the 256 m macro. The long-lens views (44,800 R and 52,212 L, 0.3-2 km) show no tiling,
+banding or shimmer before or after. T-114 does not change the far look; the orange-and-blue mottle of the macro overlay
+(`smc_scrub_Ova`, drawn `macro_moor_mosaic`) is the next lever there (brief below).
+
+### Budgets and proofs
+
+- Texture memory: **+0 MB** at the same sizes (d_/n_ 2048, overlays 512 and 1024, atlas 2048). The bank's new grain
+  (d_/n_moor_bankgrass, smc_moor_bankgrass_Aos/_Mr) replaces the tussock grain's, which no material draws while the item
+  is on (8.8 MB either way). Lap: 2,090.3 MB (0.40.16), unchanged. Repo: +6.5 MB (`grass_ground`), +0.2 MB (bilberry photo).
+- No geometry, no new material on any mesh, no draw call; alpha quads unchanged (`tools/alpha_cost.py` at 44,800 and
+  52,212, sections s09-s11: 0.084 and 0.032 screens, identical before and after, the cards' geometry is the same);
+  covered texels lower (atlas opaque share 0.343 -> 0.337).
+- Per station (sheets `work/moor_photo/sheets/sheet_<station>.jpg`, three screens at 1920 x 1080, before / after / film):
+  41,000 better (the Gooseneck bank), 44,800 better (bank and verge), 49,680 better (verge glints gone, the Bungalow
+  bank), 52,212 the same (open moor, no bank; the hill's look is the macro and vertex colour), 54,200 bank calmer but
+  less heathery than the film: judge in the game.
+- Tests: `tests/test_moor_photo.py` (switches on, off = base, road untouched, sets and photos committed and credited,
+  grains keep the mean and the 4 m tile, card alpha not higher, no pale fringe); `test_faces34`, `test_mountain_faces`
+  accept the new bank grain name.
+- Credits: `assets/cc0/CREDITS.md`, regenerated with `python -I tools/cc0_import.py credits` (on a merge conflict, run it
+  again: it rewrites the file from every `source.json`).
+
+### Briefs
+
+- **Edge lane** (`pipeline/scenery.py`): the cut bank at the Bungalow (49,560-49,640 L) ends in a blocky wedge with a flat
+  sloping end face (render 49,680); a tapered end into the verge would read as a bank. Not a texture matter.
+- **Far lane**: the 256 m moor macro overlay (`macro_moor_mosaic` -> `smc_scrub_Ova`, 512 px) carries an orange-and-blue
+  chroma mottle that reads as speckle on the hillsides at 100-500 m (44,800 R). A luminance-only overlay, or a weaker one
+  (`pbr.scenery.materials.scrub.overlay`), would leave the hue to the measured vertex colour. Needs a game check.
+- **Moor plants**: tussock and heather stay drawn; a square-on photo of Manx ling out of flower and of a purple
+  moor-grass tussock (Chris's own, or a CC0 find) would let `plantphoto.py` fill them.
+
+### What to judge in the game
+
+The verge and moor grain at 2-30 m in sun (no glitter; stalks visible), the cut faces at 41,000, 44,800 and 54,200
+(grass, not camouflage; enough heather on the high banks?), the gorse and bilberry cards beside the road, and the
+hillsides at speed for any shimmer.
