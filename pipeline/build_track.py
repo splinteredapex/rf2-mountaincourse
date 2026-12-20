@@ -2256,6 +2256,10 @@ def build(section_name: str, config=None, profile_only=False):
                 normals.smooth_meshes(lod1.parts)
             scn.stats["smooth_normal_corners"] = {k: int(v) for k, v in sm.items()}
             scn.stats["card_normal_corners"] = int(sum(len(m.vn_given) for m in lay.parts.values()))
+        import hedge_forms             # T-133 relief (scenery.hedge_forms_t133): hedge and bank faces lit as lumps
+        hedge_forms.apply_relief(lay.parts, normals.mesh_normals, scn.stats)
+        if lod1.parts:
+            hedge_forms.apply_relief(lod1.parts, normals.mesh_normals)
         names, sfaces, scenery_files = [], 0, []
         if sector_chunks:   # same sectors as the track files
             for prefix, src, sfx in (("scenery", lay, ""), ("lod1", lod1, "_LOD1")):

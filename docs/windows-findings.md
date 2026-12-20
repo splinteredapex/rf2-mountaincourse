@@ -4122,3 +4122,15 @@ and surface are unchanged. Correction to the entry above: Cronk-y-Voddy 16,317-1
 In the game: Lezayre Road (Milntown 36,860 L), Rhencullen 24,300 L, Sulby, Braddan to Union Mills R, Glen Helen R and
 Crosby R kerbs should be black and white with no dashes beside them, dashes only across side-road mouths and drives.
 Runs, frames and confidence: `docs/kerb-form.md` "T-135".
+
+## 20 Dec 2026: T-133, faceted lumps and flat hedge walls (section builds only; no lap build, no game run)
+
+No change to the road's paint, surface or line, and no edge lowered: heights as the rows give them (film_check
+`--heights-only`: no new miss on eleven sections). The pale pyramids on hedge tops were the crown strip of
+`hedges_r4` (top edge up to 0.9 m under the ridge, V notches, 1 m points) and `hedge_billow`'s hard-max crowns; the flat face
+at 30,040 R was the 2023 row's set-back 0 winning over car2022's "wooded bank behind a 2 m grass verge".
+`scenery.hedge_forms_t133` (all on; false = lap 0.40.23): round_crowns, billow, crown_sprays, fringe_trim, wooded_banks,
+relief. Lap ESTIMATED +56,000 triangles (crown sprays), objects equal, worst view about +0.1 %; leaf overdraw at 2,000 and
+13,500 unchanged, 59,700 +0.36 %. Details, sheets and what is still blocky: docs/hedges.md "T-133".
+In the game: hedge tops at 33,300 R, 3,750 R and 10,640 L from the rider's eye (leafy outline, no pale planes); Quarry Bends
+right (a grass verge before the bank); frame rate in the hedged lanes (crown sprays are cut-out cards).

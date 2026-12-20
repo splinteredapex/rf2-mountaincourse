@@ -59,6 +59,7 @@ the outline toward the road does not grow. +4 triangles per 2 m of uncut hedge (
 import numpy as np
 
 from styles import rng_for
+import hedge_forms
 
 DEFAULTS = {"enabled": False, "form": "rows", "geo": 0.35, "clipped_k": 0.3, "low_h": 0.42, "up_h": 0.76, "top_h": 0.97, "jitter_h": 0.06,
             "fullness": [0.45, 1.0], "gap_in": 0.35, "dip": 0.07, "core_m": 0.55, "radial": 0.8, "face": 0.45,
@@ -256,7 +257,8 @@ def skyline_bump(s_q, s_end, h_q, seed, p, dx=0.05):
         r = float(p["radius_k"]) * sp * rng.uniform(0.9, 1.25)
         a = rng.uniform(*(float(v) for v in p.get("crest", (0.55, 1.0))))
         dome = a * np.sqrt(np.clip(1.0 - ((x - c) / r) ** 2, 0.0, None))
-        raw = np.maximum(raw, dome)
+        rc_ = hedge_forms.part("round_crowns")       # T-133: the bushes meet in a rounded dip, not a V
+        raw = hedge_forms.smax(raw, dome, float(rc_["soft_k"])) if rc_ is not None else np.maximum(raw, dome)
         c += sp
     raw = raw - _box_mean(raw, float(p["mean_win_m"]) / dx)
     fade = np.clip(np.minimum(x, s_end - x) / max(float(p["end_m"]), 1e-6), 0.0, 1.0)
@@ -591,7 +593,19 @@ def _draw_sky(m, P, d, z, hk, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, s
     ou = _unit(lin(out_u))
     ou3 = np.c_[ou, np.zeros(len(fs))]
     din = float(sky["dip_in_m"])
+    rc_ = hedge_forms.part("round_crowns")
+    b_fr = b                                             # the skyline as the fringe card draws it (at the 2 m points)
+    if rc_ is not None:
+        # T-133: the solid body carries body_share of the bushes' rise and fall; the leafy fringe above it the whole of
+        # it. A 3-4 m hedge rose and fell 1-1.2 m within 1.5-3 m (skyline + height wander, MEASURED 33,300-33,330 R),
+        # drawn with points 1 m apart as bare pyramids
+        b = float(rc_.get("body_share", 1.0)) * b
     C = lin(R3[4]) + np.c_[-ou * (0.5 * din * dip)[:, None], b]
+    if rc_ is not None and float(rc_.get("under_fringe_m", -1)) >= 0:
+        # T-133: the fringe card (scenery._wall, hedge_edge) follows the bushes only at the 2 m points; between them a
+        # crown that rose above it stood out of the leaves as a bare, pale pyramid (33,300 R). The ridge is kept under
+        # the fringe's leaves: never more than under_fringe_m above the fringe's own line there
+        C[:, 2] = np.minimum(C[:, 2], hedge_forms.fringe_cap(lin(R3[4])[:, 2], lin(b_fr[at_pt]), rc_))
     if shapes is not None:
         return _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sky, far, stats, shapes,
                             (fk, ff, fs, mk, at_pt, lin, b, dip, ou, ou3, C), seed, lower=lower)
@@ -705,6 +719,9 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
     Flin = lin(F)
     B0, S0 = lin(R3[1]), lin(R3[2])
     T0 = lin(R3[3]) + np.c_[-ou * (din * dip)[:, None], float(sky["top_k"]) * b]
+    rc_ = hedge_forms.part("round_crowns")
+    if rc_ is not None and float(rc_.get("under_fringe_m", -1)) >= 0:     # T-133: the top edge under the fringe too
+        T0[:, 2] = np.minimum(T0[:, 2], hedge_forms.fringe_cap(lin(R3[3])[:, 2], float(sky["top_k"]) * lin(b[at_pt]), rc_))
 
     def off(a):
         return np.einsum("ij,ij->i", np.asarray(a, float)[:, :2] - dfine, ou)
@@ -715,6 +732,11 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
     rng = rng_for(("hedge_shapes", *seed))
     lo_d, hi_d = (float(v) for v in sh["depth_m"])
     Dj = rng.uniform(lo_d, hi_d, len(J))
+    rcd_ = hedge_forms.part("round_crowns")
+    if rcd_ is not None:
+        # T-133: shallower notches at the joins (notch_depth_k of the depth): 0.35-0.6 m deep at the top edge they cut
+        # each bush into a box with vertical sides once its crown is drawn as a dome (same random numbers)
+        Dj = Dj * float(rcd_.get("notch_depth_k", 1.0))
     Dj = np.minimum(Dj, float(sh["depth_share"]) * np.maximum(env[J] - oC[J], 0.0))
     nb = len(J) - 1
     sb = float(sh["setback_m"]) * rng.uniform(0.0, 1.0, max(nb, 1))[:nb] ** 1.5
@@ -726,7 +748,9 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
     def q_of(s_, kb):
         return np.clip((np.asarray(s_, float) - cen[kb]) / hw[kb], -1.0, 1.0)
     q = q_of(fs, bush_of)
-    shape_ = 1.0 - np.sqrt(np.clip(1.0 - q ** 2, 0.0, 1.0))
+    rc_ = hedge_forms.part("round_crowns")
+    # T-133 round_crowns: a softer notch (q^p) than the circle, which met the join vertically (a V in the top edge)
+    shape_ = hedge_forms.notch_shape(q, rc_["notch_pow"]) if rc_ is not None else 1.0 - np.sqrt(np.clip(1.0 - q ** 2, 0.0, 1.0))
     Dside = np.where(q < 0, Dj[bush_of], Dj[np.minimum(bush_of + 1, len(J) - 1)])
     rec = sb[bush_of] + (Dside - sb[bush_of]) * shape_
     rec[J] = Dj                                            # a join is the deepest point of both bushes
@@ -751,6 +775,22 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
         zB_ = np.maximum(B0[:, 2], lin(R3[1])[:, 2])
         S[:, 2] = np.maximum(S[:, 2] - arc_s * hS * sh_, zB_ + 0.1 * hS)
         T[:, 2] = np.maximum(T[:, 2] - arc_t * hS * sh_, S[:, 2] + 0.08 * hS)
+    rc_ = hedge_forms.part("round_crowns")
+    if rc_ is not None and float(rc_.get("flat_crown_m", -1)) >= 0:
+        # T-133: the crown as the films show it, the leafy face carried up to the outline. The top edge stood up to
+        # 0.9 m under the ridge (0.97 of the height, lowered by arc toward each join), so from the road the crown's
+        # road-side slope rose over the face as a band of bare pyramids, tipped to the sky and lit (MEASURED with the
+        # rows coloured, 33,300 R). Now the top edge stands flat_crown_m under the ridge at its own point: the ridge
+        # and the hedge's height are untouched, and the shoulder band under it is steeper (more face, less roof)
+        if float(rc_.get("dome_arc", 0.0)) > 0:
+            # each bush's crown a dome: the ridge lowers toward its joins as the top edge did (dome_arc x the face's
+            # height there, along the notch's own curve), so the outline is a row of rounded tops, not boxes
+            hS_ = np.maximum(T0[:, 2] - Flin[:, 2], 0.3)
+            shd_ = (rec / np.maximum(Dside, 1e-6)).clip(0.0, 1.0)
+            C = C.copy()
+            C[:, 2] = np.maximum(C[:, 2] - float(rc_["dome_arc"]) * hS_ * shd_, S[:, 2] + 0.2 * hS_)
+        T[:, 2] = np.maximum(T[:, 2], C[:, 2] - float(rc_["flat_crown_m"]))
+        T[:, 2] = np.minimum(T[:, 2], C[:, 2] - 0.02)
     if lower is not None:
         B, rB, low_ = _lower_rows(B0, S, Flin, oB, oC, rec, fs, s_all, at_pt, J, bush_of, q_of, ou, ou3, R3, N, cols, grad,
                                   lin, sh, lower, seed, clear, end_m)
@@ -774,6 +814,14 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
     colS = lin(cols[:, 2, :]) * grad[2]
     colT = lin(cols[:, 3, :]) * grad[3] * shade[:, None]
     colC = lin(cols[:, 4, :]) * grad[4] * shade[:, None]
+    if rc_ is not None and float(rc_.get("crown_as_face", 0.0)) > 0:
+        # T-133: the crown lit and toned as the face under it, not as a pale lid: from 10-50 m its lit, up-turned planes
+        # read as bare caps over the leaves (sheets 33,300 R). crown_as_face: the share taken from the face
+        k_ = float(rc_["crown_as_face"])
+        NT = _unit((1 - k_) * NT + k_ * _unit(NS + 0.35 * up))
+        NC = _unit((1 - k_) * NC + k_ * _unit(NS + 0.5 * up))
+        colT = (1 - k_) * colT + k_ * colS * shade[:, None]
+        colC = (1 - k_) * colC + k_ * colS * shade[:, None] * 0.95
     vB, vS = lin(vv[1]), lin(vv[2])
     vT = lin(vv[3]) + float(sky["top_k"]) * b
     vC = vT + np.linalg.norm(C - T, axis=1)
