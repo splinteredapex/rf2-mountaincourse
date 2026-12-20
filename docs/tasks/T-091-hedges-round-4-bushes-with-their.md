@@ -4,13 +4,13 @@ title: Hedges round 4 - bushes with their own form on the narrow roads, the foot
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: checked
 depends: []
 owner:
 branch: hedge-face-2
 needs_chris:
 validated_by: Chris's drive
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Objective
@@ -65,3 +65,4 @@ has driven by then; (2) to (4) do not depend on it.
 - 2026-12-19: ready. Lap 0.40.13 - fifth part shown - near hedge triangles 582,168 (forecast 581k), far 128,188, alpha unchanged, height misses 24 to 21, worst view 1,032,005. Renders 33,300 and 59,480 - rounded bushes above, upright dark joins below read as panels within 5 m. Chris to judge on the drive
 - 2026-12-19: claimed by hedge-face-2 (Opus agent)
 - 2026-12-19: released: sixth part merged (hedge-face-2 eb45d6c, 1,010 tests) - switch scenery.hedges_r4.lower_face - the lower face of a shaped hedge as one leafy surface (bulge row at 1 m points with relief, one normal and colour per point, sprays split with hanging tips). Offline - straight vertical edges to 0 at 33,300 R, 18,500 R, 9,050 R; hedge triangles +6 to +11 per cent a section (lap est. 582,168 to 634,600); alpha within 0.004 but +0.074 at 32,850; collision slivers only behind the face (accepted); film check reads hedge heights differently in 254 cells (real tops unchanged, accepted). Left - sod-bank triangles at Kerrowmoar's foot, depth and stems in the lowest metre, the row of hanging spray tips. Lap 0.40.17 must show near hedge triangles about 634,600 and renders 33,300, 18,450, 9,050
+- 2026-12-20: checked. lap 0.40.17 - lower face on 56,818 m of hedge, no upright panels in render 33,300 R; hedge faces +7.4 per cent, worst view +1,668 triangles, alpha unchanged. Waits for the drive at Kerrowmoar and Handley's

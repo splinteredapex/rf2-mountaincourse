@@ -3503,3 +3503,26 @@ Branch `photo-textures-2`. Full record: `docs/photo-textures.md` "Round 2". No l
 - Texture memory +0 MB; alpha cost unchanged (59,700: 17.562 screens on 0.40.16); with the items off the touched DDS are
   byte-identical to 0.40.16.
 - To check in the game: hedge face at speed (shimmer, repeat), tall hedges' evenness, kerb tone in sun, beech trunk hue.
+
+## 20 Dec, 01:23: build 0.40.17 (patch on 0.40.16), lap build and checks only, no game run
+
+Built 20 Dec 00:05 to 01:09 at `2a6b782`, checks and renders to 01:22; backed up; **not exported**. Content: the
+hedge's lower face (T-091), the K tree and the Conker Fields (T-111), Bishopscourt (T-112), photo textures round 1
+(T-113), hedges behind the race barriers and the edges at the Conker Fields and Bishopscourt (T-049). Full record:
+`docs/changes/CHANGES_v0.40.17.md`.
+
+- MEASURED (`tools/build_compare.py` against 0.40.16): worst view 1,034,353 to 1,036,021 triangles, 734 objects;
+  textures 2,090.3 to 2,119.0 MB (651 to 654 DDS); collision 219,741 to 220,545 triangles; leaf overdraw unchanged at
+  all five stations (17.58 at 59,700 m); pop-in p95 1,599 to 1,613; fence doubles and gaps unchanged.
+- MEASURED (`tools/hedge_barrier_check.py`): foliage vertices inside race barriers 1,439 in 133 clusters (0.40.16) to
+  6 in 2 clusters (0.40.17), both `veg_shrubs`. Hedge faces on the lap 370,572 to 398,094 (+7.4 %; the lower face).
+- MEASURED, three marked lines, one cause: six film-check station-sides left "agree" (25,200 L; 25,340-25,380 R),
+  where the 2023 rows say lawn and gravel apron and the model now draws the low walls the 2022 car film and the 360
+  lap show (T-049's fixes). The check reads stale rows (T-069). Film check 97.24 to 97.19 %.
+- SEEN (offline renders): no upright panels on the hedge's lower face at 33,300 R; whole air fences at 9,338 and
+  39,845; the K tree, avenue, railings and raised painted kerb from 35,720; Bishopscourt's house over the wall at
+  25,190; the glen piers at 25,350 with a wall-end pier close beside them. The Conker Fields' right bank shows dark
+  upright cards (refined after this build: `conker_bank_neat_t049`, in 0.40.18).
+- Road paint: the edge dashes off the tarmac at the Conker Fields' left kerb (reason in "19 Dec, 22:44: the Conker
+  Fields' left kerb and edge paint"). Road surface and line: none.
+- ESTIMATED until driven: everything above. Not seen in the game.
