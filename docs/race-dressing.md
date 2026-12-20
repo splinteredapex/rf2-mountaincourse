@@ -454,3 +454,65 @@ the platform item `texture_budget.items.air_fence_print_t129` in `config/materia
   red-and-white post. SEEN in both films. The bush and sign are not drawn (edge lane, signs).
 - **Not changed, briefed:** Churchtown's air fence drawn as concrete (35,133), Ballaspur's full red-white run (12,580),
   Greeba Castle's blue fence texture (9,650), the Creg's lower boards (55,380): see `docs/windows-findings.md`, 20 Dec, T-129.
+
+## T-137 (20 Dec 2026): QA round 2 of lap 0.40.22, objects lane (house paint, race-week pieces, buildings)
+
+Section builds only (no lap build, no game run). Sheets beside both films at eye 1.2 m: `work/objects_qa2/sheets/` (not in git).
+Every change is behind a switch, on; `false` = as lap 0.40.22.
+
+**Switches**
+
+| Switch | File | What `false` restores |
+| --- | --- | --- |
+| `scenery.paint_t137` | `config/course.yaml` | the paint colours at full strength, every film row's colour on every building it reaches, grey tile roofs as before |
+| `scenery.qa_buildings_t137` | `config/course.yaml` | the two `data/building_fronts.csv` rows, the new Barregarrow chapel, the Crosby house's grey, the Swan's grey wall |
+| `scenery.gates_t137` | `config/course.yaml` | Ballahutchin's field gate at 4,854 L not drawn |
+| `race_day.t137.enabled` | `config/dressing.yaml` | the rows, adds, mouth closure, bale spots and stand fix below |
+
+**House paint (pastel fronts).** The colours come from the film survey's words ("blue", "pink", "yellow", "green" map to
+`pastel_*` in `scenery._FILM_WALL`), applied to every building a row reaches, and from the rule's town terrace and
+flavour picks (`styles.building_style`, `house_types` PASTELS). Lap 0.40.22: 49 of 2,213 buildings in a paint colour
+(36 from 19 film rows, 13 by rule), plus about 30 terrace units in `house_types`. The tones were also stronger than the
+films (pastel blue drew as a saturated sky blue). Now: the tones are toned down (`paint_t137.tones`, each under the
+family's maximum and less saturated); one building per colour row keeps the colour (the one nearest the row's middle),
+the others take the row's plain looks or white/cream (`paint_t137.others`, 2:1); rule paint is kept at weight 0.2.
+Section counts after: Union Mills kept 4, plain 3, white/cream 7; Kirk Michael kept 4, plain 5, white/cream 4. A lap
+count after is not measured (needs a lap build); ESTIMATED at about 20-25 painted buildings plus a few terrace units.
+- 4,330 Union Mills: the pale blue terrace is white and cream; the one mid-blue house stays (`building_fronts` 4350-4370
+  R `render_blue`, SEEN 2023 114.5 s).
+- 23,400 Kirk Michael: the pink box is white (`building_fronts` 23430-23440 L, SEEN 2023 489.3 s). The mint and the
+  slate blue-grey terraces stay: SEEN 2023 490.3 s.
+- 38,705 May Hill: the yellow house stays (SEEN car 2022). Its shaded gable still reads greenish (lighting).
+- 37,170 R: grey tile roofs drew olive-green; `tile_grey` toned to a warm grey (render 158, 150, 144).
+
+**Race-week pieces** (each checked in the 2023 onboard and the 2022 car film first)
+- Ballaugh Bridge, right: blue sheeting 27,482-27,494 (new row, SEEN 2023 563.8 s) and the banner row 27,494-27,520 drawn
+  as blue sheeting, not a red advert board (SEEN both films: blue sheeted fence on the right up to the bridge). The
+  approach 27,459-27,482 shows hedge and a field gate in both films, so nothing is drawn there. The parapets were
+  checked: white-painted with railings on black-and-white kerbs, as already drawn; not changed.
+- Ballacrye 28,518-28,530 R: scaffold tower about 3.5 m high with a white board and red band, behind the hedge (SEEN 2023
+  584.8 s and the car film). Logged under `video_2023`.
+- Barregarrow 20,345 R: yellow barriers across the side-road mouth (`t137.mouth_closures`, SEEN 2023 421.0-421.6 s).
+- Ginger Hall: right side in the 2023 order, blue sheeting to 32,566 then red-white blocks from 32,566; left air boards end
+  at 32,552. The white rails on the left were already drawn. SEEN 2023; the car film (not race week) shows the rails.
+- Mountain Box 45,829 L: the blue air barrier moved onto 45,807-45,826, at the end of the stone wall, as both films
+  show; the stone wall before it was already drawn. ESTIMATED: the survey's 19 m length kept.
+- Mountain Box bales 46,160 R: two pairs of upright black bales with a gap between (`t137.bale_spots`), not one row.
+- Ballaspur 12,580 R: the red-white run continuous from 12,588 across the drive mouth; the black bale dropped.
+- Halfway House 8,130-8,150 L: the scaffold stand lowered to 2 m, 8 m wide, set back 10 m, black board
+  (`t137.audit_scaffold`). The salmon front of the Halfway House is real (2023 174.6 s): not changed.
+
+**Buildings**
+- Barregarrow Chapel (`landmarks.yaml`, "Barregarrow Chapel (T-137)"): white render, slate roof at 45 degrees, a gable
+  window and three side windows to the road (SEEN 2023 421 s). The old block entry is off while the switch is on.
+- Crosby castellated house, 7,121-7,155: `pebbledash_grey` swapped for `render_dark_taupe` (SEEN 2023 158.5 s, car 2022).
+- The Swan, 38,140: the grey panel is now the whitewashed rubble wall with a flat top, continuous with the corner wall.
+- Ballahutchin 4,854 L: the galvanised field gate at the start of the left wall (SEEN 2023 123.1 s, car 2022 324.6 s).
+
+**Cost** (ESTIMATED from the pieces; not measured on a lap build): about 10 objects and under 3,000 triangles lap-wide,
+none more than 5 in one view. Lap 0.40.22's worst 180-degree view is 737 objects and 1.04 M triangles.
+
+**Not fixed, briefed to other lanes:** the Handley's 19,000-19,040 R cream `wall_house` wall along the side lane (edge
+lane); the Greeba 9,650 blue air-fence texture, too crumpled and saturated (platform, `air_fence_blue`); the Creg
+55,380 board art and setback (hoardings). Left: the Crosby house's end-wall windows, the chapel's gable moulding and
+annex, the 8,130 stand's form (now a low table), the May Hill yellow gable in shade.

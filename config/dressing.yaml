@@ -1080,6 +1080,83 @@ race_day:
          why: "Kate's Cottage (QA worst 15): the med row 'dark green cabin or container behind the marshals' (1,128.7 s) drew a green steel cabin; neither 2023 1,127.3-1,129.1 s nor car 2022 2,964.2-2,970.1 s shows one: the marshals stand by a round dark green bush, a white sign and a red-white post. SEEN"}
     air_rows:
       - {from_m: 11458, to_m: 11539, side: L, h_m: 1.1, depth_m: 0.7, mat: air_fence_print_red}
+  # T-137 (20 Dec, objects lane; QA round 2 of lap 0.40.22): race-week pieces put where both films show them. Appended at
+  # the end of race_day so no pinned line moves. enabled: false = as lap 0.40.22 (each entry below can also carry
+  # `enabled: false` on its own).
+  # - rows: Ginger Hall. The 2023 onboard at 0.5 s steps: on the right the blue Carole Nash boards run along the
+  #   cottages from the bend (657.9-658.4 s, about 32,518-32,536) to about 32,566, and the red-and-white blocks start
+  #   there (659.4 s: red-white from beside the camera on); the 2022 car film shows red-white blocks along the right
+  #   (about 32,530-32,611). On the left the blue boards end at the bend and white tubular rails begin (658.9 s, about
+  #   32,554). So the blue right row ends at 32,566 and the red-white row starts there; the blue left row ends at 32,552.
+  #   SEEN; the meeting points ESTIMATED +-5 m (the film's station error).
+  #   Mountain Box: the 45,826-45,845 L air fence is the same barrier as the roadside survey's 45,807-45,826 L
+  #   barrier_temp (both read in the 2023 onboard 952.3-952.8 s; the roadside row is not drawn, this one is). The
+  #   2023 onboard at 45,760 and the car film (2022) both show one blue piece at the stone wall's far end, so the row
+  #   moves onto the roadside row's 19 m at the wall's end (it drew from beside 45,829 on, past the wall). SEEN; ends
+  #   ESTIMATED +-5 m.
+  #   Ballaspur (12,580 R; QA round 1): both films show one unbroken red-and-white run through the bend (2023 onboard
+  #   258.4-259.6 s, car film 2022 777.0-778.2 s); the render had a gap with a black bale in it where a drive's mouth
+  #   cut the run. The air-fence row starts where the near run ends and its note says it runs across the mouth; the
+  #   2023 "black bale at near end of barrier" row (low detail, 258.8 s) is dropped: neither film shows a bale. SEEN.
+  # - add: Ballaugh Bridge, right: the blue sheeting along the approach to the parapet (2023 onboard 563.4-564.7 s:
+  #   blue boards with white METZELER lettering at the road edge before the bridge; car film 2022 1585.1-1586.4 s: plain
+  #   blue sheeting over the right-hand parapet and the wall before it). The survey's banner row 27,494-27,520 R
+  #   starts at the parapet, so the approach had none. The roadside survey's car-film row (27,459-27,500 R) starts it
+  #   too early: at 27,460 both films show hedge and a field gate on the right and the blue some 20-25 m ahead (car
+  #   1585.2 s, 2023 562.8 s), so the sheeting runs 27,482-27,494 to meet the banner row. Drawn plain blue (partner
+  #   lettering stays off). SEEN in both; ends ESTIMATED +-5 m.
+  #   The banner row itself (27,494-27,520 R, "blue with white METZELER lettering on barrier at road edge") drew as an
+  #   advert board in the red slot art up on the bank (section render at 27,460); in `rows` it becomes the same blue
+  #   sheeting (to_value sheeted_fence), as both films show it over the parapet. SEEN.
+  #   Ballacrye: the scaffold tower behind the right-hand hedge after the jump (car film 2022 1647.0 s: a scaffold
+  #   tower about 3.5 m high with a white board and a red band on top, just behind the hedge; 2023 onboard 584.6 s at
+  #   28,512: the same tower with a red board and a marshal on it). The row is logged under the 2023 film (the survey
+  #   file has no car-film rows). SEEN in both; height ESTIMATED.
+  # - mouth_closures: as slice4_mouth_closures. Barregarrow: yellow pedestrian barriers across the right-hand side
+  #   road's mouth at the top of the hill, marshals beside them (2023 onboard 421.0-421.6 s). SEEN; set-back ESTIMATED.
+  # - bale_spots: a round_bales row's bales at the offsets (m from the row's at_m) the films show. The Mountain Box
+  #   row (its film block at 46,160, the at_m matched here) drew four upright bales 1.25 m apart, which touch and read as one
+  #   black lump; the 2025 Mountain drive (212.0-212.4 s) shows at least four over 46,151-46,165 R, two loose and two
+  #   behind a cream sheet (the sheet is not drawn). Two pairs, 1.6 m apart within a pair. SEEN; spots ESTIMATED +-3 m.
+  # - audit_scaffold: an audit scaffold row drawn at the size the film shows (at_m, side, within_m pick the row; h_m the
+  #   deck height, w_m the width, setback_m, board the sheeting look). Halfway House 8,135-8,165 L: the audit's "height
+  #   5 m, length 25 m" drew an 8 m tower with a 4 m deck by the road; the 2023 onboard (172.6-173.7 s) shows a low
+  #   two-tier platform about 2 m high behind a dark hoarding fence about 10 m back, beside a black Monster arch. SEEN;
+  #   sizes ESTIMATED.
+  t137:
+    enabled: true
+    rows:
+      - {film: video_2023, side: R, value: sheeted_fence, from_m: 32557, to_m: 32587, to_to_m: 32566,
+         why: "Ginger Hall: blue boards end where the red-white blocks start (2023 659.4 s). SEEN; end ESTIMATED +-5 m"}
+      - {film: video_2023, side: R, value: air_fence, from_m: 32587, to_m: 32629, to_from_m: 32566,
+         why: "Ginger Hall: red-white blocks from about 32,566 (2023 659.4 s; car 2022 red-white along the right). SEEN"}
+      - {film: video_2023, side: L, value: air_fence, from_m: 32507, to_m: 32580, to_to_m: 32552,
+         why: "Ginger Hall: the left blue boards end at the bend; white tubular rails after (2023 658.9 s). SEEN"}
+      - {film: video_2023, side: L, value: air_fence, from_m: 45826, to_m: 45845, to_from_m: 45807, to_to_m: 45826,
+         why: "Mountain Box: one blue piece at the stone wall's end, the roadside survey's 45,807-45,826 L (2023 952.3-952.8 s; car 2022 at 45,760 blue at the wall's end). SEEN"}
+      - {film: video_2023, side: R, value: air_fence, from_m: 12595, to_m: 12656, to_from_m: 12588,
+         notes: "alternating plain red and white sections about 1 m high, continuous across the drive mouth, outside of left bend, road side of bank",
+         why: "Ballaspur: one unbroken red-white run through the bend (2023 258.4-259.6 s; car 2022 777.0-778.2 s); the drive's mouth cut it. SEEN"}
+      - {film: video_2023, side: R, value: straw_bales, from_m: 12591, to_m: 12595, drop: true,
+         why: "Ballaspur: no black bale at the run (2023 258.4-259.6 s, car 2022 777.0-778.2 s: red-white blocks only). SEEN"}
+      - {film: video_2023, side: R, value: banner, from_m: 27494, to_m: 27520, to_value: sheeted_fence,
+         why: "Ballaugh Bridge: blue sheeting over the right parapet, not an advert board on the bank (2023 564.2-565.4 s; car 2022 1586.4 s). SEEN"}
+    add:
+      - {film: video_2023, side: R, value: sheeted_fence, from_m: 27482, to_m: 27494, height: mid, setback: "0", t_s: 563.8,
+         notes: "plain blue sheeting along the kerb on the approach to Ballaugh Bridge",
+         why: "2023 563.4-564.7 s blue boards before the bridge; car 2022 1585.1-1586.4 s blue sheeting over the right parapet. SEEN; ends ESTIMATED"}
+      - {film: video_2023, kind: furniture, side: R, value: scaffold, from_m: 28518, to_m: 28530, setback: "3-5", t_s: 584.8,
+         notes: "scaffold tower about 3.5 m high with a white board and a red band behind the hedge",
+         why: "car 2022 1647.0 s and 2023 584.6 s: scaffold tower behind the right hedge after Ballacrye. SEEN; height ESTIMATED"}
+    mouth_closures:
+      - {at_m: 20345, side: R, setback_m: 2.5, mat: barrier_yellow,
+         why: "Barregarrow top: yellow pedestrian barriers across the right-hand side road, marshals beside (2023 onboard 421.0-421.6 s). SEEN; set-back ESTIMATED"}
+    bale_spots:
+      - {at_m: 46160, side: R, offsets_m: [-9.0, -7.4, 3.4, 5.0],
+         why: "Mountain Box: two pairs of black bales on end, 46,151-46,165 R (2025 Mountain drive 212.0-212.4 s: two loose and two behind a cream sheet; 2023 959.5 s: on end, nearer than the hut). Were four side by side 1.25 m apart, one black lump from the approach. SEEN; spots ESTIMATED +-3 m"}
+    audit_scaffold:
+      - {at_m: 8150, side: L, within_m: 20, h_m: 2.0, w_m: 8.0, setback_m: 10.0, board: trim_black,
+         why: "Halfway House: low two-tier platform behind a dark fence (2023 172.6-173.7 s). SEEN; sizes ESTIMATED"}
 
 woodland:
   # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards

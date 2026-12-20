@@ -4395,6 +4395,70 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       - [19499, 19678, R, "SEEN 2023 408.0 s: plain kerb and footway, no white on the kerb or the tarmac"]
       - [23880, 23970, R, "SEEN 2023 497.0 s, car2022 1392.0 s: plain kerb, no white (as T-101's 23,731-23,863 R)"]
       - [60130, 60214, L, "SEEN 2023 1257.6 s: plain kerb and footway, no white"]
+  # T-137 (20 Dec 2026, objects lane; QA of lap 0.40.21, docs/reviews/qa-lap-v0.40.21.md objects action 1): house paint as
+  # the films show it, mostly white and cream with the odd coloured house. The QA saw saturated sky-blue, yellow, pink,
+  # turquoise and olive fronts at 4,300 (Union Mills), 23,394 (Kirk Michael) and 38,705 (May Hill); both films show white
+  # and cream render there with one coloured house in several (SEEN 2023 114.5 s and car 2022 295.4 s at Union Mills: one
+  # mid-blue house with white bands, one pale blue-green bungalow; 2023 489.3-490.9 s at Kirk Michael: one pale
+  # grey-mauve bungalow, a slate blue-grey house, a mint one; car 2022 2,214.4 s at May Hill: one pale blue, one yellow).
+  # pipeline/styles.py PAINT_T137, film_buildings.paint_one_per_row, house_types (terrace units, semi pairs) and the
+  # Scenery hooks.
+  # - tones: the paint colours' albedos (styles.PAINT_COLOURS) toned toward the films' pale tints. The offline render (and
+  #   the game, docs/offline-render.md: grade saturation 1.5) drew pastel_blue as sky-blue to cyan, pastel_yellow's shaded
+  #   gable olive, render_teal a strong turquoise, render_mauve pink, render_blue_grey a steel blue. ESTIMATED: the values,
+  #   from the sheets in work/objects_qa2/sheets (private) against the frames named in docs/windows-findings.md "T-137".
+  # - one_per_row: a film row that names a colour gives it to one building (the one it covers most, then the nearest the
+  #   road) and, in a terrace or a row of semis drawn from one outline, to one house or pair; the others take the row's
+  #   white, cream, stone or brick, or the rule's look where the row names none. A row about something other than homes
+  #   ("static mobile homes and yellow skips", car 2022 1,951.2 s) paints nothing unless its subject names the colour.
+  # - rule_colour_weight: the share of the rule's pastel picks kept (town terraces, Ramsey's stretch table, unsurveyed
+  #   terrace units and paint panels); the rest become the table's white, cream, stone or brick. ESTIMATED from the films'
+  #   one coloured house in ten to twenty.
+  # - others: the wall of a house a colour row covers that is not the row's one painted house and that the row names no
+  #   other look for (weights). Left to the rules, these took pebbledash_buff and the like, which render khaki beside the
+  #   white and cream the films show (Union Mills 4,330 R, Kirk Michael 23,435 L). Remove the key to leave them to the
+  #   rules. ESTIMATED: the shares, from the films' mostly white, some cream.
+  # enabled: false = the paint of lap 0.40.22 (every albedo, pick and row as before).
+  paint_t137:
+    enabled: true
+    one_per_row: true
+    rule_colour_weight: 0.2
+    others: {render_white: 2, render_cream: 1}
+    tones:
+      pastel_blue: [0.76, 0.81, 0.87]        # was 0.70, 0.80, 0.86 (rendered sky-blue to cyan)
+      pastel_pink: [0.90, 0.82, 0.80]        # was 0.90, 0.76, 0.74
+      pastel_yellow: [0.93, 0.89, 0.74]      # was 0.93, 0.87, 0.60 (its shaded gable rendered olive)
+      pastel_green: [0.80, 0.85, 0.78]       # was 0.74, 0.84, 0.72
+      render_teal: [0.64, 0.78, 0.76]        # was 0.40, 0.64, 0.68 (rendered strong turquoise; the films' house is mint)
+      render_blue_grey: [0.58, 0.62, 0.67]   # was 0.52, 0.61, 0.68 (rendered steel blue)
+      render_mauve: [0.72, 0.69, 0.70]       # was 0.68, 0.62, 0.66 (rendered pink; the film's bungalow pale grey-mauve)
+      # tile_grey: the grey concrete-tile roofs rendered pale green (lap 0.40.22 at 37,170 L: 150, 179, 153), where the films
+      # show grey tiles (survey 37,080-37,258 L "cream and white bungalows with grey tiles", 2023 751.3 s; car 2022 2,098 s).
+      # bld_tile's texture is red-brown (config/materials.yaml colour 128, 98, 94) and the look's tint (0.38 over the
+      # family's 0.55, 0.38, 0.38) left green the strongest channel. This value draws a mid grey about 0.33 on that
+      # texture, green the weakest channel: a first try at a neutral grey (0.40, 0.355, 0.36) still rendered olive-grey
+      # (section build at 37,170: 162, 166, 145), the sky and grass light adding green. ESTIMATED.
+      tile_grey: [0.38, 0.315, 0.345]        # was 0.38, 0.38, 0.38
+  # qa_buildings_t137 (T-137, 20 Dec, objects lane; QA round 2 of lap 0.40.22): buildings drawn as the films show them.
+  # - rows in data/building_fronts.csv with this switch: Union Mills' blue house (4,350-4,370 R, render_blue; 2023 114.5 s,
+  #   car 2022 295.4-296.4 s) and Kirk Michael's white house (23,430-23,440 L; 2023 489.3 s);
+  # - config/landmarks.yaml entries with this switch: Barregarrow Chapel as a chapel (white render, gable with a pointed
+  #   arch, tall arched windows along the road; 2023 421.6 s, car 2022 1184.5-1186.0 s) in place of the plain two-storey
+  #   block; the castellated house at Crosby in the dark grey-brown render both films show (car 2022 overcast front about
+  #   63, 72, 85 against the road's 114, 121, 128; 2023 158.5 s sunlit 158, 142, 126), not pale blue-grey pebble-dash;
+  #   the low wall in front of the Swan (38,123-38,146 R) in the whitewashed rubble of the corner wall it runs into,
+  #   not smooth grey render (2023 775.0-775.8 s, car 2022 2,170.1 s).
+  # false = as lap 0.40.22.
+  qa_buildings_t137: true
+  # gates_t137 (T-137, 20 Dec, objects lane; QA round 1 of lap 0.40.20, 4,850 Ballahutchin): a film field gate whose
+  # opening has a drawn wall or hedge on one side only is hung there too, at the stations listed ([lap station of the
+  # opening's middle, side, +- metres]; the survey's stations as the film rows give them). Ballahutchin 4,854 L: SEEN 2023
+  # 123.1 s and car 2022 324.6 s a galvanised five-bar field gate at the start of the left stone wall, open verge before
+  # it. It was drawn bare for two reasons: the survey row is from the 2022 car film only, whose openings cut no gap, and
+  # a gate needs a wall or hedge both sides. Listed rows now cut their gap (4 m) and hang the gate. false = as lap 0.40.22.
+  gates_t137:
+    enabled: true
+    at: [[4854, L, 6]]
 
   # T-133 (20 Dec 2026, edge lane; pipeline/hedge_forms.py, docs/hedges.md "T-133"): faceted lumps and flat hedge walls.
   # Chris after 0.39.1: "Hedges generally look too blocky and underdeveloped, especially Vs road"; QA of 0.40.20/0.40.21:

@@ -184,6 +184,61 @@ def read_notes(value, notes):
     return walls, roof, shape, storeys
 
 
+# T-137 (scenery.paint_t137.one_per_row, set in apply): a row's paint colour on one building. {} while on, None off.
+PAINT_ROWS = [None]
+
+
+def paint_one_per_row(sc):
+    """T-137: a film row that names a paint colour (styles.PAINT_COLOURS: pale blue, pink, yellow, green, teal,
+    blue-grey, mauve) gives it to one building, the one the row covers most and then the nearest the road, not to every
+    building it styles: "cream and pale blue rendered semis" (Union Mills, car 2022 294.4 s) painted both pairs blue,
+    "grey-mauve 2-storey house" (Kirk Michael, 2023 489.5 s) four buildings, "static mobile homes and yellow skips" four
+    sheds yellow. The other buildings take the row's own white, cream, stone or brick if the row speaks of several
+    buildings; a row about one house ("blue and grey painted 2-storey house", Union Mills, 2023 114.7 s: its grey is
+    the house's bands, not five grey neighbours) leaves its neighbours to the rule. Each change is counted in
+    sc.stats paint_t137_row_*."""
+    import styles
+    n_kept = n_plain = n_rule = 0
+    for key, d in PAINT_ROWS[0].items():
+        cols = [w for w in d["walls"] if styles.is_paint_colour(w)]
+        if not cols:
+            continue
+        mine = [(i, ov, e) for i, ov, e in d["hits"] if (sc.film_style.get(i) or {}).get("_paint_row") == key]
+        if not mine:
+            continue
+        plain = [w for w in d["walls"] if not styles.is_paint_colour(w)]
+        notes = d["r"].get("notes", "")
+        # a row about something else than homes (sheds, a yard): its colour is a thing in it unless its subject names it
+        subj_ok = d["r"]["value"] in HOMES or any(re.search(pat, row_subject(notes), re.I)
+                                                  for pat, look in WALL_WORDS if look in cols)
+        # the house, not its shed: an outline of 45 m2 or more first, then the row's cover, then the nearest the road
+        keep = max(mine, key=lambda t: (sc.buildings[t[0]][1].area >= 45.0, t[1], -t[2]))[0] if subj_ok else None
+        plural = bool(PLURAL.search(notes))
+        for i, _, _ in mine:
+            st_ = sc.film_style[i]
+            if i == keep:
+                n_kept += 1
+                continue
+            if st_.get("wall") in cols or any(w in cols for w in st_.get("film_walls") or []):
+                if plain and plural:
+                    st_["wall"] = st_["wall"] if st_.get("wall") in plain else plain[0]
+                    st_["film_walls"] = list(plain)
+                    st_["chimney"] = "chimney_stone" if st_["wall"].startswith("stone") else (
+                        "chimney_brick" if st_["wall"].startswith("brick") else "chimney_render")
+                    n_plain += 1
+                elif styles.paint_other(("row", int(i))):
+                    w_ = styles.paint_other(("row", int(i)))        # T-137: white or cream, as the films show the rest
+                    st_.update(wall=w_, film_walls=[w_], chimney="chimney_render")
+                    n_rule += 1
+                else:
+                    for k_ in ("wall", "film_walls", "chimney"):
+                        st_.pop(k_, None)
+                    n_rule += 1
+    sc.stats["paint_t137_row_kept"] = n_kept
+    sc.stats["paint_t137_row_to_plain"] = n_plain
+    sc.stats["paint_t137_row_to_rule"] = n_rule
+
+
 def apply(sc, surface, out=None):
     """Sets sc.film_style {building index: style override} and appends the buildings only the films know to
     sc.buildings. Returns the report rows."""
@@ -194,6 +249,8 @@ def apply(sc, surface, out=None):
                                                 # (NOBODY: the row types no building)
     fm_ = sc.c.get("film_match_t123") or {}
     MATCH_T123[0] = dict(fm_) if fm_.get("enabled", False) else None
+    pt_ = sc.c.get("paint_t137") or {}
+    PAINT_ROWS[0] = {} if pt_.get("enabled", False) and pt_.get("one_per_row", True) else None
     path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
     if not c.get("enabled", c.get("on", c.get(True, True))) or not path.exists():
         return []
@@ -419,6 +476,11 @@ def apply(sc, surface, out=None):
                 # that names one colour keeps the terrace that colour (the paint panels were random pastels otherwise)
                 style["film_walls"] = list(walls)
                 style["film_order"] = bool(re.search(r"\bthen\b", r.get("notes", ""), re.I))   # "blue-grey house then white cottages"
+                if PAINT_ROWS[0] is not None:       # T-137: whose colour this is, for the one-building rule after the loop
+                    style["film_plural"] = bool(PLURAL.search(r.get("notes", "")))
+                    style["_paint_row"] = (id(r), side)
+                    PAINT_ROWS[0].setdefault((id(r), side), dict(r=r, walls=list(walls), hits=[]))["hits"].append(
+                        (i, round(ov, 2), p[3]))
                 style["chimney"] = "chimney_stone" if style["wall"].startswith("stone") else (
                     "chimney_brick" if style["wall"].startswith("brick") else "chimney_render")
                 k += 1
@@ -453,6 +515,8 @@ def apply(sc, surface, out=None):
                 if not added:
                     restyled[i] = dict(station_m=int((p[0] + p[1]) / 2), side=side, what="restyled", value=r["value"],
                                        wall=style.get("wall", ""), film=r["film"], notes=r.get("notes", "")[:80])
+    if PAINT_ROWS[0]:
+        paint_one_per_row(sc)
     if one_pub:
         # pub and hotel rows the loop above does not read (a film and confidence outside RANK, e.g. Harrison low) are
         # still read by house_types and Scenery._film_style: give each its one footprint too, or none

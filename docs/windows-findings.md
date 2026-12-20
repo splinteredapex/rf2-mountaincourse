@@ -4134,3 +4134,21 @@ relief. Lap ESTIMATED +56,000 triangles (crown sprays), objects equal, worst vie
 13,500 unchanged, 59,700 +0.36 %. Details, sheets and what is still blocky: docs/hedges.md "T-133".
 In the game: hedge tops at 33,300 R, 3,750 R and 10,640 L from the rider's eye (leafy outline, no pale planes); Quarry Bends
 right (a grass verge before the bank); frame rate in the hedged lanes (crown sprays are cut-out cards).
+
+## 20 Dec, 09:52: T-137 built (section builds only; no lap build, no game run)
+
+QA round 2 of lap 0.40.22, objects lane. No change to the road line, heights, width, camber, surface or paint.
+Switches, all on: `scenery.paint_t137`, `scenery.qa_buildings_t137`, `scenery.gates_t137` (`config/course.yaml`) and
+`race_day.t137` (`config/dressing.yaml`); `false` = as lap 0.40.22. Details, film times and counts:
+`docs/race-dressing.md` "T-137".
+- Pastel fronts: lap 0.40.22 had 49 of 2,213 buildings in paint colours (36 from 19 film rows reaching every building
+  near them, 13 by rule) plus about 30 terrace units, in tones stronger than the films. Now one building per colour row,
+  the rest white/cream or the row's plain look, tones toned down, rule paint at weight 0.2; grey tile roofs no longer olive.
+- Race week: Ballaugh blue sheeting (R), the Ballacrye scaffold tower, Barregarrow yellow mouth barriers, Ginger Hall
+  order (R) and end (L), the Mountain Box blue barrier at the wall's end and the bales in two pairs, Ballaspur continuous.
+- Buildings: Barregarrow chapel modelled, Crosby house dark taupe, the Swan's wall whitewashed, Ballahutchin field gate.
+In the game: Union Mills, Kirk Michael and May Hill fronts mostly white and cream; check the chapel at Barregarrow and
+the blue sheeting at Ballaugh Bridge.
+Briefs: edge lane, Handley's 19,000-19,040 R cream wall along the side lane (likely `side_road_boundaries` town flavour;
+car 2022 1,119.4 s shows a concrete apron and a grass bank); platform, Greeba 9,650 `air_fence_blue` texture; hoardings,
+the Creg 55,380 board art and setback.

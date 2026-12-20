@@ -1255,19 +1255,30 @@ class Dressing:
                 r = {**{k: v for k, v in r.items() if not k.startswith("tyres")}, **r["film"]}
             col = 0 if r.get("side", "L") == "L" else 1
             n, gap = int(r.get("count", 2)), float(r.get("gap_m", 1.3))
+            # race_day.t137.bale_spots (T-137, 20 Dec): a row's bales at the offsets the films show (metres along the
+            # road from at_m) instead of side by side; enabled false = as lap 0.40.22
+            t137_ = (self.c.get("race_day") or {}).get("t137") or {}
+            spots_ = next((q for q in t137_.get("bale_spots") or [] if t137_.get("enabled", False) and q.get("enabled", True)
+                           and q["side"] == r.get("side", "L") and abs(float(q["at_m"]) - float(r["at_m"])) <= 1.0), None)
+            offs_ = [float(v) for v in spots_["offsets_m"]] if spots_ else None
+            if offs_:
+                n = len(offs_)
             as_tyres = bool(r.get("tyres")) and self.race_model("tyre_stack")
             if as_tyres:                        # T-105: the row is tyre stacks in the film, not bales (its `tyres` note)
                 n, gap = int(r["tyres"]), 0.64
             at = float(r["at_m"])
             if at < float(sc.st[0]) - 5.0 or at > float(sc.st[-1]) + 5.0:
                 continue                        # outside this section (it stood at a section's end, 15 Dec)
+            if offs_:
+                self.film_stats["t137_bale_spots"] = self.film_stats.get("t137_bale_spots", 0) + 1
+            off_k = (lambda k: offs_[k]) if offs_ else (lambda k: (k - (n - 1) / 2) * gap)
             for dm in [0] + [v for m_ in range(2, 32, 2) for v in (m_, -m_)]:   # slide clear of junction mouths, up to 30 m
-                ks = [int(np.argmin(np.abs(sc.st - (at + dm + (k - (n - 1) / 2) * gap)))) for k in range(n)]
+                ks = [int(np.argmin(np.abs(sc.st - (at + dm + off_k(k))))) for k in range(n)]
                 if not any(self.block[j, col] or sc.pit_rows[j] for j in ks):
                     at += dm
                     break
             for k in range(n):
-                s = at + (k - (n - 1) / 2) * gap
+                s = at + off_k(k)
                 i = int(np.argmin(np.abs(sc.st - s)))
                 if self.block[i, col] or sc.pit_rows[i]:
                     continue
@@ -2037,7 +2048,12 @@ class Dressing:
         (film and time in each why); ESTIMATED: the set-back and the ends."""
         sc, fs = self.sc, self.film_stats
         reach = float(((self.c.get("race_day") or {}).get("mouth_closures") or {}).get("reach_m", 25.0))
-        for e in (self.c.get("race_day") or {}).get("slice4_mouth_closures") or []:
+        rd_ = self.c.get("race_day") or {}
+        # T-137 (20 Dec): race_day.t137.mouth_closures join these while race_day.t137.enabled (Barregarrow's yellow
+        # barriers, 2023 onboard 421.0-421.6 s); false = as lap 0.40.22
+        t137_ = rd_.get("t137") or {}
+        for e in list(rd_.get("slice4_mouth_closures") or []) + \
+                (list(t137_.get("mouth_closures") or []) if t137_.get("enabled", False) else []):
             if not e.get("enabled", True):
                 continue
             m_ = float(e["at_m"])
@@ -2273,7 +2289,14 @@ class Dressing:
                 st_a = float(sc.st[i0]) - (b - a) / 2
                 row = {"a": st_a, "b": st_a + (b - a), "setback": "0"}
                 big = r["kind"] != "bale_group" and r["kind"] != "marshal_post_board"
-                got = self.film_spot(row, col, need=2.4 if big else 1.3, min_back=max(back, 0.4),
+                # race_day.t137.audit_scaffold (T-137, 20 Dec): a scaffold row drawn at the size, set-back and board the
+                # film shows (Halfway House 8,150 L, 2023 onboard 172.6-173.7 s); enabled false = as lap 0.40.22
+                t137_ = (self.c.get("race_day") or {}).get("t137") or {}
+                fix_ = next((q for q in t137_.get("audit_scaffold") or [] if t137_.get("enabled", False)
+                             and q.get("enabled", True) and big and q["side"] == sd
+                             and abs(float(q["at_m"]) - m_) <= float(q.get("within_m", 15))), None)
+                back_s = float(fix_["setback_m"]) if fix_ is not None and "setback_m" in fix_ else back
+                got = self.film_spot(row, col, need=2.4 if big else 1.3, min_back=max(back_s, 0.4),
                                      gap=0.6 if big else 0.1, bare_min=3.0 if big else None)
                 if got is None:
                     count("audit_no_room")
@@ -2296,6 +2319,11 @@ class Dressing:
                     if re.search(r"board|banner|sheet|branded", what, re.I):
                         bl = "sign_red" if re.search(r"\bred\b", what, re.I) else "sign_blue" if re.search(r"blue", what, re.I) \
                             else "trim_black" if re.search(r"black|monster", what, re.I) else "steel_white" if "white" in what.lower() else "sign_red"
+                    if fix_ is not None:                    # T-137: the size and board the film shows
+                        w_ = float(fix_.get("w_m", w_))
+                        deck = float(fix_.get("h_m", deck))
+                        bl = fix_.get("board", bl)
+                        count("t137_audit_scaffold")
                     sf.scaffold_platform(self.lay, x, y, z, t, f, self.P, h=deck, w=w_, d=2.0 if w_ < 5 else 3.0, board=bl)
                 elif r["kind"] == "marshal_hut":
                     nn = what.lower()

@@ -158,6 +158,11 @@ FAMILY_ONLY = {
     # drew at the dark timber colour and every timber_dark face on the lap drew darker (tint 0.58, 0.80, 0.95).
     # ESTIMATED: the albedo (0.52, 0.30, 0.19 before, by eye; lighter now from the samples).
     "timber_deck": (0.60, 0.36, 0.25),
+    # Crosby, the castellated house at 7,175 R (T-137, QA round 2 of lap 0.40.22: "a plain grey box"): dark grey-brown
+    # render, not the pale blue-grey pebbledash_grey. SEEN 2023 onboard 158.5 s, the sunlit front about 158, 142, 126
+    # (B/R 0.80); car 2022 (7,160-7,200 R) overcast front about 63, 72, 85 against the road's 114, 121, 128: darker than
+    # the road. ESTIMATED: the albedo, between the two. Drawn through config/landmarks.yaml looks_when (qa_buildings_t137).
+    "render_dark_taupe": (0.46, 0.43, 0.40),
     # The concrete-tile roofs at Ramsey Hairpin and Hillberry (15 Dec, landmark pass E, scenery.tile_dark_brown on those
     # entries only): tile_brown renders a light tan (offline 160, 144, 107 on a sunlit slope) where the 2023 onboard shows
     # a dark grey-brown (806.6 s, 135, 125, 122; 1187.0 s, 145, 124, 98, both slopes sunlit, the frames hazy). About 0.7
@@ -208,7 +213,7 @@ FAMILY = {
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
                    "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy",
                    "render_dark_grey", "render_warm_white", "render_creg_cream", "render_putty", "render_stone_buff", "render_maroon",
-                   "timber_deck", "render_greige", "render_cool_grey"],
+                   "timber_deck", "render_greige", "render_cool_grey", "render_dark_taupe"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff", "pebbledash_tan"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite",
@@ -237,6 +242,85 @@ LOOK_FAMILY = {l: fam for fam, looks in FAMILY.items() for l in looks}
 # T-123 (scenery.tile_red_t123): every textured tile_red roof drawn in this look instead (set by Scenery). [None] = as 0.40.20.
 TILE_RED_AS = [None]
 
+# T-137 (scenery.paint_t137, set by Scenery): house paint as the films show it, mostly white and cream with the odd colour.
+# The QA of lap 0.40.21 (docs/reviews/qa-lap-v0.40.21.md, 4,300, 23,394, 38,705) saw saturated sky-blue, yellow, pink,
+# turquoise and olive fronts where both films show white and cream render with one coloured house here and there.
+# [None] = off (as lap 0.40.22); else the config dict: tones {look: rgb}, rule_colour_weight, one_per_row.
+PAINT_T137 = [None]
+# the paint colours (not white, cream, magnolia, pebble-dash, stone, brick): a film row or a rule may give these
+PAINT_COLOURS = ("pastel_blue", "pastel_pink", "pastel_yellow", "pastel_green", "render_teal", "render_blue_grey",
+                 "render_mauve")
+
+
+def paint_on():
+    return PAINT_T137[0] is not None
+
+
+def is_paint_colour(look):
+    return look in PAINT_COLOURS
+
+
+def look_rgb(look):
+    """A look's albedo: T-137's toned value for a paint colour while scenery.paint_t137 is on, else the table's."""
+    P = PAINT_T137[0]
+    if P and look in (P.get("tones") or {}):
+        return tuple(float(v) for v in P["tones"][look])
+    return _LOOK_RGB[look]
+
+
+def paint_pick(rng, table, key):
+    """A rule's wall pick (styles.pick on `table`) with T-137's rule_colour_weight: a paint colour the dice give is kept
+    at that share and otherwise becomes one of the table's other looks, drawn with a generator of its own (seeded by
+    `key`), so the rng's later draws and every building the dice made white, cream, stone or brick are as before. The
+    rule has no film to say a house is coloured: the films show about one coloured house in ten to twenty in the
+    villages and towns. Off: styles.pick as before."""
+    return paint_keep(pick(rng, table), table, key)
+
+
+def paint_keep(wall, table, key):
+    """T-137: `wall`, a rule's pick from `table` (a dict of weights or a list), kept if it is not a paint colour or at
+    rule_colour_weight if it is; otherwise one of the table's other looks, drawn with a generator seeded by `key`."""
+    P = PAINT_T137[0]
+    if not P or wall not in PAINT_COLOURS:
+        return wall
+    r2 = rng_for(("paint_t137", key))
+    if r2.random() < float(P.get("rule_colour_weight", 1.0)):
+        return wall
+    table = table if isinstance(table, dict) else {w: 1.0 for w in table}
+    plain = {w: v for w, v in table.items() if w not in PAINT_COLOURS}
+    return pick(r2, plain) if plain else "render_white"
+
+
+def paint_other(key):
+    """T-137: the wall of a house a film row's colour does not belong to (the row names one painted house; this is one
+    of its neighbours): a pick from scenery.paint_t137.others (white and cream, as the films show most of them), seeded
+    by `key`. None when off or no `others` (the caller leaves the wall to the rules)."""
+    P = PAINT_T137[0]
+    if not P or not P.get("others"):
+        return None
+    return pick(rng_for(("paint_other", key)), dict(P["others"]))
+
+
+def paint_units(rng, film_walls, n, plural=False):
+    """T-137: the wall of each of n houses drawn from one footprint whose film row names `film_walls` (a terrace, pairs
+    of semis). A paint colour goes to one house of the n, not every other one, unless the row speaks of several houses
+    and names only colours ("long pink council terrace"); the others take the row's white, cream, stone or brick at
+    random. Returns None when off or when there is nothing to choose (the caller keeps its own pick)."""
+    if not paint_on() or not film_walls:
+        return None
+    cols = [w for w in film_walls if w in PAINT_COLOURS]
+    plain = [w for w in film_walls if w not in PAINT_COLOURS]
+    if not cols:
+        return None
+    if not plain:
+        if plural or n <= 1:
+            return [cols[i % len(cols)] for i in range(n)]
+        plain = ["render_white"]
+    out = [str(rng.choice(plain)) for _ in range(n)]
+    for c, i in zip(cols, rng.permutation(n)):  # one house each colour named, at most n
+        out[int(i)] = c
+    return out
+
 
 def family_of(look):
     """(material, tint 0..1) for a look drawn with a textured family, else None."""
@@ -245,7 +329,7 @@ def family_of(look):
     fam = LOOK_FAMILY.get(look)
     if fam is None:
         return None
-    tint = tuple(_LOOK_RGB[look][k] / FAMILY_RGB[fam][k] for k in range(3))
+    tint = tuple(look_rgb(look)[k] / FAMILY_RGB[fam][k] for k in range(3))
     W = _white_paint()
     if W and fam in W["colour"]:
         new, was = W["colour"][fam], W["was"].get(fam, W["colour"][fam])
@@ -509,8 +593,9 @@ def building_style(b: dict) -> dict:
     elif kind == "cottage":
         wall = pick(rng, {"render_white": 6, "render_cream": 2, "stone_manx": 2})
     elif kind in ("terrace", "shop", "pub") and town:
-        wall = pick(rng, {"render_white": 4, "render_cream": 3, "render_magnolia": 2, "pastel_blue": 1, "pastel_pink": 1,
-                          "pastel_yellow": 1, "pastel_green": 1, "pebbledash_grey": 2, "brick_red": 1, "stone_manx": 1})
+        wall = paint_pick(rng, {"render_white": 4, "render_cream": 3, "render_magnolia": 2, "pastel_blue": 1, "pastel_pink": 1,
+                                "pastel_yellow": 1, "pastel_green": 1, "pebbledash_grey": 2, "brick_red": 1, "stone_manx": 1},
+                          b["id"])
     else:
         wall = pick(rng, {"render_white": 4, "render_cream": 3, "pebbledash_grey": 2, "pebbledash_buff": 2,
                           "render_magnolia": 2, "brick_buff": 1, "brick_red": 1, "stone_manx": 1})
@@ -546,7 +631,7 @@ def building_style(b: dict) -> dict:
     homes = kind in ("terrace", "semi", "detached", "cottage", "pub", "shop", "apartments")
     fl = b.get("flavour") or {}
     if homes and "map:facade" not in ";".join(src) and fl.get("walls"):
-        wall = pick(rng, fl["walls"])
+        wall = paint_pick(rng, fl["walls"], b["id"])
     if homes and "map:roof_" not in ";".join(src) and fl.get("roofs") and roof_shape != "flat":
         roof = pick(rng, fl["roofs"])
     chim = "chimney_stone" if wall.startswith("stone") else ("chimney_brick" if wall.startswith("brick") else "chimney_render")
