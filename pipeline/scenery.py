@@ -1586,6 +1586,12 @@ class Scenery:
         if not kc.get("enabled", False):
             return
         rows = kerbstones.load(getattr(self, "work", self.root) / kc["data"])
+        # T-143 (scenery.kerb_fixes_t143): its appended kerb-form rows (id prefix T143) supersede the earlier rows while
+        # the switch is on, and are left out while it is off (lap 0.40.24's kerbs)
+        kf_ = self.c.get("kerb_fixes_t143") or {}
+        kf_ = kf_ if isinstance(kf_, dict) else {"enabled": bool(kf_)}
+        kc = {**kc, "supersede_prefix": str(kf_.get("kerb_form_prefix", "T143")),
+              "supersede_on": bool(kf_.get("enabled", False))}
         self.kerb_forms = kerbstones.Forms(self.st, rows, kc)
         self.kerbstone = kerbstones.lone_mask(self.kerb_forms, self.pav, self.junctions(), self.pit_rows,
                                               getattr(self, "pit_side", 0))
@@ -8142,6 +8148,7 @@ class Scenery:
         self.kerb_t135 = None
         self.kerb_t135_plain = None
         self.kerb_edge_t135 = None
+        self.kerb_t143 = None
         kc = self.c.get("kerb_edge_paint_t135") or {}
         kc = kc if isinstance(kc, dict) else {"enabled": bool(kc)}
         mcfg = getattr(self, "markings_cfg", None) or {}
@@ -8224,6 +8231,49 @@ class Scenery:
             fm.paint[pl_, col] = kerbstones.PLAIN
             self.kerb_t135_plain[:, col] = pl_
         self.stats["kerb_edge_t135"]["plain_m"] = round(float(self.kerb_t135_plain.sum() * step), 1)
+        Scenery._kerb_fixes_t143(self, mask, fm, step)       # (unbound: the tests run it on a stub)
+
+    def _kerb_fixes_t143(self, mask, fm, step):
+        """T-143 (scenery.kerb_fixes_t143; docs/kerb-form.md "T-143"): the corrections the second reading of T-135
+        (T-142) settles in the 2023 frames, by run [from_m, to_m, side, why(, inset_m)]:
+        - plain_m: no dashes, no flat band, the kerb unpainted (also over a T-109 kerb-form row's paint);
+        - line_m: a broken line on the tarmac (drawn whatever the survey read there) and the kerb unpainted;
+        - painted_m: the kerb painted where a keep_dashes_m list kept the line or T-135's plain_kerb_m left it plain;
+        - solid_m: a solid edge line on the tarmac; the kerb's paint as it is.
+        Edits mask (self.kerb_t135, the rows T-135 paints) and fm.paint in place; sets self.kerb_t143 for markings.py
+        (None while the switch is off: lap 0.40.24's paint)."""
+        import kerbstones
+        self.kerb_t143 = None
+        kc = self.c.get("kerb_fixes_t143") or {}
+        kc = kc if isinstance(kc, dict) else {"enabled": bool(kc)}
+        if not kc.get("enabled", False):
+            return
+        n = len(self.st)
+        out = {k_: np.zeros((n, 2), bool) for k_ in ("plain", "line", "painted", "solid")}
+        inset = {k_: np.full((n, 2), np.nan) for k_ in ("line", "solid")}
+        for key in ("plain", "line", "painted", "solid"):
+            for it in kc.get(key + "_m") or []:
+                a_, b_, s_ = float(it[0]), float(it[1]), str(it[2])
+                on = (self.st >= a_) & (self.st < b_)
+                for col in ([0] if s_ == "L" else [1] if s_ == "R" else [0, 1]):
+                    out[key][on, col] = True
+                    if key in inset and len(it) > 4:
+                        inset[key][on, col] = float(it[4])
+        stand = ((self.pav & ~self.junc) | self.kerbstone)
+        pit_side = getattr(self, "pit_side", 0)
+        stand[self.pit_rows, pit_side] = False
+        plain, line, painted = out["plain"], out["line"], out["painted"]
+        mask[plain | line] = False
+        fm.paint[plain | line] = kerbstones.PLAIN
+        add = painted & stand & (~mask | getattr(self, "kerb_t135_plain", np.zeros_like(mask)))
+        mask[add] = True
+        if getattr(self, "kerb_t135_plain", None) is not None:
+            self.kerb_t135_plain[add] = False              # over T-135's own plain_kerb_m too
+        fm.paint[add & (fm.paint == kerbstones.PLAIN)] = kerbstones.BW
+        self.kerb_t143 = {**out, "inset_line": inset["line"], "inset_solid": inset["solid"]}
+        m_ = lambda x: round(float(x.sum() * step), 1)      # noqa: E731
+        self.stats["kerb_fixes_t143"] = {"plain_m": m_(plain), "line_m": m_(line), "painted_m": m_(add),
+                                         "solid_m": m_(out["solid"])}
 
     def _log_items(self, lay, surface, P):
         """One-off roadside items from the film log and the 2008 circuit guide (data/roadside_reference.csv),
@@ -8294,6 +8344,9 @@ class Scenery:
                         t135_ = getattr(self, "kerb_t135", None)
                         if t135_ is not None:      # T-135: that kerb is skinned by pipeline/kerbstones.py already
                             k = k[~t135_[k, col]]
+                        t143_ = getattr(self, "kerb_t143", None)
+                        if t143_ is not None:      # T-143: SEEN plain (or a line on the tarmac): no painted kerb
+                            k = k[~(t143_["plain"][k, col] | t143_["line"][k, col])]
                     if len(k) < 2:
                         continue
                     o = self.half[k] + (max(out, 0.15) if ft == "railings" else 0.1)

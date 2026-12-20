@@ -1098,6 +1098,17 @@ class Paint:
                 self.stats["t135_band_removed_m_" + "LR"[col]] = round(float((t135[:, col] & drawn_band & free_b).sum() * step), 1)
                 broken = broken & ~t135[:, col]
                 kerb[t135[:, col], col] = ""
+            t143 = getattr(sc, "kerb_t143", None)
+            solid_t143 = np.zeros(n, bool)
+            if t143 is not None:
+                # T-143 (scenery.kerb_fixes_t143; docs/windows-findings.md 20 Dec "T-143"): what the 2023 frames settle
+                # after T-135. plain_m: no dashes and no band (a plain kerb); line_m: the dashes drawn, whatever the survey
+                # read, and no band; solid_m: a solid edge line instead of dashes, the kerb as it is. false = lap 0.40.24
+                pl_, ln_, solid_t143 = t143["plain"][:, col], t143["line"][:, col], t143["solid"][:, col]
+                self.stats["t143_dashes_removed_m_" + "LR"[col]] = round(float((broken & free_b & (pl_ | solid_t143)).sum() * step), 1)
+                broken = ((broken & ~pl_) | (ln_ & free_b)) & ~solid_t143
+                kerb[pl_ | ln_, col] = ""
+                self.stats["t143_line_m_" + "LR"[col]] = round(float((broken & ln_).sum() * step), 1)
             kf_ = getattr(sc, "kerb_forms", None)
             if kf_ is not None:
                 # T-109 (scenery.raised_kerbs_t109; docs/kerb-form.md, docs/windows-findings.md 19 Dec): the films show the
@@ -1112,10 +1123,24 @@ class Paint:
                 self.stats["kerb_paint_dropped_m"] = self.stats.get("kerb_paint_dropped_m", 0) + float(
                     (gone & (kf_.form[:, col] == 3)).sum() * step)
                 kerb[gone, col] = ""
-            for run in _runs((edge[:, col] == "solid") & free_s):
-                self.band("line_white", run[0], run[-1] + 1, *at(ins, ins + W))
-            for run in _runs(broken & free_b):                                # diagram 1010
-                self.dashes("line_white", run[0], run[-1] + 1, *at(ins, ins + W), 1.0, 1.0)
+            if t143 is None:
+                for run in _runs((edge[:, col] == "solid") & free_s):
+                    self.band("line_white", run[0], run[-1] + 1, *at(ins, ins + W))
+                for run in _runs(broken & free_b):                                # diagram 1010
+                    self.dashes("line_white", run[0], run[-1] + 1, *at(ins, ins + W), 1.0, 1.0)
+            else:
+                # T-143: the lines its runs place, each at its own inset (the frames: 0.15-1 m from the kerb); elsewhere as before
+                ins_s = np.where(solid_t143 & np.isfinite(t143["inset_solid"][:, col]), t143["inset_solid"][:, col], ins)
+                ins_b = np.where(t143["line"][:, col] & np.isfinite(t143["inset_line"][:, col]), t143["inset_line"][:, col], ins)
+                sol = ((edge[:, col] == "solid") & free_s) | (solid_t143 & free_s)
+                for v in np.unique(ins_s[sol]):
+                    for run in _runs(sol & (ins_s == v)):
+                        self.band("line_white", run[0], run[-1] + 1, *at(float(v), float(v) + W))
+                for v in np.unique(ins_b[broken & free_b]):
+                    for run in _runs(broken & free_b & (ins_b == v)):                 # diagram 1010
+                        self.dashes("line_white", run[0], run[-1] + 1, *at(float(v), float(v) + W), 1.0, 1.0)
+                self.stats["t143_solid_m_" + "LR"[col]] = round(float((solid_t143 & free_s & (edge[:, col] != "solid")).sum() * step), 1)
+                edge[solid_t143 & free_s, col] = "solid"
             self.stats["edge_solid_km"] = self.stats.get("edge_solid_km", 0) + km((edge[:, col] == "solid") & free_s)
             self.stats["edge_broken_km"] = self.stats.get("edge_broken_km", 0) + km(broken & free_b)
             self._kerb_edge_rows(col, broken0, broken & free_b, dk, prev_line, band0)
@@ -1761,6 +1786,17 @@ class Paint:
             elif why == "ok":
                 why = "T-135 rule (Chris 20 Dec): raised kerb, so kerb paint" if now.startswith("kerb painted") \
                     else "T-135 candidate (switch off)"
+            t143 = getattr(self.sc, "kerb_t143", None)
+            if t143 is not None:                   # T-143: what the 2023 frames settle (scenery.kerb_fixes_t143)
+                if t143["plain"][k, col]:
+                    now, why = "plain kerb (T-143), no line", "T-143 plain_m (SEEN plain kerb, no line)"
+                elif t143["line"][k, col]:
+                    why = "T-143 line_m (SEEN a line on the tarmac, plain kerb)"
+                elif t143["painted"][k, col] and now.startswith("kerb painted"):
+                    why = "T-143 painted_m (SEEN painted kerb, no line)"
+                if t143["solid"][k, col]:
+                    now = now.replace(", no line", "") + " + solid line (T-143)" if now != "nothing" else "solid line (T-143)"
+                    why = "T-143 solid_m (SEEN a solid line on the tarmac)"
             kf_ = getattr(self.sc, "kerb_forms", None)
             skinned = kf_ is not None and kf_.form[k, col] == 1 and kf_.paint[k, col] != 0
             before = ("broken line" if prev_line[k] else "flat kerb band (T-101)" if band0[k] and not skinned

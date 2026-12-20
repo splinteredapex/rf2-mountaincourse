@@ -394,3 +394,236 @@ Lezayre section: broken edge line 1.26 -> 0.20 km, 1,064 m of new kerb skin.
   really a verge with a real edge line, the rule paints a kerb that is not there. None was found in the frames read.
 - Blocks are 1 m black and white where no kerb-form row is within 300 m (ESTIMATED); the country kerbs of Cronk-y-Voddy
   are white blocks with long plain gaps (2023 355.0 s), inherited from K031 there only near its end.
+
+## T-143: corrections from the second reading (20 Dec 2026; switch `scenery.kerb_fixes_t143`)
+
+The independent QA of T-135 (T-142, `docs/reviews/qa-kerb-paint-v0.40.23.md`) read the kerb paint again from the films.
+T-143 applies its corrections only where the 2023 race onboard (`video_2023`, the race-week witness) also settles the
+place, at high or medium confidence, read by this session and not on the review's word. Elsewhere Chris's rule stands (a
+raised kerb is painted, with no broken line beside it), and the place is listed below. Switch `scenery.kerb_fixes_t143`,
+on; `false` restores the kerb paint and edge lines of lap 0.40.24, byte for byte (`kerb_edge_paint.csv`, paint stats and
+every per-row array compared on a lap scan). The reason for each kind of paint change: `docs/windows-findings.md`
+(20 Dec, T-143). Frames and sheets: `work/kerb_fixes/` (not committed). Times are `video_2023` unless marked car
+(`video_car2022`).
+
+**What the switch does.**
+- `plain_m`: SEEN a plain kerb and no line on the tarmac. No paint, no dashes, no flat band, even on a raised kerb-form row.
+- `line_m`: SEEN a broken line on the tarmac and a plain kerb. The dashes are drawn (at the inset given, else at the edge)
+  and the kerb stays plain.
+- `painted_m`: SEEN a painted kerb where T-101's or T-135's lists kept the dashes or left it plain. The kerb is painted
+  and the dashes go.
+- `solid_m`: SEEN a solid edge line on the tarmac. A solid line is drawn at the inset given, beside the kerb paint
+  (painted kerbs keep their paint; the line is no longer dropped).
+- Kerb-form rows `T143-01` to `T143-09` and the owner's `T143-11` (appended to `data/kerb_form_survey.csv`): painted
+  raised kerbs the build did not stand, or stood flat. They are read only while the switch is on, after every other row, so they win where they overlap.
+
+### Totals (lap, MEASURED from lap scans run to the paint, switch off and on)
+
+| | Switch off (lap 0.40.24 paint) | On |
+| --- | ---: | ---: |
+| Broken white edge line drawn (`edge_broken_km`) | 5.26 km | 4.56 km |
+| Solid white edge line drawn (`edge_solid_km`) | 61.59 km | 62.26 km |
+| Painted kerb (skin with paint, lap rows) | 21,653 m | 21,851 m |
+| Plain raised kerb (kerb-form raised, no paint) | 22 m | 238 m |
+| Kerb made plain by `plain_m` / `line_m` (where a kerb stands) | | 665 m / 246 m |
+| Lone kerbstones (T-109 strips, row-metres both sides) | 3,508 m | 4,101 m (+593 m) |
+| Flat kerb band on the tarmac (`kerb_paint_m`) | 1,537 m | 1,358 m (K025's band gone) |
+| Dashes taken away by T-143 / broken line drawn by `line_m` / solid line drawn by `solid_m` | | 420 m / 219 m / 678 m |
+| T-135 blocks inherited from a kerb-form row within 300 m | 3,957 m | 4,470 m |
+| Give-way lines at side roads | 108 | 108 |
+| Paint triangles (lap) | 253,810 | 253,404 |
+
+Switch off against lap 0.40.24's paint: `kerb_edge_paint.csv`, paint stats and per-row arrays identical (lap scans,
+20 Dec).
+
+### Item 2: plain kerbs (`plain_m`)
+
+| Side | Stations | What the frames show (config note) |
+| --- | --- | --- |
+| L | 316-335 | SEEN 2023 20.28 s: plain kerb at St Ninian's, no line; black and white from about 335 (20.7 s) |
+| R | 572-578 | SEEN 2023 24.7 s: the paint ends before the side-road mouth; plain kerb beside double yellows |
+| R | 2,925-2,946 | SEEN 2023 85.6, 86.1 s: plain kerb by the house front, no line |
+| L | 3,700-3,720 | SEEN 2023 98.4, 98.8 s: no paint and no line at the left edge (bus shelter, Union Mills) |
+| R | 3,750-3,790 | SEEN 2023 100.2, 100.6 s: the black and white ends about 3,750; plain edge to the verge, no line |
+| R | 4,730-4,748 | SEEN 2023 121.42 s: the painted kerb ends about 4,733; grass verge level with the road, no line |
+| R | 5,980-5,988 | SEEN 2023 140.85 s: the black and white stops about 5,980; plain kerb along the wall, no line |
+| R | 6,604-6,612 | SEEN 2023 150.62 s: plain kerb; the black and white starts about 6,612 |
+| R | 7,330-7,357 | SEEN 2023 161.37 s: plain kerb at Crosby after the black and white (K017 end), no line |
+| L | 7,615-7,616 | SEEN 2023 165.38 s: plain kerb after the side-road mouth |
+| R | 23,100-23,175 | SEEN 2023 483.8, 484.7 s: plain kerb with double yellows, no white (K041's middle) |
+| L | 23,225-23,324 | SEEN 2023 486.4, 486.9, 487.6 s: plain kerb with double yellows only, Methodist chapel to the parish church (T-109's K040 painted it) |
+| L | 30,944-31,007 | SEEN 2023 627.07, 627.43 s, car 2022 1771.18 s: plain kerb by Sulby Methodist church, no line |
+| R | 31,105-31,125 | SEEN 2023 629.10, 629.31 s: plain kerb at St Stephen's, Sulby |
+| L | 31,650-31,674 | SEEN 2023 636.5 s: plain footway kerb, no paint, no line |
+| L | 34,925-34,985 | SEEN 2023 708.9, 709.4 s: plain kerb; the black and white starts about 34,985 (710.9 s) |
+| L | 35,800-35,862 | SEEN 2023 727.0, 727.4 s, car 2022 2029.9 s: plain kerb at Conker Fields, no line (kerb-form T111B none) |
+| L | 38,075-38,097 | SEEN 2023 772.6 s: plain kerb at the petrol station (a solid line on the tarmac: solid_m) |
+| L | 38,410-38,455 | SEEN 2023 785.5, 786.1 s: plain kerb by double yellows, and the plain radius into the closed side road |
+| R | 38,565-38,581 | SEEN 2023 790.02 s: plain kerb radius into the STOP junction at May Hill |
+| R | 38,905-38,930 | SEEN 2023 800.0 s: plain kerb at the give-way markings, Ramsey Hairpin approach |
+
+The short runs among these (572-578 R, 4,730-4,748 R, 5,980-5,988 R, 6,604-6,612 R, 7,615-7,616 L, 31,650-31,674 L,
+38,565-38,581 R and others) come from item 8.
+
+### Item 3: real lines on the tarmac (`line_m`)
+
+| Side | Stations | Inset | What the frames show (config note) |
+| --- | --- | ---: | --- |
+| R | 4,192-4,211 | edge | SEEN 2023 112.0 s: a broken line flat on the tarmac across the side-road mouth (barrier behind) |
+| R | 4,475-4,486 | 0.4 m | SEEN 2023 117.1 s: a long-dash broken line on the tarmac inside a plain kerb, into the mouth at about 4,490 |
+| L | 7,493-7,508 | edge | SEEN 2023 163.69 s: broken line across the side-road mouth at Crosby; plain kerb radius |
+| R | 8,008-8,085 | 0.75 m | SEEN 2023 171.2, 171.6 s, car 2022 525.4 s: an edge line on the tarmac 0.5-1 m in from a plain edge, no kerb paint; solid to about 8,035 (solid_m), then broken |
+| R | 17,380-17,403 | edge | SEEN 2023 367.66 s, car 2022 1037.27 s: flat dashes across the Cronk-y-Voddy crossroads mouth |
+| R | 22,062-22,150 | 0.35 m | SEEN 2023 461.4, 462.1, 462.95 s: broken line flat on the tarmac in front of a plain low kerb |
+| R | 31,653-31,657 | edge | SEEN 2023 636.4 s: broken line across a side-road mouth, Sulby |
+| L | 57,820-57,829 | edge | SEEN 2023 1187.2 s: the give-way dashes across the 36th Milestone side road; no kerb |
+
+### Item 4: kept lines that are wrong (`painted_m`)
+
+| Side | Stations | What the frames show (config note) |
+| --- | --- | --- |
+| R | 23,005-23,035 | SEEN 2023 481.55 s: black-and-white kerb along the Mitre's forecourt, no line (the line ends about 23,005, 481.1 s) |
+| R | 19,655-19,678 | SEEN 2023 410.16 s: black-and-white kerb (and a solid line, solid_m) after T-135's plain run 19,499-19,655 (409.85 s) |
+
+The Mitre: T-101's `keep_dashes_m` and T-135's ±3 m had kept 23,005-23,032 R plain. T-135's `plain_kerb_m`
+19,499-19,655 R stays plain (2023 408.0, 409.85 s).
+
+### Item 5: solid edge lines lost (`solid_m`)
+
+| Side | Stations | Inset | What the frames show (config note) |
+| --- | --- | ---: | --- |
+| R | 5,922-5,950 | 0.25 m | SEEN 2023 139.7, 140.0 s: solid white line hugging the black-and-white kerb's foot |
+| R | 8,008-8,035 | 0.75 m | SEEN 2023 171.2 s: the Highlander's edge line is solid here |
+| R | 9,339-9,355 | 0.3 m | SEEN 2023 193.17 s: solid line at the kerb foot at the run's start |
+| R | 11,080-11,148 | 0.15 m | SEEN 2023 228.45, 228.7 s: solid line right at the painted kerb's foot |
+| R | 14,146-14,250 | 0.3 m | SEEN 2023 295.9, 296.9 s: solid line about 0.3 m out from the white blocks |
+| R | 18,765-18,775 | 0.3 m | SEEN 2023 392.8 s: solid line about 0.3 m in front of the black-and-white kerb |
+| R | 19,655-19,678 | 0.3 m | SEEN 2023 410.16 s: black-and-white kerb with a solid line about 0.3 m out |
+| L | 24,340-24,480 | 1.0 m | SEEN 2023 506.7, 508.2 s: Rhencullen, a solid line about 1 m out from the black and white |
+| L | 25,280-25,308 | 0.4 m | SEEN 2023 524.2 s: solid line in front of the black-and-white kerb |
+| L | 38,075-38,097 | 0.4 m | SEEN 2023 772.6 s: solid line about 0.3-0.5 m out from the plain kerb at the petrol station |
+| L | 38,561-38,620 | 0.5 m | SEEN car 2022 2207.34 s, 2023 790.63 s: Cruickshank's, a solid line about 0.5 m out from the black and white |
+| L | 38,683-38,702 | 0.5 m | SEEN 2023 792.35 s: solid line about 0.5 m out along the painted kerb by the barriers |
+| R | 38,870-38,905 | 0.35 m | SEEN 2023 798.95 s: a thin solid line in front of the black-and-white kerb |
+| L | 39,375-39,400 | 0.3 m | SEEN 2023 815.2 s: solid line in front of the black-and-white kerb |
+| L | 39,700-39,723 | 0.25 m | SEEN 2023 824.8 s: solid line in front of the black-and-white kerb |
+| R | 40,900-40,934 | 0.25 m | SEEN 2023 858.2 s: the Gooseneck, a solid edge line in front of the kerb |
+| R | 57,784-57,801 | 0.2 m | SEEN 2023 1186.9 s: Hillberry, a solid line just in front of the black-and-white kerb |
+
+A painted kerb keeps its paint beside these lines.
+
+Declined:
+
+| Place | Why |
+| --- | --- |
+| A25 13,126-13,185 R | 269.9 s shows dashes, not a solid line (disagrees with the review) |
+| 20,334-20,458 R | Goes with N07, which the frames do not settle |
+| 59,016-59,065 R | Seen only in April films |
+| 33,100-33,195 L | Seen only in the 2025 film |
+| U51 (397.17 s), U63 (800.79 s) | Unclear |
+
+**Principle check.** Twenty more runs where T-135 painted a kerb, one 2023 frame each: A03 54.9, A04 59.4, A05 80.5, A08
+88.3, A11 107.1, A13 115.3, A14 129.1, A16 159.6, A18 183.0, A21 201.4, A22 213.5, A30 307.4, A31 311.5, A34 475.1, A44
+501.7, A47 513.8, A53 665.46, A55 678.0, A60 732.59, A62 748.62 s. Seventeen show a painted kerb and no line on the
+tarmac. A34 (about 22,750 R) may show a solid line: listed, not changed. A30 and A31 cannot be told.
+
+### Item 6: missing painted kerbs (kerb-form rows T143-01 to T143-09)
+
+| Row | Side | Stations | What the frames show | Built |
+| --- | --- | --- | --- | --- |
+| T143-01 | R | 3,415-3,590 | N02: raised kerb, black and white (94.63, 95.61 s) | 0.12 m, 1.5 m blocks |
+| T143-02 | R | 7,285-7,330 | Crosby: black and white along the pavement (160.76, 161.17 s) | 0.12 m |
+| T143-03 to 05 | R | 16,106-16,279; 16,317-16,400; 16,540-17,380 | N03, Cronk-y-Voddy: low kerb, white blocks with long plain gaps (345.9, 347.6, 355.41, 359.66, 361.69 zoomed, 365.70 s) | 0.08 m, white 1.0 m, gaps 4.5 m |
+| T143-06 | R | 20,951-21,099 | N04, Barregarrow: black and white low edging (436.71, 438.26 s). Raised is ESTIMATED | 0.06 m (lowered after the sheet) |
+| T143-07 | R | 21,376-21,473 | N09: black and white at the verge (446.21, 447.69 s). Raised is ESTIMATED | 0.06 m |
+| T143-08 | R | 23,005-23,095 | The Mitre: black and white along the forecourt (481.55, 482.28, 482.70, 483.0 s) | 0.12 m |
+| T143-09 | R | 23,180-23,210 | K041 end: painted again (485.2 s) | 0.12 m, 1.0 m blocks |
+| T143-11 | R | 9,884-10,063 | Greeba K025: the owner's word (below), not item 6 | 0.12 m, 1.5 m blocks |
+
+Declined:
+
+| Place | Why |
+| --- | --- |
+| N07 | 421.48-423.90 s do not settle it |
+| N01 | The black and white dashes at 453.1 and 455.9 s are mid-road, not at the edge |
+| N05, 24,839-24,980 L | 516.55 s shows white at the edge. The car film shows a line on the tarmac and a soft verge with no raised kerb (car 1,447.5, 1,450.5 s). Built at first, then taken out after its sheet |
+
+### Item 7: patterns
+
+- **Cronk-y-Voddy:** the T143-03 to T143-05 rows give white blocks with long plain gaps (SEEN 355.41-365.70 s).
+  - A side effect: T-135's inheritance (300 m) now also gives this pattern to the A32 start, 16,480-16,540 R. Its
+    frames (353.18, 353.9 s) look like flat dashes at low to medium confidence, so it was left alone and is listed.
+  - `blocks_inherited_m` rises from 3,957 to 4,470 (with K025).
+- **K040 and K041:** the Mitre forecourt is painted (T143-08), K041's middle is plain (23,100-23,175 R) and its end is
+  painted (T143-09). The reading is 482.70-485.6 s.
+- **K017's end:** left as built; the frames read for it were A32's.
+
+### Item 8: the 63 short runs nobody read
+
+U01-U63 (`work/kerb_fixes/short_runs.csv`) were read in the 2023 film at two frames a run. Two helper readers each took
+half; this session checked thirteen of them itself (U03, U16, U22, U25, U26, U29, U30, U35, U36, U37, U38, U39, U50) and
+agreed with every one.
+
+| Read | Runs | Metres |
+| --- | ---: | ---: |
+| Painted (no change) | 43 | 488 |
+| Plain | 9 | 107 |
+| Line | 9 | 108 |
+| No kerb | 2 | 19 |
+
+Applied at high or medium confidence: the plain, line and solid runs named under items 2, 3 and 5.
+
+Declined:
+
+| Runs | Read | Why |
+| --- | --- | --- |
+| U27, 38,530-38,545 L | Plain, medium | A lens smudge, and the May Hill doubt |
+| U28, U42, U59 | Line, low | Low confidence |
+| U52, 22,682-22,705 R | Line, medium | Not confirmed at 473.3 s |
+| U41, U47 | Painted, low | Low confidence |
+| U55 | No kerb, low | Low confidence |
+
+Noted: U05 has a bus-stop band; U45-U49 show white blocks with grey gaps; U51 and U63 may have solid lines.
+
+### Settled by the owner (Chris, 20 Dec 2026, about 10:55; his word, not a film reading)
+
+- **Greeba K025, 9,884-10,063 R:** a raised kerb painted black and white, with no broken line beside it. Built as
+  kerb-form row `T143-11` (source `owner 20 Dec 2026`; height 0.12 m by the rule and blocks 1.5 m as K025, ESTIMATED).
+  It replaces K025's `flush_paint` band on the tarmac while the switch is on.
+- **May Hill 38,462-38,530 L:** painted in race week. Left painted, as T-135 built it.
+- **Glen Helen 10,745-10,755 R:** painted. Left painted, as T-135 built it.
+
+### Left as built, for Chris
+
+| Place | Why |
+| --- | --- |
+| A32 start 16,480-16,540 R | Flat dashes or a white-block kerb |
+| N07, N01, N05 | See item 6 |
+| A34 about 22,750 R | Possible solid line |
+| A25 | Dashes, not solid |
+| S23 36,672-36,702 R | 744.1 s cannot tell |
+| S14 4,497-4,519 R | Not read |
+| U51, U63 | Possible solid lines |
+| U05 | Bus-stop band |
+| The declined short runs | Item 8 |
+
+### Checked on section builds (not committed: `work/kerb_fixes/sheets/`)
+
+Six sections were built with the switch off and on: 3.20-3.95, 7.10-8.25, 15.85-16.38, 20.80-21.60, 21.90-23.45 and
+24.20-25.05 km. Each sheet puts the off and on renders beside the 2023 and 2022 frames, at eye height 1.2 m.
+
+| Sheet | Place | Read |
+| --- | --- | --- |
+| n02_3480R | N02 | A lone black and white kerb replaces the dashes. Matches 95.5 s |
+| crosby_7295R | Crosby | Painted, no dashes. Matches 160.8 s |
+| highl_8015R | Highlander | Solid then broken line inset, plain kerb. Matches 171.2 s; the model's pavement is a verge in the film (edge lane) |
+| creg_16180R | Cronk-y-Voddy start | Low kerb with sparse white blocks. Plausible |
+| barre_21010R | N04 | At 0.08 m the kerb read bolder than the film's low edging; lowered to 0.06 m, not rebuilt |
+| dougl_22090R | A33 | Inset dashes and a plain kerb. Matches 461.8 s and car 1,280.5 s |
+| mitre_23020R | The Mitre | Black and white along the forecourt, no dashes. Matches 481.7 s |
+| k041_23140R | K041 | Plain kerb with double yellows. Matches 483.9 s |
+| kmplain_23260L | Kirk Michael | Plain kerb with double yellows; the off build's flat band and blocks are gone. Matches 486.6 s |
+| rhen_24400L | Rhencullen | Painted kerb with a solid line about 1 m in. Matches 507.3 s |
+| n05_24900L | N05 | The car film showed no kerb, so the row was removed |
+
+Cronk-y-Voddy 16.4-17.4 km cannot be section-built (crash) and was checked only through the lap scan.

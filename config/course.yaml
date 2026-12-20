@@ -4627,6 +4627,78 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
         - {from_m: 51425, to_m: 51495, side: L,
            why: "51,434-51,484 L: the fence posts run on along the bank top behind the gravel lay-by (2023 1064.5-1064.9 s; car 2822.3-2823.4 s)"}
 
+  # T-143 (20 Dec 2026, road lane): the second reading of T-135's kerb paint (T-142, docs/reviews/qa-kerb-paint-v0.40.23.md),
+  # re-read in the 2023 race onboard (the witness for race-week paint) where it applies; docs/kerb-form.md "T-143"; reason in
+  # docs/windows-findings.md 20 Dec "T-143". Needs kerb_edge_paint_t135 on. [from_m, to_m, side, why] or
+  # [from_m, to_m, side, why, inset_m] (lap stations; inset_m: the line's inner edge from the road's edge, else
+  # markings.edge_inset_m). Later lists win: plain_m, then line_m, then painted_m, then solid_m.
+  # - plain_m: SEEN a plain kerb (or none) and no line on the tarmac: no dashes, no flat band, the kerb unpainted (over T-109's
+  #   kerb-form paint too: Kirk Michael 23,225-23,324 L is T-109's K040).
+  # - line_m: SEEN a broken line flat on the tarmac and a plain kerb: the dashes drawn, the kerb unpainted.
+  # - painted_m: SEEN a painted kerb where T-101's or T-135's keep_dashes_m keeps the dashes, or T-135's plain_kerb_m leaves
+  #   the kerb plain: the kerb painted (no dashes).
+  # - solid_m: SEEN a solid white edge line on the tarmac beside the kerb (the survey logged it broken, so T-135 drew none):
+  #   a solid line drawn; the kerb's paint is not changed.
+  # - kerb_form_prefix: rows of data/kerb_form_survey.csv whose id starts with it (appended T143-nn rows: missing painted
+  #   kerbs, Crosby, the Mitre, Cronk-y-Voddy's white blocks) are read only while this is on, and supersede the earlier rows
+  #   whatever their form (pipeline/kerbstones.py).
+  # enabled: false = the kerb paint and edge lines of lap 0.40.24.
+  kerb_fixes_t143:
+    enabled: true
+    kerb_form_prefix: T143
+    plain_m:
+      - [316, 335, L, "SEEN 2023 20.28 s: plain kerb at St Ninian's, no line; black and white from about 335 (20.7 s)"]
+      - [572, 578, R, "SEEN 2023 24.7 s: the paint ends before the side-road mouth; plain kerb beside double yellows"]
+      - [2925, 2946, R, "SEEN 2023 85.6, 86.1 s: plain kerb by the house front, no line"]
+      - [3700, 3720, L, "SEEN 2023 98.4, 98.8 s: no paint and no line at the left edge (bus shelter, Union Mills)"]
+      - [3750, 3790, R, "SEEN 2023 100.2, 100.6 s: the black and white ends about 3,750; plain edge to the verge, no line"]
+      - [4730, 4748, R, "SEEN 2023 121.42 s: the painted kerb ends about 4,733; grass verge level with the road, no line"]
+      - [5980, 5988, R, "SEEN 2023 140.85 s: the black and white stops about 5,980; plain kerb along the wall, no line"]
+      - [6604, 6612, R, "SEEN 2023 150.62 s: plain kerb; the black and white starts about 6,612"]
+      - [7330, 7357, R, "SEEN 2023 161.37 s: plain kerb at Crosby after the black and white (K017 end), no line"]
+      - [7615, 7616, L, "SEEN 2023 165.38 s: plain kerb after the side-road mouth"]
+      - [23100, 23175, R, "SEEN 2023 483.8, 484.7 s: plain kerb with double yellows, no white (K041's middle)"]
+      - [23225, 23324, L, "SEEN 2023 486.4, 486.9, 487.6 s: plain kerb with double yellows only, Methodist chapel to the parish church (T-109's K040 painted it)"]
+      - [30944, 31007, L, "SEEN 2023 627.07, 627.43 s, car 2022 1771.18 s: plain kerb by Sulby Methodist church, no line"]
+      - [31105, 31125, R, "SEEN 2023 629.10, 629.31 s: plain kerb at St Stephen's, Sulby"]
+      - [31650, 31674, L, "SEEN 2023 636.5 s: plain footway kerb, no paint, no line"]
+      - [34925, 34985, L, "SEEN 2023 708.9, 709.4 s: plain kerb; the black and white starts about 34,985 (710.9 s)"]
+      - [35800, 35862, L, "SEEN 2023 727.0, 727.4 s, car 2022 2029.9 s: plain kerb at Conker Fields, no line (kerb-form T111B none)"]
+      - [38075, 38097, L, "SEEN 2023 772.6 s: plain kerb at the petrol station (a solid line on the tarmac: solid_m)"]
+      - [38410, 38455, L, "SEEN 2023 785.5, 786.1 s: plain kerb by double yellows, and the plain radius into the closed side road"]
+      - [38565, 38581, R, "SEEN 2023 790.02 s: plain kerb radius into the STOP junction at May Hill"]
+      - [38905, 38930, R, "SEEN 2023 800.0 s: plain kerb at the give-way markings, Ramsey Hairpin approach"]
+    line_m:
+      - [4192, 4211, R, "SEEN 2023 112.0 s: a broken line flat on the tarmac across the side-road mouth (barrier behind)"]
+      - [4475, 4486, R, "SEEN 2023 117.1 s: a long-dash broken line on the tarmac inside a plain kerb, into the mouth at about 4,490", 0.4]
+      - [7493, 7508, L, "SEEN 2023 163.69 s: broken line across the side-road mouth at Crosby; plain kerb radius"]
+      - [8008, 8085, R, "SEEN 2023 171.2, 171.6 s, car 2022 525.4 s: an edge line on the tarmac 0.5-1 m in from a plain edge, no kerb paint; solid to about 8,035 (solid_m), then broken", 0.75]
+      - [17380, 17403, R, "SEEN 2023 367.66 s, car 2022 1037.27 s: flat dashes across the Cronk-y-Voddy crossroads mouth"]
+      - [22062, 22150, R, "SEEN 2023 461.4, 462.1, 462.95 s: broken line flat on the tarmac in front of a plain low kerb", 0.35]
+      - [31653, 31657, R, "SEEN 2023 636.4 s: broken line across a side-road mouth, Sulby"]
+      - [57820, 57829, L, "SEEN 2023 1187.2 s: the give-way dashes across the 36th Milestone side road; no kerb"]
+    painted_m:
+      - [23005, 23035, R, "SEEN 2023 481.55 s: black-and-white kerb along the Mitre's forecourt, no line (the line ends about 23,005, 481.1 s)"]
+      - [19655, 19678, R, "SEEN 2023 410.16 s: black-and-white kerb (and a solid line, solid_m) after T-135's plain run 19,499-19,655 (409.85 s)"]
+    solid_m:
+      - [5922, 5950, R, "SEEN 2023 139.7, 140.0 s: solid white line hugging the black-and-white kerb's foot", 0.25]
+      - [8008, 8035, R, "SEEN 2023 171.2 s: the Highlander's edge line is solid here", 0.75]
+      - [9339, 9355, R, "SEEN 2023 193.17 s: solid line at the kerb foot at the run's start", 0.3]
+      - [11080, 11148, R, "SEEN 2023 228.45, 228.7 s: solid line right at the painted kerb's foot", 0.15]
+      - [14146, 14250, R, "SEEN 2023 295.9, 296.9 s: solid line about 0.3 m out from the white blocks", 0.3]
+      - [18765, 18775, R, "SEEN 2023 392.8 s: solid line about 0.3 m in front of the black-and-white kerb", 0.3]
+      - [19655, 19678, R, "SEEN 2023 410.16 s: black-and-white kerb with a solid line about 0.3 m out", 0.3]
+      - [24340, 24480, L, "SEEN 2023 506.7, 508.2 s: Rhencullen, a solid line about 1 m out from the black and white", 1.0]
+      - [25280, 25308, L, "SEEN 2023 524.2 s: solid line in front of the black-and-white kerb", 0.4]
+      - [38075, 38097, L, "SEEN 2023 772.6 s: solid line about 0.3-0.5 m out from the plain kerb at the petrol station", 0.4]
+      - [38561, 38620, L, "SEEN car 2022 2207.34 s, 2023 790.63 s: Cruickshank's, a solid line about 0.5 m out from the black and white", 0.5]
+      - [38683, 38702, L, "SEEN 2023 792.35 s: solid line about 0.5 m out along the painted kerb by the barriers", 0.5]
+      - [38870, 38905, R, "SEEN 2023 798.95 s: a thin solid line in front of the black-and-white kerb", 0.35]
+      - [39375, 39400, L, "SEEN 2023 815.2 s: solid line in front of the black-and-white kerb", 0.3]
+      - [39700, 39723, L, "SEEN 2023 824.8 s: solid line in front of the black-and-white kerb", 0.25]
+      - [40900, 40934, R, "SEEN 2023 858.2 s: the Gooseneck, a solid edge line in front of the kerb", 0.25]
+      - [57784, 57801, R, "SEEN 2023 1186.9 s: Hillberry, a solid line just in front of the black-and-white kerb", 0.2]
+
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
     closed: true
