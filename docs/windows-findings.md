@@ -4082,3 +4082,28 @@ fell on the left (126 to 100 m) but a new 50 m gap stands at 51,434-51,484 L and
 Ballahutchin open as the films; the Mountain's verge straw-olive but smooth; Kate's slabs gone; the cushion plain red;
 a broken white edge line beside a raised kerb at 16,800 R, 6,612 R, 7,636 R, 33,300 L, 37,171 L (T-135). Nothing seen in
 the game.
+
+## 20 Dec 2026: the Mountain's verges round 3, second pass: the band as one sward, not terraces (T-134, far lane, offline)
+
+**Why** (no road paint, surface or line touched): the coordinator's reading of the first pass (sheets 47,250 and 45,320,
+eye 1.2 m): the band's six rows read as terraces, stepped level ridges with a flat face each, and lime against the
+film's deeper, slightly bluer green; the 2023 onboard (980.3 s) shows one ragged sward, straw-olive through it at
+47,250 L.
+
+**Cause:** long cards at near-constant offsets with level tops and a dark foot each, over the strip art's solid lower
+part (alpha 0.9-1.0). Not the ground tint (smooth with distance).
+
+**Change:** `scenery.mountain_band` as short slanted pieces at varied heights, green or straw, the colour toward the
+film; `mountain_tufts` 0.15-2.0 m thinned. Details: `docs/photo-textures.md` "Mountain verges", round 3.
+
+**Measured** (against round 2, lap 0.40.23's content): leaf overdraw 47,250 -0.12, 45,320 +0.16, 50,620 +0.24,
+48,375 +0.10 screens; triangles down 1,600-3,200 at each. Brandish and Cronk-y-Voddy byte-identical.
+
+**T-138, traced (not fixed):** the black curve seen from 44,301 and 44,810 R (and the dark line on the left skyline)
+is scenery `Walls` (renders of lap 0.40.21 with `--hide`: gone with Walls hidden, not with Rail or Water): object
+`Walls_181_wall_moor` (s10), a mapped stone wall drawn in `wall_moor` 400-1,400 m off across the open hill (also
+`Walls_183/185`). The wall is likely real (the Mountain's hill walls); the fault is that at that range it draws as a
+black line. The yellow-orange field at 52,839 R is the far land (`Horizon` objects, gone with them hidden): its
+colour comes from the Sentinel-2 image (`pipeline/farland.py`, 16 May 2025), likely a crop or bare field that month,
+where the June films show green.
+

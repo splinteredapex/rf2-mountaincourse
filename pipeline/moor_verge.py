@@ -295,16 +295,18 @@ def tufts(sc, lay, surface, P, col, sg, ok_st, above):
 # on smooth turf, where the 2023 onboard (980.3 s; also 889.6, 945.0, 1,047.6 s) shows a continuous band of long green
 # grass in the first 1-2 m at the tarmac and unbroken straw beyond. The fringe (scenery._moor_fringe) is a broken straw
 # row (gap_share 0.45) and was blanked on long open stretches by scenery.mouth (any mapped track within 9 m). Here
-# (config/course.yaml scenery.mountain_band): `rows` of the tiling long-grass strip (moorart.ribbon, fringe_green: blades
-# with seed heads), each wandering in its own band of distances past the road edge, sampled every step_m, heights in
-# height_m rising and falling along the road (soft irregular top) and broken only for gap_share of the length (short
-# dips) and where the side is not open moor: the film survey's value, a pavement or junction row (no mouth: on_side_road
-# keeps it off the track itself, as T-130's tufts), a side road, the tarmac, within clear_m of a wire fence, wall,
-# hedge, bank or barrier line, a cut slope's face, a drop or a rise. Tinted to the ground under it (the verge's own
-# colour, with T-127's green at the tarmac) x `tone` (greener than the straw beyond). Kind MoorCover in its 40 m cells:
-# every row at LOD0 (to switch_m 60 m + the cell's radius), only the `far_row` at LOD1 every `far_every` sample (to
-# draw_m): the band thins with distance; far off, T-127's green ground band carries it. Never taller than 0.35 m: the
-# marker posts (about 1 m out, about 1 m tall, reflector at the top) stand above it. No shadow, no collision.
+# (config/course.yaml scenery.mountain_band): short pieces of the tiling long-grass strip (moorart.ribbon, fringe_green
+# or fringe_straw: blades with seed heads), each 1.2-3.5 m long, slanting across the band of distances past the road
+# edge, more of them at the edge, heights per piece and per card. The first pass drew six long rows at near-constant
+# offsets with level tops and a dark foot line each; the coordinator's reading: terraces, level ridges along the road,
+# where the film has one ragged sward. Broken only for gap_share of the length (each piece on its own pattern) and
+# where the side is not open moor: the film survey's value, a pavement or junction row (no mouth: on_side_road keeps
+# it off the track itself, as T-130's tufts), a side road, the tarmac, within clear_m of a wire fence, wall, hedge,
+# bank or barrier line, a cut slope's face, a drop or a rise. Tinted to the ground under it x `tone` (green) or
+# `tone_straw` (straw: more away from the edge and on some stretches). Kind MoorCover in its 40 m cells: every piece at
+# LOD0 (to switch_m 60 m + the cell's radius), every far_every-th piece end to end at LOD1 (to draw_m): the band thins
+# with distance. Never taller than max_h_m: the marker posts (about 1 m out, about 1 m tall, reflector at the top)
+# stand above it. No shadow, no collision.
 # SEEN: the band, its width, height and green (films above). ESTIMATED: every number.
 BAND = [None]            # scenery.mountain_band, set by configure_band()
 
@@ -360,69 +362,97 @@ def band(sc, lay, surface, P, col, sg, ok_st, above):
         foot_off = np.abs(o_f) - sc.half[j_f]
     kind = str(st.get("kind", "MoorCover"))
     tone = np.asarray(st.get("tone", [0.95, 1.04, 0.88]), float)
+    tone_straw = np.asarray(st.get("tone_straw", [1.0, 0.98, 0.86]), float)
     tshare = float(st.get("tint_share", 0.85))
-    foot = float(st.get("foot", 0.7))
-    piece_n = max(2, int(round(float(st.get("piece_m", 10.0)) / (step * every))))
+    foot = float(st.get("foot", 0.85))
     gap_q = norm.ppf(float(st.get("gap_share", 0.08)))
     clear_m = float(st.get("clear_m", 0.4))
-    far_row = int(st.get("far_row", 1))
-    far_every = max(1, int(st.get("far_every", 3)))
+    far_every = max(1, int(st.get("far_every", 4)))
     max_drop, max_rise = float(st.get("max_drop_m", 0.30)), float(st.get("max_rise_m", 0.6))
+    max_h = float(st.get("max_h_m", 0.35))
+    pc = st.get("pieces") or {}
+    a_m, b_m = (float(v) for v in pc.get("m", [0.06, 1.95]))
+    L0, L1 = (float(v) for v in pc.get("len_m", [1.2, 3.5]))
+    slant = float(pc.get("slant", 0.35))
+    h0, h1 = (float(v) for v in pc.get("height_m", [0.16, 0.35]))
+    v_from = float(pc.get("v_from", 0.35))
+    jit = float(pc.get("jitter_m", 0.06))
+    sw = st.get("straw") or {}
+    from styles import rng_for
+    rng = rng_for(("mountain_band", int(col)))
+    ds = step * every
+    ks = np.flatnonzero(base_ok)
+    n_p = int(rng.poisson(float(pc.get("per_m", 6.0)) * len(ks) * ds / (0.5 * (L0 + L1))))
+    if n_p <= 0:
+        return 0, 0
+    # pieces: short runs of the strip, each starting at an open station, slanting across the band (ua -> ub), so no
+    # row runs along the road; heights per piece and per sample, the strip green or straw
+    start = rng.choice(ks, n_p)
+    Lp = rng.uniform(L0, L1, n_p)
+    ns = np.maximum(2, np.round(Lp / ds).astype(int) + 1)
+    ua = a_m + (b_m - a_m) * rng.random(n_p) ** float(pc.get("edge_pow", 1.0))   # >1: more of them at the edge
+    ub = np.clip(ua + rng.uniform(-slant, slant, n_p) * Lp, a_m, b_m)
+    hp = rng.uniform(h0, h1, n_p)
+    pid = np.repeat(np.arange(n_p), ns)
+    t_ = np.concatenate([np.linspace(0.0, 1.0, q) for q in ns])
+    kk = np.minimum(start[pid] + np.concatenate([np.arange(q) for q in ns]), len(k) - 1)
+    ki = k[kk]
+    uo = np.clip(ua[pid] + (ub - ua)[pid] * t_ + rng.normal(0, jit, len(pid)), 0.04, b_m + 0.1)
+    o = sc.half[ki] + uo
+    x = sc.pe[ki] + sg * sc.le[ki] * o
+    y = sc.pn[ki] + sg * sc.ln[ki] * o
+    z = surface(x, y)
+    ze = surface(sc.pe[ki] + sg * sc.le[ki] * sc.half[ki], sc.pn[ki] + sg * sc.ln[ki] * sc.half[ki])
+    good = base_ok[kk] & (z > above)
+    j_, oo_, _ = surface.station_offset(x, y)
+    good &= np.abs(oo_) - sc.half[j_] > 0.04                      # past the road's edge, never on the carriageway
+    good &= ~sc.on_tarmac(surface, x, y, 0.05) & ~sc.on_side_road(x, y, 1.0)
+    good &= sc.verge_strip_w()[ki, col] < uo + 0.05                # not on a gravel verge strip
+    good &= (z - ze > -max_drop * uo - 0.05) & (z - ze < max_rise * uo + 0.1)
+    if ctree is not None:
+        good &= ctree.query(np.c_[x, y])[0] > clear_m
+    if ftree is not None:
+        d_f, jf = ftree.query(np.c_[x, y])
+        good &= ~((d_f < 4.0) & (uo > foot_off[jf] + 0.1))
+    sd0 = 7919 * (col + 1) + 104729 * 11
+    if float(st.get("gap_share", 0.0)) > 0:                        # short dips, each piece on its own pattern
+        good &= _wave(stn[ki] + 37.0 * (pid % 11), 2.0, 7.0, sd0 + 2) > gap_q
+    hh = np.minimum(hp[pid] * rng.uniform(0.8, 1.15, len(pid)), max_h)
+    # straw through it: more of it away from the edge and on some stretches (2023 film 47,250 L: mostly straw-olive,
+    # green near the edge); per piece
+    um = 0.5 * (ua + ub)
+    ps = float(sw.get("near", 0.15)) + (float(sw.get("far", 0.6)) - float(sw.get("near", 0.15))) * \
+        np.clip((um - a_m) / max(b_m - a_m, 1e-6), 0, 1) + \
+        float(sw.get("amp", 0.25)) * np.clip(_wave(stn[k[start]], *[float(v) for v in sw.get("waves_m", [25.0, 120.0])], sd0 + 5) / 1.5, -1, 1)
+    straw = rng.random(n_p) < ps
+    toward = -sg * np.c_[sc.le[ki], sc.ln[ki]]
+    tint = sc._moor_tint(np.c_[x, y], verge=True, share=tshare)
+    tint = np.clip(tint * np.where(straw[pid][:, None], tone_straw, tone), 0.0, 1.0)
+    lean = float(st.get("lean_m", 0.06))
+    bounds = np.r_[0, np.cumsum(ns)]
     n0 = n1 = 0
-    for ri, row in enumerate(st.get("rows", [{"m": [0.08, 0.35], "height_m": [0.15, 0.26]},
-                                             {"m": [0.45, 0.9], "height_m": [0.22, 0.35]}])):
-        sd0 = 7919 * (col + 1) + 104729 * (ri + 11)
-        u0, u1 = (float(v) for v in row["m"])
-        h0, h1 = (float(v) for v in row["height_m"])
-        uo = u0 + (u1 - u0) * np.clip(0.5 + float(st.get("wander", 0.35)) * _wave(stn[k], 3.0, 14.0, sd0 + 1), 0.0, 1.0)
-        o = sc.half[k] + uo
-        x = sc.pe[k] + sg * sc.le[k] * o
-        y = sc.pn[k] + sg * sc.ln[k] * o
-        z = surface(x, y)
-        ze = surface(sc.pe[k] + sg * sc.le[k] * sc.half[k], sc.pn[k] + sg * sc.ln[k] * sc.half[k])
-        good = base_ok & (z > above)
-        j_, oo_, _ = surface.station_offset(x, y)
-        good &= np.abs(oo_) - sc.half[j_] > 0.05                      # past the road's edge, never on the carriageway
-        good &= ~sc.on_tarmac(surface, x, y, 0.05) & ~sc.on_side_road(x, y, 1.0)
-        good &= sc.verge_strip_w()[k, col] < uo + 0.05                 # not on a gravel verge strip
-        good &= (z - ze > -max_drop * uo - 0.05) & (z - ze < max_rise * uo + 0.1)
-        if ctree is not None:
-            good &= ctree.query(np.c_[x, y])[0] > clear_m
-        if ftree is not None:
-            d_f, jf = ftree.query(np.c_[x, y])
-            good &= ~((d_f < 4.0) & (uo > foot_off[jf] + 0.1))
-        good &= _wave(stn[k], 2.0, 7.0, sd0 + 2) > gap_q               # short dips, not long gaps
-        hh = (h0 + (h1 - h0) * np.clip(0.5 + 0.45 * _wave(stn[k], 0.8, 4.0, sd0 + 3), 0.0, 1.0)) * \
-            np.clip(0.9 + 0.15 * _wave(stn[k], 6.0, 20.0, sd0 + 4), 0.7, 1.1)
-        hh = np.minimum(hh, float(st.get("max_h_m", 0.35)))
-        toward = -sg * np.c_[sc.le[k], sc.ln[k]]
-        tint = np.clip(sc._moor_tint(np.c_[x, y], verge=True, share=tshare) * tone, 0.0, 1.0)
-        strip = str(row.get("strip", "fringe_green"))
-        for run in _split(good):
+    for q in range(n_p):
+        sl = np.arange(bounds[q], bounds[q + 1])
+        strip = "fringe_straw" if straw[q] else "fringe_green"
+        uu = float(rng.uniform(0, 8))
+        for run in _split(good[sl]):
             if len(run) < 2:
                 continue
-            uu0 = uu1 = 0.0
-            for a_ in range(0, len(run) - 1, piece_n):
-                pr_ = run[a_:a_ + piece_n + 1]
-                if len(pr_) < 2:
-                    continue
-                mid = pr_[len(pr_) // 2]
-                m0 = lay.mesh(kind, "veg_moor", x[mid], y[mid])
-                was = getattr(m0, "mark_near", False)
-                m0.mark_near = True
-                uu0 = moorart.ribbon(m0, P, np.c_[x[pr_], y[pr_]], z[pr_], hh[pr_], toward[pr_], strip,
-                                     [tuple(t_ * foot) for t_ in tint[pr_]], [tuple(t_) for t_ in tint[pr_]],
-                                     lean_m=float(st.get("lean_m", 0.06)), u_start=uu0)
-                m0.mark_near = was
-                n0 += len(pr_) - 1
-                if ri == far_row:
-                    fr_ = pr_[::far_every]
-                    if fr_[-1] != pr_[-1]:
-                        fr_ = np.r_[fr_, pr_[-1]]
-                    if len(fr_) >= 2:
-                        m1 = lay.mesh(kind, "veg_moor", x[mid], y[mid], lod=1)
-                        uu1 = moorart.ribbon(m1, P, np.c_[x[fr_], y[fr_]], z[fr_], hh[fr_], toward[fr_], strip,
-                                             [tuple(t_ * foot) for t_ in tint[fr_]], [tuple(t_) for t_ in tint[fr_]],
-                                             lean_m=float(st.get("lean_m", 0.06)), u_start=uu1)
-                        n1 += len(fr_) - 1
+            r_ = sl[run]
+            mid = r_[len(r_) // 2]
+            m0 = lay.mesh(kind, "veg_moor", x[mid], y[mid])
+            was = getattr(m0, "mark_near", False)
+            m0.mark_near = True
+            moorart.ribbon(m0, P, np.c_[x[r_], y[r_]], z[r_], hh[r_], toward[r_], strip,
+                           [tuple(t_ * foot) for t_ in tint[r_]], [tuple(t_) for t_ in tint[r_]],
+                           lean_m=lean, u_start=uu, v_from=v_from)
+            m0.mark_near = was
+            n0 += len(r_) - 1
+            if q % far_every == 0:                                 # the far level: a share of the pieces, end to end
+                f_ = r_[[0, -1]]
+                m1 = lay.mesh(kind, "veg_moor", x[mid], y[mid], lod=1)
+                moorart.ribbon(m1, P, np.c_[x[f_], y[f_]], z[f_], hh[f_], toward[f_], strip,
+                               [tuple(t_ * foot) for t_ in tint[f_]], [tuple(t_) for t_ in tint[f_]],
+                               lean_m=lean, u_start=uu, v_from=v_from)
+                n1 += 1
     return n0, n1
