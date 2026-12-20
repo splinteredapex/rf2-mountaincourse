@@ -4,10 +4,10 @@ title: Edges drawn too tall or closed - the QA's eleven stations, heights and ki
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: edge-heights (Opus agent)
+branch: edge-heights
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -40,3 +40,4 @@ kilometre apart found eleven: the lap holds many more. Find the causes, not only
 - Full tests pass.
 
 ## Log
+- 2026-12-20: claimed by edge-heights (Opus agent)
