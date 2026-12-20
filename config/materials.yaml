@@ -773,6 +773,31 @@ texture_budget:
     fences_t122: {on: true, set: {materials.fence_grey: {shader: bump, detail: closeboard, colour: [110, 107, 100], spec: [0.05, 8]},
                                   materials.fence_stained: {shader: bump, detail: closeboard, colour: [100, 70, 56], spec: [0.05, 8]},
                                   pbr.scenery.materials.fence_grey: {}, pbr.scenery.materials.fence_stained: {}}}
+    # ---- T-125 photo textures round 5 (20 Dec, platform lane; docs/photo-textures.md "Round 5") ----
+    # Audit of lap 0.40.20 at 20 stations: the hedgerow plant cards (veg_hedge, pipeline/hedgeart.py) are 2.6 % of the
+    # screen, 2.4 % within 15 m, and still drawn (blob-leaf sprigs, flat flame-shaped gorse); the shrub atlas's gorse
+    # cells (veg_shrubs 0-3) drawn as well (its cells 10-15 took the photo in round 3).
+    # photo_hedgerow: the leafy veg_hedge sprigs (hawthorn a/b, shoot, bramble, the foxglove and campion rosettes: cells
+    #   0-3, 8, 9) take round 2's CC0 hedge photo's leaves under the drawing's masses (textures.photo_fill; flowers,
+    #   stems and alpha as drawn); its two gorse cells (4, 5) the committed CC0 gorse photo (assets/cc0/plants/gorse,
+    #   textures.plant_fill; alpha as drawn, the drawn flowers kept). Left drawn: ivy and nettle (their stamped CC0
+    #   single-leaf scans already read as ivy and nettle leaves; the beech photo blurred them, atlas preview), ferns,
+    #   foxglove spikes, cow parsley, grass (fine parts). Same atlas, same size: +0 MB, no geometry, no alpha change.
+    #   ESTIMATED: scale (the atlas is 569 px a metre, the hedge tile 1,024: 0.45 for hawthorn-size leaves, a little
+    #   under beech), keep_px, contrast. false = the drawn atlas, as lap 0.40.21.
+    photo_hedgerow: {on: true, set: {settings.photo_fill.veg_hedge: {set: hedge_photo, scale: 0.45, keep_px: 16, chroma: 0.3, block_px: 512,
+                                                                     cells: [0, 1, 2, 3, 8, 9]},
+                                     settings.plant_fill.veg_hedge: {cells: {4: {photo: gorse, contrast: 0.8, clip: 1.6, keep_flowers: true},
+                                                                             5: {photo: gorse, contrast: 0.8, clip: 1.6}}}}}
+    # photo_shrubs_gorse: the shrub atlas's drawn gorse (cells 0, 1) and flowering gorse (2, 3, the drawn flowers kept)
+    #   take the committed CC0 gorse photo (assets/cc0/plants/gorse, the photo moor_photo_plants uses on veg_moor) at the
+    #   drawn cell's mean colour, its broad shading kept, alpha as drawn. Tried and left drawn: heather (4, 5) from the
+    #   13 Dec ling photo (mostly bilberry leaves: greener, broad leaves; T-114 rejected it for the same reason) and
+    #   bracken (6, 7: lime blotches on the fine fronds, no gain). Grass (8, 9) drawn; 10-15 round 3's photo_shrubs.
+    #   Same atlas: +0 MB. ESTIMATED: contrast. false = the drawn cells, as lap 0.40.21.
+    photo_shrubs_gorse: {on: true, set: {settings.plant_fill.veg_shrubs: {cells: {
+                           0: {photo: gorse, contrast: 0.8, clip: 1.6}, 1: {photo: gorse, contrast: 0.8, clip: 1.6},
+                           2: {photo: gorse, contrast: 0.8, clip: 1.6, keep_flowers: true}, 3: {photo: gorse, contrast: 0.8, clip: 1.6, keep_flowers: true}}}}}
     # photo_crowns_detail: round 2's crown fill (photo_crowns, off: it flattened the drawn sub-clumps) the other way round:
     #   the drawing's light and shade kept down to keep_px (5 texels, under a sub-clump), half of its own stamped-leaf
     #   detail kept (replace 0.5), the photo's leaves only finer than that and softened (strength 0.8). Alpha untouched.
