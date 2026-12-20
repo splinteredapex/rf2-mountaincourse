@@ -282,6 +282,21 @@ Code: `pipeline/texgen.py` `macro_hedge` (new), `macro_ground` (`tufts`, default
 What to judge in the game: the hedge masses at speed (any 90 m repeat, shimmer), clipped hedges not too mottled, the fringe
 band at 33,300 R, the grass clumps at grazing angles, and that the BLEND hedge loads (the banks use the same shader).
 
+## Mountain verges (T-127, 20 Dec 2026, far lane)
+
+The QA of lap 0.40.20 (far action 1): from the road's edge to the fence the Mountain read as a bright even lawn
+(42,264-50,620) beside T-114's olive moor. Not a texture: `moor_verge` and the near `moor_grass` take their colour from
+vertex colour over the neutral `moor_film` albedo, and near the road that is the made-up drifts' green (no measured
+pattern within 20 m, half the film tone; `docs/windows-findings.md` 20 Dec T-127 has the numbers). `scenery.mountain_verges`
+(`pipeline/moor_verge.py`, on; false = as lap 0.40.21) pulls their hue to the film's straw-olive on 42,700-55,950 within
+20-50 m of the road, brightness kept, the verge starting from the moor's colour so there is no seam, with a faint green
+band at the tarmac. +0 MB, no geometry, no alpha (the moor cards' tint follows the ground's through `scenery._moor_tint`:
+colour only). Sheets `work/mountain_verges/sheets/` (lap 0.40.20 re-rendered with its ground recoloured, beside the 2023
+onboard): 47,250 clearly better, 48,375 and 50,620 better, 43,010 and 45,320 small, 42,264 left (the 2023 film is green there).
+Left: the grain still reads mown (fine and even at 2-10 m). A rough verge needs tussock tufts at the edge
+(`moor_cover` bands, edge lane / `moorart.py`) or a coarser verge macro with straw and peat patches; not done for time.
+The fence posts' size and tone are not config values (`pipeline/scenery.py`): brief to the edge lane.
+
 ## Buildings (T-115, 20 Dec 2026): window glass, door leaves and slate size from photographs
 
 Chris, 19 Dec: "more photography, rather than building vectors"; the photographic work is "critical". Scope: the houses'

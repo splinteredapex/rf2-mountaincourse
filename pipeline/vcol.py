@@ -117,6 +117,8 @@ def colours(material, xy):
         ft = moortint.film_tone(material, xy)  # T-029: the moor ground's hue set against the film (T-052: less near the road)
         if ft is not None:
             out = out * ft
+        import moor_verge                  # T-127: the Mountain's verge and near moor in the film's straw (scenery.mountain_verges)
+        out = moor_verge.apply(material, xy, out)
         return np.clip(out, 0.30, 1.0)
     out = _field(a, xy)
     import fieldtint                                   # field by field colour (capture review 0.19.2 WP7)
