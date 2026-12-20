@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 04:29 (**0.40.20 building; three sessions at work; nothing exported**).
+Last updated: 20 Dec 2026, 04:49 (**0.40.20 building; three sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -17,12 +17,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **0.40.19 built, read and backed up** (`docs/changes/CHANGES_v0.40.19.md`; four marked lines, all traced): photo
   textures round 3 (T-113), the Mountain's moor from photographs (T-114), the Mountain's marker posts and fences
   (T-084: posts 78 L / 766 R at a median 8 m; fence doubles 134 / 34 m), buildings' glass, doors, slates (T-115).
-  Worst view unchanged (1,035,883 / 736); textures 2,160.2 MB (+34.5: the hedge's legacy detail map 22.4 MB, the
-  moor bank's grain, and 8.8 MB of stale `moor_tussock` files a lap build does not clear). Film check 97.18 %: the
-  one cell lost, 11,370 L, is a stale film row (both films show the open verge). **Readings: tall hedges no longer
-  wallpaper but the patches are strong (9,590 R; `photo_hedge_masses` `amp` 0.4 is the dial); clipped hedges mottled
-  (33,300 L; T-091 round 5); the posts read as the films. Fault: a grey map outbuilding stands behind the 11th
-  Milestone's new wall (18,340 R; the green store drawn twice): passed to T-117.**
+  Worst view unchanged (1,035,883 / 736); textures 2,160.2 MB (+34.5: the hedge's legacy detail map, the moor bank's
+  grain, 8.8 MB of stale files). Film check 97.18 % (11,370 L: a stale film row). **Readings: tall hedges no longer
+  wallpaper but the patches are strong (9,590 R; `photo_hedge_masses` `amp` 0.4 is the dial); the posts read as the
+  films. Two faults, both fixed for the lap after 0.40.20: a grey outbuilding at 18,340 R, a cream house at 49,470 R.**
 - **0.40.20 is building** (started 04:11 from `staging-0.40`; logs `out/logs/build_v0.40.20/`; renders
   `work/review_builds/v0.40.20/`; 1,108 tests). All switchable: **banks round 2** (T-013, `scenery.banks_r2`:
   cut-bank ends tapered, crest wander, a face swell, rock blocks at Kate's, **`fence_ends` lap-wide: a post at every
@@ -36,16 +34,18 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Chris, 19 Dec, 22:35: photo textures are "critical".** **Show him the sheets**: `work/photo_textures/sheets/` to `sheets4/`,
   `work/moor_photo/`, `work/bld_photo/`, `work/bld_photo2/`, `work/banks_2/`. Honest reading: round 1 modest; round 2 real on clipped
   hedges; round 3 breaks the wallpaper, strongly; glass and doors barely show; walls' weathering and Ballaugh's fence are gains.
-- **Merged for the lap after 0.40.20** (1,119 tests): **objects follow-ups** (T-117: Bray Hill's filling station, Crosby's slate
+- **Merged for the lap after 0.40.20** (1,126 tests): **objects follow-ups** (T-117: Bray Hill's filling station, Crosby's slate
   roofs, Glen Tramman's store, Milntown's sheeting, the Bedstead's false scaffold gone, **the 11th Milestone's outline left out,
-  the Victory Cafe's neighbour a low clad block**). Render 375, 395, 7,530, 25,185, 35,050, 36,570, 59,105, 18,330, 49,470.
+  the Victory Cafe's neighbour a low clad block**); **hedges round 5** (T-091, `scenery.hedges_r5`: the band at 33,300 R cured,
+  it was the leaning sprays; the hedge's foot on the set-back bank; **clipped hedges on their own material `hedge_clipped`**,
+  even again, +22.4 MB; the Conker bank's stone darker, perhaps a shade too dark). Render 375, 395, 7,530, 25,185, 35,050,
+  36,570, 59,105, 18,330, 49,470, 33,300, 33,320, 9,590, 35,752, 35,880, 35,960.
 - **QA of buildings drawn by rule** (T-119, merged; `docs/reviews/qa-buildings-v0.40.19.md`): 107 map outlines read in three films,
   **43 drawn wrong**: estate bungalows as barns at Signpost, the Mountain shelters' shapes, a guest house as a barn. 37 actions.
-- **At work (three):** `hedges-r5` (T-091, edge: the fringe band and the hole at the hedge's foot at 33,300 R, a
-  material for clipped hedges, the Conker bank's tone). `roofs-rule` (T-120, objects: 321 roofs tiled by a rule, shares
-  from the films; **then the QA's high and medium actions and its two rule faults**). `ktree-field` (T-121, far: tall
-  plant cards in the K tree's field, where the films show mown parkland). **Next for the edge lane:** grey fences and
-  Ballaugh's fence shape (`docs/photo-textures.md` "Round 4"), Bray's brick wall, Bishopscourt's post box. T-118 after the drive.
+- **At work (three):** `roofs-rule` (T-120, objects: 321 roofs tiled by a rule, shares from the films; **then the QA's high and
+  medium actions and its two rule faults**). `ktree-field` (T-121, far: tall plant cards in the K tree's field, where the films
+  show mown parkland). `fences-edges` (T-122, edge: grey fences, Ballaugh's fence shape, grey post-and-rail, Bray's brick
+  wall, Bishopscourt's post box). **All three append at the end of `scenery:`: keep both sides.** T-118 waits for the drive.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -55,7 +55,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
-1. Junctions: validated on 18 Dec; mouths (T-010), T-090's walls. 2. Foliage: hedges (T-091, at work), crowns (T-092, T-074:
+1. Junctions: validated on 18 Dec; mouths (T-010), T-090's walls. 2. Foliage: hedges (T-091 round 5 merged), crowns (T-092, T-074:
 after the drive). 3. Mountain views (T-064). 4. Photo textures (T-116 merged; fences next). 5. Film rows (T-069).
 
 ## Waiting on Chris
@@ -96,4 +96,4 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.15` to `v0.40.19`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `hedges-r5`, `roofs-rule`, `ktree-field`. Merged, to remove when quiet: 44.
+`staging-0.39`, `trees-r4`; at work `roofs-rule`, `ktree-field`, `fences-edges`. Merged, to remove when quiet: 45.
