@@ -4592,7 +4592,8 @@ class Scenery:
                     rect_fill=poly.area / max(rect.area, 1e-6), aspect=max(l1, l2) / max(min(l1, l2), 0.1),
                     shared=shared, density=density, landuse=lu, poi=poi, num_floors=r.get("num_floors"),
                     roof_shape=r.get("roof_shape"), roof_color=r.get("roof_color"), roof_material=r.get("roof_material"),
-                    facade_color=r.get("facade_color"), facade_material=r.get("facade_material"))
+                    facade_color=r.get("facade_color"), facade_material=r.get("facade_material"),
+                    barn_fix_t120=bool(self.c.get("barn_fix_t120", False)))
 
     def _petrol_brand(self, station, side, cx, cy, surface):
         """The brand of the filling station whose canopy stands at lap station `station` on `side` (config/course.yaml
@@ -4720,12 +4721,41 @@ class Scenery:
                     n_p += 1
         self.stats["glazed_panels"] = self.stats.get("glazed_panels", 0) + n_p
 
+    def _roof_rule_t120(self, st_, facts, poly, surface):
+        """T-120 (scenery.roof_rule_t120): the roof of a house no map tag, film row, hand row or landmark names is re-picked
+        with the shares the films show (data/roof_rule_sample.csv: of the rule's tiled roofs within 25 m that the films
+        show, 34 of 44 are grey slate, 4 grey concrete tile, 6 red or brown tile), not the old one in two red or brown.
+        A `zones` entry (lap stations) has its own shares: the Ramsey edge, 38,900-39,600, mostly red and brown tile
+        (docs/reviews/qa-buildings-v0.40.19.md). Seeded by the building's id alone, so nothing else drawn moves.
+        enabled: false = the old pick (as lap 0.40.20)."""
+        rr = self.c.get("roof_rule_t120")
+        if not isinstance(rr, dict) or not rr.get("enabled", True):
+            return
+        shares = rr.get("shares") or {}
+        zones = rr.get("zones") or []
+        if zones:
+            c = poly.centroid
+            i_, _, _ = surface.station_offset(np.array([c.x]), np.array([c.y]))
+            s_map = self.s_map if getattr(self, "s_map", None) is not None else self.st
+            here = float(s_map[int(i_[0])])
+            conv = (lambda v: float(self.to_new(np.array([float(v)]))[0])) if getattr(self, "to_new", None) is not None else float
+            for z in zones:
+                if conv(z["from_m"]) <= here <= conv(z["to_m"]):
+                    shares = z.get("shares") or shares
+                    break
+        if shares:
+            from styles import pick as _pick
+            st_["roof"] = _pick(rng_for(("roof_t120", facts["id"])), shares)
+            self.stats["roof_rule_t120"] = self.stats.get("roof_rule_t120", 0) + 1
+
     def _building(self, lay, r, poly, surface, P, idx=0, override=None):
         """One building from its map footprint: walls follow the footprint exactly; the roof (gabled, hipped,
         pyramid, mono-pitch or flat) is fitted over the whole footprint, whatever its shape; windows, doors,
         chimneys, shop fronts and pub signs are added on buildings near the road."""
         facts = self._building_facts(r, poly, idx)
         st_ = building_style(facts)
+        if st_.pop("_roof_rule", False):
+            self._roof_rule_t120(st_, facts, poly, surface)
         hr = rng_for(("house", facts["id"]))                  # stable per building
         g_ = hr.uniform(0.86, 1.0)
         wall_tint = tuple(g_ * hr.uniform(0.97, 1.0) for _ in range(3))   # weathering and paint age

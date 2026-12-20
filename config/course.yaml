@@ -4034,6 +4034,33 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   dark flat-roofed blocks on the skyline to the right (the 2022 car film is in fog there). false = the rule's house,
   #   as 0.40.20.
   victory_annex_t117: true
+  # ---- T-120 (20 Dec 2026): roofs drawn by rule, and the QA of rule-drawn buildings (docs/reviews/qa-buildings-v0.40.19.md)
+  # - roof_rule_t120: a house whose roof no map tag, film row, hand row or landmark names took one in two of its roofs in
+  #   red, brown or grey tile (pipeline/styles.py). SEEN (data/roof_rule_sample.csv): 70 of those tiled roofs within 25 m
+  #   of the edge looked at in the April 2022 car film and the 2025 360 lap (2023 onboard below 3 km); 44 could be read:
+  #   34 grey slate, 4 grey concrete tile, 3 brown and 3 red tile (77, 9 and 14 per cent). No clear difference town and
+  #   country or by kind in the sample, so one table lap-wide; ESTIMATED: the weights from those counts. The Ramsey edge
+  #   (38,900-39,600, lap stations) is mostly red and brown tile on bungalows below the road (QA 360 2587.5, 2629.8-2632.6 s;
+  #   sample 39,169 R). Seeded by the building's id alone (Scenery._roof_rule_t120). enabled: false = the old pick, as 0.40.20.
+  roof_rule_t120:
+    enabled: true
+    shares: {slate_grey: 6.5, slate_dark: 1.2, tile_grey: 0.9, tile_brown: 0.9, tile_red: 0.5}
+    zones:
+      - {from_m: 38900, to_m: 39600, shares: {tile_brown: 3.0, tile_red: 2.0, tile_grey: 1.0, slate_grey: 2.0}}
+  # - barn_fix_t120: a long footprint (over 140 m2, aspect over 1.9, out of town) was a farm barn even where the map tags
+  #   it as a house or it stands in residential land (QA: three bungalows at 58,712-58,755 R, 30,719 R's guest house,
+  #   59,942 R, 58,538/58,555 L, 7,917 R). Now such a footprint is a house, unless it is very long (aspect over 4, a row of
+  #   garages); farmyard land and barn classes stay barns. SEEN: the QA's frames; ESTIMATED: the rule. false = as 0.40.20.
+  barn_fix_t120: true
+  # - qa_buildings_t120: the QA's actions for single buildings (config/landmarks.yaml entries with this switch; the
+  #   Mountain shelters drawn as Duke's and the Gooseneck's glazed huts, the barns that are houses, the steel stores, two
+  #   outlines left out, Kate's Cottage's outbuilding). false = every one as 0.40.20.
+  qa_buildings_t120: true
+  #   hand_typed_t120: the map ids of the QA's houses styled in data/building_fronts.csv (rows with enabled qa_buildings_t120);
+  #   they keep their house type under the row's look, as hand_typed_t117. Read only while qa_buildings_t120 is on.
+  hand_typed_t120: ["5f2e8826", "2b0712d8", "0f05632b", "4b14228b", "d36dbdb3", "b32a321a", "163def54", "a2900c58", "291dc066",
+                    "038930f6", "94487521", "782e4026", "cbe83ade", "dbbe8fd1", "026811bf", "9f0e7c14", "fbe67e35", "1ef77f27",
+                    "dcf92334", "fe7d96ce"]
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
