@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 00:08 (**0.40.17 building; three element sessions at work; nothing exported**).
+Last updated: 20 Dec 2026, 00:51 (**0.40.17 building; three element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -31,12 +31,18 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Chris, 19 Dec, 22:35, going to bed: "Work autonomously through the night; I think the photographic textures work is
   going to be critical to improve the quality of our product."** He drove Pearson's course in the normal game to
   compare (never unpacked; `docs/decisions.md`): its textures read better (photographic), our 3D elements better.
-- **At work (three):** `photo-textures-2` (T-113 round 2, **the night's first
-  priority**: hedge faces, tree crowns, bark and painted kerbs from CC0 photographs; it has `hedgeart.py` and
-  `leafart.py` on loan from the edge lane; sheets in `work/photo_textures/sheets2/`, round 1's in `sheets/`: **show
-  Chris both**). `marshal-huts` (T-105 slice 5, objects: marshals' huts at named corners, two films each).
-  `hedges-barriers` (T-049 follow-up, edge: the Conker Fields' right bank, which shows dark upright cards where the
-  2023 film has a neat leafy top, and Bishopscourt's leftovers). **Next edge task: the Mountain's posts (T-084).**
+- **Merged since 0.40.17 started (for lap 0.40.18; 1,046 tests at `83c38ae`):** marshals' huts (T-105 slice 5: 75
+  corners read in three films, five huts confirmed and drawn: Gorse Lea, 11th Milestone, Barregarrow, Sky Hill,
+  Ramsey Hairpin; `race_day.slice5.marshal_huts`); the Conker Fields' right bank made neat and Bishopscourt's fence
+  line and lawn wall (T-049 round 2: `conker_bank_neat_t049`, `bishopscourt_edges_r2_t049`). **0.40.17's Conker bank
+  shows dark upright cards: judge that place on 0.40.18.** Renders: 11,355, 18,342, 20,315, 36,065, 39,312, 35,752,
+  35,960, 25,150, 25,350.
+- **At work (three):** `photo-textures-2` (T-113 round 2, **the night's first priority**: hedge faces, tree crowns, bark
+  and painted kerbs from CC0 photographs; it has `hedgeart.py`, `leafart.py` and the kerb skin on loan; sheets in
+  `work/photo_textures/sheets2/`, round 1's in `sheets/`: **show Chris both**). `moor-photo` (T-114, far: the
+  Mountain's moor ground, plants and banks from CC0 photographs; sheets `work/moor_photo/sheets/`). `mountain-edge-2`
+  (T-084 round 2, edge: marker posts post by post from the films, fence doubles and gaps, two edge fixes at the huts).
+  **Next objects slot, once round 2 frees `textures.py`: buildings' windows, doors and roofs from CC0 photographs.**
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -89,4 +95,4 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
 closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.12` to `v0.40.16`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `photo-textures-2`, `marshal-huts`, `hedges-barriers`. Merged, to remove when `work/` is quiet: 31.
+`staging-0.39`, `trees-r4`; at work `photo-textures-2`, `moor-photo`, `mountain-edge-2`. Merged, to remove when `work/` is quiet: 33.
