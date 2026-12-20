@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris:
 validated_by: the film check's lists read against the frames
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Objective
@@ -40,3 +40,4 @@ The film check's accuracy lists still hold rows that are not faults of the model
 - 2026-12-19: ready. 19 Dec - film rows found misplaced by the T-090 and T-100 sessions, to correct with placed hand - 2023 row 20,900 R parapet (about 15 m late), 23,290 R (20-25 m early), 2,927-2,945 R (should end 2,938), 24,584-24,613 R (end 24,605), 24,856-24,884 R (end 24,878), 2023 and Harrison rows 31,665 L (start 31,673). Each moves what the model draws there - do it as its own change with renders.
 - 2026-12-19: ready. From T-047 (19 Dec) - the survey rows at 36,880-36,990 R sit 30-40 m late (the estate wall and the white estate board are logged at 36,904 R, the mapped mouth is at 36,890), and the 2022 car film's anchor at 2083.0 s (36,962) is about 25 m late. Also sign_junctions.csv 36,895 R draws a green direction board on a red post at the Glen Auldyn Road mouth that no film shows (films - a blue no-through-road sign at the far corner and a brown fingerpost on the left by the lodge)
 - 2026-12-19: ready. 0.40.5 - film rows 560 R (wall) and 670 R (hedge) on Bray Hill lie in the mouths of High View Road (565) and Inner Circle (672) - they should read as openings
+- 2026-12-20: ready. Lap 0.40.22 - 8 more stale rows where T-128 corrected the edge from both films (4,840-4,890 R, 21,700 R, 34,110 L)

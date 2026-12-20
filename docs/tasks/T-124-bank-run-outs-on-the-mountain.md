@@ -4,7 +4,7 @@ title: Bank run-outs on the Mountain - the fence carried across, run-outs kept i
 lane: edge
 sections: [4B]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: bank-runouts
@@ -52,3 +52,4 @@ Chris's drive of 0.39.1 named "two layers of wire fencing and gaps" on the Mount
 - 2026-12-20: released: Handed back (bank-runouts 0669626; its suite 1,160 passed) - scenery.banks_r3 with fence_runout (left open gaps under 100 m 148 to 74 m on the 46.5-55 km section; 47,046 gap 46 to 16 m, 50,814-50,854 closed; doubles 0), runout_outside (height misses 5 to 2; 54,640 R within class, 52,440 L 0.55 m; 51,430 L and 52,420 L stay, lay-bys end the bank there), kate_rocks (5 small round rocks for 21 blocks; not paler, the material is the platform lane's). Coordinator's reading of the sheets - the Bungalow's bank and fence now continuous (the agent calls it no clear gain; the fence line there wants its own film rows); Kate's slabs gone but the grey rock band and the red-brown layer still read as a hard slab under lawn green, far from the 2023 film's heather and rough grass - cuttings.outcrops, a later bank-ground task. Brief for platform - a paler rock material
 - 2026-12-20: merged. Merged; full suite to run. For lap 0.40.22
 - 2026-12-20: merged. Full suite on the merge 7fb8c22 - 1,161 passed, 6 skipped
+- 2026-12-20: checked. Built in lap 0.40.22; read in compare.log and renders; not exported

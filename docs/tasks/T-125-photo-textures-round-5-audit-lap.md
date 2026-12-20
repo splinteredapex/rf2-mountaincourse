@@ -4,7 +4,7 @@ title: Photo textures round 5 - audit lap 0.40.20 by screen share and photograph
 lane: platform
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: photo-textures-5
@@ -48,3 +48,4 @@ is still drawn rather than photographed, on the whole lap, and does the largest 
 - 2026-12-20: released: Handed back (photo-textures-5 3bc1a76, merged 9fdfdf3; its suite 1,161 passed) - the round 5 audit at 20 stations (off the road and sky, 70.0 pct photographed, 6.3 partly, 23.8 drawn; veg_crowns 8.35 pct is 42 pct of what is drawn, then veg_hedge 2.61, veg_shrubs 1.74, air_fence_blue 1.39, bld_wall 1.25), photo_hedgerow and photo_shrubs_gorse (texture only, plus 0 MB, alpha byte-identical). Coordinator's reading of sheet 20,500 - barely visible from the seat (about 1 pct of pixels); what holds that view back is shape, the faceted banks and flame-shaped plant cards, not texture. Briefs for the edge lane - gorse and fern card outlines; the bank faces' UV scale and facet normals at 59,700-59,870 R. Hazard - textures.py --only veg_shrubs alone writes nothing, the tree atlases need veg_crowns in --only
 - 2026-12-20: merged. Full suite to run on 9fdfdf3. For lap 0.40.22
 - 2026-12-20: merged. Full suite on 9fdfdf3 - 1,169 passed, 6 skipped
+- 2026-12-20: checked. Built in lap 0.40.22; read in compare.log and renders; not exported

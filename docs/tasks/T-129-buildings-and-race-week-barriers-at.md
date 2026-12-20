@@ -4,7 +4,7 @@ title: Buildings and race-week barriers at the QA's stations - Glen Vine, Rhencu
 lane: objects
 sections: [all]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: objects-qa
@@ -42,3 +42,4 @@ the Swan (38,140), the bench and grit bin at 37,171, the bush and sign in place 
 - 2026-12-20: merged. Full suite to run. For lap 0.40.22
 - 2026-12-20: merged. Full suite on 6b41442 - 1,198 passed, 6 skipped
 - 2026-12-20: merged. Chris, 20 Dec 07.35 (card) - the Gorse Lea air fence stays plain red for now
+- 2026-12-20: checked. Built in lap 0.40.22; read in compare.log and renders; not exported

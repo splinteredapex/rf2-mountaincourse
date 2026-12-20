@@ -4,7 +4,7 @@ title: The Mountain's verges as moor, not lawn - olive tussock, peat and heather
 lane: far
 sections: [4A,4B]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: mountain-verges
@@ -44,3 +44,4 @@ The Mountain's views are Chris's third priority and this ground fills the lower 
 - 2026-12-20: released: Handed back (mountain-verges 607767c, merged 85d260a; its suite 1,165 passed) - the lawn was vertex colour, not a texture - within 20 m of the road moor_verge and moor_grass get no measured pattern and the made-up green flushes show. scenery.mountain_verges moves their hue 0.9 of the way to the film's straw-olive over 42,700-55,950 within 20 m; no triangles, objects or MB; needs the export (vertex colour). Two lines in build_track.py and vcol.py (a configure call and an apply call) - checked by the coordinator, nothing of the road changes. 42,264 left as it is (the 2023 film shows green grass and gorse there). Coordinator's reading of sheet 47,250 - less green and no seam, a modest gain; the ground is still a smooth mown lawn against the film's rough straw tussock, so the look is not yet the film's. Left - tussock and rush tufts and a coarser ground in the 0-5 m band (T-130); thinner grey fence posts (edge lane, set in code in scenery.py)
 - 2026-12-20: merged. Full suite to run on 85d260a. For lap 0.40.22
 - 2026-12-20: merged. Full suite on 85d260a - 1,181 passed, 6 skipped
+- 2026-12-20: checked. Built in lap 0.40.22; read in compare.log and renders; not exported

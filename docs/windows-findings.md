@@ -4071,3 +4071,14 @@ overdraw; 45,320 -1,902, +0.10; 50,620 -1,226, +0.09. Brandish section byte-iden
 against the film's); pop-in where LOD0's six rows switch to LOD1's one at about 60-100 m; the marker posts and fence
 wires readable; the material seam at 42,700 and 55,950 (the verge's grain changes there); frame rate on the Mountain.
 
+## 20 Dec, 08:48: build 0.40.22 (patch; not exported)
+
+Built 07:22 to 08:29 at `e88aa9c`; read and backed up (`out/backup/build_lap_v0.40.22`). Holds T-124, T-125, T-127, T-128,
+T-129. Worst view 1,036,301 / 737; textures 2,216.7 MB (unchanged); collision 220,394 / 622 / 0. Four marked lines, all
+traced (`docs/changes/CHANGES_v0.40.22.md`): the film check's 8 station-sides that left "agree" are T-128's corrections
+from both films against older single-film rows (4,840-4,890 R, 21,700 R, 34,110 L), stale rows for T-069; the fence gaps
+fell on the left (126 to 100 m) but a new 50 m gap stands at 51,434-51,484 L and 4 m at 48,830 R (edge lane).
+`tools/edge_height_audit.py`: hedge over 2 m 27.7 km (was 33.3; the session forecast 27.2). SEEN in the offline renders:
+Ballahutchin open as the films; the Mountain's verge straw-olive but smooth; Kate's slabs gone; the cushion plain red;
+a broken white edge line beside a raised kerb at 16,800 R, 6,612 R, 7,636 R, 33,300 L, 37,171 L (T-135). Nothing seen in
+the game.

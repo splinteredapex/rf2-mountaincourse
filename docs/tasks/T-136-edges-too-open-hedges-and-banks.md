@@ -33,6 +33,8 @@ and mown lawn off the open moor-edge rows, and settle the edge kinds the QA foun
   hedge), 34,624 L, 6,071 R.
 - Bank tops: continuous gorse belts at 41,617 and 55,010; no zigzag or patchy bank faces (46,794, 47,812, 51,925, 55,010).
 - Check T-128 and T-131 (laps 0.40.22 and 0.40.23) did not open any of these: some of "too open" may be their doing.
+- Lap 0.40.22 (`chk_fence_runs.log`): a new 50 m open fence gap at 51,434-51,484 L where a bank run-out now ends
+  (T-124), and 4 m at 48,830-48,834 R. Close them.
 - `pipeline/edge_kinds.py`, `pipeline/edge_heights.py`, `docs/hedges.md`. Data rows append only.
 
 ## Acceptance

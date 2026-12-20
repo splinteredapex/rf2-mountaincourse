@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 07:51 (**0.40.22 building; three sessions at work; export at 15:00 on Chris's word**).
+Last updated: 20 Dec 2026, 08:50 (**0.40.22 read; 0.40.23 next; two sessions at work; export at 15:00 on Chris's word**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -20,11 +20,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   round 5 (T-091), buildings by rule and round 3 (T-120, T-123), the K tree's field (T-121), fences (T-122). Worst view
   1,036,303 / 737; textures 2,216.7 MB (+52: `hedge_clipped` writes two 22.4 MB maps, T-118); film check 97.18 %. Four marked
   lines, all existing objects under new names. The Mountain Box's bales read as a black ball from the approach (46,170).
-- **0.40.22 is building** (07:22, `staging-0.40` at `e88aa9c`; logs `out/logs/build_v0.40.22/`; 1,198 tests): the "In lap
-  0.40.22 too" list below plus **T-129** (Glen Vine's cottages, the green store 7,636 L, Sulby's bungalow; Gorse Lea's air
-  fence a plain red cushion; Kate's cabin dropped). Must show: left fence gaps under 126 m, height misses under 22,
-  `tools/edge_height_audit.py` hedge over 2 m about 27 km (was 33.3), the Mountain's verge straw-olive at 47,250, no
-  hedge lost where the films show one. Then back up, records, delete `build_lap_v0.40.17`, version 0.40.23.
+- **0.40.22 built, read and backed up** (07:22-08:29; `docs/changes/CHANGES_v0.40.22.md`): T-124, T-125, T-127, T-128,
+  T-129. Worst view 1,036,301 / 737; textures 2,216.7 MB; hedge over 2 m 33.3 to 27.7 km. Four marked lines, traced: the
+  film check's 8 station-sides (97.13 %) are T-128's corrections from both films against stale rows (T-069); **a new
+  50 m fence gap at 51,434-51,484 L** (T-136). Renders: Ballahutchin open as the films; the cushion plain red.
 - **Chris, 19 Dec, 22:35: photo textures are "critical". Show him the sheets**: `work/photo_textures/sheets/` to `sheets5/`,
   `work/hedges_r5/`, `work/fences_edges/`, `work/edge_heights/`, `work/mountain_verges2/`, `work/qa_lap/`, `work/qa_lap2/`.
 - **In lap 0.40.22 too:** bank run-outs (T-124, `scenery.banks_r3`; Kate's grey band still wrong, `cuttings.outcrops`); photo
@@ -36,17 +35,18 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   `docs/decisions.md`, findings 07:50). The survey reads a broken edge line on 13.0 km L / 14.1 km R; 8.1 / 10.4 km of it
   has no kerb paint, yellow line or kerb-form row (Lezayre Road 36,040-37,620 L the longest). **Do not remove
   black-and-white kerbs on a QA's word** (round 1's action 10 is not acted on).
-- **Merged, for lap 0.40.23** (1,211 tests): the Mountain's tufts and coarser verge ground (T-130, `scenery.mountain_tufts`,
-  `moor_verge_rough` +10.9 MB; overdraw 0.94 screens at 47,250; also changes the lowland `moor_verge` strips until T-134);
-  edge kinds (T-131, `scenery.edge_kinds_t131`: 0.9 km of contested hedge as low growth, Handley's rail on the bank).
+- **Lap 0.40.23 (next; then back up, records, delete `build_lap_v0.40.18`, version 0.40.24):** the Mountain's tufts and
+  coarser verge (T-130), edge kinds (T-131, `scenery.edge_kinds_t131`), the long-grass band on its own material
+  `moor_verge_mtn` (T-134 and its second pass T-139, `scenery.mountain_band`: short slanted pieces, no terraces; still a
+  little light and thin beside the film; the lowland `moor_verge` strips are back on 0.40.22's maps).
 - **QA round 2** (T-132, `docs/reviews/qa-lap-v0.40.21.md`, sheets `work/qa_lap2/sheets/`): 60 more stations at eye 1.2 m;
   score 0 at 1, 1 at 26, 2 at 33; no road fault. Faceted lumps 12 stations (T-133), **too open 10** (lawn and parkland
   trees where the films show hedge, bank or scrub: T-136), wrong edge kind 8, pastel house fronts and missing race-week
   dressing 6 each (T-137), the black curve over the moor (T-138).
-- **At work (three):** `kerb-paint` (T-135, road). `hedge-forms` (T-133, edge: faceted lumps, flat hedge walls).
-  `mountain-verges-3` (T-134, far: a continuous long-grass band, the Mountain verge on its own material).
-  **Config appends at the end of `scenery:`: keep both sides.** Next as slots free: T-137 (objects), T-136 (edge, after
-  T-133), T-138 (far, after T-134). **Targets only: 0.40.22 read 08:55; last lap starts about 13:00; export about 15:00.**
+- **At work (two):** `kerb-paint` (T-135, road). `hedge-forms` (T-133, edge: faceted lumps, flat hedge walls).
+  **Config appends at the end of `scenery:`: keep both sides.** Next: T-137 (objects), T-136 (edge, after T-133), T-138
+  (traced: the black curve is `Walls_181_wall_moor`, a far hill wall drawn black; the orange field is the far land's May
+  image). **Targets only: last lap starts about 13:00; export about 15:00.**
 - `6d09caf` "Course Logger 1.1.0" came from a cloud session on 20 Dec 05:35 (pull request 13's patch); Chris: keep it.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
@@ -95,5 +95,5 @@ Answered 20 Dec: export at 15:00; logger commit stays; Sulby's corner the 2025 h
 
 ## Housekeeping
 
-20 Dec, 07:21: 279 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.17` to `v0.40.21`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `kerb-paint`, `hedge-forms`, `mountain-verges-3`. Merged, to remove when quiet: 57.
+20 Dec, 08:50: 268 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.18` to `v0.40.22`. Worktrees: `staging-0.40`,
+`staging-0.39`, `trees-r4`; at work `kerb-paint`, `hedge-forms`. Merged, to remove when quiet: 58.
