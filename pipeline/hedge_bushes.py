@@ -60,6 +60,7 @@ import numpy as np
 
 from styles import rng_for
 import hedge_forms
+import hedge_bodies
 
 DEFAULTS = {"enabled": False, "form": "rows", "geo": 0.35, "clipped_k": 0.3, "low_h": 0.42, "up_h": 0.76, "top_h": 0.97, "jitter_h": 0.06,
             "fullness": [0.45, 1.0], "gap_in": 0.35, "dip": 0.07, "core_m": 0.55, "radial": 0.8, "face": 0.45,
@@ -507,6 +508,24 @@ def draw_rows(m, P, d, z, hk, rows, crown_z, foot_z, out_u, s_all, u0, cols, p, 
           np.c_[rows["bulge"], zb], np.c_[rows["shoulder"], zs],
           np.c_[rows["top"], z + hk], np.c_[rows["crown"], np.asarray(crown_z, float)]]
     cols = np.ones((n, 5, 3)) if cols is None else np.asarray(cols, float)
+    cl_ = hedge_bodies.cpart("clipped") if (clipped and sky is None) else None
+    if cl_ is not None:
+        # T-140 clipped (scenery.hedge_bodies_t140): the bulge, shoulder and top-edge points drawn in by a few
+        # centimetres of smooth noise and the top edge rising and falling: a clean cut face, not a ruler-straight slab.
+        # Never out (the outline the collision is built from does not grow); the normals follow (row_normals' geo).
+        cols = cols.copy()
+        for j_ in (1, 2, 3):
+            din_, rise_, u_ = hedge_bodies.clipped_wander(R3[j_], cl_)
+            if j_ < 3:
+                din_ = 0.6 * din_ + 0.4 * hedge_bodies.clipped_wander(R3[3], cl_)[0]   # the face moves as one sheet
+            R3[j_] = R3[j_].copy()
+            R3[j_][:, :2] -= out_u * din_[:, None]
+            if j_ == 3:
+                R3[3][:, 2] = np.minimum(R3[3][:, 2] + rise_, R3[4][:, 2] - 0.02)
+            cols[:, j_, :] *= (1.0 - float(cl_["ao"]) * u_ * (din_ / max(float(cl_["amp_m"]), 1e-6)))[:, None]
+        p = {**p, "geo": max(float(p.get("geo", 0.35)), float(cl_["geo_k"]))}
+        if stats is not None:
+            stats["hedge_bodies_t140_clipped_m"] = stats.get("hedge_bodies_t140_clipped_m", 0) + int(np.asarray(s_all, float)[-1])
     grad = [float(p["foot_dark"]), float(p["low_dark"]), 1.0, 1.0, 1.0]
     if light is not None:
         # hedges_r4.bush_light (T-091 fourth part): bush-by-bush value and hue, the upper face lifted toward the leaf
@@ -794,6 +813,46 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
     if lower is not None:
         B, rB, low_ = _lower_rows(B0, S, Flin, oB, oC, rec, fs, s_all, at_pt, J, bush_of, q_of, ou, ou3, R3, N, cols, grad,
                                   lin, sh, lower, seed, clear, end_m)
+    # T-140 hedge_bodies (scenery.hedge_bodies_t140): the rounded ends, the lumps over the face
+    lp_, en_ = hedge_bodies.cpart("lumps"), hedge_bodies.cpart("ends")
+    pre_ = {"B": B.copy(), "S": S.copy(), "T": T.copy(), "C": C.copy()}
+    hS_ = np.maximum(T0[:, 2] - Flin[:, 2], 0.3)
+    ao_ = {}
+
+    def _aov(k_):                     # a row's pocket share (0 where the lumps are off)
+        return np.broadcast_to(np.asarray(ao_.get(k_, 0.0), float), (len(B),))
+
+    def room(R_):
+        return np.maximum(off(R_) - oC - clear, 0.0)
+    if en_ is not None:
+        # ends: the last end_m of the hedge drawn in toward its middle and lowered, eased (no box end)
+        pull_ = hedge_bodies.end_pull(fs, s_all[-1], en_)
+        for R_ in (B, S, T):
+            R_[:, :2] -= ou * (pull_ * float(en_["in_k"]) * room(R_))[:, None]
+        dz_ = pull_ * float(en_["drop"]) * hS_
+        C = C.copy()
+        C[:, 2] = np.maximum(C[:, 2] - dz_, Flin[:, 2] + 0.5 * hS_)
+        T[:, 2] = np.minimum(T[:, 2] - dz_, C[:, 2] - 0.02)
+        S[:, 2] = np.minimum(S[:, 2] - 0.7 * dz_, T[:, 2] - 0.05 * hS_)
+        B[:, 2] = np.minimum(B[:, 2], S[:, 2] - 0.05 * hS_)
+        if stats is not None:
+            stats["hedge_bodies_t140_ends"] = stats.get("hedge_bodies_t140_ends", 0) + 2
+    if lp_ is not None:
+        # lumps: every face point drawn in by the leaf masses' noise (never out); the top edge and ridge rise and fall
+        rk_ = lp_.get("rows") or {}
+        for nm_, R_ in (("B", B), ("S", S), ("T", T)):
+            r_, amp_ = hedge_bodies.lump_depth(R_, hS_, lp_)
+            r_ = np.minimum(r_ * float(rk_.get(nm_, 1.0)), room(R_))
+            R_[:, :2] -= ou * r_[:, None]
+            ao_[nm_] = np.clip(r_ / np.maximum(amp_, 1e-6), 0.0, 1.0)
+        C = C.copy()
+        C[:, 2] = C[:, 2] + hedge_bodies.lump_rise(C, hS_, lp_)
+        T[:, 2] = np.minimum(T[:, 2] + hedge_bodies.lump_rise(T, hS_, lp_), C[:, 2] - 0.02)
+        S[:, 2] = np.minimum(S[:, 2], T[:, 2] - 0.05 * hS_)
+        if stats is not None:
+            stats["hedge_bodies_t140_lumps_m"] = stats.get("hedge_bodies_t140_lumps_m", 0) + int(s_all[-1])
+            stats["hedge_bodies_t140_lumps_pocket_max"] = round(max(stats.get("hedge_bodies_t140_lumps_pocket_max", 0.0),
+                                                                  float(max((np.max(v_) for v_ in ao_.values()), default=0.0))), 3)
     # smooth base normals from the face before the bushes were drawn in (the bend below gives each bush its form)
     geo, fac, upk = float(sky["geo"]), float(p["face"]), float(p["up"])
 
@@ -822,6 +881,20 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
         NC = _unit((1 - k_) * NC + k_ * _unit(NS + 0.5 * up))
         colT = (1 - k_) * colT + k_ * colS * shade[:, None]
         colC = (1 - k_) * colC + k_ * colS * shade[:, None] * 0.95
+    if lp_ is not None or en_ is not None:
+        # T-140: the shading normals take the moved surface's own turn, the colour darkens in the pockets
+        gk_ = float(lp_["geo_k"]) if lp_ is not None else 0.6
+        aok_ = float(lp_["ao"]) if lp_ is not None else 0.0
+        NB = hedge_bodies.turn_normals(NB, pre_["B"], B, pre_["S"] - Flin, S - Flin, ou3, gk_)
+        NS = hedge_bodies.turn_normals(NS, pre_["S"], S, pre_["T"] - pre_["B"], T - B, ou3, gk_)
+        NT = hedge_bodies.turn_normals(NT, pre_["T"], T, pre_["C"] - pre_["S"], C - S, ou3, gk_)
+        colB = colB * (1.0 - aok_ * _aov("B"))[:, None]
+        colS = colS * (1.0 - aok_ * _aov("S"))[:, None]
+        colT = colT * (1.0 - 0.7 * aok_ * _aov("T"))[:, None]
+        if lower is not None:
+            low_ = dict(low_)
+            low_["nB"] = hedge_bodies.turn_normals(low_["nB"], pre_["B"], B, pre_["S"] - Flin, S - Flin, ou3, gk_)
+            low_["colB"] = low_["colB"] * (1.0 - aok_ * _aov("B"))[:, None]
     vB, vS = lin(vv[1]), lin(vv[2])
     vT = lin(vv[3]) + float(sky["top_k"]) * b
     vC = vT + np.linalg.norm(C - T, axis=1)
@@ -888,6 +961,20 @@ def _draw_shaped(m, P, d, z, R3, N, out_u, s_all, u0, cols, grad, uvk, vv, p, sk
     if merge:
         tn_ = _unit(np.gradient(np.asarray(d, float), axis=0))
         for k, ic, sg in ((0, 0, -1.0), (n - 1, nf - 1, 1.0)):
+            tk_ = np.array([*(tn_[k] * sg), 0.0])
+            if en_ is not None and float(en_.get("cap_bulge", 0.0)) > 0.0:
+                # T-140 ends: the end closed by a low dome of four faces round a point bulged out along the hedge
+                # (lit round), not one flat quad (the box end)
+                Q_ = hedge_bodies.end_dome(F[k], T[ic], C[ic], G[k], tk_, en_)
+                ring_ = [F[k], T[ic], C[ic], G[k]]
+                tq_ = tuple(float(x) for x in tG[k])
+                for a_ in range(4):
+                    p0_, p1_ = ring_[a_], ring_[(a_ + 1) % 4]
+                    m.face([P(*p0_), P(*p1_), P(*Q_)], tk_, hedge_bodies.dome_uv([p0_, p1_, Q_], tk_, float(F[k][2]), uvk),
+                           tint=[tq_] * 3,
+                           vn=[hedge_bodies.dome_normal(x_, Q_, tk_) for x_ in (p0_, p1_)] + [_unit(tk_ + np.array([0, 0, 0.3]))])
+                drawn += 4
+                continue
             pts = [P(*F[k]), P(*T[ic]), P(*C[ic]), P(*G[k])]
             m.face(pts, np.array([*(tn_[k] * sg), 0.0]), [(0.0, 0.0), (0.0, 1.0), (1.0, 1.0), (1.0, 0.0)],
                    tint=[tuple(float(x) for x in tG[k])] * 4, vn=[_unit(np.array([*(tn_[k] * sg), 0.4]))] * 4)
