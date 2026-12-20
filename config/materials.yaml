@@ -833,6 +833,23 @@ texture_budget:
                                                          tufts: {amp: 0.12, size_m: [0.4, 2.0], dark: 0.1, dark_k: 0.15}},
                                   pbr.scenery.materials.grass_verge.overlay_px: 1024, pbr.scenery.materials.field.overlay_px: 1024,
                                   pbr.scenery.materials.lawn.overlay_px: 1024}}
+    # moor_verge_rough (T-130, 20 Dec 2026, far lane; docs/photo-textures.md "Mountain verges"): the Mountain's verge
+    #   (moor_verge, 0-4.9 m past the edge) rough, not mown. CAUSE: it shared scrub's 256 m moor mosaic (maps_of: scrub),
+    #   whose tussocks, rush and peat (6 cm a texel at 4096) reach the game only through the IBL overlay at 512 px, 50 cm a
+    #   texel: a 0.3-0.8 m tussock is one texel, so the verge drew the 4 m grass grain over an even tone (a mown lawn) where
+    #   the 2023 onboard (980.3 s) shows straw and green clumps, rush and dark peat. Now its own mosaic (same generator,
+    #   texgen.macro_moor_mosaic) on a 64 m tile at 2048 px (3 cm a texel) with its overlay at full size and 1.5 x the
+    #   usual strength, denser tussocks, less rush, no heather or sheep paths; brightness only, as the open moor
+    #   (T-064 moor_far_luma; the hue stays the vertex colour's, T-127 and moor_measured, unchanged). moor_verge is also the turf of the lowland rough-verge strips (scenery.verge_strips:
+    #   Brandish, Cronk-y-Voddy) and of the Bungalow's green (landmarks bungalow_moor_turf): they take the same grain.
+    #   b_moor_verge and smc_moor_verge_Ova at 2048 px: +10.9 MB (was the 512 px overlay, 0.35 MB, and scrub's base),
+    #   no geometry, no draw call. ESTIMATED: every number. false = as lap 0.40.22.
+    moor_verge_rough: {on: true, set: {materials.moor_verge.maps_of: null,
+                                       materials.moor_verge.macro: {gen: moor_mosaic, tile_m: 64, size: 2048, tussock_per_m2: 1.8,
+                                                                    tussock_r: [0.14, 0.40], heather: 0.0, rush: 0.08, bilberry: 0.02,
+                                                                    tracks: 0, peat: 0.012, stones: 0.002, drift: 0.3, contrast: 0.9},
+                                       pbr.scenery.materials.moor_verge.overlay_px: 2048,
+                                       pbr.scenery.materials.moor_verge.overlay: 1.5}}
 
 pbr:
   enabled: true

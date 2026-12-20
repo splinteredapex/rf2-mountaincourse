@@ -3733,6 +3733,7 @@ class Scenery:
         if not fc.get("enabled", True):
             return
         import moorart
+        import moor_verge
         rng = rng_for(("moor_fringe",))
         above = float(self.c.get("moor_bank_above_m", 230.0))
         cells = film_edge_cells(getattr(self, "work", self.root) / "data/roadside_survey.csv")
@@ -3770,6 +3771,8 @@ class Scenery:
             val = np.array([(cells.get((sd_, int(st[k] // 10))) or ("",))[0] for k in range(len(st))])
             okv = np.isin(val, list(open_vals)) | (val == "")
             ok_st = on & okv & ~self.pav[:, col] & ~self.mouth[:, col] & ~self.junc[:, col]
+            n_mt = moor_verge.tufts(self, lay, surface, P, col, sg, on & okv & ~self.pav[:, col] & ~self.junc[:, col], above)   # T-130 scenery.mountain_tufts
+            self.stats["mountain_tufts"] = self.stats.get("mountain_tufts", 0) + n_mt
             for ri, (u0, u1) in enumerate(rows_m):
                 k = np.arange(0, len(st), every)
                 uo = u0 + (u1 - u0) * (0.5 + 0.5 * np.sin(st[k] / rng.uniform(9, 17) + rng.uniform(0, 6.3)) * rng.uniform(0.6, 1.0))

@@ -297,6 +297,38 @@ Left: the grain still reads mown (fine and even at 2-10 m). A rough verge needs 
 (`moor_cover` bands, edge lane / `moorart.py`) or a coarser verge macro with straw and peat patches; not done for time.
 The fence posts' size and tone are not config values (`pipeline/scenery.py`): brief to the edge lane.
 
+### Round 2: rough, not mown (T-130, 20 Dec 2026)
+
+T-127's sheet at 47,250 still read as a smooth mown lawn against the 2023 onboard (980.3 s: rough tussock grass in straw
+and green clumps, rush, a brighter green strip at the tarmac, peat between, from the white line to the fence). Two
+switches, both on:
+
+| Switch | What | `false` restores |
+| --- | --- | --- |
+| `scenery.mountain_tufts` (`config/course.yaml`, `pipeline/moor_verge.py` `tufts`, one call in `scenery._moor_fringe`) | Low tussock and rush cards from the `veg_moor` atlas, 42,700-55,950, in bands from the edge (m2 per tuft): 0.15-1.2 m 0.26, 1.2-3 m 0.4, 3-5.5 m 1.0, 5.5-9 m 3.5; gathered in clumps (`moorart.patch_keep`, 1.5-9 m), 0.10-0.40 m tall, three tones over the ground's tint (greener within 1.2 m), 80 % tussock 20 % rush. Kind `MoorCover` (draw 400 m +-20 %, LOD0 crossed cards to 60 m + cell), a quarter of the taller with one LOD1 card. Not on the carriageway, side roads or gravel strips, not within 0.4 m of a fence, wall, hedge or barrier line, not up a cut bank (rise over 0.3 m a metre) | lap 0.40.22 |
+| `texture_budget.items.moor_verge_rough` (`config/materials.yaml`) | `moor_verge` gets its own `moor_mosaic` macro (64 m tile, 2048 px, 3 cm a texel; denser tussocks, some rush, peat, no heather or paths) and its IBL overlay at 2048 px, 1.5 x strength, brightness only (as T-064). Was scrub's 256 m mosaic at a 512 px overlay (50 cm a texel: the tussocks averaged away) | lap 0.40.22 |
+
+**Budget** (`tools/alpha_cost.py`, section builds, all alpha kinds in view; before = `mountain_tufts` off):
+
+| Station | Objects | Triangles | Leaf overdraw (screens) |
+| --- | --- | --- | --- |
+| 47,250 | 8 -> 30 (+22) | 3,482 -> 20,972 (+17,490) | 0.044 -> 0.937 (+0.893) |
+| 45,320 | 6 -> 23 (+17) | 2,304 -> 14,772 (+12,468) | 0.057 -> 0.474 (+0.418) |
+
+Texture memory +10.9 MB (`b_moor_verge` and `smc_moor_verge_Ova` at 2048 px). About 10,000-11,500 tufts in 700 m of
+open Mountain (both sides), 6,500-7,000 where a cut bank or wall takes a side.
+
+**Reading** (sheets `work/mountain_verges2/sheets/`, private; section builds, offline): the verge now reads as rough
+grass with tufts of mixed height and tone to the fence and a little beyond, and the ground mottled at 2-10 m, where it was
+an even lawn. It is **not yet the film**: the tufts stand as separate clumps with smooth turf between them, where the
+film's first metre or two is a continuous band of long green grass and the straw beyond is unbroken. Closing that needs
+a continuous long-grass band (the fringe ribbons denser, not broken) rather than more cards, and the overlay's peat
+and rush patches can read as dark stains on a near slope (45,320 L, 50,620 L).
+
+**Also changed:** `moor_verge` is the turf of the lowland rough-verge strips (`scenery.verge_strips`: Brandish 56,736-
+57,080, Cronk-y-Voddy 16,825-17,150) and the Bungalow's green; the texture item changes their grain too (texture only,
+sheet `56900_brandish_texture_only.jpg`: a little greyer and mottled). The tufts do not reach them.
+
 ## Buildings (T-115, 20 Dec 2026): window glass, door leaves and slate size from photographs
 
 Chris, 19 Dec: "more photography, rather than building vectors"; the photographic work is "critical". Scope: the houses'

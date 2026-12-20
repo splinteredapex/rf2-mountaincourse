@@ -4208,6 +4208,23 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                     materials: [moor_verge, moor_grass, scrub], seam: moor_grass, chroma: [1.0, 1.03, 0.92],
                     chroma_k: 0.9, value: 1.0, edge_materials: [moor_verge], half_width_m: 3.5, edge_m: 1.0,
                     edge_soft_m: 0.8, edge_rgb: [0.97, 1.0, 0.93]}
+  # T-130 (20 Dec 2026, far lane; docs/photo-textures.md "Mountain verges"): the Mountain's verge rough, not mown. Low
+  # tussock and rush tufts (veg_moor cards, pipeline/moor_verge.py tufts) in bands [from m, to m past the road edge, m2 of
+  # ground per tuft] over stations 42,700-55,950 (eased over fade_m), dense at the tarmac and thinning to the fence and a
+  # little beyond, gathered in clumps (patches: moorart.patch_keep), mixed in height (height_m, lower in the first 0.6 m),
+  # tone (tones x the ground's tint, tint_share of it; tone_p within near_m of the edge greener: the film's bright strip
+  # at the tarmac) and kind (mix). Kind MoorCover (draw 400 m, LOD0 to 60 m + its cell); lod1_share of the taller keep
+  # one card at LOD1. Clear of wire fences, walls, hedges and barriers by fence_clear_m. With texture_budget
+  # moor_verge_rough (config/materials.yaml: the verge's own tussock-scale ground). SEEN: 2023 onboard 889.6, 945.0,
+  # 980.3, 1,047.6 s. ESTIMATED: every number. enabled: false = as lap 0.40.22.
+  mountain_tufts: {enabled: true, stations: [42700, 55950], fade_m: 150, kind: MoorCover,
+                   bands: [[0.15, 1.2, 0.26], [1.2, 3.0, 0.4], [3.0, 5.5, 1.0], [5.5, 9.0, 3.5]],
+                   height_m: [0.10, 0.40], radius_m: [0.15, 0.40], mix: {tussock: 0.8, rush: 0.2},
+                   tones: [[1.04, 1.01, 0.92], [0.96, 0.97, 0.88], [0.90, 0.99, 0.84]],
+                   tone_p: [0.45, 0.35, 0.20], tone_p_near: [0.25, 0.25, 0.50], near_m: 1.2,
+                   patches: {share: 0.55, soft: 0.7, waves_m: [1.5, 9.0]},
+                   tint_share: 0.85, foot: 0.8, lod1_share: 0.25, fence_clear_m: 0.4,
+                   max_drop_m: 0.30, max_rise_m: 0.30}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
