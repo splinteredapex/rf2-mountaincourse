@@ -1396,7 +1396,10 @@ def _petrol_brand(lay, c, z, t, f, P, w, d, h, kind, b):
         # totem_at: start (T-086, 19 Dec 2026, Ramsey after Parliament Square: the pole sign stands at the forecourt's
         # approach corner, 2023 onboard 778.3 s); default end, the far end as before
         end_ = -1.0 if b.get("totem_at", "end") == "start" else 1.0
-        xy = c + t * end_ * (w / 2 + 2.5) + rs * across
+        # totem_out_m (T-117, 20 Dec 2026, Bray Hill): how far beyond the canopy's end the totem stands; 2.5 as before.
+        # At Bray Hill the price totem stands at the canopy's approach corner by the road, just clear of the slab (SEEN
+        # 2022 car film 41.5 s, 2023 onboard 21.4 s).
+        xy = c + t * end_ * (w / 2 + float(b.get("totem_out_m", 2.5))) + rs * across
         yaw = math.radians(25.0)
         out = -t * math.cos(yaw) + rs * math.sin(yaw)
         out = out / np.linalg.norm(out)

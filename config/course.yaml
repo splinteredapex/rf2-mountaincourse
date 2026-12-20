@@ -4002,6 +4002,39 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     hedge_bank_clear: {enabled: true, set_back_m: 0.36}
     fence_ends: {enabled: true, post_m: 2.5, post_w_m: 0.12}
 
+  # T-117 objects follow-ups (20 Dec 2026, objects lane; docs/landmarks/bray-hill-filling-station.md). false = as lap
+  # 0.40.20 for that item.
+  # - bray_evf_t117: the EVF filling station at St Ninian's crossroads, Bray Hill (395-425 R) drawn by its landmarks
+  #   (config/landmarks.yaml "Bray Hill, EVF filling station ..."): the canopy on the mapped canopy outline with the
+  #   price totem at its approach corner by the road (it stood 2.5 m past the far end), the shop the two-storey red-brick
+  #   building with a red fascia over a glazed front (it was a cream single-storey box with large windows), and a paved
+  #   forecourt under the canopy (grass before). SEEN 2022 car film 39.5-42.5 s, 2023 onboard 21.4-21.8 s.
+  #   false = the film canopy and the white shop of film_buildings, as 0.40.20.
+  bray_evf_t117: true
+  # - crosby_roofs_t117: five houses on the left at Crosby (7,575-7,634 L, behind the Co-op and beyond the side road) take
+  #   the white render and grey slate the films show (data/building_fronts.csv rows with enabled crosby_roofs_t117); they
+  #   were drawn by the rule in magnolia or brick under orange-brown tile. SEEN 2023 onboard 164.2-165.2 s, 2022 car film
+  #   494.8-496.7 s. false = the rule's looks, as 0.40.20.
+  crosby_roofs_t117: true
+  #   hand_typed_t117: those rows' map ids whose house type (windows, doors, porch, as house_types draws them) stays on
+  #   under the hand row's look; without it a hand look on a building no film row styles drew a plain block. [] = as
+  #   0.40.20 (only the ids listed; every other hand row as before).
+  hand_typed_t117: ["2a1aaa0d", "82058078", "312fa77a", "58a3ee6e"]
+  # - milestone11_omit_t117: the 11th Milestone, 18,340 R: the map outline behind the low white-topped wall (10 m2,
+  #   4.8 m from the edge, map id 4c50106e) is left out (config/landmarks.yaml "11th Milestone, map outline by the green
+  #   store (right; not drawn)"). It was drawn as a grey pebble-dash outbuilding, in full view since T-084 round 2 put the
+  #   wall in place of the hedge. The films show only the open field and the green steel store (drawn from
+  #   data/marshal_huts.csv); the outline is ESTIMATED to be the store's own footprint. SEEN 2023 onboard 384.0-384.3 s,
+  #   2022 car film 1,084.5 s. false = the grey outbuilding drawn, as 0.40.20.
+  milestone11_omit_t117: true
+  # - victory_annex_t117: the Bungalow, the map's "Rotor Radar Stand-by Set House" (126 m2, about 65 m right of the road
+  #   by the Victory Cafe, 49,470) drawn as the cafe is, a low flat-roofed dark clad block with no windows or door
+  #   (config/landmarks.yaml "Bungalow, the stand-by set house beside the Victory Cafe"). The rule drew it as a cream
+  #   two-storey house with a hipped tiled roof, on the skyline. SEEN 2023 onboard 1,022.3 s and 1,023.5 s: only low
+  #   dark flat-roofed blocks on the skyline to the right (the 2022 car film is in fog there). false = the rule's house,
+  #   as 0.40.20.
+  victory_annex_t117: true
+
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
     closed: true

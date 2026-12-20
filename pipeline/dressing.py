@@ -1631,6 +1631,15 @@ class Dressing:
             if r["value"] == "scaffold" and builder.search(r["notes"]):
                 count("builders_scaffold_skipped")
                 continue
+            # race_day.t117.scaffold_not (T-117): [station, side, metres] of scaffold rows the films show are something
+            # already drawn (Bedstead 59,129 L: the green footbridge's ramp on the bank, 2023 onboard 1,218.6 s, Harrison
+            # 1,007.9 s); enabled false = as lap 0.40.20
+            t117_ = (self.c.get("race_day") or {}).get("t117") or {}
+            if r["value"] == "scaffold" and t117_.get("enabled", False) and any(
+                    sd_ in (r["side"], "B") and abs((r["a"] + r["b"]) / 2 - float(m_)) <= float(w_)
+                    for m_, sd_, w_ in t117_.get("scaffold_not") or []):
+                count("t117_scaffold_not")
+                continue
             v = r["value"]
             if not life_on and not on({"scaffold": "scaffold_platforms", "tv_tower": "tv_towers",
                                        "camera_platform": "tv_towers"}.get(v, "life")):
@@ -1850,6 +1859,15 @@ class Dressing:
         path = self._slice5_path()
         if path is None:
             return
+        # race_day.t117.extra_huts (T-117): a second file of rows in the same columns (Glen Tramman's green store), read
+        # after the first while race_day.t117.enabled is on; false = as lap 0.40.20
+        t117_ = (self.c.get("race_day") or {}).get("t117") or {}
+        extra_ = None
+        if t117_.get("enabled", False) and t117_.get("extra_huts"):
+            for base in (Path(getattr(self.sc, "root", "")), Path(__file__).resolve().parents[1]):
+                if (base / str(t117_["extra_huts"])).exists():
+                    extra_ = base / str(t117_["extra_huts"])
+                    break
         fs = self.film_stats
 
         def count(k):
@@ -1860,7 +1878,10 @@ class Dressing:
         drawn += [(m_, c2) for k2, m_, c2 in getattr(self.sc, "_log_points", []) if k2 == "marshal_hut"]
         zs_ = self.zs()
         side_road = getattr(self.sc, "on_side_road", None)
-        for r in _csv.DictReader(path.open(encoding="utf-8")):
+        rows_ = list(_csv.DictReader(path.open(encoding="utf-8")))
+        if extra_ is not None:
+            rows_ += list(_csv.DictReader(extra_.open(encoding="utf-8")))
+        for r in rows_:
             m_ = float(r["station_m"])
             j = self.idx(m_)
             if j is None:

@@ -1042,6 +1042,24 @@ race_day:
   #     the Ramsey Hairpin hut 39,336 R; RaceDay (solid), our own geometry, existing materials. false = as lap 0.40.15
   slice5: {marshal_huts: true}
   slice5_huts: {file: data/marshal_huts.csv}
+  # t117 (T-117, 20 Dec 2026, objects follow-ups; docs/race-dressing.md "T-117"). Appended at the end of race_day so no
+  # pinned line moves. enabled: false = as lap 0.40.20.
+  #   rows: corrections to film rows, as mouth_fixes rows. Milntown 36,611-36,636 L: the blue sheeting is the skirt round
+  #     the white cottage at the road edge (2023 onboard 742.1 s: portaloo, marshal, then the sheeting along the cottage's
+  #     front to its far end; 742.4-743.1 s shrubs and hedge to the kerb, no barrier), so it stands in front of the
+  #     cottage (map 36,595 L). SEEN 2023; ends ESTIMATED +-5 m (one film shows it: the car film and the 360 lap are not
+  #     race week).
+  #   scaffold_not: [station, side, +-metres] of film scaffold rows that are something already drawn. Bedstead 59,129 L
+  #     (Harrison 1,008.4 s "dark metal steps and railed platform on the bank"): the green footbridge's ramp and stairs
+  #     down the left bank (2023 onboard 1,218.6 s, Harrison 1,007.9 s), drawn by the footbridge landmark.
+  #   extra_huts: data/marshal_huts_t117.csv, rows as data/marshal_huts.csv: Glen Tramman's green store, 35,078 R.
+  t117:
+    enabled: true
+    rows:
+      - {film: video_2023, side: L, value: sheeted_fence, from_m: 36611, to_m: 36636, to_from_m: 36586, to_to_m: 36604,
+         why: "blue sheeting round the white cottage at the road edge, portaloo at its near end (2023 742.1 s); shrubs and hedge to the kerb after it (742.4-743.1 s). SEEN; ends ESTIMATED"}
+    scaffold_not: [[59129, L, 8]]
+    extra_huts: data/marshal_huts_t117.csv
 
 woodland:
   # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards

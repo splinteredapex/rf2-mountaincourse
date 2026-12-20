@@ -220,6 +220,12 @@ def apply(sc, surface, out=None):
             continue
         if r["value"] == "petrol_station":
             mid = (a + b) / 2
+            # a landmark forecourt that claims the filling station's rows (`claims_petrol_rows: true`, T-117, Bray Hill):
+            # the row is that landmark, so it styles no neighbour (with the canopy drawn by the landmark, the Bray Hill
+            # rows fell through to the house styling and turned the semis beyond it stone, white and brick)
+            if any(i in landmark and lm_by[i].get("claims_petrol_rows") and p[2] == side and
+                   abs((p[0] + p[1]) / 2 - mid) < 160.0 for i, p in enumerate(placed)):
+                continue
             roofs = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and i not in landmark
                      and abs((p[0] + p[1]) / 2 - mid) < 160.0 and (sc.buildings[i][0].get("class") or "") == "roof"]
             if q >= 4 and roofs and not any(abs(c_[0] - mid) < 200.0 and c_[1] == side for c_ in sc.film_canopies):

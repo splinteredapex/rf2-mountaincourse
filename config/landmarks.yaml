@@ -5488,3 +5488,66 @@ landmarks:
     measured: footprint 49 m2, 4.2 m from the road edge (map), drawn as a cottage on lap 0.40.15
     seen: car 2022 2,040.8 s and 360 lap 2,324.5-2,325.0 s - the gate pier, the wall's end, two green steel stores on hard-standing and a portaloo, the open field behind; no house
     estimated: that the outline is the stores' hard-standing or an old mapping; the stores themselves are drawn by race_day.slice5
+
+  # ---- Bray Hill, the EVF filling station at St Ninian's crossroads (T-117, 20 Dec 2026; switch scenery.bray_evf_t117,
+  # false = the film canopy and white shop of film_buildings, as lap 0.40.20; docs/landmarks/bray-hill-filling-station.md).
+  # The films (2022 car film 39.5-42.5 s, 2023 onboard 21.4-21.8 s) read EVF on the canopy in both: a red fascia (orange-red
+  # in the 2023 sun) with a white EVF badge, the orange EVF price totem at the canopy's approach corner by the road, the
+  # shop behind the canopy a two-storey red-brick building under a hipped dark grey roof with a red fascia over a glazed
+  # front. Race week (2023): yellow barriers and an air fence along its kerb, people on the forecourt (not drawn).
+  - name: Bray Hill, EVF filling station canopy (right)
+    switch: bray_evf_t117
+    station_ref: [395, 420]
+    side: R
+    within_m: 15
+    area_m2: [125, 145]
+    model: forecourt
+    model_only: true
+    claims_petrol_rows: true         # the films' filling-station rows here are this canopy: they restyle no neighbour
+    model_opts: {stripe: sign_red, fill: 1.0, h: 4.3, max_w: 18, max_d: 9, brand: evf, along_road: true,
+                 brand_opts: {totem_at: start, totem_out_m: 1.0}}
+    style: {kind: forecourt}
+    measured: the canopy's outline 17.4 x 8.4 m, 134 m2, class roof (map, Overture 7fb0f603), its long side along the road
+    seen: 2022 car film 39.5-41.5 s and 2023 onboard 21.4 s - a flat canopy on posts beyond the crossroads on the right, the red fascia with a white EVF badge (the chevron and EVF) at its approach end, the orange price totem with its white EVF head standing at the approach corner by the road, pumps under it; the 2023 onboard 21.8 s the same canopy behind the race barriers
+    estimated: clear height 4.3 m, the posts and pump islands (the forecourt model's), the totem's size (1.3 x 4.6 m) and its place 1 m clear of the canopy's end
+
+  - name: Bray Hill, EVF filling station shop (right)
+    switch: bray_evf_t117
+    building: "EVF Today's Express, Bray Hill"
+    style: {kind: shop, wall: brick_red, roof: tile_grey, roof_shape: hipped, storeys: 2, chimneys: 0, sign_look: sign_red, shopfront: true}
+    measured: footprint 126 m2, 14.5 x 12.7 m, 8 m from the road edge (map, Overture a6234dc1, named "EVF Today's Express, Bray Hill")
+    seen: 2022 car film 41.5-42.5 s - behind the canopy a two-storey red-brown brick building under a hipped dark grey roof, a red fascia across the ground floor over a glazed shop front and door; the 2023 onboard 21.8 s the brick upper floor and the red fascia behind the barriers and the crowd
+    estimated: heights, the fascia's depth; the shop's own lettering is read in one film only (2022 car film 41.5 s, a white panel on the fascia) and is not drawn
+
+  - name: Bray Hill, EVF filling station forecourt ground (right)
+    type: ground
+    switch: bray_evf_t117
+    station_ref: [395, 425]
+    side: R
+    from_edge_m: 0.5
+    to_edge_m: 14
+    material: hardstanding
+    seen: 2022 car film 41.5-42.5 s - the forecourt paved from the kerb to the shop, a low brick wall at its kerb
+    estimated: extent (stations +-5 m, depth to the shop's front); the surface drawn as pale concrete
+
+  # ---- The 11th Milestone (T-117, 20 Dec 2026; switch scenery.milestone11_omit_t117, false = the grey outbuilding drawn
+  # as lap 0.40.20). As Sky Hill above: a map outline where the films show only a marshals' store.
+  - name: 11th Milestone, map outline by the green store (right; not drawn)
+    switch: milestone11_omit_t117
+    station_ref: [18330, 18350]
+    side: R
+    within_m: 15
+    area_m2: [6, 14]
+    omit: true
+    measured: footprint 10 m2, 4.8 m from the road edge (map id 4c50106e), drawn by the rule as a grey pebble-dash outbuilding
+    seen: 2023 onboard 384.0-384.3 s and 2022 car film 1,084.5 s - the low white-topped wall, the open field behind it and the green steel store further on by the gate; no grey building
+    estimated: that the outline is the green store's own footprint (the store is drawn by race_day.slice5 from data/marshal_huts.csv at 18,350 R)
+
+  # ---- The Bungalow (T-117, 20 Dec 2026; switch scenery.victory_annex_t117, false = the rule's cream house as lap 0.40.20)
+  - name: Bungalow, the stand-by set house beside the Victory Cafe (right)
+    switch: victory_annex_t117
+    building: Rotor Radar Stand-by Set House
+    style: {kind: outbuilding, wall: cladding_grey, roof: slate_dark, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprint 126 m2, about 65 m from the road on the right by the Victory Cafe (map, named "Rotor Radar Stand-by Set House")
+    seen: 2023 onboard 1,022.3 s and 1,023.5 s - on the skyline to the right only low dark flat-roofed blocks (the cafe and a smaller block beside it); no cream two-storey house. The 2022 car film is in fog here (2,727 s)
+    estimated: that the map outline is the smaller dark block beside the cafe; its height and cladding drawn as the cafe's

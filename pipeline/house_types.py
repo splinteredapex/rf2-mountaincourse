@@ -951,7 +951,11 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     if not c.get("enabled", True):          # not "on": YAML reads a bare on as true, the key
         return False
     override = ctx.get("override")
-    if override and not str(override.get("_source", "")).startswith("film"):
+    # hand_typed_t117 (T-117, Crosby roofs): a data/building_fronts.csv look on a building no film row styles (`_hand`)
+    # made it a plain block (as a landmark); the map ids listed keep their house type under the hand row's look
+    hand_typed = override and override.get("_hand") and \
+        str(r.get("id", ""))[:8] in {str(i_)[:8] for i_ in (sc.c.get("hand_typed_t117") or [])}
+    if override and not str(override.get("_source", "")).startswith("film") and not hand_typed:
         return False                                # a landmark keeps its own look and model
     lm = getattr(sc, "landmarks", None)
     if lm is not None and lm.for_building(idx):

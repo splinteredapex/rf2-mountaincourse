@@ -376,6 +376,53 @@ Sheets (render beside two films, `work/marshal_huts/sheets/cmp_*.jpg`, private),
 - The audit's 494.5 s run (white piers) and 743.7 s run (the film has it on the other side): not drawn.
 - The 2025 Bungalow's yellow barriers with blue sheeting (the 2023 blocks are drawn). Guthrie's coping band (edge lane).
 - Hedges and their fringes inside air fences and bales: done in T-049 (`scenery.hedges_behind_barriers`, `docs/hedges.md`).
-- Marshals' huts: slice 5 drew the five the films confirm; the rest of the 74 corners have none, or one already drawn (`data/marshal_huts_survey.csv`). Not confirmed: Glen Tramman 35,075 R.
+- Marshals' huts: slice 5 drew the five the films confirm; the rest of the 74 corners have none, or one already drawn (`data/marshal_huts_survey.csv`). Glen Tramman 35,078 R, confirmed by T-117 in two films, is drawn from `data/marshal_huts_t117.csv`.
 - Rule kinds stay off with `life` (ESTIMATED, no film row): `marshal_posts_at_corners`, the `tv_towers` list,
   `enclosures`.
+
+## T-117 (20 Dec 2026): objects follow-ups
+
+All of these sit behind `race_day.t117.enabled` in `config/dressing.yaml`, appended at the end of `race_day` so that no
+pinned line moves. The exception is Hailwood's, which is unchanged. `false` = as lap 0.40.20.
+
+- **Glen Tramman, 35,078 R: the green store, now drawn.** A dark green, flat-topped box of about portaloo height stands
+  in the field behind the fence and the red-and-white blocks, 15-25 m back.
+  - SEEN: 2023 onboard 712.0 s (June); 2025 360 lap 2,272.5 s, yaw 60 (April), with a blue portaloo beside it.
+  - Drawn as `steel_store` from `data/marshal_huts_t117.csv`, through `race_day.t117.extra_huts`.
+  - ESTIMATED: what it is, its size (2.4 x 2.2 x 2.3 m), 20 m back, station +-10 m.
+  - Cost: +2 objects (metal roof and wall groups), about +100 triangles.
+  - The section render from the road does not show it clearly over the bank: check it in the next lap build.
+- **Milntown, 36,586-36,604 L: the blue sheeting moved.** The 2023 onboard at 742.1 s shows the white cottage at the
+  road edge (mapped 36,595 L) skirted in blue sheeting, with a portaloo at its near end. From 742.4 s to 743.1 s there are
+  shrubs and hedge to the kerb, with no barrier.
+  - The survey row `video_2023 L sheeted_fence 36,611-36,636` was about 20 m late. A `race_day.t117.rows` entry moves it
+    to 36,586-36,604.
+  - SEEN: 2023 only (the car film and the 360 lap are not race week). Ends ESTIMATED +-5 m.
+- **Bedstead, 59,129 L: the film scaffold is dropped.** The survey row (Harrison 1,008.4 s, "dark metal steps and
+  railed platform on the bank") is the green footbridge's ramp and stairs down the left bank. These are SEEN in the 2023
+  onboard at 1,218.6 s and Harrison at 1,007.9 s, and are already drawn by the footbridge landmark.
+  `race_day.t117.scaffold_not: [[59129, L, 8]]` skips the row. Cost: one scaffold fewer.
+- **Hailwood's Height sentry box, 50,532 L: left as it is.** The box moves with the season:
+  - in race week it stands before the direction sign, about 50,520-50,535 (2023 onboard 1,045.6-1,046.5 s);
+  - in April it stands after the sign, about 50,570-50,590 (2022 car film 2,782.5-2,783.5 s; 2025 360 lap).
+
+  Race-week dressing follows the race film, so the drawn station (`data/raceday_survey.csv` 50,526 L, 2023 1,046.0 s)
+  is right.
+- **The K tree and the Conker Fields, 35,700-35,940 L: the scrub cards are not the objects lane's.** The lap
+  0.40.17 and 0.40.18 renders at 35,752 show tall, flat, spiky cards in the field far to the left. The films show mown
+  grass under the avenue's trunks and the parkland trees, behind post-and-rail, with no scrub (2023 onboard
+  724.9-729.7 s; 2022 car film 2,021.5-2,038 s).
+  - A section build of 35.55-36.05 km draws none of them. Its woodland understorey and edge scrub (`dressing.py`,
+    `scenery.stable_woods` on, so the same as in the lap) place nothing in that range. Leaving them out there changed
+    no byte, so no change was made.
+  - The cards stand beyond the section's reach, so they are far vegetation: a brief for the far lane (`horizon.py`,
+    far tree cards), to be read on a lap render at 35,752.
+- **The 11th Milestone, 18,340 R: the grey outbuilding is no longer drawn** (switch `scenery.milestone11_omit_t117`).
+  A 10 m2 map outline 4.8 m behind the low white-topped wall was drawn as a pebble-dash outbuilding. The films show
+  only the open field and the green steel store (2023 onboard 384.0-384.3 s; 2022 car film 1,084.5 s). The outline is
+  left out by an `omit` landmark.
+- **The Bungalow, beside the Victory Cafe (49,518 R, about 65 m right): drawn as the cafe** (switch
+  `scenery.victory_annex_t117`). A building, not dressing, noted here with the rest of T-117. The map's
+  "Rotor Radar Stand-by Set House" (126 m2) was drawn by the rule as a cream two-storey house with a hipped tiled roof
+  on the skyline. The 2023 onboard (1,022.3 s, 1,023.5 s) shows only low dark flat-roofed blocks there. It now takes
+  the Victory Cafe landmark's style. The 2022 car film is in fog there.

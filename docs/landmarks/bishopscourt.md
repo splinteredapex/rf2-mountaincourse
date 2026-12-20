@@ -116,3 +116,19 @@ ESTIMATED:
   1,720-1,722 s). There is no solid brown slab.
 - **25,343-25,386 R:** a 1 m grass strip, then a low stone wall (about 1 m) with the two glen piers in its line at
   25,367. The open gravel apron starts at the yard mouth, 25,386. Source: 2022 car film 1,470.8-1,472.0 s.
+
+## T-117 (20 Dec 2026): the post box and the glen piers, read again
+
+- **The post box, about 25,200 L: left, brief below.** It is drawn from the map point (`placements.csv` post_box
+  25,205, 8.1 m left) by `pipeline/scenery.py`'s furniture pass. That is the edge lane's file, not touched here. The
+  section render shows it standing on the lawn behind the wall. The films show the capped stone pier at the wall's head
+  (360 lap 1,722.5-1,723.4 s, 2022 car film 1,462.5 s, 2023 onboard 522.35 s). At their resolution the box in the pier
+  cannot be made out beyond the 360 lap's red patch (1,724 s). ESTIMATED: the box is set in the pier's road face.
+- **The stone pier beside the cream glen piers, 25,350 R: already gone.** The current base (lap 0.40.20's code) draws the
+  low wall running into the cream piers with no stone pier beside them (section render at 25,350). This matches the
+  2022 car film 1,470.5 s and the 2023 onboard 524.9 s. Lap 0.40.17 still had it. No change.
+
+### Brief for the `scenery.py` owner
+
+- Skip the map post box at 25,205 L. Draw a red box set in the road face of the wall-head pier at about 25,194 L, 0.5 m
+  up, flush with the stone. Sources: as above.
