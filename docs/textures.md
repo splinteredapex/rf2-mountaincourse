@@ -230,6 +230,9 @@ the PC now build the same thing, where the older `photo:` grain lives only in `p
 `assets/cc0/CREDITS.md`. Switch: `config/materials.yaml` `cc0` (`enabled: false` for all, `enabled: false` on a line
 for one detail, or `python pipeline/textures.py <section> --no-cc0`); without a set the photo grain or the generator is
 used as before. Order: CC0 set, then the private photo grain, then `pipeline/texgen.py`.
+Wikimedia Commons files are also a source when the file's own page says CC0 or public domain (T-113 round 2, 20 Dec
+2026: the beech hedge face `hedge_photo`, quilted into a seamless tile by `tools/photo_tile.py`); never CC-BY or CC-BY-SA.
+The same photo fills the leaf atlases' leaves through `textures.photo_fill` (alpha untouched): `docs/photo-textures.md`.
 
 How a set is used (`pipeline/textures.py` `cc0_detail`): the scan's colour map is normalised to mean 1 and made
 **brightness only** (`chroma: 0`, evaluation-20261213: colour belongs to the macro and vertex colour), so every material

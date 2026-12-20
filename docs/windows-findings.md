@@ -3473,3 +3473,16 @@ Branch `photo-textures`. Full record: `docs/photo-textures.md`. No lap build, no
 - Switches off: the lapview's 111 textures byte-identical to 0.40.14. Geometry: section 59.3-59.95 km identical on and
   off apart from textures. Texture memory +28.7 MB, alpha cost unchanged (59,700: 17.311 screens).
 - To check in the game: kerb brightness in sun, render walls with normal maps, stone hue, footway repeat at 4 m.
+
+## 20 Dec, 01:10: photo textures round 2 (T-113): hedge face, leaves, bark, painted kerbs; offline renders only, no game run
+
+Branch `photo-textures-2`. Full record: `docs/photo-textures.md` "Round 2". No lap build, no export, no game run.
+- **Road surface and road paint: unchanged.** No item touches a road material, the tarmac or paint grains or the road's
+  PBR maps. The painted kerb blocks move off `line_white` onto `kerb_paint_white` / `kerb_paint_black` (the kerb's own
+  skin, `course.yaml` `raised_kerbs_t109.kerb_paint_t113`); `line_white` itself is unchanged.
+- On: hedge face from a CC0 beech hedge photo (Commons), the hedge fringe and the near leaf clusters filled with the same
+  leaves (alpha untouched), smooth bark from ambientCG Bark005 and darker, plain kerb a step darker. Off: the same fill on
+  the tree crowns (flattens their sub-clumps).
+- Texture memory +0 MB; alpha cost unchanged (59,700: 17.562 screens on 0.40.16); with the items off the touched DDS are
+  byte-identical to 0.40.16.
+- To check in the game: hedge face at speed (shimmer, repeat), tall hedges' evenness, kerb tone in sun, beech trunk hue.

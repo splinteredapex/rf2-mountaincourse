@@ -14,6 +14,7 @@ or with part of the scan's own colour kept around that mean where a detail sets 
 | Folder | Set | Library | Authors | URL | Licence | Fetched | Real size -> tile, stored |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `asphalt_04` | Asphalt 04 | Poly Haven | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/asphalt_04 | CC0 1.0 | 2026-12-19 | 4.04 m -> 4 m, 2048 px |
+| `Bark005` | Bark 005 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Bark005 | CC0 1.0 | 2026-12-20 | 2.0 m -> 2.0 m, 2048 px |
 | `bark_brown_02` | Bark Brown 02 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/bark_brown_02 | CC0 1.0 | 2026-12-13 | 1.0 m -> 1.0 m, 2048 px |
 | `castle_wall_slates` | Castle Wall Slates | Poly Haven | Rob Tuytel | https://polyhaven.com/a/castle_wall_slates | CC0 1.0 | 2026-12-13 | 2.5 m -> 2.0 m, 2048 px |
 | `chinese_hackberry_bark` | Chinese Hackberry Bark | Poly Haven | Charlotte Baglioni | https://polyhaven.com/a/chinese_hackberry_bark | CC0 1.0 | 2026-12-13 | 1.8 m -> 2.0 m, 2048 px |
@@ -24,6 +25,7 @@ or with part of the scan's own colour kept around that mean where a detail sets 
 | `Grass001` | Grass 001 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass001 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 2048 px |
 | `Grass004` | Grass 004 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass004 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 2048 px |
 | `gravel_floor_02` | Gravel Floor 02 | Poly Haven | Jenelle van Heerden, Dimitrios Savva | https://polyhaven.com/a/gravel_floor_02 | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
+| `hedge_photo` | Hedge face (beech, quilted from CC0 photos) | Wikimedia Commons | Abraham | https://commons.wikimedia.org/wiki/File:20250630_Fagus_sylvatica_beech_hedge_Panewniki_Katowice_02.jpg | CC0 1.0 | 2026-12-20 | 4.0 m -> 4.0 m, 4096 px |
 | `pebble_cemented_floor` | Pebble Cemented Floor | Poly Haven | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/pebble_cemented_floor | CC0 1.0 | 2026-12-13 | 1.56 m -> 2.0 m, 2048 px |
 | `Rock030` | Rock 030 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Rock030 | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
 | `rock_wall_05` | Rock Wall 05 | Poly Haven | Dario Barresi, Charlotte Baglioni | https://polyhaven.com/a/rock_wall_05 | CC0 1.0 | 2026-12-13 | 2.26 m -> 2.0 m, 4096 px |

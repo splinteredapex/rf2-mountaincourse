@@ -96,3 +96,59 @@ New code: `cc0_detail` key `ao_keep` (`pipeline/textures.py`), the material pass
 
 Kerb brightness in sun beside the tarmac; the relief of render walls with normal maps on; stone hue under game light;
 footway stains and the 4 m repeat; the woodland floor; how the new maps hold at speed (mips, shimmer).
+
+## Round 2 (20 Dec 2026): the hedge face, the leaves, bark and the painted kerbs from photographs
+
+Sources (all checked on the file's own page; credits in `assets/cc0/CREDITS.md`, each set's `source.json`):
+
+- **hedge_photo** (new, 13.3 MB): Wikimedia Commons "20250630 Fagus sylvatica beech hedge Panewniki Katowice 02.jpg",
+  author Abraham, **CC0**, 4000 x 3000. Two crops, light evened over 0.6 m, quilted into a seamless 4 m tile (4096 px)
+  by `tools/photo_tile.py` (toroidal image quilting with minimum-error cuts; normal and height from the evened
+  luminance; normal and rah stored at half size). Real size ESTIMATED (2,300 px a metre, from the leaf size).
+- **Bark005** (new, 2.6 MB): ambientCG Bark005, **CC0**. The 2048 x 1024 map stacked into a 2 x 2 m square. Real size ESTIMATED.
+- Searched and not usable: Poly Haven and ambientCG have no hedge, ivy-face or crown scans (ambientCG "Foliage" is grass
+  blades; LeafSet are single leaves, already used). Other Commons CC0 hedges were in shade or seen at a grazing angle
+  (observation only). Nothing from the films, the owner's photos or any game.
+
+Changes (`config/materials.yaml` `texture_budget.items`; each `false` = the textures of round 1, byte-identical):
+
+| Item | What | State |
+| --- | --- | --- |
+| `photo_hedge_face` | `cc0.details.hedge` = hedge_photo (chroma 0.35, normal 0.6); the mean colour still from the material | **on** |
+| `photo_hedge_edge` | the cut-out fringe (hedge_edge) keeps its drawn sprays' light, colour and alpha; the leaves inside come from the same photo (`textures.photo_fill`) | **on** |
+| `photo_clusters` | the same fill on the near leaf clusters (veg_clusters) | **on** |
+| `photo_crowns` | the same fill on the tree crowns (veg_crowns) | **off**: flattens the drawn sub-clumps into an even leaf blanket at 1:1, no better against the sky at 2,200 or 35,880 |
+| `photo_bark` | `bark_smooth` = Bark005, colour [115,112,104] -> [94,92,84] | **on** |
+| `photo_kerb_tone` | plain kerbstone [110,109,104] -> [98,97,92] | **on** |
+| `course.yaml` `raised_kerbs_t109.kerb_paint_t113` | painted kerb blocks on `kerb_paint_white` / `kerb_paint_black` instead of `line_white` / `trim_black` (`pipeline/kerbstones.py`, material names only) | **on**; false = the skin of 0.40.16 |
+
+`photo_fill` (pipeline/textures.py) = low-pass of the drawn atlas x high-pass of the photo, on green texels only, so limbs and
+bark keep their drawing and **alpha is never changed** (trims, outlines and overdraw exactly as drawn).
+
+Readings (offline renders, 1920 x 1080 a screen, 0.9 m eye; sheets and 1:1 swatches in `work/photo_textures/sheets2/`;
+rendered with crowns on, which the final config turns off):
+
+- Hedge face: the lime-and-black blotches are gone and the face reads as leaves with depth at 3-15 m (33,300 R, 25,300,
+  the Conker Fields' clipped hedge at 35,880 R, the grazing view at 33,150); no repeat visible along the hedge, including
+  at a grazing angle. Weakness: on tall hedges (9,590 R, 18,450 R) it is an even "wallpaper" with less mass-scale light
+  than the blotchy face had. A light wander inside the 4 m tile would repeat every 4 m, so that form belongs to the
+  hedge macro (smc_hedge) and the bush geometry (edge lane), not the tile. The lime at 9,590 R is gone.
+- Hedge edge and clusters: real leaves, matching the face; outline unchanged. Clearly better at 1:1.
+- Bark: the pale speckled "concrete pillar" trunks (Conker Fields' beech at 35,960 L, the woodland at 25,300) are now a
+  smooth mid grey-tan with no lichen blobs. Better; the hue under game light is to be judged.
+- Painted kerbs (35,752, 35,880, 38,140): the white a painted grey-white rather than road-paint white, the black a dark
+  grey; less glaring. Plain kerb a step darker.
+
+Budgets: texture memory **+0 MB** (27 DDS on the p2f pack, sizes identical on and off); repo +15.9 MB (hedge_photo 13.3,
+Bark005 2.6). Alpha cost unchanged by construction (no cut-out geometry or alpha changed; the atlases' alpha checked
+byte-identical): lap 0.40.16 at 59,700 = 17.562 screens, 33,300 = 5.931, 13,500 = 14.717. Draw calls: the painted
+kerb skin adds the two `kerb_paint_*` materials to Markings chunks with painted kerbs (up to +2 per such chunk).
+Switch-off proof: with the round 2 items off, every DDS they touch (c_hedge, n_hedge, s_hedge, smc_hedge_*, hedge_edge,
+veg_clusters, veg_crowns, the bark_smooth maps) is byte-identical to lap 0.40.16's; `tests/test_photo_textures.py`
+checks that all items off = the config without them.
+
+What is left: the tree crowns' look is limited by the card shapes and mass form (edge lane), not the leaf texture; the
+tall hedges' mass-scale light (macro or bushes, edge lane); the verge grass at the road's edge (not started).
+
+What to judge in the game: the hedge face at speed (shimmer, mips, any 4 m repeat), tall hedges' evenness, the fringe
+against the sky, painted and plain kerb tone in sun beside the tarmac, the beech trunks' hue.

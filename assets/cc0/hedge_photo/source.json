@@ -1,0 +1,49 @@
+{
+ "asset": "hedge_photo",
+ "name": "Hedge face (beech, quilted from CC0 photos)",
+ "source": "Wikimedia Commons",
+ "authors": [
+  "Abraham"
+ ],
+ "url": "https://commons.wikimedia.org/wiki/File:20250630_Fagus_sylvatica_beech_hedge_Panewniki_Katowice_02.jpg",
+ "licence": "CC0 (checked on each file's metadata)",
+ "fetched": "2026-12-20",
+ "real_m": 4.0,
+ "tile_m": 4.0,
+ "size": 4096,
+ "photos": [
+  {
+   "title": "File:20250630 Fagus sylvatica beech hedge Panewniki Katowice 02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:20250630_Fagus_sylvatica_beech_hedge_Panewniki_Katowice_02.jpg",
+   "author": "Abraham",
+   "licence": "CC0",
+   "date": "2025-06-30 07:56:26",
+   "crop_px": [
+    0,
+    300,
+    2480,
+    2100
+   ]
+  },
+  {
+   "title": "File:20250630 Fagus sylvatica beech hedge Panewniki Katowice 02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:20250630_Fagus_sylvatica_beech_hedge_Panewniki_Katowice_02.jpg",
+   "author": "Abraham",
+   "licence": "CC0",
+   "date": "2025-06-30 07:56:26",
+   "crop_px": [
+    2000,
+    300,
+    4000,
+    2340
+   ]
+  }
+ ],
+ "maps": {
+  "albedo": "albedo.jpg",
+  "normal_dx": "normal.jpg",
+  "rough_ao_height": "rah.jpg"
+ },
+ "stored": "albedo full size; normal and rah half size",
+ "processed": "cropped, scaled (leaf_scale 1.0), light evened over 0.6 m, quilted on a torus (16 x 16 patches of 0.34 m, seed 113); relief from luminance; tools/photo_tile.py"
+}

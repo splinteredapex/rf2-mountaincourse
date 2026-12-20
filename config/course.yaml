@@ -2935,7 +2935,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   row_switches (T-111, 19 Dec 2026): survey rows by id prefix; T111 = the Conker Fields' two painted kerb runs and
   #   the plain stretch between (35,685-35,790 L and 35,862-35,920 L black and white, 35,790-35,862 L none;
   #   docs/landmarks/k-tree.md). T111: false = the kerb of lap 0.40.16 there (no rows read; the flat band).
-  raised_kerbs_t109: {enabled: true, row_switches: {T111: true}}
+  #   kerb_paint_t113 (T-113 round 2, 20 Dec 2026; docs/photo-textures.md): the skin's white and black blocks in the
+  #   painted-concrete materials kerb_paint_white / kerb_paint_black (config/materials.yaml photo_kerb_paint: the
+  #   kerbstone's CC0 concrete grain under worn paint), not the road paint's line_white and the atlas black. Road paint
+  #   on the tarmac is untouched. false = the skin of lap 0.40.16 (keep photo_kerb_paint on while this is true).
+  raised_kerbs_t109: {enabled: true, row_switches: {T111: true}, kerb_paint_t113: true}
   # survey_fix_exact_ends (0.35.0, review-v0.34.0 section 2, Kirk Michael 23,140 L): a hand fix or frame-height row ends
   # to the metre; the rest of a 10 m cell it only touches keeps the survey rows' edge (scenery._survey_edges). false =
   # whole cells, as 0.34.0.

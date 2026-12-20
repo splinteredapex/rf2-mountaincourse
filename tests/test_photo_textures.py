@@ -25,7 +25,7 @@ ITEMS = {k: v for k, v in RAW["texture_budget"]["items"].items() if k.startswith
 ROAD_MATS = [m for m, s in RAW["materials"].items() if isinstance(s, dict) and m != "pavement"
              and (s.get("uv") == "road" or s.get("detail") in textures.PROTECTED_DETAILS or m.startswith("line_"))]
 # items left off on the evidence of the trial renders (docs/photo-textures.md): no visible gain at the driver's eye
-OFF_BY_EVIDENCE = {"photo_grass_colour"}
+OFF_BY_EVIDENCE = {"photo_grass_colour", "photo_crowns"}   # crowns: round 2 review, the fill flattens the drawn sub-clumps
 
 
 def _applied(off=()):
@@ -93,7 +93,7 @@ def test_new_details_are_complete_and_credited():
             assert (folder / f).exists(), (dname, f)
         meta = json.loads((folder / "source.json").read_text(encoding="utf-8"))
         assert meta["licence"].startswith("CC0") and meta["url"] in credits, dname
-        assert meta["source"] in ("Poly Haven", "ambientCG"), dname
+        assert meta["source"] in ("Poly Haven", "ambientCG", "Wikimedia Commons"), dname   # Commons: CC0 photos (round 2)
 
 
 def test_photo_grain_keeps_mean_and_some_colour():
