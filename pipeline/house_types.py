@@ -953,8 +953,11 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     override = ctx.get("override")
     # hand_typed_t117 (T-117, Crosby roofs): a data/building_fronts.csv look on a building no film row styles (`_hand`)
     # made it a plain block (as a landmark); the map ids listed keep their house type under the hand row's look
+    # hand_typed_t120 (T-120, the QA of lap 0.40.19): the same for the QA's houses, while scenery.qa_buildings_t120 is on
+    typed_ids = list(sc.c.get("hand_typed_t117") or []) + \
+        (list(sc.c.get("hand_typed_t120") or []) if sc.c.get("qa_buildings_t120", False) else [])
     hand_typed = override and override.get("_hand") and \
-        str(r.get("id", ""))[:8] in {str(i_)[:8] for i_ in (sc.c.get("hand_typed_t117") or [])}
+        str(r.get("id", ""))[:8] in {str(i_)[:8] for i_ in typed_ids}
     if override and not str(override.get("_source", "")).startswith("film") and not hand_typed:
         return False                                # a landmark keeps its own look and model
     lm = getattr(sc, "landmarks", None)

@@ -3697,3 +3697,53 @@ Branch `hedges-r5`. Full record: `docs/hedges.md` "Round 5". No lap build, no ex
 - Cost: triangles unchanged, objects +2-4 per view, alpha unchanged, +22.4 MB (one albedo). Collision unchanged.
 - To check in the game: no lighter scalloped layer two-thirds up at 33,300 R and 9,590 R; no gap under the hedge at
   33,300-33,320 R; clipped garden hedges even, not blotchy; the Conker bank stone not too dark.
+
+## 20 Dec 2026: T-120, roofs drawn by rule and the QA's building actions (section builds only; no lap build, no game run)
+
+Branch `roofs-rule`. Each change ships on, behind its own switch; `false` = as lap 0.40.20.
+Road paint, surface, line: none. In every on/off pair `track.obj` is byte for byte the same.
+
+**Roof shares** (`scenery.roof_rule_t120`). Why: the rule made one in two of the roofs nobody names red, brown or grey tile.
+Counted from lap backup 0.40.19 (the rule re-run on every map outline and joined to `buildings.csv`; a roof counts as the
+rule's where it equals the generic pick and no film note names a roof, Bray Hill's 1930s ranges left out): 825 roofs,
+410 of them tiled, 182 tiled within 25 m. (T-117 counted 321 by another method.) The sample: 70 of the 182, spread over
+the lap, read in the April 2022 car film and the 2025 360 lap (2023 onboard below 3 km). 360 times come from the QA's
+station-time pairs (ESTIMATED to a few seconds). 26 were hidden. Of the 44 read: 34 grey slate, 4 grey concrete tile,
+3 brown and 3 red tile (`data/roof_rule_sample.csv`). So only 10 of 44 rule-tiled roofs are really tiled, 6 of them
+warm. No clear difference between town and country, or by kind, in a sample this size: one table lap-wide,
+slate_grey 6.5, slate_dark 1.2, tile_grey 0.9, tile_brown 0.9, tile_red 0.5. The Ramsey edge, 38,900-39,600 (lap
+stations), takes tile_brown 3, tile_red 2, tile_grey 1, slate_grey 2 (QA 360 2587.5 and 2629.8-2632.6 s; sample 39,169 R).
+Seeded by the building's id alone; the old draw is still made, so every later choice is unchanged.
+
+| Rule roofs | slate_grey | slate_dark | tile_grey | tile_brown | tile_red | tiled |
+| --- | --- | --- | --- | --- | --- | --- |
+| Lap-wide, before | 335 | 80 | 178 | 165 | 67 | 410 |
+| Lap-wide, after | 525 | 104 | 72 | 76 | 48 | 196 |
+| Within 25 m, before | 161 | 40 | 76 | 87 | 19 | 182 |
+| Within 25 m, after | 248 | 48 | 29 | 34 | 24 | 87 |
+
+Cost: none. Section 58.3-58.95 km with only this switch on: 99,595 scenery faces and 223 scenery objects, as off.
+
+**Barns that are houses** (`scenery.barn_fix_t120`). Why: QA (T-119) found houses drawn as farm barns with metal roofs.
+A footprint over 140 m2, longer than 1.9 to 1, out of town, was a barn even when the map tags it a house or it stands in
+residential land. Now those are houses (aspect over 4, a row of garages, stays a barn; farmyard land stays barns).
+Lap-wide 60 outlines change kind in the rule; 25 of them were drawn as barns (the rest already took their kind from a
+film row or landmark). Checked in the films: 58,712, 58,734, 58,755 R bungalows (360 3620.0 s), 30,719 R house (360
+2009.2 s), 6,499 R white houses behind walls (360 661.5 s), 59,165 R mock-Tudor and white houses (car 3204.4 s), 39,309 R
+a house roof below the road (360 2612.6 s): houses, 7 of 7. 4,165 R, 7,976 R, 22,769 L: hidden (hedges, trees). None was a barn.
+
+**QA actions** (`scenery.qa_buildings_t120`, `hand_typed_t120`). Done by map id: the six Mountain shelters as glazed stone
+huts with dark slate roofs (Mountain Box, Black Hut, 50,792 R, Cronk-ny-Mona 58,377 R, 54,251 R, George's Folly), the
+green steel stores (42,039 R, 55,360 R, 19,681 R, 3,252 R), the stone hut at 56,934 R, Kate's Cottage's north outbuilding,
+the farmhouse at 56,048 R; two outlines left out (25,120 R, 25,162 R); 20 houses styled by rows appended to
+`data/building_fronts.csv` (keeping their house type). `pipeline/landmarks.py` now matches an entry by `map_id`.
+Film times are the QA's; this session looked again at the 360 lap for the worst five and Kate's Cottage.
+
+Section cost (58.3-58.95 km, all three on against off): +937 scenery faces, -1 scenery object.
+
+**Off-state proof.** Section 58.3-58.95 km built with the three switches off and compared with the same section built from
+the base code (9c07ea6): all 53 files byte for byte the same (`build_info.yaml` and `preview.png` left out; `rf2/` not
+built, its inputs being identical).
+
+- ESTIMATED until driven: the weights; which outline is which film building. In the game: the Ramsey edge's red tile
+  (the atlas's tile_red is brighter than the film's), the bungalows at Signpost, the shelters on the Mountain.

@@ -121,6 +121,12 @@ class Landmarks:
 
     def _match_buildings(self, it):
         sc = self.sc
+        if it.get("map_id"):
+            # T-120 (QA of lap 0.40.19, docs/reviews/qa-buildings-v0.40.19.md): the map outline by its Overture id (first
+            # 8 characters or more; a list for several), as data/building_fronts.csv rows name them
+            want = [str(m).strip() for m in (it["map_id"] if isinstance(it["map_id"], list) else [it["map_id"]])]
+            return [i for i, (r_, g) in enumerate(sc.buildings)
+                    if g.geom_type == "Polygon" and any(str(r_.get("id", "")).startswith(w) for w in want if w)]
         if it.get("building"):
             want = str(it["building"]).lower()
             hits = [i for i, n in enumerate(self._bnames) if n == want] or \

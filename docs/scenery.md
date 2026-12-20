@@ -1123,6 +1123,17 @@ front door facing the road, shop fronts and fascias, pub signs, chimneys. The pa
 terraces...) is in `config/scenery_style.yaml`, taken from the 2023 onboard lap notes. Choices are seeded
 by the map id, so a rebuild does not repaint a building.
 
+**Roofs and barns by rule, T-120** (20 Dec 2026). Where no map tag, film row, hand row or landmark names a house's roof,
+the rule used to make one in two of them red, brown or grey tile. The films show mostly grey slate: of 70 such roofs
+within 25 m of the edge, 44 could be read in the April 2022 car film and the 2025 360 lap, and 34 were grey slate,
+4 grey concrete tile, 6 red or brown tile (`data/roof_rule_sample.csv`, SEEN). The re-pick (`scenery.roof_rule_t120`)
+uses those shares, seeded by the building's id alone, so nothing else moves. The Ramsey edge (38,900-39,600) keeps
+mostly red and brown tile, as the films show there. A long footprint in residential land, or one the map calls a house,
+is no longer drawn as a farm barn (`scenery.barn_fix_t120`). The QA of lap 0.40.19 (`docs/reviews/qa-buildings-v0.40.19.md`)
+put right single buildings by their map id (`map_id:` in `config/landmarks.yaml`, rows in `data/building_fronts.csv`;
+`scenery.qa_buildings_t120`): the Mountain shelters are glazed stone huts with dark slate roofs, the estate bungalows
+at 58,712-58,755 R white and cream under brown tile. ESTIMATED: the weights, and which outline is which film building.
+
 **House types** (`pipeline/house_types.py`, `scenery.house_types`, 12 Dec 2026). A house whose front wall is within
 `reach_m` (60 m) of the road edge and whose footprint fills at least `min_fill` (60 %) of its bounding rectangle is
 drawn as a type, not as its extruded footprint: semi pair (two-storey bays, paired doors under a canopy, shared
