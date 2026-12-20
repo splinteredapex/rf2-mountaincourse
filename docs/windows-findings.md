@@ -4030,3 +4030,25 @@ film reads the edge bare, a low growth on top instead of a 1.6-2.5 m hedge (abou
 19,004-19,045 R: a timber rail on the bank (fix). Sections 58.4-59.1, 36.95-37.55, 31.85-32.45, 16.0-17.3, 40.25-40.85,
 34.85-35.45 km off and on, 39.6-40.2, 12.45-13.05, 6.6-7.2, 18.7-19.4, 29.7-30.3 km on; docs/hedges.md "T-131".
 In the game: 37,275 R and 32,150 R should show lawns and houses over the slate walls, not a green mass.
+
+## 20 Dec 2026: the Mountain's verges round 3, the long-grass band and the verge's own material (T-134, far lane, offline)
+
+**Why** (no road paint, surface or line touched): round 2's reading at 47,250, separate clumps on smooth turf where the
+2023 onboard (980.3 s; also 889.6, 945.0, 1,047.6 s) shows a continuous band of long green grass in the first 1-2 m at
+the tarmac and straw beyond; and round 2's verge texture had reached the lowland `moor_verge` strips (Brandish,
+Cronk-y-Voddy, Rhencullen) and the Bungalow green.
+
+**Change:** `scenery.mountain_band` (six overlapping wandering rows of the long-grass strip, 0.06-1.95 m past the edge,
+at most 0.35 m tall, the turf under it greener; the first band of round 2's tufts thinned) and
+`scenery.mountain_verge_material` with `texture_budget.items.moor_verge_rough` (the Mountain verge at 42,700-55,950 in
+`moor_verge_mtn`, round 2's maps; plain `moor_verge` back on lap 0.40.22's). Details, budget and readings:
+`docs/photo-textures.md` "Mountain verges", round 3. Found on the way: `build_track` declares materials in the MTL from
+`scenery.COLOURS` and `course.yaml materials`, so a new ground material needs declaring there (done only when drawn).
+
+**Measured** (section builds, `tools/alpha_cost.py`, against round 2): 47,250 -1,996 triangles, -0.12 screens of leaf
+overdraw; 45,320 -1,902, +0.10; 50,620 -1,226, +0.09. Brandish section byte-identical with the switches on and off.
+
+**What to judge in the game:** the green band at the tarmac from 43 to 56 km (continuous, not combed rows; its green
+against the film's); pop-in where LOD0's six rows switch to LOD1's one at about 60-100 m; the marker posts and fence
+wires readable; the material seam at 42,700 and 55,950 (the verge's grain changes there); frame rate on the Mountain.
+

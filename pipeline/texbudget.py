@@ -23,6 +23,28 @@ def _set(cfg, path, value):
     d[keys[-1]] = value
 
 
+def _get(cfg, path):
+    d = cfg
+    for k in path.split("."):
+        if not isinstance(d, dict) or k not in d:
+            return None
+        d = d[k]
+    return d
+
+
+def _value(cfg, value):
+    """An item's value; a dict with `copy_of: <dotted path>` is a deep copy of that entry as it stands when the item is
+    applied (earlier items included), updated with the dict's other keys (T-134: moor_verge_mtn, the Mountain verge's
+    own material, is moor_verge with its own maps)."""
+    if isinstance(value, dict) and "copy_of" in value:
+        import copy
+        base = copy.deepcopy(_get(cfg, str(value["copy_of"])))
+        base = base if isinstance(base, dict) else {}
+        base.update({k: v for k, v in value.items() if k != "copy_of"})
+        return base
+    return value
+
+
 def item_on(e):
     """An item's `on`. PyYAML reads a bare `on` key as the boolean True (YAML 1.1), so `{on: false, ...}` parses as
     {True: False}: until 0.31 (fix32) apply() read e.get("on", True), never found the key and applied every item, so
@@ -42,7 +64,7 @@ def apply(cfg):
         if not item_on(e):
             continue
         for path, value in ((e or {}).get("set") or {}).items():
-            _set(cfg, path, value)
+            _set(cfg, path, _value(cfg, value))
     return cfg
 
 

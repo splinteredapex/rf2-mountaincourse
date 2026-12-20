@@ -37,10 +37,11 @@ def test_ground_item_on_and_scrub_unchanged():
     item = raw["texture_budget"]["items"]["moor_verge_rough"]
     assert texbudget.item_on(item)
     c = texbudget.load()
-    mv = c["materials"]["moor_verge"]
+    mv = c["materials"]["moor_verge_mtn"]                # T-134: the Mountain verge's own material carries the maps
     assert not mv.get("maps_of")                         # its own maps, not scrub's
     assert mv["macro"]["gen"] == "moor_mosaic" and mv["macro"]["tile_m"] == 64 and mv["macro"]["size"] == 2048
-    assert c["pbr"]["scenery"]["materials"]["moor_verge"]["overlay_px"] == 2048
+    assert c["pbr"]["scenery"]["materials"]["moor_verge_mtn"]["overlay_px"] == 2048
+    assert c["materials"]["moor_verge"]["maps_of"] == "scrub"   # T-134: plain moor_verge as lap 0.40.22
     sm = c["materials"]["scrub"]["macro"]                # the open moor keeps its 256 m mosaic
     assert sm["tile_m"] == 256 and sm["size"] == 4096
     assert c["materials"]["moor_grass"].get("maps_of") == "scrub"
@@ -151,7 +152,8 @@ def test_tufts_dense_near_the_road_thinning_out_off_tarmac_and_fence(placed):
     assert past.min() > -0.3                                 # nothing reaches onto the carriageway (card half-width)
     assert past.max() < 9.6
     near, mid, far = ((past > lo) & (past < hi) for lo, hi in ((0, 1.2), (1.2, 3.0), (5.5, 9.0)))
-    assert near.sum() / 1.2 > mid.sum() / 1.8 > far.sum() / 3.5   # densest at the tarmac, thinning to the fence
+    # T-134: the first 1.2 m thinned (0.26 -> 0.7 m2 a tuft), the long-grass band (scenery.mountain_band) stands there
+    assert mid.sum() / 1.8 > far.sum() / 3.5 and near.sum() / 1.2 > far.sum() / 3.5   # thinning to the fence
     centres = np.array([f[1][:2, :2].mean(0) for f in lay.faces if f[0] == 0])
     _, oc, _ = surf.station_offset(centres[:, 0], centres[:, 1])
     assert (np.abs(oc - (3.3 + 5.0)) > 0.25).all()           # no clump stands on the fence line

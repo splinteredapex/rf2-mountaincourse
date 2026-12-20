@@ -36,7 +36,55 @@ def configure(cfg):
     st = ((cfg or {}).get("scenery") or {}).get("mountain_verges")
     SETTINGS[0] = dict(st) if isinstance(st, dict) and st.get("enabled", False) else None
     configure_tufts(cfg)                               # T-130: scenery.mountain_tufts (below)
+    configure_material(cfg)                            # T-134: scenery.mountain_verge_material (below)
+    configure_band(cfg)                                # T-134: scenery.mountain_band (below)
     return SETTINGS[0]
+
+
+# ----------------------------------------------------------------------------- T-134: the Mountain verge's own material
+# T-130's rough verge map (materials.yaml texture_budget moor_verge_rough) was put on moor_verge, which is also the turf
+# of the lowland rough-verge strips (scenery.verge_strips: Brandish, Cronk-y-Voddy, Rhencullen) and the Bungalow's green
+# (landmarks bungalow_moor_turf). Now the moor verge faces that build_track's moor look makes (0-4.9 m past the edge,
+# above the moor line) whose nearest course station is in `stations` are drawn in `material` (moor_verge_mtn: moor_verge
+# with T-130's maps); everything else in moor_verge keeps lap 0.40.22's maps. Same vertex colour (vcol through ALIAS),
+# same surface (config/surfaces.yaml grass). Only when the material exists (its texture item on).
+MATERIAL = [None]        # scenery.mountain_verge_material, set by configure_material()
+ALIAS = {"moor_verge_mtn": "moor_verge"}
+
+
+def configure_material(cfg):
+    st = ((cfg or {}).get("scenery") or {}).get("mountain_verge_material")
+    MATERIAL[0] = None
+    if isinstance(st, dict) and st.get("enabled", False):
+        import texbudget
+        name = str(st.get("material", "moor_verge_mtn"))
+        if name in (texbudget.load().get("materials") or {}):
+            MATERIAL[0] = {**st, "material": name}
+    return MATERIAL[0]
+
+
+def own_material(out, sel, e, n):
+    """build_track's ground faces: `out` (names), `sel` the faces just made moor_verge, (e, n) their world centres ->
+    `out` with those on the Mountain's stations in the Mountain verge's own material."""
+    st = MATERIAL[0]
+    if st is None or not np.any(sel):
+        return out
+    import moortint
+    tree, _, S = moortint._road()
+    q = np.flatnonzero(sel)
+    _, k = tree.query(np.c_[np.asarray(e)[q], np.asarray(n)[q]])
+    a, b = (float(x) for x in st.get("stations", [42700, 55950]))
+    on = (S[k] >= a) & (S[k] <= b)
+    if not on.any():
+        return out
+    out = np.asarray(out)
+    if out.dtype.kind == "U" and out.dtype.itemsize // 4 < len(st["material"]):
+        out = out.astype(f"<U{len(st['material'])}")
+    else:
+        out = out.copy()
+    out[q[on]] = st["material"]
+    st["used"] = True                                  # build_track declares the material only when it is drawn
+    return out
 
 
 def _smooth(t):
@@ -61,6 +109,7 @@ def weights(e, n, st):
 def apply(material, xy, out):
     """vcol.colours' last step: (N,2) local metres, (N,3) colour -> the colour, changed on the Mountain's near ground."""
     st = SETTINGS[0]
+    named, material = material, ALIAS.get(material, material)       # T-134: moor_verge_mtn is moor_verge here
     if st is None or out is None or _BUSY[0] or material not in (st.get("materials") or ()) or not len(xy):
         return out
     import fieldtint
@@ -95,6 +144,14 @@ def apply(material, xy, out):
         we = 1.0 - _smooth((past - em) / max(float(st.get("edge_soft_m", 0.8)), 1e-6))
         er = np.asarray(st.get("edge_rgb", [1.0, 1.0, 1.0]), float)
         new = new * (1 + we[:, None] * (er - 1))
+    bd = BAND[0]
+    gr = (bd or {}).get("ground")
+    if gr and named in (gr.get("materials") or ()):
+        # T-134 scenery.mountain_band.ground: the turf under the long-grass band green as the band (the film's ground
+        # does not show through it as straw), only on the Mountain verge's own material (not the Bungalow green)
+        past = d - float(st.get("half_width_m", 3.5))
+        wg = 1.0 - _smooth((past - float(gr.get("m", 1.6))) / max(float(gr.get("soft_m", 0.6)), 1e-6))
+        new = new * (1 + wg[:, None] * (np.asarray(gr.get("rgb", [1.0, 1.0, 1.0]), float) - 1))
     res = out + w[:, None] * (new - out)
     return np.clip(res, 0.30, 1.0)
 
@@ -231,3 +288,141 @@ def tufts(sc, lay, surface, P, col, sg, ok_st, above):
             moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), h, r, tn, foot=foot, facing=face[t_])
             n_done += 1
     return n_done
+
+
+# ----------------------------------------------------------------------------- T-134: the long-grass band at the tarmac
+# The coordinator's reading of T-130's sheet at 47,250 (and T-130's own): the verge reads rough, but as separate clumps
+# on smooth turf, where the 2023 onboard (980.3 s; also 889.6, 945.0, 1,047.6 s) shows a continuous band of long green
+# grass in the first 1-2 m at the tarmac and unbroken straw beyond. The fringe (scenery._moor_fringe) is a broken straw
+# row (gap_share 0.45) and was blanked on long open stretches by scenery.mouth (any mapped track within 9 m). Here
+# (config/course.yaml scenery.mountain_band): `rows` of the tiling long-grass strip (moorart.ribbon, fringe_green: blades
+# with seed heads), each wandering in its own band of distances past the road edge, sampled every step_m, heights in
+# height_m rising and falling along the road (soft irregular top) and broken only for gap_share of the length (short
+# dips) and where the side is not open moor: the film survey's value, a pavement or junction row (no mouth: on_side_road
+# keeps it off the track itself, as T-130's tufts), a side road, the tarmac, within clear_m of a wire fence, wall,
+# hedge, bank or barrier line, a cut slope's face, a drop or a rise. Tinted to the ground under it (the verge's own
+# colour, with T-127's green at the tarmac) x `tone` (greener than the straw beyond). Kind MoorCover in its 40 m cells:
+# every row at LOD0 (to switch_m 60 m + the cell's radius), only the `far_row` at LOD1 every `far_every` sample (to
+# draw_m): the band thins with distance; far off, T-127's green ground band carries it. Never taller than 0.35 m: the
+# marker posts (about 1 m out, about 1 m tall, reflector at the top) stand above it. No shadow, no collision.
+# SEEN: the band, its width, height and green (films above). ESTIMATED: every number.
+BAND = [None]            # scenery.mountain_band, set by configure_band()
+
+
+def configure_band(cfg):
+    st = ((cfg or {}).get("scenery") or {}).get("mountain_band")
+    BAND[0] = dict(st) if isinstance(st, dict) and st.get("enabled", False) else None
+    return BAND[0]
+
+
+def _wave(s_, w0, w1, seed_):
+    r_ = np.random.default_rng(seed_)
+    w_ = np.exp(r_.uniform(np.log(w0), np.log(w1), 4))
+    return sum(np.sin(2 * np.pi * s_ / w_[q] + r_.uniform(0, 2 * np.pi)) for q in range(4)) / np.sqrt(2.0)
+
+
+def _split(mask):
+    idx = np.flatnonzero(mask)
+    if not len(idx):
+        return []
+    return np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1)
+
+
+def band(sc, lay, surface, P, col, sg, ok_st, above):
+    """Draw the band on one side (col 0 left / 1 right, sg +1 / -1). ok_st: the stations whose side is open moor
+    (as tufts()). Returns (quads at LOD0, quads at LOD1)."""
+    st = BAND[0]
+    if st is None or not np.asarray(ok_st).any():
+        return 0, 0
+    import moorart
+    from scipy.spatial import cKDTree
+    from scipy.stats import norm
+    stn = sc.st
+    step = float(np.median(np.diff(stn)))
+    every = max(1, int(round(float(st.get("step_m", 1.0)) / step)))
+    k = np.arange(0, len(stn), every)
+    w, _, _ = weights(sc.pe[k], sc.pn[k], {"stations": st.get("stations", [42700, 55950]), "fade_m": 1.0,
+                                           "reach_m": 1e6, "reach_fade_m": 1.0})
+    base_ok = np.asarray(ok_st)[k] & (w > 0.5)
+    if not base_ok.any():
+        return 0, 0
+    logs = sc.__dict__.get("edge_log", [])
+    clear = [np.asarray(e_[0], float).reshape(-1, 2) for e_ in logs
+             if str(e_[3]) in ("fence_wire", "stone_wall", "wall", "hedge", "bank", "tape", "fence", "metal")
+             or str(e_[3]).startswith(("wall_", "air_fence", "barrier", "board_", "fence_"))]
+    clear = [_dense(c_, 0.15) for c_ in clear if len(c_)]
+    ctree = cKDTree(np.concatenate(clear)) if clear else None
+    feet = sc.__dict__.get("_slope_feet", [])
+    ftree = cKDTree(np.concatenate(feet)) if feet else None
+    foot_off = None
+    if ftree is not None:
+        j_f, o_f, _ = surface.station_offset(ftree.data[:, 0], ftree.data[:, 1])
+        foot_off = np.abs(o_f) - sc.half[j_f]
+    kind = str(st.get("kind", "MoorCover"))
+    tone = np.asarray(st.get("tone", [0.95, 1.04, 0.88]), float)
+    tshare = float(st.get("tint_share", 0.85))
+    foot = float(st.get("foot", 0.7))
+    piece_n = max(2, int(round(float(st.get("piece_m", 10.0)) / (step * every))))
+    gap_q = norm.ppf(float(st.get("gap_share", 0.08)))
+    clear_m = float(st.get("clear_m", 0.4))
+    far_row = int(st.get("far_row", 1))
+    far_every = max(1, int(st.get("far_every", 3)))
+    max_drop, max_rise = float(st.get("max_drop_m", 0.30)), float(st.get("max_rise_m", 0.6))
+    n0 = n1 = 0
+    for ri, row in enumerate(st.get("rows", [{"m": [0.08, 0.35], "height_m": [0.15, 0.26]},
+                                             {"m": [0.45, 0.9], "height_m": [0.22, 0.35]}])):
+        sd0 = 7919 * (col + 1) + 104729 * (ri + 11)
+        u0, u1 = (float(v) for v in row["m"])
+        h0, h1 = (float(v) for v in row["height_m"])
+        uo = u0 + (u1 - u0) * np.clip(0.5 + float(st.get("wander", 0.35)) * _wave(stn[k], 3.0, 14.0, sd0 + 1), 0.0, 1.0)
+        o = sc.half[k] + uo
+        x = sc.pe[k] + sg * sc.le[k] * o
+        y = sc.pn[k] + sg * sc.ln[k] * o
+        z = surface(x, y)
+        ze = surface(sc.pe[k] + sg * sc.le[k] * sc.half[k], sc.pn[k] + sg * sc.ln[k] * sc.half[k])
+        good = base_ok & (z > above)
+        j_, oo_, _ = surface.station_offset(x, y)
+        good &= np.abs(oo_) - sc.half[j_] > 0.05                      # past the road's edge, never on the carriageway
+        good &= ~sc.on_tarmac(surface, x, y, 0.05) & ~sc.on_side_road(x, y, 1.0)
+        good &= sc.verge_strip_w()[k, col] < uo + 0.05                 # not on a gravel verge strip
+        good &= (z - ze > -max_drop * uo - 0.05) & (z - ze < max_rise * uo + 0.1)
+        if ctree is not None:
+            good &= ctree.query(np.c_[x, y])[0] > clear_m
+        if ftree is not None:
+            d_f, jf = ftree.query(np.c_[x, y])
+            good &= ~((d_f < 4.0) & (uo > foot_off[jf] + 0.1))
+        good &= _wave(stn[k], 2.0, 7.0, sd0 + 2) > gap_q               # short dips, not long gaps
+        hh = (h0 + (h1 - h0) * np.clip(0.5 + 0.45 * _wave(stn[k], 0.8, 4.0, sd0 + 3), 0.0, 1.0)) * \
+            np.clip(0.9 + 0.15 * _wave(stn[k], 6.0, 20.0, sd0 + 4), 0.7, 1.1)
+        hh = np.minimum(hh, float(st.get("max_h_m", 0.35)))
+        toward = -sg * np.c_[sc.le[k], sc.ln[k]]
+        tint = np.clip(sc._moor_tint(np.c_[x, y], verge=True, share=tshare) * tone, 0.0, 1.0)
+        strip = str(row.get("strip", "fringe_green"))
+        for run in _split(good):
+            if len(run) < 2:
+                continue
+            uu0 = uu1 = 0.0
+            for a_ in range(0, len(run) - 1, piece_n):
+                pr_ = run[a_:a_ + piece_n + 1]
+                if len(pr_) < 2:
+                    continue
+                mid = pr_[len(pr_) // 2]
+                m0 = lay.mesh(kind, "veg_moor", x[mid], y[mid])
+                was = getattr(m0, "mark_near", False)
+                m0.mark_near = True
+                uu0 = moorart.ribbon(m0, P, np.c_[x[pr_], y[pr_]], z[pr_], hh[pr_], toward[pr_], strip,
+                                     [tuple(t_ * foot) for t_ in tint[pr_]], [tuple(t_) for t_ in tint[pr_]],
+                                     lean_m=float(st.get("lean_m", 0.06)), u_start=uu0)
+                m0.mark_near = was
+                n0 += len(pr_) - 1
+                if ri == far_row:
+                    fr_ = pr_[::far_every]
+                    if fr_[-1] != pr_[-1]:
+                        fr_ = np.r_[fr_, pr_[-1]]
+                    if len(fr_) >= 2:
+                        m1 = lay.mesh(kind, "veg_moor", x[mid], y[mid], lod=1)
+                        uu1 = moorart.ribbon(m1, P, np.c_[x[fr_], y[fr_]], z[fr_], hh[fr_], toward[fr_], strip,
+                                             [tuple(t_ * foot) for t_ in tint[fr_]], [tuple(t_) for t_ in tint[fr_]],
+                                             lean_m=float(st.get("lean_m", 0.06)), u_start=uu1)
+                        n1 += len(fr_) - 1
+    return n0, n1

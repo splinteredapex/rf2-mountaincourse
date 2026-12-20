@@ -4321,7 +4321,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # moor_verge_rough (config/materials.yaml: the verge's own tussock-scale ground). SEEN: 2023 onboard 889.6, 945.0,
   # 980.3, 1,047.6 s. ESTIMATED: every number. enabled: false = as lap 0.40.22.
   mountain_tufts: {enabled: true, stations: [42700, 55950], fade_m: 150, kind: MoorCover,
-                   bands: [[0.15, 1.2, 0.26], [1.2, 3.0, 0.4], [3.0, 5.5, 1.0], [5.5, 9.0, 3.5]],
+                   bands: [[0.15, 1.2, 0.7], [1.2, 3.0, 0.4], [3.0, 5.5, 1.0], [5.5, 9.0, 3.5]],   # T-134: 0-1.2 m 0.26 -> 0.7 (the band replaces them there)
                    height_m: [0.10, 0.40], radius_m: [0.15, 0.40], mix: {tussock: 0.8, rush: 0.2},
                    tones: [[1.04, 1.01, 0.92], [0.96, 0.97, 0.88], [0.90, 0.99, 0.84]],
                    tone_p: [0.45, 0.35, 0.20], tone_p_near: [0.25, 0.25, 0.50], near_m: 1.2,
@@ -4347,6 +4347,31 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
         - {from_m: 19004, to_m: 19045, side: R, value: sod_bank, height: mid, setback: "1", top: "STt",
            notes: "grass bank with ferns, daffodils and scrub, ash trees, timber rail on top",
            why: "Handley's right: grass bank with a timber rail on top by the drive, SEEN 2023 397.0 s, car2022 1120.0 s"}
+  # T-134 (20 Dec 2026, far lane; pipeline/moor_verge.py, docs/photo-textures.md "Mountain verges" round 3).
+  # - mountain_verge_material: the moor verge faces (0-4.9 m past the edge, above the moor line) whose nearest course
+  #   station is in `stations` are drawn in `material` (moor_verge_mtn: materials.yaml texture_budget moor_verge_rough,
+  #   T-130's rough maps), so plain moor_verge (Brandish, Cronk-y-Voddy and Rhencullen verge strips, the Bungalow green)
+  #   is back on lap 0.40.22's maps. Same vertex colour and surface. Needs the material (its item on). false = the
+  #   Mountain verge in plain moor_verge, on lap 0.40.22's maps (as lap 0.40.23 apart from the grain).
+  mountain_verge_material: {enabled: true, material: moor_verge_mtn, stations: [42700, 55950]}
+  # - mountain_band: a continuous band of long green grass at the tarmac (the 2023 onboard 889.6, 945.0, 980.3,
+  #   1,047.6 s: the first 1-2 m long green grass, unbroken, straw tussock beyond). Six rows of the fringe_green strip
+  #   (the outer one fringe_straw, into the straw beyond), each wandering in its band past the road edge (m; the bands
+  #   overlap and `wander` crosses them, so no combed rows), heights height_m (top rising and falling, never over
+  #   max_h_m: the marker posts' reflectors stand above it), broken for gap_share of the length and where the side is not
+  #   open moor (no mouth mask: on_side_road keeps it off tracks), clear_m from fence wires, walls and banks. Greener
+  #   than the straw (tone x the ground's tint); `ground`: the turf under it (moor_verge_mtn only, to m past the edge)
+  #   x rgb, so straw does not show between the blades. Kind MoorCover: every row LOD0 (to 60 m + its cell), far_row
+  #   every far_every sample at LOD1 (thins with distance). With it mountain_tufts' first band thinned (0.26 -> 0.7 m2).
+  #   SEEN: the band and its colour, film G/R 1.12 at 47,250 R. ESTIMATED: every number. false = no band and the
+  #   verge's ground as lap 0.40.23 (set mountain_tufts' first band back to 0.26 with it).
+  mountain_band: {enabled: true, stations: [42700, 55950], kind: MoorCover, step_m: 1.0, piece_m: 10.0,
+                  rows: [{m: [0.06, 0.24], height_m: [0.14, 0.26]}, {m: [0.18, 0.60], height_m: [0.18, 0.32]},
+                         {m: [0.45, 0.95], height_m: [0.20, 0.35]}, {m: [0.80, 1.30], height_m: [0.20, 0.35]},
+                         {m: [1.10, 1.60], height_m: [0.20, 0.35]}, {m: [1.40, 1.95], height_m: [0.18, 0.33], strip: fringe_straw}],
+                  wander: 0.5, ground: {materials: [moor_verge_mtn], m: 1.7, soft_m: 0.5, rgb: [0.95, 1.02, 0.85]},
+                  max_h_m: 0.35, gap_share: 0.08, tone: [0.96, 1.06, 0.84], tint_share: 0.85, foot: 0.7, lean_m: 0.06,
+                  clear_m: 0.4, far_row: 2, far_every: 3, max_drop_m: 1.0, max_rise_m: 1.0}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand

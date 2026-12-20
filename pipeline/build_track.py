@@ -1811,6 +1811,8 @@ def build(section_name: str, config=None, profile_only=False):
                 fld[fld] = ~scn.in_pasture(e_[fld], n_[fld])
                 near_ = np.minimum(np.abs(ba), np.abs(bb)) < 4.9 if beyond_of is not None else np.zeros(len(mats), bool)
                 out_ = np.where(fld & near_, "moor_verge", out_)
+                import moor_verge                      # T-134 scenery.mountain_verge_material: the Mountain's own
+                out_ = moor_verge.own_material(out_, fld & near_, e_, n_)
                 out_ = np.where(fld & ~near_ & (mats == "field"), "moor_grass", out_)
         if beyond_of is not None and verge_strips_:
             # gravel and stone verge strips where the films show them (scenery.verge_strips, 14 Dec): the verge faces
@@ -2184,6 +2186,9 @@ def build(section_name: str, config=None, profile_only=False):
     if scn is not None:
         from scenery import COLOURS
         materials = {**COLOURS, **cfg["materials"]}
+        import moor_verge                                 # T-134: the Mountain verge's own material, when drawn
+        if (moor_verge.MATERIAL[0] or {}).get("used") and "moor_verge" in materials:
+            materials.setdefault(moor_verge.MATERIAL[0]["material"], materials["moor_verge"])
     else:
         materials = cfg["materials"]
     for old in list(out.glob("track*.obj")) + list(out.glob("scenery*.obj")) + list(out.glob("lod1*.obj")):
