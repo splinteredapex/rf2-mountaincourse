@@ -3747,3 +3747,15 @@ built, its inputs being identical).
 
 - ESTIMATED until driven: the weights; which outline is which film building. In the game: the Ramsey edge's red tile
   (the atlas's tile_red is brighter than the film's), the bungalows at Signpost, the shelters on the Mountain.
+## 20 Dec 2026: T-121, the K tree's field (far lane; horizon rerun and section builds only, no lap build, no game run)
+
+Branch `ktree-field`. Road paint, surface, line: none.
+
+- **Fault:** tall spiky plant cards across the field on the left at the K tree and the Conker Fields (35,650-36,100 L).
+  They were the far woods' cut-out flank cards (`FarWoods`, `pipeline/horizon.py`), 125-290 m off, not scrub.
+- **Films (SEEN):** 2023 onboard 724.9-729.7 s, 2022 car film 2,021.5-2,038 s: mown or grazed parkland, single big
+  trees, a low tree line at the back of the field.
+- **Change:** `scenery.parkland_far_woods_t121` (on): no FarWoods within 300 m of the centre line where the film survey
+  names parkland or pasture on that side and no woods within 60 m. Six places lap-wide, 125 cells, -728 triangles, no
+  object added or removed. `false` = as 0.40.20. Details: `docs/far-view.md`, T-121 section.
+- ESTIMATED until driven: within_m (300 m, the cut-out cards' reach).

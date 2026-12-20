@@ -122,3 +122,9 @@ post-and-rail (brown posts with rails). Now it is post-and-wire.
   - post-and-wire posts at about 1.5 m showing above it;
   - none of the bank's loose dark plant cards.
 - **Details and renders:** `docs/hedges.md`, "T-049 round 2".
+
+## The field beyond (T-121, 20 Dec 2026)
+
+The tall spiky cards across the field on the left were the far woods' cut-out flanks, not scrub. Switch
+`scenery.parkland_far_woods_t121` (on) clears far woods within 300 m where the films name parkland or pasture; the
+far hedge line at the back of the field stays. See `docs/far-view.md`, T-121.

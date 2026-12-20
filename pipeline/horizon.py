@@ -81,6 +81,62 @@ def film_open_mask(root, cl_all, cl_st, fw):
     return f
 
 
+
+# ---- T-121 parkland_far_woods_t121 ----
+PARKLAND_NOTE = r"parkland|pasture"
+
+
+def parkland_open_mask(root, cl_all, cl_st, pk):
+    """T-121 (20 Dec 2026), scenery.parkland_far_woods_t121: f(e, n) -> True where a point lies nearer the course than
+    pk within_m, on a side and stretch where a film survey row (data/roadside_survey.csv, kind edge or trees, any film)
+    names parkland or pasture (pk note), and no row on that side names woods (WOODS_NOTE) within pk window_m along the
+    road. There the land beyond the fence is open grass with single trees, so a FarWoods shell's road-facing cut-out
+    flank (near_flanks.cutout_within_m) stood as a curtain of tall flame-shaped cards across the field (the K tree's
+    field, 35,650-36,100 L). Unlike film_open_mask, a `trees_back` row does not count as woods here: in parkland it is the
+    parkland's own trees."""
+    import re
+    from scipy.spatial import cKDTree
+    within, win = float(pk.get("within_m", 300.0)), float(pk.get("window_m", 60.0))
+    park = re.compile(pk.get("note", PARKLAND_NOTE), re.I)
+    wpat = re.compile(pk.get("woods_note", WOODS_NOTE), re.I)
+    n10 = int(cl_st.max() // 10) + 2
+    parks = np.zeros((n10, 2), bool)
+    woods = np.zeros((n10, 2), bool)
+    for r in csv.DictReader(open(root / "data/roadside_survey.csv", encoding="utf-8")):
+        if r["kind"] not in ("edge", "trees"):
+            continue
+        try:
+            a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+        except ValueError:
+            continue
+        i0, i1 = max(int(a // 10), 0), min(int(np.ceil(b / 10)) + 1, n10)
+        cols = (0, 1) if r["side"] in ("B", "both") else ((0,) if r["side"] == "L" else (1,))
+        notes = r.get("notes") or ""
+        for cc in cols:
+            if wpat.search(notes):
+                woods[i0:i1, cc] = True
+            elif park.search(notes):
+                parks[i0:i1, cc] = True
+    k = max(int(win // 10), 0)
+    if k:
+        from scipy.ndimage import maximum_filter1d
+        woods = maximum_filter1d(woods.astype(np.uint8), size=2 * k + 1, axis=0).astype(bool)
+    openside = parks & ~woods
+    tree = cKDTree(cl_all)
+
+    def f(e, n):
+        pts = np.c_[np.ravel(e), np.ravel(n)]
+        d_, i_ = tree.query(pts)
+        j_ = np.clip(i_, 0, len(cl_all) - 2)
+        tx, ty = cl_all[j_ + 1, 0] - cl_all[j_, 0], cl_all[j_ + 1, 1] - cl_all[j_, 1]
+        left = tx * (pts[:, 1] - cl_all[i_, 1]) - ty * (pts[:, 0] - cl_all[i_, 0]) >= 0
+        b10 = np.clip((cl_st[i_] // 10).astype(int), 0, n10 - 1)
+        m = (d_ < within) & openside[b10, np.where(left, 0, 1)]
+        return m.reshape(np.shape(e))
+    return f
+# ---- end T-121 ----
+
+
 DEFAULTS = dict(
     enabled=True,
     cell_m=150.0, tile_m=5000.0, extent_m=45000.0, sink_m=6.0, moor_above_m=230.0,
@@ -969,12 +1025,26 @@ def main(section="lap", config=None):
                 stats["far_wood_cells_left_to_crown_cards"] = int((wood & near_c).sum())
                 wood &= ~near_c
                 stats["shells_beyond_cards_m"] = round(cards_to, 1)
+        # ---- T-121 parkland_far_woods_t121 ----
+        # Where the films name parkland or pasture on a side, no FarWoods cell nearer the centre line than within_m (the
+        # reach of the cut-out flank cards): SEEN 2023 onboard 724.9-729.7 s and 2022 car film 2,021.5-2,038 s, mown grass
+        # under single parkland trees at the K tree, where the shell stood as tall spiky cards. The cells it drops still
+        # keep FarHedges off them (wood_fine below), so no copse block takes their place; the field's far hedge and tree
+        # line (FarHedges) stay. ESTIMATED: within_m. enabled: false = as 0.40.20.
+        pk_ = sco.get("parkland_far_woods_t121") or {}
+        wood_veto = None
+        if pk_.get("enabled", False):
+            po = parkland_open_mask(root, cl_all, cl_st, pk_)(x0 + (ii + 0.5) * cell, y0 + (jj + 0.5) * cell)
+            stats["far_wood_cells_parkland_open"] = int((wood & po).sum())
+            wood_veto = wood.copy()
+            wood &= ~po
+        # ---- end T-121 ----
         stats["far_wood_cells"] = int(wood.sum())
         stats["far_wood_km2"] = round(float(wood.sum() * cell * cell / 1e6), 2)
         stats["far_wood_objects"] = shell(out, "FarWoods", "far_treeline" if soft else "far_canopy", x0, y0, cell, wood,
                                           np.clip(top, 4.0, 30.0) * 0.92, ground, c["woods_tile_m"], origin, jitter=0.3, seed=1,
                                           soft={"tint": canopy_tint, "tufts": True, "near": near_fl} if soft else None)
-        wood_fine = wood
+        wood_fine = wood if wood_veto is None else wood_veto      # T-121: the dropped parkland cells stay off FarHedges
 
         cell_h, x0h, y0h, Bh, fliph = blocks(c["hedge_cell_m"])
         p80 = fliph(np.percentile(Bh, 80, axis=2))

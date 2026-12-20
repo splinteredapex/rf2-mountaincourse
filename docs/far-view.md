@@ -729,3 +729,41 @@ Budget: textures +0 MB; triangles +0; objects +0; alpha unchanged. Tests `tests/
 Judge in the game (the offline renderer has no haze or the game's tone mapping): the hillsides at 44,800 R and Windy
 Corner free of speckle and not flatter than before; Kate's right-hand moor (54,200) dark heather-brown beyond a green
 verge, not orange; no hard line where the heather now meets the verge 20-30 m out.
+
+## T-121 (20 Dec 2026): no far-wood cards across the K tree's field (parkland_far_woods_t121)
+
+**What was wrong.** From the K tree (35,752 L) tall spiky green cards stood across the field on the left, taller than
+the parkland trees. They were the far woods (`FarWoods_074`, `pipeline/horizon.py`), 125-290 m off. The canopy data
+has a real tree belt 150-250 m back. The shell's road-facing flank within `near_flanks.cutout_within_m` (300 m) is one
+leaning card of the crown strip, stretched from the ground to about 25 m: a curtain of flame shapes. The 0.27 rule
+`film_woods_only` did not clear it, because the 2023 survey's `trees_back` row there ("parkland oaks and sycamores in
+pasture") counts as woods. Found by rendering the lap 0.40.19 backup with `--hide FarWoods`, `--hide FarHedges`.
+
+**What the films show** (observation only). SEEN 2023 onboard 724.9-729.7 s and 2022 car film 2,021.5-2,038 s: mown
+or grazed grass under big single parkland trees, cattle in April 2022, the avenue and the K tree at the fence; at the
+back of the field a low line of round crowns. No scrub, no wood edge near the road. ESTIMATED: the back line is the
+canopy data's belt at 150-250 m.
+
+**The change** (`scenery.parkland_far_woods_t121`, on; `false` = the far woods of 0.40.20). Where a film survey row
+names parkland or pasture on a side (`data/roadside_survey.csv` notes, `note: "parkland|pasture"`) and no row there
+names woods within 60 m, no FarWoods cell nearer the centre line than 300 m. The cells it drops still keep FarHedges
+off them, so no copse block takes their place. The far hedges and tree lines (FarHedges) stay: they now draw the low
+line at the back of the field. A `trees_back` row does not count as woods here (in parkland it is the parkland's own
+trees). Code: `parkland_open_mask` in `pipeline/horizon.py`. Tests: `tests/test_t121_parkland_far_woods.py`.
+
+**Where it changes** (lap horizon rerun on the 0.40.19 backup's inputs): 125 FarWoods cells out of 9,226, -728
+triangles, objects unchanged (880), FarHedges unchanged, far land textures unchanged. Six places: 9,787-9,889 L,
+21,177-21,220 R, 31,030-31,132 R, 34,698-35,019 R, 35,179-35,210 R, 35,656-36,136 L (the K tree's field, most of it).
+Films at the five others: 9,840 L open pasture under hills (2023 203.6 s); 21,200 R an open field (2023 442.1 s);
+31,080 R lawn and parkland with houses (2023 628.7 s, car 2022 1,777.8 s); 34,850 R parkland lawn behind the wall
+(2023 706.1 s); 35,195 R bank and garden trees, the pasture row ends at 35,190 (2023 715.3 s). From the road at those
+five the renders before and after look the same: nearer trees and hedges hide the cells.
+
+**Proof.** Section build 35.5-36.2 km with the switch off: 132 files byte-identical to the base code's (all but
+`build_info.yaml` and `preview.png`). The lap horizon rerun with it off is byte-identical to the 0.40.19 backup's
+`scenery_horizon.obj`. Switch on, the section's 180-degree view at 35,500: triangles 276,371 to 275,947, objects 212 to
+212. Leaf overdraw (`tools/alpha_cost.py`, 35,752 and 35,880): 2.634 and 2.369 screens, unchanged (the tool does not
+count the far_treeline cards; fewer of them can only lower the fill). Sheets: `work/ktree_field/sheets/`.
+
+**Check in the game** at 35,700-35,950, looking left: open grass under the parkland trees, a low tree line at the back
+of the field, no tall green flames. Also a glance left at 9,840 and right at 34,850.
