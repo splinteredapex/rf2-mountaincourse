@@ -4,9 +4,9 @@ title: QA - lap 0.40.20 beside the films at 60 stations, the worst places ranked
 lane: coordination
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: qa-lap (Opus agent)
+owner:
 branch: qa-lap
 needs_chris:
 validated_by:
@@ -36,3 +36,5 @@ immersion. Rank the worst places and the most repeated faults, so the day's sess
 
 ## Log
 - 2026-12-20: claimed by qa-lap (Opus agent)
+- 2026-12-20: released: Handed back (qa-lap 66e6cdb, merged a8e912f) - docs/reviews/qa-lap-v0.40.20.md. 60 stations - score 0 at 1, 1 at 28, 2 at 29, 3 at 2 (16,800 Cronk-y-Voddy, 4,850 Ballahutchin). No road faults. Most repeated - edges too tall or too solid (11), bank ground wrong (10), faceted lumps (9), trees (7), buildings (7). Coordinator looked at the sheets of 16,800, 4,850 and 47,250 - the findings hold (at 16,800 the 2023 film does show tall growth on the right; the left hedge is too tall). Actions become T-127 on
+- 2026-12-20: merged. Report only; its actions are tasks
