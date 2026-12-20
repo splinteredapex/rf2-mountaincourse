@@ -1353,3 +1353,71 @@ trees_word 2.52 km, clipped 0.57 km), from a mean top of 3.1 m to about 1.8-2.3 
 Film check (`--heights-only`) on the sections: the misses it adds are where a fix overrides the survey row on purpose
 (21,710 R "~2-3 m" against 1.3 m; 16,768-16,823 R hedge high now a bank). Worst views within +-3,000 triangles and one
 object of the off builds (all under 300,000). `tools/hedge_barrier_check.py`: 0 inside on every section.
+
+## T-131: hedges drawn over film rows of another kind (20 Dec 2026, edge lane)
+
+T-128's audit left 6.8 km of side-cells where a hedge over 2 m stands over a film row of another kind. `pipeline/edge_kinds.py`,
+switches in `scenery.edge_kinds_t131` (`enabled: false` on the block or a part = as lap 0.40.22).
+
+### What drew them (MEASURED: the 0.40.20 meshes, `tools/edge_height_audit.py`; SEEN: the row that won each cell)
+
+Replicated as 7.07 km (`work/edge_kinds/split.py`, private: the winning row per 10 m cell by the survey's film ranks):
+
+| Cause | m | Reading |
+| --- | ---: | --- |
+| the winning wall row's own note puts a hedge on or above it (flag `h`) | 3,270 | mostly right (frames below) |
+| the winning sod-bank row's note names a hedge on it (flag `G`, a 1.3 m hedge on the bank) | 1,950 | mostly right |
+| the note puts a hedge behind the fence or railings (flag `H`) | 200 | right |
+| a 2023 race barrier with another film's hedge behind it (`edge_behind_barriers`, T-049) | 850 + 70 | kept: the barrier is race week, the hedge stands behind it |
+| single cells where the next row's hedge run reaches over (alignment), and T-128's own fixes' cells | ~580 | not a kind fault |
+| a mapped hedge 3-5 m back | 70 | left |
+| not explained | 100 | left |
+
+So the map, the rules and the Manx forms draw almost none of it: the note of the film row that won the cell does. Frames of
+both films (private `work/edge_kinds/f`) bear most notes out: 39,900 R (a steep bank with gorse, ferns and trees on top,
+2023 829.7 s, car2022 2,288.2 s), 12,750 R, 19,220 R, 21,140 R, 25,740 R, 36,440 R, 6,900 R, 15,620 L, 13,850 L. Where they
+do not, every other film's row in the cell reads the same wall or bank bare: of the 5.4 km of note-driven cells over 2 m,
+1.1 km have another film reading the cell and none naming growth.
+
+### The switch: `contested_top` (on)
+
+A hedge on or above a wall (`h`), on a sod bank (`G`) or behind a fence (`H`) that only the winning row's note puts there,
+where in at least half the run's cells every other film that reads the edge reads it bare (a wall, bank, fence or open
+ground, no hedge, shrub, tree, gorse ... in its note), is drawn as a low growth: 0.4 m over the wall's top, a 0.55 m hedge on
+the bank, a 1.2 m hedge behind the fence (ESTIMATED), not the class's 1.6-2.5 m total. Not where the note states the hedge's
+height or calls it tall, dense, high, thick, overgrown or a tunnel, nor a frame height (`~x~`, `@x@`), nor a reviewer's fix.
+Lap-wide ESTIMATED from the survey rows: about 0.9 km of runs (0.56 km on walls, 0.25 km on banks, 0.07 km behind fences);
+section builds: 73 m (36.95-37.55), 83 m (31.85-32.45), 90 m (16.0-17.3), 120 m (40.25-40.85), 29 m (34.85-35.45),
+50 m (12.45-13.05).
+
+`fixes` (on): Handley's 19,004-19,045 R, the bank with a timber post-and-rail along its top (SEEN 2023 397.0 s, car2022
+1,120.0 s; ESTIMATED its ends).
+
+### The places (section builds ek_a-ek_k, sheets `work/edge_kinds/sheets/`, private; renders at eye 0.9 and 1.2 m)
+
+| Station | Films | Change | Reading |
+| --- | --- | --- | --- |
+| 37,275 R | slate wall ~1 m, lawns, odd clipped shrubs (2023 754.6 s, car2022 2,106.7 s) | low top | Better: the houses and lawns show over the wall; the wall itself reads taller than the films' |
+| 32,150 R | low house walls, small shrubs (645.7 s, 1,837.7 s) | low top | Better |
+| 16,350 L | grass bank with growth about 1.5 m, fields (350.7 s, 986.6 s) | low top | Better: a low bank, the note's wire fence now shows behind |
+| 40,610 R | tall dry-stone wall; June a leafy top, April bare (849.7 s, 2,331.4 s) | low top | Matches April; June shows a little more growth on top than drawn |
+| 35,170 R | ~1.2 m wall, shrubs and trees behind (714.8 s, 1,996.8 s) | low top (29 m) | About right; the trees behind stay |
+| 58,730 R | slate wall with a grass top to ~58,770, car2022 "hedge ~1.5 m on the wall" after | none (not contested over the run) | Kept: the hedge is real for most of the run |
+| 39,900 R | tall bank, gorse, trees | none | Kept, right |
+| 12,750 R | bank, hedge and trees | none | Kept, right |
+| 6,900 R | ~1 m wall, tall hedge | none | Kept, right |
+| 19,220 R | bank with gorse and hedge | none | Kept, right |
+| 19,010 R Handley's | grass bank, timber rail on top | rail added | Better, but the cream wall along the drive about 6 m back stays: not drawn by `_wall`, the mapped barriers or the side-road rule; its source was not found (brief below) |
+
+Film check (`--heights-only`) on every section: 0 misses off and on. `tools/hedge_barrier_check.py`: 0 inside on all eleven.
+Worst views: within 450 triangles of the off builds, objects equal (highest 301,178 at 34.85-35.45 km).
+
+### Left (briefs)
+
+- Handley's 19,000-19,040 R: a cream/rendered wall (Walls `wall_house`, top 2.5-3.0 m over the road, 6 m back) along the
+  drive. Not from `_wall`; probably a landmark or building pad wall (`landmark_models.low_wall` / `landmarks.awall`). The
+  films show a grass bank and the drive. Objects lane, or the next edge session with a tracer.
+- The flat hedge-wall form (QA edge action 2; 30,040 R and the "faceted lumps"): at 30,040 R the model draws a 3 m flat
+  vertical face at the kerb where both films show a grass verge, then a wooded bank set back. Not quick: it needs the
+  hedge's face set back and leaned on banks the films call wooded or ivy-clad, and broken by tree trunks; its own task.
+- 32,080: sheet made (`work/edge_kinds/sheets/32080.jpg`); not judged in detail.

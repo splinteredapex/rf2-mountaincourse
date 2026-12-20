@@ -55,6 +55,7 @@ import hedges_r4
 import hedges_r5
 import fences_t122
 import edge_heights
+import edge_kinds
 import hedge_bushes
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
@@ -8911,7 +8912,8 @@ class Scenery:
         claims_ = {}                        # (side, 10 m cell) -> [(from, to, tuple)], in the order drawn (last wins)
         # T-122 (scenery.fences_t122 shape, bray_wall): the films' fence shapes and the Bray brick wall, as fix entries after
         # the config's own (later claims win); [] with them off
-        for f_ in (self.c.get("survey_edge_fixes") or []) + fences_t122.edge_fixes(self.c) + edge_heights.edge_fixes(self.c):
+        for f_ in (self.c.get("survey_edge_fixes") or []) + fences_t122.edge_fixes(self.c) + edge_heights.edge_fixes(self.c) + \
+                edge_kinds.edge_fixes(self.c):
             if not fix_on(self.c, f_) or f_.get("value") not in SURVEY_EDGE:
                 continue
             for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
@@ -9167,6 +9169,15 @@ class Scenery:
                         if eh_ is not None:
                             h, self._tall_r2 = eh_[0], False
                             self.stats["t128_" + eh_[1] + "_m"] = self.stats.get("t128_" + eh_[1] + "_m", 0) + int(len(sub) * step)
+                    # T-131 (scenery.edge_kinds_t131): a hedge on or behind a wall, bank or fence that only this row's note
+                    # puts there, the other films reading the edge bare, is drawn as a low growth (pipeline/edge_kinds.py)
+                    cs_k = sorted(set(int(cell[i_]) for i_ in sub))
+                    self._t131_low = edge_kinds.contested_top(
+                        self.c, Path(getattr(self, "work", self.root)) / "data/roadside_survey.csv", side, cs_k,
+                        [None if (got[c_] or (0,))[0] >= 6 else best_film.get((side, c_)) for c_ in cs_k],
+                        val[sub[0]], note_, tfc[sub[0]])
+                    if self._t131_low:
+                        self.stats["t131_low_top_m"] = self.stats.get("t131_low_top_m", 0) + int(len(sub) * step)
                     self._ivy_face =self._ivy_face_of(val[sub[0]], note_, h)     # read by _wall: an ivy face, no bank
                     mib_ = re.search(r"#([\d.]+)#", tfc[sub[0]])
                     self._ivy_base = float(mib_.group(1)) if (self._ivy_face and mib_) else 0.0   # read by _wall
@@ -9413,6 +9424,8 @@ class Scenery:
                                 self.stats["neat_bank_hedge_m"] = self.stats.get("neat_bank_hedge_m", 0) + int(len(dd) * every * step)
                             elif "G" in tfc[sub[0]]:    # the hedge on the bank's top (ESTIMATED 1.3 m, half the bank's width)
                                 hg_ = max(0.35, h_total_ - 0.85 * h) if h_total_ else 1.3
+                                if getattr(self, "_t131_low", None) and not h_total_:
+                                    hg_ = float(self._t131_low["bank_hedge_m"])      # T-131: a low growth on the bank
                                 for p0 in range(0, len(dd) - 1, 100):
                                     self._wall(lay, dd[p0:p0 + 101], hg_, float(np.clip(w * 0.5, 0.7, 1.2)), "hedge", surface, P,
                                                kind="Hedges", base=h * 0.85)
@@ -9441,7 +9454,8 @@ class Scenery:
                             oh = o[run_] + 1.1 + 0.6
                             dh = np.c_[self.pe[kk] + sg * self.le[kk] * oh, self.pn[kk] + sg * self.ln[kk] * oh]
                             for p0 in range(0, len(dh) - 1, 100):
-                                self._wall(lay, dh[p0:p0 + 101], max(h + 0.5, 1.7), 0.9, "hedge", surface, P)
+                                self._wall(lay, dh[p0:p0 + 101], float(self._t131_low["fence_hedge_m"]) if getattr(self, "_t131_low", None)
+                                           else max(h + 0.5, 1.7), 0.9, "hedge", surface, P)
                             self.stats["survey_hedge_behind_fence_m"] = self.stats.get("survey_hedge_behind_fence_m", 0) + \
                                 int(len(dh) * every * step)
                         if val[sub[0]] == "railings" and rlc[sub[0]] and self.c.get("survey_railings", True):
@@ -9636,7 +9650,10 @@ class Scenery:
                                         # T-007 wall_end_under_hedge: the hedge behind the wall comes down with the
                                         # wall's low end (hidden behind the wall elsewhere), not left floating over it
                                         base_h_ = 0.85 * h * min(taper_[0], taper_[1])
-                                    self._wall(lay, df, max(0.7, top_ - base_h_), 0.8, "hedge", surface, P, base=base_h_)
+                                    hh_ = max(0.7, top_ - base_h_)
+                                    if getattr(self, "_t131_low", None) and not mt_:      # T-131: a low growth over the wall's top
+                                        hh_ = float(self._t131_low["wall_growth_m"]) + 0.15 * h
+                                    self._wall(lay, df, hh_, 0.8, "hedge", surface, P, base=base_h_)
                                     self.stats["survey_hedge_on_wall_m"] = self.stats.get("survey_hedge_on_wall_m", 0) + \
                                         int(len(df) * every * step)
                             elif "f" in tfc[sub[0]] and self.c.get("film_edge_heights", True):
@@ -9685,6 +9702,7 @@ class Scenery:
         self._edge_note = None
         self._frame_h = False
         self._tall_r2 = False
+        self._t131_low = None
         self._ivy_face = False
         self._ivy_base = 0.0
         self._manx_form = ""

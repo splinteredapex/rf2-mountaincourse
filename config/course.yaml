@@ -4304,6 +4304,25 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
         # wall. The slates-on-end coping stays (data/wall_tops.csv, SEEN 2023 842.6 s). ESTIMATED: both heights.
         - {from_m: 40386, to_m: 40476, side: R, value: stone_wall, height: mid, setback: "0", top: "h~1.8~@1.2@",
            why: "Tower Bends right: grey mossy dry slate wall about 1.2 m, hedge on and behind it, SEEN car2022 2317.6-2320.1 s, 2023 844.6-845.6 s"}
+  # T-131 (20 Dec 2026, edge lane; pipeline/edge_kinds.py, docs/hedges.md "T-131"): the hedges over film rows of another
+  # kind. Of T-128's 6.8 km, 5.4 km are hedges the winning row's own note puts on or behind the wall, bank or fence
+  # (frames of both films bear most out: kept). contested_top: where only that note puts the hedge there and every other
+  # film reading the cell reads the edge bare, a low growth on the top (wall top + wall_growth_m; bank_hedge_m on a bank;
+  # fence_hedge_m behind a fence), not the 1.6-2.5 m class total. SEEN 58,730 R 2023 1,204.9 s / car2022 3,178.7 s,
+  # 37,275 R 754.6 s / 2,106.7 s, 32,150 R 645.7 s / 1,837.7 s, 16,350 L 350.7 s / 986.6 s. ESTIMATED: the heights.
+  # enabled: false (block or part) = as lap 0.40.22.
+  edge_kinds_t131:
+    enabled: true
+    contested_top: {enabled: true, share: 0.5, wall_growth_m: 0.4, bank_hedge_m: 0.55, fence_hedge_m: 1.2}
+    fixes:
+      enabled: true
+      entries:
+        # Handley's (19,010), right: the grass bank under ash trees (T-128's fix) with a timber post-and-rail along its top
+        # by the drive. SEEN 2023 397.0 s (the rail on the skyline above the bank), car2022 1,120.0 s (posts along the bank
+        # top, daffodils on its face). ESTIMATED: the rail's ends (19,004-19,045), its height (0.45 m rails, flag t).
+        - {from_m: 19004, to_m: 19045, side: R, value: sod_bank, height: mid, setback: "1", top: "STt",
+           notes: "grass bank with ferns, daffodils and scrub, ash trees, timber rail on top",
+           why: "Handley's right: grass bank with a timber rail on top by the drive, SEEN 2023 397.0 s, car2022 1120.0 s"}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
