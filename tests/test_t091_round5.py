@@ -36,7 +36,8 @@ def test_config_on_at_the_end_of_scenery_with_comments():
     for p in PARTS:
         assert s[p]["enabled"] is True, p
     # the block is the last of the scenery mapping (tests/test_film_anchors_t108.py: earlier lines must not move)
-    assert list(c["scenery"])[-1] == "hedges_r5"
+    keys = list(c["scenery"])
+    assert keys.index("hedges_r5") > keys.index("banks_r2")    # at the end of scenery (later tasks append after it; coordinator, 20 Dec)
     text = (ROOT / "config/course.yaml").read_text(encoding="utf-8")
     i = text.index("  hedges_r5:\n")
     assert i < text.index("\nsections:")

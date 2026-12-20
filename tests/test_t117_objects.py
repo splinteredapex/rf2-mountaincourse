@@ -19,7 +19,10 @@ def test_course_switches_on_and_at_end_of_scenery():
     assert sc["bray_evf_t117"] is True and sc["crosby_roofs_t117"] is True
     assert set(sc["hand_typed_t117"]) == {"2a1aaa0d", "82058078", "312fa77a", "58a3ee6e"}
     keys = list(sc)
-    assert keys[-5:] == ["bray_evf_t117", "crosby_roofs_t117", "hand_typed_t117", "milestone11_omit_t117", "victory_annex_t117"]  # at the end
+    mine = ["bray_evf_t117", "crosby_roofs_t117", "hand_typed_t117", "milestone11_omit_t117", "victory_annex_t117"]
+    i = keys.index(mine[0])
+    assert keys[i:i + 5] == mine                      # one block, in order
+    assert i > keys.index("banks_r2")                 # at the end of scenery (later tasks append after it; coordinator, 20 Dec)
 
 
 def test_bray_landmarks_switched_and_claim_petrol_rows():

@@ -885,7 +885,7 @@ pbr:
       junctions: [road_mouth, road_side]
       ground:    [grass_verge, grass_terrain, field, lawn, scrub, moor_grass, moor_bank, moor_earth, moor_verge, woodland, sand,
                   verge_stone, verge_earth, verge_ditch, rock, carpark, hardstanding, far_town, bank, bank_rock]
-      walls:     [hedge, hedge_edge, veg_shrubs, veg_moor, stone_wall, wall_moor, wall_house, wall_white, wall_industrial,
+      walls:     [hedge, hedge_clipped, hedge_edge, veg_shrubs, veg_moor, stone_wall, wall_moor, wall_house, wall_white, wall_industrial,
                   wall_brick]
       houses:    [roof_slate, roof_flat, bld_pebbledash, bld_stone, bld_brick, bld_brick_buff, bld_cladding, bld_timber,
                   bld_concrete, bld_slate, bld_tile, bld_metalroof, bld_flatroof]
