@@ -4,7 +4,7 @@ title: 'The Mountain''s edge: marker posts on the right, doubled wire fences and
 lane: edge
 sections: [4A, 4B, 4C]
 priority: 2
-status: merged
+status: checked
 depends: []
 owner:
 branch: mountain-edge-2
@@ -39,3 +39,4 @@ Chris, drive of 0.39.1 (18 Dec): "I feel like the right hand edge of the mountai
 - 2026-12-20: claimed by mountain-edge-2 (Opus agent)
 - 2026-12-20: released: Round 2 merged (mountain-edge-2 9c952ce, 1,061 tests pass) - 884 marker posts post by post from the 360 lap 2025 (810 R at a median 8.4 m, 74 L red), the post's look from the 2025 films, Gooseneck and Bungalow fence doubles cured, two false gaps closed, edges at the Gorse Lea and 11th Milestone huts. Switches mountain_posts_film, mountain_post_look_2025, mountain_fence_r2, hut_edges_t084 (false = lap 0.40.16). Posts are not solid (Furniture). Waits for lap 0.40.19. Left - doubles outside the Mountain (31.5 km R, 58.3 km L, 59.4 km L) not judged; fence_runs.py pairs whole runs by median set-back (false double at the Verandah) - platform; wire-fence triangles at 47.0-49.0 km fell 1,772 with length unchanged, not run down
 - 2026-12-20: merged. Round 2 merged, 1,061 tests pass - waits for lap 0.40.19
+- 2026-12-20: checked. Lap 0.40.19 - marker posts 78 L / 766 R, right median 8.0 m; fence doubles 134 / 34 m; Gorse Lea open as the films (coordinator read car film 704.1 s, 2023 232.5 s). Found - map outbuilding at 18,340 R now shows behind the 11th Milestone wall, passed to T-117. Waits for the drive

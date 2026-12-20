@@ -4,7 +4,7 @@ title: The Mountain's ground and plants from CC0 photographs - moor grass, heath
 lane: far
 sections: [4A,4B,4C]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: moor-photo
@@ -41,3 +41,4 @@ the film hues at Windy Corner and Kate's) and the distant view (the moor seen 0.
 - 2026-12-20: claimed by moor-photo (Opus agent)
 - 2026-12-20: released: Merged 3c42a0a (moor-photo b674da4) - moor_photo_ground, moor_photo_bank, moor_photo_plants on, +0 MB, 1,057 tests pass. Sheets read by the coordinator - camouflage gone at 44,800 and 49,680, glints gone, banks now rather flat and the heather weak at 54,200. Waits for lap 0.40.19 (renders 41,000 44,800 49,680 54,200 49,300). Left - Bungalow cut bank's blocky end 49,560-49,640 L (edge), the 256 m moor overlay's orange and blue speckle at 100-500 m (far), CC0 photos of ling out of flower and a moor-grass tussock
 - 2026-12-20: merged. Merged 3c42a0a, 1,057 tests pass - waits for lap 0.40.19
+- 2026-12-20: checked. Lap 0.40.19 - moor even straw and olive near the road at 45,000 / 49,680 / 54,200, banks rather flat. 8.8 MB of old moor_tussock maps stay in build/lap/textures (T-118). Waits for the drive

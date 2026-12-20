@@ -3636,3 +3636,29 @@ export, no game run.
 - To see it: `textures.py lap` (or `--only fence,closeboard`) and the export. Readings: docs/photo-textures.md "Round 4".
 - ESTIMATED until driven: the colours (the fence sits between the films' brown and grey ones) and board widths. Check
   Ballaugh 27,450 L at speed for shimmer or a 2 m rhythm, and the posts at 44,800 in sun.
+
+## 20 Dec, 04:10: build 0.40.19 (patch on 0.40.18), read offline, no game run
+
+- Built 02:41 to 03:46 from `staging-0.40` at `4831f5f`; backed up; **not exported**. Records: `docs/changes/CHANGES_v0.40.19.md`.
+- Holds: photo textures round 3 (T-113), the Mountain's moor from photographs (T-114), the Mountain's marker posts
+  and fences round 2 and the edges at two huts (T-084), buildings' glass, doors and slates (T-115 round 1).
+- Road paint, surface, line: none.
+- Against 0.40.18, four marked lines, all traced. Marker posts 23 / 183 to 78 / 766 (intended: the films' posts, not
+  solid). Film check 97.19 to 97.18 %, one cell left "agree": 11,370 L, where the check's row says "stone gate pier
+  and wall". SEEN again by the coordinator, 2022 car film 704.1 s and 2023 onboard 232.5 s: a low sod bank to the
+  pole, then the verge near road level with the "7" board and black wrapped bales, no stone wall on the left. The
+  model stands; the row is stale (T-069).
+- Textures 2,125.7 to 2,160.2 MB: `d_hedge.dds` 22.4 MB (the two-stage hedge's detail in the legacy slot, 2048 px
+  uncompressed), the moor bank's new grain set 9.3 MB, overlays. 8.8 MB of `*_moor_tussock` files are stale: a lap
+  build does not clear `build/lap/textures`, so files no material names stay and are counted (T-118).
+- Worst view unchanged (1,035,883 / 736 at 2,000 m); leaf overdraw unchanged; collision 220,544 / 622 / 0;
+  `hedge_barrier_check` 6 vertices in 2 clusters, as before.
+- Seen in renders (`work/review_builds/v0.40.19/`): tall hedges no longer an even wallpaper, patches of 2-4 m, strong
+  close to (9,590 R); clipped hedges mottled (33,300 L); the marker posts every 8 m on the right (45,000, 54,200);
+  Gorse Lea's left open with the hut, pole and bale (11,355).
+- **Fault found:** at 18,330 a grey pebble-dash outbuilding (the map's 10 m2 outline at 18,340 R, rule look) stands
+  right behind the 11th Milestone's new low wall; the hedge hid it before. SEEN 2023 onboard 384.3 s and 2022 car
+  film 1,084.5 s: open field behind the wall, the green store further on by the gate. The outline is the store drawn
+  twice; passed to T-117 to leave out (landmark `omit`).
+- ESTIMATED until driven: everything above. In the game: tall hedges at speed (bushes or blotches?), frame rate with
+  766 posts from the Gooseneck to Brandywell.

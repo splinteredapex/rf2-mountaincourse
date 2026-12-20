@@ -4,9 +4,9 @@ title: Photo textures round 4 - timber fences, gates and huts; weathered roofs, 
 lane: platform
 sections: [1B,2C,3A,3B]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: photo-textures-4 (Opus agent)
+owner:
 branch: photo-textures-4
 needs_chris:
 validated_by:
@@ -40,3 +40,5 @@ weathering (T-115 round 2 found the pattern for rendered walls). Road surface an
 
 ## Log
 - 2026-12-20: claimed by photo-textures-4 (Opus agent)
+- 2026-12-20: released: Round 4 handed back (f694b7d) - photo_fence_boards and photo_fence_posts, +4.5 MB, no draw calls. Roofs, brick and pebble-dash left off (no gain on a sheet). Briefs for the edge lane in docs/photo-textures.md Round 4
+- 2026-12-20: merged. Merged b258322 (1,108 tests pass, 7 skipped). Built as lap 0.40.20. Sheets work/photo_textures/sheets4 - clear gain at Ballaugh 27,450 L
