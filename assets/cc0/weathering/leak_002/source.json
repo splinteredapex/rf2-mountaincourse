@@ -1,0 +1,23 @@
+{
+ "title": "Leaking 002",
+ "asset": "Leaking002",
+ "author": "ambientCG (Lennart Demes)",
+ "licence": "CC0 1.0 (public domain dedication)",
+ "url": "https://ambientcg.com/view?id=Leaking002",
+ "source": "ambientCG",
+ "fetched": "2026-12-20",
+ "crop": [
+  0,
+  0,
+  1024,
+  512
+ ],
+ "size": 1024,
+ "tint": [
+  0.2494,
+  0.2315,
+  0.1736
+ ],
+ "kind": "PBRProcedural",
+ "processed": "opacity (or 1 - luminance on white) resized (Lanczos) to a grey mask; mean stain colour; tools/cc0_import.py --decal"
+}

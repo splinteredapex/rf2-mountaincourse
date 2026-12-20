@@ -3574,3 +3574,18 @@ textures round 2 (T-113), marshals' huts (T-105 slice 5), the Conker Fields' nea
   (18,350 R, 15 m back) does not show from the driver's eye at 18,342 behind the wall (its edge is opened in 0.40.19).
 - Road paint, surface, line: none.
 - ESTIMATED until driven: everything above. Not seen in the game.
+
+## 20 Dec: buildings from photographs round 2 (T-115): weathered walls, painted trims; offline only, no game run
+
+- Why: the coordinator's reading of round 1's sheets, "the houses still read as flat-coloured boxes". Audit of lap
+  0.40.18 (offline, six village places): rendered walls 12.6 % of the screen (26 % at Kirk Michael and Parliament
+  Square), the flat `bld_wall` atlas 3.2 % (8.8 % at Bray Hill).
+- Found: `bld_render` is L2IBLSTANDARD in the game with the grain's albedo alone (4 m tile); its 32 m wall macro is drawn
+  only by the legacy shader, so every rendered house showed one even tone with a fine speckle.
+- Changed (both switches on, `config/materials.yaml` `photo_walls_weather`, `photo_trims`): `bld_render`'s IBL albedo is
+  one map over 32 m on UV_A with tone drift, repairs and faint rain runs (CC0 ambientCG leak decals); `bld_wall` cells
+  get grime toward each face's foot and a scan's grain, their colours kept. +0 MB, +0 draw calls, no geometry.
+- To see it: `textures.py lap --only smc_` for the walls (no export needed); the trims come with the next lap build and
+  export. Readings and sheets: docs/photo-textures.md "Buildings, round 2".
+- Road paint, surface, line: none.
+- ESTIMATED until driven: every amount. Check at Ballaugh (27,450) that the shaded white gables do not read dirty.

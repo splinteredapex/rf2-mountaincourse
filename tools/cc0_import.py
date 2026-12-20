@@ -64,11 +64,17 @@ def main():
                     help="with --photo: keep the crop's aspect, longest side <size>, and store it as "
                          "assets/cc0/building/<name>/photo.jpg (T-115: pipeline/bldphoto.py fills window glass and "
                          "door leaves from it)")
+    ap.add_argument("--decal", action="store_true",
+                    help="an ambientCG decal set (albedo + opacity, or albedo alone on white): store its darkening mask, "
+                         "longest side <size>, as assets/cc0/weathering/<name>/mask.png with the stain's mean colour "
+                         "(T-115 round 2: pipeline/bldphoto.py lays rain streaks on the rendered walls from it)")
     a = ap.parse_args()
     if a.src == "credits":
         return credits()
     if a.photo:
         return photo(a)
+    if a.decal:
+        return decal(a)
     src = Path(a.src)
     meta = json.loads((src / "source.json").read_text(encoding="utf-8"))
     name = a.name or meta["asset"]
@@ -122,7 +128,7 @@ def main():
 def credits():
     base = ROOT / "assets/cc0"
     rows, prow = [], []
-    for d in sorted(p for p in base.iterdir() if p.is_dir() and p.name not in ("plants", "building")):
+    for d in sorted(p for p in base.iterdir() if p.is_dir() and p.name not in ("plants", "building", "weathering")):
         m = json.loads((d / "source.json").read_text(encoding="utf-8"))
         rows.append(f"| `{d.name}` | {m['name']} | {m['source']} | {', '.join(m['authors'])} | {m['url']} | CC0 1.0 | "
                     f"{m['fetched']} | {m['real_m']} m -> {m['tile_m']} m, {m['size']} px |")
@@ -135,6 +141,11 @@ def credits():
         m = json.loads((d / "source.json").read_text(encoding="utf-8"))
         brow.append(f"| `building/{d.name}` | {m['title'].replace('|', '/')} | {m['source']} | {m['author']} | {m['url']} | "
                     f"{m['licence']} | {m['fetched']} | crop {m['crop']} -> {m['size']} px |")
+    wrow = []
+    for d in sorted((base / "weathering").iterdir()) if (base / "weathering").exists() else []:
+        m = json.loads((d / "source.json").read_text(encoding="utf-8"))
+        wrow.append(f"| `weathering/{d.name}` | {m['title'].replace('|', '/')} | {m['source']} | {m['author']} | {m['url']} | "
+                    f"{m['licence']} | {m['fetched']} | mask {m['size']} px |")
     txt = """# CC0 texture sources: credits
 
 Every source below is released under **CC0 1.0** (public domain dedication: no conditions, no attribution required),
@@ -167,9 +178,19 @@ leaves of the `bld_window` / `bld_door` atlases from crops of them (the drawn fr
 
 | Folder | File | Library | Author | URL | Licence | Fetched | Used |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-""" + "\n".join(brow) + "\n"
+""" + "\n".join(brow) + """
+
+## Weathering decals (rain streaks on rendered walls, T-115 round 2 `cc0.bld_photo.walls`)
+
+ambientCG decals of water staining ("a photo texture with PBR maps" on its pages; its API lists the creation method as
+PBRProcedural, so how much is photographed is not stated). Only the stain's mask and mean colour are stored;
+`pipeline/bldphoto.py` lays crops of them over the rendered walls' albedo as darkening, the house keeps its paint.
+
+| Folder | Decal | Library | Author | URL | Licence | Fetched | Stored |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+""" + "\n".join(wrow) + "\n"
     (base / "CREDITS.md").write_text(txt, encoding="utf-8")
-    print(f"CREDITS.md: {len(rows)} sets, {len(prow)} photos")
+    print(f"CREDITS.md: {len(rows)} sets, {len(prow)} photos, {len(brow)} building photos, {len(wrow)} decals")
 
 
 def photo(a):
@@ -196,6 +217,37 @@ def photo(a):
            "size": a.size, "processed": "cropped and resized; tools/cc0_import.py --photo"}
     (out / "source.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     print(f"{out.parent.name}/{a.name}: crop {box} of {w}x{h} -> {a.size} px, {(out / 'photo.jpg').stat().st_size / 2**20:.2f} MB")
+
+
+def decal(a):
+    """ambientCG decal (the fetch wrote albedo.jpg, opacity.jpg if the set has one, source.json): the darkening mask =
+    the opacity, or 1 - the albedo's luminance where the decal is drawn on white; the stain's mean colour where the
+    mask is over 0.3. Stored as an 8-bit grey PNG (longest side <size>) and source.json."""
+    src = Path(a.src)
+    meta = json.loads((src / "source.json").read_text(encoding="utf-8"))
+    if meta.get("licence") != "CC0":
+        sys.exit(f"{a.src}: licence {meta.get('licence')} is not CC0")
+    alb = _load(src, "albedo", "RGB")
+    op = _load(src, "opacity", "L")
+    if op is None:
+        L = alb @ [0.2126, 0.7152, 0.0722]
+        op = np.clip((L.max() - L) / max(L.max() - L.min(), 1e-6), 0, 1)
+    h, w = op.shape
+    k = a.size / max(h, w)
+    size = (max(1, round(w * k)), max(1, round(h * k)))
+    m = np.asarray(Image.fromarray((np.clip(op, 0, 1) * 255 + 0.5).astype(np.uint8)).resize(size, Image.LANCZOS))
+    sel = op > 0.3
+    tint = [round(float(c), 4) for c in (alb[sel].mean(0) if sel.any() else alb.reshape(-1, 3).mean(0))]
+    out = ROOT / "assets/cc0/weathering" / (a.name or meta["asset"])
+    out.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(m).save(out / "mask.png", optimize=True)
+    rec = {"title": meta.get("name") or meta["asset"], "asset": meta["asset"], "author": ", ".join(meta.get("authors", [])),
+           "licence": "CC0 1.0 (public domain dedication)", "url": meta["url"], "source": meta["source"],
+           "fetched": str(datetime.date.today()), "crop": [0, 0, w, h], "size": max(size), "tint": tint,
+           "kind": meta.get("method"), "processed": "opacity (or 1 - luminance on white) resized (Lanczos) to a grey mask; "
+                                                   "mean stain colour; tools/cc0_import.py --decal"}
+    (out / "source.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    print(f"weathering/{out.name}: {w}x{h} -> {size}, tint {tint}, {(out / 'mask.png').stat().st_size / 2**20:.2f} MB")
 
 
 if __name__ == "__main__":

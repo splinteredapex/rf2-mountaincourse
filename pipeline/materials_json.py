@@ -316,9 +316,10 @@ def _doc(name, shader, pf, cb, textures, P=None):
             "sortOffset": 0, "srcBlend": "CUBEAB_ONE", "textures": textures}
 
 
-def standard_json(name, tex, P, m, uv="UV_A", cutout=False, translucent=False, vcol=False):
-    """L2IBLSTANDARD: albedo (+ alpha cut-out), AO/specular, metal/rough, normal, all on one UV set."""
-    pf = {"ALBEDOMAP": "@Null", "ALBEDOUV": uv, "AOSPECMAP": "@Null", "AOSPECUV": uv, "BILLBOARD": "@Undef",
+def standard_json(name, tex, P, m, uv="UV_A", cutout=False, translucent=False, vcol=False, albedo_uv=None):
+    """L2IBLSTANDARD: albedo (+ alpha cut-out), AO/specular, metal/rough, normal, all on one UV set (albedo_uv: the
+    albedo on its own set, T-115 round 2; None = `uv`)."""
+    pf = {"ALBEDOMAP": "@Null", "ALBEDOUV": albedo_uv or uv, "AOSPECMAP": "@Null", "AOSPECUV": uv, "BILLBOARD": "@Undef",
           "DETAILALBEDO": "@Null", "DETAILAO": "@Undef", "DETAILMAP": "@Undef", "DETAILMETALLIC": "@Null",
           "DETAILNORMAL": "@Undef", "DETAILROUGHNESS": "@Null", "DETAILSPEC": "@Undef", "DETAILUV": "UV_B",
           "EMISSIVEMAP": "@Undef", "EMISSIVEMODE": "@Undef", "EMISSIVEUV": "UV_C", "METALLICROUGHNESSMAP": "@Null",
@@ -458,11 +459,13 @@ def normal_slot(put_bc5, dname, nm, P):
     return f"n_{dname}"
 
 
-def write_scenery(name, put, kind, dname, col, grain, macro, P, m, vcol, put_bc5=None):
+def write_scenery(name, put, kind, dname, col, grain, macro, P, m, vcol, put_bc5=None, albedo_uv=None):
     """Maps and JSON for one scenery material (`two_stage` -> BLEND, `bump` -> STANDARD).
     col = the finished colour (sRGB 0..1, the grain times the material's colour);
     grain = (rgb_d normalised to mean 1, rough_d, normal, tile, src, height).
-    m (config pbr.scenery.materials.<name>): metallic 0..1, roughness [lo, hi], translucent, standard, lum/sat."""
+    m (config pbr.scenery.materials.<name>): metallic 0..1, roughness [lo, hi], translucent, standard, lum/sat.
+    albedo_uv (T-115 round 2, photo_walls_weather): the albedo's own UV set on a standard two-stage material (UV_A: col
+    covers the macro's tile); None = the grain's UV_B, as before."""
     rgb_d, rough_d, nm, dtile, src, height = grain
     put(f"smc_{name}_Alb.dds", np.clip(calibrate(col, m), 0, 1))
     key = _maps_key(name, dname, m)
@@ -470,7 +473,7 @@ def write_scenery(name, put, kind, dname, col, grain, macro, P, m, vcol, put_bc5
            "mr": mr_map(put, key, rough_d, P, float(m.get("metallic", 0.0)), m.get("roughness")),
            "normal": normal_slot(put_bc5, dname, nm, P)}
     if kind == "two_stage" and m.get("standard"):   # grain only, on the grain's UV set (UV_B)
-        return standard_json(name, tex, P, m, uv="UV_B", vcol=vcol)
+        return standard_json(name, tex, P, m, uv="UV_B", vcol=vcol, albedo_uv=albedo_uv)
     if kind == "two_stage":
         # overlay_px (pbr.scenery.materials.<name>, 15 Dec): the overlay's size, 512 by default (moor_bank 1024 with
         # texture_budget moor_face_v2: its heather and straw drifts at 3 cm a texel instead of 6)

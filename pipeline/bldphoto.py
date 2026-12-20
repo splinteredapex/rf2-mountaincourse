@@ -161,3 +161,164 @@ def door_leaf(C, name, xx, yy):
     m = 1 + float(e.get("contrast", 1.0)) * (m - 1)
     lo, hi = e.get("clip", [0.55, 1.35])
     return np.where(inside, np.clip(m, float(lo), float(hi)), 1.0)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Round 2 (T-115, 20 Dec 2026; docs/photo-textures.md "Buildings, round 2"): the walls and the trims.
+#
+#   walls  (photo_walls_weather) the rendered walls (bld_render) drawn in the game on L2IBLSTANDARD with the grain alone:
+#          a 4 m tile of even colour, so every house read as one flat tone (the material's 32 m macro is drawn only by
+#          the legacy shader, which the game no longer uses for it). Here the albedo becomes one map over the macro's
+#          tile (UV_A, 32 m), the grain repeated inside it at its own size, times a wall-scale weathering layer: broad
+#          tone drift (repainting, damp, sun) and rain streaks laid from CC0 ambientCG leak decals
+#          (assets/cc0/weathering/<name>/mask.png), each a crop of a decal at its own width and drop, its top faded so
+#          a streak starts softly. Brightness and a little warmth only: the house keeps its paint (vertex colour).
+#          The UVs are world metres (pipeline/scenery.py metre_uvs: u along the face, v = height), so every wall
+#          shows its own part of the 32 m map: no two neighbouring houses carry the same stain.
+#   trims  (photo_trims) the bld_wall atlas (flat cells: poles, frames, fascias, sills, surrounds; each quad maps the
+#          whole cell, styles.cell_uv) drawn at `cell_px` a cell with each cell's colour kept as its mean, under the
+#          light and shade a painted part has: a darker rim at the face's edges (the joints and the shadow line a
+#          flat-shaded box lacks), grime toward the foot of each face, and the brightness grain of a CC0 photograph
+#          of painted surface (`scan`, a cc0 set already in assets/cc0), stretched with the face as paint runs are.
+#
+# Switches: config/materials.yaml texture_budget.items.photo_walls_weather / photo_trims set cc0.bld_photo.walls /
+# .trims. Without them every function here returns None and the maps are exactly as before (tests/test_bld_photo_r2.py).
+# ---------------------------------------------------------------------------------------------------------------------
+WEATHER = ROOT / "assets/cc0/weathering"
+
+
+def walls_cfg():
+    """cc0.bld_photo.walls when switched on (texture_budget item photo_walls_weather), else None."""
+    return _cfg("walls")
+
+
+def trims_cfg():
+    """cc0.bld_photo.trims when switched on (texture_budget item photo_trims), else None."""
+    return _cfg("trims")
+
+
+_masks = {}
+
+
+def decal_mask(name):
+    """A weathering decal's darkening mask, float32 0..1 (rows: top of the stain first)."""
+    if name not in _masks:
+        f = WEATHER / name / "mask.png"
+        if not f.exists():
+            raise FileNotFoundError(f"bld_photo: assets/cc0/weathering/{name}/mask.png missing")
+        _masks[name] = np.asarray(Image.open(f).convert("L"), np.float32) / 255
+    return _masks[name]
+
+
+def _seed(key):
+    return sum((i + 1) * ord(c) for i, c in enumerate(str(key))) * 7919
+
+
+def weather(C, px, tile_m, key="wall"):
+    """The wall-scale weathering layer: (px, px, 3) float32 multiplier, mean luminance 1, periodic over tile_m.
+    C: tone (std of the broad drift), tone_m [lo, hi] (its feature sizes, m), tone_aniso (over 1: drifts taller than
+    wide, as rain and damp lay them), patches (soft repairs per 100 m2,
+    patch_m, patch_amp), decals [names], density (streaks per 100 m2), width_m / drop_m [lo, hi] (a streak's width
+    and height), crop [lo, hi] (the share of a decal's width one streak takes), fade (the top share faded in),
+    streak [lo, hi] (darkening at the mask's full value), dirt [r, g, b] (per-channel weight of the darkening:
+    blue a little more = a warm grey-brown stain). Image row 0 is the top (high v)."""
+    import texgen
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(_seed(key))
+    ppm = px / tile_m
+    lo, hi = C.get("tone_m", [1.5, 8.0])
+    L = 1 + float(C.get("tone", 0.03)) * texgen.noise((px, px), (tile_m, tile_m), rng, f_lo=1 / hi, f_hi=1 / lo, beta=2.0,
+                                                      aniso=(1.0, float(C.get("tone_aniso", 1.0)))).astype(np.float32)
+    # soft patches: a repair or a repainted strip, a little lighter or darker than the wall round it
+    n_p = rng.poisson(float(C.get("patches", 0.0)) * tile_m * tile_m / 100)
+    if n_p:
+        P = np.zeros((px, px), np.float32)
+        for _ in range(n_p):
+            w, h = (rng.uniform(*C.get("patch_m", [0.6, 2.5])) * ppm for _ in range(2))
+            x0, y0 = rng.uniform(0, px), rng.uniform(0, px)
+            ys = np.arange(int(y0), int(y0 + h)) % px
+            xs = np.arange(int(x0), int(x0 + w)) % px
+            P[np.ix_(ys, xs)] += rng.choice([-1, 1]) * rng.uniform(0.5, 1.0)
+        P = gaussian_filter(P, 0.12 * ppm, mode="wrap")
+        L = L + float(C.get("patch_amp", 0.02)) * P
+    dark = np.zeros((px, px), np.float32)
+    names = list(C.get("decals") or [])
+    n_s = rng.poisson(float(C.get("density", 0.0)) * tile_m * tile_m / 100) if names else 0
+    for _ in range(n_s):
+        m = decal_mask(names[int(rng.integers(len(names)))])
+        mh, mw = m.shape
+        f = rng.uniform(*C.get("crop", [0.3, 0.6]))
+        x0 = int(rng.uniform(0, 1 - f) * mw)
+        sub = m[:, x0:x0 + max(8, int(f * mw))]
+        W_, H_ = max(2, int(rng.uniform(*C.get("width_m", [0.6, 2.0])) * ppm)), \
+            max(2, int(rng.uniform(*C.get("drop_m", [0.8, 2.2])) * ppm))
+        s = np.asarray(Image.fromarray((sub * 255).astype(np.uint8)).resize((W_, H_), Image.BILINEAR), np.float32) / 255
+        if rng.random() < 0.5:
+            s = s[:, ::-1]
+        t = np.clip(np.arange(H_) / max(1.0, float(C.get("fade", 0.3)) * H_), 0, 1)
+        s = s * (t * t * (3 - 2 * t))[:, None]                       # the top faded in: no hard line where it starts
+        tx = np.clip(np.minimum(np.arange(W_), np.arange(W_)[::-1]) / max(1.0, 0.15 * W_), 0, 1)
+        s = s * tx[None, :]                                          # and its sides, so no cut edge shows
+        s = s * rng.uniform(*C.get("streak", [0.10, 0.20]))
+        yy, xx = int(rng.uniform(0, px)), int(rng.uniform(0, px))
+        ys, xs = np.arange(yy, yy + H_) % px, np.arange(xx, xx + W_) % px
+        dark[np.ix_(ys, xs)] = np.maximum(dark[np.ix_(ys, xs)], s)
+    d = np.asarray(C.get("dirt", [0.95, 1.0, 1.15]), np.float32)
+    rgb = L[..., None] * (1 - dark[..., None] * d)
+    rgb /= float((rgb.reshape(-1, 3) @ W.astype(np.float32)).mean())
+    return np.clip(rgb, 0.2, 1.6).astype(np.float32)
+
+
+def wall_albedo(C, name, col, dtile, mt):
+    """The rendered wall's albedo over the macro tile mt (UV_A): the grain map `col` (dtile m a side) repeated to fill
+    it, times weather(), reduced to C.px a side (None = the grain's own texel size). The weathering is a multiplier
+    of mean 1 (luminance), so the mean colour, and every house's paint, stay as they were."""
+    reps = int(round(mt / dtile))
+    assert abs(reps * dtile - mt) < 1e-6, f"{name}: the macro tile {mt} m is not a multiple of the grain's {dtile} m"
+    big = np.tile(np.asarray(col, np.float32), (reps, reps, 1))
+    px = int(C.get("px") or big.shape[0])
+    if px != big.shape[0]:
+        big = _resize_rgb(big, px)
+    return np.clip(big * weather(C, px, mt, key=name), 0, 1)
+
+
+def _resize_rgb(a, px):
+    return np.dstack([np.asarray(Image.fromarray(a[..., c].astype(np.float32), mode="F").resize((px, px), Image.BOX))
+                      for c in range(3)])
+
+
+def trim_cells(C, img, names, grid, cell_px):
+    """The bld_wall atlas (uint8 (grid*cell_px)^2 x 3, flat cells) with each listed cell given a painted part's light
+    and shade, its mean kept at the flat colour. Every quad face maps a whole cell (styles.cell_uv: cell top = the face's
+    top), so the shade follows each face: grime toward its foot (foot, over the lower foot_h of the face), a faint
+    shadow line under its top edge (head, head_h), and the brightness grain of a CC0 scan already in assets/cc0
+    (C.scan: a set's albedo.jpg, high-passed, std `grain`). No left/right rim: a pole's facets are quads side by side,
+    and a rim on each would stripe it. C.cells: the cell names (default: every cell but the lamps, lenses and glass)."""
+    from scipy.ndimage import gaussian_filter
+    out = img.astype(np.float32) / 255
+    v = (np.arange(cell_px) + 0.5) / cell_px                       # 0 at the cell's top row (the face's top)
+    up = 1 - v                                                     # height up the face, 0 at its foot
+    fh, hh = float(C.get("foot_h", 0.18)), float(C.get("head_h", 0.06))
+    t = np.clip(up / fh, 0, 1)
+    prof = 1 - float(C.get("foot", 0.10)) * (1 - t * t * (3 - 2 * t))
+    prof = prof * (1 - float(C.get("head", 0.05)) * np.clip(1 - (1 - up) / hh, 0, 1))
+    g = np.zeros((cell_px, cell_px), np.float32)
+    if C.get("scan") and float(C.get("grain", 0)) > 0:
+        a = np.asarray(Image.open(ROOT / "assets/cc0" / C["scan"] / "albedo.jpg").convert("L").resize(
+            (cell_px * 4, cell_px * 4), Image.BOX), np.float32)
+        a = a - gaussian_filter(a, cell_px * 0.5, mode="wrap")
+        a = a / (a.std() + 1e-6)
+    skip = tuple(C.get("skip") or ("lamp_", "lens_", "window", "shopfront"))
+    want = set(C.get("cells") or names)
+    for i, n in enumerate(names):
+        if n not in want or n.startswith(skip):
+            continue
+        r, c = divmod(i, grid)
+        if C.get("scan") and float(C.get("grain", 0)) > 0:          # each cell its own crop of the scan
+            y0, x0 = (_seed(n) // 7) % (cell_px * 3), (_seed(n) // 13) % (cell_px * 3)
+            g = a[y0:y0 + cell_px, x0:x0 + cell_px] * float(C["grain"])
+        m = (prof[:, None] * (1 + g))[..., None]
+        m = m / m.mean()
+        blk = out[r * cell_px:(r + 1) * cell_px, c * cell_px:(c + 1) * cell_px]
+        out[r * cell_px:(r + 1) * cell_px, c * cell_px:(c + 1) * cell_px] = np.clip(blk * m, 0, 1)
+    return np.round(out * 255).astype(np.uint8)

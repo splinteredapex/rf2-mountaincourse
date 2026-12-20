@@ -86,6 +86,12 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
   a CC0 photograph of real glass (reflections, nets, curtains; `assets/cc0/building`), drawn over by the same frames,
   bars, reveal and maps; `photo_doors` gives the door leaves a photographed four-panel door's light and shade in each
   door's own colour; `photo_roofs` lays the slate scan at 8 m (Welsh-slate size). docs/photo-textures.md "Buildings (T-115)".
+  Round 2 (`photo_walls_weather`, `photo_trims`): the rendered walls' IBL albedo (`bld_render`, L2IBLSTANDARD) is one
+  2048 px map over the 32 m macro tile on UV_A, the grain inside it times a weathering layer (tone drift, repairs, faint
+  rain runs from CC0 ambientCG leak decals, `assets/cc0/weathering`); the house keeps its paint by vertex colour. The
+  flat `bld_wall` atlas (poles, frames, fascias, sills, surrounds; each quad maps a whole cell, so a cell's top is the
+  face's top) keeps its 512 px and its cell colours as the mean, with grime toward each face's foot, a faint line under
+  its top and a scan's brightness grain. docs/photo-textures.md "Buildings, round 2".
 - Stone walls and sod banks: the height wanders by +-10-20 % over 2-13 m. The sides lean in (a sod
   bank is half as wide on top, stone walls slightly battered), and sod banks are grassed on top
   (`grass_verge`) with a gorse, bracken or heather clump every 3-9 m.
