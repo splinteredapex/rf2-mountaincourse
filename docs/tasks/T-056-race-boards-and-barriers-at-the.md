@@ -4,13 +4,13 @@ title: Race boards and barriers at the junction mouths, against the 2023 film
 lane: edge
 sections: [1A, 2A, 3B]
 priority: 1
-status: ready
+status: checked
 depends: []
 owner:
 branch: boards-trees
 needs_chris:
 validated_by: Chris's drive
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Objective
@@ -39,3 +39,4 @@ The review of 0.37.0: from the driver's eye, race boards and barriers still cove
 - 2026-12-18: checked. In 0.38.0 (built 18 Dec, not exported) and reviewed (docs/reviews/review-v0.38.0.md). Not validated: nothing seen in the game.
 - 2026-12-19: checked. review-v0.40.4 plan 14 - a card for Chris - keep the yellow crowd barriers and bales at Ballacraine, Ballaugh, Sulby and the Bungalow mouths (race-day look) or draw the open-road mouths (race-day life is off)
 - 2026-12-19: ready. 19 Dec card - Chris 'Race week, done properly' - at Ballacraine (A1, A3), Ballaugh Bridge (the Raven's corner), Sulby and the Bungalow (49,640-49,670 R) keep the mouths closed, and replace the rows of yellow crowd barriers and bales with what the race film shows at each place (the blue padded barrier at the Raven's corner; the review of 0.40.4 lists the frames). Decision row in docs/decisions.md
+- 2026-12-20: checked. The four mouths of the 19 Dec card (Ballacraine, the Raven's corner, Sulby, the Bungalow) were redrawn from the race film under T-105 slices 1 and 2 (docs/race-dressing.md, The four mouths) and read on laps 0.40.6 to 0.40.8. Waits for the drive

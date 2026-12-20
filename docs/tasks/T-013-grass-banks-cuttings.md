@@ -4,13 +4,13 @@ title: Grass banks and cuttings
 lane: edge
 sections: [all]
 priority: 2
-status: ready
+status: in-progress
 depends: [T-007]
-owner:
-branch: cuttings
+owner: banks-2 (Opus agent)
+branch: banks-2
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Objective
@@ -39,3 +39,4 @@ updated: 2026-12-19
 - 2026-12-19: claimed by cuttings (Opus agent)
 - 2026-12-19: ready. Two places merged 19 Dec 06:22 (46e59cb, 723 tests; in no build yet - 0.40.4). Switches scenery.cutting_outcrops (rock in outcrops over about 35 % of a rock_cutting run, heather between - applies to every Mountain rock cutting, proven at Kate's 53,640-53,790 L only) and scenery.laurel_bank_face (13,700-13,760 L a 4.0 m mossy rock face, was 1.8 m; one row in data/edge_heights_film.csv). Feet unchanged. Collision NOT checked (collision.py does not run on sections) - check on the lap at both places, and the step at 13,700 and 13,760. LEFT - Kate's outcrops are flat slabs with level tops (two-row face, lichen, heather over the top); Laurel lacks pale rock patches and ferns and should run on to 13,790; the rest of the task's 22 km of banks.
 - 2026-12-19: ready. 0.40.4 lap - Laurel Bank reads 3.4 m of the 4.0 m wanted (was 1.8), collision closed; Kate's cutting is a heather slope but its outcrop renders as one flat grey slab at 53,720 - give outcrops a broken outline and face
+- 2026-12-20: claimed by banks-2 (Opus agent)

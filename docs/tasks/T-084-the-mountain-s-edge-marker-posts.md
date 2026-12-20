@@ -4,9 +4,9 @@ title: 'The Mountain''s edge: marker posts on the right, doubled wire fences and
 lane: edge
 sections: [4A, 4B, 4C]
 priority: 2
-status: in-progress
+status: merged
 depends: []
-owner: mountain-edge-2 (Opus agent)
+owner:
 branch: mountain-edge-2
 needs_chris:
 validated_by: Chris's drive
@@ -37,3 +37,5 @@ Chris, drive of 0.39.1 (18 Dec): "I feel like the right hand edge of the mountai
 - 2026-12-19: checked. 0.40.0 - marker_posts R 184 at a median 40 m, L 23; fence_runs R doubles 4,526 m to 114 m, L 424 m to 148 m; open gaps R 136 m, L 108 m
 - 2026-12-19: ready. reopened on two 2025 films (docs/film-lap360-2025.md, docs/film-mountain2025-hickman2023.md) - right posts about 26 m apart where consecutive (measured 44,799, 44,825, 44,887, 44,913), in runs 43,400-43,820, 44,620-46,650, 47,320-47,470, none at 43,820-44,580; from the Bungalow about 129 posts at 20-40 m; left red-banded runs 45,680-45,800, 50,620-50,870, 52,440-52,480 not in the rule. The rule draws 50-60 m
 - 2026-12-20: claimed by mountain-edge-2 (Opus agent)
+- 2026-12-20: released: Round 2 merged (mountain-edge-2 9c952ce, 1,061 tests pass) - 884 marker posts post by post from the 360 lap 2025 (810 R at a median 8.4 m, 74 L red), the post's look from the 2025 films, Gooseneck and Bungalow fence doubles cured, two false gaps closed, edges at the Gorse Lea and 11th Milestone huts. Switches mountain_posts_film, mountain_post_look_2025, mountain_fence_r2, hut_edges_t084 (false = lap 0.40.16). Posts are not solid (Furniture). Waits for lap 0.40.19. Left - doubles outside the Mountain (31.5 km R, 58.3 km L, 59.4 km L) not judged; fence_runs.py pairs whole runs by median set-back (false double at the Verandah) - platform; wire-fence triangles at 47.0-49.0 km fell 1,772 with length unchanged, not run down
+- 2026-12-20: merged. Round 2 merged, 1,061 tests pass - waits for lap 0.40.19
