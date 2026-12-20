@@ -4,10 +4,10 @@ title: Buildings from photographs - windows, doors and roofs
 lane: objects
 sections: [1A,1B,2C,3B]
 priority: 1
-status: merged
+status: in-progress
 depends: []
-owner:
-branch: bld-photo
+owner: bld-photo-2 (Opus agent)
+branch: bld-photo-2
 needs_chris:
 validated_by:
 updated: 2026-12-20
@@ -46,3 +46,5 @@ Road surface and road paint are not touched. Films and Chris's photos are for ob
 - 2026-12-20: claimed by bld-photo (Opus agent)
 - 2026-12-20: released: Merged af0e001 (bld-photo 8084652, 1,076 tests pass) - photo_windows (glass from CC0 photographs, frames and spec as drawn), photo_doors (light and shade of a photographed four-panel door, paint colours kept), photo_roofs (the slate scan at 8 m a tile - slates at real size; needs the export to show in the game). +0 MB, no draw calls. Coordinator's reading of the sheets - a small gain (shopfront glass at Bray Hill and Parliament Square, slate rows); house windows the same from the driver's eye. Left - glass darker (level 0.85 to about 0.6, judge in the game first); bld_wall (3.6 pct of the screen, a flat colour atlas) wants a textured family. Waits for lap 0.40.19
 - 2026-12-20: merged. Merged, 1,076 tests pass - waits for lap 0.40.19 (renders 400 38,140 23,300)
+- 2026-12-20: ready. Round 2 opened - the buildings' walls. Round 1's audit - rendered walls 10.8 pct of the screen (26 pct at Kirk Michael and Parliament Square), bld_wall 3.6 pct (8.8 pct at Bray Hill) a flat colour atlas, pebble-dash 2.0 pct. Coordinator's reading of round 1's sheets - houses still read as flat-coloured boxes; the gap is the walls (no weathering, no stains under sills or at the foot, flat fascias and trims) and flat roofs of one colour, not the glass
+- 2026-12-20: claimed by bld-photo-2 (Opus agent)

@@ -22,7 +22,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   and Bishopscourt's fence (T-049 round 2). Worst view 1,035,883 / 736; textures 2,125.7 MB; film check 97.19 %.
   Renders: clipped hedges read as real, **tall hedges as even wallpaper (9,590 R)**; four huts read, the 11th
   Milestone's store is hidden behind its wall. **Export candidate now: 0.40.18** (0.40.19 if it reads clean).
-- **0.40.19 is building** (started 02:40 from `staging-0.40`; logs `out/logs/build_v0.40.19/`; renders
+- **0.40.19 is building** (started 02:41 from `staging-0.40`; logs `out/logs/build_v0.40.19/`; renders
   `work/review_builds/v0.40.19/`; 1,076 tests). It adds four merges, all switchable:
   **photo textures round 3** (T-113: `photo_hedge_masses`, the hedge on the two-stage material with a 128 m macro of
   bush masses at +-40 %, `photo_fringe_shade`, `photo_shrubs`, `photo_verge` grass clumps; +4.6 MB; sheets
