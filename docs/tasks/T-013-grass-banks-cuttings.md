@@ -4,9 +4,9 @@ title: Grass banks and cuttings
 lane: edge
 sections: [all]
 priority: 2
-status: in-progress
+status: ready
 depends: [T-007]
-owner: banks-2 (Opus agent)
+owner:
 branch: banks-2
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
@@ -40,3 +40,5 @@ updated: 2026-12-20
 - 2026-12-19: ready. Two places merged 19 Dec 06:22 (46e59cb, 723 tests; in no build yet - 0.40.4). Switches scenery.cutting_outcrops (rock in outcrops over about 35 % of a rock_cutting run, heather between - applies to every Mountain rock cutting, proven at Kate's 53,640-53,790 L only) and scenery.laurel_bank_face (13,700-13,760 L a 4.0 m mossy rock face, was 1.8 m; one row in data/edge_heights_film.csv). Feet unchanged. Collision NOT checked (collision.py does not run on sections) - check on the lap at both places, and the step at 13,700 and 13,760. LEFT - Kate's outcrops are flat slabs with level tops (two-row face, lichen, heather over the top); Laurel lacks pale rock patches and ferns and should run on to 13,790; the rest of the task's 22 km of banks.
 - 2026-12-19: ready. 0.40.4 lap - Laurel Bank reads 3.4 m of the 4.0 m wanted (was 1.8), collision closed; Kate's cutting is a heather slope but its outcrop renders as one flat grey slab at 53,720 - give outcrops a broken outline and face
 - 2026-12-20: claimed by banks-2 (Opus agent)
+- 2026-12-20: released: Round 2 merged (banks-2 f7ebb32, 1,085 tests) - scenery.banks_r2 - end_taper (cut-bank ends run out over 15 m - the Bungalow's wedge at 49,690 L gone), face_shape (crest wander and a face swell; free lumps off - they read as faceted boulders near the eye), outcrop_blocks (rock blocks at the cuttings, Kate's 53,720), hedge_bank_clear (sod bank set back under shaped hedges - Kerrowmoar's triangles), fence_ends (lap-wide - wire-fence posts single, a post at every wire end; the two faces had placed posts differently). Costs - under +300 triangles a section, no alpha. Lap 0.40.20 must show - renders 49,680 44,800 54,200 53,706 33,285 41,000; collision at 49,690 and 49,728 L; single posts on any wire fence; fence_runs. Left - a break between the ground-level fence and the bank-top fence at the Bungalow; heather and bilberry on the bank tops (texture); the hedge's own hole at 33,300-33,320 R (T-091)
+- 2026-12-20: ready. Round 2 merged - waits for lap 0.40.20

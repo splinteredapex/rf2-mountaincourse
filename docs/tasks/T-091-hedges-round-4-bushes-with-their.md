@@ -4,10 +4,10 @@ title: Hedges round 4 - bushes with their own form on the narrow roads, the foot
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch: hedge-face-2
+owner: hedges-r5 (Opus agent)
+branch: hedges-r5
 needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-20
@@ -67,3 +67,4 @@ has driven by then; (2) to (4) do not depend on it.
 - 2026-12-19: released: sixth part merged (hedge-face-2 eb45d6c, 1,010 tests) - switch scenery.hedges_r4.lower_face - the lower face of a shaped hedge as one leafy surface (bulge row at 1 m points with relief, one normal and colour per point, sprays split with hanging tips). Offline - straight vertical edges to 0 at 33,300 R, 18,500 R, 9,050 R; hedge triangles +6 to +11 per cent a section (lap est. 582,168 to 634,600); alpha within 0.004 but +0.074 at 32,850; collision slivers only behind the face (accepted); film check reads hedge heights differently in 254 cells (real tops unchanged, accepted). Left - sod-bank triangles at Kerrowmoar's foot, depth and stems in the lowest metre, the row of hanging spray tips. Lap 0.40.17 must show near hedge triangles about 634,600 and renders 33,300, 18,450, 9,050
 - 2026-12-20: checked. lap 0.40.17 - lower face on 56,818 m of hedge, no upright panels in render 33,300 R; hedge faces +7.4 per cent, worst view +1,668 triangles, alpha unchanged. Waits for the drive at Kerrowmoar and Handley's
 - 2026-12-20: ready. From photo round 3 (T-113) - (1) the band at 33,300 R is the hedge_edge fringe strip hanging up to 0.72 m over a tall hedge's face, toned and lit as the crown - tone it as the top edge row, or sink it less or darken its foot where it hangs over a tall face (scenery.py); (2) a separate material for clipped garden hedges so they stay even while field hedges carry the bush masses; (3) the Conker bank's ivy reads darker than the hedge top above it and its stone as a dressed wall; (4) tree crowns - the limit is the card shapes and mass form, not the leaf texture (trees.py, with T-092)
+- 2026-12-20: claimed by hedges-r5 (Opus agent)

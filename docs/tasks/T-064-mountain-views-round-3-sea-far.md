@@ -4,9 +4,9 @@ title: 'Mountain views round 3: sea, far coast and open moor colour'
 lane: far
 sections: [all]
 priority: 2
-status: in-progress
+status: ready
 depends: []
-owner: moor-far (Opus agent)
+owner:
 branch: moor-far
 needs_chris: his drive of 0.38.0 or later, to see the hedges and the sea in the game
 validated_by: Chris's word on Creg-ny-Baa and Windy Corner
@@ -47,3 +47,5 @@ open moor right of the road at Kate's is still orange and the hill at Windy Corn
 - 2026-12-19: released: far-land a375eaf merged (follow-up) - 18 named ground pieces drawn to 3.2-4.45 km (far_view.ground_reach.pieces; +43.9k triangles / +11 objects at 58,300, nothing at 2.0-2.5 km; NEEDS THE GMT EXPORT) and far house walls reach the drawn ground (horizon.building_foot). Audit - 1,435 floating wall sightings to 0. To judge in the game - the near ground at 3-4.4 km shows as a darker unhazed band against the hazed far land (58,250). Haze by distance not done - needs the game's fog (lighting) with the baked haze lowered to match. Governor's blue band is missing near trees (edge lane)
 - 2026-12-19: ready. Lap 0.40.13 - follow-up shown - no named-pieces warning, far houses on drawn ground at 58,250; the far ground pieces need the export; darker band to judge in the game
 - 2026-12-20: claimed by moor-far (Opus agent)
+- 2026-12-20: released: moor-far merged (6726b3d, 1,102 tests) - moor_far_luma (the moor overlays as brightness only - the orange-and-blue speckle at 100-500 m came from the overlay's per-channel colour; fine-chroma 4.42 to 3.88, floor 3.82) and moor_measured.near_reach (the measured Sentinel-2 pattern eased in at 20-70 m, was 40-160 m - heather-brown nearer the road at Keppel Gate, 54,200 R). +0 MB, no objects. Sea and far coast untouched. Lap 0.40.20 renders 44,800 52,212 54,200 53,700 41,000 46,200 49,300. Left - Windy Corner's hill hue and Kate's saturation wait for a game look; heather blocks are soft beyond 250 m (20 m data on a 30 m grid); heather cards placed by made-up drifts not the measured heather (edge, scenery._moor_cover); no CC0 top-down moor image exists for a far macro
+- 2026-12-20: ready. moor-far merged - waits for lap 0.40.20; sea and far coast still wait for Chris's word

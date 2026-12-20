@@ -4,9 +4,9 @@ title: Buildings from photographs - windows, doors and roofs
 lane: objects
 sections: [1A,1B,2C,3B]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: bld-photo-2 (Opus agent)
+owner:
 branch: bld-photo-2
 needs_chris:
 validated_by:
@@ -48,3 +48,5 @@ Road surface and road paint are not touched. Films and Chris's photos are for ob
 - 2026-12-20: merged. Merged, 1,076 tests pass - waits for lap 0.40.19 (renders 400 38,140 23,300)
 - 2026-12-20: ready. Round 2 opened - the buildings' walls. Round 1's audit - rendered walls 10.8 pct of the screen (26 pct at Kirk Michael and Parliament Square), bld_wall 3.6 pct (8.8 pct at Bray Hill) a flat colour atlas, pebble-dash 2.0 pct. Coordinator's reading of round 1's sheets - houses still read as flat-coloured boxes; the gap is the walls (no weathering, no stains under sills or at the foot, flat fascias and trims) and flat roofs of one colour, not the glass
 - 2026-12-20: claimed by bld-photo-2 (Opus agent)
+- 2026-12-20: released: Round 2 merged (bld-photo-2 c4a0e4e, 1,102 tests with moor-far) - photo_walls_weather (bld_render's game albedo is one 2048 px map over the 32 m macro tile on UV_A - tone drift, repair patches, faint rain runs; the game had drawn only the 4 m grain, one flat tone a wall) and photo_trims (bld_wall atlas cells with grime at the foot and a stucco grain). +0 MB, no draw calls. Game risk - ALBEDOUV UV_B to UV_A on bld_render - if walls show stretched or flat, switch photo_walls_weather off (textures and JSON only, no export). Judge in the game - white gables at Ballaugh 27,450 and Parliament Square (tone 0.05 to 0.03 if dirty). Trims need the lap build and export. Left - roofs (Crosby's orange-brown roof at 7,560 is a roof-look data question), plinths and sills on gables, weathering in the BLEND overlays of pebble-dash, brick and tile
+- 2026-12-20: merged. Rounds 1 and 2 merged - round 2 waits for lap 0.40.20 (renders 23,300 27,450 38,140 400 7,560)
