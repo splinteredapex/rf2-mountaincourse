@@ -3473,3 +3473,20 @@ Branch `photo-textures`. Full record: `docs/photo-textures.md`. No lap build, no
 - Switches off: the lapview's 111 textures byte-identical to 0.40.14. Geometry: section 59.3-59.95 km identical on and
   off apart from textures. Texture memory +28.7 MB, alpha cost unchanged (59,700: 17.311 screens).
 - To check in the game: kerb brightness in sun, render walls with normal maps, stone hue, footway repeat at 4 m.
+
+## 20 Dec, 00:05: build 0.40.16 (patch on 0.40.15), lap build and checks only, no game run
+
+Built 19 Dec 22:45 to 23:52 at `2302608`, checks and renders to 00:04; backed up; **not exported**. Content: verges
+second part (T-012), the Bungalow's left strip and Parliament Square's stop line (T-061), dressing slice 4 (T-105).
+Full record: `docs/changes/CHANGES_v0.40.16.md`.
+
+- MEASURED (`tools/build_compare.py` against 0.40.15): no marked line. Worst view 1,034,353 triangles / 734 objects,
+  unchanged; scenery objects 12,886 to 12,893; collision 219,606 to 219,741 triangles; fence doubles left 206 to 178 m;
+  film check 97.22 to 97.24 %, three station-sides fixed (36,890 R; 49,690 and 49,700 L), none left "agree"; leaf
+  overdraw at 59,700 m 17.55 to 17.58 screens, the other four stations unchanged; pop-in p95 1,592 to 1,599.
+- MEASURED: `verge_foot` 113,762 cards (band 24,557, skirt 1,567), `verge_foot.py check` passes, nearest 0.097 m.
+- SEEN (offline renders): the holed air fence at Governor's (59,860-59,875 L on 0.40.15) is gone at 59,854; Milntown's
+  yellow barriers at 36,880; St Ninian's cushion at 400; the Bungalow's left strip against a bank with one fence at
+  49,680 (the bank's start is a blocky end, its face blotchy); the verge band at 18,500; the stop line thin at 38,135.
+- Road paint: one change, the stop line at 38,140 (reason in "19 Dec, 21:52"). Road surface and line: none.
+- ESTIMATED until driven: everything above. Not seen in the game.

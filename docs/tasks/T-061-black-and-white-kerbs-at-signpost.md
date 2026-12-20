@@ -4,13 +4,13 @@ title: Black-and-white kerbs at Signpost and Parliament Square; course stop line
 lane: road
 sections: [all]
 priority: 2
-status: ready
+status: checked
 depends: []
 owner:
 branch: junctions-road
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Objective
@@ -38,3 +38,4 @@ has plain kerbs. Also outstanding from T-035: the course's stop line and studs a
 - 2026-12-18: ready. Part done and merged 18 Dec (9eedde0; 581 tests) - raised black-and-white kerbs at Signpost right 58,855-58,928 and Parliament Square 38,088-38,205 R, 38,103-38,135 L (switch junction_bw_kerbs); painted kerbs now sit on the pavement's own kerb and stop at junction mouths lap-wide (painted_kerb_on_pavement_kerb). Sheet work/kerbs_bw_t061/final_merged.jpg. The session was stopped for Chris's drive before its hand-over, so no cost figures or film-beside-model sheet were reported; the coordinator read the diff and the sheet. LEFT - the course's stop line and studs at Parliament Square (item 3); kerb lengths to be checked against the frames by the next session there (T-081 at Signpost).
 - 2026-12-19: claimed by junctions-road (Opus agent)
 - 2026-12-19: released: Merged 19 Dec (5110e60, 994 tests) - the Bungalow's left strip as the films show it (scenery.bungalow_left_strip_t061 - narrowing 49,696 to nothing by 49,716, the survey bank behind it, one fence; section shows the 2.2 m fence gone and 49,690-49,710 L agreeing again) and Parliament Square's signal stop line at 38,140 (markings.parliament_stop_line_t061; SEEN 2022 car, 2023, 2025 360; no studs or zig-zags in any film). One line in scenery.py (cut-slope foot honours island_edge_pull). NOT drawn - AHEAD ONLY and its arrow on the Bungalow's forecourt (one film only, cannot be placed within 2 m; needs a photo down that lane), the stop line's short diagonal, kerb ends still +-8 m. Waits for lap 0.40.16 - fence doubles left back to 178 m, moor fringe reshuffles after 49,690
+- 2026-12-20: checked. lap 0.40.16 - the Bungalow's left strip against a bank with one fence (film check 49,690 and 49,700 L fixed, fence doubles left 178 m); stop line at 38,140 thin in render 38,135. Left - AHEAD ONLY on the forecourt (needs a photo), the bank's blocky start at 49,690

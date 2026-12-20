@@ -4,13 +4,13 @@ title: Hedges and plants through the race barriers, lap-wide; the Conker Fields'
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: ready
 depends: [T-042]
-owner: hedges-barriers (Opus agent)
+owner:
 branch: hedges-barriers
 needs_chris:
 validated_by: reviewer
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Objective
@@ -44,3 +44,4 @@ Hedges, hedge fringes and hedge shrubs that stand inside the race-week barriers,
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-19: claimed by hedges-barriers (Opus agent)
+- 2026-12-20: released: merged (hedges-barriers bb262f1, 1,036 tests) - scenery.hedges_behind_barriers (Hedges and Shrubs corners inside a barrier footprint moved behind it, tapering above its top; no face cut, triangles and alpha unchanged; sections - Governor's 76 to 0, Greeba 159 to 0, Milntown 56 to 0, 39.2-40.0 455 to 2); conker_edges_t049 (right bank with growth, black railings and timber post-and-rail left); bishopscourt_edges_t049 (open rails for the brown slab, wall 1.1 m, glen wall on the piers' line); newer_film_keeps_look (lap-wide - a newer film's fence row keeps its own look, 13 rows, 615 m, mostly railings now in their filmed paint). tools/hedge_barrier_check.py. Coordinator's reading - the Conker Fields' right bank shows dark upright cards and reads rougher than the 2023 film's neat leafy top - to refine. Lap 0.40.17 must show hedge_barrier_check near 0, renders 9,338, 39,845, 25,190, 25,350, 35,752, 35,960 and the railings at 1,101, 2,872, 27,485, 37,984, 38,470
