@@ -4440,12 +4440,14 @@ landmarks:
     estimated: sizes (beehive cairn 2.7 m across and 1.8 m high, pillar 2.0 m, platform 6.4 x 4.6 m at the mean ground of its corners, wall 0.45 m), the distance from the verge
 
   - name: Mountain Box
+    switch: "!qa_buildings_t120"            # T-120: the entry with map_id below replaces it while on
     building: Mountain Box
     style: {kind: outbuilding, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 30}
     measured: footprint (map, 18 m2)
     estimated: colours
 
   - name: Black Hut
+    switch: "!qa_buildings_t120"            # T-120: the entry with map_id below replaces it while on
     building: Black Hut
     style: {kind: outbuilding, wall: timber_dark, roof: felt_dark, roof_shape: gabled, pitch_deg: 25}
     measured: footprint (map, 18 m2)
@@ -4617,6 +4619,7 @@ landmarks:
     estimated: size, exact station (+-20 m)
 
   - name: George's Folly hut
+    switch: "!qa_buildings_t120"            # T-120: the entry with map_id below replaces it while on
     station_ref: [47030, 47110]
     side: L
     within_m: 12
@@ -5551,3 +5554,139 @@ landmarks:
     measured: footprint 126 m2, about 65 m from the road on the right by the Victory Cafe (map, named "Rotor Radar Stand-by Set House")
     seen: 2023 onboard 1,022.3 s and 1,023.5 s - on the skyline to the right only low dark flat-roofed blocks (the cafe and a smaller block beside it); no cream two-storey house. The 2022 car film is in fog here (2,727 s)
     estimated: that the map outline is the smaller dark block beside the cafe; its height and cladding drawn as the cafe's
+
+  # ---- T-120 (20 Dec 2026): the QA of rule-drawn buildings, lap 0.40.19 (docs/reviews/qa-buildings-v0.40.19.md, "Actions for
+  # the objects lane"; numbers below are its action numbers). Switch scenery.qa_buildings_t120, false = each as 0.40.20.
+  # Matched by the map outline's id (map_id). Film times are the QA's; the T-120 session looked again at the 360 lap frames
+  # named (observation only). Houses are styled in data/building_fronts.csv (rows with enabled qa_buildings_t120) so they
+  # keep their house type; the entries here are the shelters, stores and outlines left out.
+  # The Mountain shelters (actions 4-9): stone walls, a band of glazing, a low dark slate pyramid roof, as Duke's and the
+  # Gooseneck's and Windy Corner's huts (the glazed_hut model). The old entries above carry switch "!qa_buildings_t120".
+  - name: Mountain Box (T-120, QA action 4)
+    switch: qa_buildings_t120
+    map_id: cc42e1c6
+    model: glazed_hut
+    model_only: true
+    style: {kind: marshal_hut}
+    model_opts: {wall: stone_manx, frame: trim_black, roof: slate_dark, eave_h: 2.4, sill_h: 1.0, roof_rise: 1.3, overhang: 0.3, bench: false}
+    measured: "footprint (map, 18 m2, 17 m right of the edge)"
+    seen: "360 lap 2977.5-2979.0 s (and again 2977.5 s, T-120) a low stone plinth, glazing all round, a dark pyramid roof, a mast; car 2022 2577.2 and 2578.7 s the same"
+    estimated: "eaves, roof rise, sill (as the Gooseneck and Windy Corner huts); the back wall is drawn solid"
+  - name: Black Hut (T-120, QA action 5)
+    switch: qa_buildings_t120
+    map_id: 284b6f4d
+    model: glazed_hut
+    model_only: true
+    style: {kind: marshal_hut}
+    model_opts: {wall: stone_manx, frame: frame_white, roof: slate_dark, eave_h: 2.4, sill_h: 1.0, roof_rise: 1.3, overhang: 0.3, bench: true}
+    measured: "footprint (map, 18 m2, 5.6 m right of the edge)"
+    seen: "car 2022 2639.7 s, 2023 onboard 983.8 s, 360 lap 3040.2 and 3041.2 s - stone base, glazed all round in pale frames, a slate pyramid roof, a bench (the name is historical; the hut is not black)"
+    estimated: "sizes as above"
+  - name: Mountain shelter at 50,792 R (T-120, QA action 6)
+    switch: qa_buildings_t120
+    map_id: 9e6afcc0
+    model: glazed_hut
+    model_only: true
+    style: {kind: marshal_hut}
+    model_opts: {wall: stone_manx, frame: trim_black, roof: slate_dark, eave_h: 2.4, sill_h: 1.0, roof_rise: 1.3, overhang: 0.3, bench: false}
+    measured: "footprint (map, 27 m2, 9 m right of the edge); a 2023 film row had drawn it white with a mono roof"
+    seen: "car 2022 2791.5 s, 2023 onboard 1051.0 s, 360 lap 3210.2-3211.3 s (looked at again, T-120) - a stone shelter, glazed, a dark pyramid roof"
+    estimated: "sizes as above"
+  - name: Cronk-ny-Mona shelter (T-120, QA action 7)
+    switch: qa_buildings_t120
+    map_id: a7e34f57
+    model: glazed_hut
+    model_only: true
+    style: {kind: marshal_hut}
+    model_opts: {wall: stone_manx, frame: trim_black, roof: slate_dark, eave_h: 2.4, sill_h: 1.0, roof_rise: 1.3, overhang: 0.3, bench: false, glazed: [front]}
+    measured: "footprint (map, 16 m2, 9 m right of the edge); the rule drew it as a flat felt-roofed shed"
+    seen: "car 2022 3153.6 and 3155.4 s, 2023 onboard 1197.7 s, 360 lap 3594.0-3595.4 s - stone, a glazed front, a slate pyramid roof (the car film's frame at 3154.3 s shows it at the junction, T-120)"
+    estimated: "sizes as above; the glazing on the road side only"
+  - name: Mountain shelter at 54,251 R (T-120, QA action 8)
+    switch: qa_buildings_t120
+    map_id: 4f2581c6
+    model: glazed_hut
+    model_only: true
+    style: {kind: marshal_hut}
+    model_opts: {wall: stone_manx, frame: trim_black, roof: slate_dark, eave_h: 2.4, sill_h: 1.0, roof_rise: 1.3, overhang: 0.3, bench: false, glazed: [front]}
+    measured: "footprint (map, 24 m2, 7 m right of the edge); a 2023 film row had drawn it gabled"
+    seen: "car 2022 2945.6 s, 360 lap 3377.8-3378.8 s (looked at again, T-120) - a stone shelter with a glazed front under a dark pyramid roof"
+    estimated: "sizes as above"
+  - name: George's Folly hut (T-120, QA action 9)
+    switch: qa_buildings_t120
+    map_id: 8532c447
+    model: glazed_hut
+    model_only: true
+    style: {kind: marshal_hut}
+    model_opts: {wall: stone_manx, frame: trim_black, roof: slate_dark, eave_h: 2.4, sill_h: 1.0, roof_rise: 1.3, overhang: 0.3, bench: false}
+    measured: "footprint (map, 20 m2, 1 m left of the edge)"
+    seen: "car 2022 2620.9 s, 2023 onboard 976.6 s, 360 lap 3022.0 s (looked at again, T-120) - stone walls, a big glazed corner to the road, a hipped dark roof"
+    estimated: "sizes as above; the glazing drawn on the front and both ends"
+  # Stores and sheds (actions 11, 24, 25, 26, 34): plain blocks, no windows or door
+  - name: 26th Milestone, green steel store (T-120, QA action 11)
+    switch: qa_buildings_t120
+    map_id: a8a89c76
+    style: {kind: outbuilding, wall: cladding_green, roof: metal_green, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: "footprint (map, 19 m2, 7 m right of the edge)"
+    seen: "360 lap 2777.7 s (looked at again, T-120) a green ribbed steel store and a blue portaloo beside it behind blocks by a gate; car 2022 2397.5 s; 2023 onboard 885.1 s. The film row's blue was the portaloo's"
+    estimated: "its height (the rule's 2.4-2.8 m)"
+  - name: Dark green hut at 19,681 R (T-120, QA action 24)
+    switch: qa_buildings_t120
+    map_id: 69a71acf
+    style: {kind: outbuilding, wall: cladding_green, roof: metal_green, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: "footprint (map, 16 m2, 3.6 m right of the edge)"
+    seen: "car 2022 1153.6 s a dark green hut by a gate, 1155.0 s a grey-green shed at the hedge (the 360 lap and the 2023 onboard: hidden by the gorse bank)"
+    estimated: "steel or painted timber; flat roof"
+  - name: Green steel store at 55,360 R (T-120, QA action 25)
+    switch: qa_buildings_t120
+    map_id: 3d35232f
+    style: {kind: outbuilding, wall: cladding_green, roof: metal_green, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: "footprint (map, 11 m2, 19 m right of the edge)"
+    seen: "360 lap 3437.2 s a green ribbed steel store behind the bank; 2023 onboard 1142.1 s a dark green box"
+    estimated: "height"
+  - name: Stone hut in the field at 56,934 R (T-120, QA action 26)
+    switch: qa_buildings_t120
+    map_id: c24ecc39
+    style: {kind: outbuilding, wall: stone_manx, roof: flat_grey, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: "footprint (map, 17 m2, 22 m right of the edge)"
+    seen: "360 lap 3512.8 s a small grey stone or block hut with a flat roof alone in the field"
+    estimated: "stone or block"
+  - name: Green clad shed in the works yard at 3,252 R (T-120, QA action 34)
+    switch: qa_buildings_t120
+    map_id: a606650b
+    style: {kind: outbuilding, wall: cladding_green, roof: metal_green, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: "footprint (map)"
+    seen: "360 lap 459.5 s a dark green clad shed in a works yard below the road; 2023 onboard 91.6 s the yard"
+    estimated: "flat roof, height"
+  # Outlines the films show no building on (actions 14, 15)
+  - name: Field at 25,120 R, map outline (T-120, QA action 14; not drawn)
+    switch: qa_buildings_t120
+    map_id: 2c2e47f8
+    omit: true
+    measured: "footprint 16 m2, 12.7 m right of the edge (map)"
+    seen: "360 lap 1718.8 and 1719.9 s (bare trees, see-through) a tree belt and an open field; car 2022 1457.7 and 1459.1 s, 2023 onboard 520.7 s trees"
+    estimated: "that nothing stands there (a shed lost in the trees is possible)"
+  - name: Field at 25,162 R, map outline (T-120, QA action 15; not drawn)
+    switch: qa_buildings_t120
+    map_id: 00971a84
+    omit: true
+    measured: "footprint 16 m2, 8.6 m right of the edge (map)"
+    seen: "360 lap 1721.1 and 1722.2 s a field and a gate, no building; car 2022 1461.1 s, 2023 onboard 521.8 s trees"
+    estimated: "as above"
+  # Kate's Cottage (action 16): the outline 27 m back drawn as a dark timber hut becomes the low stone outbuilding with a flat
+  # grey roof the films show north of the house
+  - name: Kate's Cottage, north outbuilding (T-120, QA action 16)
+    switch: qa_buildings_t120
+    map_id: d9423cc2
+    style: {kind: outbuilding, wall: stone_manx, roof: flat_grey, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: "footprint (map, 13 m2, 27 m right of the edge)"
+    seen: "360 lap 3399.0 s (looked at again, T-120) a long low outbuilding with a flat grey roof beyond the wall north of the house; 2023 onboard 1126.9 s its flat roof beyond the gate; car 2022 2964.2 s a low grey roof at the north end"
+    estimated: "that this outline is that building (the film's is longer and nearer, 10-15 m back); the yard outline stays left out"
+  # The farmhouse at 56,048 R (action 18): its outline stands in farmyard land, so the rule (and barn_fix_t120) keeps a barn
+  - name: Farmhouse at 56,048 R (T-120, QA action 18)
+    switch: qa_buildings_t120
+    map_id: 146e54aa
+    style: {kind: detached, storeys: 2, wall: stone_manx, roof: slate_grey, roof_shape: gabled, windows: true, door: true, chimneys: 2}
+    measured: "footprint (map, 168 m2, 57 m right of the edge)"
+    seen: "360 lap 3475.2-3477.4 s a two-storey grey stone or roughcast farmhouse, slate, end stacks, abeam about 56,045; 2023 onboard 1157.9 s its roof over the hedge"
+    estimated: "stone or roughcast (drawn stone); its windows"

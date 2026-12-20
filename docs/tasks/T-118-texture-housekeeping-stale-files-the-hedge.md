@@ -40,3 +40,4 @@ whose stem appears in no `materials/*.json`, `textures/materials.json`, `.scn` o
 - Tests; a lap build's texture line traced in the build's CHANGES.
 
 ## Log
+- 2026-12-20: ready. Added 20 Dec - hedge_clipped (T-091 round 5) is in stage group other because config group_members is tested against the plain config and the material only exists through its texture_budget item. Put it with hedge (walls) so ibl_switch flips them together

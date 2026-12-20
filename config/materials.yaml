@@ -751,6 +751,15 @@ texture_budget:
     #   met the photographic face below. ESTIMATED: scale, keep_px. false = the drawn shrubs of round 2.
     photo_shrubs: {on: true, set: {settings.photo_fill.veg_shrubs: {set: hedge_photo, scale: 0.5, keep_px: 24, chroma: 0.3, block_px: 1024,
                                                                     cells: [10, 11, 12, 13, 14, 15]}}}
+    # ---- T-091 round 5 (20 Dec, edge lane; course.yaml scenery.hedges_r5.clipped_material, docs/hedges.md "Round 5") ----
+    # hedge_clipped: a hedge the film survey calls clipped, in runs of 20 m or more (gardens, the Conker Fields' bank),
+    #   drawn in its own material: the hedge's photographic leaf tile and colour (photo_hedge_face, hedge_face_v4,
+    #   spec_trim) on the one-stage shader, without photo_hedge_masses' 128 m bush macro, which mottled clipped faces
+    #   where the films show them even (33,300 L, 35,880 R). Group "other" in pbr.scenery (no list reformatted). Used only
+    #   when the course switch puts it in the OBJ. +1 4096 albedo in the game (about 22 MB). ESTIMATED: as `hedge`.
+    #   false = no such material (turn the course switch off with it).
+    hedge_clipped_t091: {on: true, set: {materials.hedge_clipped: {shader: bump, detail: hedge, colour: [74, 91, 53], spec: [0.08, 8], spec_px: 1024},
+                                         pbr.scenery.materials.hedge_clipped: {group: vcol}}}
     # photo_crowns_detail: round 2's crown fill (photo_crowns, off: it flattened the drawn sub-clumps) the other way round:
     #   the drawing's light and shade kept down to keep_px (5 texels, under a sub-clump), half of its own stamped-leaf
     #   detail kept (replace 0.5), the photo's leaves only finer than that and softened (strength 0.8). Alpha untouched.

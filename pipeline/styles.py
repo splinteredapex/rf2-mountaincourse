@@ -397,6 +397,7 @@ def nearest_hex(hexcol: str, atlas: str):
     return min(names, key=lambda t: np.linalg.norm(t[1] - rgb))[0]
 
 
+HOUSE_CLASSES = ("house", "detached", "semidetached_house", "residential", "bungalow", "terrace", "apartments")
 SHOP_CATEGORIES = ("store", "shop", "restaurant", "cafe", "eatery", "pharmacy", "bank", "salon", "beauty",
                    "barber", "service", "office", "dealer", "coffee", "takeaway", "bakery", "butcher")
 PUB_CATEGORIES = ("bar", "pub", "hotel", "lodging", "inn")
@@ -420,7 +421,12 @@ def building_style(b: dict) -> dict:
             or (area > 700 and not poi):
         kind = "industrial"
     elif cls in ("barn", "farm_auxiliary", "stable", "cowshed", "agricultural") or b["landuse"] == "farmyard" \
-            or (not town and area > 140 and b["aspect"] > 1.9 and not shared):
+            or (not town and area > 140 and b["aspect"] > 1.9 and not shared
+                and not (b.get("barn_fix_t120") and (cls in HOUSE_CLASSES or b["landuse"] == "residential")
+                         and b["aspect"] <= 4.0)):
+        # T-120 (scenery.barn_fix_t120; QA of lap 0.40.19): a long footprint the map tags as a house, or one inside
+        # residential land, is a house, not a farm barn (the bungalows at 58,712-58,755 R, the guest house at 30,719 R).
+        # A very long one (aspect over 4: a row of garages) stays as before. false = as lap 0.40.20.
         kind = "barn"
     elif cls in ("garage", "garages", "shed", "hut", "carport", "roof", "shelter", "greenhouse") \
             or area < 16 or (area < 36 and not shared and not poi):
@@ -503,6 +509,7 @@ def building_style(b: dict) -> dict:
         src.append("map:facade_material")
 
     # ---- roof look
+    roof_rule = False
     if roof_shape == "flat":
         roof = pick(rng, {"felt_dark": 3, "flat_grey": 2})
     elif kind in ("industrial", "barn"):
@@ -513,12 +520,15 @@ def building_style(b: dict) -> dict:
         roof = pick(rng, {"slate_grey": 6, "slate_dark": 2, "slate_blue": 2})
     else:
         roof = pick(rng, {"slate_grey": 4, "slate_dark": 1, "tile_grey": 2, "tile_brown": 2, "tile_red": 1})
+        roof_rule = True                # T-120: the generic pick, which Scenery._building may re-pick (roof_rule_t120)
     if b.get("roof_color") and nearest_hex(b["roof_color"], "bld_roof"):
         roof = nearest_hex(b["roof_color"], "bld_roof")
         src.append("map:roof_colour")
+        roof_rule = False
     elif b.get("roof_material") in ROOF_MATERIAL:
         roof = ROOF_MATERIAL[b["roof_material"]]
         src.append("map:roof_material")
+        roof_rule = False
 
     homes = kind in ("terrace", "semi", "detached", "cottage", "pub", "shop", "apartments")
     fl = b.get("flavour") or {}
@@ -536,7 +546,7 @@ def building_style(b: dict) -> dict:
                 # Ballaugh, Sulby, Ramsey), at `shop_share` per stretch; houses get a porch at `porch_share`.
                 shopfront=(kind == "shop" and town) or (kind == "terrace" and town and rng.random() < fl.get("shop_share", 0.08)),
                 porch=kind in ("semi", "detached", "cottage") and rng.random() < fl.get("porch_share", 0.3),
-                sign=None, source=";".join(src) or "rule",
+                sign=None, source=";".join(src) or "rule", _roof_rule=roof_rule,
                 # Victorian/Edwardian canted bay windows on terraces and semis (share per stretch, scenery_style.yaml)
                 bays=(int(fl.get("bay_storeys", 1)) if kind in ("terrace", "semi", "detached") and storeys >= 2
                       and rng.random() < fl.get("bay_share", 0.0) else 0))

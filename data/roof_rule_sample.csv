@@ -1,0 +1,71 @@
+station_m,side,edge_m,place,drawn_roof,drawn_kind,film,t_s,film2,t2_s,seen_roof,confidence,basis
+238,R,10.8,Douglas,tile_grey,detached,video_car2022,28.7,video_2023,18.2,slate_grey,med,SEEN
+393,R,22.6,Douglas,tile_grey,detached,video_car2022,38.1,video_2023,21.0,cannot_tell,,"hidden (hedge, trees or out of frame)"
+1562,L,12.3,Douglas,tile_red,detached,video_car2022,125.3,video_2023,41.8,cannot_tell,,"hidden (hedge, trees or out of frame)"
+1701,L,23.9,Douglas,tile_brown,detached,video_car2022,133.0,video_2023,44.4,cannot_tell,,"hidden (hedge, trees or out of frame)"
+1745,L,21.7,Douglas,tile_grey,detached,video_car2022,135.6,video_2023,45.5,cannot_tell,,"hidden (hedge, trees or out of frame)"
+1775,L,24.2,Douglas,tile_grey,detached,video_car2022,137.6,video_2023,46.4,cannot_tell,,"hidden (hedge, trees or out of frame)"
+1836,L,10.2,Douglas,tile_brown,detached,video_car2022,142.5,video_2023,48.3,cannot_tell,,"hidden (hedge, trees or out of frame)"
+2838,L,5.4,Douglas,tile_grey,detached,video_car2022,213.2,video_2023,82.7,slate_grey,med,SEEN
+3521,R,24.0,country,tile_brown,detached,video_car2022,248.4,video_lap360_2025,475.1,cannot_tell,,"hidden (hedge, trees or out of frame)"
+3801,L,14.4,Union Mills,tile_grey,detached,video_car2022,262.7,video_lap360_2025,492.9,cannot_tell,,"hidden (hedge, trees or out of frame)"
+3994,R,7.2,Union Mills,tile_brown,detached,video_car2022,273.8,video_lap360_2025,504.6,slate_grey,med,SEEN
+4011,L,14.3,Union Mills,tile_brown,terrace,video_car2022,274.9,video_lap360_2025,505.6,cannot_tell,,"hidden (hedge, trees or out of frame)"
+4071,L,20.8,Union Mills,tile_grey,detached,video_car2022,278.9,video_lap360_2025,509.4,slate_grey,med,SEEN
+4409,L,19.7,Union Mills,tile_grey,detached,video_car2022,299.3,video_lap360_2025,530.6,tile_grey,med,SEEN
+4453,L,10.6,Union Mills,tile_red,detached,video_car2022,301.9,video_lap360_2025,533.3,slate_grey,med,SEEN
+5948,R,11.2,country,tile_grey,detached,video_car2022,380.4,video_lap360_2025,627.0,tile_grey,low,SEEN
+6090,R,17.6,country,tile_red,detached,video_car2022,390.0,video_lap360_2025,635.9,slate_grey,med,SEEN
+6267,R,10.5,country,tile_brown,detached,video_car2022,404.1,video_lap360_2025,646.9,slate_grey,low,SEEN
+6363,R,16.7,country,tile_brown,terrace,video_car2022,411.7,video_lap360_2025,653.0,slate_grey,med,SEEN
+6623,L,17.3,country,tile_grey,detached,video_car2022,436.9,video_lap360_2025,669.2,tile_red,med,SEEN
+7216,L,2.7,Crosby,tile_red,detached,video_car2022,474.6,video_lap360_2025,706.4,slate_grey,med,SEEN
+7223,R,12.4,Crosby,tile_grey,semi,video_car2022,475.0,video_lap360_2025,706.8,tile_grey,low,SEEN
+7624,L,19.3,Crosby,tile_brown,detached,video_car2022,498.7,video_lap360_2025,731.9,slate_grey,med,SEEN
+7746,R,9.9,Crosby,tile_brown,cottage,video_car2022,506.1,video_lap360_2025,739.6,slate_grey,med,SEEN
+7769,R,10.5,Crosby,tile_grey,cottage,video_car2022,507.5,video_lap360_2025,741.0,slate_grey,med,SEEN
+8028,R,10.0,Crosby,tile_brown,detached,video_car2022,523.1,video_lap360_2025,756.7,slate_grey,low,SEEN
+10689,L,2.3,country,tile_grey,detached,video_car2022,668.4,video_lap360_2025,910.7,cannot_tell,,"hidden (hedge, trees or out of frame)"
+17709,R,18.1,country,tile_brown,semi,video_car2022,1051.6,video_lap360_2025,1305.0,slate_grey,med,SEEN
+22566,L,1.5,country,tile_grey,detached,video_car2022,1305.0,video_lap360_2025,1556.3,cannot_tell,,"hidden (hedge, trees or out of frame)"
+22791,R,8.8,Kirk Michael,tile_brown,detached,video_car2022,1317.4,video_lap360_2025,1568.0,cannot_tell,,"hidden (hedge, trees or out of frame)"
+22985,R,15.1,Kirk Michael,tile_red,detached,video_car2022,1329.6,video_lap360_2025,1578.0,slate_grey,med,SEEN
+23012,L,14.1,Kirk Michael,tile_brown,detached,video_car2022,1331.5,video_lap360_2025,1579.5,tile_brown,med,SEEN
+23233,L,23.5,Kirk Michael,tile_brown,detached,video_car2022,1347.1,video_lap360_2025,1594.6,slate_grey,med,SEEN
+23291,R,0.5,Kirk Michael,tile_brown,terrace,video_car2022,1350.7,video_lap360_2025,1598.4,slate_grey,med,SEEN
+23312,R,1.8,Kirk Michael,tile_grey,semi,video_car2022,1352.0,video_lap360_2025,1599.8,tile_brown,low,SEEN
+23426,L,19.8,Kirk Michael,tile_brown,detached,video_car2022,1359.1,video_lap360_2025,1607.3,slate_grey,med,SEEN
+23473,R,21.2,Kirk Michael,tile_grey,cottage,video_car2022,1362.1,video_lap360_2025,1610.4,slate_grey,med,SEEN
+23546,L,19.0,Kirk Michael,tile_red,cottage,video_car2022,1368.4,video_lap360_2025,1615.2,slate_grey,med,SEEN
+23699,L,15.8,Kirk Michael,tile_brown,detached,video_car2022,1378.6,video_lap360_2025,1625.3,slate_grey,med,SEEN
+23849,L,15.8,country,tile_grey,detached,video_car2022,1388.5,video_lap360_2025,1635.1,tile_brown,low,SEEN
+24810,L,13.2,country,tile_grey,detached,video_car2022,1443.0,video_lap360_2025,1698.4,slate_grey,med,SEEN
+27649,L,1.7,country,tile_brown,detached,video_car2022,1596.4,video_lap360_2025,1850.2,slate_grey,med,SEEN
+30646,L,22.4,Sulby,tile_brown,detached,video_car2022,1753.8,video_lap360_2025,2005.3,cannot_tell,,"hidden (hedge, trees or out of frame)"
+31116,R,10.6,Sulby,tile_grey,semi,video_car2022,1778.1,video_lap360_2025,2035.6,slate_grey,med,SEEN
+31604,R,20.9,Sulby,tile_grey,semi,video_car2022,1804.5,video_lap360_2025,2067.8,slate_grey,med,SEEN
+31687,L,1.6,Sulby,tile_grey,semi,video_car2022,1809.2,video_lap360_2025,2073.3,slate_grey,med,SEEN
+31726,L,14.6,Sulby,tile_brown,detached,video_car2022,1811.5,video_lap360_2025,2075.9,slate_grey,med,SEEN
+31806,R,2.4,Sulby,tile_brown,semi,video_car2022,1816.2,video_lap360_2025,2081.2,slate_grey,med,SEEN
+34261,L,8.0,country,tile_grey,semi,video_car2022,1952.2,video_lap360_2025,2227.6,cannot_tell,,"hidden (hedge, trees or out of frame)"
+36962,L,9.9,country,tile_grey,detached,video_car2022,2082.9,video_lap360_2025,2420.0,cannot_tell,,"hidden (hedge, trees or out of frame)"
+37016,L,13.4,Ramsey,tile_brown,detached,video_car2022,2087.2,video_lap360_2025,2424.5,slate_grey,low,SEEN
+37370,R,10.1,Ramsey,tile_red,detached,video_car2022,2111.1,video_lap360_2025,2454.4,tile_red,low,SEEN
+37809,L,17.5,Ramsey,tile_brown,detached,video_car2022,2142.3,video_lap360_2025,2491.5,slate_grey,low,SEEN
+37887,L,23.0,Ramsey,tile_red,terrace,video_car2022,2147.4,video_lap360_2025,2498.1,cannot_tell,,"hidden (hedge, trees or out of frame)"
+37981,L,8.5,Ramsey,tile_grey,terrace,video_car2022,2154.0,video_lap360_2025,2506.1,slate_grey,med,SEEN
+38661,L,14.9,Ramsey,tile_brown,detached,video_car2022,2209.9,video_lap360_2025,2563.5,slate_grey,med,SEEN
+38809,L,12.7,Ramsey,tile_brown,semi,video_car2022,2219.0,video_lap360_2025,2576.0,slate_grey,low,SEEN
+38879,R,8.2,Ramsey,tile_grey,detached,video_car2022,2223.7,video_lap360_2025,2581.9,slate_grey,med,SEEN
+39080,L,13.7,Ramsey,tile_brown,detached,video_car2022,2239.0,video_lap360_2025,2593.3,tile_grey,med,SEEN
+39169,R,18.9,Ramsey,tile_grey,detached,video_car2022,2245.1,video_lap360_2025,2602.2,tile_red,med,SEEN
+58377,L,22.0,Onchan-Douglas,tile_grey,detached,video_car2022,3154.3,video_lap360_2025,3594.0,cannot_tell,,"hidden (hedge, trees or out of frame)"
+58665,R,15.7,Onchan-Douglas,tile_brown,detached,video_car2022,3172.7,video_lap360_2025,3616.0,cannot_tell,,"hidden (hedge, trees or out of frame)"
+59049,R,19.9,Onchan-Douglas,tile_brown,detached,video_car2022,3196.9,video_lap360_2025,3643.8,cannot_tell,,"hidden (hedge, trees or out of frame)"
+59092,L,18.7,Onchan-Douglas,tile_brown,detached,video_car2022,3199.6,video_lap360_2025,3648.0,cannot_tell,,"hidden (hedge, trees or out of frame)"
+59187,L,25.0,Onchan-Douglas,tile_red,semi,video_car2022,3205.4,video_lap360_2025,3657.2,cannot_tell,,"hidden (hedge, trees or out of frame)"
+59202,L,25.0,Onchan-Douglas,tile_brown,semi,video_car2022,3206.3,video_lap360_2025,3658.7,cannot_tell,,"hidden (hedge, trees or out of frame)"
+60067,R,9.8,Onchan-Douglas,tile_brown,detached,video_car2022,3242.6,video_lap360_2025,3751.4,cannot_tell,,"hidden (hedge, trees or out of frame)"
+60186,L,15.4,Onchan-Douglas,tile_brown,detached,video_car2022,3242.6,video_lap360_2025,3751.4,cannot_tell,,"hidden (hedge, trees or out of frame)"
+60247,R,10.8,Onchan-Douglas,tile_brown,detached,video_car2022,3242.6,video_lap360_2025,3751.4,cannot_tell,,"hidden (hedge, trees or out of frame)"
+60380,R,9.9,Onchan-Douglas,tile_grey,semi,video_car2022,3242.6,video_lap360_2025,3751.4,cannot_tell,,"hidden (hedge, trees or out of frame)"
