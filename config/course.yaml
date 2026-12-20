@@ -4034,6 +4034,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   dark flat-roofed blocks on the skyline to the right (the 2022 car film is in fog there). false = the rule's house,
   #   as 0.40.20.
   victory_annex_t117: true
+  # - parkland_far_woods_t121 (far lane, pipeline/horizon.py): where a film survey row names parkland or pasture on a side
+  #   (data/roadside_survey.csv notes matching `note`) and no row there names woods within window_m, no FarWoods shell
+  #   nearer the centre line than within_m (the reach of horizon.near_flanks.cutout_within_m). The shell's cut-out flank
+  #   stood as a curtain of tall spiky plant cards across the K tree's field (35,650-36,100 L); SEEN 2023 onboard
+  #   724.9-729.7 s, 2022 car film 2,021.5-2,038 s: mown grass under single parkland trees, a low tree line at the back.
+  #   The far hedges and tree lines (FarHedges) stay. ESTIMATED: within_m. false = the far woods of 0.40.20.
+  parkland_far_woods_t121: {enabled: true, within_m: 300, window_m: 60, note: "parkland|pasture"}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand

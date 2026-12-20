@@ -3685,3 +3685,16 @@ line, heights, width, camber, surface and paint. In every on/off pair the `track
 **Off-state proof.** Section 0.25-0.75 km was built with every switch off and compared with the same section built from
 the base code before any edit. All 55 files are byte for byte the same, `rf2/` included. Two files are left out of
 the comparison: `build_info.yaml`, and `preview.png`, whose title carries the section's name.
+
+## 20 Dec 2026: T-121, the K tree's field (far lane; horizon rerun and section builds only, no lap build, no game run)
+
+Branch `ktree-field`. Road paint, surface, line: none.
+
+- **Fault:** tall spiky plant cards across the field on the left at the K tree and the Conker Fields (35,650-36,100 L).
+  They were the far woods' cut-out flank cards (`FarWoods`, `pipeline/horizon.py`), 125-290 m off, not scrub.
+- **Films (SEEN):** 2023 onboard 724.9-729.7 s, 2022 car film 2,021.5-2,038 s: mown or grazed parkland, single big
+  trees, a low tree line at the back of the field.
+- **Change:** `scenery.parkland_far_woods_t121` (on): no FarWoods within 300 m of the centre line where the film survey
+  names parkland or pasture on that side and no woods within 60 m. Six places lap-wide, 125 cells, -728 triangles, no
+  object added or removed. `false` = as 0.40.20. Details: `docs/far-view.md`, T-121 section.
+- ESTIMATED until driven: within_m (300 m, the cut-out cards' reach).
