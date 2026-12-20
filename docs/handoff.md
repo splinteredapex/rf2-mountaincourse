@@ -40,12 +40,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   `work/moor_photo/`, `work/bld_photo/`, `work/bld_photo2/`, `work/banks_2/`. Honest reading: round 1 modest; round 2
   real on clipped hedges; round 3 breaks the wallpaper, strongly; glass and doors barely show; the walls' weathering
   and the timber fences (round 4, clear at Ballaugh) are the gains off the hedges.
-- **At work (two):** `hedges-r5` (T-091, edge: the fringe band at 33,300 R, the hole at the hedge's foot there, a
+- **At work (two, and a QA session):** `hedges-r5` (T-091, edge: the fringe band at 33,300 R, the hole at the hedge's foot there, a
   material for clipped hedges, the Conker bank's tone). `objects-fixes` (T-117, objects: Bray Hill's filling station,
   Crosby's roofs, Bishopscourt's post box and pier, Hailwood's sentry box, the 11th Milestone's grey outbuilding and
   four smaller items). **Next for the edge lane** (T-116's brief, `docs/photo-textures.md` "Round 4"): grey fences on
-  their own material, Ballaugh's fence lower with a capping rail, grey post-and-rail. Platform (T-118): clear stale
-  textures at the end of a build, the hedge's legacy detail map small, `tools/fence_runs.py` pairing.
+  their own material, Ballaugh's fence lower with a capping rail, grey post-and-rail. **QA, read-only** (T-119, `qa-buildings`):
+  map buildings drawn by rule against the films (`docs/reviews/qa-buildings-v0.40.19.md`). T-118 (stale textures) waits for the drive.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -55,8 +55,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 ## Priority (Chris, 17 Dec; `CLAUDE.md`), as things stand
 
-1. Junctions: validated on 18 Dec; mouths (T-010), T-090's walls. 2. Foliage: hedges (T-091, at work), crowns
-(T-092, T-074: wait for the drive). 3. Mountain views (T-064). 4. Photo textures (T-116 merged; fences next). 5. Film rows (T-069).
+1. Junctions: validated on 18 Dec; mouths (T-010), T-090's walls. 2. Foliage: hedges (T-091, at work), crowns (T-092, T-074:
+after the drive). 3. Mountain views (T-064). 4. Photo textures (T-116 merged; fences next). 5. Film rows (T-069).
 
 ## Waiting on Chris
 
