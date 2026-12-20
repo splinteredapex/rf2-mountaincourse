@@ -4,7 +4,7 @@ title: Hedges and plants through the race barriers, lap-wide; the Conker Fields'
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: checked
 depends: [T-042]
 owner:
 branch: hedges-barriers
@@ -47,3 +47,4 @@ Hedges, hedge fringes and hedge shrubs that stand inside the race-week barriers,
 - 2026-12-20: released: merged (hedges-barriers bb262f1, 1,036 tests) - scenery.hedges_behind_barriers (Hedges and Shrubs corners inside a barrier footprint moved behind it, tapering above its top; no face cut, triangles and alpha unchanged; sections - Governor's 76 to 0, Greeba 159 to 0, Milntown 56 to 0, 39.2-40.0 455 to 2); conker_edges_t049 (right bank with growth, black railings and timber post-and-rail left); bishopscourt_edges_t049 (open rails for the brown slab, wall 1.1 m, glen wall on the piers' line); newer_film_keeps_look (lap-wide - a newer film's fence row keeps its own look, 13 rows, 615 m, mostly railings now in their filmed paint). tools/hedge_barrier_check.py. Coordinator's reading - the Conker Fields' right bank shows dark upright cards and reads rougher than the 2023 film's neat leafy top - to refine. Lap 0.40.17 must show hedge_barrier_check near 0, renders 9,338, 39,845, 25,190, 25,350, 35,752, 35,960 and the railings at 1,101, 2,872, 27,485, 37,984, 38,470
 - 2026-12-20: claimed by hedges-barriers (Opus agent)
 - 2026-12-20: released: round 2 merged (hedges-barriers bcd6ed9, 1,046 tests expected) - scenery.conker_bank_neat_t049 (the right bank's loose dark cards gone - stone face, ivy over 85 per cent, clipped top at 1.2 m, fence posts clear at 1.4-1.5 m; 7,400 fewer triangles in the worst view at 35,550) and bishopscourt_edges_r2_t049 (one fence line 25,107-25,194 L, the 0.9 m lawn wall carried on to the drive's piers). Lap 0.40.18 renders 35,752, 35,960, 25,150, 25,350. Left - the ivy's darker tone against the top, a few woodland-edge scrub cards from dressing.py at 35,790
+- 2026-12-20: checked. Lap 0.40.18 - round 2 shown - the Conker Fields' right bank neat at 35,752 and 35,960; Bishopscourt's fence one line at 25,150; hedge_barrier_check 6 vertices in 2 clusters as 0.40.17

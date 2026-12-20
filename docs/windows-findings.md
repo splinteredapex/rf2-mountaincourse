@@ -3554,3 +3554,23 @@ four-panel door, each door's own colour kept), `photo_roofs` (the slate scan at 
   unchanged (the glass is mostly reflection there).
 - ESTIMATED until driven: glass brightness against the films (the films' glass is darker), doors at speed, the slate
   rows' look under game light, any moire at distance. The slate scale reaches the game with the next export (UV scale).
+
+## 20 Dec, 02:40: build 0.40.18 (patch on 0.40.17), lap build and checks only, no game run
+
+Built 20 Dec 01:23 to 02:27 at `2c080ba`, checks and renders to 02:39; backed up; **not exported**. Content: photo
+textures round 2 (T-113), marshals' huts (T-105 slice 5), the Conker Fields' neat bank and Bishopscourt's fence line
+(T-049 round 2). Full record: `docs/changes/CHANGES_v0.40.18.md`.
+
+- MEASURED (`tools/build_compare.py` against 0.40.17): no marked line. Worst view 1,036,021 to 1,035,883 triangles,
+  734 to 736 objects; textures 2,119.0 to 2,125.7 MB (654 to 660 DDS: the painted kerbs' two materials; the hedge,
+  leaf and bark photographs are +0 MB); scenery objects 12,896 to 12,997 (painted kerbs split their Markings chunks;
+  five huts); collision 220,545 to 220,563 triangles; leaf overdraw unchanged at all five stations; pop-in p95
+  1,613 to 1,598; film check 97.19 % both, none left "agree"; marker posts, fence doubles and gaps unchanged.
+- MEASURED (`tools/hedge_barrier_check.py`): foliage vertices inside race barriers 6 in 2 clusters, as 0.40.17.
+- SEEN (offline renders): clipped hedges of photographed leaves read as real at 33,300 L; the tall hedge at 9,590 R
+  reads as an even wallpaper; a lighter band at 33,300 R where the fringe hangs over the face (round 3, merged
+  02:28, is in 0.40.19). The Conker Fields' right bank neat at 35,752 and 35,960, bark on the K tree and the great
+  trunks. Huts at 11,355 L, 20,315 R, 36,065 L and 39,312 R read as the films' huts; the 11th Milestone's store
+  (18,350 R, 15 m back) does not show from the driver's eye at 18,342 behind the wall (its edge is opened in 0.40.19).
+- Road paint, surface, line: none.
+- ESTIMATED until driven: everything above. Not seen in the game.

@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 02:11 (**0.40.18 building; three element sessions at work; nothing exported**).
+Last updated: 20 Dec 2026, 02:40 (**0.40.19 building; two element sessions at work; nothing exported**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -10,40 +10,40 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **Chris, 19 Dec, 17:50-17:55: work autonomously through the night, no usage stop line; he tests on the evening of
   20 Dec** (`python tools/usage_proxy.py --since 2026-12-19T17:50` for the morning note). **No export without his word.**
 - **Film anchors** (T-108): 55 in; `tools/film_rekey.py` pins **data rows by line: append, never insert** (also `race_day`).
-- **0.40.12 to 0.40.15** (`docs/changes/`): hedge faces and bush shapes (T-091), far land and houses (T-064; the far
-  ground **needs the export**), the Bungalow as a junction (T-110), dressing slice 3, Sulby crossroads (T-103), verges
-  part 1 (T-012), Governor's part 4 (T-071). **Look for lime first at 9,590 R.** Leaf overdraw at 59,700 is the lap's
-  highest (17.58): `scenery.verge_foot` and the Nook's `fern_banks` are the first switches if fps is short.
-- **0.40.16 built, read and backed up** (`docs/changes/CHANGES_v0.40.16.md`): verges part 2 (T-012), the Bungalow's
-  left strip and Parliament Square's stop line (T-061), dressing slice 4 (T-105). No marked line; the holed fence at
-  Governor's is gone.
-- **0.40.17 built, read and backed up** (`docs/changes/CHANGES_v0.40.17.md`; 00:05-01:22): the hedge's lower face
-  (T-091), **the K tree** and the Conker Fields (T-111), **Bishopscourt** (T-112), photo textures round 1 (T-113),
-  hedges behind the race barriers and the edges at both places (T-049). Worst view 1,036,021 / 734; textures 2,119 MB;
-  **foliage inside barriers 1,439 vertices to 6**; alpha unchanged; film check 97.19 % (six Bishopscourt cells read
-  stale 2023 rows: T-069). **Its Conker bank on the right shows dark upright cards** (cured in 0.40.18).
-  **Export candidate now: 0.40.17, or 0.40.18 if it reads clean (it has the photographic hedges).**
-- **0.40.18 is building** (started 01:23 from `staging-0.40`; logs `out/logs/build_v0.40.18/`; renders
-  `work/review_builds/v0.40.18/`; 1,051 tests): **photo textures round 2** (T-113: hedge face, fringe and clusters
-  from a CC0 beech hedge photograph, smooth bark, kerb tone, painted kerbs on painted-concrete materials; +0 MB;
-  clipped hedges read as real leaves, **tall hedges at 9,590 R and 18,450 R read as even wallpaper: round 3 is on it;
-  `photo_hedge_face: false` restores the drawn face**); marshals' huts (T-105 slice 5: five confirmed in three films);
-  the Conker Fields' neat right bank and Bishopscourt's fence line (T-049 round 2). Must show: textures MB unchanged;
-  objects (kerb paint adds up to 2 draw calls a Markings chunk); renders 9,590, 18,450, 33,300, 3,137, 35,752, 35,960,
-  38,140, 25,150, 25,350, 11,355, 18,342, 20,315, 36,065, 39,312. Then back up, records, delete `build_lap_v0.40.13`,
-  version 0.40.19. An export takes about 2 h 15 min: for the evening of 20 Dec, start by late afternoon, on his word.
+- **0.40.12 to 0.40.15** (`docs/changes/`): hedge faces and bush shapes, far land and houses (**needs the export**),
+  the Bungalow junction, Sulby crossroads, verges, Governor's part 4. **Look for lime first at 9,590 R.** Leaf overdraw
+  at 59,700 is the lap's highest (17.58): `scenery.verge_foot`, the Nook's `fern_banks` are the first fps switches.
+- **0.40.16 and 0.40.17 built, read and backed up** (`docs/changes/`): verges part 2 (T-012), Parliament Square's
+  stop line (T-061), dressing slice 4; the hedge's lower face (T-091), **the K tree** (T-111), **Bishopscourt**
+  (T-112), photo textures round 1, hedges behind the race barriers (T-049: foliage inside barriers 1,439 to 6).
+- **0.40.18 built, read and backed up** (`docs/changes/CHANGES_v0.40.18.md`; 01:23-02:39; **no marked line**):
+  **photo textures round 2** (T-113: hedge face, fringe and leaf clusters from a CC0 beech hedge photograph, bark,
+  painted kerbs on their own materials; +6.7 MB), five marshals' huts (T-105 slice 5), the Conker Fields' neat bank
+  and Bishopscourt's fence (T-049 round 2). Worst view 1,035,883 / 736; textures 2,125.7 MB; film check 97.19 %.
+  Renders: clipped hedges read as real, **tall hedges as even wallpaper (9,590 R)**; four huts read, the 11th
+  Milestone's store is hidden behind its wall. **Export candidate now: 0.40.18** (0.40.19 if it reads clean).
+- **0.40.19 is building** (started 02:40 from `staging-0.40`; logs `out/logs/build_v0.40.19/`; renders
+  `work/review_builds/v0.40.19/`; 1,076 tests). It adds four merges, all switchable:
+  **photo textures round 3** (T-113: `photo_hedge_masses`, the hedge on the two-stage material with a 128 m macro of
+  bush masses at +-40 %, `photo_fringe_shade`, `photo_shrubs`, `photo_verge` grass clumps; +4.6 MB; sheets
+  `work/photo_textures/sheets3/`: wallpaper gone at 9,590 R, **clipped hedges mottled too at 33,300 L: lower `amp`
+  first if it reads as camouflage**; band at 33,300 R softened, not gone); **the Mountain's moor from photographs**
+  (T-114; sheets `work/moor_photo/sheets/`: camouflage and glints gone, banks rather flat, heather weak at 54,200);
+  **the Mountain's posts and fences round 2** (T-084: 884 marker posts post by post from the 360 lap, the right row
+  at a median 8.4 m, not solid; fence doubles cured at the Gooseneck and Bungalow; edges at two huts); **buildings'
+  glass, doors and slates from photographs** (T-115; `work/bld_photo/sheets/`: a small gain; the slate scale needs
+  the export). Must show: the hedge loading as two-stage (`materials.json`), marker posts about 800 R / 70 L in
+  43-55 km, fence doubles down, textures about +5 MB. Then back up, records, delete `build_lap_v0.40.14`, version
+  0.40.20. An export takes about 2 h 15 min: for the evening of 20 Dec, start by late afternoon, on his word.
 - **Chris, 19 Dec, 22:35: "Work autonomously through the night; I think the photographic textures work is going to be
   critical".** He compared Pearson's course in the normal game (never unpacked): its textures better, our 3D better.
-- **At work (three):** `photo-textures-3` (T-113 round 3, **the night's first priority**: light and shade across the
-  tall hedges' photographic face, verge and field grass, tree crowns; it has `hedge_bushes.py` on loan; sheets
-  `work/photo_textures/sheets3/`, rounds 1 and 2 in `sheets/` and `sheets2/`: **show Chris all three**).
-  `bld-photo` (T-115, objects: windows, doors and roofs from CC0 photographs; `work/bld_photo/`). `banks-2` (T-013
-  round 2, edge: bank ends tapered, the Mountain's cut-bank faces given shape, Kate's outcrop, Kerrowmoar's foot).
-- **Merged for lap 0.40.19:** the Mountain's moor from CC0 photographs (T-114, `3c42a0a`; +0 MB): ground grain, cut
-  banks, plant cards; sheets `work/moor_photo/sheets/`: camouflage and glints gone, banks rather flat, heather weak
-  at 54,200. The Mountain's posts and fences round 2 (T-084, 1,061 tests): 884 marker posts post by post from the
-  360 lap (right row at a median 8.4 m, not 40-60 m; not solid), fence doubles cured at the Gooseneck and Bungalow,
-  edges at two huts. Renders wanted: 41,000, 44,800, 49,680, 54,200, 49,300, 45,000, 50,700, 49,470, 11,355, 18,342.
+  **Show him the sheets of all three rounds** (`work/photo_textures/sheets/`, `sheets2/`, `sheets3/`), the moor's
+  and the buildings'. Honest reading: round 1 modest; round 2 real on clipped hedges; round 3 breaks the wallpaper;
+  buildings barely change (the gap there is flat walls and single buildings, not glass).
+- **At work (two; one slot free):** `banks-2` (T-013 round 2, edge: bank ends tapered, the Mountain's cut-bank faces
+  given shape, Kate's outcrop, Kerrowmoar's foot). `moor-far` (T-064, far: the moor's hillsides at 100 m to 3 km:
+  the overlay's speckle, heather, grass and bracken pattern from the films; sea and far coast not touched).
+  Queued on T-091 (edge): the fringe band at 33,300 R, a clipped-hedge material, crowns' card shapes.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
   there; first test on the next drive is Shadows at his setting against Low. Export the newest good build.
@@ -95,5 +95,5 @@ direction-sign screenshots (T-017). Never ask for a car pass on the Nook lane or
 ## Housekeeping
 
 19 Dec, 21:22: 344 GB free (Chris's card, 17:35: `out/renders`, `out/staged`, `out/mtn_mile_tex` deleted; 8 stale pull requests
-closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.13` to `v0.40.17`. Worktrees: `staging-0.40`,
-`staging-0.39`, `trees-r4`; at work `photo-textures-3`, `bld-photo`, `banks-2`. Merged, to remove when `work/` is quiet: 36.
+closed, #8 kept; `main` stays until 1.0). Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.14` to `v0.40.18`. Worktrees: `staging-0.40`,
+`staging-0.39`, `trees-r4`; at work `banks-2`, `moor-far`. Merged, to remove when `work/` is quiet: 38.
