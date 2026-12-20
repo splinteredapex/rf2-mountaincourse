@@ -4,9 +4,9 @@ title: Hedge bodies - the large flat planes left on uncut hedges below the crown
 lane: edge
 sections: [all]
 priority: 1
-status: in-progress
+status: merged
 depends: []
-owner: hedge-bodies (Opus agent)
+owner:
 branch: hedge-bodies
 needs_chris:
 validated_by:
@@ -49,3 +49,5 @@ depth, and a clipped hedge as a clipped hedge, not a slab.
 
 ## Log
 - 2026-12-20: claimed by hedge-bodies (Opus agent)
+- 2026-12-20: released: Handed back at e8e7796; merged at the commit below; steps 3 and 4 not started on Chris's word
+- 2026-12-20: merged. Step 1 (wall_faults_t140 - peat foot 44,301 L, wall 53,469 L, mid walls) fixed in renders. Step 2 (hedge_bodies_t140) changes only 19,010 L visibly - acceptance for hedge bodies NOT met; what is left is tone and survey rows calling wild hedges clipped (22,300 L, 57,025 R); follow-up needed. Full tests pass on the merge

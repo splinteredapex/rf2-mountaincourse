@@ -38,3 +38,4 @@ What T-137 left or only half fixed (its report and sheets `work/objects_qa2/shee
 - 2026-12-20: released: Session stopped seconds after launch on Chris's word of 20 Dec (no new work today); nothing done; add the gate at 6,084 R drawn as close-board panels
 - 2026-12-20: ready.
 - 2026-12-20: from lap 0.40.24 - the Mountain Box's upright bales at 46,130 R read as black drums; the roofs at 37,170 L are a pinkish grey, not warm grey; 30 painted buildings kept lap-wide (list them); the gate at 6,084 R is drawn as close-board panels
+- 2026-12-20: from T-140's sheets - a pale concrete shelter box at 44,285 L stands on legs above the bank (work/hedge_bodies/sheets/t140_s1_44301.jpg); read the films and seat it or redraw it
