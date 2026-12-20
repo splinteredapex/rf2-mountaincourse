@@ -2161,6 +2161,7 @@ class Scenery:
             self._lod_fill(lay)
         self._moor_walls(lay, origin)
         self._contact_objects(lay, surface, origin)
+        __import__("far_walls").apply(self, lay, Mesh)     # T-138 far lane: mapped walls far out on the hill (far_walls.py)
         return lay
 
     def _moor_walls(self, lay, origin):

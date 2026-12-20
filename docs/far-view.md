@@ -767,3 +767,85 @@ count the far_treeline cards; fewer of them can only lower the fill). Sheets: `w
 
 **Check in the game** at 35,700-35,950, looking left: open grass under the parkland trees, a low tree line at the back
 of the field, no tall green flames. Also a glance left at 9,840 and right at 34,850.
+
+## T-138 (20 Dec 2026): June field colours and the far mapped walls (far lane; section builds and offline renders, no lap build, no game run)
+
+### Field colours
+
+**Audit** (MEASURED, `work/far_colours/`, private). The far land's field parcels take Sentinel-2's colour of 16 May 2025
+(`data/far_land_colour.png`, mean per Overture field parcel, times the far-land gain). Of 14,574 parcels (275 km²), 12.7 % of
+the area has a hue under 55 (brown to orange-yellow): 11.7 km² under 40 (median RGB 133, 113, 84: bare soil, freshly cut or
+ploughed) and 23.4 km² at 40-55 (straw, a crop in flower). Saturation is not the problem (p5-p95 0.33-0.45 everywhere).
+Viewshed (100 m DEM, eye ground + 3.2 m, no trees or buildings in the way, so an upper bound): from viewpoints every 500 m
+round the lap, 180 of the 410 km² of far land (beyond 1.5 km of the course) is seen. Out-of-season colour (hue < 55,
+saturation > 0.25) covers 9.9 % of that seen far land, 19.2 % of the seen field parcels, 13.9 % weighted by how many
+viewpoints see each cell. From the Mountain (40,800-56,200 m, every 250 m): 146 km² seen, 10.8 % out of season (20.1 % of
+the fields, 12.6 % weighted). SEEN in the June 2023 onboard (52,839 R, 1092.0 s; 53,469 R, 1102.1 s): green fields of
+several shades and a few pale ones (cut grass), no orange or brown field.
+
+**The change** (`horizon.far_land.june_fields_t138`, on; `enabled: false` = the May colours, byte-identical far-land maps;
+code `farland.june_fields`). Only mapped field parcels; the moor, plantations, heath, towns, beaches, cliffs and the sea
+(`Land.sea`, `sea_blue`) are not touched. A parcel colour whose hue is under `hue_knee` (76) has its hue mapped into
+`hue_floor`-`hue_knee` (62-76, a yellow-green), keeping the order of hues, so the fields still differ from one another;
+its saturation capped at `straw_sat` (0.22) at the floor, easing to `free_sat` (0.38) at the knee; and, for the warmest
+(more than 15 degrees under the knee), its lightness above `value_ref` (0.40) cut by 60 %, so a bare field reads as a pale
+cut field and not as a bright lime patch. Greens (hue 76 and up) are unchanged; the map is continuous at the knee.
+First try (floor 50, knee 66) drew a lime-yellow field at 52,839; the second (62/76, no lightness step) a field much
+brighter than its neighbours. ESTIMATED: the six numbers, tuned on the offline renders against the 2023 film.
+
+**Result.** 50 of the 55 far-land tiles change; 10.4 % of all far-land texels. Out-of-season share after: 0 % by
+construction (no field hue stays under 62). Texture memory +0 MB (same maps, same sizes). Not changed and not measured: the near terrain's field
+tint within 1.5 km (`pipeline/fieldtint.py`), which also takes the May colours. In the renders, pixels changed:
+52,839 0.33 %, 53,469 0.47 %, 46,170 0.13 %, 54,640 0.08 %, 55,380 0.01 %, 44,300 and 50,620 none (no such field in view).
+
+### Far mapped walls that draw black
+
+**Cause** (MEASURED, offline renders of lap 0.40.22). Mapped walls are loaded when any part of them is within
+`scenery.reach_m` + 50 m of the line and drawn whole, so the Mountain's hill walls run out to 1.5 km: 27.0 km of mapped
+wall stands over 150 m from the centre line on the Mountain (11.4 km at 150-400 m, 12.9 at 400-800, 2.7 at 800-1,500,
+0.5 beyond), 9.0 km in the lowlands. From the road the rider sees the face turned from the sun (`Walls_181_wall_moor`
+at 600 m from 44,301: face ENE, sun SSW), in the Mountain's dark slate (`wall_moor` [90, 86, 80], linear 0.10) and darkened
+again at the foot (`contact_ao`, 0.65-0.82). At 2-3 px only that face shows: sRGB 34, 40, 20. Not the cause: normal maps,
+shadows, sun side, faceting, texture filtering (a 400 mm lens shows the same black). `Walls_181` is also one object of
+13,486 triangles and 1,060 m radius, roadside and hill walls together, so it stays at LOD0. SEEN, 2023 onboard 937.9 s
+(44,810 R): the far hill walls are a faint line a little paler than the moor.
+
+**The change** (`scenery.far_walls_t138`, on; `enabled: false` = the walls of lap 0.40.22; code `pipeline/far_walls.py`,
+one hook in `scenery.Scenery.build` after the contact darkening). Every `wall_moor` and `stone_wall` face more than
+`from_m` (150 m) from the centre line (never under 60 m: no roadside wall changes) goes to its own object, one per wall
+object and 2 km cell of ground (a cell over 16,000 triangles cut in four), in its own material, without the foot
+darkening, its shading normal bent toward the sky by up to 75 % (eased in from 150 to 400 m): lit about as the ground
+it stands on. Faces beyond 2,300 m (a 1.2 m wall under a pixel) are not drawn (none in the three sections tried). A far
+cell whose LOD1 is no lighter than its LOD0 keeps one level. Tried and not kept: `to: stone_wall` (near-white line);
+`cell_m` 400 and 1,000 (+40 and +19 objects in one section; 2 km keeps far cells drawn as far as before).
+
+**Counts** (section builds from lap 0.40.22's code and data, off then on; all `rf2_files` checks pass):
+
+| Section | Objects | Triangles (all levels) | Largest far object |
+| --- | --- | --- | --- |
+| 40.6-43.4 km (Guthrie's) | 536 -> 563 | 626,672 -> 601,024 (LOD1 -25,648; LOD0 equal) | 8,688 |
+| 43.4-46.6 km (Mountain Mile) | 620 -> 634 | 612,529 -> 612,529 | 13,392 |
+| 53.6-56.0 km (Creg) | 629 -> 647 | 579,620 -> 579,620 | 7,542 |
+
+ESTIMATED for the lap: +60 to +100 objects, most of them far wall cells drawn only within 1 km plus their radius,
+so a 180-degree view gains perhaps 10-20; LOD0 triangles equal; OBJ size within 2 MB per section.
+
+**Renders** (sheets: `work/far_colours/sheets/walls_*.jpg`, private). 44,301 R: the black curve over the hill is a
+faint grey line. 44,810 R: the far curve gone. 41,500 L (Guthrie's): the upper skyline wall paler; two dark lines lower
+on the slope stay (not traced; ESTIMATED nearer than 150 m). 55,000 L: the upper skyline wall softened, a dark segment
+nearer the road stays. Still dark: the left skyline wall at 44,810, which is `Walls_007`'s part within 150 m of the line
+(the edge lane's).
+
+### Traces for the far lane's other two items
+
+- **44,301, the valley right.** The DEM drops from 366 m at the road to 162-180 m at 600-800 m out, hills of 267-318 m
+  beyond. At eye 1.2 m the depth grid jumps from the verge 6-10 m away straight to ground 740-860 m off: the valley floor
+  is behind the verge's crest. At eye 2.0 m the valley shows. The far land is there; the occluder is the near verge
+  cross-section, with the 30 m DEM's smoothing and a car's eye lower than the film's. Road and edge lanes.
+- **53,469 L, the wall.** In 0.40.22 `Walls_213_wall_moor` stands 11.4-13.7 m from the centre line, top 2.9-3.2 m above
+  the road, and `Walls_215` 12.3-14.8 m, top 3.6-4.1 m; the moor bank at 4-5 m. The survey rows say a dry-stone wall on
+  top of the bank (2023: "4-8 m behind on top of slope"); in the film frame the wall is nearer and lower. Edge lane.
+
+**Check in the game**: from 52,800-53,500 looking right, no orange or brown field, the patchwork still in several greens;
+from 44,300 and 44,800 looking right, no black line on the hill; at 41,500 and 55,000 the skyline walls; and whether far
+wall cells pop in or out when driving the Mountain (each is now its own object).
