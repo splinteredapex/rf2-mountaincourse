@@ -3775,6 +3775,8 @@ class Scenery:
             ok_st = on & okv & ~self.pav[:, col] & ~self.mouth[:, col] & ~self.junc[:, col]
             n_mt = moor_verge.tufts(self, lay, surface, P, col, sg, on & okv & ~self.pav[:, col] & ~self.junc[:, col], above)   # T-130 scenery.mountain_tufts
             self.stats["mountain_tufts"] = self.stats.get("mountain_tufts", 0) + n_mt
+            n_b = moor_verge.band(self, lay, surface, P, col, sg, on & okv & ~self.pav[:, col] & ~self.junc[:, col], above)   # T-134 scenery.mountain_band
+            self.stats["mountain_band"] = [a_ + b_ for a_, b_ in zip(self.stats.get("mountain_band", [0, 0]), n_b)]
             for ri, (u0, u1) in enumerate(rows_m):
                 k = np.arange(0, len(st), every)
                 uo = u0 + (u1 - u0) * (0.5 + 0.5 * np.sin(st[k] / rng.uniform(9, 17) + rng.uniform(0, 6.3)) * rng.uniform(0.6, 1.0))

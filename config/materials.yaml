@@ -861,12 +861,21 @@ texture_budget:
     #   Brandish, Cronk-y-Voddy) and of the Bungalow's green (landmarks bungalow_moor_turf): they take the same grain.
     #   b_moor_verge and smc_moor_verge_Ova at 2048 px: +10.9 MB (was the 512 px overlay, 0.35 MB, and scrub's base),
     #   no geometry, no draw call. ESTIMATED: every number. false = as lap 0.40.22.
-    moor_verge_rough: {on: true, set: {materials.moor_verge.maps_of: null,
-                                       materials.moor_verge.macro: {gen: moor_mosaic, tile_m: 64, size: 2048, tussock_per_m2: 1.8,
-                                                                    tussock_r: [0.14, 0.40], heather: 0.0, rush: 0.08, bilberry: 0.02,
-                                                                    tracks: 0, peat: 0.012, stones: 0.002, drift: 0.3, contrast: 0.9},
-                                       pbr.scenery.materials.moor_verge.overlay_px: 2048,
-                                       pbr.scenery.materials.moor_verge.overlay: 1.5}}
+    #   T-134 (20 Dec, far lane): these maps are now the Mountain verge's own material, moor_verge_mtn (a copy of
+    #   moor_verge as the items above leave it, texbudget copy_of: colour, vcol, moor_patches, its pbr entry and group
+    #   vcol), which course.yaml scenery.mountain_verge_material puts on the moor verge faces at 42,700-55,950. Plain
+    #   moor_verge (Brandish, Cronk-y-Voddy, Rhencullen, the Bungalow green) is back on scrub's maps, as lap 0.40.22.
+    #   moor_verge_mtn is not in pbr.scenery.group_members (tests/test_lighting.py checks those against the plain
+    #   config, where it exists only through this item, as hedge_clipped): its scenery group is "other", which
+    #   windows/ibl_switch.py --legacy all covers. Its vertex colour is moor_verge's (pipeline/vcol.py alias).
+    #   Surface grass as moor_verge (config/surfaces.yaml). false = no moor_verge_mtn (the course switch then leaves
+    #   the faces in moor_verge) and every moor_verge on scrub's maps, as lap 0.40.22.
+    moor_verge_rough: {on: true, set: {materials.moor_verge_mtn: {copy_of: materials.moor_verge, maps_of: null,
+                                         macro: {gen: moor_mosaic, tile_m: 64, size: 2048, tussock_per_m2: 1.8,
+                                                 tussock_r: [0.14, 0.40], heather: 0.0, rush: 0.08, bilberry: 0.02,
+                                                 tracks: 0, peat: 0.012, stones: 0.002, drift: 0.3, contrast: 0.9}},
+                                       pbr.scenery.materials.moor_verge_mtn: {copy_of: pbr.scenery.materials.moor_verge,
+                                                                              overlay_px: 2048, overlay: 1.5}}}
 
 pbr:
   enabled: true

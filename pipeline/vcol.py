@@ -79,6 +79,8 @@ def moor_mix(xy, st):
 
 def colours(material, xy):
     """(N,2) world metres -> (N,3) colours in 0..1, or None when the material has no variation."""
+    import moor_verge                      # T-134: moor_verge_mtn (the Mountain verge's own maps) is coloured as moor_verge
+    named, material = material, moor_verge.ALIAS.get(material, material)
     a = amounts().get(material, 0.0)
     if a <= 0 or not len(xy):
         return None
@@ -118,7 +120,7 @@ def colours(material, xy):
         if ft is not None:
             out = out * ft
         import moor_verge                  # T-127: the Mountain's verge and near moor in the film's straw (scenery.mountain_verges)
-        out = moor_verge.apply(material, xy, out)
+        out = moor_verge.apply(named, xy, out)
         return np.clip(out, 0.30, 1.0)
     out = _field(a, xy)
     import fieldtint                                   # field by field colour (capture review 0.19.2 WP7)

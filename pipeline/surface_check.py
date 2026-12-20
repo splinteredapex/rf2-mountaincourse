@@ -68,7 +68,7 @@ def tables(root: Path = ROOT) -> dict:
     mats_cfg = (yaml.safe_load((root / "config/materials.yaml").read_text()) or {}).get("materials") or {}
     put([m for m in mats_cfg if m.endswith("_patched")], "road wear twins (config/materials.yaml)")
     put([*scenery.LANDCOVER.values(), *scenery.LANDUSE.values(), *scenery.LAND.values(),
-         "pavement", "kerb", "moor_verge", "moor_grass", "road_side", "road_mouth", "grass_verge", "water"], "ground (scenery)")
+         "pavement", "kerb", "moor_verge", "moor_verge_mtn", "moor_grass", "road_side", "road_mouth", "grass_verge", "water"], "ground (scenery)")
     put([v[0] for v in scenery.ROADSIDE.values()], "scenery.ROADSIDE")
     put([v[0] for v in scenery.RACE_DAY.values()], "scenery.RACE_DAY")
     put([v[0] for v in scenery.SURVEY_EDGE.values() if v], "scenery.SURVEY_EDGE")

@@ -4049,3 +4049,25 @@ Measured from the data (10 m cells, ESTIMATED until the build's rows are read): 
 form row: the suspects, among them Lezayre Road 36,040-37,620 L and Braddan to Union Mills 2,860-3,800 R. Cronk-y-Voddy
 16,100-17,410 R has no kerb and is probably a real edge line. The lap QA's call to remove black-and-white kerbs at
 23,928 L, 26,984 L, 29,022 L and 59,870 L is not acted on.
+
+## 20 Dec 2026: the Mountain's verges round 3, the long-grass band and the verge's own material (T-134, far lane, offline)
+
+**Why** (no road paint, surface or line touched): round 2's reading at 47,250, separate clumps on smooth turf where the
+2023 onboard (980.3 s; also 889.6, 945.0, 1,047.6 s) shows a continuous band of long green grass in the first 1-2 m at
+the tarmac and straw beyond; and round 2's verge texture had reached the lowland `moor_verge` strips (Brandish,
+Cronk-y-Voddy, Rhencullen) and the Bungalow green.
+
+**Change:** `scenery.mountain_band` (six overlapping wandering rows of the long-grass strip, 0.06-1.95 m past the edge,
+at most 0.35 m tall, the turf under it greener; the first band of round 2's tufts thinned) and
+`scenery.mountain_verge_material` with `texture_budget.items.moor_verge_rough` (the Mountain verge at 42,700-55,950 in
+`moor_verge_mtn`, round 2's maps; plain `moor_verge` back on lap 0.40.22's). Details, budget and readings:
+`docs/photo-textures.md` "Mountain verges", round 3. Found on the way: `build_track` declares materials in the MTL from
+`scenery.COLOURS` and `course.yaml materials`, so a new ground material needs declaring there (done only when drawn).
+
+**Measured** (section builds, `tools/alpha_cost.py`, against round 2): 47,250 -1,996 triangles, -0.12 screens of leaf
+overdraw; 45,320 -1,902, +0.10; 50,620 -1,226, +0.09. Brandish section byte-identical with the switches on and off.
+
+**What to judge in the game:** the green band at the tarmac from 43 to 56 km (continuous, not combed rows; its green
+against the film's); pop-in where LOD0's six rows switch to LOD1's one at about 60-100 m; the marker posts and fence
+wires readable; the material seam at 42,700 and 55,950 (the verge's grain changes there); frame rate on the Mountain.
+

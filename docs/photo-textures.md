@@ -329,6 +329,43 @@ and rush patches can read as dark stains on a near slope (45,320 L, 50,620 L).
 57,080, Cronk-y-Voddy 16,825-17,150) and the Bungalow's green; the texture item changes their grain too (texture only,
 sheet `56900_brandish_texture_only.jpg`: a little greyer and mottled). The tufts do not reach them.
 
+### Round 3: the long-grass band at the tarmac, the Mountain verge on its own material (T-134, 20 Dec 2026)
+
+Round 2's reading: rough, but separate clumps on smooth turf, where the 2023 onboard (980.3 s at 47,250; 889.6, 945.0,
+1,047.6 s) shows an unbroken band of long green grass in the first 1-2 m at the tarmac and straw beyond. And round 2's
+texture reached the lowland `moor_verge` strips and the Bungalow green. Two switches, both on:
+
+| Switch | What | `false` restores |
+| --- | --- | --- |
+| `scenery.mountain_verge_material` (`config/course.yaml`; `pipeline/moor_verge.py` `own_material`, one call in `build_track`'s ground classification) and `texture_budget.items.moor_verge_rough` (`config/materials.yaml`) | The moor verge faces (0-4.9 m past the edge, above the moor line) whose nearest course station is in 42,700-55,950 are drawn in `moor_verge_mtn`: a copy of `moor_verge` as the earlier items leave it (`pipeline/texbudget.py` `copy_of`: colour, vcol, moor_patches, pbr entry, group vcol) carrying round 2's maps. Plain `moor_verge` is back on scrub's maps. Same vertex colour (`vcol` alias), same surface (`config/surfaces.yaml` grass). Not in `pbr.scenery.group_members` (it exists only through the item, as `hedge_clipped`): group "other", which `ibl_switch.py --legacy all` covers. Declared in the MTL only when a face uses it | course switch: the verge in plain `moor_verge` on lap 0.40.22's maps; item off: no `moor_verge_mtn` at all |
+| `scenery.mountain_band` (`pipeline/moor_verge.py` `band`, one call in `scenery._moor_fringe`) | Six wandering, overlapping rows of the `fringe_green` long-grass strip (the outer one `fringe_straw`) from 0.06 to 1.95 m past the edge, sampled every metre, 0.14-0.35 m tall with a rising and falling top, broken for 8 % of the length (short dips) and where the side is not open moor; junction rows and side roads excluded (`on_side_road`), not the over-wide `scenery.mouth` mask. 0.4 m clear of fence, wall, bank and barrier lines; not on gravel verge strips or a cut slope's face. Tint: the ground's x [0.96, 1.06, 0.84]. The turf under it (`moor_verge_mtn` only, to 1.7 m) x [0.95, 1.02, 0.85], so straw does not show between the blades. Kind `MoorCover`: all six rows at LOD0 (to 60 m + cell), one row every third metre at LOD1. `mountain_tufts`' first band (0.15-1.2 m) thinned 0.26 -> 0.7 m2 a tuft: the band replaces the dark clumps there | no band, the verge's ground as lap 0.40.23 (put the tufts' 0.26 back) |
+
+**Budget** (`tools/alpha_cost.py`, section builds, all alpha kinds in view; before = round 2):
+
+| Station | Objects | Triangles | Leaf overdraw (screens) |
+| --- | --- | --- | --- |
+| 47,250 | 30 -> 30 | 20,972 -> 18,976 (-1,996) | 0.937 -> 0.819 (-0.118) |
+| 45,320 | 23 -> 22 | 14,772 -> 12,870 (-1,902) | 0.474 -> 0.576 (+0.102) |
+| 50,620 | 27 -> 26 | 22,776 -> 21,550 (-1,226) | 0.685 -> 0.770 (+0.085) |
+
+The band alone (round 2's tufts kept) measured +940 triangles and +0.07 screens at 47,250 with two rows; six rows with
+the tufts thinned come out cheaper than round 2. Texture: `moor_verge_mtn` takes round 2's four maps (b, s, smc _Alb,
+_Ova 2048: 16.1 MB); plain `moor_verge` keeps its lap 0.40.22 smc _Alb and 512 px _Ova (5.9 MB), so about +6 MB over
+round 2 for the lap.
+
+**Lowland proof** (Brandish section 56.6-57.2 km, switches on against off): `track.obj`, `track.mtl`, `scenery.obj`,
+`scenery.mtl`, `lod1.obj`, `lod1.mtl`, `objects.csv` and `rf2/` byte-identical; `smc_moor_verge_Alb.dds`,
+`smc_moor_verge_Ova.dds` and `materials/moor_verge.json` from `textures.py --only moor_verge` byte-identical to the lap
+0.40.21 backup's (moor_verge's maps did not change between 0.40.21 and 0.40.22). The Bungalow green (landmarks,
+`moor_verge`) is not reassigned and its vertex colour is unchanged (the band's ground tint is `moor_verge_mtn` only).
+
+**Reading** (sheets `work/mountain_verges3/sheets/`, private; section builds, offline, eye 0.9 and 1.2 m): at all three
+stations a continuous green long-grass band now runs along both edges from the edge line, straw tussock beyond, as in
+the film; at 50,620 R and 47,250 R it is close to the film's look. Still short of it: the band's grass is a little more
+lime and lighter than the film's (render G/R about 1.15, film 1.12; section builds draw the ground in another colour
+phase than the lap), the rows' tops can still read as soft parallel lines at 3-6 m on a straight, and the blades are
+thinner than the film's lush sward. The marker posts stand clear (the band reaches the foot of their black base).
+
 ## Buildings (T-115, 20 Dec 2026): window glass, door leaves and slate size from photographs
 
 Chris, 19 Dec: "more photography, rather than building vectors"; the photographic work is "critical". Scope: the houses'
