@@ -4,7 +4,7 @@ title: Faceted lumps and flat hedge walls - shrub masses and hedge-bank tops wit
 lane: edge
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: hedge-forms
@@ -40,3 +40,4 @@ natural outlines.
 - 2026-12-20: claimed by hedge-forms (Opus agent)
 - 2026-12-20: released: Handed back at 63c29ae; pyramids on hedge tops gone, crowns rounded with sprays, Quarry Bends bank set back; hedge bodies still show flat planes
 - 2026-12-20: merged. Merged as 5655c25; full suite passed
+- 2026-12-20: checked. On lap 0.40.24 - tops rounded, no pale pyramids; overdraw at 59,700 +0.08; bodies still flat (T-140)

@@ -4194,3 +4194,18 @@ from the line go to their own objects per 2 km cell, without the foot darkening,
 2,300 m not drawn. Sections: +14 to +27 objects, LOD0 triangles equal. Details, counts and what still looks dark:
 docs/far-view.md "T-138". In the game: 52,800-53,500 R (no orange field), 44,300-44,800 R (no black line on the hill),
 and whether far wall cells pop when driving the Mountain.
+
+## 20 Dec, 11:41: build 0.40.24 (patch; not exported): hedge tops and the second QA round's objects
+
+Built 10:18 to 11:25 at `dbbd73d`; read and backed up (`out/backup/build_lap_v0.40.24`). Holds T-133 and T-137. No change
+to the road's paint, surface, line, heights, width or camber. No marked line. MEASURED on the lap: worst view
+1,037,687 / 736; textures 2,232.8 MB (=); scenery objects 14,390; film check 97.14 %, height misses 21 to 14; leaf
+overdraw at 59,700 17.58 to 17.66 (crown sprays); painted buildings kept 30 (22 + 8 rows; the session estimated 20-25),
+17 to plain, 26 back to the rule. SEEN in the offline renders at 25 stations: hedge tops rounded, no pale pyramids; the
+faces below still large flat planes (33,300 L, 32,950, 19,010 L, 28,512 L, 59,700 L: T-140). Dressing in place at
+Ballaugh, Ballacrye, Ginger Hall, Barregarrow, the Mountain Box. Still wrong (T-141): the Halfway House stand is a bare
+scaffold with a black board; the Mountain Box's upright bales read as black drums (46,130 R); the roofs at 37,170 L are a
+pinkish grey. Chris, about 10:45: no new work today; one final lap (0.40.25) with T-136, T-138, T-143 and T-140, then the
+export. About 11:20: Greeba 9,884-10,063 R is a raised kerb, painted black and white; May Hill 38,462-38,530 L and Glen
+Helen 10,745-10,755 R are painted in race week (his word, a reason for the paint there; passed to T-143). Nothing seen
+in the game.

@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 20 Dec 2026, 11:25 (**0.40.24 building; two sessions finishing; then merge, build, export, close**).
+Last updated: 20 Dec 2026, 11:42 (**0.40.24 built and backed up; two sessions finishing; then one last lap, export, close**).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -33,9 +33,9 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   long-grass band on `moor_verge_mtn` (T-134, T-139; brighter than the straw, short straight strips close to the eye),
   edge kinds (T-131). Worst view 1,036,983 / 737; textures 2,232.8 MB; scenery objects 14,389 (+1,331 on the Mountain).
 - **QA round 2** (T-132, `docs/reviews/qa-lap-v0.40.21.md`, `work/qa_lap2/sheets/`): 60 stations at eye 1.2 m, no road fault.
-- **0.40.24 is building** (from `dbbd73d` in `staging-0.40`; logs `out/logs/build_v0.40.24/`; then back up, records, delete
-  `build_lap_v0.40.19`, version 0.40.25): hedge forms (T-133, `scenery.hedge_forms_t133`: the pale pyramids off the hedge
-  tops) and objects (T-137: `paint_t137`, `race_day.t137` at six places, the chapel, the gate at 4,850 L).
+- **0.40.24 built, read and backed up** (10:18-11:25; `docs/changes/CHANGES_v0.40.24.md`; **no marked line**): hedge forms
+  (T-133: tops rounded, no pale pyramids; faces still flat planes) and objects (T-137: 30 painted buildings kept, dressing at
+  six places). Height misses 21 to 14; overdraw at 59,700 17.66. Wrong: Halfway House stand, black bales at 46,130 R (T-141).
 - **Merged for 0.40.25, tested (1,273), not yet on a lap:** T-136 (`scenery.edges_open_t136`: 14 too-open places, two fence
   gaps, and **`level_verge`: about 6.6 km of verge held level with the road, lifts to 3.5 m**: read it on the lap, check
   17,160 R) and T-138 (`far_land.june_fields_t138`; `scenery.far_walls_t138`, about +60-100 objects; the sea pinned by a test).
@@ -95,5 +95,5 @@ Answered 20 Dec: export at 15:00; logger commit stays; Sulby's corner the 2025 h
 
 ## Housekeeping
 
-20 Dec, 10:18: 258 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.19` to `v0.40.23`. Worktrees: `staging-0.40`,
+20 Dec, 11:42: 251 GB free. Backups: `build_lap_v0.36.0`, `v0.39.1`, `v0.40.20` to `v0.40.24`. Worktrees: `staging-0.40`,
 `staging-0.39`, `trees-r4`; at work `kerb-fixes`, `hedge-bodies`. Merged or empty (`objects-3`), to remove when quiet: 64.
