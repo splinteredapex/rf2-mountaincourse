@@ -49,8 +49,8 @@ def test_switch_on_appended_last_and_documented():
     assert RD["slice5"]["marshal_huts"] is True
     keys = list(RD)
     assert keys.index("slice5") > keys.index("slice4_keepout")
-    # T-117 (20 Dec) appended its t117 block after these
-    assert [k for k in keys if k != "t117"][-2:] == ["slice5", "slice5_huts"]
+    # T-117 and T-129 (20 Dec) appended their blocks after these
+    assert [k for k in keys if k not in ("t117", "t129")][-2:] == ["slice5", "slice5_huts"]
     assert RD["slice5_huts"]["file"] == "data/marshal_huts.csv"
     assert re.search(r"#\s+marshal_huts:.*false = as lap 0\.40\.15", TEXT, re.S)
 

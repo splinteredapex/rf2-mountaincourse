@@ -426,3 +426,31 @@ pinned line moves. The exception is Hailwood's, which is unchanged. `false` = as
   "Rotor Radar Stand-by Set House" (126 m2) was drawn by the rule as a cream two-storey house with a hipped tiled roof
   on the skyline. The 2023 onboard (1,022.3 s, 1,023.5 s) shows only low dark flat-roofed blocks there. It now takes
   the Victory Cafe landmark's style. The 2022 car film is in fog there.
+
+## T-129 (20 Dec 2026): race-week barriers at the QA's stations (QA of lap 0.40.20, objects action 2)
+
+Behind `race_day.t129.enabled` in `config/dressing.yaml`, appended at the end of `race_day` so no pinned line moves, and
+the platform item `texture_budget.items.air_fence_print_t129` in `config/materials.yaml`. `false` = as lap 0.40.21.
+
+- **Gorse Lea, 11,458-11,539 L: the air fence ends where the 2023 film shows it.** Lap 0.40.20 drew it on to 11,594
+  from the 2025 row 11,540-11,594 L (`video_harrison` 196.8-197.8 s, med). That row is a one-second sighting right after
+  the same film's `none` row 10,616-11,540, which misses the fence's start at 11,458: the same fence placed about 50 m
+  late. A `race_day.t129.rows` entry drops it.
+  - SEEN: 2023 onboard 234.2-235.4 s, the red fence with white lettering along the left kerb, its white end panel
+    passing the rider at about 11,520-11,540, then hedge and verge (236.0 s). The 2022 car film (713.0-713.8 s, not race
+    week) shows the kerb barrier ending at the same place with a red-and-white end block.
+- **Gorse Lea: a printed cushion, not a rust board.** The 2023 row's notes ("red with white MOTUL lettering") made the
+  banner-board rule draw a 1.2 m x 0.2 m board in plain `air_fence`. `race_day.t129.air_rows` draws that row as the air
+  fence cushion (`street_furniture.air_fence`, modules about 2.7 m with a strap at each join), 1.1 m high and 0.7 m deep,
+  in `air_fence_print_red`: the barrier red with a row of large white block capitals at mid height, a word about every
+  5 m. The capitals are our own stand-in and spell nothing: the sponsor's mark is partner art (none in the repo).
+  - SEEN: colour, lettering colour and place, form (2023 234.2-234.9 s). ESTIMATED: height +-0.1 m, letter size, spacing.
+  - Not drawn: the last 15 m "plain white and red sections" of the survey note.
+  - Cost: one material (colour 4096 x 512, spec and normal 2048 x 256, about 13 MB with mips); collides as `air_fence`
+    (`config/surfaces.yaml`). The cushion is about 28 triangles a metre against the board's 12: about +1,300 triangles.
+- **Kate's Cottage, 54,680 R: the green cabin is dropped.** The 2023 row "dark green cabin or container behind the
+  marshals" (med, 1,128.7 s) drew a green steel cabin beyond the wall. Neither the 2023 onboard (1,127.3-1,129.1 s) nor
+  the car film (2,964.2-2,970.1 s) shows one: the marshals stand beside a round dark green bush, a white sign and a
+  red-and-white post. SEEN in both films. The bush and sign are not drawn (edge lane, signs).
+- **Not changed, briefed:** Churchtown's air fence drawn as concrete (35,133), Ballaspur's full red-white run (12,580),
+  Greeba Castle's blue fence texture (9,650), the Creg's lower boards (55,380): see `docs/windows-findings.md`, 20 Dec, T-129.

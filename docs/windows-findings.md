@@ -3878,3 +3878,53 @@ still reads as one hard slab, unlike the films' heather with rock showing throug
 At the Bungalow (49,660 L) it is no clear gain: the bank now starts nearer and the fence reaches it, but over the short
 run-out it bends in to the 5 m film fence beside it and back up to the bank's tie line at 10 m. The 2023 film (1,028 s)
 shows one fence about 10 m up the slope and no near fence there. Room for a next step: the Bungalow's own fence rows.
+
+## 20 Dec 2026: T-129, the QA of lap 0.40.20 at its buildings and race-week barriers (section builds only; no lap build, no game run)
+
+Objects lane, branch `objects-qa`. Every place read again in the 2023 onboard and the 2022 car film, several frames either
+side (sheets: `work/objects_qa/sheets/`, private). Switches: `scenery.qa_buildings_t129`, `race_day.t129`,
+`pieces_t129` (config/dressing.yaml, top level), `texture_budget.items.air_fence_print_t129`; each false = as lap 0.40.21.
+No change to road paint, surface or line.
+
+Changed:
+- **Glen Vine, 6,620-6,676 R.** SEEN 2023 150.7-151.3 s, car 2022 437.1-439.9 s: low whitewashed cottages (upper windows
+  under the eaves), big gable stacks, gabled slate roofs, behind gardens on a stone-based bank. Drawn: a two-storey white
+  terrace, the nearest 2.9 m from the edge, one under a pyramid roof. Now 1.5 storeys, gabled, the nearest moved back
+  (row asks 6 m; the move stops at 4.8 m where its neighbours stand). The stacks stay the house generator's (smaller than
+  the films'). The L side (bungalows on lawn against the films' close-board fence and conifers) is the edge lane's.
+- **7,636 L, `fd2a6568`.** SEEN car 2022 498.3-500.0 s and 2023 165.6 s: a dark green steel store in the field. Drawn: a
+  white box, styled by the 2023 row "white, far side of side road" (the houses across the junction). `film_match_t123`
+  let it through because that is a home row (`house_detached`): its kerb rule covers only non-home rows at set-back 0-2,
+  its `one` rule only one-building rows, its `portable` rule only portaloo-type rows. Now `cladding_green`, flat roof.
+  The rule is not widened here: a home row 6 m back on an 8 m2 outline is a pattern worth a lap-wide count first.
+- **Sulby, 32,098 R (`70079105`).** SEEN 2023 643.8 s: warm off-white render (sunlit gable 231, 224, 216), pale brown
+  concrete-tile hipped roof; car 2022 1,834.5 s the same. Drawn: blue-grey pebble-dash, grey roof. Now `render_putty`,
+  `tile_brown`, hipped.
+- **Gorse Lea air fence, 11,458-11,594 L.** Ends at 11,539 as the 2023 film shows (the 2025 row 11,540-11,594 dropped:
+  the same fence about 50 m late); drawn as a 1.1 m cushion in the new printed red cover. Detail in `docs/race-dressing.md`.
+- **Milntown, 37,148 L and 37,166 L.** The QA's "bench and blue grit bin" are real: SEEN 2023 752.9 s a bright blue bin on
+  the verge; car 2022 2,098.4 s the bin, 2,099.7 s a timber bench (survey rows 37,140 L, 37,165 L). Neither was drawn
+  (survey furniture rows are not drawn, only map points and junction rules). Now one bin (round, sign blue) and one bench.
+- **Kate's Cottage, 54,680 R.** The green cabin is in neither film; the 2023 row is dropped. Detail in `docs/race-dressing.md`.
+
+Read again, not changed:
+- **Rhencullen, 23,895 R: the blue house is real.** SEEN 2023 497.0-497.4 s: a mid-blue house with white bays and a blue
+  front wall (Chris's 14 Dec card). The car film (2022, 1,392.3-1,393.0 s) shows the same house white: it was repainted
+  between the films, and the newer film decides. The film's sunlit front reads hue 217-221, saturation 0.38-0.47; the
+  look `render_blue` (0.44, 0.53, 0.71) is hue 220, saturation 0.38. The QA's "saturated sky-blue" is the offline render
+  (hue about 195), not the albedo. The white picket between square piers is the edge lane's (the films: a low wall with
+  white railings on the blue house in 2023, black railings in 2022; a short white picket only at the cottage near 23,965).
+- **Ballaugh, leaving, 27,985 R (`67d29dda`): the house is there.** A white two-storey house behind a low wall, 3 m from the
+  edge. The car film puts it at about 27,985-27,995, the 2023 film about 10 m later; the QA's render at 28,003 had passed
+  it. 2023 reads it cream, the car film white: left white.
+- **Snugborough, 3,743-3,773 L.** The houses stand where the map has them (15-19 m from the edge). The films show them
+  behind garden trees and shrubs; the render shows bare lawn in front. A brief for the edge lane (trees, garden shrubs),
+  not a move.
+- **Churchtown, 35,048-35,141 R.** SEEN 2023 712.1-713.6 s and car 2022 1,990.9-1,993.4 s: red-and-white padded blocks,
+  about 1 m high: the form drawn (`barrier_red_white`) is right. The white modules render grey, read as concrete; the
+  film's white is clean. Lap-wide material (`barrier_red_white`, platform lane): brief.
+- **Not reached:** Ballaspur's full run (12,580), Greeba Castle's blue texture (9,650), the Creg's boards (55,380), the
+  grey panel by the Swan (38,140: not seen in a section render at 38,135; not identified).
+- **Edge-lane geometry, by the render only:** the lone stone-wall stub at the junction mouth 22,860 L, the wall cube
+  26,984 R, the hedge block on the hedge top at 32,950 R (hedge material), the stone pillar 60,599 R: none is an objects
+  file's; not checked in the data.

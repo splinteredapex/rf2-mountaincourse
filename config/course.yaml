@@ -4192,6 +4192,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     runout_outside: {enabled: true, length_m: 15.0, min_m: 6.0}
     kate_rocks: {enabled: true, every_m: [3.0, 7.0], w_m: [0.30, 0.65], out_m: [0.08, 0.18], at: [0.10, 0.55], sides: 7,
                  material: rock}
+  # ---- T-129 (20 Dec 2026, objects lane): buildings at the QA's stations (docs/reviews/qa-lap-v0.40.20.md objects
+  # action 1), each read again in the 2023 onboard and the 2022 car film (docs/windows-findings.md, 20 Dec, T-129).
+  # - qa_buildings_t129: rows in data/building_fronts.csv with this switch: Glen Vine's cottages (6,620-6,676 R) low
+  #   (1.5 storeys), gabled, the nearest set back 6 m behind its garden; the green steel store in the field at 7,636 L
+  #   (fd2a6568, drawn a white box); Sulby's bungalow (32,098 R) warm off-white render under a brown tile hipped roof.
+  #   false = the rows left out, as lap 0.40.21.
+  qa_buildings_t129: true
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
