@@ -10,11 +10,16 @@ import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Build
+import android.location.GnssMeasurementRequest
+import android.location.GnssMeasurementsEvent
 import android.location.GnssStatus
 import android.location.LocationListener
 import android.location.LocationManager
 import android.net.Uri
 import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.os.Bundle
 import android.os.Handler
@@ -56,6 +61,8 @@ class MainActivity : Activity() {
     private lateinit var btnRecord: Button
     private lateinit var settingsBox: View
     private lateinit var btnBtDevice: Button
+    private lateinit var btnMark: Button
+    private lateinit var l5Line: TextView
 
     private val good by lazy { getColor(R.color.good) }
     private val warn by lazy { getColor(R.color.warn) }
@@ -88,7 +95,10 @@ class MainActivity : Activity() {
         btnBtDevice = findViewById(R.id.btnBtDevice)
 
         btnRecord.setOnClickListener { toggleRecording() }
-        findViewById<Button>(R.id.btnMark).setOnClickListener { mark() }
+        btnMark = findViewById(R.id.btnMark)
+        l5Line = findViewById(R.id.l5Line)
+        btnMark.setOnClickListener { mark("") }
+        btnMark.setOnLongClickListener { chooseMarkLabel(); true }
         findViewById<Button>(R.id.btnSessions).setOnClickListener { showRuns() }
         btnBtDevice.setOnClickListener { chooseBluetooth() }
         findViewById<Button>(R.id.btnLog).setOnClickListener { shareLog() }
@@ -115,6 +125,24 @@ class MainActivity : Activity() {
     private var pvHAcc = Float.NaN
     private var pvUsed = 0
     private var pvInView = 0
+    private var pvMeasEpochs = 0L
+    private var pvMeasNs = 0L
+    private var pvL5 = 0
+    private var pvL5Ever = false
+    private var pvAnyCarrierFreq = false
+    private val pvMeas = object : GnssMeasurementsEvent.Callback() {
+        override fun onGnssMeasurementsReceived(event: GnssMeasurementsEvent) {
+            var l5 = 0
+            for (m in event.measurements) {
+                if (m.hasCarrierFrequencyHz()) pvAnyCarrierFreq = true
+                if (GnssInfo.isL5(m)) l5++
+            }
+            pvMeasEpochs++
+            pvMeasNs = SystemClock.elapsedRealtimeNanos()
+            pvL5 = l5
+            if (l5 > 0) pvL5Ever = true
+        }
+    }
     private val pvListener = LocationListener { loc ->
         pvFixNs = loc.elapsedRealtimeNanos
         pvHAcc = if (loc.hasAccuracy()) loc.accuracy else Float.NaN
@@ -136,6 +164,15 @@ class MainActivity : Activity() {
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, pvListener, Looper.getMainLooper())
             lm.registerGnssStatusCallback(pvStatus, ui)
             previewOn = true
+        }
+        // Raw measurements with full tracking, as in a run, so the L5 check matches what will be recorded.
+        runCatching {
+            if (Build.VERSION.SDK_INT >= 31) {
+                val req = GnssMeasurementRequest.Builder().setFullTracking(true).build()
+                lm.registerGnssMeasurementsCallback(req, mainExecutor, pvMeas)
+            } else {
+                lm.registerGnssMeasurementsCallback(mainExecutor, pvMeas)
+            }
         }
     }
 
@@ -179,6 +216,7 @@ class MainActivity : Activity() {
         val lm = getSystemService(LocationManager::class.java)
         runCatching { lm.removeUpdates(pvListener) }
         runCatching { lm.unregisterGnssStatusCallback(pvStatus) }
+        runCatching { lm.unregisterGnssMeasurementsCallback(pvMeas) }
         previewOn = false
         pvFixNs = 0L
     }
@@ -320,11 +358,19 @@ class MainActivity : Activity() {
 
     private fun toggleRecording() {
         if (Live.recording) {
-            AlertDialog.Builder(this)
-                .setTitle("Stop recording?")
-                .setPositiveButton("Stop") { _, _ -> LoggerService.send(this, LoggerService.ACTION_STOP) }
-                .setNegativeButton("Keep going", null)
-                .show()
+            if (Live.settlePhase == "stop") {
+                LoggerService.send(this, LoggerService.ACTION_STOP) // second tap: stop now
+                return
+            }
+            val b = AlertDialog.Builder(this).setTitle("Stop recording?")
+            if (prefs.settleEnabled) {
+                b.setMessage("Park with a clear view of the sky. The logger records ${LoggerService.SETTLE_S} s more, then stops.")
+                    .setPositiveButton("Park and settle") { _, _ -> LoggerService.send(this, LoggerService.ACTION_STOP, settle = true) }
+                    .setNeutralButton("Stop now") { _, _ -> LoggerService.send(this, LoggerService.ACTION_STOP) }
+            } else {
+                b.setPositiveButton("Stop") { _, _ -> LoggerService.send(this, LoggerService.ACTION_STOP) }
+            }
+            b.setNegativeButton("Keep going", null).show()
             return
         }
         if (!hasLocation()) {
@@ -335,11 +381,36 @@ class MainActivity : Activity() {
         LoggerService.send(this, LoggerService.ACTION_START)
     }
 
-    private fun mark() {
+    private fun mark(label: String) {
         if (!Live.recording) { toast("Start recording first"); return }
-        LoggerService.send(this, LoggerService.ACTION_EVENT, "MARK", "")
-        beep()
-        toast("Point ${Live.markCount + 1} marked")
+        val n = LoggerService.instance?.mark(label) ?: 0
+        if (n > 0) {
+            vibrate(longArrayOf(0, 60, 80, 60))
+            beep()
+            toast("Point $n marked" + if (label.isNotEmpty()) ": $label" else "")
+        } else {
+            // Service not reachable in-process (should not happen): fall back to the intent and say so.
+            LoggerService.send(this, LoggerService.ACTION_EVENT, "MARK", label)
+            vibrate(longArrayOf(0, 300))
+            toast("Mark sent")
+        }
+    }
+
+    private fun chooseMarkLabel() {
+        if (!Live.recording) { toast("Start recording first"); return }
+        AlertDialog.Builder(this)
+            .setTitle("Mark with a label")
+            .setItems(MARK_LABELS) { _, i -> mark(MARK_LABELS[i]) }
+            .show()
+    }
+
+    private fun vibrate(pattern: LongArray) {
+        val v: Vibrator? = if (Build.VERSION.SDK_INT >= 31) {
+            getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            getSystemService(Vibrator::class.java)
+        }
+        runCatching { v?.vibrate(VibrationEffect.createWaveform(pattern, -1)) }
     }
 
     private fun beep() {
@@ -353,7 +424,14 @@ class MainActivity : Activity() {
         val rec = Live.recording
         if (rec) stopPreview()
         refreshPermissions()
-        btnRecord.text = if (rec) "Stop recording" else "Start recording"
+        val settling = rec && Live.settlePhase.isNotEmpty()
+        btnRecord.text = when {
+            !rec -> "Start recording"
+            Live.settlePhase == "stop" -> "Stop now"
+            else -> "Stop recording"
+        }
+        btnMark.alpha = if (rec) 1f else 0.35f
+        btnMark.text = if (rec) "MARK POINT  (${Live.markCount})" else "Mark point"
         settingsBox.alpha = if (rec) 0.4f else 1f
         setEnabledDeep(settingsBox, !rec)
         if (rec) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -361,9 +439,21 @@ class MainActivity : Activity() {
 
         if (rec) {
             val s = (SystemClock.elapsedRealtimeNanos() - Live.startElapsedNs) / 1_000_000_000L
-            recBig.text = "● %d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60)
-            recBig.setTextColor(getColor(R.color.accent))
-            recDetail.text = "${Live.sessionName}\n${"%.1f".format(Live.bytesWritten / 1e6)} MB   marks ${Live.markCount}" +
+            if (settling) {
+                val left = maxOf(0L, (Live.settleUntilNs - SystemClock.elapsedRealtimeNanos()) / 1_000_000_000L + 1)
+                recBig.text = "Settling %d s".format(left)
+                recBig.setTextColor(warn)
+            } else {
+                recBig.text = "● %d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60)
+                recBig.setTextColor(getColor(R.color.accent))
+            }
+            val acc = if (Live.hAcc.isNaN()) "no fix" else "±%.1f m H  ±%s m V".format(Live.hAcc, if (Live.vAcc.isNaN()) "?" else "%.1f".format(Live.vAcc))
+            val settleText = when (Live.settlePhase) {
+                "start" -> "Stay parked, clear sky view. $acc\n"
+                "stop" -> "Stay parked: stops by itself. $acc\n"
+                else -> ""
+            }
+            recDetail.text = settleText + "${Live.sessionName}\n${"%.1f".format(Live.bytesWritten / 1e6)} MB   marks ${Live.markCount}" +
                 if (Live.lastError.isNotEmpty()) "\n${Live.lastError}" else ""
         } else {
             recBig.text = "Ready"
@@ -409,7 +499,13 @@ class MainActivity : Activity() {
             gnssDetail.text = "height ±$v m   ${spd} km/h   sats ${Live.satsUsed}/${Live.satsInView}\n" +
                 "raw signals ${Live.rawSignals}   carrier phase ${Live.rawCarrierValid}   " +
                 (if (Live.dualFrequency) "L1+L5" else "L1 only")
+            l5Line.text = if (Live.l5Signals > 0) "L5 seen: yes (${Live.l5Signals} signals)"
+                else if (Live.l5Epochs > 0) "L5 seen: yes earlier, none this second"
+                else "L5 seen: no. " + l5Reason(Live.rawEpochs > 0, true)
+            l5Line.setTextColor(if (Live.l5Epochs > 0) good else warn)
         }
+
+        if (!rec) refreshL5Preview()
 
         // Sensors
         if (!rec) {
@@ -436,6 +532,27 @@ class MainActivity : Activity() {
             val vAcc = if (Live.extVAccM.isNaN()) "?" else "%.3f".format(Live.extVAccM)
             val nt = if (prefs.ntripEnabled) "\nNTRIP: ${Live.ntripState}  ${Live.ntripBytes / 1024} KB" else "\nNo corrections: RTK needs NTRIP on"
             extDetail.text = "${Live.extState}\n±$hAcc m H  ±$vAcc m V  sats ${Live.extSats}  ${Live.extRateHz} Hz  ${Live.extBytes / 1024} KB$nt"
+        }
+    }
+
+    private fun refreshL5Preview() {
+        if (!hasLocation()) { l5Line.text = ""; return }
+        val fresh = pvMeasNs != 0L && (SystemClock.elapsedRealtimeNanos() - pvMeasNs) < 5_000_000_000L
+        when {
+            fresh && pvL5 > 0 -> { l5Line.text = "L5 seen: yes ($pvL5 signals)"; l5Line.setTextColor(good) }
+            pvL5Ever -> { l5Line.text = "L5 seen: yes earlier, none this second"; l5Line.setTextColor(good) }
+            else -> { l5Line.text = "L5 seen: no. " + l5Reason(fresh, pvAnyCarrierFreq); l5Line.setTextColor(warn) }
+        }
+    }
+
+    /** Why no L5 yet, in plain words. */
+    private fun l5Reason(measurementsArriving: Boolean, hasCarrierFreq: Boolean): String {
+        val supports = GnssInfo.supportsL5(getSystemService(LocationManager::class.java))
+        return when {
+            !measurementsArriving -> "No raw measurements arriving yet."
+            supports == false -> "The GNSS chip reports no L5 support."
+            !hasCarrierFreq -> "The phone doesn't report carrier frequencies."
+            else -> "None tracked yet. L5 needs open sky: wait a minute in the open."
         }
     }
 
@@ -472,7 +589,60 @@ class MainActivity : Activity() {
         bindText(R.id.etPass, prefs.ntripPass) { prefs.ntripPass = it }
         bindText(R.id.etBaud, prefs.baud.toString()) { prefs.baud = it.toIntOrNull() ?: 38400 }
         bindText(R.id.etNotes, prefs.notes) { prefs.notes = it }
+        bindRunNotes()
+        findViewById<CheckBox>(R.id.cbSettle).apply {
+            text = "Settle ${LoggerService.SETTLE_S} s parked at start and stop"
+            isChecked = prefs.settleEnabled
+            setOnCheckedChangeListener { _, c -> prefs.settleEnabled = c }
+        }
         updateSourceViews()
+    }
+
+    private fun bindRunNotes() {
+        val box = findViewById<android.widget.LinearLayout>(R.id.runNotesBox)
+        box.removeAllViews()
+        for (key in RunNote.entries) {
+            val title = TextView(this).apply {
+                text = key.label
+                setTextColor(getColor(R.color.muted))
+                textSize = 13f
+                setPadding(0, (8 * resources.displayMetrics.density).toInt(), 0, 0)
+            }
+            box.addView(title)
+            val opts = prefs.options(key).toMutableList()
+            if (key == RunNote.CAR) opts += ADD_CAR
+            val sp = Spinner(this)
+            sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, opts)
+            sp.setSelection(opts.indexOf(prefs.note(key)).coerceAtLeast(0))
+            sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                    val value = opts[pos]
+                    if (value == ADD_CAR) addCar() else prefs.setNote(key, value)
+                }
+                override fun onNothingSelected(p: AdapterView<*>?) {}
+            }
+            box.addView(sp, android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, (48 * resources.displayMetrics.density).toInt()))
+        }
+    }
+
+    /** Cars are added once, then picked from the list on later runs. */
+    private fun addCar() {
+        val input = EditText(this).apply { hint = "e.g. Golf GTI Mk7" }
+        AlertDialog.Builder(this)
+            .setTitle("Add a car")
+            .setView(input)
+            .setPositiveButton("Add") { _, _ ->
+                val name = input.text.toString().trim().replace('\n', ' ')
+                if (name.isNotEmpty()) {
+                    prefs.cars = (prefs.cars + name).distinct()
+                    prefs.setNote(RunNote.CAR, name)
+                }
+                bindRunNotes()
+            }
+            .setNegativeButton("Cancel") { _, _ -> bindRunNotes() }
+            .setOnCancelListener { bindRunNotes() }
+            .show()
     }
 
     private fun bindText(id: Int, value: String, save: (String) -> Unit) {
@@ -589,5 +759,7 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_LOCATION = 1
         private const val REQ_BACKGROUND = 3
+        private const val ADD_CAR = "+ Add a car…"
+        private val MARK_LABELS = arrayOf("Start / finish line", "Junction", "Bump", "Crest or jump", "Road works", "Bad data here")
     }
 }
