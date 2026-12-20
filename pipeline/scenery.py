@@ -52,6 +52,7 @@ import hedges_r2
 import hedges_r3
 import hedges_r4
 import hedges_r5
+import fences_t122
 import hedge_bushes
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
@@ -2073,6 +2074,16 @@ class Scenery:
             o2 = side * max(abs(o), min_o)
             x = self.pe[i] + self.le[i] * o2
             y = self.pn[i] + self.ln[i] * o2
+            pb_ = fences_t122.part(self.c, "post_box") if kind == "post_box" else None
+            if pb_ and ("L" if side > 0 else "R") == pb_["side"] and \
+                    float(pb_["from_m"]) <= float(self.st[i]) <= float(pb_["to_m"]):
+                # T-122 (scenery.fences_t122.post_box): Bishopscourt's box stands in the road face of the wall-head pier
+                # (360 lap 1,722.5-1,724 s, car film 1,462.5 s, 2023 onboard 522.35 s), not on the lawn behind the wall
+                # where the map point puts it: drawn there as a wall box (self._t122_wall_box)
+                wb_o_ = self._t122_wall_box(lay, pb_, side, P, surface)
+                if wb_o_ is not None:
+                    placements.append((kind, float(pb_["at_m"]), wb_o_))
+                    continue
             z = float(surface(x, y)[0])
             FURNITURE[kind](self, lay, x, y, z, i, side, P)
             placements.append((kind, self.st[i], o2))
@@ -5546,6 +5557,82 @@ class Scenery:
                                                                     for f_ in g["cells"].get((int(c_), int(st[i_] // 2.0) + k), ())))
                          for i_, c_, b_ in zip(i, col, sb)], bool)
 
+    def _t122_wall_box(self, lay, pb, side, P, surface):
+        """T-122 (scenery.fences_t122.post_box): the wall-head pier at pb["at_m"] (lap stations) on the side, its road face
+        flush with the wall's (the nearest stone wall the edges drew there: edge_log), capped, and a red wall box set in
+        that face, pb["up_m"] up. Returns the box's offset (m, + left), or None (the map box stands as before) when no wall
+        is drawn within 3 m of at_m.
+        SEEN: the pier at the wall's head (360 lap 1,722.5-1,723.4 s, car film 1,462.5 s, 2023 onboard 522.35 s), the red
+        patch in it (360 lap 1,724 s). ESTIMATED: the box in the road face, its size, the pier's size and height."""
+        import landmark_models as lm_
+        st_ = np.asarray(self.st, float)
+        at_ = float(pb["at_m"])
+        if not st_[0] <= at_ <= st_[-1]:
+            return None
+        i = int(np.clip(np.searchsorted(st_, at_), 0, len(st_) - 1))
+        sg = 1.0 if side > 0 else -1.0
+        c0 = np.array([self.pe[i], self.pn[i]])
+        t = np.array([self.te[i], self.tn[i]])
+        nl = np.array([self.le[i], self.ln[i]])
+        best_ = None
+        for d_, h_, w_, mat_, kind_, base_ in getattr(self, "edge_log", []):
+            if mat_ not in ("stone_wall", "wall_moor", "wall_white") or base_ > 0.0:
+                continue
+            q = np.asarray(d_, float)[:, :2] - c0
+            al = q @ t
+            of = (q @ nl) * sg
+            ok = (np.abs(al) <= 3.0) & (of > 0.5) & (of < 15.0)
+            if not ok.any():
+                continue
+            k = int(np.argmin(np.where(ok, np.abs(al), 1e9)))
+            face_ = float(of[k]) - w_ / 2
+            if best_ is None or face_ < best_[0]:
+                best_ = (face_, float(h_))
+        if best_ is None:
+            return None
+        face_, wh_ = best_
+        size_ = 0.6
+        cen = c0 + nl * sg * (face_ + size_ / 2 - 0.05)
+        z = float(surface(np.array([cen[0]]), np.array([cen[1]]))[0])
+        hd = math.atan2(t[1], t[0])
+        ph_ = wh_ + 0.3
+        lm_._abox(lay, "Walls", "stone_manx", cen[0], cen[1], z - 0.1, P, size_, size_, ph_ + 0.1, hd)
+        lm_._abox(lay, "Walls", "sill_stone", cen[0], cen[1], z + ph_, P, size_ + 0.08, size_ + 0.08, 0.08, hd)
+        f = -nl * sg                                     # the pier's road face looks at the road
+        mid = cen + f * (size_ / 2)
+        v = np.array([-f[1], f[0]])                      # (b - a) x up = f: a to b along v
+        z0_ = z + float(pb["up_m"])
+        lm_.rect(lay, "post_red", cen, mid - v * 0.16, mid + v * 0.16, z0_, z0_ + 0.42, f, P, 0.02, "Furniture")
+        lm_.rect(lay, "trim_black", cen, mid - v * 0.09, mid + v * 0.09, z0_ + 0.30, z0_ + 0.33, f, P, 0.03, "Furniture")
+        self.stats["t122_wall_post_box"] = self.stats.get("t122_wall_post_box", 0) + 1
+        return round(sg * face_, 2)
+
+    def _t122_fence_trim(self, lay, d, h, w, top, surface, P):
+        """T-122 (scenery.fences_t122.shape): a fix's top "C" puts a white capping rail along a close-board fence's top
+        and "F" a concrete gravel board along its foot (33,241-33,280 R, 2023 onboard 673.6-674.4 s: a fence of about
+        1.2 m on a concrete base under a white capping rail). Thin boxes, 6 triangles a 2 m piece each (fences_t122.box_strip)."""
+        p_ = fences_t122.part(self.c, "shape")
+        d = np.asarray(d, float)
+        if p_ is None or len(d) < 2:
+            return
+        d = d[::max(1, int(round(2.0 / max(float(np.median(np.linalg.norm(np.diff(d[:, :2], axis=0), axis=1))), 1e-3))))] \
+            if len(d) > 2 else d
+        if len(d) < 2:
+            return
+        zg = surface(d[:, 0], d[:, 1])
+        n_ = 0
+        if "C" in top:
+            ch_ = float(p_["cap_h_m"])
+            n_ += fences_t122.box_strip(lay, d[:, :2], zg + h, zg + h + ch_, w / 2 + float(p_["cap_over_m"]), p_["cap_look"], P)
+            self.stats["t122_cap_rail_m"] = self.stats.get("t122_cap_rail_m", 0) + int(round(float(
+                np.linalg.norm(np.diff(d[:, :2], axis=0), axis=1).sum())))
+        if "F" in top:
+            bh_ = float(p_["board_h_m"])
+            n_ += fences_t122.box_strip(lay, d[:, :2], zg - 0.05, zg + bh_, w / 2 + float(p_["board_over_m"]), p_["board_look"], P)
+            self.stats["t122_gravel_board_m"] = self.stats.get("t122_gravel_board_m", 0) + int(round(float(
+                np.linalg.norm(np.diff(d[:, :2], axis=0), axis=1).sum())))
+        self.stats["t122_trim_tris"] = self.stats.get("t122_trim_tris", 0) + n_
+
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
         if mat == "fence_wire" and kind is None and len(d) > 1 and self.c.get("mountain_fence_r2", False) \
                 and "_fence_rec" not in self.__dict__ and "_fence_guard" not in self.__dict__ \
@@ -8452,6 +8539,12 @@ class Scenery:
                     topf += "rp" + ("w" if re.search(r"white", nt_, re.I) else "")
                 elif re.search(r"picket|paling", nt_, re.I):
                     topf += "rq" + ("w" if re.search(r"white", nt_, re.I) else "")
+                gf_ = fences_t122.part(self.c, "grey_fence")
+                if gf_ and re.search(gf_["match"], nt_, re.I):
+                    # T-122 (scenery.fences_t122.grey_fence): a close-board the note calls grey, weathered, silver or pale
+                    # is drawn in fence_grey (Ballaugh 27,428-27,451 L, 2023 onboard 561.7 s; Stella Maris 39,000-39,115 L,
+                    # car film 2,238 s); off: no "Y", as lap 0.40.20
+                    topf += "Y"
             if r["value"] in ("fence_timber", "railings", "fence_post_wire") and \
                     re.search(r"(hedge|ivy|bushes|shrubs)[^;,.]* behind|behind[^;,.]* hedge|backed by (a )?hedge", nt_, re.I):
                 topf += "H"
@@ -8513,7 +8606,7 @@ class Scenery:
                         continue        # an open row takes a fence away only when it is sure (2025's right side is often hidden)
                     if cur is not None and cur[1] in CHANGES and cur[1] != r["value"]:
                         if keep_look_:
-                            look_ = "".join(ch for ch in topf_n if ch in "rpqwH")
+                            look_ = "".join(ch for ch in topf_n if ch in "rpqwHY")   # Y: T-122 grey (never set with it off)
                             best[(side, c10)] = (cur[0], r["value"], r["height"], r["setback"], look_, rail_n, "")
                             if look_ or rail_n:
                                 self.stats["newer_film_look_cells"] = self.stats.get("newer_film_look_cells", 0) + 1
@@ -8675,7 +8768,9 @@ class Scenery:
         exact_ = bool(self.c.get("survey_fix_exact_ends", False))
         best_base_ = dict(best)
         claims_ = {}                        # (side, 10 m cell) -> [(from, to, tuple)], in the order drawn (last wins)
-        for f_ in self.c.get("survey_edge_fixes") or []:
+        # T-122 (scenery.fences_t122 shape, bray_wall): the films' fence shapes and the Bray brick wall, as fix entries after
+        # the config's own (later claims win); [] with them off
+        for f_ in (self.c.get("survey_edge_fixes") or []) + fences_t122.edge_fixes(self.c):
             if not fix_on(self.c, f_) or f_.get("value") not in SURVEY_EDGE:
                 continue
             for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
@@ -8983,6 +9078,12 @@ class Scenery:
                         mat = "bld_timber"
                         self._wall_tint = DARK_TIMBER_TINT
                         self.stats["survey_dark_fence_m"] = self.stats.get("survey_dark_fence_m", 0) + int(len(sub) * step)
+                    if mat == "fence" and ("Y" in tfc[sub[0]] or "E" in tfc[sub[0]]):
+                        # T-122 (scenery.fences_t122 grey_fence, stained_fence): the close-board in the films' silver-grey
+                        # (fence_grey) or red-brown stain (fence_stained); config/materials.yaml block fences_t122
+                        mat = fences_t122.fence_material(self.c, mat, tfc[sub[0]])
+                        if mat != "fence":
+                            self.stats["t122_" + mat + "_m"] = self.stats.get("t122_" + mat + "_m", 0) + int(len(sub) * step)
                     if mat == "bank":
                         w = max(w, 1.25 * h)        # a tall bank is a wide one: at 1.6 m wide a 1.8 m bank stood as a slab
                     if "B" in tfc[sub[0]]:
@@ -9217,10 +9318,18 @@ class Scenery:
                                 lift = 0.45
                                 self._wall(lay, dd, lift, 0.3, "stone_wall", surface, P)
                             timber = "p" in f_ or "q" in f_
+                            rlk_ = "steel_white" if "w" in f_ else "pole_wood" if timber else "trim_black" if "k" in f_ else \
+                                "sign_green" if "g" in f_ else "steel_grey"
+                            if "p" in f_:
+                                # T-122 (scenery.fences_t122.rail_grey): a post-and-rail the films show weathered grey
+                                # (Bishopscourt 25,096-25,199 L, car film 1,460-1,462 s; the Conker Fields 35,818-36,016 L,
+                                # car film 2,034 s) in a grey look, not pole_wood (which stays for telegraph poles)
+                                rg_ = fences_t122.rail_look(self.c, rlk_, side, float(self.st[sub[len(sub) // 2]]), note_, f_)
+                                if rg_ != rlk_:
+                                    self.stats["t122_rail_grey_m"] = self.stats.get("t122_rail_grey_m", 0) + int(len(dd) * every * step)
+                                rlk_ = rg_
                             sf.railings(lay, dd, zz + lift, P, h=min(h, 1.2) if "p" in f_ else min(h, 1.0) if "q" in f_ else max(h - lift, 0.7),
-                                        post_every=2.4 if "p" in f_ else 0.45 if "q" in f_ else 2.0,
-                                        look="steel_white" if "w" in f_ else "pole_wood" if timber else "trim_black" if "k" in f_ else
-                                        "sign_green" if "g" in f_ else "steel_grey")
+                                        post_every=2.4 if "p" in f_ else 0.45 if "q" in f_ else 2.0, look=rlk_)
                             key_ = "survey_open_fence_m" if timber else "survey_railings_m"
                             self.stats[key_] = self.stats.get(key_, 0) + int(len(dd) * every * step)
                             self.__dict__.setdefault("edge_log", []).append((np.asarray(dd, float), float(h), 0.06, "fence_wire", None, 0.0))   # the crowd may stand behind it
@@ -9278,6 +9387,8 @@ class Scenery:
                                 self._neat_ivy(lay, k[run_][p0:p0 + 101], sg, o[run_][p0:p0 + 101], h, w, neat_, surface, P)
                             else:
                                 self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
+                            if mat.startswith("fence") and mat != "fence_wire" and ("C" in tfc[sub[0]] or "F" in tfc[sub[0]]):
+                                self._t122_fence_trim(lay, dd[p0:p0 + 101], h, w, tfc[sub[0]], surface, P)
                             if mat == "stone_wall":
                                 self._ivy_wall_skin(lay, k[run_][p0:p0 + 101], dd[p0:p0 + 101], side, h, w, surface, P)
                             self._h_taper = None

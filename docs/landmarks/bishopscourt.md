@@ -132,3 +132,13 @@ ESTIMATED:
 
 - Skip the map post box at 25,205 L. Draw a red box set in the road face of the wall-head pier at about 25,194 L, 0.5 m
   up, flush with the stone. Sources: as above.
+
+## T-122 (20 Dec 2026): the post box and the grey rails, done
+
+- **The post box:** `scenery.fences_t122.post_box` (on). The map box at 25,205 L is no longer drawn on the lawn. A capped
+  stone pier (0.6 m, the wall's height + 0.3 m) stands at the wall's head, 25,194 L, its road face flush with the wall's,
+  and a red wall box is set in that face 0.5 m up. ESTIMATED as T-117 said: only a red patch is seen in the films.
+- **The post-and-rail, 25,090-25,200 L:** `scenery.fences_t122.rail_grey` (on) draws it in the atlas grey `ballast` in place
+  of orange-brown `pole_wood` (SEEN car film 1,460.3-1,461.3 s, 2023 onboard 521.4-521.9 s: weathered grey rails). It still
+  reads as flat colour; a grained grey-timber look is for the objects or platform lane. `docs/fences.md`.
+

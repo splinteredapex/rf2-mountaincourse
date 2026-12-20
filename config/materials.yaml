@@ -760,6 +760,19 @@ texture_budget:
     #   false = no such material (turn the course switch off with it).
     hedge_clipped_t091: {on: true, set: {materials.hedge_clipped: {shader: bump, detail: hedge, colour: [74, 91, 53], spec: [0.08, 8], spec_px: 1024},
                                          pbr.scenery.materials.hedge_clipped: {group: vcol}}}
+    # ---- T-122 (20 Dec, edge lane; course.yaml scenery.fences_t122 grey_fence / stained_fence, docs/fences.md "T-122") ----
+    # fence_grey: close-board the survey notes call grey, weathered, silver or pale, on the same board tile as `fence`
+    #   (photo_fence_boards' closeboard grain), in the films' silver-grey. SEEN 2023 onboard 561.0-562.0 s (Ballaugh
+    #   27,428-27,451 L, silver-grey boards), car film 2,238.8 s (Stella Maris 39,000-39,060 L, pale grey). fence_stained:
+    #   the red-brown stained fence at 33,241-33,280 R (2023 onboard 673.6-674.4 s). ESTIMATED: both colours (round 4's
+    #   brief). Kit materials as `fence`, no vertex colour; pbr group "other" (not in group_members: tests/test_lighting.py
+    #   checks those against the plain config, where these exist only through this item, as hedge_clipped). Collision as
+    #   `fence` (config/surfaces.yaml barrier). Used only when the course switches put them in the OBJ. +2 colour maps of
+    #   1024 px (about 1.3 MB each with mips), normal and AO shared with `fence`. false = no such materials (turn the course
+    #   switches off with it).
+    fences_t122: {on: true, set: {materials.fence_grey: {shader: bump, detail: closeboard, colour: [110, 107, 100], spec: [0.05, 8]},
+                                  materials.fence_stained: {shader: bump, detail: closeboard, colour: [100, 70, 56], spec: [0.05, 8]},
+                                  pbr.scenery.materials.fence_grey: {}, pbr.scenery.materials.fence_stained: {}}}
     # photo_crowns_detail: round 2's crown fill (photo_crowns, off: it flattened the drawn sub-clumps) the other way round:
     #   the drawing's light and shade kept down to keep_px (5 texels, under a sub-clump), half of its own stamped-leaf
     #   detail kept (replace 0.5), the photo's leaves only finer than that and softened (strength 0.8). Alpha untouched.

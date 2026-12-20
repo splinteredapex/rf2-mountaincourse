@@ -3697,3 +3697,19 @@ Branch `hedges-r5`. Full record: `docs/hedges.md` "Round 5". No lap build, no ex
 - Cost: triangles unchanged, objects +2-4 per view, alpha unchanged, +22.4 MB (one albedo). Collision unchanged.
 - To check in the game: no lighter scalloped layer two-thirds up at 33,300 R and 9,590 R; no gap under the hedge at
   33,300-33,320 R; clipped garden hedges even, not blotchy; the Conker bank stone not too dark.
+
+## 20 Dec 2026: T-122 timber fences and small edges (edge lane, section builds only)
+
+Switch `scenery.fences_t122` (all parts on except `bray_wall`). Details, costs and readings: `docs/fences.md` "T-122".
+
+- Close-board the survey notes call grey, weathered, silver or pale draws in a new grey material, `fence_grey`; the
+  red-brown fence at 33,241-33,280 R in `fence_stained`. Reason: the films (2023 onboard 561-562 s, 673.6-674.4 s; car film
+  2,238.8 s) against round 4's olive-brown `fence`.
+- Ballaugh 27,412-27,455 L: the fence 5 m back behind the car park and 1.7 m tall (was 1.5 m back, about 1.8 m). 33,241-
+  33,280 R: 1.2 m on a concrete gravel board under a white capping rail (was about 2 m, no rail).
+- Post-and-rail at Bishopscourt and the Conker Fields, and any the notes call grey: atlas grey `ballast`, not `pole_wood`.
+- Bishopscourt's post box in a capped pier at the wall's head (25,194 L), not on the lawn.
+- Bray's brick wall (386-400 R): built and left off; no clear gain.
+- Road paint, surface, line: none. `track.obj` RaceSurface groups identical on and off in all six sections; verge groups
+  change only where the Bray fix was on (it ships off).
+

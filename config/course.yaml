@@ -4060,6 +4060,60 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     foot_on_bank: {enabled: true}
     clipped_material: {enabled: true, material: hedge_clipped, min_run_m: 20.0}
     conker_tone: {enabled: true, ivy_tint: [1.0, 1.0, 1.0], stone_tint: [0.6, 0.66, 0.54]}
+  # T-122 (20 Dec 2026, edge lane; pipeline/fences_t122.py, docs/fences.md "T-122"): timber fences and small edges as the
+  # films show them. Lap stations, as the survey. `enabled: false` on the block or a part = as lap 0.40.20 (byte for byte).
+  #   grey_fence: close-board whose survey note says grey, weathered, silver or pale is drawn in fence_grey (materials.yaml
+  #     block fences_t122). SEEN 2023 onboard 561.0-562.0 s (Ballaugh 27,428-27,451 L: silver-grey vertical boards behind the
+  #     car park) and car film 2,238.8 s (Stella Maris 39,000-39,060 L: pale grey close-board). Lap-wide by note (13 rows).
+  #   stained_fence: a fix's top "E" draws the close-board in fence_stained (red-brown).
+  #   shape: the films' fence shapes, as survey_edge_fixes entries (after the config's own; "@h@" height, "C" a white capping
+  #     rail along the top, "F" a concrete gravel board at the foot, "Y" grey, "E" stained):
+  #     - Ballaugh 27,412-27,455 L. SEEN 2023 onboard 561.0-562.0 s and car film 1,581.5-1,583.6 s: a flat-topped panel
+  #       fence of silver-grey boards at the back of the garage's car park, cars parked nose-in between it and the kerb, a
+  #       little taller than a car (yellow barriers at the kerb in 2023). Rows drew it 1.5 m from the edge, about 1.8 m.
+  #       ESTIMATED: 5 m back (a car's length and the footway), 1.7 m tall, the ends +-5 m. No stone wall under it is seen.
+  #     - 33,241-33,280 R. SEEN 2023 onboard 673.6-674.4 s: red-brown stained boards hard on the road edge, about 1.2 m, a white
+  #       capping rail along the top, a grey concrete base, brick piers and a white gate beyond. The car film (1,900.5-
+  #       1,901.3 s) looks away (left). Harrison's "grey board fence" (551.4 s) is not borne out. ESTIMATED: 1.2 m, the
+  #       base's 0.25 m, the ends.
+  #   rail_grey: post-and-rail (top "rp") in `look` where the note says grey or weathered or the place is listed. SEEN car
+  #     film 1,460.3-1,461.3 s and 2023 onboard 521.4-521.9 s (Bishopscourt 25,096-25,199 L: weathered grey rails and
+  #     posts); car film 2,034.0-2,035.0 s and 2023 onboard 729.0-729.6 s (the Conker Fields 35,818-36,016 L: grey rails and
+  #     posts). ESTIMATED: the atlas cell `ballast` (0.42, 0.40, 0.38) for the weathered grey (steel_grey read as galvanised
+  #     metal in the render; no grey-timber atlas look exists:
+  #     objects/platform lane). pole_wood stays for telegraph poles.
+  #   bray_wall: the low brick wall at the Bray Hill filling station's kerb (T-117's brief). SEEN car film 39.5-42.5 s (a low
+  #     red-brick wall along the kerb at the canopy's approach corner, by the totem) and 2023 onboard 21.4-21.8 s (behind the
+  #     race boards). The tall slate wall before it ends at the crossroads' right arm (car film 39.5 s), which our map
+  #     lacks there (objects lane): the low stone end drawn at 386-392 by the totem becomes the brick wall. ESTIMATED: 0.7 m,
+  #     the ends 386-400 (the forecourt's mouth beyond is open, as the films). Ships OFF: see the entry.
+  #   post_box: Bishopscourt's box (map point 25,205 L, on the lawn behind the wall) drawn in the road face of a capped
+  #     stone pier at the wall's head, 25,194 L (T-117's brief; 360 lap 1,722.5-1,724 s, car film 1,462.5 s, 2023 onboard
+  #     522.35 s). ESTIMATED: the box set in the pier (only a red patch is seen), its size, the pier (0.6 m, wall + 0.3 m).
+  fences_t122:
+    enabled: true
+    grey_fence: {enabled: true, material: fence_grey}
+    stained_fence: {enabled: true, material: fence_stained}
+    shape:
+      enabled: true
+      fixes:
+        - {from_m: 27412, to_m: 27455, side: L, value: fence_timber, height: high, setback: "5", top: "Y@1.7@",
+           why: "Ballaugh: grey panel fence at the back of the car park, about 1.7 m (2023 561.0-562.0 s; car 1,581.5-1,583.6 s)"}
+        - {from_m: 33241, to_m: 33280, side: R, value: fence_timber, height: low, setback: "0", top: "ECF@1.2@",
+           why: "33,260 R: red-brown fence about 1.2 m on a concrete base, white capping rail (2023 673.6-674.4 s)"}
+    rail_grey:
+      enabled: true
+      look: ballast
+      places:
+        - {side: L, from_m: 25090, to_m: 25200}
+        - {side: L, from_m: 35810, to_m: 36020}
+    bray_wall:
+      enabled: false        # OFF: no clear gain (section render 388 R): the low stone piece by the totem is not a survey
+                            # edge (it stays with the fix on) and the fix drew a short brick stub behind the race boards
+      fixes:
+        - {from_m: 386, to_m: 400, side: R, value: brick_wall, height: low, setback: "0", top: "@0.7@",
+           why: "Bray Hill: low brick wall at the filling station's kerb (car 39.5-42.5 s; 2023 21.4-21.8 s)"}
+    post_box: {enabled: true, side: L, from_m: 25195, to_m: 25215, at_m: 25194, up_m: 0.5}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
