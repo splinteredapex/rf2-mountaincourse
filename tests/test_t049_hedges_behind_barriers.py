@@ -126,7 +126,7 @@ def test_conker_fields_edges():
     assert set(got) == {("R", "sod_bank"), ("L", "railings"), ("L", "fence_timber")}
     assert all(f["value"] in sc.SURVEY_EDGE for f in fx)
     r = got[("R", "sod_bank")]
-    assert (r["from_m"], r["to_m"]) == (35679, 36016) and r["top"].startswith("1G") and "@0.9@" in r["top"] and "~1.2~" in r["top"]
+    assert (r["from_m"], r["to_m"]) == (35679, 36016) and r["top"].startswith("1GN") and "@0.9@" in r["top"] and "~1.2~" in r["top"]
     assert "ivy" in r["notes"] and "stone" in r["notes"]
     rl = got[("L", "railings")]
     assert (rl["from_m"], rl["to_m"]) == (35720, 35795) and rl["rail"].startswith("trim_black")
@@ -176,3 +176,54 @@ def test_newer_film_keeps_look_switch():
     src = (ROOT / "pipeline/scenery.py").read_text(encoding="utf-8")
     assert 'keep_look_ = bool(self.c.get("newer_film_keeps_look", False))' in src
     assert 'best[(side, c10)] = (cur[0], r["value"], r["height"], r["setback"], "")' in src     # the old path, kept
+
+
+def test_conker_bank_neat_switch():
+    """Round 2 (20 Dec): the Conker Fields' right bank drawn neat (top "N"): no loose plant cards, the stone face full,
+    a clipped 1.2 m hedge top, the fence's posts at about 1.4-1.5 m. Off = as lap 0.40.17."""
+    nb = CFG["conker_bank_neat_t049"]
+    assert nb["enabled"] is True
+    assert 0.6 <= nb["stone_share"] <= 0.85 and 1.4 <= nb["post_top_m"] <= 1.6 and 0 < nb["fringe_m"] <= 0.1
+    assert 0 < nb["ivy_share"] <= 1 and nb["ivy_top_share"] <= 1
+    r = [f for f in CFG["survey_edge_fixes"] if f.get("switch") == "conker_edges_t049" and f["value"] == "sod_bank"][0]
+    assert "N" in r["top"] and "G" in r["top"]
+    # "N" is read only behind the switch
+    src = (ROOT / "pipeline/scenery.py").read_text(encoding="utf-8")
+    assert 'nb_cfg_ = self.c.get("conker_bank_neat_t049") or {}' in src and 'nb_cfg_.get("enabled", False)' in src
+    # no other top flag is "N"
+    assert sum(f["top"].count("N") for f in CFG["survey_edge_fixes"] if f.get("top")) == 1
+
+
+def test_neat_layer_drops_only_the_loose_cards():
+    class Lay:
+        def __init__(self):
+            self.got = []
+
+        def mesh(self, kind, material, e, n, lod=0):
+            self.got.append((kind, material))
+            return sc.Mesh()
+    lay = Lay()
+    nl = sc._NeatLayer(lay)
+    nl.mesh("Shrubs", "veg_shrubs", 0, 0)
+    nl.mesh("Shrubs", "hedge_edge", 0, 0)
+    nl.mesh("Hedges", "hedge", 0, 0)
+    assert lay.got == [("Shrubs", "hedge_edge"), ("Hedges", "hedge")] and nl.dropped == 1
+    nl2 = sc._NeatLayer(lay, every_shrub=True)
+    nl2.mesh("Shrubs", "veg_shrubs", 0, 0)
+    nl2.mesh("Shrubs", "hedge_edge", 0, 0)
+    nl2.mesh("Walls", "bank", 0, 0)
+    assert lay.got[-1] == ("Walls", "bank") and nl2.dropped == 2
+
+
+def test_bishopscourt_round_2():
+    """The post-and-rail on its line before 25,176 L (no 2 m jog) and the low wall on to the drive's piers at 25,362 L."""
+    assert CFG["bishopscourt_edges_r2_t049"] is True
+    fx = [f for f in CFG["survey_edge_fixes"] if f.get("switch") == "bishopscourt_edges_r2_t049"]
+    got = {f["value"]: f for f in fx}
+    assert set(got) == {"fence_timber", "stone_wall"} and all(f["side"] == "L" for f in fx)
+    # the same line and look as the round-1 fence it runs into, and the same wall as the one before it
+    r1 = {f["value"]: f for f in CFG["survey_edge_fixes"] if f.get("switch") == "bishopscourt_edges_t049" and f["side"] == "L"}
+    assert got["fence_timber"]["to_m"] == r1["fence_timber"]["from_m"] and got["fence_timber"]["setback"] == r1["fence_timber"]["setback"]
+    assert got["stone_wall"]["from_m"] == r1["stone_wall"]["to_m"] and got["stone_wall"]["top"] == r1["stone_wall"]["top"]
+    assert got["stone_wall"]["to_m"] <= 25362 and "slab" in got["stone_wall"]["why"]
+    assert not sc.fix_on({**CFG, "bishopscourt_edges_r2_t049": False}, got["stone_wall"])

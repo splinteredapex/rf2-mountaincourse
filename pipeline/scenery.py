@@ -3061,7 +3061,14 @@ class Scenery:
                     o = self.half[i] + rng.uniform(1.2, 3.5)
                     x, y = self.pe[i] + side * self.le[i] * o, self.pn[i] + side * self.ln[i] * o
                     look = "gorse_flower" if rng.random() < 0.10 else "gorse"   # race fortnight (early June): common gorse mostly over, western gorse not yet
-                    self._clump(lay, x, y, float(surface(x, y)[0]), P, rng.uniform(0.8, 1.6), rng.uniform(0.7, 1.3), look)
+                    zs_ = getattr(self, "_neat_zone", None)
+                    if zs_ is not None and zs_.contains(Point(x, y)):
+                        # T-049 neat bank (top "N"): no gorse on it; drawn into a throwaway, so the numbers run on
+                        self._clump(_NeatLayer(lay, every_shrub=True), x, y, float(surface(x, y)[0]), P, rng.uniform(0.8, 1.6),
+                                    rng.uniform(0.7, 1.3), look)
+                        self.stats["neat_bank_gorse_left_out"] = self.stats.get("neat_bank_gorse_left_out", 0) + 1
+                    else:
+                        self._clump(lay, x, y, float(surface(x, y)[0]), P, rng.uniform(0.8, 1.6), rng.uniform(0.7, 1.3), look)
                     n += 1
                 if rng.random() < ph:
                     o = self.half[i] + rng.uniform(2.5, 25.0)
@@ -5851,6 +5858,12 @@ class Scenery:
                         tsh_ = float((self.c.get("film") or {}).get("car2022_wall_toe_share", 0.22))
                         ring_b[1] = np.minimum(ring_b[1], tsh_)
                     stone_k = (verdure.wander(s_all, rr_b, 18.0, 1.0) > thr) if (mat == "bank" and veg) else np.zeros(len(d), bool)
+                    if mat == "bank" and veg and getattr(self, "_neat_bank", None):
+                        # T-049 neat bank (top "N"): the stone face all along and up to stone_share of the height (the
+                        # Conker Fields' right, 2023 onboard 726-730 s: stone and ivy to about 0.6-0.9 m, the leaves above)
+                        ring_b[1] = np.maximum(ring_b[1], float(self._neat_bank["stone_share"]))
+                        ring_b[2] = np.maximum(ring_b[2], np.minimum(ring_b[1] + 0.08, 0.92))
+                        stone_k = np.ones(len(d), bool)
                     under_hedge = bool(getattr(self, "_bank_under_hedge", False))
                     earth_k = verdure.wander(s_all, rr_b, 6.0, 1.0) > (0.2 if tr["face"] == "e" else 0.8)   # bare earth at the foot
                     bank_round = True
@@ -6510,7 +6523,8 @@ class Scenery:
                                     rr_t.uniform(0.8, 1.3))
                         self.stats["hedge_top_bushes"] = self.stats.get("hedge_top_bushes", 0) + 1
                         at += rr_t.uniform(*ev_)
-        if rural and mat == "hedge" and s_all[-1] > 6 and self.c.get("hedge_emergents", True):
+        if rural and mat == "hedge" and s_all[-1] > 6 and self.c.get("hedge_emergents", True) and \
+                not getattr(self, "_neat_bank", False):     # T-049 neat bank (top "N"): no trees out of its low hedge
             # hawthorn, ash and elder left to grow up out of the hedge, one every 20-70 m (film frames, the
             # hedgerow trees of the lowland stretches). ESTIMATED spacing and heights.
             rr = rng_for(("hedge_tree", *seed_))
@@ -8604,6 +8618,12 @@ class Scenery:
                     if ret_:
                         h = min(h, float(rw_.get("wall_h_m", 0.75)))
                     h_total_ = None
+                    # T-049 (scenery.conker_bank_neat_t049): a survey_edge_fixes top "N" draws the bank neat: its loose
+                    # plant cards left off, the stone face full, the hedge on its top clipped to the "~x~" total and the
+                    # fence's posts at post_top_m. Off (or no "N"): the bank as the other tops draw it
+                    nb_cfg_ = self.c.get("conker_bank_neat_t049") or {}
+                    neat_ = dict(nb_cfg_) if ("N" in tfc[sub[0]] and mat == "bank" and isinstance(nb_cfg_, dict)
+                                             and nb_cfg_.get("enabled", False)) else None
                     if "Z" in tfc[sub[0]] and mh_ and mat == "bank":
                         # the note's height is the bank and its hedge together (scenery.hedge_bank_note_total): the bank
                         # takes 0.55 of it, the hedge on its top the rest (ESTIMATED split; SEEN total)
@@ -8793,7 +8813,28 @@ class Scenery:
                         manx_s_ = getattr(self, "_manx_form", "") == "gorse" and (self.c.get("manx_banks") or {}).get("sod_bank_one_growth", True) \
                             and "S" in tfc[sub[0]] and self.c.get("film_verdure", True)
                         if mat == "bank" and ("G" in tfc[sub[0]] or "S" in tfc[sub[0]]) and self.c.get("survey_bank_growth", True) and not manx_s_:
-                            if "G" in tfc[sub[0]]:      # the hedge on the bank's top (ESTIMATED 1.3 m, half the bank's width)
+                            if "G" in tfc[sub[0]] and neat_ is not None:
+                                # T-049 neat bank: a clipped hedge on the bank's top to the frame's total (~x~), its fringe
+                                # (clipped: fringe_m) inside that total, no loose cards or trees on it. SEEN 2023 onboard
+                                # 726-730 s: a neat leafy top about 1.2 m. ESTIMATED: width, fringe
+                                mt_ = re.search(r"~([\d.]+)~", tfc[sub[0]])
+                                tot_ = float(mt_.group(1)) if mt_ else 1.2
+                                fr_n_ = float(neat_.get("fringe_m", 0.05))
+                                hg_ = max(0.2, tot_ - fr_n_ - 0.85 * h)
+                                tr_keep_, fr_keep_ = self._edge_traits, getattr(self, "_fringe_rise", None)
+                                self._edge_traits = verdure.traits("hedge", "neat clipped hedge")
+                                self._fringe_rise = fr_n_
+                                self._neat_bank = neat_
+                                nl_ = _NeatLayer(lay)
+                                try:
+                                    for p0 in range(0, len(dd) - 1, 100):
+                                        self._wall(nl_, dd[p0:p0 + 101], hg_, float(np.clip(w * float(neat_.get("hedge_width_x", 0.7)), 0.7, 1.4)),
+                                                   "hedge", surface, P, kind="Hedges", base=h * 0.85)
+                                finally:
+                                    self._edge_traits, self._fringe_rise, self._neat_bank = tr_keep_, fr_keep_, None
+                                self.stats["neat_bank_cards_dropped"] = self.stats.get("neat_bank_cards_dropped", 0) + nl_.dropped
+                                self.stats["neat_bank_hedge_m"] = self.stats.get("neat_bank_hedge_m", 0) + int(len(dd) * every * step)
+                            elif "G" in tfc[sub[0]]:    # the hedge on the bank's top (ESTIMATED 1.3 m, half the bank's width)
                                 hg_ = max(0.35, h_total_ - 0.85 * h) if h_total_ else 1.3
                                 for p0 in range(0, len(dd) - 1, 100):
                                     self._wall(lay, dd[p0:p0 + 101], hg_, float(np.clip(w * 0.5, 0.7, 1.2)), "hedge", surface, P,
@@ -8900,7 +8941,21 @@ class Scenery:
                                 # metres from the run's start to the piece's start, from the piece's end to the run's end
                                 self._h_taper = (taper_[0], taper_[1], taper_[2], taper_[3],
                                                  float(cl_[p0]), float(cl_[-1] - cl_[p1_]))
-                            self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
+                            if neat_ is not None:
+                                # T-049 neat bank: the bank with its loose plant cards left off and its stone face full; its
+                                # ground kept for _shrubs (no gorse clumps on it)
+                                zn_ = LineString(np.asarray(dd[p0:p0 + 101], float)[:, :2]).buffer(w / 2 + 0.5)
+                                self._neat_zone = zn_ if getattr(self, "_neat_zone", None) is None else self._neat_zone.union(zn_)
+                                self._neat_bank = neat_
+                                nl_ = _NeatLayer(lay)
+                                try:
+                                    self._wall(nl_, dd[p0:p0 + 101], h, w, mat, surface, P)
+                                finally:
+                                    self._neat_bank = None
+                                self.stats["neat_bank_cards_dropped"] = self.stats.get("neat_bank_cards_dropped", 0) + nl_.dropped
+                                self._neat_ivy(lay, k[run_][p0:p0 + 101], sg, o[run_][p0:p0 + 101], h, w, neat_, surface, P)
+                            else:
+                                self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
                             if mat == "stone_wall":
                                 self._ivy_wall_skin(lay, k[run_][p0:p0 + 101], dd[p0:p0 + 101], side, h, w, surface, P)
                             self._h_taper = None
@@ -9025,7 +9080,14 @@ class Scenery:
                                     self._wall(lay, df, 0.45, 0.08, "fence", surface, P, base=h * 0.95)
                                     self.stats["survey_rail_on_wall_m"] = self.stats.get("survey_rail_on_wall_m", 0) + int(len(df) * every * step)
                                     continue
-                                if len(df) >= 2:
+                                if len(df) >= 2 and neat_ is not None:
+                                    # T-049 neat bank: the posts' tops at post_top_m over the ground at the fence line, clear
+                                    # of the hedge (2023 onboard 726-730 s; April car film: the posts plainly on top). ESTIMATED
+                                    self._wall(lay, df, max(0.3, float(neat_.get("post_top_m", 1.45)) - h * 0.8), 0.06, "fence_wire",
+                                               surface, P, base=h * 0.8)
+                                    self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + \
+                                        int(len(df) * every * step)
+                                elif len(df) >= 2:
                                     self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=h * (0.8 if mat == "bank" else 0.95))
                                     self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + \
                                         int(len(df) * every * step)
@@ -9170,6 +9232,43 @@ class Scenery:
         if not iw.get("enabled", False):
             return []
         return [(r_["side"], float(r_["from_m"]), float(r_["to_m"])) for r_ in iw.get("rows") or [] if fix_on(self.c, r_)]
+
+    def _neat_ivy(self, lay, kk, sg, o, h, w, cfg, surface, P):
+        """T-049 neat bank (scenery.conker_bank_neat_t049, a survey_edge_fixes top "N"): ivy in patches over the bank's
+        stone face (2023 onboard 726-730 s, the Conker Fields' right: stone and ivy under the leafy top). A thin mat in
+        the ivy face's leaf look (as _ivy_wall_skin) from the foot to ivy_top_share of the bank's height, ivy_share of
+        the length (patches of about patch_m), its front just proud of the face's foot. ESTIMATED: all the numbers."""
+        kk = np.asarray(kk, int)
+        if len(kk) < 2 or float(cfg.get("ivy_share", 0.0)) <= 0:
+            return
+        # the face's foot is w/2 nearer the road than the bank's centre line (o is a distance from the centre line)
+        ob = np.asarray(o, float) - (w / 2.0 - 0.06)
+        dv = np.c_[self.pe[kk] + sg * self.le[kk] * ob, self.pn[kk] + sg * self.ln[kk] * ob]
+        sv = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(dv, axis=0), axis=1))]
+        rr = rng_for(("neat_ivy", round(float(dv[0, 0]), 1), round(float(dv[0, 1]), 1)))
+        thr = float(np.quantile(verdure.wander(np.linspace(0, 1000, 4001), rng_for(("neat_ivy_q",)), float(cfg.get("patch_m", 4.0))),
+                                1.0 - float(cfg.get("ivy_share", 0.6))))
+        on = verdure.wander(sv, rr, float(cfg.get("patch_m", 4.0))) > thr
+        keep_ = {k_: self.__dict__.get(k_) for k_ in ("_ivy_face", "_edge_traits", "_top_z", "_h_taper", "_frame_h", "_fringe_rise",
+                                                      "_neat_bank")}
+        n_log = len(self.__dict__.get("edge_log", []))
+        nl_ = _NeatLayer(lay)                    # no loose cards, and (_neat_bank) no trees out of the ivy
+        try:
+            self._neat_bank = cfg
+            self._ivy_face = True
+            self._edge_traits = verdure.traits("hedge", "dense clipped ivy")
+            self._top_z = self._h_taper = self._fringe_rise = None
+            self._frame_h = True
+            for run_ in _runs(on):
+                if len(run_) < 2:
+                    continue
+                # each patch's ends come down to the stone over taper_m (no square block ends)
+                self._h_taper = (0.15, 0.15, float(cfg.get("taper_m", 1.5)), float(cfg.get("taper_m", 1.5)), 0.0, 0.0)
+                self._wall(nl_, dv[run_], float(h) * float(cfg.get("ivy_top_share", 0.8)), 0.14, "hedge", surface, P, kind="Hedges")
+                self.stats["neat_bank_ivy_m"] = self.stats.get("neat_bank_ivy_m", 0) + int(sv[run_[-1]] - sv[run_[0]])
+        finally:
+            self.__dict__.update(keep_)
+            del self.__dict__.setdefault("edge_log", [])[n_log:]
 
     def _ivy_wall_skin(self, lay, kk, dd, side, h, w, surface, P):
         """scenery.ivy_walls (15 Dec, review-v0.33.0 finding 6 / plan 4): a stone wall the film shows entirely under ivy
@@ -10985,6 +11084,26 @@ FOOTPRINT = [None]
 # the race barriers whose footprint plants must keep out of: tools/hedge_barrier_check.py BARRIER (T-105 slice 4's test)
 FOOTPRINT_MATS = re.compile(r"air_fence|af_|bale|water|print|ad_")
 FOOTPRINT_KINDS = ("Hedges", "Shrubs")
+
+
+class _NeatLayer:
+    """T-049 (scenery.conker_bank_neat_t049; a survey_edge_fixes top "N"): the layer as seen by one _wall call of a neat
+    bank and its hedge, with the loose plant cards that call would draw (Shrubs veg_shrubs: the face, seam and top clumps,
+    the hedge's top bushes and foot clumps) sent to a throwaway mesh. Everything else (the bank's turf and stone, the hedge
+    body, its hedge_edge fringe) goes to the real layer. The hedge's emergent trees are kept out by _wall (_neat_bank)."""
+
+    def __init__(self, lay, every_shrub=False):
+        self._lay, self._every = lay, every_shrub
+        self.dropped = 0
+
+    def mesh(self, kind, material, e, n, lod=0):
+        if kind == "Shrubs" and (material == "veg_shrubs" or self._every):
+            self.dropped += 1
+            return Mesh()
+        return self._lay.mesh(kind, material, e, n, lod=lod)
+
+    def __getattr__(self, name):
+        return getattr(self._lay, name)
 
 
 def _cell_key(gx, gy):
