@@ -9,7 +9,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 - **Chris, 19 Dec, 17:50-17:55: work autonomously through the night, no usage stop line; he tests on the evening of
   20 Dec** (`python tools/usage_proxy.py --since 2026-12-19T17:50` for the morning note). 
-  **Chris, 20 Dec, 06:00 (card): export the newest clean lap at 15:00.**
+  **Chris, 20 Dec, 06:00 (card): export the newest clean lap at 15:00. 07:55: "Don't sacrifice quality to achieve today's
+  timings"; late is fine, he can test another day. So 15:00 is a target: the export waits for a clean lap with T-135 in it.**
 - **Film anchors** (T-108): 55 in; `tools/film_rekey.py` pins **data rows by line: append, never insert** (also `race_day`).
 - Leaf overdraw at 59,700 is the lap's highest (17.58): `scenery.verge_foot`, the Nook's `fern_banks` are the first fps switches.
 - **0.40.19 and 0.40.20** (`docs/changes/`): photo textures round 3, the moor from photographs, marker posts, banks round 2,
@@ -42,11 +43,10 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   score 0 at 1, 1 at 26, 2 at 33; no road fault. Faceted lumps 12 stations (T-133), **too open 10** (lawn and parkland
   trees where the films show hedge, bank or scrub: T-136), wrong edge kind 8, pastel house fronts and missing race-week
   dressing 6 each (T-137), the black curve over the moor (T-138).
-- **At work (three):** `kerb-paint` (T-135, road: due 11:00). `hedge-forms` (T-133, edge: faceted lumps, flat hedge walls;
-  due 11:30). `mountain-verges-3` (T-134, far: a continuous long-grass band, the Mountain verge on its own material).
+- **At work (three):** `kerb-paint` (T-135, road). `hedge-forms` (T-133, edge: faceted lumps, flat hedge walls).
+  `mountain-verges-3` (T-134, far: a continuous long-grass band, the Mountain verge on its own material).
   **Config appends at the end of `scenery:`: keep both sides.** Next as slots free: T-137 (objects), T-136 (edge, after
-  T-133), T-138 (far, after T-134). **Timetable: 0.40.22 read about 08:55; the last lap starts by 13:00; read and backed
-  up by 14:45; export 15:00.**
+  T-133), T-138 (far, after T-134). **Targets only: 0.40.22 read 08:55; last lap starts about 13:00; export about 15:00.**
 - `6d09caf` "Course Logger 1.1.0" came from a cloud session on 20 Dec 05:35 (pull request 13's patch); Chris: keep it.
 - **In ModDev: 0.39.1** (exported 18 Dec 20:36; driven 18 Dec: 33 points). fps on that drive: lap 238, 1 % low 144;
   **2.0-2.5 km 99, the only stretch under the 110 floor** (T-002). Review of 0.40.4: probably objects and shadow casters
