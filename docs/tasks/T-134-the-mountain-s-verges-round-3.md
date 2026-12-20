@@ -4,9 +4,9 @@ title: The Mountain's verges round 3 - a continuous long-grass band at the tarma
 lane: far
 sections: [4A,4B]
 priority: 2
-status: in-progress
+status: merged
 depends: []
-owner: mountain-verges-3 (Opus agent)
+owner:
 branch: mountain-verges-3
 needs_chris:
 validated_by:
@@ -34,3 +34,4 @@ that blanks them on open stretches) and give the Mountain verge its own material
 
 ## Log
 - 2026-12-20: claimed by mountain-verges-3 (Opus agent)
+- 2026-12-20: merged. Round 3 at ccbd277 merged as 422f902; full suite 1,219 passed, 6 skipped. Sent back for a second pass on the same branch (rows read as terraces, band too lime)
