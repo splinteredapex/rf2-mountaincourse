@@ -1689,7 +1689,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # (trunks at 2.5-2.6 m, config/landmarks.yaml T-111); car film 2,028.9-2,036.8 s: brown timber posts and rails beyond,
     # the great trunks in its line (3.0 m). ESTIMATED: the ends (+-6 m, the films' pass times), set-backs (railings 1.1 m
     # behind the trunks), heights. false = as lap 0.40.16 (the 2023 rows' hedge and wire fence).
-    - {from_m: 35679, to_m: 36016, side: R, value: sod_bank, height: low, setback: "1", top: "1G~1.2~@0.9@", switch: conker_edges_t049,
+    - {from_m: 35679, to_m: 36016, side: R, value: sod_bank, height: low, setback: "1", top: "1GN~1.2~@0.9@", switch: conker_edges_t049,
        notes: "low stone-faced earth bank about 1 m, covered in ivy and bushes, thick leafy growth over its top; post-and-wire fence on top",
        why: "Conker Fields right: a 1 m stone and ivy faced bank with posts and wire on top (car 2,022.4-2,036.8 s; 2023 725.0-730.2 s)"}
     - {from_m: 35720, to_m: 35795, side: L, value: railings, height: mid, setback: "3.6", rail: "trim_black|", switch: conker_edges_t049,
@@ -1712,6 +1712,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
        why: "Bishopscourt Glen right: low stone wall behind a 1 m grass strip, mortared, flat slab coping, to the gate piers (car 1,470.8-1,471.8 s)"}
     - {from_m: 25368.3, to_m: 25386, side: R, value: stone_wall, height: low, setback: "1.35", top: "@1.0@", switch: bishopscourt_edges_t049,
        why: "Bishopscourt Glen right: the low stone wall on from the gate piers to the yard, mortared, flat slab coping (car 1,471.8-1,472.0 s)"}
+    # T-049 round 2 (20 Dec; switch bishopscourt_edges_r2_t049, false = as lap 0.40.17). Left, 25,107-25,176: the post-and-rail
+    # on the same line as on from 25,176 (car film 1,458.5-1,463.3 s, high: "grass verge with timber post-and-rail", set-back
+    # 2; Harrison 426.8 s at 25,179: set-back 2); the 2023 row's "3-5" drew it 2 m further back, a 2 m jog at 25,176.
+    # Left, 25,313-25,362: the low slab-coped wall runs on to the drive's piers (SEEN car 1,469.5-1,470.9 s and 2023 524.5-
+    # 524.9 s: the same low wall, about 0.9-1.0 m over the footway); the 2023 row's mid class drew it 1.3 m. ESTIMATED: the
+    # ends (+-5 m), the height (as the wall before it).
+    - {from_m: 25107, to_m: 25176, side: L, value: fence_timber, height: low, setback: "2", top: "rp", switch: bishopscourt_edges_r2_t049,
+       why: "Bishopscourt left: the timber post-and-rail on the grass verge, on the line it keeps to 25,194 (car 1,458.5-1,463.3 s; Harrison 426.8 s)"}
+    - {from_m: 25313, to_m: 25362, side: L, value: stone_wall, height: low, setback: "0", top: "@0.9@", switch: bishopscourt_edges_r2_t049,
+       why: "Bishopscourt left: the low mortared slate rubble wall, flat slab coping, about 0.9 m, on to the drive's piers (car 1,469.5-1,470.9 s; 2023 524.5-524.9 s)"}
   # Kirk Michael front gardens, right (review-v0.26.0 finding 6, plan 9): the 2023 row 23,901-23,966 R (garden_wall_low)
   # drew one smooth grey-blue slab in front of the terrace. SEEN 2023 onboard 497.6 s (23,900): the stone house behind
   # a low grey stone wall with square piers, a red gate and clipped shrubs; 497.9 s (23,920): the white house behind short
@@ -2107,7 +2117,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   hedges_behind_barriers: {enabled: true, gap_m: 0.05, front_m: 0.6, max_push_m: 1.5, full_m: 0.3, taper_m: 0.6}
   conker_edges_t049: true          # T-049: the Conker Fields' edges as the films (survey_edge_fixes); false = as lap 0.40.16
   bishopscourt_edges_t049: true    # T-049: Bishopscourt's edges as the films (survey_edge_fixes, survey_opening_drops); false = as lap 0.40.16
+  bishopscourt_edges_r2_t049: true # T-049 round 2: Bishopscourt left, the post-and-rail's line before 25,176 and the low wall on to 25,362 (survey_edge_fixes); false = as lap 0.40.17
   newer_film_keeps_look: true      # T-049: a newer film's fence row keeps its own look (open post-and-rail, railings); false = as lap 0.40.16 (a solid panel)
+  # T-049 round 2 (20 Dec, the coordinator's reading of 0.40.17 at the Conker Fields' right, 35,679-36,016 R): a
+  # survey_edge_fixes top "N" draws that sod bank neat: its loose plant cards (the dark upright face, seam and top
+  # clumps) left off, the stone face all along to stone_share of the bank's height, the hedge on its top clipped to the
+  # top's "~x~" total (fringe_m inside it, width hedge_width_x of the bank's, no trees out of it), the wire fence's posts
+  # at post_top_m above the ground. SEEN 2023 onboard 726-730 s: stone and ivy face, a neat leafy top about 1.2 m, the
+  # posts' tops clear above it; April car film 2,022-2,037 s: low dark bank, posts on top. Ivy in patches over the stone
+  # face (ivy_share of its length, to ivy_top_share of the bank's height, each patch's ends coming down over taper_m). ESTIMATED: the numbers.
+  # enabled: false = as lap 0.40.17 (the bank's own growth and a 1.3 m ragged hedge on it).
+  conker_bank_neat_t049: {enabled: true, stone_share: 0.8, fringe_m: 0.05, hedge_width_x: 0.7, post_top_m: 1.55,
+                          ivy_share: 0.85, ivy_top_share: 0.8, patch_m: 5.0, taper_m: 1.5}
   # Braddan Bridge railings (14 Dec, docs/reviews/landmarks-top20.md item 13). SEEN 2023 onboard 74.7 s (s_02600):
   # on the left of the approach to the roundabout, white railings of close upright bars (a top and a bottom rail, bars
   # standing proud of the top) on a low wall, where the build drew posts and two rails (read as timber post-and-rail);

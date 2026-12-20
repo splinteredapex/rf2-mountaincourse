@@ -112,3 +112,13 @@ growth to about 1.2 m.
 
 35,720-35,795 L: dark iron estate railings, about 1.1 m, behind the avenue's trunks. 35,797-36,061 L: timber
 post-and-rail (brown posts with rails). Now it is post-and-wire.
+
+**Done by the edge lane (T-049).**
+
+- **Lap 0.40.17.** The fixes above.
+- **Round 2 (20 Dec).** The right bank is drawn neat (`scenery.conker_bank_neat_t049`):
+  - a stone face with ivy patches to about 0.6-0.7 m;
+  - a clipped leafy top at about 1.2 m;
+  - post-and-wire posts at about 1.5 m showing above it;
+  - none of the bank's loose dark plant cards.
+- **Details and renders:** `docs/hedges.md`, "T-049 round 2".

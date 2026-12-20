@@ -1160,3 +1160,68 @@ ESTIMATED: the margins.
   the posts' tops above it.
 - Shrub cards (`veg_shrubs`) of the verge standing in front of a barrier's face are T-042's (cut when in front); one is
   visible at Milntown 36,630 L at the fence's foot in both base and new renders.
+
+## T-049 round 2: the Conker Fields' right bank made neat; Bishopscourt's leftovers (20 Dec 2026)
+
+The coordinator's reading of lap 0.40.17 at 35,679-36,016 R: the bank carried a row of dark, narrow, upright cards and
+a ragged top well above the rider's eye. SEEN 2023 onboard 726-730 s: a neat, bright, leafy top at about 1.2 m, the fence
+posts' tops standing clear above it. SEEN April car film 2,022-2,037 s: a low dark bank with the posts on top.
+
+**What drew the dark cards** (measured on a section build of 2a6b782, 35,700-35,990 R): the sod bank's own growth in
+`_wall`. That was `bank_face_growth` (face clumps), hedges round 4's `bank_seam` clumps and the bank-top clumps, about
+400-500 `veg_shrubs` vertices per 10 m. The fix's note ("ivy and bushes") gave them bramble and scrub looks. On top
+stood a 1.3 m ragged hedge (the `G` top ignored `~1.2~`). The top of the leaves was 2.1-2.4 m and the fringe 2.4-2.9 m
+above the road. The post-and-wire fence was 1.8 m, hidden in the growth.
+
+**Change** (switch `scenery.conker_bank_neat_t049`, ON; `enabled: false` = as lap 0.40.17, byte-identical, proved on
+a section build). The fix's top gains `N`. A bank with `N` is drawn as follows:
+
+- **Loose cards.** The bank's `veg_shrubs` cards (face, seam, top) and the hedge's top bushes and foot clumps go to a
+  throwaway mesh (`_NeatLayer`), so the random numbers run on. The hedge grows no trees. `_shrubs` puts no gorse clumps
+  on the bank.
+- **Stone face.** The stone face runs the whole length, up to `stone_share` (0.8) of the bank's height.
+- **Ivy.** Ivy patches (the ivy face's leaf look) cover `ivy_share` (0.85) of the face's length, up to `ivy_top_share`
+  (0.8) of the height. Each patch's ends come down over `taper_m` (1.5 m), so there are no square block ends.
+- **The hedge on top** is clipped, its total to the top's `~1.2~` with its fringe (`fringe_m` 0.05) inside that.
+- **The wire fence's posts** have their tops at `post_top_m` (1.55 m) above the ground at the fence line.
+
+ESTIMATED: every number.
+
+**Measured** (98th percentile above the road per 10 m, 35,700-35,990 R):
+
+| | 0.40.16 (clipped hedge) | 0.40.17 | round 2 |
+| --- | --- | --- | --- |
+| hedge body | 0.9-1.3 | 1.9-2.7 | 1.1-1.2 |
+| fringe card (its cover ends about 0.05 m above the body; the card's clear top higher) | 1.2-1.6 | 2.4-3.1 | 1.3-1.4 |
+| stone face | none | 0.3-0.5 | 0.6-0.7 |
+| fence posts | none | 1.6-1.8 (hidden) | 1.4-1.5 (clear) |
+| `veg_shrubs` vertices within 7 m, per 10 m | 0-230 | 340-520 | 0-48 |
+
+**What is left on the bank:**
+
+- A few cards remain on the bank, 0-6 per 10 m, up to 1.9 m once at 35,790. They are `dressing.py`'s woodland edge scrub
+  (the objects lane's file, not touched here) and `_clump`s of the base.
+- The worst view at 35,550 drops 7,400 triangles. RaceSurface (track.obj) is identical.
+
+**Renders** at 0.9 m eye, rows 0.40.16 / 0.40.17 / round 2 over the 2023 and car frames:
+`work/hedges_barriers/sheets/ck2_35752.jpg` and `ck2_35960.jpg`.
+
+**Reading.** It is neat and low, the posts show above it, and no dark upright cards are left. It reads better than
+0.40.17 and closer to both films than 0.40.16's hedge in height and fence. Two faults remain:
+
+- The ivy is a darker green than the top, with a visible step between them.
+- Where the ivy breaks, the stone face reads as a dressed wall rather than the films' mossy stone.
+
+**Bishopscourt round 2** (switch `scenery.bishopscourt_edges_r2_t049`, ON; false = as lap 0.40.17, byte-identical):
+
+- **25,107-25,176 L.** The post-and-rail now stands on the line it keeps from 25,176. The source is the car film
+  1,458.5-1,463.3 s (high, set-back 2), with Harrison 426.8 s also at 2. The 2023 row's "3-5" had drawn it 2 m back,
+  giving the 2 m jog at 25,176. The step is now at about 25,105, where the cottage's white pickets (set-back 1) end.
+- **25,313-25,362 L.** The low slab-coped wall runs on to the drive's piers at the same 0.9 m (wall with footing
+  about 1.05 m above the road, was 1.3). SEEN car 1,469.5-1,470.9 s and 2023 524.5-524.9 s: the same low wall. Only
+  Harrison (med) calls it 1.5 m.
+- **The piers** (T-112, from the merged base) were checked at 25,350. The left wall ends at the left drive's pier. The
+  right wall meets the glen's right pier with no gap or overlap visible at the rider's eye.
+- **What the change touches.** VergeL's field, kerb and pavement follow the moved edge, so track.obj changes there,
+  but the RaceSurface objects are identical.
+- **Sheets:** `work/hedges_barriers/sheets/bp2_25150.jpg`, `bp2_25350.jpg` (and `bpL_25320.jpg`, the base).
